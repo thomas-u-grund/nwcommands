@@ -94,9 +94,11 @@ data set holds what the file gives: the node names ({cmd:_nwnode}) of an edge li
 {pstd}
 {bf:Node names} cannot hold commas or double quotes. In names read from a file, commas become blanks and double quotes apostrophes, with a suffix
 _2, _3, ... where two names become equal; a note says so. Text files in UTF-8 are read as they are. For
-{bf:type(edgelist)}, a byte-order mark is skipped, UTF-16 files with a byte-order mark are converted, and a text that is
-not valid UTF-8 is read as Windows-1252 (which covers Latin-1). Check accented letters in the node names of other
-imports, and convert a file in another encoding first (see {help unicode translate}).
+{bf:type(edgelist)}, {bf:type(pajek)} and {bf:type(ucinet)}, a byte-order mark is skipped, UTF-16 files with a
+byte-order mark are converted, and a text that is not valid UTF-8 is read as Windows-1252 (which covers Latin-1). Check
+accented letters in the node names of other imports, and convert a file in another encoding first (see
+{help unicode translate}). In an edge list separated by semicolons or tabs, tie values may be written with a decimal
+comma (1,5).
 
 {pstd}
 {bf:Self-loops} (ties of a node with itself) in Pajek, GML, UCINET and edge list files are imported, and the network allows self-loops. The diagonal of a

@@ -5,7 +5,11 @@ program nwuse
 	unw_defs
 	// anything keeps the quotes of a quoted file name (paths with spaces)
 	local basename `anything'
-	if regexm(`"`basename'"', "\.nwdta$") local basename = substr(`"`basename'"', 1, strlen(`"`basename'"') - 6)
+	// the ending in any case; a file that carries it twice (SAVE.NWDTA.nwdta, as nwsave wrote it before) keeps its name
+	local __nwu_twice = 0
+	capture confirm file `"`=`"`basename'"''.nwdta"'
+	if _rc == 0 local __nwu_twice = 1
+	if regexm(lower(`"`basename'"'), "\.nwdta$") & !`__nwu_twice' local basename = substr(`"`basename'"', 1, strlen(`"`basename'"') - 6)
 	else if regexm(`"`basename'"', "\.dta$") local basename = substr(`"`basename'"', 1, strlen(`"`basename'"') - 4)
 
 	if "`nwclear'" == "" {

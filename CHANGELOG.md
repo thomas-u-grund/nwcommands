@@ -4,6 +4,19 @@ All notable changes to the nwcommands core package. The format follows [Keep a C
 versions follow [Semantic Versioning](https://semver.org/). The model families have their own packages and changelogs
 (`nwsaom`, `nwergm`, `nwdynam`, `nwrem`, `nwalaam`, `nwsbm`, `nwlsm`).
 
+## [Unreleased]
+
+### Fixed
+- `nwimport, type(pajek)` and `type(ucinet)`: files in Windows-1252 gave garbled accented node names and files in UTF-16
+  were not imported. They are now converted to UTF-8, as edge lists are.
+- `nwimport, type(edgelist)`: a file whose name has no ending was not found; tie values with a decimal comma in lists
+  separated by semicolons or tabs stopped the import.
+- `nwimport, type(compressed) delimiter(,)` and `delimiter(",")` stopped with an error.
+- `nwsave` with the ending in capitals (`SAVE.NWDTA`) added a second ending. `nwsave` and `nwuse` now take the ending in
+  any case.
+- The `nwset` dialog box offers option `dropvars`.
+- Help of `nwtabulate`: the stored results with `attribute()` (`r(netname)`, `r(attribute)`).
+
 ## [3.39.0] - 2026-11-26
 
 **Summary.** Fixes for wrong results with `replace` targets and imported files, a safeguard against losing data in `nwset`, and pictograms in `nwplot` from the command line. **A do-file may now stop:** `nwset` from an edge list stops when unsaved variables outside the edge list would be dropped; add `dropvars` to drop them as before. Please update.

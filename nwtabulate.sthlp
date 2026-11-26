@@ -215,8 +215,10 @@ relationship.
 {synopt:{bf:r(EI_pvalue)}}p-value of the E-I index from the QAP permutations (with {opt permutations()} > 1){p_end}
 
 {p2col 5 20 24 2: Macros}{p_end}
-{synopt:{bf:r(netname1)}}name of the first network{p_end}
-{synopt:{bf:r(netname2)}}name of the second network{p_end}
+{synopt:{bf:r(netname1)}}name of the first network (two networks){p_end}
+{synopt:{bf:r(netname2)}}name of the second network (two networks){p_end}
+{synopt:{bf:r(netname)}}name of the network (with {opt attribute()}){p_end}
+{synopt:{bf:r(attribute)}}name of the attribute variable (with {opt attribute()}){p_end}
 
 {p2col 5 20 24 2: Matrices}{p_end}
 {synopt:{bf:r(table)}}the cell frequencies of the table{p_end}

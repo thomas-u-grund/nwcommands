@@ -310,7 +310,10 @@ program _nwimport_pajek
 		tempfile dict
 		unw_defs
 		
-		tempfile __nwi_masked
+		tempfile __nwi_masked __nwi_u8
+		gettoken __nwi_plain : anything
+		mata: st_local("__nwi_conv", strofreal(nwimp_utf8copy(st_local("__nwi_plain"), st_local("__nwi_u8"))))
+		if `__nwi_conv' local anything `""`__nwi_u8'""'
 		_nwimport_apos `anything' `"`__nwi_masked'"'
 		// the reader below takes an empty line as the end of the file: blank and comment lines are removed first
 		tempfile __nwi_noblank
@@ -1249,6 +1252,14 @@ program _nwimport_edgelist
 		gettoken __nwi_file : anything
 		mata: st_local("__nwi_conv", strofreal(nwimp_utf8copy(st_local("__nwi_file"), st_local("__nwi_u8"))))
 		if `__nwi_conv' local anything `""`__nwi_u8'""'
+		else {
+			// insheet adds .raw to a name without an ending: such a file is read from a copy
+			mata: st_local("__nwi_bare", strofreal(pathsuffix(st_local("__nwi_file")) == "" & fileexists(st_local("__nwi_file"))))
+			if `__nwi_bare' {
+				qui copy `"`__nwi_file'"' `"`__nwi_u8'"', replace
+				local anything `""`__nwi_u8'""'
+			}
+		}
 	}
 
 	// Excel file detected
@@ -1316,6 +1327,20 @@ program _nwimport_edgelist
 		capture unab __nwi_first : _all
 		local __nwi_first : word 1 of `__nwi_first'
 		if `excel' | "`__nwi_first'" == "v1" _nwimport_header
+	}
+	// the values of a list separated by tabs or semicolons may be written with a decimal comma (as in matrix files)
+	if `excel' == 0 & `__nwi_ntm' == 0 & c(k) == 3 {
+		if "`delimiter'" == "" local __nwi_used "`use_delimiter'"
+		else local __nwi_used `"`delimiter'"'
+		if inlist(`"`__nwi_used'"', "tab", ";") {
+			capture unab __nwi_v : _all
+			local __nwi_w : word 3 of `__nwi_v'
+			capture confirm string variable `__nwi_w'
+			if _rc == 0 {
+				qui count if !regexm(trim(`__nwi_w'), "^[-+]?[0-9]*,?[0-9]+$") & !inlist(trim(`__nwi_w'), "", ".")
+				if r(N) == 0 qui destring `__nwi_w', replace dpcomma
+			}
+		}
 	}
 	// node names: no commas or double quotes
 	capture unab __nwi_v : _all
@@ -1439,8 +1464,12 @@ program _nwimport_compressed
 	//preserve
 	clear
 	
-	local anyting "compressed_example.txt"
-	_nwimport_delimited `anything', delimiter(`delimiter') varnames(noname) clear
+	// delimiter(,) and delimiter(" ") stand for the words that import delimited knows; other characters are quoted
+	local __nwi_d `delimiter'
+	if `"`__nwi_d'"' == "," local __nwi_d "comma"
+	if `"`__nwi_d'"' == "" local __nwi_d "space"
+	if !inlist(`"`__nwi_d'"', "comma", "tab", "space", "whitespace") local __nwi_d `""`__nwi_d'""'
+	_nwimport_delimited `anything', delimiter(`__nwi_d') varnames(noname) clear
 	rename v1 ego
 	capture replace v2 = ego if v2 == ""
 	capture replace v2 = ego if v2 == .
@@ -1726,7 +1755,9 @@ program _nwimpdl
 	if substr(`"`__nwi_dlin'"', 1, 1) == char(34) local __nwi_dlin = substr(`"`__nwi_dlin'"', 2, length(`"`__nwi_dlin'"') - 2)
 	capture confirm file `"`__nwi_dlin'"'
 	if _rc == 0 {
-		tempfile __nwi_notab
+		tempfile __nwi_notab __nwi_u8
+		mata: st_local("__nwi_conv", strofreal(nwimp_utf8copy(st_local("__nwi_dlin"), st_local("__nwi_u8"))))
+		if `__nwi_conv' local __nwi_dlin `"`__nwi_u8'"'
 		mata: nwimp_notabs(st_local("__nwi_dlin"), st_local("__nwi_notab"))
 		local anything `""`__nwi_notab'""'
 	}

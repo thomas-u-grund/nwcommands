@@ -70,6 +70,8 @@ BEGIN
   EDIT ed_interval 800 334 190 ., nomem option(interval)
   TEXT tx_vr_eventtime 530 362 260 ., label("Temporal events: event-time variable")
   VARNAME vr_eventtime 800 362 190 ., nomem option(eventtime)
+  TEXT tx_cx_dropvars 530 390 260 ., label("Edgelist: discard other unsaved variables")
+  CHECKBOX cx_dropvars 800 390 190 ., label("dropvars") option(dropvars)
 END
 
 LIST netlist
@@ -113,6 +115,7 @@ BEGIN
 		optionarg main.vr_time
 		optionarg main.ed_interval
 		optionarg main.vr_eventtime
+		option main.cx_dropvars
 	endoptions
 	stata
 END
