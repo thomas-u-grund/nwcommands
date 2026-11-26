@@ -98,7 +98,7 @@ _2, _3, ... where two names become equal; a note says so. Text files in UTF-8 ar
 byte-order mark are converted, and a text that is not valid UTF-8 is read as Windows-1252 (which covers Latin-1). Check
 accented letters in the node names of other imports, and convert a file in another encoding first (see
 {help unicode translate}). In an edge list separated by semicolons or tabs, tie values may be written with a decimal
-comma (1,5).
+comma (1,5); a note says so. A comma that separates thousands must be removed from such a file first.
 
 {pstd}
 {bf:Self-loops} (ties of a node with itself) in Pajek, GML, UCINET and edge list files are imported, and the network allows self-loops. The diagonal of a

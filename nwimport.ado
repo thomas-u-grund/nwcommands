@@ -91,6 +91,7 @@ program nwimport, rclass
 	frame change `__nwi_work'
 	global NWIMPORT_relabel ""
 	global NWIMPORT_error ""
+	global NWIMPORT_dpnote ""
 	local __nwi_declared ""
 
 	local __nwi_rc 0
@@ -192,7 +193,8 @@ program nwimport, rclass
 	frame change `__nwi_home'
 	local __nwi_relabel "$NWIMPORT_relabel"
 	local __nwi_error `"$NWIMPORT_error"'
-	macro drop NWIMPORT_relabel NWIMPORT_error
+	local __nwi_dpnote "$NWIMPORT_dpnote"
+	macro drop NWIMPORT_relabel NWIMPORT_error NWIMPORT_dpnote
 	capture mata: mata drop __nwimport_*
 	
 	if `__nwi_rc' != 0 | `__nwi_prc' != 0 | `nets_now' <= `nets_before' {
@@ -272,6 +274,9 @@ program nwimport, rclass
 			if `__nwi_keepdata' qui nwload `__nwi_n', keepuser
 			else qui nwload `__nwi_n', overwrite
 		}
+	}
+	if "`__nwi_dpnote'" != "" {
+		di "{txt}{p 0 0 2}(note: the comma in the tie values is read as a decimal comma: 1,5 is 1.5 and 1,000 is 1){p_end}"
 	}
 	if "`__nwi_relabel'" != "" {
 		di "{txt}{p 0 0 2}(note: node names cannot hold commas or double quotes; commas were replaced by blanks and double quotes by apostrophes, with a suffix _2, _3, ... where two names became equal){p_end}"
@@ -1338,7 +1343,11 @@ program _nwimport_edgelist
 			capture confirm string variable `__nwi_w'
 			if _rc == 0 {
 				qui count if !regexm(trim(`__nwi_w'), "^[-+]?[0-9]*,?[0-9]+$") & !inlist(trim(`__nwi_w'), "", ".")
-				if r(N) == 0 qui destring `__nwi_w', replace dpcomma
+				if r(N) == 0 {
+					qui count if strpos(`__nwi_w', ",")
+					if r(N) > 0 global NWIMPORT_dpnote "1"
+					qui destring `__nwi_w', replace dpcomma
+				}
 			}
 		}
 	}
