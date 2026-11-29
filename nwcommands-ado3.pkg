@@ -2,8 +2,15 @@ v 3
 d nwcommands-ado. Social Network Analysis Using Stata (part 3)
 d Thomas U. Grund, RWTH Aachen University, www.grund.co.uk
 d email: thomas.u.grund@gmail.com
-d Distribution-Date: 26nov2026
-d Version: 3.39.0
+d Distribution-Date: 29nov2026
+d Version: 3.40.0
+f nwset.ado
+f nwshared.ado
+f nwsimilar.ado
+f nwsimindex.ado
+f nwsimmelian.ado
+f nwsmall.ado
+f nwspectral.ado
 f nwspmatrix.ado
 f nwstack.ado
 f nwsubset.ado

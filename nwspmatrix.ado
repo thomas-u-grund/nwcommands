@@ -32,6 +32,8 @@ program nwspmatrix, rclass
 		di "{err}The data set has `=_N' observations, the network {bf:`netname'} has `nodes' nodes: observation {it:i} must hold node {it:i}."
 		exit 198
 	}
+	// the IDs are read by row, row i for node i: after sort or merge the rows are first put back into node order
+	_nwrowalign `netname'
 
 	// the spatial-unit ID of observation i names node i
 	capture quietly spset

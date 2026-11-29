@@ -7,7 +7,7 @@ clear all
 set linesize 240
 
 tempfile marker
-local scratch = subinstr("`marker'", "St", "nwgui_", 1) + "_dir"
+local scratch = "`marker'" + "_nwgui_dir"
 capture mkdir "`scratch'"
 foreach d in plus personal prof prof2 prof3 run {
 	capture mkdir "`scratch'/`d'"

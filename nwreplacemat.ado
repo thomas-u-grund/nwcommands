@@ -29,7 +29,7 @@ program nwreplacemat
 		}
 		mata: st_local("matrows", strofreal(cols(`labsmata')))
 		nwdrop `netname'
-		_nwsetsparse, triplets(`triplets') nodes(`matrows') name(`netname') nodenames(`labsmata')
+		_nwsetsparse, triplets(`triplets') nodes(`matrows') name(`netname') nodenames(`labsmata') nonodealign
 		if "`xvars'" == "" {
 			nwload, xvars
 		}
@@ -129,10 +129,10 @@ program nwreplacemat
 			// (the earlier nwrandom, prob(1) built a complete graph and several n x n matrices to be overwritten)
 			mata: __nwrm_noties = J(0, 3, 0)
 			if "`labsmata'" != "" {
-				_nwsetsparse, triplets(__nwrm_noties) nodes(`nodes') name(`netname') nodenames(`labsmata')
+				_nwsetsparse, triplets(__nwrm_noties) nodes(`nodes') name(`netname') nodenames(`labsmata') nonodealign
 			}
 			else {
-				_nwsetsparse, triplets(__nwrm_noties) nodes(`nodes') name(`netname') labs(`newmatlabs')
+				_nwsetsparse, triplets(__nwrm_noties) nodes(`nodes') name(`netname') labs(`newmatlabs') nonodealign
 			}
 			mata: mata drop __nwrm_noties
 			if "`xvars'" == "" {

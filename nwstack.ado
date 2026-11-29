@@ -75,7 +75,7 @@ program nwstack, rclass
 	if _N < `total' {
 		quietly set obs `total'
 	}
-	nwset, mat(`S') name(`name') `opts' nooutput
+	nwset, mat(`S') name(`name') `opts' nooutput nwgenerated
 	return scalar k = `k'
 	return scalar N = `total'
 	di as txt "(`k' networks stacked into {bf:`name'}: `total' nodes)"

@@ -24,6 +24,8 @@ program nwnoderename
 			if _rc == 0 & "`__nr_newvar'" != "`__nr_oldvar'" rename `__nr_oldvar' `__nr_newvar'
 		}
 		capture mata: mata drop `__nrvars'
+		// renaming can give the network the node names of another network: it then takes that node order too
+		mata: nw_align_to_networks(`netobj', __nw.nws.pdefs)
 		_nwdatasync `netname'
 		mata: st_numscalar("r(success)", 1)
 	}

@@ -1793,6 +1793,25 @@ program nwplot, rclass
 		// the default node size follows the node density of the rescaled layout
 		mata: st_local("_nwedit_k", strofreal(_nwedit_viewmap(`nodes')[5]))
 		local nodefactor_html = `nodefactor' * `_nwedit_k'
+		// the page sets the label size on screen; labelopt(mlabsize()) scales it, with Stata's
+		// text sizes taken relative to medsmall and *# taken as it is
+		local _nwedit_labscale 1
+		if regexm(`"`labelopt'"', "mlabs[a-z]*\(([^)]*)\)") {
+			local _nwedit_mls = strtrim(regexs(1))
+			local _nwedit_names "zero tiny vsmall small medsmall medium medlarge large vlarge huge vhuge"
+			local _nwedit_scales "0.5 0.6 0.75 0.9 1 1.15 1.3 1.5 1.8 2.2 2.6"
+			local _nwedit_pos : list posof "`_nwedit_mls'" in _nwedit_names
+			if `_nwedit_pos' > 0 local _nwedit_labscale : word `_nwedit_pos' of `_nwedit_scales'
+			else if substr("`_nwedit_mls'", 1, 1) == "*" {
+				local _nwedit_num = substr("`_nwedit_mls'", 2, .)
+				capture confirm number `_nwedit_num'
+				if !_rc local _nwedit_labscale = `_nwedit_num'
+			}
+			else {
+				capture confirm number `_nwedit_mls'
+				if !_rc local _nwedit_labscale = `_nwedit_mls' / 2.8
+			}
+		}
 		local _nwedit_sizelegend_n : word count `sizekeys'
 		local _nwedit_hassizelegend = (`_nwedit_sizelegend_n' > 0)
 		forvalues _nwedit_szi = 1/`_nwedit_sizelegend_n' {
@@ -2918,6 +2937,7 @@ string scalar _nwedit_buildjson(real scalar nn, real scalar nties,
 	json = "{" +
 		q+"directed"+q+":"+(isdirected ? "true" : "false")+"," +
 		q+"label_font"+q+":"+strofreal(8 * vmap[5])+"," +
+		q+"label_scale"+q+":"+st_local("_nwedit_labscale")+"," +
 		q+"has_node_legend"+q+":"+(hasnodelegend==1 ? "true" : "false")+"," +
 		q+"has_edge_legend"+q+":"+(hasedgelegend==1 ? "true" : "false")+"," +
 		q+"has_size_legend"+q+":"+(hassizelegend==1 ? "true" : "false")+"," +

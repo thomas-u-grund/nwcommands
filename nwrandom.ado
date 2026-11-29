@@ -275,10 +275,10 @@ program nwrandom
 		// nodenamesmata(): name of a Mata string vector with the node names. Long node name lists must not travel
 		// in a Stata option string (labs()): Stata inserts a blank every 5,292 characters of an option value.
 		if "`nodenamesmata'" != "" {
-			nwset, mat(`__nwnew') name(`name') nodenames(`nodenamesmata') `undirected' `selfloop'
+			nwset, mat(`__nwnew') name(`name') nodenames(`nodenamesmata') `undirected' `selfloop' nwgenerated
 		}
 		else {
-			nwset, mat(`__nwnew') name(`name') labs(`labs') `undirected' `selfloop'
+			nwset, mat(`__nwnew') name(`name') labs(`labs') `undirected' `selfloop' nwgenerated
 		}
 	}
 	if "`xvars'" == "" {

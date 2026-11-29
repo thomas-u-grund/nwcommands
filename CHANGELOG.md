@@ -4,6 +4,45 @@ All notable changes to the nwcommands core package. The format follows [Keep a C
 versions follow [Semantic Versioning](https://semver.org/). The model families have their own packages and changelogs
 (`nwsaom`, `nwergm`, `nwdynam`, `nwrem`, `nwalaam`, `nwsbm`, `nwlsm`).
 
+## [3.40.0] - 2026-11-29
+
+**Summary.** Networks whose nodes have the same names now share one node order, so commands that combine two networks
+compare the same pair of nodes. Fixes for wrong results on sorted data, and `nwqap, qapspp` now follows Dekker et al.
+**A do-file may now stop** when it deletes or renames `_nwnode` and then uses the rows of the data.
+
+### Results that change (read before you re-run old analyses)
+- **Networks with the same node names listed in different orders** (for example two waves read from matrices or files
+  with different row orders) were compared row by row, not name by name, and without a message: `nwcorrelate`, `nwqap`,
+  `nwgenerate`, `nwreplace`, covariate networks of the models and waves of panel models could give wrong results. A
+  network that is declared, imported or loaded now takes the node order of a network in memory with the same names; its
+  ties stay between the same names, and a note says so. This also holds for the names `n1, n2, ...` that `nwset` and the
+  generators make up. The node order of a network can therefore differ from earlier versions, and with it results of
+  the same seed that depend on the order.
+- `nwqap, qapspp` now is the double semi-partialling of Dekker, Krackhardt and Snijders (2007), as `sna::netlm`: it
+  residualizes only the predictor and compares t statistics. **Its p-values differ from earlier versions.** New:
+  `e(dsp_t)`.
+- On data that were not in node order (after `sort` or `merge`), these commands used or wrote node variables row by
+  row and gave wrong results without a message; they now match rows to nodes by name: `nwexpand`, `nwassortativity,
+  attribute()`, `nwmodularity, group()`, `nwdiffuse, toa()`, `nwgenerate` with a Stata variable, `nwname,
+  newlabsfromvar()` and `nwspmatrix, idvar()`.
+
+### Added
+- `nwsync` options `id(varname)` and `byposition` give the rows their node names again.
+- Help page `nwattributes`: how the rows of the data belong to the nodes.
+- `nwplot, interactive`: a slider for the size of the node labels.
+
+### Changed
+- When the node names of the data were removed (`_nwnode` deleted, renamed, emptied or left out by `keep`), a command
+  that needs the rows stops with error 459 and says how to bring the names back. Before, the names were written back by
+  position, whatever the order of the rows. Data that never had node names are named by position as before.
+- A note says when the rows of your data get node names by position, now also for `nwset, mat()` without `labs()`.
+  Notes also say when two networks that are compared have different node names. Commands that need the rows stop when
+  a node is in more than one row.
+
+### Fixed
+- `nwplot, interactive`: node labels could be a few pixels high; they are now at least 11 pixels on screen, and
+  `labelopt(mlabsize())` scales them.
+
 ## [3.39.0] - 2026-11-26
 
 **Summary.** Fixes for wrong results with `replace` targets and imported files, a safeguard against losing data in `nwset`, and pictograms in `nwplot` from the command line. **A do-file may now stop:** `nwset` from an edge list stops when unsaved variables outside the edge list would be dropped; add `dropvars` to drop them as before. Please update.

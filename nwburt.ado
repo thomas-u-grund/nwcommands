@@ -146,14 +146,17 @@ program nwburt, rclass
 			mata: __nwburt_dc = dyadicconstraint(`onenet')
 		}
 
+		// the new networks carry the node names of the source (its matrix is in this order)
+		mata: __nwburt_names = `netobj'->get_nodenames()
 		if "`dyadredundancy'" != "" {
 			capture nwdrop dyadredundancy
-			nwset, name(dyadredundancy) mat(__nwburt_dr)
+			nwset, name(dyadredundancy) mat(__nwburt_dr) nodenames(__nwburt_names)
 			_nwsyntax `netname'
 		}
 		if "`dyadconstraint'" != "" {
 			capture nwdrop dyadconstraint
-			nwset, name(dyadconstraint) mat(__nwburt_dc)
+			mata: __nwburt_names = `netobj'->get_nodenames()
+			nwset, name(dyadconstraint) mat(__nwburt_dc) nodenames(__nwburt_names)
 			_nwsyntax `netname'
 		}
 

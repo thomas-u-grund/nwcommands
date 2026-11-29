@@ -32,6 +32,7 @@ f nwaltergen.sthlp
 f nwappend.sthlp
 f nwassortativity.sthlp
 f nwattime.sthlp
+f nwattributes.sthlp
 f nwbalance.sthlp
 f nwbetween.sthlp
 f nwbridges.sthlp

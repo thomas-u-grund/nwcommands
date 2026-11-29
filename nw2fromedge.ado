@@ -165,6 +165,8 @@ program nw2fromedge
 		qui mata: `netobj'->set_modes_from_labeled_string(`"`__im'"')
 	}
 	mata: `netobj'->clean_matrix_2mode()
+	// the node order of a two-mode network in memory with the same names and modes
+	mata: nw_align_to_networks(`netobj', __nw.nws.pdefs)
 
 	_nwsyntax
 	_nwdatasync

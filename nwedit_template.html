@@ -61,8 +61,8 @@ __NWEDIT_CYTOSCAPE__
   .size-legend-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
   .size-legend-row .swatch { flex: 0 0 auto; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; }
   .size-legend-row .key { font-size: 12px; color: #333; }
-  #sizeFactorLabel, #edgeFactorLabel { font-variant-numeric: tabular-nums; color: #555; }
-  #sizeFactor, #edgeFactor { width: 100%; }
+  #sizeFactorLabel, #edgeFactorLabel, #labelFactorLabel { font-variant-numeric: tabular-nums; color: #555; }
+  #sizeFactor, #edgeFactor, #labelFactor { width: 100%; }
   #plotLegend {
     /* Stata's own twoway legend defaults to a horizontally centered band
        below the plot region, not floating over the data -- bottom-center
@@ -154,6 +154,11 @@ __NWEDIT_CYTOSCAPE__
     <h3>Node size factor</h3>
     <input type="range" id="sizeFactor" min="0.25" max="3" step="0.05" value="1">
     <div id="sizeFactorLabel">1.00&times; (mirrors nwplot's nodefactor())</div>
+  </div>
+  <div class="section">
+    <h3>Label size</h3>
+    <input type="range" id="labelFactor" min="0.5" max="3" step="0.05" value="1">
+    <div id="labelFactorLabel">1.00&times; label size</div>
   </div>
   <div class="section" id="sizeLegendSection" hidden>
     <h3>Node size legend</h3>
@@ -699,7 +704,7 @@ function render(data) {
           'background-height': '100%',
           'border-width': 0,
           'label': 'data(displayLabel)',
-          'font-size': (data.label_font || 8),   // follows the default node size (rescaled coordinates)
+          'font-size': (data.label_font || 8),   // updateLabelFont() sets the size shown
           'color': '#333',
           'text-valign': 'top',
           'text-margin-y': -4
@@ -755,7 +760,7 @@ function render(data) {
   // Size-legend swatches are drawn at base-px * cy.zoom() (currentSizeLegendPx)
   // so they stay honest about actual on-screen node size as the user zooms;
   // re-render both the sidebar rows and the floating legend on every zoom.
-  cy.on('zoom', () => { renderSizeLegendRows(); buildPlotLegend(); });
+  cy.on('zoom', () => { renderSizeLegendRows(); buildPlotLegend(); updateLabelFont(); });
 
   document.getElementById('counts').textContent =
     `${data.nodes.length} nodes / ${data.edges.length} edges`;
@@ -769,6 +774,10 @@ function render(data) {
   document.getElementById('sizeFactorLabel').textContent = "1.00× (mirrors nwplot's nodefactor())";
   document.getElementById('edgeFactor').value = 1;
   document.getElementById('edgeFactorLabel').textContent = "1.00× (mirrors nwplot's edgefactor())";
+  labelBaseFont = data.label_font || 8;
+  labelStataScale = data.label_scale || 1;
+  document.getElementById('labelFactor').value = 1;
+  applyLabelFactor(1);
   arrowUserFactor = 1;
   document.getElementById('arrowSizeFactor').value = 1;
   document.getElementById('arrowSizeFactorLabel').textContent = '1.00× arrow size';
@@ -1002,6 +1011,27 @@ function applySizeFactor(factor) {
     const n = cy.getElementById(selectedNodeId);
     if (n.length) inspectNode(n);
   }
+}
+
+// Node labels. The graph is fitted to the window, so a font size given in graph units shrinks with
+// the window (8 units came out at 3 to 6 pixels on screen). The size is therefore chosen on screen:
+// at least LABEL_MIN_PX pixels, larger when the user zooms in far enough, times the factor of
+// nwplot's labelopt(mlabsize()) and of the slider.
+const LABEL_MIN_PX = 11;
+let labelBaseFont = 8;     // graph units, follows the default node size
+let labelStataScale = 1;   // from labelopt(mlabsize())
+function labelFontUnits() {
+  const user = parseFloat(document.getElementById('labelFactor').value) || 1;
+  return Math.max(labelBaseFont, LABEL_MIN_PX / cy.zoom()) * labelStataScale * user;
+}
+function updateLabelFont() {
+  if (!cy) return;
+  const size = labelFontUnits();
+  cy.nodes().not('.nwedit-pacman').style('font-size', size);
+}
+function applyLabelFactor(factor) {
+  document.getElementById('labelFactorLabel').textContent = factor.toFixed(2) + '\u00d7 label size';
+  updateLabelFont();
 }
 
 function applyEdgeFactor(factor) {
@@ -1849,6 +1879,7 @@ document.getElementById('saveDoBtn').onclick = saveDoFile;
 document.getElementById('exportBtn').onclick = exportPng;
 document.getElementById('sizeFactor').oninput = e => applySizeFactor(parseFloat(e.target.value));
 document.getElementById('edgeFactor').oninput = e => applyEdgeFactor(parseFloat(e.target.value));
+document.getElementById('labelFactor').oninput = e => applyLabelFactor(parseFloat(e.target.value));
 document.getElementById('arrowSizeFactor').oninput = e => applyArrowSizeFactor(parseFloat(e.target.value));
 document.getElementById('arrowColorPicker').oninput = e => applyArrowColor(e.target.value);
 

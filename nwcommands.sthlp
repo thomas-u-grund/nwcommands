@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 3.39.0  26nov2026}{...}
+{* *! version 3.40.0  29nov2026}{...}
 
 {title:nwcommands {hline 2} Network analysis in Stata}
 
@@ -20,6 +20,16 @@ with a dialog box. Tutorials, data sets and manuals are at {browse "https://nwco
 {col 31}{it:how networks are stored; writing your own commands}
 {help nwinstall:{col 14}{bf:[NW-6]}{col 31}{bf:Installation and updates}}
 {help nwinternals:{col 14}{bf:[NW-7]}{col 31}{bf:Internal helper programs}}
+
+
+{title:Node attributes}
+
+{pstd}
+Node attributes are ordinary Stata variables: {bf:row i of the data belongs to node i of the network}, and the
+variable {cmd:_nwnode} holds the node's name. Declare the network first, then merge attributes by name, and do
+not rename or edit {cmd:_nwnode}. {help nwattributes} explains this in full: the node order, what happens after
+{help sort} and {help merge}, and how several networks share the data. {bf:Read it before analyzing your own data.}
+{p_end}
 
 
 {title:Installation}
@@ -57,4 +67,4 @@ nwcommands is free software under the GNU General Public License, version 3, as 
 {p_end}
 
 {hline}
-{pstd}{it:nwcommands version 3.39.0, 26 November 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.40.0, 29 November 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

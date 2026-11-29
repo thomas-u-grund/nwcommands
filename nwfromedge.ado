@@ -46,7 +46,7 @@ end
 
 capture program drop _nwfromedge_main
 program _nwfromedge_main
-	syntax varlist(min=2 max=3) [if] [, overwrite REPLACE labprefix(string) noclear xvars name(string) labs(string asis) directed undirected forcedirected forceundirected twomode valued unvalued keeporiginal selfloop]
+	syntax varlist(min=2 max=3) [if] [, overwrite REPLACE labprefix(string) noclear xvars name(string) labs(string asis) directed undirected forcedirected forceundirected twomode valued unvalued keeporiginal selfloop nonodealign]
 
 	// HARMONISATION: `twomode' makes the existing, separate `nw2fromedge'
 	// command reachable directly from `nwfromedge' too - mirroring
@@ -549,6 +549,10 @@ program _nwfromedge_main
 	if "`__iso_srclabels'" != "" {
 		mata: `othernetobj'->add_missing_nodes_from_string(`"`__iso_srclabels'"')
 	}
+
+	// the node order of a network in memory with the same node names (nw_align_to_networks() in unw_core.do).
+	// nonodealign: for callers that rename the nodes by position afterwards, or put the order of a file back
+	if "`nodealign'" == "" & "`twomode'" == "" mata: nw_align_to_networks(`othernetobj', `nws'.pdefs)
 
 	capture mata: mata drop __nwvalue
 	capture mata: mata drop __nwego

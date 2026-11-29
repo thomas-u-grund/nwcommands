@@ -38,6 +38,7 @@ program _nwcorrelate_main
 		nwcorrelate_nets `netname', attribute(`attribute') `options'
 	}
 	if `networks' == 2 {
+		_nwposnote `netname'
 		nwcorrelate_nets `netname' , `options' 
 	}
 	if `networks' == 1 & "`attribute'" == ""{
@@ -95,8 +96,11 @@ program nwcorrelate_nodes
 	if !`__fast' {
 		mata: `__nwcor' = `netobj'->correlate_nodes(`neighborhood')
 	}
-	nwset, mat(`__nwcor') name("`name'") `_ud_opts'
-	capture mata: mata drop `__nwcor'
+	// the correlations between the nodes: the new network carries their names
+	tempname __nwcor_nm
+	mata: `__nwcor_nm' = `netobj'->get_nodenames()
+	nwset, mat(`__nwcor') name("`name'") `_ud_opts' nodenames(`__nwcor_nm')
+	capture mata: mata drop `__nwcor' `__nwcor_nm'
 	_nwsyntax
 	
 	mata: st_rclear()

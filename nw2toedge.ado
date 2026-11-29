@@ -142,6 +142,8 @@ program nw2toedge
 		merge m:n (`nw_nodename') using `tofile', nogenerate `=cond(`__early', "keep(master match)", "")'
 	}
 	capture drop `nw_nodename'
+	// an edge list has no node rows: the data are not data that lost their node names
+	char _dta[nwnamed]
 	sort `ego' `alter'
 	qui if "`compress'" != "" {
 		tempvar t

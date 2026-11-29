@@ -6074,6 +6074,117 @@ void nw_align_to_rows(pointer(class nw_def scalar) scalar p, string scalar v, po
 	if (cols(nv) == n) p->set_nodesvar(nv[perm'])
 }
 
+// rows without node names, one per node: give them the names nm, in this order (see nw_align_to_networks())
+void nw_name_rows(string rowvector nm, string scalar v, string scalar netname){
+	real scalar idx
+	string scalar tmp
+
+	if (v == "") return
+	if (st_nobs() != cols(nm)) return
+	// the data had node names and lost them (characteristic nwnamed): they are never given back by position
+	if (st_global("_dta[nwnamed]") != "") return
+	idx = _st_varindex(v)
+	if (idx < .) {
+		if (!st_isstrvar(idx)) return
+		if (any(st_sdata(., idx) :!= "")) return
+	}
+	// the new variable first: dropping the only variable of a data set would also drop its observations
+	tmp = st_tempname()
+	(void) st_addvar(max((40, max(strlen(nm)))), tmp)
+	st_sstore(., tmp, nm')
+	if (idx < .) st_dropvar(v)
+	st_varrename(tmp, v)
+	st_global("_dta[nwnamed]", "1")
+	st_global("NW_BYPOS", netname)
+}
+
+/*
+	One node order for one set of node names. The same node name means the same node: networks with the same names
+	describe the same nodes in other relations or at other times. Commands that combine two networks (nwqap,
+	nwcorrelate, nwgenerate, nwreplace, the covariate and wave options of the model commands, ...) take node i of the
+	one for node i of the other, and one data set serves the node attributes of all of them. A network whose node
+	names are the same set as those of a network in memory therefore takes over that network's node order, also when
+	the data of the first are no longer in memory. This holds for the names n1, n2, ... that nwset makes up as for
+	names that were given. Ties and names move together, so no tie changes. If a network in memory already lists the
+	names in the same order, nothing happens; otherwise the order of the first network in memory with the same names
+	is taken. A two-mode network takes over the order of a two-mode network only, and only when every name has the
+	same mode in both. Temporary networks of commands (names starting with __) are neither changed nor followed.
+
+	nodenamevar (optional, the creation routes): rows of the data that have no node names yet, one per node, belong
+	to the nodes in the order in which the network was declared. They get these names before the network is
+	reordered; global NW_BYPOS tells _nwdatasync to say so.
+*/
+void nw_align_to_networks(pointer(class nw_def scalar) scalar p, pointer(class nw_def scalar) rowvector others, | string scalar nodenamevar){
+	pointer(class nw_def scalar) scalar q, first
+	string rowvector nm, qn
+	string colvector sorted
+	real colvector pos, inv
+	real matrix E, ev
+	string rowvector nv
+	real scalar n, k, two
+	string rowvector qm
+
+	if (substr(p->get_name(), 1, 2) == "__") return
+	two = p->is_2mode_boolean()
+	nm = p->get_nodenames()
+	n = cols(nm)
+	if (n < 2) return
+	sorted = sort(nm', 1)
+	if (rows(uniqrows(sorted)) != n) return
+	first = NULL
+	for (k = 1; k <= cols(others); k++) {
+		q = others[k]
+		if (q == NULL) continue
+		if (q == p) continue
+		if (q->get_nodes() != n) continue
+		if (q->is_2mode_boolean() != two) continue
+		if (substr(q->get_name(), 1, 2) == "__") continue
+		qn = q->get_nodenames()
+		if (qn == nm) return
+		if (first == NULL) {
+			if (sort(qn', 1) == sorted) {
+				if (!two) first = q
+				else {
+					// the same node has the same mode in both
+					qm = q->get_modes()
+					if (cols(qm) == n & cols(p->get_modes()) == n) {
+						if (qm == p->get_modes()[nw_label_positions(nm, qn)']) first = q
+					}
+				}
+			}
+		}
+	}
+	if (first == NULL) return
+	if (args() == 3) nw_name_rows(nm, nodenamevar, p->get_name())
+	qn = first->get_nodenames()
+	// old node pos[k] becomes node k
+	pos = nw_label_positions(nm, qn)
+	ev = *(p->get_eventlist())
+	if (n <= 2000) {
+		// the whole matrix is permuted, so that every cell keeps its value (also the missing cells between two
+		// nodes of one mode)
+		qm = two ? p->get_modes() : J(1, 0, "")
+		E = (*p->get_matrix())[pos, pos]
+		nv = p->get_nodesvar()
+		p->set_edge(E)
+		p->set_nodenames(qn)
+		if (cols(nv) == n) p->set_nodesvar(nv[pos'])
+		if (cols(qm) == n) p->set_modes(qm[pos'])
+	}
+	else {
+		nw_reorder_to_labels(p, qn)
+		if (two) p->clean_matrix_2mode()
+	}
+	if (rows(ev) > 0 & cols(ev) >= 2) {
+		inv = J(n, 1, .)
+		inv[pos] = (1::n)
+		ev[., 1] = inv[ev[., 1]]
+		ev[., 2] = inv[ev[., 2]]
+		p->set_eventlist(ev)
+	}
+	printf("{txt}{p 0 0 2}(note: network {bf:%s} has the same node names as network {bf:%s} in another order; its nodes are listed in the order of {bf:%s}){p_end}\n", p->get_name(), first->get_name(), first->get_name())
+}
+
 /*
 	Two-mode network built from an edge list: puts the mode-1 nodes first (in their order) and the mode-2 nodes after
 	them, the layout every two-mode command assumes (mode 1 = nodes 1..n1). nwfromedge numbers the nodes by sorting
@@ -13758,6 +13869,7 @@ void nwf_create_finish(real scalar id, real scalar valmode, real scalar align, s
 	if (valmode == 1) n->set_valued(1)
 	if (valmode == 2) n->set_valued(0)
 	if (align) nw_align_to_rows(n, nodenamevar, p->nws.pdefs)
+	nw_align_to_networks(n, p->nws.pdefs, nodenamevar)
 }
 end
 

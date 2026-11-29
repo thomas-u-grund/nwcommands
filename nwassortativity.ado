@@ -37,6 +37,7 @@ program nwassortativity, rclass
 	}
 	else {
 		confirm numeric variable `attribute'
+		_nwrowalign `netname'
 		mata: `attr' = st_data((1::`nodes'), "`attribute'")
 		local attrname "`attribute'"
 	}
