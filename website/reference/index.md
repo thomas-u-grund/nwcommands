@@ -214,6 +214,7 @@ complete syntax is in each package's own Stata help (`help nwsaom` etc.).
 
 - [`nwcompressobs`](nwcompressobs) --- Drop observations that no network needs
 - [`nwsync`](nwsync) --- Synchronize a network with Stata variables
+- [`nwattributes`](nwattributes) --- Node attributes: how the rows of the data belong to the nodes
 - [`nwtomata`](nwtomata) --- Return the adjacency matrix of a network
 - [`nwtomatafast`](nwtomatafast) --- Return a link to the adjacency matrix of a network
 - [`nwtostata`](nwtostata) --- Copy a Mata matrix into Stata variables

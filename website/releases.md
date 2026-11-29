@@ -13,16 +13,35 @@ The current version of each package and every release, newest first. Each entry 
 
 | Package | Current version | Released | Release notes | Package page |
 |---|---|---|---|---|
-| **nwcommands** | 3.39.0 | 26 November 2026 | [all releases of nwcommands](https://github.com/thomas-u-grund/nwcommands/releases) | [nwcommands](../nwcommands/) |
-| **nwsaom** | 1.9.2 | 22 November 2026 | [all releases of nwsaom](https://github.com/thomas-u-grund/nwsaom/releases) | [nwsaom](../nwsaom/) |
+| **nwcommands** | 3.40.0 | 29 November 2026 | [all releases of nwcommands](https://github.com/thomas-u-grund/nwcommands/releases) | [nwcommands](../nwcommands/) |
+| **nwsaom** | 1.9.3 | 29 November 2026 | [all releases of nwsaom](https://github.com/thomas-u-grund/nwsaom/releases) | [nwsaom](../nwsaom/) |
 | **nwergm** | 1.16.1 | 24 November 2026 | [all releases of nwergm](https://github.com/thomas-u-grund/nwergm/releases) | [nwergm](../nwergm/) |
 | **nwdynam** | 1.11.2 | 26 November 2026 | [all releases of nwdynam](https://github.com/thomas-u-grund/nwdynam/releases) | [nwdynam](../nwdynam/) |
 | **nwrem** | 1.7.2 | 23 November 2026 | [all releases of nwrem](https://github.com/thomas-u-grund/nwrem/releases) | [nwrem](../nwrem/) |
 | **nwalaam** | 1.4.0 | 22 November 2026 | [all releases of nwalaam](https://github.com/thomas-u-grund/nwalaam/releases) | [nwalaam](../nwalaam/) |
-| **nwlsm** | 1.0.6 | 22 November 2026 | [all releases of nwlsm](https://github.com/thomas-u-grund/nwlsm/releases) | [nwlsm](../nwlsm/) |
-| **nwsbm** | 1.1.0 | 23 November 2026 | [all releases of nwsbm](https://github.com/thomas-u-grund/nwsbm/releases) | [nwsbm](../nwsbm/) |
+| **nwlsm** | 1.0.7 | 29 November 2026 | [all releases of nwlsm](https://github.com/thomas-u-grund/nwlsm/releases) | [nwlsm](../nwlsm/) |
+| **nwsbm** | 1.1.1 | 29 November 2026 | [all releases of nwsbm](https://github.com/thomas-u-grund/nwsbm/releases) | [nwsbm](../nwsbm/) |
 
 ## All releases
+
+<a id="nwcommands-3-40-0"></a>
+<a id="nwsaom-1-9-3"></a>
+<a id="nwlsm-1-0-7"></a>
+<a id="nwsbm-1-1-1"></a>
+
+### 29 November 2026: nwcommands 3.40.0, nwsaom 1.9.3, nwlsm 1.0.7, nwsbm 1.1.1
+
+**nwcommands 3.40.0** ([release notes](https://github.com/thomas-u-grund/nwcommands/releases/tag/v3.40.0)). Please update. **A do-file may now stop** when it deletes or renames `_nwnode` and then uses the rows of the data; `nwsync` with `id()` or `byposition` gives the rows their node names again.
+
+Results that change: networks whose nodes have the same names now share one node order. Before, networks that listed the same names in different orders were compared row by row, without a message, so `nwcorrelate`, `nwqap`, `nwgenerate`, `nwreplace` and the network covariates and waves of the models could give wrong results. `nwqap, qapspp` now follows Dekker, Krackhardt and Snijders (2007), as `sna::netlm`, so its p-values differ. On data that were not in node order, `nwexpand`, `nwassortativity`, `nwmodularity`, `nwdiffuse`, `nwgenerate`, `nwname, newlabsfromvar()` and `nwspmatrix` gave wrong results.
+
+New: the help page [nwattributes](/reference/nwattributes/) explains how the rows of the data belong to the nodes. A note says when rows get node names by position. In `nwplot, interactive` the node labels are readable in small windows, with a slider for their size.
+
+**nwsaom 1.9.3** ([release notes](https://github.com/thomas-u-grund/nwsaom/releases/tag/v1.9.3)). A negative diagonal element of the derivative matrix is treated as in RSiena, with a note that names the parameter; standard errors change only in these cases. A note for `ownx(primcompress)` with a large parameter.
+
+**nwlsm 1.0.7** ([release notes](https://github.com/thomas-u-grund/nwlsm/releases/tag/v1.0.7)) and **nwsbm 1.1.1** ([release notes](https://github.com/thomas-u-grund/nwsbm/releases/tag/v1.1.1)). On data that were not in node order, positions or block labels could be written to the wrong rows, and plots could label the wrong nodes.
+
+The core Mata library is rebuilt; the plugins are unchanged. The other model packages need no update.
 
 <a id="nwcommands-3-39-0"></a>
 <a id="nwdynam-1-11-2"></a>

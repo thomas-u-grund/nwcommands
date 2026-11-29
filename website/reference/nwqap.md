@@ -89,7 +89,11 @@ Krackhardt, David. (1988). "Predicting with Networks: Nonparametric Multiple Reg
 
 Plain MR-QAP's own standard permutation test (the default, no `qapspp`) permutes the WHOLE dependent network at once and refits the FULL model on every permuted draw - a valid test that a variable has SOME association with the outcome, but not a valid test that it has an association *net of the other independent variables*, since permuting the whole network scrambles every variable's own relationship to it simultaneously, not just the one being tested. This is exactly the "QAP partialling" problem Krackhardt (1987) originally identified.
 
-`qapspp` instead follows the double semi-partialling (DSP) of Dekker, Krackhardt & Snijders (2007, "Sensitivity of MRQAP Tests to Collinearity and Autocorrelation Conditions", *Psychometrika* 72(4)). For each independent variable *x_k* in turn, *x_k* is regressed by OLS on all the other independent variables, and the rows and columns of the matrix of these residuals are permuted together, so that the permuted *x_k* stays unrelated to the other variables. `nwqap` also residualizes the dependent network on the other independent variables; each permutation draw is the OLS slope of the residualized dependent network on the permuted residuals of *x_k*, and the observed statistic is the same slope on the unpermuted residuals. By the Frisch-Waugh-Lovell theorem the observed statistic equals *x_k*'s coefficient in an OLS regression on all the independent variables, so residualizing the dependent network does not change it. Dekker et al. do not residualize the dependent network: they regress it on the permuted residuals together with the other variables. For a permuted draw the two slopes share the same numerator and differ only in the denominator (the permuted residuals are not exactly uncorrelated with the other variables), so the draws are nearly the same, those of `nwqap` being if anything slightly smaller in absolute value. The statistic is the partial OLS coefficient, not its t-statistic; Dekker et al. found that all MRQAP methods perform better with a pivotal statistic such as t. The p-value is much less sensitive to collinearity among the independent networks than the plain permutation test. It is computed for every independent-variable coefficient (the constant's own p-value is left as the plain single-permutation result, since double semi-partialling is not defined for an intercept). Semi-partialling is always an OLS fit, regardless of which `type()` the main model used, so for a logit or probit model the tested statistic is not the printed coefficient, which is on another scale; the printed coefficients are those of the model.
+`qapspp` instead uses the double semi-partialling (DSP) of Dekker, Krackhardt and Snijders (2007, "Sensitivity of MRQAP Tests to Collinearity and Autocorrelation Conditions", *Psychometrika* 72(4)). For each independent variable *x_k* in turn, *x_k* is regressed by ordinary least squares on the other independent variables and a constant, and the rows and columns of the matrix of residuals are permuted together. The unchanged dependent network is then regressed on the other independent variables, the constant and the permuted residuals, and the *t* statistic of the permuted residuals is kept. The observed *t* statistic comes from the same regression with the residuals not permuted; it is the *t* statistic of *x_k* in the linear regression on all independent variables. The p-value is two-sided: the share of permutation statistics at least as large in absolute value, with the observed one counted as one more draw. The *t* statistic is used because it is asymptotically pivotal; Dekker et al. found that permutation tests of this kind behave better with it than with the coefficient itself. This is the procedure of `netlm(..., nullhyp = "qapspp")` in the R package `sna`.
+
+The observed *t* statistics are stored in `e(dsp_t)`. They are not to be compared with a *t* table, and the printed table does not show them. `e(V)` holds, on its diagonal, the variance of the permutation distribution of each linear coefficient. The constant keeps the p-value of the plain permutation, because semi-partialling is not defined for it. The test is always a linear one, whatever `type()` is: for a logit or probit model the printed coefficients are those of the model, and the p-values come from the linear regression.
+
+Up to nwcommands 3.39.0, `qapspp` also residualized the dependent network and compared coefficients instead of *t* statistics. Its p-values differ from those of the present version.
 
 ## Network types
 
@@ -157,6 +161,7 @@ This example shows that two individuals are more likely to be friends at time2 (
 - **e(b)** --- coefficient vector
 - **e(V)** --- diagonal matrix of QAP-permutation coefficient variances
 - **e(pvalues)** --- matrix with QAP p-values, in the same column order as **e(b)**
+- **e(dsp_t)** --- with `qapspp`: the observed t statistics of the independent variables
 
 ## See also
 
@@ -164,4 +169,4 @@ This example shows that two individuals are more likely to be friends at time2 (
 
 ---
 
-*nwcommands version 3.39.0, 26 November 2026* ([check your installed version](nwversion))
+*nwcommands version 3.40.0, 29 November 2026* ([check your installed version](nwversion))

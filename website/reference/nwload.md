@@ -92,8 +92,8 @@ The command works the same for every network type (see [nwnetworktypes](nwnetwor
 
 ## See also
 
-- [nwcurrent](nwcurrent), [nwsync](nwsync), [nwuse](nwuse), [nwimport](nwimport), [feasible network sizes](nwintro)
+- [nwattributes](nwattributes), [nwcurrent](nwcurrent), [nwsync](nwsync), [nwuse](nwuse), [nwimport](nwimport), [feasible network sizes](nwintro)
 
 ---
 
-*nwcommands version 3.39.0, 26 November 2026* ([check your installed version](nwversion))
+*nwcommands version 3.40.0, 29 November 2026* ([check your installed version](nwversion))
