@@ -288,9 +288,40 @@ nwset, mat((0,1,0,1,0\1,0,1,0,1\0,1,0,0,1\1,0,0,0,0\0,1,1,0,0)) name(iv1spp2) un
 nwset, mat((0,0,1,0,1\0,0,0,1,0\1,0,0,1,0\0,1,1,0,1\1,0,0,1,0)) name(iv2spp2) undirected labs(A,B,C,D,E)
 nwset, mat((0,3,1,2,0\3,0,2,0,1\1,2,0,1,2\2,0,1,0,0\0,1,2,0,0)) name(wdvspp2) undirected labs(A,B,C,D,E)
 
+* these two predictors are complements (collinear with the constant): the command must run and give no
+* p-value for them
+nwqap wdvspp2 iv1spp2 iv2spp2, permutations(50) type(regress) qapspp
+mat p_col = e(pvalues)
+assert missing(p_col[1,1]) & missing(p_col[1,2])
+
+nwclear
+nwset, mat((0,1,0,1,0\1,0,1,0,1\0,1,0,0,1\1,0,0,0,0\0,1,1,0,0)) name(iv1spp2) undirected labs(A,B,C,D,E)
+nwset, mat((0,1,1,0,1\1,0,0,1,0\1,0,0,1,0\0,1,1,0,0\1,0,0,0,0)) name(iv2spp2) undirected labs(A,B,C,D,E)
+nwset, mat((0,3,1,2,0\3,0,2,0,1\1,2,0,1,2\2,0,1,0,0\0,1,2,0,0)) name(wdvspp2) undirected labs(A,B,C,D,E)
+
 nwqap wdvspp2 iv1spp2 iv2spp2, permutations(100) type(regress) qapspp
+* the observed statistic is the t statistic of the linear regression on all predictors
+mat t_dsp = e(dsp_t)
 mat b_dsp_2iv = e(b)
 mat p_dsp_2iv = e(pvalues)
+preserve
+clear
+mata: Y = st_matrix("t_dsp")
+set obs 25
+generate i = ceil(_n/5)
+generate j = mod(_n-1, 5) + 1
+foreach v in wdvspp2 iv1spp2 iv2spp2 {
+	nwtomata `v', mat(M)
+	generate double `v' = .
+	forvalues r = 1/25 {
+		mata: st_store(`r', "`v'", M[st_data(`r', "i"), st_data(`r', "j")])
+	}
+}
+drop if i == j
+quietly regress wdvspp2 iv1spp2 iv2spp2
+assert reldif(_b[iv1spp2] / _se[iv1spp2], t_dsp[1,1]) < 1e-8
+assert reldif(_b[iv2spp2] / _se[iv2spp2], t_dsp[1,2]) < 1e-8
+restore
 mata: assert(all(st_matrix("p_dsp_2iv") :>= 0 :& st_matrix("p_dsp_2iv") :<= 1))
 
 nwqap wdvspp2 iv1spp2 iv2spp2, permutations(20) type(regress)

@@ -78,8 +78,15 @@ program nwconstraint
 	}
 	if "`name'" != "" local options `"name(`name') `options'"'
 	if "`replace'" != "" local options `"replace `options'"'
+	// the new network carries the node names of the source, unless labs() names them
+	if strpos(`"`options'"', "labs(") == 0 {
+		tempname nm
+		mata: `nm' = `netobj'->get_nodenames()
+		local options `"`options' nodenames(`nm')"'
+	}
 	nwset, mat(`c') `options'
 	capture mata: mata drop `c'
+	capture mata: mata drop `nm'
 end
 
 capture mata mata drop nw_fastconstraint()

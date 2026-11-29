@@ -143,7 +143,7 @@ program nwlattice
 	}
 	
 	mata: st_rclear()
-	nwset, mat(__nwlattice_newmat) vars(`latticevars') name(`name') `undirected' labs(`labs')
+	nwset, mat(__nwlattice_newmat) vars(`latticevars') name(`name') `undirected' labs(`labs') nwgenerated
 	if "`xvars'" == "" {
 		nwload `randomname', xvars
 	}

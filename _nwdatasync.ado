@@ -8,13 +8,31 @@ program _nwdatasync
 	_return hold `__nwds_r'
 	capture noisily _nwdatasync_work `0'
 	local __nwds_rc = _rc
+	// mark the data as holding node names, so that a later loss of _nwnode can be told from data that never had them
+	if !`__nwds_rc' _nwmarknamed
 	_return restore `__nwds_r'
 	if `__nwds_rc' exit `__nwds_rc'
 end
 
+capture program drop _nwmarknamed
+program _nwmarknamed
+	// sets the characteristic _dta[nwnamed] when _nwnode holds names. clear and drop _all remove it; keep, drop
+	// of variables, sort and save keep it. The r() results of the caller are left alone.
+	capture confirm string variable _nwnode, exact
+	if _rc {
+		capture confirm number 0
+		exit
+	}
+	tempname held
+	_return hold `held'
+	qui count if _nwnode != ""
+	if r(N) > 0 char _dta[nwnamed] 1
+	_return restore `held'
+end
+
 capture program drop _nwdatasync_work
 program _nwdatasync_work
-	syntax [anything(name=netname)] [, force overwrite generate(string) on off]
+	syntax [anything(name=netname)] [, force overwrite generate(string) on off silent declare]
 	unw_defs
 	if "`on'" != "" {
 		di "{txt}Switching datasync on."
@@ -51,6 +69,34 @@ program _nwdatasync_work
 		exit
 	}
 	
+	// Data of the user whose node names were removed (characteristic _dta[nwnamed] set, variable _nwnode absent or
+	// blank: renamed, deleted, blanked or left out by keep). Their rows may have moved, so names are never given back
+	// by position: a command that needs the rows stops, and the user brings the names back with nwsync (see help
+	// nwattributes). Declaring a network still creates it, without naming the rows. Data that never had names are
+	// not concerned: their rows are named by position (with a note).
+	if "`overwrite'" == "" & `nodes' > 0 & _N > 0 & `"`: char _dta[nwnamed]'"' != "" {
+		local __nwds_blank 1
+		capture confirm string variable `nw_nodename', exact
+		if _rc == 0 {
+			qui count if `nw_nodename' != ""
+			if r(N) > 0 local __nwds_blank 0
+		}
+		if `__nwds_blank' {
+			mata: st_local("__nwds_own", strofreal(nw_sync_uservars(`netobj'->get_nodesvar())))
+			if `__nwds_own' {
+				if "`declare'" != "" {
+					if substr("`netname'", 1, 2) != "__" noisily di as txt "{p 0 0 2}(note: the node names of the data were removed (variable {bf:_nwnode}), so the rows are not matched to network {bf:`netname'}. Bring the names back with {bf:nwsync}; see {help nwattributes##lost}.){p_end}"
+					exit
+				}
+				di as err "{p 0 0 2}the node names of the data were removed (variable {bf:_nwnode} is missing or empty), so the rows cannot be matched to the nodes of network {bf:`netname'}. Bring the names back first:{p_end}"
+				di as err "{p 4 8 2}{bf:nwsync `netname', id(}{it:varname}{bf:)} if a variable holds the node name of each row; this is also right after sorting{p_end}"
+				di as err "{p 4 8 2}{bf:nwsync `netname', byposition} only if row {it:i} is node {it:i}: the rows were not sorted, dropped or added since they were in node order{p_end}"
+				di as err "{p 0 0 2}If neither applies, load your data again and merge them by node name; see {help nwattributes##lost}.{p_end}"
+				exit 459
+			}
+		}
+	}
+
 	set more off
 	tempfile f
 	tempname nodename
@@ -143,6 +189,24 @@ program _nwdatasync_work
 		}
 	}
 
+	// two rows with the name of one node: the rows cannot be matched to the nodes (keeping both would move every
+	// later row down by one, so that node i would read the variables of node i-1)
+	capture confirm string variable `nw_nodename', exact
+	if _rc == 0 {
+		mata: st_local("__nwds_dup", nw_sync_duplicate(`netobj'->get_nodenames(), "`nw_nodename'"))
+		if `"`__nwds_dup'"' != "" {
+			di as err `"{p 0 0 2}node {bf:`__nwds_dup'} of network {bf:`netname'} is in more than one row of the data (variable {bf:`nw_nodename'}), so the rows cannot be matched to the nodes. The data must have one row per node: drop the extra rows, or reshape the data to wide form.{p_end}"'
+			exit 459
+		}
+	}
+	// whether the data hold variables of the user, which the two notes below are about
+	mata: st_local("__nwds_uservars", strofreal(nw_sync_uservars(`netobj'->get_nodesvar())))
+	local __nwds_rows = _N
+	local __nwds_bypos 0
+	// set by nw_name_rows() when the rows got their names before the new network was reordered
+	if "$NW_BYPOS" == "`netname'" local __nwds_bypos 1
+	macro drop NW_BYPOS
+
 	preserve
 	drop _all
 
@@ -216,6 +280,7 @@ program _nwdatasync_work
 	if (`__nwds_all_blank') {
 		if (`=_N' == `__nwds_nodes' & `=_N' > 0) {
 			qui getmata `nw_nodename' = `nodename', force replace
+			local __nwds_bypos 1
 		}
 		else if (!`__nwds_var_exists') {
 			qui gen str40 `nw_nodename' = ""
@@ -233,6 +298,26 @@ program _nwdatasync_work
 	qui gen long `__order' = _n
 
 	qui merge n:1 (`nw_nodename') using `f', generate(`current')
+	qui count if `current' == 2
+	local __nwds_added = r(N)
+
+	// The notes are about the user's networks. Not shown: for the temporary networks of other commands; with option
+	// silent (nwset, when the node names were made up or come from the data themselves, so that rows can only be
+	// matched by position). The note about added rows only when at least half of the nodes found their row: otherwise
+	// the data are about other nodes, as when one works with several networks.
+	if "`silent'" != "" | substr("`netname'", 1, 2) == "__" local __nwds_uservars 0
+	if `__nwds_added' * 2 > `__nwds_nodes' local __nwds_added 0
+
+	if `__nwds_uservars' {
+		if `__nwds_bypos' {
+			noisily di as txt "{p 0 0 2}(note: the data had no node names, so the names of network {bf:`netname'} are given to the `__nwds_rows' rows in the order the rows have now: row i is taken to be node i. If that is not so, load your data again and add them by node name; see {help nwattributes}.){p_end}"
+		}
+		else if `__nwds_added' > 0 & `__nwds_rows' > 0 {
+			local __nwds_s = cond(`__nwds_added' == 1, "node of network {bf:`netname'} had", "nodes of network {bf:`netname'} had")
+			local __nwds_r2 = cond(`__nwds_added' == 1, "a row was added", "rows were added")
+			noisily di as txt "{p 0 0 2}(note: `__nwds_added' `__nwds_s' no row in the data; `__nwds_r2', with your variables missing. Check the spelling in {bf:`nw_nodename'} if you expected a match; see {help nwattributes}.){p_end}"
+		}
+	}
 
 	qui replace `current' = (`current' != 1)
 	gsort -`current' +`nodeindex' +`__order'
@@ -280,6 +365,8 @@ program _nwdatasync_work
 end
 
 capture mata: mata drop nw_sync_state()
+capture mata: mata drop nw_sync_duplicate()
+capture mata: mata drop nw_sync_uservars()
 capture mata: mata drop check_signatures()
 mata:
 // 1 when the dataset has exactly n rows and the string variable v holds, row by row, the n node names (none blank);
@@ -292,6 +379,48 @@ real scalar nw_sync_state(string rowvector names, string scalar v, real scalar n
 	if (st_nobs() == 0) {
 		if (vtype != "str40" | max(strlen(names)) > 40) return(0)
 		return(2)
+	}
+	return(0)
+}
+
+// the first node name that two rows of the string variable v hold; "" when there is none
+string scalar nw_sync_duplicate(string rowvector names, string scalar v) {
+	string colvector id, s
+	real colvector dup
+	transmorphic A
+	real scalar i, n
+	if (st_nobs() < 2) return("")
+	id = st_sdata(., v)
+	id = select(id, id :!= "")
+	n = rows(id)
+	if (n < 2) return("")
+	s = sort(id, 1)
+	dup = s[(2::n)] :== s[(1::n-1)]
+	if (!any(dup)) return("")
+	s = select(s[(2::n)], dup)
+	A = asarray_create()
+	for (i = 1; i <= cols(names); i++) asarray(A, names[i], 1)
+	for (i = 1; i <= rows(s); i++) {
+		if (asarray_contains(A, s[i])) return(s[i])
+	}
+	return("")
+}
+
+// 1 when the data hold a variable of the user: not one of the package (_nw*, temporary variables, copies that
+// nwload made) and not one of the network's own node variables
+real scalar nw_sync_uservars(string rowvector nodesvar) {
+	real scalar i
+	string scalar v
+	transmorphic A
+	if (st_nobs() == 0) return(0)
+	A = asarray_create()
+	for (i = 1; i <= cols(nodesvar); i++) asarray(A, nodesvar[i], 1)
+	for (i = 1; i <= st_nvar(); i++) {
+		v = st_varname(i)
+		if (substr(v, 1, 3) == "_nw" | substr(v, 1, 2) == "__") continue
+		if (asarray_contains(A, v)) continue
+		if (st_global(v + "[nwload]") != "") continue
+		return(1)
 	}
 	return(0)
 }

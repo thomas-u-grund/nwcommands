@@ -1,7 +1,7 @@
 
 capture program drop nwset	
 program nwset
-syntax [varlist (default=none)][, valued unvalued nodenames(string) overwrite REPLACE bipartite TWOmode biprownames(varname) selfloop labs(string) vars(string) keeporiginal xvars clear nwclear nooutput edgelist name(string) labsfromvar(string) edgelabs(string asis) detail mat(string) undirected directed time(varname) interval(varlist min=2 max=2) eventtime(varname) dropvars]
+syntax [varlist (default=none)][, valued unvalued nodenames(string) overwrite REPLACE bipartite TWOmode biprownames(varname) selfloop labs(string) vars(string) keeporiginal xvars clear nwclear nooutput edgelist name(string) labsfromvar(string) edgelabs(string asis) detail mat(string) undirected directed time(varname) interval(varlist min=2 max=2) eventtime(varname) dropvars nwgenerated]
 	// _nwsyntax (called below) redefines the locals valued/directed: keep the options
 	local __optvalued "`valued'"
 	// a network name must be a valid Stata name of at most 32 characters (refused before anything is changed)
@@ -436,7 +436,14 @@ if "`overwrite'" != "" local replace "replace"
 				if "`__optvalued'" != "" local __nwset_valmode 1
 				if "`__optunvalued'" != "" local __nwset_valmode 2
 				mata: nwf_create_finish(`id', `__nwset_valmode', 1, "`nw_nodename'")
-				_nwdatasync
+				// the names of this route are made up. Variables of the user get them by position: say so, unless
+				// a generator of the package declares the network (option nwgenerated)
+				if "`nwgenerated'" == "" {
+					_nwdatasync, declare
+				}
+				else {
+					_nwdatasync, silent declare
+				}
 				exit
 			}
 		}
@@ -751,7 +758,9 @@ if "`overwrite'" != "" local replace "replace"
 			mata: st_local("notvalid", strofreal(cols(`__nwnodenames') != cols(`__nwnew')))
 		}
 
+		local __nwset_named = 1
 		if (("`labs'" == "" & "`labsfromvar'" == "") | `notvalid' != 0) {
+			if "`nodenames'" == "" local __nwset_named = 0
 			mata: `__nwnodenames' = (J(rows(`__nwnew'),1,"`cDftNodepref'") + get_node_suffix(rows(`__nwnew')))'
 			// An unlabelled network whose size matches the node set
 			// already in the data takes that node set's labels in row
@@ -880,9 +889,17 @@ if "`overwrite'" != "" local replace "replace"
 		// already in memory.  Ties are unchanged (nodes keep their
 		// labels).  See nw_align_to_rows() in unw_core.do.
 		// set_valued(check_valued()), the valued()/unvalued() override and (one-mode) the alignment, in one statement
+		// it then takes the node order of a network with the same names (nw_align_to_networks() in unw_core.do)
 		mata: nwf_create_finish(`id', `__nwset_valmode', "`bipartite'" == "", "`nw_nodename'")
 		
-		_nwdatasync
+		// a note about the rows for a network declared apart from the data's variables: with names of its own, or
+		// from a matrix without names unless a generator of the package declares it (option nwgenerated)
+		if (`__nwset_named' | (`"`mat'"' != "" & "`nwgenerated'" == "")) & "`varlist'`labsfromvar'" == "" {
+			_nwdatasync, declare
+		}
+		else {
+			_nwdatasync, silent declare
+		}
 	}
 	
 	 capture mata: mata drop __nwset_mode1

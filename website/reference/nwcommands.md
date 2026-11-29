@@ -8,6 +8,10 @@ search_exclude: false
 
 # `nwcommands`
 
+## Node attributes
+
+Node attributes are ordinary Stata variables: **row i of the data belongs to node i of the network**, and the variable `_nwnode` holds the node's name. Declare the network first, then merge attributes by name, and do not rename or edit `_nwnode`. [nwattributes](nwattributes) explains this in full: the node order, what happens after `sort` and `merge`, and how several networks share the data. **Read it before analyzing your own data.**
+
 ## Installation
 
 If you have installed only the package `nwcommands` so far, `nwinstall, all` downloads the commands, help files and dialog boxes; see [nwinstall](nwinstall). [nwversion](nwversion) shows the installed version.
@@ -30,4 +34,4 @@ Questions and bug reports: browse "https://nwcommands.org/help/". How to cite: [
 
 ---
 
-*nwcommands version 3.39.0, 26 November 2026* ([check your installed version](nwversion))
+*nwcommands version 3.40.0, 29 November 2026* ([check your installed version](nwversion))

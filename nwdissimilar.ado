@@ -102,7 +102,7 @@ program nwdissimilar
 			capture mata mata drop `__nwdis_names'
 		}
 		else {
-			nwset, mat(__nwdissim) name(`name') selfloop undirected `labs' `vars'
+			nwset, mat(__nwdissim) name(`name') selfloop undirected `labs' `vars' nwgenerated
 		}
 		capture mata mata drop __nwdissim
 		if "`xvars'" != "" {
@@ -142,7 +142,7 @@ program nwdissimilar
 		capture mata mata drop `__nwdis_names'
 	}
 	else {
-		nwset, mat(__nwdissim) name(`name') selfloop `labs' `vars'
+		nwset, mat(__nwdissim) name(`name') selfloop `labs' `vars' nwgenerated
 	}
 	capture mata mata drop __nwdissim
 	if "`xvars'" != "" {

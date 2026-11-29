@@ -4,7 +4,7 @@
 *! list holds each tie in both directions.
 capture program drop _nwsetsparse
 program _nwsetsparse
-	syntax , TRIplets(string) NODes(integer) NAME(string) [NODENAMES(string) labs(string) undirected selfloop]
+	syntax , TRIplets(string) NODes(integer) NAME(string) [NODENAMES(string) labs(string) undirected selfloop nonodealign]
 
 	unw_defs
 	_nwreservedname `"`name'"'
@@ -46,6 +46,12 @@ program _nwsetsparse
 	}
 	mata: `netobj'->set_valued(`netobj'->check_valued())
 	mata: nw_align_to_rows(`netobj', "`nw_nodename'", `nws'.pdefs)
-	_nwdatasync
+	if "`nodealign'" == "" mata: nw_align_to_networks(`netobj', `nws'.pdefs, "`nw_nodename'")
+	if `"`labs'"' != "" | "`nodenames'" != "" {
+		_nwdatasync, declare
+	}
+	else {
+		_nwdatasync, silent declare
+	}
 	capture mata: mata drop `__nwnodenames'
 end

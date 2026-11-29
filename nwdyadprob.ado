@@ -163,7 +163,7 @@ program nwdyadprob
 				capture mata: `__nwnew' = `__nwnew' :* `w'
 				capture mata: mata drop `w'
 			}
-			nwset, mat(`__nwnew') name(`name') `labs' `xvars'
+			nwset, mat(`__nwnew') name(`name') `labs' `xvars' nwgenerated
 
 			if "`undirected'" != "" {
 				nwsym `dyadname'
@@ -287,7 +287,7 @@ program nwdyadprob
 		// held while preserved, so that it gets the same node labels as
 		// `_tempdyad' did and the rows are not re-sorted on restore
 		restore
-		nwset, mat(`__densemat') name(`name') `labs' `xvars'
+		nwset, mat(`__densemat') name(`name') `labs' `xvars' nwgenerated
 		mata: mata drop `__densemat'
 		}
 		local __nwdp_rc = _rc

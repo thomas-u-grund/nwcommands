@@ -228,6 +228,10 @@ program nwdropnodes
 		_nwtemporal put `netname', filter
 		_nwtemporal drop
 	}
+	// the remaining names can be those of another network: take its node order, now that the variables are written
+	_nwsyntax `netname'
+	mata: nw_align_to_networks(`netobj', __nw.nws.pdefs)
+	if "`netonly'" == "" qui _nwsyncrows `netname'
 	mata: st_rclear()
 	nwcompressobs
 	if "`__dnprivate'" != "" capture mata: mata drop `keepmat'

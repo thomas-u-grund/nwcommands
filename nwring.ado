@@ -91,7 +91,7 @@ program nwring
 			capture mata: `__nwnew' = `__nwnew' :* `w'
 		}
 		mata: st_rclear()
-		nwset, mat(`__nwnew') labs(`labs') name(`name') `undirected'
+		nwset, mat(`__nwnew') labs(`labs') name(`name') `undirected' nwgenerated
 	}
 	if "`xvars'" == "" {
 		nwload, xvars

@@ -344,6 +344,8 @@ program nwtoedge
 		merge m:n (`nw_nodename') using `tofile', nogenerate 
 	}
 	qui capture drop `nw_nodename'
+	// an edge list has no node rows: the data are not data that lost their node names
+	char _dta[nwnamed]
 	sort `ego' `alter'
 	qui if "`compress'" != "" {
 		tempvar t

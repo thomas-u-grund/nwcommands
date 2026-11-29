@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 3.39.0  26nov2026}{...}
+{* *! version 3.40.0  29nov2026}{...}
 {phang}
 {help nwcommands:NW-2 topical} {hline 2} Topical list of network commands
 
@@ -51,7 +51,7 @@
 {p2col:    {bf:{help nwexport }}}Export a network as a Pajek, UCINET, GML or edge list file{p_end}
 {p2col:    {bf:{help nwfromedge }}}Import network data from an edge list{p_end}
 {p2col:    {bf:{help nwimport }}}Import a network from a Pajek, UCINET, GML or edge list file{p_end}
-{p2col:    {bf:{help nwnetworkdata }}}Import the networks of the R package networkdata (Schoch) from GitHub{p_end}
+{p2col:    {bf:{help nwnetworkdata }}}Import the networks of the networkdata collection (R package by David Schoch) from GitHub{p_end}
 {p2col:    {bf:{help nwsave }}}Save network data in a file{p_end}
 {p2col:    {bf:{help nwset }}}Declare data to be network data{p_end}
 {p2col:    {bf:{help nwtoedge }}}Convert a network to an edge list{p_end}
@@ -99,6 +99,7 @@
 {p2col:    {bf:{help nw2project }}}One-mode projection of a two-mode network{p_end}
 {p2col:    {bf:{help nwaddnodes }}}Add nodes to network{p_end}
 {p2col:    {bf:{help nwattime }}}Static graph view of a temporal network at a given time{p_end}
+{p2col:    {bf:{help nwattributes }}}Node attributes: how the rows of the data belong to the nodes{p_end}
 {p2col:    {bf:{help nwbackbone }}}Backbone extraction for valued networks and two-mode projections{p_end}
 {p2col:    {bf:{help nwcollapse }}}Collapse a network{p_end}
 {p2col:    {bf:{help nwdichotomize }}}Dichotomize a network at a threshold{p_end}
@@ -284,4 +285,4 @@ Which package do you need? See {browse "https://nwcommands.org/which-package/"}.
 {p2colreset}{...}
 
 {hline}
-{pstd}{it:nwcommands version 3.39.0, 26 November 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.40.0, 29 November 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

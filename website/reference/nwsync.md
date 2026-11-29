@@ -18,13 +18,17 @@ nwsync
 [netname]
 [,
 label
-fromstata]
+fromstata
+id(varname)
+byposition]
 ```
 
 | | |
 |---|---|
-| `label` | Sync the node labels |
+| `label` | Put the rows of the data back into the node order |
 | `fromstata` | Change the direction of the sync |
+| `id(varname)` | Restore removed node names from a variable |
+| `byposition` | Restore removed node names: row *i* is node *i* |
 
 ## Description
 
@@ -34,7 +38,11 @@ Networks ultimately exist as Mata objects. However, one can also load them as St
 
 `fromstata` Change the direction of the sync, i.e. the network is updated based on the Stata variables that represent the network.
 
-`label` Run an additional [_nwdatasync](_nwdatasync) alignment pass (matching node identity against **_nwnode**) before the normal variable sync below. There is no separate node-label concept or **_nodelab** variable in this package - a node's name (see [nwnoderename](nwnoderename)) is its only label, and this option does not sync it.
+`label` First put the rows of the data back into the node order of the network, matching each row to its node by the variable `_nwnode`; each row keeps its values. Use it after `sort` or `merge`. See [nwattributes](nwattributes). The option does not change any node name (see [nwnoderename](nwnoderename)).
+
+`id(varname)` Use when the variable `_nwnode` was removed or renamed. *varname* holds the node name of each row; `_nwnode` is made from it and the rows are put into the node order. It does not matter how the rows are sorted. A node name in two rows is an error, and nothing is changed; values that are no node of the network are reported. A numeric *varname* also matches the names n1, n2, ... that [nwset](nwset) gives to numeric identifiers. See [nwattributes](nwattributes).
+
+`byposition` Use when `_nwnode` was removed, no variable holds the node names, and the rows are still in node order: row *i* gets the name of node *i*. The data must have one row per node. The command cannot tell whether the rows were sorted in the meantime; if they were, attributes end up on the wrong nodes.
 
 ## Remarks
 
@@ -59,8 +67,8 @@ The command works the same for every network type (see [nwnetworktypes](nwnetwor
 
 ## See also
 
-- [nwload](nwload), [nwreplace](nwreplace), [nwname](nwname)
+- [nwattributes](nwattributes), [nwload](nwload), [nwreplace](nwreplace), [nwname](nwname)
 
 ---
 
-*nwcommands version 3.39.0, 26 November 2026* ([check your installed version](nwversion))
+*nwcommands version 3.40.0, 29 November 2026* ([check your installed version](nwversion))

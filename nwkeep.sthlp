@@ -71,4 +71,4 @@ nothing; {help nwdrop} removes a network):
 	{cmd:. nwsummarize net3}
 
 {hline}
-{pstd}{it:nwcommands version 3.39.0, 26 November 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.40.0, 29 November 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

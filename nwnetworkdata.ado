@@ -987,7 +987,7 @@ program _nwnd_build, rclass
 	local dirflag = cond(`directed' & !`twomode', "forcedirected", "undirected")
 	local loopflag = cond(`loops', "selfloop", "")
 	local valflag = cond(`valued', "valued", "unvalued")
-	nwfromedge __a __b __v, name(`target') `replace' `dirflag' `loopflag' `valflag'
+	nwfromedge __a __b __v, name(`target') `replace' `dirflag' `loopflag' `valflag' nonodealign
 	// the real node labels (nwfromedge names the nodes n1, n2, ...)
 	_nwsyntax `target', other(other)
 	mata: `othernetobj'->set_nodenames(__nwnd_lab)
@@ -996,6 +996,7 @@ program _nwnd_build, rclass
 		mata: `othernetobj'->set_modes(strofreal(__nwnd_mode))
 		mata: `othernetobj'->clean_matrix_2mode()
 	}
+	mata: nw_align_to_networks(`othernetobj', __nw.nws.pdefs)
 	qui nwload `target', labelonly overwrite
 	mata: mata drop __nwnd_lab
 	mata: mata drop __nwnd_mode

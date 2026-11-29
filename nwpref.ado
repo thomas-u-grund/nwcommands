@@ -112,7 +112,7 @@ program nwpref
 		// depends on this working correctly to produce the network under
 		// the caller's chosen name at all.
 		mata: st_rclear()
-		nwset, mat(`__nwnew') name(`name') `undirected' labs(`labs')
+		nwset, mat(`__nwnew') name(`name') `undirected' labs(`labs') nwgenerated
 	}
 	if "`xvars'" == "" {
 		nwload, xvars

@@ -87,6 +87,8 @@ program _nwexpnetexp
 				local found = 1
 				local exp = subinword(`"`exp'"', `"`x'"', "(*`netobj'->get_matrix()) ",1)
 				local last_netobj `netobj'
+				if "`__nwx_net'" == "" local __nwx_net `netname'
+				local __nwx_nets `__nwx_nets' `netname'
 			}
 			if "`nnodes'" == "" {
 				local nnodes `nodes'
@@ -132,6 +134,15 @@ program _nwexpnetexp
 			}
 		}
 	}
+
+	// a Stata variable in the expression is read by row, row i for node i: the rows must be in the node order of the
+	// network (after sort or merge they need not be)
+	if `stataVars' > 0 & "`__nwx_net'" != "" {
+		_nwrowalign `__nwx_net'
+	}
+
+	// networks with other node names are combined node by node: say so
+	if `: word count `__nwx_nets'' > 1 _nwposnote `__nwx_nets'
 
 	local exp = `" J(`nnodes',`nnodes',1) :* `exp'"'
 	c_local netexp `"`exp'"'

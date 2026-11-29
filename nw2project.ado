@@ -98,6 +98,7 @@ program nw2project, rclass
 	mata: `netobj'->set_name("`name'")
 	mata: `netobj'->set_directed(0)
 	mata: `netobj'->set_edge_from_triplets(`__nw_edges'[.,1], `__nw_edges'[.,2], `__nw_edges'[.,3], 0)
+	mata: nw_align_to_networks(`netobj', __nw.nws.pdefs)
 	mata: `netobj'->set_valued(1)
 	mata: `netobj'->set_provenance(`"`provnote'"')
 

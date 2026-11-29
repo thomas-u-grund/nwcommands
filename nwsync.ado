@@ -2,9 +2,17 @@
 capture program drop nwsync
 program def nwsync
 	version 9
-	syntax [anything(name=netname)],[ label fromstata]
+	syntax [anything(name=netname)],[ label fromstata id(varname) byposition]
 	
+	// (_nwsyntax sets a local id, the number of the network)
+	local idvar `id'
 	_nwsyntax `netname', max(1)
+	if "`idvar'" != "" | "`byposition'" != "" {
+		_nwrestorenames `netname', id(`idvar') `byposition'
+		_nwsyntax `netname', max(1)
+		_nwdatasync `netname'
+		exit
+	}
 	if "`label'" != "" {
 		_nwdatasync `netname'
 	}

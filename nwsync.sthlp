@@ -17,13 +17,17 @@
 [{it:{help netname}}]
 [{cmd:,}
 {opt label}
-{opt fromstata}]
+{opt fromstata}
+{opt id(varname)}
+{opt byposition}]
 
 {synoptset 20 tabbed}{...}
 {synopthdr}
 {synoptline}
-{synopt:{opt label}}Sync the node labels{p_end}
+{synopt:{opt label}}Put the rows of the data back into the node order{p_end}
 {synopt:{opt fromstata}}Change the direction of the sync{p_end}
+{synopt:{opt id(varname)}}Restore removed node names from a variable{p_end}
+{synopt:{opt byposition}}Restore removed node names: row {it:i} is node {it:i}{p_end}
 {synoptline}
 {p2colreset}{...}
 
@@ -51,10 +55,23 @@ Stata variables that represent the network.
 {p_end}
 
 {phang}
-{opt label} Run an additional {help _nwdatasync} alignment pass (matching node identity against
-{bf:_nwnode}) before the normal variable sync below. There is no separate node-label concept or
-{bf:_nodelab} variable in this package - a node's name (see {help nwnoderename}) is its only label,
-and this option does not sync it.
+{opt label} First put the rows of the data back into the node order of the network, matching each row to its
+node by the variable {cmd:_nwnode}; each row keeps its values. Use it after {help sort} or {help merge}. See
+{help nwattributes}. The option does not change any node name (see {help nwnoderename}).
+{p_end}
+
+{phang}
+{opt id(varname)} Use when the variable {cmd:_nwnode} was removed or renamed. {it:varname} holds the node name
+of each row; {cmd:_nwnode} is made from it and the rows are put into the node order. It does not matter how the
+rows are sorted. A node name in two rows is an error, and nothing is changed; values that are no node of the
+network are reported. A numeric {it:varname} also matches the names n1, n2, ... that {help nwset} gives to
+numeric identifiers. See {help nwattributes##lost}.
+{p_end}
+
+{phang}
+{opt byposition} Use when {cmd:_nwnode} was removed, no variable holds the node names, and the rows are still
+in node order: row {it:i} gets the name of node {it:i}. The data must have one row per node. The command cannot
+tell whether the rows were sorted in the meantime; if they were, attributes end up on the wrong nodes.
 {p_end}
 
 
@@ -84,7 +101,7 @@ The command works the same for every network type (see {help nwnetworktypes}). {
 
 {title:See also}
 
-	{help nwload}, {help nwreplace}, {help nwname}
+	{help nwattributes}, {help nwload}, {help nwreplace}, {help nwname}
 
 {hline}
-{pstd}{it:nwcommands version 3.39.0, 26 November 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.40.0, 29 November 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

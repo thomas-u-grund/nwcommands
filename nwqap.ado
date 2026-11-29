@@ -91,6 +91,7 @@ syntax [anything (name=formula)] [, detail type(string) typeoptions(string) mode
 				di "{err}Networks of different size."
 				exit 6056
 			}
+			_nwposnote `net' `nextname'
 			nwtomata `entry', mat(__nwqap_onenet)
 			mata: _diag(__nwqap_onenet, J(rows(__nwqap_onenet), 1, .))
 			mata: __nwqap_temp = transformIntoLong(__nwqap_onenet)
@@ -400,24 +401,20 @@ syntax [anything (name=formula)] [, detail type(string) typeoptions(string) mode
 		}
 	}
 
-	// qapspp: double semi-partialling (Dekker, Krackhardt & Snijders
-	// 2007) - see this file's own {help nwqap##qapspp:qapspp} doc
-	// section for the full account. Overwrites __nwqap_pvalues[1,k]/__nwqap_permvar[1,k]
-	// for each independent-variable column only (k=1..`vars'-1) - the
-	// constant's own p-value (column `vars', already set above) is left
-	// as the plain single-permutation result; DSP is not defined for it.
-	// Runs entirely off `datalong' (already in Mata, unaffected by the
-	// `restore' below - real OLS residualization/refitting, not a call
-	// through `type'/`typeoptions', matching Dekker et al.'s own
-	// procedure directly: semi-partialling is always OLS, independent
-	// of which model the real coefficients were fit with).
+	// qapspp: double semi-partialling (Dekker, Krackhardt & Snijders 2007, see the Mata code below). Replaces the
+	// p-value and the permutation variance of every independent variable; the constant keeps those of the plain
+	// permutation. The test is always a linear (OLS) one, also when the coefficients come from logit or probit.
 	if "`qapspp'" != "" {
+		tempname __dspt
+		matrix `__dspt' = J(1, `=`vars'-1', .)
 		forvalues k = 1/`=`vars'-1' {
-			mata: __nwqap_dsp_res = _nwqap_dsp_pvalue(__nwqap_datalong, `nodes', `k', `permutations', st_matrix("__nwqap_reg_results")[1,`k'])
-			mata: st_local("__dsp_p", strofreal(__nwqap_dsp_res[1,1]))
-			mata: st_local("__dsp_var", strofreal(__nwqap_dsp_res[1,2]))
-			mat __nwqap_pvalues[1,`k'] = `__dsp_p'
-			mat __nwqap_permvar[1,`k'] = `__dsp_var'
+			mata: __nwqap_dsp_res = _nwqap_dsp_pvalue(__nwqap_datalong, `nodes', `k', `permutations')
+			mata: st_matrix("__nwqap_dsp_one", __nwqap_dsp_res)
+			mat __nwqap_pvalues[1,`k'] = __nwqap_dsp_one[1,1]
+			// a predictor that is a linear combination of the others has no p-value; e(V) cannot hold a missing value
+			mat __nwqap_permvar[1,`k'] = cond(missing(__nwqap_dsp_one[1,2]), 0, __nwqap_dsp_one[1,2])
+			mat `__dspt'[1,`k'] = __nwqap_dsp_one[1,3]
+			matrix drop __nwqap_dsp_one
 		}
 	}
 
@@ -567,6 +564,10 @@ syntax [anything (name=formula)] [, detail type(string) typeoptions(string) mode
 	}
 	ereturn scalar permutations = `permutations'
 	ereturn matrix pvalues __nwqap_pvalues
+	if "`qapspp'" != "" {
+		matrix colnames `__dspt' = `ivnames'
+		ereturn matrix dsp_t = `__dspt'
+	}
 	capture matrix drop __nwqap_reg_results __nwqap_permvar __nwqap_temp_coeff
 	mata: mata drop __nwqap_datalong __nwqap_net_long __nwqap_perm_net __nwqap_onenet __nwqap_dvnet
 
@@ -616,24 +617,21 @@ real matrix transformOutOfLong(real matrix veclong, real scalar size){
 }
 end
 
-// qapspp (Dekker, Krackhardt & Snijders 2007 double semi-partialling) -
-// see nwqap.ado's own {help nwqap##qapspp:qapspp} doc section for the
-// full account of what/why. `_nwqap_ols_resid_full()`/`_nwqap_ols_coef()`
-// are small, deliberately generic OLS helpers (no missing-data handling
-// of their own beyond the explicit `mask' argument) - this package's own
-// diagonal-is-missing convention (`_diag(onenet, J(rows(onenet),1,.))`,
-// set once per network before it ever reaches `datalong') is the ONLY
-// source of missingness anywhere in this data by construction, so a
-// fixed, data-independent "which long-format positions are the
-// diagonal" mask (built once from `nodes' alone) is used throughout
-// rather than re-deriving it from `missing()' each time - correct
-// specifically because that invariant holds, not a general-purpose
-// missing-data routine.
+// qapspp: double semi-partialling of Dekker, Krackhardt & Snijders (2007). For the tested predictor x_k:
+// (1) residualize x_k on the other predictors and the constant; (2) permute the rows and columns of this residual
+// matrix together; (3) regress the unchanged dependent network on the other predictors, the constant and the
+// permuted residual; (4) keep the t statistic of the permuted residual. The observed t statistic (the same
+// regression with the residual not permuted) is the OLS t statistic of x_k in the full linear model. t is used
+// because it is (asymptotically) pivotal; raw slopes are not. The same procedure as netlm(nullhyp = "qapspp") of
+// the R package sna.
 capture mata mata drop _nwqap_diagmask()
 capture mata mata drop _nwqap_ols_resid_full()
 capture mata mata drop _nwqap_ols_coef()
+capture mata mata drop _nwqap_resid()
+capture mata mata drop _nwqap_dsp_t()
 capture mata mata drop _nwqap_dsp_pvalue()
 mata:
+// 1 off the diagonal of the long format, 0 on it: the diagonal is the only source of missing values here
 real colvector _nwqap_diagmask(real scalar nodes) {
 	real colvector offdiag
 	real scalar j
@@ -642,92 +640,70 @@ real colvector _nwqap_diagmask(real scalar nodes) {
 	return(offdiag)
 }
 
-// OLS of y on X (intercept added internally) using only `mask'==1 rows;
-// returns a FULL-length residual vector, with 0 (a placeholder, never
-// used - always re-masked before any later computation reads it) at
-// the masked-out (diagonal) positions. X may have zero columns (the
-// single-independent-variable case, nothing left to partial out) - the
-// intercept-only design matrix that reduces to is still valid.
-real colvector _nwqap_ols_resid_full(real colvector y, real matrix X, real colvector mask) {
-	real colvector ys, resid_full
-	real matrix Xs, Xd, b
-
-	ys = select(y, mask)
-	if (cols(X) > 0) Xs = select(X, mask)
-	else Xs = J(rows(ys), 0, .)
-	Xd = (J(rows(Xs),1,1), Xs)
-	b = invsym(cross(Xd,Xd)) * cross(Xd,ys)
-	resid_full = J(rows(y), 1, 0)
-	resid_full[selectindex(mask), .] = ys - Xd*b
-	return(resid_full)
+// residual of the columns of v from their least-squares fit on Z (Z holds the constant); ZZi = invsym(Z'Z)
+real matrix _nwqap_resid(real matrix v, real matrix Z, real matrix ZZi) {
+	return(v - Z * (ZZi * cross(Z, v)))
 }
 
-// Bivariate OLS slope of y on x (intercept added internally) - both
-// already masked/filtered to only the rows that matter (unlike
-// _nwqap_ols_resid_full() above, which takes the mask itself and
-// returns a full-length vector - this one is deliberately simpler,
-// called once per permutation draw inside the loop below).
-real scalar _nwqap_ols_coef(real colvector y, real colvector x) {
-	real matrix Xd, b
-	Xd = (J(rows(x),1,1), x)
-	b = invsym(cross(Xd,Xd)) * cross(Xd,y)
-	return(b[2,1])
+// (slope, t) of the added regressor x in the regression of y on (Z, x), by the Frisch-Waugh-Lovell theorem:
+// ry is the residual of y on Z, rx the residual of x on Z, df the residual degrees of freedom of the full model.
+// xx0, the sum of squares of x before partialling out Z, tells whether x is (numerically) a combination of Z
+real rowvector _nwqap_dsp_t(real colvector ry, real colvector rx, real scalar df, real scalar xx0) {
+	real scalar xx, b, ssr, yy
+
+	xx = quadcross(rx, rx)
+	if (xx <= 1e-12 * xx0) return((., .))
+	b = quadcross(rx, ry) / xx
+	yy = quadcross(ry, ry)
+	ssr = yy - b^2 * xx
+	// an exact fit: the t statistic is unbounded
+	if (ssr <= 1e-14 * yy) return((b, (b >= 0 ? 1 : -1) * 1e300))
+	return((b, b / sqrt(ssr / df / xx)))
 }
 
-// Full DSP procedure for one independent-variable column (k, 1-indexed
-// among the `vars'-1 independent variables - datalong's own column for
-// it is k+1, since column 1 is always the dependent network). Returns
-// (p, permutation-variance) - the same two quantities the plain
-// single-Y-permutation loop in nwqap.ado's own program body computes,
-// via the identical two-tailed empirical-p-value convention (so the two
-// procedures' own output is directly comparable), just derived from
-// this residualized-and-permuted null distribution instead.
+// For the independent variable k (column k+1 of datalong; column 1 is the dependent network): (p, variance of the
+// permutation slopes, observed t). Two-sided: the share of |t*| at least as large as |t|, the observed draw counted.
 real rowvector _nwqap_dsp_pvalue(real matrix datalong, real scalar nodes,
-		real scalar k, real scalar permutations, real scalar origcoef)
+		real scalar k, real scalar permutations)
 {
-	real scalar vars, xk_col, j, i, mean_null, var_null, diff, upper_mark, lower_mark, outer, p
-	real colvector offdiag, Y, Xk, Yresid_full, Xkresid_full, nulldist
-	real matrix Xother, Xk_perm_mat
-	real colvector Xk_perm_full
+	real scalar j, i, df, xx0, count, obsabs
+	real colvector offdiag, rows_, y, xk, e, e_full, ry, ep, ep_full, slopes
+	real matrix Z, ZZi, E
+	real rowvector obs, draw
 
-	vars = cols(datalong)
-	xk_col = k + 1
 	offdiag = _nwqap_diagmask(nodes)
-
-	Y = datalong[.,1]
-	Xk = datalong[.,xk_col]
-	Xother = J(rows(datalong), 0, .)
-	for (j=2; j<=vars; j++) {
-		if (j != xk_col) Xother = Xother, datalong[.,j]
+	rows_ = selectindex(offdiag)
+	y = datalong[rows_, 1]
+	xk = datalong[rows_, k + 1]
+	Z = J(rows(rows_), 1, 1)
+	for (j=2; j<=cols(datalong); j++) {
+		if (j != k + 1) Z = Z, datalong[rows_, j]
 	}
+	ZZi = invsym(cross(Z, Z))
+	// residual degrees of freedom: observations minus the rank of (Z, x_k)
+	df = rows(rows_) - (cols(Z) - diag0cnt(ZZi)) - 1
 
-	Yresid_full = _nwqap_ols_resid_full(Y, Xother, offdiag)
-	Xkresid_full = _nwqap_ols_resid_full(Xk, Xother, offdiag)
+	ry = _nwqap_resid(y, Z, ZZi)
+	e = _nwqap_resid(xk, Z, ZZi)
+	xx0 = quadcross(e, e)
+	obs = _nwqap_dsp_t(ry, e, df, quadcross(xk, xk))
+	if (obs[2] >= .) return((., ., .))
 
-	nulldist = J(permutations, 1, .)
+	e_full = J(nodes*nodes, 1, 0)
+	e_full[rows_] = e
+	E = transformOutOfLong(e_full, nodes)
+
+	obsabs = abs(obs[2]) * (1 - 1e-10)
+	count = 0
+	slopes = J(permutations, 1, .)
 	for (i=1; i<=permutations; i++) {
-		Xk_perm_mat = permute_net(transformOutOfLong(Xkresid_full, nodes))
-		Xk_perm_full = transformIntoLong(Xk_perm_mat)
-		nulldist[i,1] = _nwqap_ols_coef(select(Yresid_full, offdiag), select(Xk_perm_full, offdiag))
+		ep_full = transformIntoLong(permute_net(E))
+		ep = ep_full[rows_]
+		draw = _nwqap_dsp_t(ry, _nwqap_resid(ep, Z, ZZi), df, xx0)
+		slopes[i] = draw[1]
+		if (draw[2] < . & abs(draw[2]) >= obsabs) count++
 	}
-
-	// The observed statistic must be on the scale of the null draws: the
-	// OLS slope of the residualized Y on the residualized x_k (equal to
-	// the model's own coefficient for type(regress), by the
-	// Frisch-Waugh-Lovell theorem). The coefficient of the main model
-	// (origcoef; a logit or probit coefficient for a binary dependent
-	// network) is on another scale and gave p = 0 for every variable.
-	origcoef = _nwqap_ols_coef(select(Yresid_full, offdiag), select(Xkresid_full, offdiag))
-
-	mean_null = mean(nulldist)
-	var_null = variance(nulldist)
-	diff = abs(mean_null - origcoef)
-	upper_mark = mean_null + diff
-	lower_mark = mean_null - diff
-	outer = sum(nulldist :> upper_mark) + sum(nulldist :< lower_mark)
-	p = (outer + 1) / (permutations + 1)
-
-	return((p, var_null))
+	return(((count + 1) / (permutations + 1), variance(slopes), obs[2]))
 }
 end
 	

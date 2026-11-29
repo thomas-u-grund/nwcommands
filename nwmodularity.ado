@@ -59,6 +59,7 @@ program nwmodularity, rclass
 		local __qtype = cond(`__bip', "barber", "newman")
 		local __qlab = cond(`__bip', "{space 1}(Barber, two-mode)", "")
 
+		noisily _nwrowalign `netname_temp'
 		tempname __nw_group
 		mata: `__nw_group' = nw_community_denserelabel(st_data((1::`nodes'), "`group'"))
 

@@ -53,7 +53,7 @@ fast as `sbm` and 2.8 to 4.2 times as fast as `blockmodels`, when R used its ref
 | Recovery | planted partitions and planted covariate coefficients are recovered on simulated networks |
 | Engine | a compiled plugin; there is no slower fallback |
 | Speed | See [Speed compared with sbm and blockmodels](speed/) |
-| Version | 1.1.0 (23 November 2026) |
+| Version | 1.1.1 (29 November 2026) |
 | License | GNU General Public License, version 3 |
 
 ## What is not implemented

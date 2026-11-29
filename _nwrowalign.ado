@@ -30,6 +30,18 @@ program _nwrowalign
 		}
 	}
 	mata: st_local("__al", strofreal(nw_rows_aligned(`ra0netobj', "`nw_nodename'")))
+	// without node names nothing says that the rows are in order: _nwdatasync decides (and stops for data that
+	// cannot be matched)
+	local __named 0
+	capture confirm string variable `nw_nodename', exact
+	if _rc == 0 {
+		qui count if `nw_nodename' != ""
+		local __named = r(N) > 0
+	}
+	if !`__named' & _N > 0 {
+		_nwdatasync `first'
+		local __al 1
+	}
 	if `__al' != 1 {
 		qui _nwdatasync `first'
 		mata: st_local("__al", strofreal(nw_rows_aligned(`ra0netobj', "`nw_nodename'")))

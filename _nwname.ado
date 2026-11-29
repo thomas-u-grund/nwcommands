@@ -86,8 +86,22 @@ program _nwname
 		}
 	}
 	if "`newlabsfromvar'" != "" {
+		// row i of the variable names node i, so the rows are first put into node order (unless the new names are the
+		// node name variable itself)
+		local __nwn_align 0
+		if "`newlabsfromvar'" != "_nwnode" {
+			mata: st_local("__nwn_net", __nw.nws.pdefs[`id']->get_name())
+			_nwrowalign `__nwn_net'
+			capture confirm string variable _nwnode, exact
+			if _rc == 0 local __nwn_align 1
+		}
 		mata: __nw.nws.pdefs[`id']->set_nodes((st_sdata((1::(__nw.nws.pdefs[`id']->get_nodes())), "`newlabsfromvar'"))')		
 		mata: __nw.nws.pdefs[`id']->set_nodesvar(strtoname(__nw.nws.pdefs[`id']->get_nodenames()))
+		// the rows keep their nodes under the new names
+		if `__nwn_align' {
+			mata: st_local("__nwn_n", strofreal(__nw.nws.pdefs[`id']->get_nodes()))
+			qui replace _nwnode = `newlabsfromvar' in 1/`__nwn_n'
+		}
 	}
 	if "`newtitle'" != "" {
 		mata: __nw.nws.pdefs[`id']->set_label("`newtitle'")

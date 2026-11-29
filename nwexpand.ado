@@ -30,7 +30,10 @@ program nwexpand
 		// inserted every 5,292 characters, which damaged the names of networks above about 900 nodes
 		mata: __nwx_names = `netobj'->get_nodenames()
 		local nodenamesopt "nodenames(__nwx_names)"
+		// the attribute is read by row position: the rows must be in the node order of network()
+		_nwrowalign `netname'
 	}
+	else _nwrowrestore
 	
 	// if selects the observations that become the nodes; the data in memory are not changed
 	tempvar touse

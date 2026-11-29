@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 3.39.0  26nov2026}{...}
+{* *! version 3.40.0  29nov2026}{...}
 {phang}
 {help nwcommands:NW-3 alphabetical} {hline 2} Alphabetical list of network commands
 
@@ -95,7 +95,7 @@
 {p2col:{bf:{help nwnclan }}}Maximal n-clan enumeration{p_end}
 {p2col:{bf:{help nwnclique }}}Maximal n-clique enumeration{p_end}
 {p2col:{bf:{help nwneighbor }}}Extract the network neighbors of a node{p_end}
-{p2col:{bf:{help nwnetworkdata }}}Import the networks of the R package networkdata (Schoch) from GitHub{p_end}
+{p2col:{bf:{help nwnetworkdata }}}Import the networks of the networkdata collection (R package by David Schoch) from GitHub{p_end}
 {p2col:{bf:{help nwnode }}}Check whether a node exists in a network{p_end}
 {p2col:{bf:{help nwnoderename }}}Rename a single node in a network{p_end}
 {p2col:{bf:{help nworder }}}Reorder the networks in memory{p_end}
@@ -161,4 +161,4 @@ Which package do you need? See {browse "https://nwcommands.org/which-package/"}.
 {p_end}
 
 {hline}
-{pstd}{it:nwcommands version 3.39.0, 26 November 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.40.0, 29 November 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

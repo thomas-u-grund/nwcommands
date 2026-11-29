@@ -43,7 +43,7 @@ if `"$NWMODELS"' == "" {
 }
 else local models `"$NWMODELS"'
 tempfile marker
-local scratch = subinstr("`marker'", "St", "nwie_", 1) + "_dir"
+local scratch = "`marker'" + "_nwie_dir"
 capture mkdir "`scratch'"
 capture mkdir "`scratch'/plus"
 capture mkdir "`scratch'/personal"

@@ -620,6 +620,7 @@ program _nwimport_apply2mode
 	}
 	mata: `netobj'->set_description_mode1(`"`desc1'"')
 	mata: `netobj'->set_description_mode2(`"`desc2'"')
+	mata: nw_align_to_networks(`netobj', __nw.nws.pdefs)
 end
 
 
@@ -702,6 +703,7 @@ program _nwimpdl_rect
 	}
 	_nwsyntax
 	mata: nwimp_dlrename(`netobj', `names')
+	mata: nw_align_to_networks(`netobj', __nw.nws.pdefs)
 	mata: mata drop `names'
 	restore
 end

@@ -291,7 +291,7 @@ program _nwuse_work
 		// symmetric (nwfromedge would otherwise declare a symmetric list undirected)
 		if "`d'" == "true" local fedir "directed"
 		// a network with self-loops keeps its diagonal
-		nwfromedge _nw_ego _nw_alter `n', name("`ncreate'") `fedir' `=cond("`sl'" == "true", "selfloop", "")'
+		nwfromedge _nw_ego _nw_alter `n', name("`ncreate'") `fedir' `=cond("`sl'" == "true", "selfloop", "")' nonodealign
 		// BUGFIX: `_nw_netname' is a LOCAL-macro reference to a local
 		// literally named "_nw_netname", which is never defined
 		// anywhere in this loop - `_nw_netname' is the STATA VARIABLE
@@ -334,6 +334,11 @@ program _nwuse_work
 			_nwtemporal put `ncreate'
 			_nwtemporal drop
 		}
+		// the node order of a network already loaded with the same node names
+		_nwsyntax `ncreate', other(other)
+		// two-mode: the cells between two nodes of one mode are missing, as in a declared network
+		if "`t'" == "true" mata: `othernetobj'->clean_matrix_2mode()
+		mata: nw_align_to_networks(`othernetobj', __nw.nws.pdefs)
 		restore
 	}
 	

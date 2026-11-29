@@ -52,6 +52,9 @@ program _nwdiffuse_setup, rclass
 			exit 198
 		}
 	}
+	// toa(), adopt() and the kept variables are read by row position: the rows must be in node order, and several
+	// networks (one per period) must list the nodes in the same order
+	if "`nonet'" == "" _nwrowalign `names'
 	// adoption times
 	local T0 = .
 	if "`t0'" != "" {
@@ -588,6 +591,8 @@ program nwdiffuse_simulate, rclass
 		di "{err}Give one network, or one network for each of the steps() = `steps' (`k' given)."
 		exit 198
 	}
+	// thresholdvar() and seedvar() are read, and the result is written, by row position
+	_nwrowalign `names'
 	if `nseeds' > `n' {
 		di "{err}nseeds() is larger than the number of nodes."
 		exit 198
