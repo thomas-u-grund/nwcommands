@@ -48,6 +48,7 @@ random-number seed and can differ slightly from the printed output with other ve
 | Chapter 15: Random and structured network generators | [`ch15_random_structured_generators.do`](ch15_random_structured_generators.do) |
 | Chapter 16: Generating networks from attributes and tie probabilities | [`ch16_attribute_based_generators.do`](ch16_attribute_based_generators.do) |
 | Chapter 17: Network structure and diffusion | [`ch17_network_structure_diffusion.do`](ch17_network_structure_diffusion.do) |
+| Chapter 17: the figure with the diffusion curves | [`ch17_figure_curves.do`](ch17_figure_curves.do) |
 | Chapter 18: Random networks and null models | [`ch18_random_networks_null_models.do`](ch18_random_networks_null_models.do) |
 | Chapter 19: Permutation inference and comparing networks | [`ch19_permutation_inference_comparing_networks.do`](ch19_permutation_inference_comparing_networks.do) |
 | Chapter 20: QAP regression | [`ch20_qap_regression.do`](ch20_qap_regression.do) |
