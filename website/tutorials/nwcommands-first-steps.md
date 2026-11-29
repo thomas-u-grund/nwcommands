@@ -19,6 +19,8 @@ Start here if you are new. Install the software, learn what a network is in nwco
    model, working alongside ordinary Stata variables
 - [Tutorial 3: Importing & Exporting](../03-importing-exporting/) — edgelists, UCINET/Pajek formats, and
    built-in example datasets
+- [Node attributes](../node-attributes/) — how the rows of your data belong to the nodes: merging by name, sorting,
+   several networks, getting the node names back
 - [Tutorial 4: Reproducible Workflow](../04-reproducible-workflow/) — a complete do-file: ties and people from CSV
    files, node attributes, results as variables, saving the project, handing the ties to other programs
 - [Tutorial 5: Visualization](../05-visualization/) — plot styling, interactive views and the bring-back of a layout, network movies
