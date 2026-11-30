@@ -1,4 +1,4 @@
-* Tutorial 9: Two-mode networks
+* Tutorial 15: Two-mode networks
 * nwwebuse downloads the two data sets (internet connection needed).
 
 * Southern women: 18 women, 14 social events

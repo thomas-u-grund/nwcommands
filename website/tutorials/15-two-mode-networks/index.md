@@ -194,7 +194,6 @@ which gives the names room. Since version 3.9.0 `nwplot` also draws the two mode
 Calculating node coordinates...
 Plotting network...
 Exporting graph to plot_davis.svg...
-(file plot_davis.svg not found)
 file plot_davis.svg saved as SVG format
 ```
 
@@ -454,6 +453,8 @@ Exporting network: davis
 Saved as file: davis_pajek.net
 
 . nwimport davis_pajek.net, type(pajek) name(davis_back) nwappend
+(note: network _value has the same node names as network davis in another order; its nodes are listed in the order of
+davis)
 ------------------------------
 Importing successful
 
@@ -636,8 +637,6 @@ projection show how the companies fall apart into groups of interlocked boards:
 
 . display r(max)
 304
-
-end of do-file
 ```
 
 The 455 companies form 132 components; the largest holds 304 companies, and many of the others consist of a single

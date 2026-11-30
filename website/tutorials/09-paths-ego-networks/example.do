@@ -1,4 +1,4 @@
-* Tutorial 8: Paths & Ego Networks
+* Tutorial 9: Paths & Ego Networks
 * Run from a directory with nwcommands net-installed (not a dev checkout).
 
 nwwebuse florentine, nwclear

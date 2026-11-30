@@ -1,4 +1,4 @@
-* Tutorial 5: Generating Networks
+* Tutorial 6: Generating Networks
 * Run from a directory with nwcommands net-installed (not a dev checkout).
 
 * nwrandom: Erdos-Renyi - each potential tie has the same probability

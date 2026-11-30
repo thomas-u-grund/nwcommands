@@ -1,4 +1,4 @@
-* Tutorial 7: Centrality
+* Tutorial 8: Centrality
 * Run from a directory with nwcommands net-installed (not a dev checkout).
 
 nwwebuse florentine, nwclear

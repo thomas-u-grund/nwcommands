@@ -50,16 +50,18 @@ new distance network shows every pairwise distance directly:
    Network name:  flodist
    Network id:  3
    Directed: false
-   Valued: false
+   Valued: true
    Two-mode: false
    Nodes: 16
    Selfloop: false
    Edges: 105
    Minimum value:  1
    Maximum value:  5
-   Density:  2.49
+   Density:  1
    Mean degree:  13.12
    Temporal: false
+   (valued network: edges and density count every tie with a non-zero value; minimum
+   and maximum are tie values)
    (15 missing ties are not counted as ties and not as pairs in the density)
 [symmetric]
          1    2    3    4    5    6    7    8    9   10   11   12   13   14   15   16
@@ -82,6 +84,9 @@ new distance network shows every pairwise distance directly:
   16 |   2    2    2    2    3    3    1    2    1    3    3    .    1    2    2    .  |
      +---------------------------------------------------------------------------------+
 ```
+
+The density is 1 because unreachable pairs are missing and are left out of the calculation. It does not
+mean that all pairs are connected: `nwgeodesic` reports above that the share of connected pairs is .875.
 
 Row/column 12 (`pucci`) is entirely missing, confirming it's unreachable from everyone else.
 `generate()` (optional here — `nwgeodesic`'s main output is the distance network itself) adds each

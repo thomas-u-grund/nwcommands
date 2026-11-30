@@ -1,4 +1,4 @@
-. * Tutorial 6: Manipulating Networks
+. * Tutorial 7: Manipulating Networks
 . * Run from a directory with nwcommands net-installed (not a dev checkout).
 . 
 . * Subsetting: keep only the nodes satisfying a condition on an attribute

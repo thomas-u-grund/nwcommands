@@ -1,4 +1,4 @@
-* Tutorial 10: Intro to Longitudinal Network Models
+* Tutorial 19: Intro to Longitudinal Network Models
 * Requires the core nwcommands and the packages nwsaom, nwrem and nwdynam.
 
 nwsaom version
