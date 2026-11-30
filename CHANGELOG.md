@@ -60,6 +60,7 @@ variables. Existing do-files keep working.
   existing one: with only `friends2014` in memory, `nwgenerate friends = ..., replace` deleted `friends2014`, and
   commands that clear a result name before writing it could do the same; others reported that `friends` existed. Result
   names are now matched in full. (A network that the user refers to may still be abbreviated.)
+- After a failed `nwimport, nwappend` or `nwnetworkdata` load, the networks already added were not removed.
 - `nw2clustering, generate()` (and `nwclustering` on a two-mode network with `generate()`) stopped with r(3200) unless
   the data had as many observations as the network has nodes.
 - `nwhomophily` and `nwdyadprob, density()` stopped with r(3300) when some dyads had very large weights; the ties are
