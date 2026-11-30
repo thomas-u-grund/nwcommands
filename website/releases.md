@@ -13,16 +13,34 @@ The current version of each package and every release, newest first. Each entry 
 
 | Package | Current version | Released | Release notes | Package page |
 |---|---|---|---|---|
-| **nwcommands** | 3.40.0 | 29 November 2026 | [all releases of nwcommands](https://github.com/thomas-u-grund/nwcommands/releases) | [nwcommands](../nwcommands/) |
-| **nwsaom** | 1.9.3 | 29 November 2026 | [all releases of nwsaom](https://github.com/thomas-u-grund/nwsaom/releases) | [nwsaom](../nwsaom/) |
+| **nwcommands** | 3.41.0 | 30 November 2026 | [all releases of nwcommands](https://github.com/thomas-u-grund/nwcommands/releases) | [nwcommands](../nwcommands/) |
+| **nwsaom** | 1.10.0 | 30 November 2026 | [all releases of nwsaom](https://github.com/thomas-u-grund/nwsaom/releases) | [nwsaom](../nwsaom/) |
 | **nwergm** | 1.16.1 | 24 November 2026 | [all releases of nwergm](https://github.com/thomas-u-grund/nwergm/releases) | [nwergm](../nwergm/) |
 | **nwdynam** | 1.11.2 | 26 November 2026 | [all releases of nwdynam](https://github.com/thomas-u-grund/nwdynam/releases) | [nwdynam](../nwdynam/) |
 | **nwrem** | 1.7.2 | 23 November 2026 | [all releases of nwrem](https://github.com/thomas-u-grund/nwrem/releases) | [nwrem](../nwrem/) |
-| **nwalaam** | 1.4.0 | 22 November 2026 | [all releases of nwalaam](https://github.com/thomas-u-grund/nwalaam/releases) | [nwalaam](../nwalaam/) |
+| **nwalaam** | 1.4.1 | 30 November 2026 | [all releases of nwalaam](https://github.com/thomas-u-grund/nwalaam/releases) | [nwalaam](../nwalaam/) |
 | **nwlsm** | 1.0.7 | 29 November 2026 | [all releases of nwlsm](https://github.com/thomas-u-grund/nwlsm/releases) | [nwlsm](../nwlsm/) |
 | **nwsbm** | 1.1.1 | 29 November 2026 | [all releases of nwsbm](https://github.com/thomas-u-grund/nwsbm/releases) | [nwsbm](../nwsbm/) |
 
 ## All releases
+
+<a id="nwcommands-3-41-0"></a>
+<a id="nwsaom-1-10-0"></a>
+<a id="nwalaam-1-4-1"></a>
+
+### 30 November 2026: nwcommands 3.41.0, nwsaom 1.10.0, nwalaam 1.4.1
+
+**nwcommands 3.41.0** ([release notes](https://github.com/thomas-u-grund/nwcommands/releases/tag/v3.41.0)). Please update. **A do-file may now stop** when `nwnetworkdata` loads data with networks already in memory: add `nwclear` to replace them or `nwappend` to add to them, as with `nwuse` and `nwwebuse`.
+
+Results that change: on directed networks with missing ties, `nwsym`, `nwdyads` and the commands that use a symmetric view lost a tie observed in one direction when the other direction was missing. `nwqap, qapspp`, `nwassortativity, weighted`, the permutation p-value of the E-I index (`nwmixing`, `nwtabulate`), and `nwqap` and `nwcorrelate` with `mode(same)` covariates were wrong with missing values. `nwwebuse usair` and `usair_full` now load new airport networks built from 2025 data of the US Bureau of Transportation Statistics, and `chesapeake` is rebuilt from the R package enaR, with other node names. Results on data without missing values do not change for the other data sets.
+
+New: `nwwebuse` loads data sets of the networkdata collection by name, for example `nwwebuse karate`, and the Czech school classes `czech`. Missing ties are reported by more commands. `nwexpand, keepmissing`, text attributes in `nwassortativity`, a size slider in the interactive plot and movie, and exports that do not depend on the screen. Fixes for imports of Pajek, UCINET, edge-list and compressed files.
+
+**nwsaom 1.10.0** ([release notes](https://github.com/thomas-u-grund/nwsaom/releases/tag/v1.10.0)). Please update if your data have missing values. Missing tie values of the waves were read as no tie, without a message, unless they were also given in `missnet()`. They are now treated as missing, as in RSiena, with a note. **Estimates change only for data with missing ties fitted without `missnet()`.** Missing values of a behavior variable without `missbeh()` are treated in the same way, `nwsaom describe` leaves missing ties out, and `nwsaom multinet` and `multiplex` stop when ties are missing.
+
+**nwalaam 1.4.1** ([release notes](https://github.com/thomas-u-grund/nwalaam/releases/tag/v1.4.1)). The output says when missing ties are counted as no tie. No result changes.
+
+The core Mata library is rebuilt. The other model packages need no update: their libraries built against the new core are identical to the published ones. The macOS viewer is rebuilt; the other plugins are unchanged.
 
 <a id="nwcommands-3-40-0"></a>
 <a id="nwsaom-1-9-3"></a>
