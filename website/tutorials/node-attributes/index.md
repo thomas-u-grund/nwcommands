@@ -1,11 +1,11 @@
 ---
-title: "Node attributes"
+title: "Tutorial: Node attributes"
 parent: "nwcommands: first steps"
 nav_order: 3.5
 description: "How the rows of your data belong to the nodes of a network: adding attributes by name, sorting and merging, several networks, and getting the node names back."
 ---
 
-# Node attributes
+# Tutorial: Node attributes
 {: .no_toc }
 
 Age, office, gender or a centrality score: almost every analysis needs something you know about the nodes. This
