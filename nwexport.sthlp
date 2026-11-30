@@ -113,4 +113,4 @@ This example loads the {help netexample:Florentine marriage data} and exports to
 	{cmd:. nwexport flobusiness, type(pajek)}
 
 {hline}
-{pstd}{it:nwcommands version 3.40.0, 29 November 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.41.0, 30 November 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

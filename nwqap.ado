@@ -126,7 +126,8 @@ syntax [anything (name=formula)] [, detail type(string) typeoptions(string) mode
 				local __synced 1
 			}
 			tempname __expnet
-			nwexpand `entry', name(`__expnet') mode("``t''") nodes(`nodes') network(`net')
+			nwexpand `entry', name(`__expnet') mode("``t''") nodes(`nodes') network(`net') keepmissing nomissnote
+			if r(nmissing_nodes) > 0 di "{txt}{p 0 0 2}(`entry' is missing for `=r(nmissing_nodes)' of `nodes' nodes){p_end}"
 			nwtomata `__expnet', mat(__nwqap_onenet)
 			mata: _diag(__nwqap_onenet, J(rows(__nwqap_onenet), 1, .))
 			mata: __nwqap_temp = transformIntoLong(__nwqap_onenet)
@@ -148,6 +149,9 @@ syntax [anything (name=formula)] [, detail type(string) typeoptions(string) mode
 		di "{err}{p 0 0 2}{bf:`__dups'} appears more than once in the model.{p_end}"
 		exit 198
 	}
+
+	// dyads with a missing value in any of the networks are left out by the regression
+	mata: st_local("__nwq_nmiss", strofreal(sum(rowmissing(select(__nwqap_datalong, _nwqap_diagmask(`nodes'))) :> 0), "%18.0g"))
 
 	preserve
 	drop _all
@@ -513,6 +517,9 @@ syntax [anything (name=formula)] [, detail type(string) typeoptions(string) mode
 	}
 	di "{txt}{col 2}{ralign `=`max_l'+1':_cons}{col `=`max_l' + 4'}{c |}{col `=`max_l' + 5'}{ralign 11:{res}`constant'}"
 	di "{txt}{hline `=`max_l' + 3'}{c BT}{hline 25}"
+	if `__nwq_nmiss' > 0 {
+		di "{txt}{p 0 0 2}(`__nwq_nmiss' of `dyads' dyads have a missing value in one of the networks or attributes and are left out of the regression; in each permutation, the dyads that are then missing are left out){p_end}"
+	}
 	di "{error}`message'"
 
 	// eclass integration: e(b)/e(V) are posted properly (via
@@ -552,7 +559,7 @@ syntax [anything (name=formula)] [, detail type(string) typeoptions(string) mode
 	matrix colnames `b' = `ivnames' _cons
 	matrix colnames `V' = `ivnames' _cons
 	matrix rownames `V' = `ivnames' _cons
-	ereturn post `b' `V', depname(`net') obs(`dyads')
+	ereturn post `b' `V', depname(`net') obs(`=`dyads'-`__nwq_nmiss'')
 	ereturn local cmd "nwqap"
 	ereturn local title "Multivariate regression quadratic assignment procedure (QAP)"
 	ereturn local depvar "`net'"
@@ -563,6 +570,7 @@ syntax [anything (name=formula)] [, detail type(string) typeoptions(string) mode
 		ereturn local fit_labs `"`__nw_fit_labs'"'
 	}
 	ereturn scalar permutations = `permutations'
+	ereturn scalar nmissing = `__nwq_nmiss'
 	ereturn matrix pvalues __nwqap_pvalues
 	if "`qapspp'" != "" {
 		matrix colnames `__dspt' = `ivnames'
@@ -630,6 +638,8 @@ capture mata mata drop _nwqap_ols_coef()
 capture mata mata drop _nwqap_resid()
 capture mata mata drop _nwqap_dsp_t()
 capture mata mata drop _nwqap_dsp_pvalue()
+capture mata mata drop _nwqap_dsp_one()
+capture mata mata drop _nwqap_dsp_pvalue_miss()
 mata:
 // 1 off the diagonal of the long format, 0 on it: the diagonal is the only source of missing values here
 real colvector _nwqap_diagmask(real scalar nodes) {
@@ -661,6 +671,70 @@ real rowvector _nwqap_dsp_t(real colvector ry, real colvector rx, real scalar df
 	return((b, b / sqrt(ssr / df / xx)))
 }
 
+// (slope, t) of x added to Z, on the dyads where y, Z and x are all observed
+real rowvector _nwqap_dsp_one(real colvector y, real matrix Z, real colvector x) {
+	real colvector sel, ys, xs
+	real matrix Zs, ZZi
+	real scalar df
+
+	sel = selectindex(rowmissing((y, Z, x)) :== 0)
+	if (rows(sel) <= cols(Z) + 1) return((., .))
+	ys = y[sel]
+	xs = x[sel]
+	Zs = Z[sel, .]
+	ZZi = invsym(cross(Zs, Zs))
+	df = rows(sel) - (cols(Zs) - diag0cnt(ZZi)) - 1
+	return(_nwqap_dsp_t(_nwqap_resid(ys, Zs, ZZi), _nwqap_resid(xs, Zs, ZZi), df, quadcross(xs, xs)))
+}
+
+// double semi-partialling with missing values. The observed t statistic is that of the linear regression on the
+// dyads where the dependent network and all independent variables are observed (the same dyads as the printed
+// coefficients). x_k is residualized with the fit on those dyads, for every dyad whose independent variables are
+// observed; in each draw the permuted residuals decide, with y and Z, which dyads enter that regression.
+real rowvector _nwqap_dsp_pvalue_miss(real matrix datalong, real scalar nodes,
+		real scalar k, real scalar permutations)
+{
+	real scalar j, i, count, valid, obsabs
+	real colvector rows_, y, xk, e, e_full, ep_full, slopes, full, xobs
+	real matrix Z, ZZi, E, g
+	real rowvector obs, draw
+
+	rows_ = selectindex(_nwqap_diagmask(nodes))
+	y = datalong[rows_, 1]
+	xk = datalong[rows_, k + 1]
+	Z = J(rows(rows_), 1, 1)
+	for (j = 2; j <= cols(datalong); j++) {
+		if (j != k + 1) Z = Z, datalong[rows_, j]
+	}
+	full = selectindex(rowmissing((y, Z, xk)) :== 0)
+	xobs = selectindex(rowmissing((Z, xk)) :== 0)
+	if (rows(full) <= cols(Z) + 1) return((., ., .))
+	ZZi = invsym(cross(Z[full, .], Z[full, .]))
+	g = ZZi * cross(Z[full, .], xk[full])
+	e = J(rows(rows_), 1, .)
+	e[xobs] = xk[xobs] - Z[xobs, .] * g
+	obs = _nwqap_dsp_one(y, Z, e)
+	if (obs[2] >= .) return((., ., .))
+
+	e_full = J(nodes*nodes, 1, 0)
+	e_full[rows_] = e
+	E = transformOutOfLong(e_full, nodes)
+
+	obsabs = abs(obs[2]) * (1 - 1e-10)
+	count = valid = 0
+	slopes = J(permutations, 1, .)
+	for (i = 1; i <= permutations; i++) {
+		ep_full = transformIntoLong(permute_net(E))
+		draw = _nwqap_dsp_one(y, Z, ep_full[rows_])
+		slopes[i] = draw[1]
+		if (draw[2] < .) {
+			valid++
+			if (abs(draw[2]) >= obsabs) count++
+		}
+	}
+	return(((count + 1) / (valid + 1), variance(select(slopes, slopes :< .)), obs[2]))
+}
+
 // For the independent variable k (column k+1 of datalong; column 1 is the dependent network): (p, variance of the
 // permutation slopes, observed t). Two-sided: the share of |t*| at least as large as |t|, the observed draw counted.
 real rowvector _nwqap_dsp_pvalue(real matrix datalong, real scalar nodes,
@@ -673,6 +747,8 @@ real rowvector _nwqap_dsp_pvalue(real matrix datalong, real scalar nodes,
 
 	offdiag = _nwqap_diagmask(nodes)
 	rows_ = selectindex(offdiag)
+	// missing values besides the diagonal: the version that leaves dyads out, draw by draw
+	if (missing(datalong[rows_, .])) return(_nwqap_dsp_pvalue_miss(datalong, nodes, k, permutations))
 	y = datalong[rows_, 1]
 	xk = datalong[rows_, k + 1]
 	Z = J(rows(rows_), 1, 1)

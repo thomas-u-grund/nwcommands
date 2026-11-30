@@ -6,7 +6,7 @@ OK ok1, label("OK")
 CANCEL can1, label("Cancel")
 SUBMIT sub1, label("Submit")
 RESET res1
-POSITION 10 10 550 142
+POSITION 10 10 550 170
 
 SCRIPT PREINIT
 BEGIN
@@ -17,9 +17,11 @@ DIALOG main, title("nwwebuse - Load network data over the web")
 BEGIN
   TEXT tx_net 20 20 260 ., label("Data set (for example glasgow):")
   EDIT cb_net 290 20 190 ., nomem
-  GROUPBOX gb_opt 10 44 520 48, label("Options")
+  GROUPBOX gb_opt 10 44 520 76, label("Options")
   TEXT tx_cx_nwclear 20 54 260 ., label("Clear all networks in memory before loading")
   CHECKBOX cx_nwclear 290 54 190 ., label("nwclear") option(nwclear)
+  TEXT tx_cx_nwappend 20 82 260 ., label("append to existing data")
+  CHECKBOX cx_nwappend 290 82 190 ., label("nwappend") option(nwappend)
 END
 
 LIST netlist
@@ -39,6 +41,7 @@ BEGIN
 	put "nwwebuse " main.cb_net
 	beginoptions
 		option main.cx_nwclear
+		option main.cx_nwappend
 	endoptions
 	stata
 END

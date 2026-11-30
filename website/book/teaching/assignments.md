@@ -164,15 +164,16 @@ The questions do not give the results. Every assignment ends with an open questi
      combine the results? Compare your answer with the reasoning of Chapter 26.
 
 ## 8. The full US airport network
-- **Data:** US airports, `nwwebuse usair_full`. Every US airport with a scheduled non-stop domestic route: 549
-  airports, 5,450 directed routes. Attributes: `iata`, `name`, `city`, `lat`, `lon` and the degrees `_outdegree`,
-  `_indegree` and `_degree`. Chapters 5 and 7 use `usair`, the 50 busiest airports.
+- **Data:** US airports, `nwwebuse usair_full`. The US domestic scheduled passenger routes of 2025 with at least 52
+  departures: 648 airports, 7,702 directed routes. Attributes: `iata`, `name`, `city`, `state`, `lat`, `lon` and the
+  degrees `_outdegree`, `_indegree` and `_degree`. Chapter 5 and exercise 7.d use `usair`, the 50 best connected
+  airports.
 - **Draws on:** Chapters 3, 5, 7 and 8, and Appendix A of the book.
 - **Questions:**
   1. Run `nwcomponents usair_full, generate(comp)` and list the airports outside the main component with their
      cities. What are they?
   2. Run `nwgeodesic usair_full`. Report the share of connected pairs and the average distance over them. Compare
-     with `usair`, and say what the boundary of the 50 busiest airports hides (Chapter 3).
+     with `usair`, and say what the boundary of those 50 airports hides (Chapter 3).
   3. Compute betweenness and list the five highest airports with their cities. The highest is not the busiest hub;
      explain why, from the routes it connects.
   4. Compute closeness with `unconnected(max)` and once without the option. How do the rankings differ, and which

@@ -4,6 +4,116 @@ All notable changes to the nwcommands core package. The format follows [Keep a C
 versions follow [Semantic Versioning](https://semver.org/). The model families have their own packages and changelogs
 (`nwsaom`, `nwergm`, `nwdynam`, `nwrem`, `nwalaam`, `nwsbm`, `nwlsm`).
 
+## [3.41.0] - 2026-11-30
+
+**Summary.** Missing ties and missing attribute values are handled alike across the commands, and several wrong results
+with missing data are fixed. The data loaders take the same options. `nwwebuse usair` and `usair_full` load new airport
+data, and names of the networkdata collection load directly. **Results on the airport and `chesapeake` data change,
+and a do-file may now stop** when `nwnetworkdata` loads with networks already in memory: add `nwclear` or `nwappend`.
+
+### Missing ties
+- More commands say how they treat missing ties, with their number: most count them as 0, `nwtabulate` and
+  `nwcorrelate` of two networks leave the pairs out, and a few calculations (`nwsimilar`, `nwdissimilar`, `nwconcor`,
+  `nwcoreperiphery`, `nwcorrelate` of nodes) say that the result is not the same as with 0. Results are unchanged.
+
+### Loading data
+
+- `nwuse`, `nwwebuse` and `nwnetworkdata` follow one rule: with networks in memory, `nwclear` replaces them and
+  `nwappend` adds to them; `clear` is the same as `nwclear`. **`nwnetworkdata` now stops** when networks are in memory
+  and neither option is given.
+
+### Example data
+
+- New example data `czech` and `czech_pupils`: friendship in 12 Czech Grade 6 classrooms at two waves (Lintner et al.,
+  CC BY 4.0). They replace the Dutch school classes `baerveldt` and `baerveldt19` as documented examples; those files
+  stay available for earlier versions.
+- `nwwebuse` finds the networkdata collection by name: `nwwebuse karate` loads from the collection when nwcommands has
+  no data set of that name. The data sets of nwcommands come first (`macaque`, `s50` and `sampson` are in both).
+- New US airport data: `nwwebuse usair` and `usair_full` now load networks built from 2025 data of the US Bureau of
+  Transportation Statistics (648 airports, 7,702 routes with at least 52 scheduled passenger departures; passenger and
+  departure counts as valued networks), in place of the OpenFlights networks of about 2014. **Results on these networks
+  change.** The old files stay on the server for earlier versions.
+- `nwwebuse klas12b` now downloads the Dutch school class from the networkdata collection (data set `knecht`) with
+  the same network names; the four friendship networks are the same as before. Delinquency and alcohol use are there
+  for wave 4 only, and school advice and the network `klas12b_primary` are not. The data are no longer an example
+  data set of nwcommands.
+- Faux Mesa High (`mesa`) is no longer a documented example data set; `nwwebuse mesa` still works.
+- `help netexample`, `NOTICE.md` and the website state the terms of more data sets (gang: CC BY 4.0; lazega: CC BY-SA
+  4.0; macaque: CC BY-SA 2.0 UK; florentine and glasgow: no licence statement known).
+- The example network `chesapeake` is rebuilt from the R package enaR (GPL-3) instead of a copy that traced back
+  to the Pajek data collection. Flows, biomass and node types are unchanged. The node names are those of enaR, with
+  capitals and in full ("Sediment Particulate Carbon" instead of "sediment particulate orga"), so the node order
+  and anything that refers to a node by name change. `help netexample` now counts three nonliving carbon pools, not
+  two.
+
+### Results that change (only where values are missing)
+- Directed networks with missing ties: `nwsym` (modes `max`, `mean` and `sum`), `nwdyads` and the commands that
+  make a symmetric view of a directed network (`symmetrize` options, `nwshared` and `nwspectral` on directed
+  networks, `nwcug` with dyad statistics) lost a tie that was observed in one direction when the other direction was
+  missing. The observed tie is now used; `nwsym` says for how many pairs. A pair with both directions missing, or one
+  missing and no tie in the other, stays missing in `nwsym`. `mode(min)` is unchanged. Results on data without
+  missing ties do not change.
+- `nwqap, qapspp` with missing ties or attribute values: the observed t statistics and p-values were wrong (the
+  routine assumed that only the diagonal is missing). They now match the linear regression on the pairs where
+  everything is observed.
+- `nwassortativity, weighted` with a missing attribute: wrong coefficient (the tie values of the left-out ties stayed
+  in the total weight).
+- `nwmixing` and `nwtabulate, attribute()`: the permutation p-value of the E-I index was wrong with a missing
+  attribute: the permutations kept ties that the observed index leaves out, and counted two missing values as one
+  group.
+- `nwqap` and `nwcorrelate, attribute()` with a missing attribute value: in `mode(same)` the pairs with such a node
+  were counted as "different"; they are left out now, and a note says how many (`nwqap`: `e(nmissing)`; `e(N)` counts
+  the pairs used). `nwexpand` itself gives the same network as before.
+
+### Added
+- `nwexpand, keepmissing`: in `mode(same)`, pairs with a missing value become missing ties instead of 0. Without
+  the option, a note now says how many nodes have no value.
+- `nwassortativity, attribute()` accepts a text variable. It is coded internally and gets Newman's coefficient for
+  categories (as `igraph::assortativity_nominal`); numeric attributes get the correlation as before. New:
+  `r(measure)`, `r(ties_omitted)`.
+- `nwcontext` statistics `mode` and `modeego` (most common value among the neighbors), for text and numbers.
+- Notes on missing attribute values from `nwexpand`, `nwqap`, `nwassortativity`, `nwmixing`, `nwtabulate` and
+  `nwcontext`; section "Missing values" in `help nwattributes`.
+
+### Plots and movies on different screens
+- Fixed: the legend of `nwplot, interactive` (and the time box of `nwmovie`) rescaled its own text whenever its
+  contents changed width, for example after a larger node size or a longer wave title, and could enlarge itself again
+  and again, also in the exported picture. Only dragging its corner scales it now.
+- `nwplot, interactive` and `nwmovie`: a size slider that scales everything drawn (nodes, ties, arrowheads, labels,
+  legend or time readout) while the positions stay.
+- `nwplot, interactive` and `nwmovie`: minimum on-screen sizes in small windows (labels 11 pixels, nodes 5, ties 1,
+  arrowheads 6). Movie labels were 4 to 11 pixels high.
+- Both fit the graph again when the window changes size, unless the view was zoomed, panned or a node moved.
+- `nwplot, interactive`: the legend is placed where it covers no node; if there is no such place, the graph is made
+  narrower and the legend stands beside it. A narrower side panel in small windows.
+- `nwmovie`: the toolbar no longer cuts off its buttons in narrow windows.
+- `nwplot, interactive` and `nwmovie`: the buttons, their text and the side panel grow with the window (up to 1.8 times
+  in a large window), and so does the smallest on-screen size of node labels. The button text of `nwplot, interactive`
+  is larger.
+- Windows: on a screen scaled above 100% the interactive window and its Save dialog are no longer blurred, and the
+  window opens in a size that fits the screen.
+- Exported files no longer depend on the screen: `nwmovie, export()` gives a 1920 x 1200 video or a 1280 x 800 GIF
+  on every computer; exports from the buttons are 1920 (video) or 1280 (GIF) pixels wide; the PNG of
+  `nwplot, interactive` is twice the on-screen size on every display.
+- macOS viewer: the window stays within the usable area of the screen.
+
+### Fixed
+- `help nwcommands`, `help nwstart` and `help nwerrorcodes` listed five of the seven model packages; `nwsbm` and
+  `nwlsm` are added.
+- `nwset` now says so when it lists a network in the order of the rows of the data, which is the node order of a
+  network with the same names. (3.40.0 reordered correctly but said nothing.)
+- A second row of a node after the rows of all nodes was ignored by commands that read an attribute when the first
+  rows were in node order; they now stop with error 459.
+- `nwimport, type(pajek)` and `type(ucinet)`: files in Windows-1252 gave garbled accented node names and files in UTF-16
+  were not imported. They are now converted to UTF-8, as edge lists are.
+- `nwimport, type(edgelist)`: a file whose name has no ending was not found; tie values with a decimal comma in lists
+  separated by semicolons or tabs stopped the import.
+- `nwimport, type(compressed) delimiter(,)` and `delimiter(",")` stopped with an error.
+- `nwsave` with the ending in capitals (`SAVE.NWDTA`) added a second ending. `nwsave` and `nwuse` now take the ending in
+  any case.
+- The `nwset` dialog box offers option `dropvars`.
+- Help of `nwtabulate`: the stored results with `attribute()` (`r(netname)`, `r(attribute)`).
+
 ## [3.40.0] - 2026-11-29
 
 **Summary.** Networks whose nodes have the same names now share one node order, so commands that combine two networks

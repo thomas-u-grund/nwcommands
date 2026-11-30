@@ -12,7 +12,7 @@ program nwimport, rclass
 	// `nwclear' does. Treated as a synonym for `nwclear', matching how
 	// several other import-family Stata commands accept `clear' as a
 	// general-purpose alias.
-	if "`clear'" != "" {
+	if "`clear'" != "" & "`nwappend'" == "" {
 		local nwclear "nwclear"
 	}
 	qui nwset
@@ -91,6 +91,7 @@ program nwimport, rclass
 	frame change `__nwi_work'
 	global NWIMPORT_relabel ""
 	global NWIMPORT_error ""
+	global NWIMPORT_dpnote ""
 	local __nwi_declared ""
 
 	local __nwi_rc 0
@@ -192,7 +193,8 @@ program nwimport, rclass
 	frame change `__nwi_home'
 	local __nwi_relabel "$NWIMPORT_relabel"
 	local __nwi_error `"$NWIMPORT_error"'
-	macro drop NWIMPORT_relabel NWIMPORT_error
+	local __nwi_dpnote "$NWIMPORT_dpnote"
+	macro drop NWIMPORT_relabel NWIMPORT_error NWIMPORT_dpnote
 	capture mata: mata drop __nwimport_*
 	
 	if `__nwi_rc' != 0 | `__nwi_prc' != 0 | `nets_now' <= `nets_before' {
@@ -240,6 +242,19 @@ program nwimport, rclass
 			clear
 		}
 	}
+	else if "`nwappend'" != "" {
+		// nwappend: the data in memory are kept, and the node names and node variables of the file are added to them
+		capture noisily _nwimport_append `__nwi_work' `__nwi_home' `__nwi_new'
+		if _rc {
+			local __nwi_arc = _rc
+			capture frame drop `__nwi_work'
+			foreach __nwi_n of local __nwi_new {
+				capture nwdrop `__nwi_n', netonly
+			}
+			if "`__nwi_cur'" != "" capture mata: `nws'.make_current_from_name("`__nwi_cur'")
+			exit `__nwi_arc'
+		}
+	}
 	else {
 		frame `__nwi_work' {
 			capture unab __nwi_extra : _all
@@ -250,7 +265,7 @@ program nwimport, rclass
 			local __nwi_nattr : char _dta[nwimport_attributes]
 		}
 		if "`__nwi_nattr'" != "" | `__nwi_orig' {
-			di "{txt}{p 0 0 2}(note: the data in memory are kept, so the node variables of the file (`=trim("`__nwi_nattr' `=cond(`__nwi_orig', "_nodeoriginal", "")'")') are not loaded; to get them, import into an empty data set or specify {bf:nwclear}){p_end}"
+			di "{txt}{p 0 0 2}(note: the data in memory are kept, so the node variables of the file (`=trim("`__nwi_nattr' `=cond(`__nwi_orig', "_nodeoriginal", "")'")') are not loaded; to get them, specify {bf:nwappend} or {bf:nwclear}){p_end}"
 		}
 	}
 	frame drop `__nwi_work'
@@ -273,6 +288,9 @@ program nwimport, rclass
 			else qui nwload `__nwi_n', overwrite
 		}
 	}
+	if "`__nwi_dpnote'" != "" {
+		di "{txt}{p 0 0 2}(note: the comma in the tie values is read as a decimal comma: 1,5 is 1.5 and 1,000 is 1){p_end}"
+	}
 	if "`__nwi_relabel'" != "" {
 		di "{txt}{p 0 0 2}(note: node names cannot hold commas or double quotes; commas were replaced by blanks and double quotes by apostrophes, with a suffix _2, _3, ... where two names became equal){p_end}"
 	}
@@ -282,6 +300,75 @@ program nwimport, rclass
 	capture confirm number 0
 end
 
+
+///////////////////////////
+///////////////////////////
+
+capture program drop _nwimport_append
+program _nwimport_append
+	// _nwimport_append workframe homeframe netlist: adds the nodes of the imported networks, with the node variables of
+	// the file where the importer left them (in the work frame), to the data of the home frame, matched by node name
+	// (_nwappenddata.ado). The home data change only when all of it has worked.
+	gettoken work 0 : 0
+	gettoken home nets : 0
+	unw_defs
+	tempfile existing result fromfile
+	tempname both
+	frame copy `home' `both'
+	frame `both': quietly save `"`existing'"', emptyok
+	frame drop `both'
+	frame `work' {
+		// the node variables of the file, one row per node
+		local havefile 0
+		capture confirm string variable `nw_nodename', exact
+		if _rc == 0 & _N > 0 {
+			local keepv `nw_nodename'
+			local attrs : char _dta[nwimport_attributes]
+			foreach v in `attrs' _nodeoriginal {
+				capture confirm variable `v', exact
+				if _rc == 0 local keepv : list keepv | v
+			}
+			quietly keep `keepv'
+			quietly keep if `nw_nodename' != ""
+			quietly save `"`fromfile'"', replace emptyok
+			local havefile 1
+		}
+		// every node of the new networks gets a row (some importers leave no data behind)
+		quietly clear
+		quietly generate str244 `nw_nodename' = ""
+		foreach net of local nets {
+			_nwsyntax `net', max(1) other(__nwim)
+			mata: __nwimport_names = vec(`__nwimnetobj'->get_nodenames())
+			quietly count
+			local n0 = r(N)
+			mata: st_addobs(rows(__nwimport_names))
+			mata: st_sstore((`n0' + 1)::(`n0' + rows(__nwimport_names)), st_varindex("`nw_nodename'"), __nwimport_names)
+			mata: mata drop __nwimport_names
+		}
+		// one row per name, in the order in which the names appear
+		tempvar o
+		quietly generate long `o' = _n
+		quietly bysort `nw_nodename' (`o'): keep if _n == 1
+		if `havefile' quietly merge 1:m `nw_nodename' using `"`fromfile'"', nogenerate
+		sort `o'
+		drop `o'
+		quietly compress
+		_nwappenddata, existing(`"`existing'"')
+		capture order `nw_nodename' `nw_included'
+		quietly save `"`result'"', replace emptyok
+	}
+	frame `home' {
+		quietly use `"`result'"', clear
+		// the data have not been saved and belong to no file (as after nwuse)
+		capture confirm new variable _nw_changed
+		if _rc == 0 {
+			quietly generate byte _nw_changed = .
+			drop _nw_changed
+		}
+		global S_FN ""
+		global S_FNDATE ""
+	}
+end
 
 ///////////////////////////
 ///////////////////////////
@@ -310,7 +397,10 @@ program _nwimport_pajek
 		tempfile dict
 		unw_defs
 		
-		tempfile __nwi_masked
+		tempfile __nwi_masked __nwi_u8
+		gettoken __nwi_plain : anything
+		mata: st_local("__nwi_conv", strofreal(nwimp_utf8copy(st_local("__nwi_plain"), st_local("__nwi_u8"))))
+		if `__nwi_conv' local anything `""`__nwi_u8'""'
 		_nwimport_apos `anything' `"`__nwi_masked'"'
 		// the reader below takes an empty line as the end of the file: blank and comment lines are removed first
 		tempfile __nwi_noblank
@@ -1251,6 +1341,14 @@ program _nwimport_edgelist
 		gettoken __nwi_file : anything
 		mata: st_local("__nwi_conv", strofreal(nwimp_utf8copy(st_local("__nwi_file"), st_local("__nwi_u8"))))
 		if `__nwi_conv' local anything `""`__nwi_u8'""'
+		else {
+			// insheet adds .raw to a name without an ending: such a file is read from a copy
+			mata: st_local("__nwi_bare", strofreal(pathsuffix(st_local("__nwi_file")) == "" & fileexists(st_local("__nwi_file"))))
+			if `__nwi_bare' {
+				qui copy `"`__nwi_file'"' `"`__nwi_u8'"', replace
+				local anything `""`__nwi_u8'""'
+			}
+		}
 	}
 
 	// Excel file detected
@@ -1318,6 +1416,24 @@ program _nwimport_edgelist
 		capture unab __nwi_first : _all
 		local __nwi_first : word 1 of `__nwi_first'
 		if `excel' | "`__nwi_first'" == "v1" _nwimport_header
+	}
+	// the values of a list separated by tabs or semicolons may be written with a decimal comma (as in matrix files)
+	if `excel' == 0 & `__nwi_ntm' == 0 & c(k) == 3 {
+		if "`delimiter'" == "" local __nwi_used "`use_delimiter'"
+		else local __nwi_used `"`delimiter'"'
+		if inlist(`"`__nwi_used'"', "tab", ";") {
+			capture unab __nwi_v : _all
+			local __nwi_w : word 3 of `__nwi_v'
+			capture confirm string variable `__nwi_w'
+			if _rc == 0 {
+				qui count if !regexm(trim(`__nwi_w'), "^[-+]?[0-9]*,?[0-9]+$") & !inlist(trim(`__nwi_w'), "", ".")
+				if r(N) == 0 {
+					qui count if strpos(`__nwi_w', ",")
+					if r(N) > 0 global NWIMPORT_dpnote "1"
+					qui destring `__nwi_w', replace dpcomma
+				}
+			}
+		}
 	}
 	// node names: no commas or double quotes
 	capture unab __nwi_v : _all
@@ -1441,8 +1557,12 @@ program _nwimport_compressed
 	//preserve
 	clear
 	
-	local anyting "compressed_example.txt"
-	_nwimport_delimited `anything', delimiter(`delimiter') varnames(noname) clear
+	// delimiter(,) and delimiter(" ") stand for the words that import delimited knows; other characters are quoted
+	local __nwi_d `delimiter'
+	if `"`__nwi_d'"' == "," local __nwi_d "comma"
+	if `"`__nwi_d'"' == "" local __nwi_d "space"
+	if !inlist(`"`__nwi_d'"', "comma", "tab", "space", "whitespace") local __nwi_d `""`__nwi_d'""'
+	_nwimport_delimited `anything', delimiter(`__nwi_d') varnames(noname) clear
 	rename v1 ego
 	capture replace v2 = ego if v2 == ""
 	capture replace v2 = ego if v2 == .
@@ -1728,7 +1848,9 @@ program _nwimpdl
 	if substr(`"`__nwi_dlin'"', 1, 1) == char(34) local __nwi_dlin = substr(`"`__nwi_dlin'"', 2, length(`"`__nwi_dlin'"') - 2)
 	capture confirm file `"`__nwi_dlin'"'
 	if _rc == 0 {
-		tempfile __nwi_notab
+		tempfile __nwi_notab __nwi_u8
+		mata: st_local("__nwi_conv", strofreal(nwimp_utf8copy(st_local("__nwi_dlin"), st_local("__nwi_u8"))))
+		if `__nwi_conv' local __nwi_dlin `"`__nwi_u8'"'
 		mata: nwimp_notabs(st_local("__nwi_dlin"), st_local("__nwi_notab"))
 		local anything `""`__nwi_notab'""'
 	}

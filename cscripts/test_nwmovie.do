@@ -346,6 +346,18 @@ capture nwmovie pw_ev, noopen fname(test_nwmovie_shouldfail7) titles("X")
 assert _rc == 198
 capture erase "test_nwmovie_shouldfail7.html"
 
+// every request for export frames passes the width of the file: without it the scale is not a number
+// and every frame is empty (video export), which only a run on an unlocked screen would show
+mata:
+	__nwt = cat("nwmovie_template.html")
+	__nwt = select(__nwt, strpos(__nwt, "await composeExportFrames(") :> 0)
+	st_local("calls", strofreal(rows(__nwt)))
+	st_local("nowidth", strofreal(sum(strpos(__nwt, "WIDTH") :== 0)))
+	mata drop __nwt
+end
+assert `calls' == 2
+assert `nowidth' == 0
+
 mata: mata drop __nwmovie_readfile() __nwmovie_filehas() __nwmovie_nodepos() __nwmovie_nodeblob()
 
 di as text "test_nwmovie.do: all checks passed"

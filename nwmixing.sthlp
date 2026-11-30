@@ -92,6 +92,14 @@ The {opt plot} option draws the table with a built-in bar plot (the same plot th
 further options in {opt plotoptions()} are passed to {help twoway}. The built-in plot follows the idea and the look of Nick Cox's {cmd:tabplot} (SSC); thanks to N. J. Cox.
 
 
+{title:Missing values}
+
+{pstd}
+Ties with a node whose attribute is missing are left out of the table and of the E-I index, and a note says how many
+entries of the tie list that is. The permutations leave them out too: in each draw, the ties that then have a node
+without a value. Two missing values do not count as the same group.
+
+
 {title:Network types}
 
 {pstd}
@@ -148,4 +156,4 @@ simulation. {it:Social Psychology Quarterly} 51(2), 123-140.
 	{help nwassortativity}, {help nwqap}, {help nwcorrelate}
 
 {hline}
-{pstd}{it:nwcommands version 3.40.0, 29 November 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.41.0, 30 November 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

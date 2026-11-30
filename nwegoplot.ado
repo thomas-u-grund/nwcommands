@@ -8,6 +8,7 @@ program nwegoplot, rclass
 	// looked up before it
 	if "`edgecolor'" == "" capture nwdrop _nwegoplot_ties
 	_nwsyntax `netname'
+	_nwmissnote `netname'
 	_nw2guard `netname', cmd(nwegoplot)
 	if !inlist(`hop', 1, 2) {
 		di "{err}hop() must be 1 or 2."

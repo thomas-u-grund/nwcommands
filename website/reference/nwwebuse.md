@@ -17,6 +17,7 @@ Load network data over the web
 Load network data over the web
 nwwebuse ["]filename["] [, nwclear]
 Load a network from the networkdata collection (R package by David Schoch; no R needed)
+nwwebuse name [, options]
 nwwebuse networkdata name [, options]
 nwwebuse name, networkdata [options]
 nwwebuse networkdata [, list]
@@ -36,7 +37,9 @@ nwwebuse set
 
 Several [network datasets](netexample) are available from this source. If *filename* is specified without a suffix, `.dta` is assumed.
 
-`nwwebuse` `networkdata` *name* loads one of the networks of the R package *networkdata* by David Schoch (*https://github.com/schochastics/networkdata*), for example `nwwebuse networkdata karate`. The data are not part of nwcommands: `nwnetworkdata` downloads them from the author's repository the first time you ask for a data set and keeps them in a cache, and reads them with Stata alone (**no R is needed**; the option `withr` of `nwnetworkdata` converts with R and the package igraph instead). Every load prints which network was loaded and where the data come from. Cite the collection and the original source of each data set; see [nwnetworkdata](nwnetworkdata) and [nwcommands.org/datasets/schoch](https://nwcommands.org/datasets/schoch/). `nwwebuse networkdata` alone gives an overview; `nwwebuse networkdata list` lists all data sets and `nwwebuse networkdata describe` *name* shows one. Options (for example `name()`, `element()`) are passed to `nwnetworkdata`.
+A name that nwcommands has no data set of, but the networkdata collection does, is loaded from the collection, for example `nwwebuse karate`. The data sets of nwcommands come first: `macaque`, `s50` and `sampson` are in both and load the files of nwcommands; add `networkdata` to load the collection's. After `nwwebuse set`, names are looked up at your address only.
+
+`nwwebuse` `networkdata` *name* loads one of the networks of the R package *networkdata* by David Schoch (*https://github.com/schochastics/networkdata*), for example `nwwebuse networkdata karate`. The data are not part of nwcommands: `nwnetworkdata` downloads them from the author's repository the first time you ask for a data set and keeps them in a cache, and reads them with Stata alone (**no R is needed**; the option `withr` of `nwnetworkdata` converts with R and the package igraph instead). Every load prints which network was loaded and where the data come from. Cite the collection and the original source of each data set; see [nwnetworkdata](nwnetworkdata) and [nwcommands.org/datasets/schoch](https://nwcommands.org/datasets/schoch/). `nwwebuse networkdata` alone gives an overview; `nwwebuse networkdata list` lists all data sets and `nwwebuse networkdata describe` *name* shows one. Options (for example `name()`, `element()`) are passed to `nwnetworkdata`. (`schoch` is still accepted in place of `networkdata`.)
 
 `nwwebuse` `query` reports the URL from which network datasets will be obtained.
 
@@ -86,4 +89,4 @@ Equivalent to above command
 
 ---
 
-*nwcommands version 3.39.0, 26 November 2026* ([check your installed version](nwversion))
+*nwcommands version 3.40.0, 29 November 2026* ([check your installed version](nwversion))

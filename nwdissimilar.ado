@@ -10,6 +10,7 @@ program nwdissimilar
 	// (genuinely consumed below, at the nwset call) before it's ever
 	// used. other() avoids that collision entirely.
 	_nwsyntax `netname', other(other)
+	_nwmissnote `netname', other
 	local netname "`othernetname'"
 	_nwdenseguard, command(nwdissimilar) nodes(`othernodes') copies(8) alternative(The result is a network with a tie for every pair of nodes. Compute it for a part of the network (nwsubset, nwego, nwkeepnodes) or take the ties with nwtoedge, compress into other software.) `force'
 	

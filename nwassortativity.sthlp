@@ -26,7 +26,7 @@
 {synoptset 25 tabbed}{...}
 {synopthdr}
 {synoptline}
-{synopt:{opt attribute(varname)}}Numeric node attribute to correlate across ties; default = each node's own degree (its strength on a valued network unless {opt binary} is given){p_end}
+{synopt:{opt attribute(varname)}}Node attribute, numeric or text (see {help nwassortativity##text:Text attributes}); default = each node's own degree (its strength on a valued network unless {opt binary} is given){p_end}
 {synopt:{opt weighted}}Weight the correlation by each tie's own strength (Leung and Chau 2007), instead of every tie counting equally{p_end}
 {synopt:{opt silent}}Suppress display of results{p_end}
 {synopt:{opt binary}}Ignore the tie values of a valued network (by default they are used){p_end}
@@ -83,6 +83,33 @@ every tied pair, has an undefined (zero-variance) correlation and returns {bf:r(
 missing rather than a spurious value.
 
 
+{marker text}{...}
+{title:Text attributes}
+
+{pstd}
+A numeric attribute is treated as a quantity and gets the correlation described above. A text (string) attribute,
+such as the name of an office, names categories. It can be used as it is: the command codes it internally and adds
+no variable to the data. It then computes Newman's (2003) coefficient for categories,
+({it:sum_i e_ii - sum_i a_i b_i}) / (1 - {it:sum_i a_i b_i}), where {it:e_ij} is the share of the ties from category
+{it:i} to category {it:j}, and {it:a} and {it:b} are the row and column sums of {it:e} (as
+{cmd:igraph::assortativity_nominal}). It is 1 when every tie stays within a category, about 0 when ties ignore the
+categories, and does not depend on the names or the order of the categories. With {opt weighted}, {it:e_ij} is the
+share of the tie values.
+
+{pstd}
+Categories stored as numbers (1, 2, 3), with or without value labels, count as quantities. With three or more
+categories the correlation then depends on their numbering; {help decode} a labeled variable to get the coefficient
+for categories.
+
+
+{title:Missing values}
+
+{pstd}
+Ties with a node whose attribute is missing (or empty) are left out of the coefficient, for numeric and text
+attributes alike. {bf:r(ties)} is the number of ties of the network, {bf:r(ties_omitted)} how many of them were left
+out, and a note says so.
+
+
 {title:Network types}
 
 {pstd}
@@ -107,12 +134,14 @@ construction). {bf:Signed:} negative values would distort the weighted correlati
 {synoptset 20 tabbed}{...}
 {p2col 5 20 24 2: Scalars}{p_end}
 {synopt:{bf:r(assortativity)}}the coefficient itself, in {it:[-1,1]}{p_end}
+{synopt:{bf:r(ties_omitted)}}ties left out because the attribute of a node is missing{p_end}
 {synopt:{bf:r(ties)}}number of ties the coefficient was computed over (arcs of a directed network, unordered pairs of an undirected or symmetrized network){p_end}
 
 {p2col 5 20 24 2: Macros}{p_end}
 {synopt:{bf:r(name)}}name of the network{p_end}
 {synopt:{bf:r(attribute)}}attribute used (or "degree" or "strength" for the default){p_end}
 {synopt:{bf:r(directed)}}{bf:"true"} for a directed network analysed as it is, {bf:"symmetrized"} with {opt sym}, {bf:"false"} for an undirected network{p_end}
+{synopt:{bf:r(measure)}}with {opt attribute()}, {bf:"categorical"} for a text attribute; otherwise {bf:"numeric"}{p_end}
 {synopt:{bf:r(weighted)}}{bf:"true"} if {opt weighted} was specified, {bf:"false"} otherwise{p_end}
 
 
@@ -131,4 +160,4 @@ Leung, C.C., Chau, H.F. (2007). Weighted assortative and disassortative networks
 	{help nwdegree}, {help nwclustering}, {help nwmixing}, {help nwcorrelate}
 
 {hline}
-{pstd}{it:nwcommands version 3.40.0, 29 November 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.41.0, 30 November 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

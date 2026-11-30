@@ -9,6 +9,7 @@ program nw2degree
 	local __netlist "`netname'"
 	foreach netname_temp in `netname' {
 		_nwsyntax `netname_temp'
+		noisily _nwmissnote `netname_temp'
 		if "`is2mode'" != "true" {
 			noi di "{err}{p 0 0 2}nw2degree requires a two-mode network; `netname_temp' is one-mode. See {help nwdegree} instead.{p_end}"
 			exit 198

@@ -34,8 +34,7 @@ behavior). Cannot be combined with {opt generate()}{p_end}
 {marker mode}{...}
 {p2col:{it:mode}}Description{p_end}
 {p2line}
-{p2col:{cmd: max}}Maximum of tie values (i,j) and (j,i); default. A missing tie counts as 0, so in a signed
-		network a tie of -1 against no tie in the other direction becomes 0 (use {cmd:mode(sum)} to keep it).
+{p2col:{cmd: max}}Maximum of tie values (i,j) and (j,i); default. See {help nwsym##missing:Missing ties}.
 		To build an undirected signed network from a list of ties use {help nwfromedge:nwfromedge, undirected}.
 		{p_end}
 {p2col:{cmd: min}}Minimum of tie values (i,j) and (j,i)
@@ -48,6 +47,17 @@ behavior). Cannot be combined with {opt generate()}{p_end}
 {synoptline}
 {p2colreset}{...}
 	
+{marker missing}{...}
+{title:Missing ties}
+
+{pstd}
+A pair with both directions observed gets the value given by {opt mode()}. With {cmd:max}, {cmd:sum} and {cmd:mean}, a tie
+(a value other than 0) observed in one direction is kept when the other direction is missing: the pair gets the observed
+value, and a note gives the number of such pairs. With {cmd:min} the value of such a pair is not known, and it is missing.
+A pair with both directions missing, or with one direction missing and the other 0, is missing. So {cmd:nwset, undirected}
+keeps a missing tie that an edge list declares in one row. Commands that count a missing tie as no tie then count a
+missing pair as no tie.
+
 {title:Description}
 
 {pstd}
@@ -134,4 +144,4 @@ With option {opt check}, {cmd:nwsym} stores the following in {bf:r()}:
 	{help nwsymmetrize} (an exact alias for this command)
 
 {hline}
-{pstd}{it:nwcommands version 3.40.0, 29 November 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.41.0, 30 November 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

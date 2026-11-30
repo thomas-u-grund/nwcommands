@@ -47,6 +47,7 @@ program nwclustering
 		local nnodes = `nodes'
 		_nwmissnote `onenet', quiet
 		local nmiss = r(nmissing)
+		if `tmflag' & `nmiss' > 0 noisily _nwmissnote `onenet'
 		if `tmflag' & "`generate'" == "" {
 			// two-mode clustering of the nodes of mode level(); a temporary variable takes the local coefficients, in a
 			// copy of the data set with one row per node (the rows are the nodes by position)
@@ -189,6 +190,7 @@ program _nwclustering_single
 			if "`symmetrize'" != "" local __ign "`__ign' symmetrize"
 			noi di "{txt}{p 0 0 2}note: two-mode clustering is used; the following option(s) have no two-mode form and were ignored:{bf:`__ign'} ({bf:onemode} gives the one-mode computation){p_end}"
 		}
+		_nwmissnote `netname'
 		_nwclustering_two `netname', measure(`measure') level(`level') generate(`generate') `replace' `ra'
 		if "`generate'" != "" {
 			local __m2 = r(measure)

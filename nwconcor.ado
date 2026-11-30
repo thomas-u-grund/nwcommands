@@ -20,8 +20,10 @@ program nwconcor, rclass
 		local k = 1
 	}
 
+	local __mnq = cond(c(noisily) == 0 | "`silent'" != "", "quiet", "")
 	qui foreach netname_temp in `netname' {
 		_nwsyntax `netname_temp'
+		noisily _nwmissnote `netname_temp', `__mnq' other
 		noi _nw2guard `netname_temp', cmd(nwconcor)
 
 		local netmeasure "`measure'"

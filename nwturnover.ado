@@ -26,6 +26,8 @@ program nwturnover, rclass
 	local netobj1 `netobj'
 
 	_nwsyntax `netname2'
+	_nwmissnote `netname1'
+	_nwmissnote `netname2'
 	local nodes2 `nodes'
 	local directed2 `directed'
 	local netobj2 `netobj'

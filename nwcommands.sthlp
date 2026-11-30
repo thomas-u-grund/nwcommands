@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 3.40.0  29nov2026}{...}
+{* *! version 3.41.0  30nov2026}{...}
 
 {title:nwcommands {hline 2} Network analysis in Stata}
 
@@ -51,6 +51,8 @@ The statistical models are separate packages that need this core. Install them w
 {p2col:{bf:{browse "https://nwcommands.org/nwdynam/":nwdynam}}}Dynamic network actor models (DyNAM): choice and rate models for event sequences{p_end}
 {p2col:{bf:{browse "https://nwcommands.org/nwrem/":nwrem}}}Relational event models (REM) for timed interaction events{p_end}
 {p2col:{bf:{browse "https://nwcommands.org/nwalaam/":nwalaam}}}Autologistic actor attribute models (ALAAM): explaining actor outcomes from the network{p_end}
+{p2col:{bf:{browse "https://nwcommands.org/nwsbm/":nwsbm}}}Stochastic block models (SBM) for network ties, fitted by variational EM{p_end}
+{p2col:{bf:{browse "https://nwcommands.org/nwlsm/":nwlsm}}}Latent space models for network ties and social influence, fitted by MCMC{p_end}
 {p2colreset}{...}
 
 {title:Author}
@@ -67,4 +69,4 @@ nwcommands is free software under the GNU General Public License, version 3, as 
 {p_end}
 
 {hline}
-{pstd}{it:nwcommands version 3.40.0, 29 November 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.41.0, 30 November 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

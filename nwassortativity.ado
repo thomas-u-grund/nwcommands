@@ -36,9 +36,16 @@ program nwassortativity, rclass
 		}
 	}
 	else {
-		confirm numeric variable `attribute'
+		confirm variable `attribute'
 		_nwrowalign `netname'
-		mata: `attr' = st_data((1::`nodes'), "`attribute'")
+		// a text attribute names categories: it is coded internally (no variable is added) and gets the coefficient
+		// for categories, which does not depend on how they are numbered
+		capture confirm string variable `attribute'
+		if _rc == 0 {
+			local __nominal 1
+			mata: `attr' = nw_assort_codes(st_sdata((1::`nodes'), "`attribute'"))
+		}
+		else mata: `attr' = st_data((1::`nodes'), "`attribute'")
 		local attrname "`attribute'"
 	}
 
@@ -52,7 +59,21 @@ program nwassortativity, rclass
 		mata: st_numscalar("r(ties)", rows(`pairs')/2)
 	}
 
-	if "`weighted'" == "" {
+	// ties with a node whose attribute is missing are taken out before anything is computed (the weighted correlation
+	// used to count their tie values in its total weight)
+	local __nomitted 0
+	if "`attribute'" != "" {
+		mata: st_local("__nomitted", strofreal(nw_assort_omitted(`pairs') / (`__dirdo' ? 1 : 2), "%18.0g"))
+		if `__nomitted' > 0 mata: `pairs' = nw_assort_complete(`pairs')
+	}
+	mata: st_local("__npairs", strofreal(rows(`pairs'), "%18.0g"))
+	if "`__nominal'" != "" {
+		mata: st_numscalar("r(assortativity)", nw_assort_nominal(`pairs', "`weighted'" != ""))
+	}
+	else if `__npairs' == 0 {
+		mata: st_numscalar("r(assortativity)", .)
+	}
+	else if "`weighted'" == "" {
 		mata: `corrmat' = correlation(`pairs'[.,(1,2)])
 		mata: st_numscalar("r(assortativity)", `corrmat'[2,1])
 		mata: mata drop `corrmat'
@@ -73,7 +94,9 @@ program nwassortativity, rclass
 	local __t = r(ties)
 	return scalar assortativity = `__r'
 	return scalar ties = `__t'
+	return scalar ties_omitted = `__nomitted'
 	return local attribute "`attrname'"
+	return local measure = cond("`__nominal'" != "", "categorical", "numeric")
 	return local name "`netname'"
 	return local directed = cond(`__dirdo', "true", cond(`__symdo', "symmetrized", "false"))
 	local weightedflag = cond("`weighted'" != "", "true", "false")
@@ -96,14 +119,72 @@ program nwassortativity, rclass
 		else {
 			di "{txt}    Assortativity coefficient: {res}`=strtrim(string(round((`__r')*1000)/1000,"%9.0g"))'"
 		}
+		if "`__nominal'" != "" di "{txt}{p 4 4 2}(`attribute' is text: the coefficient for categories){p_end}"
+		if `__nomitted' > 0 di "{txt}{p 4 4 2}(left out of the coefficient: `__nomitted' " cond(`__nomitted' == 1, "tie", "ties") " with a node whose `attribute' is missing){p_end}"
 		if `__nmiss' > 0 di "{txt}{p 4 4 2}(`__nmiss' missing ties treated as 0){p_end}"
 	}
 end
 
+capture mata: mata drop nw_assort_codes()
+capture mata: mata drop nw_assort_omitted()
+capture mata: mata drop nw_assort_nominal()
+capture mata: mata drop nw_assort_complete()
 capture mata: mata drop nw_assort_dstrength()
 capture mata: mata drop nw_assort_dpairs()
 capture mata: mata drop nw_assort_strength()
 mata:
+// the categories of a text variable as 1, 2, ...; an empty string is missing
+real colvector nw_assort_codes(string colvector s)
+{
+	string colvector lev
+	real colvector code
+	real scalar k
+
+	code = J(rows(s), 1, .)
+	lev = uniqrows(select(s, s :!= ""))
+	for (k = 1; k <= rows(lev); k++) code[selectindex(s :== lev[k])] = J(sum(s :== lev[k]), 1, k)
+	return(code)
+}
+
+// the number of rows of pairs with a missing category at either end
+real scalar nw_assort_omitted(real matrix pairs)
+{
+	if (rows(pairs) == 0) return(0)
+	return(sum(rowmissing(pairs[., (1, 2)]) :> 0))
+}
+
+// the rows of pairs with both values observed (a 0 x 3 matrix when there are none)
+real matrix nw_assort_complete(real matrix pairs)
+{
+	real colvector sel
+
+	sel = selectindex(rowmissing(pairs[., (1, 2)]) :== 0)
+	if (length(sel) == 0) return(J(0, cols(pairs), .))
+	return(pairs[sel, .])
+}
+
+// Newman's (2003) assortativity coefficient for categories: (sum_i e_ii - sum_i a_i b_i) / (1 - sum_i a_i b_i),
+// e_ij the share of the ties from category i to category j (weighted: of their tie values), a and b its row and
+// column sums
+real scalar nw_assort_nominal(real matrix pairs, real scalar weighted)
+{
+	real matrix use, e
+	real colvector w
+	real scalar r, K, ab
+
+	if (rows(pairs) == 0) return(.)
+	use = select(pairs, rowmissing(pairs[., (1, 2)]) :== 0)
+	if (rows(use) == 0) return(.)
+	w = weighted ? use[., 3] : J(rows(use), 1, 1)
+	K = max(use[., (1, 2)])
+	e = J(K, K, 0)
+	for (r = 1; r <= rows(use); r++) e[use[r, 1], use[r, 2]] = e[use[r, 1], use[r, 2]] + w[r]
+	e = e / sum(e)
+	ab = rowsum(e)' * colsum(e)'
+	if (1 - ab < 1e-12) return(.)
+	return((trace(e) - ab) / (1 - ab))
+}
+
 // out (out = 1) or in (out = 0) strength of every node of a directed network; bin = 1 counts ties
 real colvector nw_assort_dstrength(pointer(class nw_def scalar) scalar p, real scalar out, | real scalar bin)
 {

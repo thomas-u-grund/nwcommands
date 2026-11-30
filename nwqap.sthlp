@@ -185,6 +185,20 @@ Up to nwcommands 3.39.0, {opt qapspp} also residualized the dependent network an
 coefficients instead of {it:t} statistics. Its p-values differ from those of the present version.
 
 
+{marker missing}{...}
+{title:Missing values}
+
+{pstd}
+A pair of nodes with a missing value in the dependent network or in any independent variable is left out of the
+regression. An attribute that is missing for a node makes every pair that needs it missing (in the default
+{opt mode(same)} too: two unknown values are not "different"). A note gives the number of nodes without a value and
+of pairs left out; {bf:e(N)} counts the pairs used and {bf:e(nmissing)} those left out. Each permutation moves the
+missing values of the permuted matrix with it and leaves out the pairs that are then missing, so the number of pairs
+differs a little between permutations. With {opt qapspp}, the observed {it:t} statistic is that of the linear
+regression on the pairs where everything is observed. Leaving pairs out is justified only if which values are missing
+does not depend on the unobserved values themselves; the command cannot tell.
+
+
 {title:Network types}
 
 {pstd}
@@ -266,6 +280,7 @@ stores the dyad-level fitted values of the last model as a new valued network (t
 {p2col 5 20 24 2: Scalars}{p_end}
 {synopt:{bf:e(N)}}number of dyad-level observations{p_end}
 {synopt:{bf:e(permutations)}}number of QAP permutations{p_end}
+{synopt:{bf:e(nmissing)}}pairs of nodes left out because of a missing value{p_end}
 
 {p2col 5 20 24 2: Macros}{p_end}
 {synopt:{bf:e(cmd)}}{bf:nwqap}{p_end}
@@ -288,4 +303,4 @@ stores the dyad-level fitted values of the last model as a new valued network (t
 	{help nwergm}, {help nwpermute}
 
 {hline}
-{pstd}{it:nwcommands version 3.40.0, 29 November 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.41.0, 30 November 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

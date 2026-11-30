@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 3.40.0  29nov2026}{...}
+{* *! version 3.41.0  30nov2026}{...}
 
 {phang}
 {help nwcommands:NW-4 start} {hline 2} Getting started
@@ -108,7 +108,8 @@ on each other, but each one also stands alone.
 {pstd}
 The statistical model packages have their own tutorials: {browse "https://nwcommands.org/nwsaom/":nwsaom},
 {browse "https://nwcommands.org/nwergm/":nwergm}, {browse "https://nwcommands.org/nwdynam/":nwdynam},
-{browse "https://nwcommands.org/nwrem/":nwrem} and {browse "https://nwcommands.org/nwalaam/":nwalaam}.
+{browse "https://nwcommands.org/nwrem/":nwrem}, {browse "https://nwcommands.org/nwalaam/":nwalaam},
+{browse "https://nwcommands.org/nwsbm/":nwsbm} and {browse "https://nwcommands.org/nwlsm/":nwlsm}.
 
 
 {marker more}{...}
@@ -128,4 +129,4 @@ Most commands also have a dialog box: after {cmd:nwinstall, all}, the {bf:Networ
 {bf:User}.
 
 {hline}
-{pstd}{it:nwcommands version 3.40.0, 29 November 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.41.0, 30 November 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

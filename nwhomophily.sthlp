@@ -139,6 +139,11 @@ The program needs no additional packages: the weighted sampling of ties is built
 or installed.
 
 
+{pstd}
+A node without a value of a variable is in no group of that variable: in {opt mode(same)}, its pairs count as "not
+the same" (as in {help nwexpand} without {opt keepmissing}).
+
+
 {title:Network types}
 
 {pstd}
@@ -159,4 +164,4 @@ than 50,000,000 dyads), before any matrix is built.
 	{help nwdyadprob}
 
 {hline}
-{pstd}{it:nwcommands version 3.40.0, 29 November 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.41.0, 30 November 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

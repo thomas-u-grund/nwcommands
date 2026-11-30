@@ -218,6 +218,9 @@ when you know the dates; use `present()` when you only know the waves.
 
 ### Missing ties: missnet()
 
+A tie stored as a missing value (`.`) in a wave network is treated as missing without any option, from nwsaom 1.10.0.
+`missnet()` marks further ties as missing, for example when the file holds zeros for pupils who did not answer.
+
 Now the pupils are all present, but pupils 8 and 9 did not return the questionnaire in wave 2, so we
 do not know whom they named. `missnet()` takes one 0/1 matrix per wave; a 1 marks a dyad whose value is
 unknown. Here the whole outgoing rows of pupils 8 and 9 are missing in wave 2:

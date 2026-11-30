@@ -12,6 +12,7 @@ program nwutility
 		di "{err}Network {bf:`netname'} not found."
 		exit `errNWsNotFound'
 	}
+	_nwmissnote `netname'
 	_nwdenseguard, command(nwutility) nodes(`nodes') copies(4) alternative(The utility is computed from the matrix of all shortest paths. Use a part of the network (nwsubset, nwego).) `force'
 	// _nwsyntax (now _nwsyntax directly, since _nwsyntax never
 	// re-exports the node count) gives the main network's node

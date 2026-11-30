@@ -15,9 +15,9 @@ import:
   length: "2:58"
   about: "Turn edge lists and tables into a network, attach information about the people, and get a network back out."
 plot:
-  id: "EHy8LHMfjao"
+  id: "idIuTVx5jF8"
   title: "Seeing a network"
-  length: "2:40"
+  length: "2:44"
   about: "Layouts, colors, shapes and sizes: how nwplot draws a network and how to make the picture say something."
 centrality:
   id: "o237Jx9_bmo"

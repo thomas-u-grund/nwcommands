@@ -20,6 +20,7 @@
 {opt network}({it:{help netname}})
 {opth nodes(int)}
 {opt name}({it:{help newnetname}})
+{opt keepm:issing}
 {opt xvars}
 {opt labs}({it:lab1 lab2 ...})
 {opt replace}
@@ -32,6 +33,7 @@
 {synopt:{opt network}({it:{help netname}})}apply node labels of {it:netname}{p_end}
 {synopt:{opth nodes(int)}}size of the new network: the first {it:#} observations (of those selected by {it:if}); default: all of them{p_end}
 {synopt:{opt name}({it:{help newnetname}})}name of the new random network; default = {it:{help nwexpand##expand_mode:mode}_varname}{p_end}
+{synopt:{opt keepm:issing}}in {opt mode(same)}, make pairs with a missing value missing ties; see {help nwexpand##missing:Missing values}{p_end}
 {synopt:{opt xvars}}generate Stata variables for the network{p_end}
 {synopt:{opt labs}({it:lab1 lab2 ...})}overwrite node labels{p_end}
 {synopt:{opt replace}}if a network named {it:newnetname} already exists, drop it and use this name anyway (see {help nwset} for the same convention){p_end}
@@ -161,6 +163,21 @@ of a friendship tie did sport at wave1.
 	
 
 
+{marker missing}{...}
+{title:Missing values}
+
+{pstd}
+In {opt mode(same)}, a pair in which a value is missing (or an empty string) counts as "not the same": it gets a 0, also
+when both values are missing. With option {opt keepmissing}, such a pair is a missing tie instead: it is not known
+whether the two are the same. Use it when "unknown" should not count as "different". {help nwqap} and
+{help nwcorrelate} with {opt attribute()} do so by themselves, and leave these pairs out. In every other {opt mode()},
+a pair that needs a missing value is a missing tie.
+
+{pstd}
+A note says for how many nodes the value is missing, and {bf:r(nmissing_nodes)} stores the number. Before you use the
+new network as a covariate, check what a command does with missing ties; some need a value for every pair.
+
+
 {title:Network types}
 
 {pstd}
@@ -184,4 +201,4 @@ The result is a network with a tie for every pair of nodes. Above about 27,000 n
 	{help nwcorrelate}
 
 {hline}
-{pstd}{it:nwcommands version 3.40.0, 29 November 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.41.0, 30 November 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

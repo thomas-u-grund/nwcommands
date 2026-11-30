@@ -66,3 +66,5 @@ website/vendor/
 /flobusiness.net
 /flomarriage.dl
 !bench/scripts/*.R
+# the script that rebuilds the example data chesapeake from the enaR release
+!tools/build_chesapeake.R

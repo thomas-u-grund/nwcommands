@@ -2,13 +2,13 @@
 * Requires the core nwcommands.
 
 * 1. Components: who can reach whom?
-nwwebuse mesa, nwclear
-nwsummarize mesa
-nwcomponents mesa, generate(compid) silent
+nwwebuse gang, nwclear
+nwsummarize gang
+nwcomponents gang, generate(compid) silent
 display r(components)
 bysort compid: generate csize = _N
 tabulate csize
-nwcomponents mesa, generate(lgc) lgc silent
+nwcomponents gang, generate(lgc) lgc silent
 tabulate lgc
 
 * 2. A small network with a known group structure: Sampson's monks

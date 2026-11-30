@@ -78,6 +78,14 @@ In the {it:gang} network, 1116 potential (undirected) co-offending ties are not 
 92 ties have the value 2 and so on.
 
 
+{title:Missing values}
+
+{pstd}
+In a table by {opt attribute()}, ties with a node whose attribute is missing are left out of the table, of the E-I
+index and, in each draw, of the permutations; a note says how many entries of the tie list that is. Two missing
+values do not count as the same group.
+
+
 {title:Limits}
 
 {pstd}
@@ -215,8 +223,10 @@ relationship.
 {synopt:{bf:r(EI_pvalue)}}p-value of the E-I index from the QAP permutations (with {opt permutations()} > 1){p_end}
 
 {p2col 5 20 24 2: Macros}{p_end}
-{synopt:{bf:r(netname1)}}name of the first network{p_end}
-{synopt:{bf:r(netname2)}}name of the second network{p_end}
+{synopt:{bf:r(netname1)}}name of the first network (two networks){p_end}
+{synopt:{bf:r(netname2)}}name of the second network (two networks){p_end}
+{synopt:{bf:r(netname)}}name of the network (with {opt attribute()}){p_end}
+{synopt:{bf:r(attribute)}}name of the attribute variable (with {opt attribute()}){p_end}
 
 {p2col 5 20 24 2: Matrices}{p_end}
 {synopt:{bf:r(table)}}the cell frequencies of the table{p_end}
@@ -375,4 +385,4 @@ further options in {opt plotoptions()} are passed to {help twoway}. The built-in
 {p 4 4 2}{help nwtab1:one-way nwtabulate}, {help nwtab2:two-way nwtabulate network}, {help nwcorrelate}, {help nwqap}, {help tabulate}{p_end}
 
 {hline}
-{pstd}{it:nwcommands version 3.40.0, 29 November 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.41.0, 30 November 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

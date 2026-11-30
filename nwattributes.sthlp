@@ -20,6 +20,7 @@
 {p 8 12 2}{help nwattributes##lost:When _nwnode was removed}{p_end}
 {p 8 12 2}{help nwattributes##several:Several networks}{p_end}
 {p 8 12 2}{help nwattributes##nodes:Adding and removing nodes}{p_end}
+{p 8 12 2}{help nwattributes##missing:Missing values}{p_end}
 {p 8 12 2}{help nwattributes##messages:Messages and what to do}{p_end}
 {p 8 12 2}{help nwattributes##check:How to check}{p_end}
 
@@ -209,6 +210,29 @@ their rows back, with their names and missing attributes. Rows whose name is no 
 to the end and are not used.
 
 
+{marker missing}{...}
+{title:Missing values}
+
+{pstd}
+{bf:A tie that is unknown is not the same as no tie.} Enter it as a missing value in the matrix, or as a missing tie
+value in an edge list. A pair that is simply absent from an edge list is a 0, also when the reason is that a person
+did not answer. How a command then treats a missing tie differs: many count it as no tie and say so
+({txt:(3 missing ties treated as 0)}), {help nwsummarize} leaves it out of the density, {help nwqap} leaves the pair
+out, and the model packages have their own rules; see the help of the command.
+
+{pstd}
+{bf:A missing node attribute} is a missing value (or an empty string) in its variable. Commands do not treat two
+unknown values as equal. {help nwexpand} counts a pair with an unknown value as "not the same" in {opt mode(same)}, or
+as a missing tie with its option {opt keepmissing} (in the other modes it is always missing). {help nwqap} leaves those pairs
+out, and {help nwassortativity}, {help nwmixing}, {help nwtabulate} and {help nwcontext} leave out the ties that
+point to or from a node without a value. Each of them says how many. {help nwmodularity} stops, because every node
+needs a group. {help nwhomophily} puts a node without a value in no group. Other commands have their own rules.
+
+{pstd}
+Leaving values out does not repair them. Report how much is missing, and think about why: the results are only
+trustworthy if what is missing does not depend on the unknown values themselves.
+
+
 {marker messages}{...}
 {title:Messages and what to do}
 
@@ -265,4 +289,4 @@ and the rows of the data are listed with
 	{help nwset}, {help nwsync}, {help nwname}, {help nwnoderename}, {help nwkeepnodes}, {help nwdropnodes}, {help nwsubset}
 
 {hline}
-{pstd}{it:nwcommands version 3.40.0, 29 November 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.41.0, 30 November 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

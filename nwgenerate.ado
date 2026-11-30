@@ -193,6 +193,7 @@ program nwgenerate
 		// nwgeodesic shortcut
 		qui if "`whichjob'" == "geodesic(" {
 			noi _nwsyntax `sub1', max(1)
+			noi _nwmissnote `sub1'
 			// nwgeodesic's own eccentricity output is optional and
 			// skipped entirely when generate() is omitted (see
 			// nwgeodesic.ado's own header comment), so this call never
@@ -259,6 +260,7 @@ program nwgenerate
 		}
 		qui if "`whichjob'" == "reach(" {
 			noi _nwsyntax `sub1', max(1)
+			noi _nwmissnote `sub1'
 			nwreach `sub1', `sub2' name(`newnetname') `fcn_opt'
 		}
 		// nwring shortcut - restored (harmonisation phase). `sub1' is a
@@ -340,22 +342,27 @@ program nwgenerate
 		local hasreplace = (strpos("`fcn_opt'", "replace") != 0)
 		qui if "`whichjob'" == "components(" {
 			noi _nwsyntax `sub1', max(1)
+			noi _nwmissnote `sub1'
 			nwcomponents `sub1', generate(`newnetname') `sub2' `fcn_opt'
 		}
 		qui if "`whichjob'" == "lgc(" {
 			noi _nwsyntax `sub1', max(1)
+			noi _nwmissnote `sub1'
 			nwcomponents `sub1', lgc generate(`newnetname') `sub2' `fcn_opt'
 		}
 		qui if "`whichjob'" == "clustering(" {
 			noi _nwsyntax `sub1', max(1)
+			noi _nwmissnote `sub1'
 			nwclustering `sub1', generate(`newnetname') `sub2' `fcn_opt'
 		}
 		qui if "`whichjob'" == "between(" {
 			noi _nwsyntax `sub1', max(1)
+			noi _nwmissnote `sub1'
 			nwbetween `sub1', generate(`newnetname') `sub2' `fcn_opt'
 		}
 		qui if "`whichjob'" == "evcent(" {
 			noi _nwsyntax `sub1', max(1)
+			noi _nwmissnote `sub1'
 			nwevcent `sub1', generate(`newnetname') `sub2' `fcn_opt'
 		}
 		// nwcontext requires attribute() - not something this shortcut
@@ -365,6 +372,7 @@ program nwgenerate
 		// in this file already uses.
 		qui if "`whichjob'" == "context(" {
 			noi _nwsyntax `sub1', max(1)
+			noi _nwmissnote `sub1'
 			nwcontext `sub1', generate(`newnetname') `sub2' `fcn_opt'
 		}
 		// nwcloseness always generates its own fixed 3-word set
@@ -376,16 +384,19 @@ program nwgenerate
 		// fall into throwaway tempvars.
 		qui if "`whichjob'" == "closeness(" {
 			noi _nwsyntax `sub1', max(1)
+			noi _nwmissnote `sub1'
 			tempvar _tmp_far _tmp_near
 			nwcloseness `sub1', generate(`newnetname' `_tmp_far' `_tmp_near') `sub2' `fcn_opt'
 		}
 		qui if "`whichjob'" == "farness(" {
 			noi _nwsyntax `sub1', max(1)
+			noi _nwmissnote `sub1'
 			tempvar _tmp_close _tmp_near
 			nwcloseness `sub1', generate(`_tmp_close' `newnetname' `_tmp_near') `sub2' `fcn_opt'
 		}
 		qui if "`whichjob'" == "nearness(" {
 			noi _nwsyntax `sub1', max(1)
+			noi _nwmissnote `sub1'
 			tempvar _tmp_close _tmp_far
 			nwcloseness `sub1', generate(`_tmp_close' `_tmp_far' `newnetname') `sub2' `fcn_opt'
 		}
@@ -406,6 +417,7 @@ program nwgenerate
 		// nwdegree generates directly.
 		qui if "`whichjob'" == "degree(" {
 			noi _nwsyntax `sub1', max(1)
+			noi _nwmissnote `sub1'
 			if "`directed'" == "true" {
 				tempvar _tmp_out _tmp_in
 				nwdegree `sub1', generate(`_tmp_out' `_tmp_in') `sub2' `fcn_opt' silent
@@ -423,6 +435,7 @@ program nwgenerate
 		}
 		qui if "`whichjob'" == "outdegree(" {
 			noi _nwsyntax `sub1', max(1)
+			noi _nwmissnote `sub1'
 			if "`directed'" == "true" {
 				tempvar _tmp_in
 				nwdegree `sub1', generate(`newnetname' `_tmp_in') `sub2' `fcn_opt'
@@ -433,6 +446,7 @@ program nwgenerate
 		}
 		qui if "`whichjob'" == "indegree(" {
 			noi _nwsyntax `sub1', max(1)
+			noi _nwmissnote `sub1'
 			if "`directed'" == "true" {
 				tempvar _tmp_out
 				nwdegree `sub1', generate(`_tmp_out' `newnetname') `sub2' `fcn_opt'
@@ -443,6 +457,7 @@ program nwgenerate
 		}
 		qui if "`whichjob'" == "isolates(" {
 			noi _nwsyntax `sub1', max(1)
+			noi _nwmissnote `sub1'
 			if "`directed'" == "true" {
 				tempvar _tmp_out _tmp_in
 				nwdegree `sub1', isolates generate(`_tmp_out' `_tmp_in' `newnetname') `sub2' `fcn_opt'

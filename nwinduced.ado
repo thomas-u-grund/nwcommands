@@ -6,6 +6,7 @@ program nwinduced, rclass
 	_opts_oneof "degree betweenness closeness evcent" "measure" "`measure'" 6556
 
 	_nwsyntax `netname', max(1)
+	_nwmissnote `netname'
 	_nw2guard `netname', cmd(nwinduced)
 
 	// A directed network is analysed as it is, exactly as the command of the chosen measure does it:
