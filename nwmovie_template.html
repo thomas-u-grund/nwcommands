@@ -1082,7 +1082,7 @@ async function encodeMediaRecorder(canvases, fps, status, wantWebm) {
 // recorder that really starts, WebM through WebCodecs (VP9/VP8).
 async function makeVideoBlob(status, format) {
   const FPS = 25;
-  const canvases = (await composeExportFrames(1000 / FPS, status)).map(evenCanvas);
+  const canvases = (await composeExportFrames(1000 / FPS, status, VIDEO_WIDTH)).map(evenCanvas);
   let out = null;
   if (format !== 'webm') {
     out = await encodeMp4WebCodecs(canvases, FPS, status);
