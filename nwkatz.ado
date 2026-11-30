@@ -293,7 +293,7 @@ program nwkatz
 	}
 
 	if `__nwkatz_havegeo' {
-		capture nwdrop `geo'
+		_nwdropexact `geo'
 	}
 	// Explicit `_rc' flush - the `capture drop `generate'[_in/_out]'
 	// calls above legitimately leave `_rc'=111 (variable not found)

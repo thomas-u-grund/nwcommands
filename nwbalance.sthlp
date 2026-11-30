@@ -17,6 +17,7 @@
 [{it:{help netname}}]
 [{cmd:,}
 {opt generate(namelist)}
+{opt replace}
 {opt reps(#)}
 {opt seed(#)}]
 
@@ -25,7 +26,9 @@
 {synoptline}
 {synopt:{opt generate(namelist)}}Up to 3 names, for the per-node balance ratio, count of balanced
 triads, and count of closed triads a node belongs to; default =
-{it:_balance _baltriad _clotriad}; existing variables of these names are replaced{p_end}
+{it:_balance _baltriad _clotriad}{p_end}
+{synopt:{opt replace}}overwrite variables named in {opt generate()}; without it the command stops when one of them exists. The
+variables under the default names are overwritten by the next run{p_end}
 {synopt:{opt reps(#)}}compare the share of balanced triads with # draws of random signs on the same ties; default 0 (no comparison){p_end}
 {synopt:{opt seed(#)}}random-number seed for {opt reps()}{p_end}
 {synoptline}
@@ -129,4 +132,4 @@ Cartwright, D., Harary, F. (1956). Structural balance: a generalization of Heide
 	{help nwtriads}, {help nwvalue}
 
 {hline}
-{pstd}{it:nwcommands version 3.41.0, 30 November 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.42.0, 30 November 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

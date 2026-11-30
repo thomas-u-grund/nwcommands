@@ -43,6 +43,8 @@ A list of all currently available networks is returned by * [nwset](nwset)*.
 
 For most network commands a netname is optional. When no netname is explicitly specified the most current network is used. To find out which network is the current network and to change the current network use * [nwcurrent](nwcurrent)*. Furthermore, * [nwload](nwload)* also changes the current network.
 
+On how commands name their results (`name()`, `generate()`, `replace`) and on loading data, see [nwoptions](nwoptions).
+
 ## Examples
 
 ```stata
@@ -54,4 +56,4 @@ For most network commands a netname is optional. When no netname is explicitly s
 
 ---
 
-*nwcommands version 3.39.0, 26 November 2026* ([check your installed version](nwversion))
+*nwcommands version 3.42.0, 30 November 2026* ([check your installed version](nwversion))

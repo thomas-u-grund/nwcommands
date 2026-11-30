@@ -19,7 +19,7 @@
 {opt sym}
 {opth name(newnetname)}
 {opt xvars}
-{opt nwreplace}
+{opt replace}
 {opt force}]
 
 
@@ -27,9 +27,9 @@
 {synopthdr}
 {synoptline}
 {synopt:{opt sym}}Symmetrize network before calculation of reachability{p_end}
-{synopt:{opth name(newnetname)}}Name of the new network; default = {it:_reach}{p_end}
+{synopt:{opth name(newnetname)}}Name of the new network; default = {it:_reach}, or the next free name, such as {it:_reach_1}, when that is taken{p_end}
 {synopt:{opt xvars}}Generate Stata variables for the network{p_end}
-{synopt:{opt nwreplace}}if a network named {it:newnetname} already exists, drop it and use this name anyway - required, not silent (see {help nwgeodesic} for the same convention){p_end}
+{synopt:{opt replace}}overwrite the network named in {opt name()}, or the default {it:_reach} ({opt nwreplace} is an older spelling); see {help nwoptions##replace:nwoptions}{p_end}
 {synopt:{opt force}}Run the command although its matrices would not fit in memory (it stops with r(484) above 12 GB otherwise){p_end}
 
 
@@ -89,4 +89,4 @@ In this example, there is basically one isolate node (node 8) who is unconnected
 	{help nwgeodesic}, {help nwpath}
 
 {hline}
-{pstd}{it:nwcommands version 3.41.0, 30 November 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.42.0, 30 November 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

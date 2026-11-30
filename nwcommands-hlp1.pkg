@@ -3,7 +3,7 @@ d nwcommands-hlp. Social Network Analysis Using Stata - Help Files (part 1)
 d Thomas U. Grund, RWTH Aachen University, www.grund.co.uk
 d email: thomas.u.grund@gmail.com
 d Distribution-Date: 30nov2026
-d Version: 3.41.0
+d Version: 3.42.0
 f _nwnodeid.sthlp
 f _nwnodelab.sthlp
 f animate.sthlp
@@ -12,6 +12,7 @@ f netexp.sthlp
 f netlist.sthlp
 f netname.sthlp
 f newnetname.sthlp
+f nwoptions.sthlp
 f nodeid.sthlp
 f nw2clustering.sthlp
 f nw2degree.sthlp
@@ -83,4 +84,3 @@ f nwexport.sthlp
 f nwfactions.sthlp
 f nwfromedge.sthlp
 f nwgen.sthlp
-f nwgenerate.sthlp

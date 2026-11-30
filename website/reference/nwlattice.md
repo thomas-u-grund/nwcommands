@@ -21,6 +21,7 @@ nwlattice
 xwrap
 ywrap
 name(newnetname)
+replace
 vars(newvarlist)
 stub(string)
 labs(lab1 lab2 ...)
@@ -36,12 +37,13 @@ ntimes(int)]
 | `ywrap` | wrap vertically |
 | `undirected` | generate an undirected network; default = directed |
 | `name`(*[newnetname](newnetname)*) | name of the new network; default = *lattice* |
+| `replace` | overwrite a network of the name given in `name()` if it exists; see [nwoptions](nwoptions) |
 | `vars`(*`newvarlist`*) | new variables that are used for the network |
 | `stub`(*string*) | stub of the variable names when `vars()` does not give one name per node; default = *lattice* |
 | `labs`(*lab1 lab2 ...*) | node labels |
 | `xvars` | generate Stata variables for the network |
 | `ntimes(int)` | number of networks to be generated; default = 1 |
-| `noreplace` | reserved; currently a no-op - the create/replace collision guard on `name()` already applies regardless |
+| `noreplace` | reserved; has no effect (a network named in `name()` is only overwritten with `replace`) |
 
 ## Description
 
@@ -76,4 +78,4 @@ ntimes(int)]
 
 ---
 
-*nwcommands version 3.39.0, 26 November 2026* ([check your installed version](nwversion))
+*nwcommands version 3.42.0, 30 November 2026* ([check your installed version](nwversion))

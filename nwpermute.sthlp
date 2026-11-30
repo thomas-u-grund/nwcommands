@@ -16,9 +16,8 @@
 {cmdab: nwpermute} 
 [{it:{help netname}}]
 [{cmd:,}
-{opth generate(newnetname)}
+{opth name(newnetname)}
 {opt replace}
-{opt nwreplace}
 {opt xvars}
 {opt swap}
 {opt swaps(#)}]
@@ -26,9 +25,8 @@
 {synoptset 25 tabbed}{...}
 {synopthdr}
 {synoptline}
-{synopt:{opth generate(newnetname)}}Save permutation as new network; one of {opt generate()} or {opt replace} is required{p_end}
-{synopt:{opt replace}}Replace existing network with permutation; with {opt generate()}: overwrite the network named there if it already exists{p_end}
-{synopt:{opt nwreplace}}Overwrite the network named in {opt generate()} if it already exists; without it the command stops with an error{p_end}
+{synopt:{opth name(newnetname)}}Save the permutation as a new network; one of {opt name()} and {opt replace} is required. {opt generate()} is the older spelling of {opt name()} and still works; see {help nwoptions##name:nwoptions}{p_end}
+{synopt:{opt replace}}Without {opt name()}: replace {it:netname} with the permutation. With {opt name()}: overwrite a network of that name if it exists ({opt nwreplace} is an older spelling){p_end}
 {synopt:{opt xvars}}Generate Stata variables for the network{p_end}
 {synopt:{opt swap}}exchange the partners of two ties at random (Maslov and Sneppen) instead of permuting the labels; keeps every node's degree (directed: out-degree and in-degree; two-mode: both
 degree sequences) and the tie values{p_end}
@@ -39,7 +37,7 @@ degree sequences) and the tie values{p_end}
 
 {pstd}
 Produces a random permutation of the network {help netname}. In such a permutation, the nodes are randomly
-reshuffled, while the overall structure of the network remains the same. Either option {bf:replace} or {bf:generate} needs to 
+reshuffled, while the overall structure of the network remains the same. Either option {bf:replace} or {bf:name()} needs to 
 be specified. 
 
 {pstd}
@@ -54,7 +52,7 @@ where they are. For a one-mode network, {opt swap} uses the native plugin; the e
 drawn from the seed ({cmd:set seed}).
 
 	{cmd:. nwwebuse glasgow, nwclear}
-	{cmd:. nwpermute glasgow1, swap generate(glasgow1_swapped)}
+	{cmd:. nwpermute glasgow1, swap name(glasgow1_swapped)}
 
 {pstd}
 A simple example illustrates what the command does. First, we generate a regular lattice network. 
@@ -131,4 +129,4 @@ A network held as stored ties is relabelled tie by tie, with the same permutatio
 	{help nwqap}, {help nwcorrelate}
 
 {hline}
-{pstd}{it:nwcommands version 3.41.0, 30 November 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.42.0, 30 November 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

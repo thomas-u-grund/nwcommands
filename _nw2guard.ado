@@ -13,7 +13,7 @@ program _nw2guard, rclass
 	return scalar copied = 0
 	if "`_gis2mode'" != "true" exit
 	if "`allowone'" != "" & "`onemode'" != "" {
-		capture nwdrop __nw1m
+		_nwdropexact __nw1m
 		qui nwduplicate `netname', name(__nw1m)
 		qui _nwsyntax __nw1m, max(1)
 		mata: `netobj'->set_2mode(0)

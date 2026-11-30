@@ -150,14 +150,24 @@ program nwburt, rclass
 		// the new networks carry the node names of the source (its matrix is in this order)
 		mata: __nwburt_names = `netobj'->get_nodenames()
 		if "`dyadredundancy'" != "" {
-			capture nwdrop dyadredundancy
-			nwset, name(dyadredundancy) mat(__nwburt_dr) nodenames(__nwburt_names)
+			local __dnet "dyadredundancy"
+			if "`replace'" != "" _nwdropexact `__dnet'
+			else {
+				_nwdefaultname `__dnet'
+				local __dnet "`__freename'"
+			}
+			nwset, name(`__dnet') mat(__nwburt_dr) nodenames(__nwburt_names)
 			_nwsyntax `netname'
 		}
 		if "`dyadconstraint'" != "" {
-			capture nwdrop dyadconstraint
+			local __dnet "dyadconstraint"
+			if "`replace'" != "" _nwdropexact `__dnet'
+			else {
+				_nwdefaultname `__dnet'
+				local __dnet "`__freename'"
+			}
 			mata: __nwburt_names = `netobj'->get_nodenames()
-			nwset, name(dyadconstraint) mat(__nwburt_dc) nodenames(__nwburt_names)
+			nwset, name(`__dnet') mat(__nwburt_dc) nodenames(__nwburt_names)
 			_nwsyntax `netname'
 		}
 

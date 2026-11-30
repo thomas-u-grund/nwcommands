@@ -17,19 +17,18 @@ Transpose a network
 nwtranspose 
 [netname]
 [,
-generate(newnetname)
 name(newnetname)
 replace]
 ```
 
 | | |
 |---|---|
-| `generate`(*[newnetname](newnetname)*) | Save transpose as new network (alias: `name()`, matching the rest of this group) |
-| `replace` | if a network named *newnetname* already exists, drop it and use this name anyway |
+| `name`(*[newnetname](newnetname)*) | Save the transpose as a new network; the original stays as it was. `generate()` is the older spelling of `name()` and still works; see [nwoptions](nwoptions) |
+| `replace` | with `name()`: overwrite a network of that name if it exists |
 
 ## Description
 
-Simply transposes a network, i.e. a directed tie from node *i* to node *j* is transformed in a directed tie from node *j* to node *i*. By default, `nwtranspose` replaces a network, but you can specify that it should create a new network instead with **generate()**.
+Simply transposes a network, i.e. a directed tie from node *i* to node *j* is transformed in a directed tie from node *j* to node *i*. By default, `nwtranspose` replaces a network, but you can specify that it should create a new network instead with **name()**.
 
 ## Network types
 
@@ -55,7 +54,7 @@ A network held as stored ties is transposed tie by tie.
 5 |  0   0   1   0   0  |
   +---------------------+
 
-. nwtranspose net, generate(net_transp)
+. nwtranspose net, name(net_transp)
 . nwsummarize net_transp, matonly
 
      1   2   3   4   5
@@ -70,4 +69,4 @@ A network held as stored ties is transposed tie by tie.
 
 ---
 
-*nwcommands version 3.39.0, 26 November 2026* ([check your installed version](nwversion))
+*nwcommands version 3.42.0, 30 November 2026* ([check your installed version](nwversion))

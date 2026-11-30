@@ -55,11 +55,14 @@ program _nwname
 	if "`newname'" != "" {
 		_nwreservedname `"`newname'"'
 		mata: nw_assert_netname(st_local("newname"))
-		nwvalidate `newname'
-		if "`r(exists)'" == "true" {
-			noi di "{txt}network name {bf:`newname'} already exists; newname changed to {bf:`r(validname)'}"
+		if "`newname'" != "`netname'" {
+			quietly nwvalidate `newname'
+			if "`r(exists)'" == "true" {
+				di "{err}{p 0 0 2}Network {bf:`newname'} already exists. Choose another name, or drop that network first ({bf:nwdrop}).{p_end}"
+				exit 483
+			}
+			mata: `nws'.rename("`netname'", "`newname'")
 		}
-		mata: `nws'.rename("`netname'", "`r(validname)'")
 	}
 	if "`newdirected'" != "" {
 		if "`newdirected'" == "true" {

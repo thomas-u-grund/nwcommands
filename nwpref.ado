@@ -2,6 +2,10 @@
 capture program drop nwpref
 program nwpref
 	version 9
+	// plain replace is taken off first: next to noreplace, -syntax- would accept it without reporting it
+	syntax anything(name=nodes) [, REPlace *]
+	local __replace `replace'
+	local 0 `"`nodes', `options'"'
 	syntax anything(name=nodes) [, weights(string) labs(string) ntimes(integer 1) vars(string) stub(string) name(string) m0(integer 2) m(integer 2) prob(real 0) undirected xvars noreplace]
 	set more off
 	
@@ -48,6 +52,11 @@ program nwpref
 		di in smcl as txt "{p}"
 		qui nwset
 		local oldnetlist `r(nets)'
+		local __stem "`name'"
+		if !`name_was_given' {
+			local __stem "pref"
+		}
+		_nwtimesnames, stem(`__stem') times(`ntimes') given(`name_was_given') `__replace'
 		forvalues i = 1/`ntimes'{
 			if mod(`i', 25) == 0 {
 				di in smcl as txt "...`i'"
@@ -56,7 +65,7 @@ program nwpref
 			// every ntimes()>1 call silently came back as a plain
 			// unweighted 0/1 network regardless of weights(), no
 			// warning or error.
-			nwpref `nodes', m0(`m0') m(`m') prob(`prob') name(`name'_`i') stub(`stub') `xvars' `undirected' vars(`vars') labs(`labs') weights(`weights')
+			nwpref `nodes', m0(`m0') m(`m') prob(`prob') name(`: word `i' of `__ntnames'') stub(`stub') `xvars' `undirected' vars(`vars') labs(`labs') weights(`weights') `__replace'
 		}
 		// Feature parity (moderate-severity pass, generators_structural
 		// group): only nwrandom exposed r(netlist) for its own ntimes()>1
@@ -64,7 +73,7 @@ program nwpref
 		// convention but never returned it.
 		qui nwset
 		local newnetlist `r(nets)'
-		local netlist : list newnetlist - oldnetlist
+		local netlist "`__ntnames'"
 		mata: st_rclear()
 		mata: st_global("r(netlist)", "`netlist'")
 		exit
@@ -74,6 +83,9 @@ program nwpref
 		tempname __nwtrip
 		mata: `__nwtrip' = nw_pref_triplets(`nodes', `m0', `m', `prob', `directed')
 		mata: st_rclear()
+		if "`__replace'" != "" {
+			_nwdropexact `name'
+		}
 		_nwsetsparse, triplets(`__nwtrip') nodes(`nodes') name(`name') labs(`labs') `undirected'
 		capture mata: mata drop `__nwtrip'
 	}
@@ -112,6 +124,9 @@ program nwpref
 		// depends on this working correctly to produce the network under
 		// the caller's chosen name at all.
 		mata: st_rclear()
+		if "`__replace'" != "" {
+			_nwdropexact `name'
+		}
 		nwset, mat(`__nwnew') name(`name') `undirected' labs(`labs') nwgenerated
 	}
 	if "`xvars'" == "" {

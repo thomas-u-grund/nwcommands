@@ -55,7 +55,7 @@ benchmark: 3.9 times in the median, from 2.0 to 14.3 times (`nwsaom` 1.9.2, RSie
 | Postestimation | goodness of fit, score tests, time-heterogeneity test (with plot), convergence ratios, relative importance, simulation; plots of the time test and of `nwsaom meta` from version 1.9.0 |
 | Dialog boxes | `db nwsaom` (every option and effect), `db nwsaom_multinet`, `db nwsaom_bayes`, `db nwsaom_meta`, `db nwsaom_describe`, `db nwsaom_estat` (from version 1.0.3) |
 | Speed | On one thread faster than RSiena in all 27 benchmark models (median 3.9 times, version 1.9.2); see [Speed compared with RSiena](speed/) |
-| Version | 1.10.0 (30 November 2026) |
+| Version | 1.10.1 (30 November 2026) |
 | License | GNU General Public License, version 3 |
 
 ## Tutorials and reference

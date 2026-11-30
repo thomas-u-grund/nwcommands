@@ -18,13 +18,15 @@ nwbalance
 [netname]
 [,
 generate(namelist)
+replace
 reps(#)
 seed(#)]
 ```
 
 | | |
 |---|---|
-| `generate(namelist)` | Up to 3 names, for the per-node balance ratio, count of balanced triads, and count of closed triads a node belongs to; default = *_balance _baltriad _clotriad*; existing variables of these names are replaced |
+| `generate(namelist)` | Up to 3 names, for the per-node balance ratio, count of balanced triads, and count of closed triads a node belongs to; default = *_balance _baltriad _clotriad* |
+| `replace` | overwrite variables named in `generate()`; without it the command stops when one of them exists. The variables under the default names are overwritten by the next run |
 | `reps(#)` | compare the share of balanced triads with # draws of random signs on the same ties; default 0 (no comparison) |
 | `seed(#)` | random-number seed for `reps()` |
 
@@ -91,4 +93,4 @@ Cartwright, D., Harary, F. (1956). Structural balance: a generalization of Heide
 
 ---
 
-*nwcommands version 3.39.0, 26 November 2026* ([check your installed version](nwversion))
+*nwcommands version 3.42.0, 30 November 2026* ([check your installed version](nwversion))

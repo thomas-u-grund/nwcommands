@@ -101,4 +101,4 @@ network with a new Mata matrix {bf:J(5,5,99)}.
 	{help nwreplace}
 
 {hline}
-{pstd}{it:nwcommands version 3.41.0, 30 November 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.42.0, 30 November 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

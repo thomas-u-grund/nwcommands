@@ -27,10 +27,10 @@ replace]
 | | |
 |---|---|
 | `project(1\|2)` | Mode/level to collapse to |
-| `name(newnetname)` | Name of the new one-mode network; default = *project*; when the name is in use and `replace` is not given, a new valid name is chosen (with a warning) |
+| `name(newnetname)` | Name of the new one-mode network; default = *project* |
 | `stat(min\|max\|minmax\|sum\|mean\|count\|binary\|jaccard\|cosine\|newman)` | How to combine tie values (or, for the last 5, how to score shared-neighbor structure directly; *newman* is the collaboration weight of Newman 2001, the sum over the shared nodes of the other mode of 1/(k - 1) with k the number of ties of the shared node, the weight of `tnet::projecting_tm`; for tie values the mean of tnet's two directions); default = *minmax* |
 | `xvars` | Generate Stata variables for the new network |
-| `replace` | Replace an existing network of the same name |
+| `replace` | overwrite a network of the name given in `name()` if it exists; without it a name in use is an error |
 
 ## Description
 
@@ -112,4 +112,4 @@ The projected network's provenance (which network and mode it was projected from
 
 ---
 
-*nwcommands version 3.39.0, 26 November 2026* ([check your installed version](nwversion))
+*nwcommands version 3.42.0, 30 November 2026* ([check your installed version](nwversion))

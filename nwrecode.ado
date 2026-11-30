@@ -1,7 +1,7 @@
 capture program drop nwrecode
 program nwrecode
 	version 9
-	syntax anything(name=arg) [, into(string) generate(string) prefix(string) *]
+	syntax anything(name=arg) [, into(string) generate(string) prefix(string) name(string) replace *]
 
 	if "`arg'" == "" {
 		exit
@@ -10,6 +10,9 @@ program nwrecode
 	if "`into'" != "" {
 		local generate "`into'"
 	}
+	_nwnameopt, name(`name') generate(`generate') replace(`replace')
+	// without name(), the network is changed in place: replace is accepted and has nothing to overwrite
+	if !`__byname' & "`prefix'" == "" local replace ""
 	
 	local ruleStart = strpos("`arg'", "(")
 	local netname = substr("`arg'",1, `=`ruleStart'-1')
@@ -23,6 +26,36 @@ program nwrecode
 	// same othernetname/othernodes/otherid/otherdirected naming
 	// convention _nwsyntax_other used, so it's a direct drop-in.
 	_nwsyntax `netname', max(9999) other(other)
+	if `__byname' {
+		// a name() may repeat its own source (a change in place, with replace) but no other network of the list
+		local __k = 0
+		foreach one of local generate {
+			local ++__k
+			local __at : list posof "`one'" in othernetname
+			if `__at' > 0 & `__at' != `__k' {
+				di "{err}{p 0 0 2}{bf:name()} cannot give a result the name of another network that is being recoded ({bf:`one'}).{p_end}"
+				exit 198
+			}
+		}
+	}
+
+	// the names made with prefix() are checked for the whole list before anything is changed
+	if "`prefix'" != "" {
+		foreach one of local othernetname {
+			local __pt "`prefix'`one'"
+			if `: list __pt in othernetname' {
+				di "{err}{p 0 0 2}{bf:prefix()} gives a result the name of a network that is being recoded ({bf:`__pt'}).{p_end}"
+				exit 198
+			}
+			if "`replace'" == "" {
+				quietly nwvalidate `__pt'
+				if "`r(exists)'" == "true" {
+					di "{err}{p 0 0 2}Network {bf:`__pt'} already exists. Specify option {bf:replace} to overwrite it, or choose another name.{p_end}"
+					exit 483
+				}
+			}
+		}
+	}
 
 	preserve
 	tokenize `generate'
@@ -87,17 +120,19 @@ program nwrecode
 			local targets ""
 			local inplace = ("`generate'" == "" & "`prefix'" == "")
 			if "`prefix'" != "" {
-				nwvalidate `prefix'`onenet'
-				local prefixtarget = r(validname)
-				if "`prefixtarget'" != "`prefix'`onenet'" di "{txt}{p 0 0 2}Warning! Switched to netname {res}`prefixtarget'{txt} because {res}`prefix'`onenet'{txt} already in use.{p_end}"
+				local prefixtarget "`prefix'`onenet'"
+				if "`replace'" != "" {
+					_nwdropexact `prefixtarget'
+				}
 				nwduplicate `onenet', name(`prefixtarget')
 				local targets "`targets' `prefixtarget'"
 			}
 			if "`generate'" != "" {
-				if "``i''" != "" {
-					nwvalidate ``i''
-					local gentarget = r(validname)
-					if "`gentarget'" != "``i''" di "{txt}{p 0 0 2}Warning! Switched to netname {res}`gentarget'{txt} because {res}``i''{txt} already in use.{p_end}"
+				if "``i''" != "" & !("`replace'" != "" & "``i''" == "`onenet'") {
+					if "`replace'" != "" {
+						_nwdropexact ``i''
+					}
+					local gentarget "``i''"
 					nwduplicate `onenet', name(`gentarget')
 					local targets "`targets' `gentarget'"
 				}
@@ -128,7 +163,7 @@ program nwrecode
 			// missing values: the whole matrix is recoded
 			mata: __nwrec_o = st_data(., "__nwrec_old")
 			mata: __nwrec_n = st_data(., "`onenet'")
-			_nwrecode_dense `onenet', rules(`"`rules'"') generate("`generate'") prefix("`prefix'") gi(`i') onedirected(`onedirected')
+			_nwrecode_dense `onenet', rules(`"`rules'"') generate("`generate'") prefix("`prefix'") gi(`i') onedirected(`onedirected') `replace'
 			capture mata: mata drop __nwrec_o __nwrec_n
 		}
 		local i = `i' + 1
@@ -141,7 +176,7 @@ end
 // (the distinct-value map __nwrec_o -> __nwrec_n is in Mata).
 capture program drop _nwrecode_dense
 program _nwrecode_dense
-	syntax anything(name=onenet), rules(string) [generate(string) prefix(string) gi(integer 1) onedirected(string)]
+	syntax anything(name=onenet), rules(string) [generate(string) prefix(string) gi(integer 1) onedirected(string) replace]
 
 	tokenize `generate'
 	_nwsyntax `onenet'
@@ -151,17 +186,19 @@ program _nwrecode_dense
 	}
 	else {
 		if "`prefix'" != "" {
-			nwvalidate `prefix'`onenet'
-			local prefixtarget = r(validname)
-			if "`prefixtarget'" != "`prefix'`onenet'" di "{txt}{p 0 0 2}Warning! Switched to netname {res}`prefixtarget'{txt} because {res}`prefix'`onenet'{txt} already in use.{p_end}"
+			local prefixtarget "`prefix'`onenet'"
+			if "`replace'" != "" {
+				_nwdropexact `prefixtarget'
+			}
 			nwduplicate `onenet', name(`prefixtarget')
 			nwreplacemat `prefixtarget', newmat(__nwrec_M)
 		}
 		if "`generate'" != "" {
-			if "``gi''" != "" {
-				nwvalidate ``gi''
-				local gentarget = r(validname)
-				if "`gentarget'" != "``gi''" di "{txt}{p 0 0 2}Warning! Switched to netname {res}`gentarget'{txt} because {res}``gi''{txt} already in use.{p_end}"
+			if "``gi''" != "" & !("`replace'" != "" & "``gi''" == "`onenet'") {
+				if "`replace'" != "" {
+					_nwdropexact ``gi''
+				}
+				local gentarget "``gi''"
 				nwduplicate `onenet', name(`gentarget')
 				nwreplacemat `gentarget', newmat(__nwrec_M)
 			}

@@ -2,7 +2,7 @@
 capture program drop nwbalance
 program nwbalance
 	version 9
-	syntax [anything(name=netname)] [, generate(string) reps(integer 0) seed(string)]
+	syntax [anything(name=netname)] [, generate(string) replace reps(integer 0) seed(string)]
 	set more off
 	if `reps' < 0 {
 		di "{err}reps() must be 0 or a positive number of draws."
@@ -29,6 +29,18 @@ program nwbalance
 	}
 
 
+	// a variable named in generate() is only overwritten with replace; the default names are results, overwritten by the
+	// next run (the signed example data sets come with them)
+	if "`replace'" == "" {
+		foreach v of local generate {
+			capture confirm variable `v', exact
+			if !_rc {
+				di "{err}{p 0 0 2}Variable {bf:`v'} already exists. Specify option {bf:replace} to overwrite it, or choose another name.{p_end}"
+				exit 110
+			}
+		}
+	}
+
 	unw_defs
 	_nwsyntax `netname', max(1)
 	_nwdatasync `netname'
@@ -52,15 +64,6 @@ program nwbalance
 	// returns an all-zero result for a zero-tie network with no special
 	// casing needed. See that function's own header comment for the
 	// documented directed-network "tied in some direction" convention.
-	capture drop `B'
-	capture drop `balance'
-	capture drop `closed'
-	qui gen `balance' = .
-	qui gen `closed' = .
-
-	qui if _N < `nodes' {
-		set obs `nodes'
-	}
 	_nwsyntax `netname'
 
 	// a pair of nodes is tied when there is a tie in either direction. When both directions carry a tie of opposite sign
@@ -79,6 +82,15 @@ program nwbalance
 	_nwmissnote `netname', quiet
 	local __nmiss = r(nmissing)
 
+	capture drop `B'
+	capture drop `balance'
+	capture drop `closed'
+	qui gen `balance' = .
+	qui gen `closed' = .
+
+	qui if _N < `nodes' {
+		set obs `nodes'
+	}
 	tempname __nw_bal
 	mata: `__nw_bal' = `netobj'->calculate_balance()
 	mata: st_store((1::`nodes'), ("`closed'","`balance'"), `__nw_bal')

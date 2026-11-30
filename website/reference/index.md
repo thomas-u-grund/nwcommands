@@ -232,6 +232,7 @@ complete syntax is in each package's own Stata help (`help nwsaom` etc.).
 - [`nwcommands`](nwcommands)
 - [`nwinternals`](nwinternals)
 - [`nwintro`](nwintro)
+- [`nwoptions`](nwoptions) --- Options that many commands share
 - [`nwprogramming`](nwprogramming)
 - [`nwstart`](nwstart)
 - [`nwtab1`](nwtab1)

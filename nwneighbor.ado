@@ -1,7 +1,15 @@
 
 capture program drop nwneighbor
 program nwneighbor
-	syntax [anything(name=netname)], ego(string) [ mode(string) generate(string) replace SUBnet(string) subreplace]
+	syntax [anything(name=netname)], ego(string) [ mode(string) generate(string) replace SUBnet(string) subreplace name(string)]
+	if `"`name'"' != "" {
+		if `"`subnet'"' != "" & `"`subnet'"' != `"`name'"' {
+			di "{err}{p 0 0 2}Specify {bf:name()} or {bf:subnet()}, not both ({bf:subnet()} is the older spelling of {bf:name()}).{p_end}"
+			exit 198
+		}
+		local subnet `"`name'"'
+	}
+	if "`replace'" != "" local subreplace "subreplace"
 	_nwsyntax `netname', max(1)
 	_nwmissnote `netname'
 	_nwvaluednote `netname'
@@ -84,11 +92,11 @@ program nwneighbor
 		nwvalidate `subnet'
 		if "`r(exists)'" == "true" {
 			if "`subreplace'" == "" {
-				di "{err}Network {bf:`subnet'} already exists; use {bf:subreplace}"
+				di "{err}{p 0 0 2}Network {bf:`subnet'} already exists. Specify option {bf:replace} to overwrite it, or choose another name.{p_end}"
 				capture mata: mata drop __nwneighbor_neighbors
 				exit 483
 			}
-			capture nwdrop `subnet'
+			_nwdropexact `subnet'
 			// the drop moves the stored networks: netobj has to be looked up again
 			_nwsyntax `__nwneighbor_origname', max(1)
 		}

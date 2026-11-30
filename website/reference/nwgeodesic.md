@@ -22,7 +22,7 @@ alpha(real)
 sym
 symopt(options)
 name(string)
-nwreplace
+replace
 noreplace
 generate(newvarname)
 xvars
@@ -43,7 +43,7 @@ save(filename[, replace])]
 | `sym` | Calculate distances from symmetrized network |
 | `symopt(options)` | Options controlling the symmetrization when `sym` is specified (see [nwsym](nwsym)) |
 | `name`(*[newnetname](newnetname)*) | Name of the new distance network; default = *_geodesic* |
-| `nwreplace` | Overwrite existing network *newnetname*; the default *_geodesic* is overwritten without it |
+| `replace` | Overwrite existing network *newnetname*; the default *_geodesic* is overwritten without it (`nwreplace` is an older spelling) |
 | `noreplace` | Do not overwrite the default network *_geodesic* either: stop with an error if it exists |
 | `generate(newvarname)` | Name of the Stata variable that stores each node's eccentricity; if omitted, eccentricity is not computed as a Stata variable at all (it is still available via **r(radius)**, the network-wide minimum) |
 | `xvars` | Generate Stata variables for the network |
@@ -62,7 +62,7 @@ save(filename[, replace])]
 
 With option `sym` the distances are calculated from the symmetrized network. Option `symopt()` allows control over the symmetrization (see options in [nwsym](nwsym)).
 
-`nwgeodesic`'s primary output is the distance network itself (`name()`); the network's *radius* (the smallest node eccentricity across the whole network) is always returned as **r(radius)**, regardless of `generate()`. If `generate()` is also given, `nwgeodesic` additionally stores each node's own *eccentricity* - the length of the longest shortest path from that node to any other node - as a Stata variable under that name; omit `generate()` to skip this per-node variable entirely (unlike most other nwcommands `generate()` options, there is no default name - eccentricity is a secondary, opt-in output here, not this command's main purpose). Like the diameter, **r(radius)** is undefined (**r(radius) = -1**) when the network has unconnected pairs and **unconnected()** was not specified; a node's eccentricity is then the longest distance to the nodes it can reach. An existing `generate()` variable is overwritten when **nwreplace** is specified (there is no separate **replace** option for just the variable).
+`nwgeodesic`'s primary output is the distance network itself (`name()`); the network's *radius* (the smallest node eccentricity across the whole network) is always returned as **r(radius)**, regardless of `generate()`. If `generate()` is also given, `nwgeodesic` additionally stores each node's own *eccentricity* - the length of the longest shortest path from that node to any other node - as a Stata variable under that name; omit `generate()` to skip this per-node variable entirely (unlike most other nwcommands `generate()` options, there is no default name - eccentricity is a secondary, opt-in output here, not this command's main purpose). Like the diameter, **r(radius)** is undefined (**r(radius) = -1**) when the network has unconnected pairs and **unconnected()** was not specified; a node's eccentricity is then the longest distance to the nodes it can reach. An existing `generate()` variable is only overwritten with `replace`, which covers both the network and the variable.
 
 By default, the distance between two unconnected nodes *i* and *j*, i.e. there is no path that connects node *i* with node *j*, is set to missing. The average shortest path length, the diameter and the radius over all pairs are then not defined; the output says so and gives instead the share of pairs that are connected and the average and longest distance over the connected pairs (unless option **unconnected()** is specified).
 
@@ -124,7 +124,7 @@ Weighted distances are computed at any size by the native plugin; on a platform 
 In this first example, the average shortest path length is not defined because there are 15 non-existent paths. There is one isolate node who cannot connect to any of the other 15 nodes. The next example, makes use of the option **unconnected()** to assign these non-existent paths a certain length. Here, the option **unconnected(max)** assigns them the length 6.
 
 ```stata
-. nwgeodesic flomarriage, unconnected(max) nwreplace
+. nwgeodesic flomarriage, unconnected(max) replace
 
 ----------------------------------------
   Network name: flomarriage
@@ -182,4 +182,4 @@ Newman, M. E.J. (2001). Scientific collaboration networks. II. Shortest paths, w
 
 ---
 
-*nwcommands version 3.39.0, 26 November 2026* ([check your installed version](nwversion))
+*nwcommands version 3.42.0, 30 November 2026* ([check your installed version](nwversion))

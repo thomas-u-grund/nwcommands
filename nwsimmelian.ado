@@ -1,6 +1,9 @@
 capture program drop nwsimmelian
 program nwsimmelian
-	syntax [anything(name=netname)] [, name(string) nwreplace]
+	syntax [anything(name=netname)] [, name(string) nwreplace REPlace]
+	if "`replace'" != "" {
+		local nwreplace nwreplace
+	}
 	unw_defs
 	_nwsyntax `netname'
 	local __wasdir = ("`directed'" == "true")
@@ -22,6 +25,10 @@ program nwsimmelian
 	
 	if "`name'" == "" {
 		local name "_simmelian"
+		if "`nwreplace'" == "" {
+			_nwdefaultname `name'
+			local name "`__freename'"
+		}
 	}
 	// the input cannot receive the result: it would be dropped before or while the result is formed
 	_nwtargetcheck `name', source(`netname') given(0)
@@ -39,10 +46,10 @@ program nwsimmelian
 		// independently drifted onto an undocumented ad-hoc `6099'
 		// instead of this already-established constant; all now
 		// consolidated onto `errNWsExists'.
-		noi di "{err}{p 0 0 2}No, network {bf:`name'} already exists; use differentname or option {bf:nwreplace}.{p_end}"
+		noi di "{err}{p 0 0 2}No, network {bf:`name'} already exists; specify option {bf:replace} or a different {bf:name()}.{p_end}"
 		exit `errNWsExists'
 	}
-	capture nwdrop `name'
+	_nwdropexact `name'
 
 	nwduplicate `netname', name(`name')
 	_nwsyntax

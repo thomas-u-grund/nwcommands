@@ -28,8 +28,8 @@ nwbackbone [netname] , m:ethod(method) [options]
 | `p:roject(1\|2)` | two-mode network: the mode whose projection is filtered; default `1` |
 | `tri:als(#)` | `method(fdsm)`: number of random networks |
 | `seed(#)` | random-number seed (`method(fdsm)`) |
-| `gen:erate(newname)` | name of the backbone network; default `backbone` |
-| `replace` | overwrite an existing network of that name |
+| `name(newname)` | name of the backbone network; default `backbone`, or the next free name when that is taken. `gen:erate()` is the older spelling and still works; see [nwoptions](nwoptions) |
+| `replace` | overwrite the network named in `name()`, or the default `backbone` |
 | `silent` | do not show the summary |
 
 ## Description
@@ -71,7 +71,7 @@ Two kinds of input are handled.
 
 `trials(#)` sets the number of random networks of `fdsm`. By default it is chosen as in the R package from `alpha()` so that the test can tell a p-value just below `alpha()` from one just above it, which needs about 80,000 networks at `alpha(0.05)`; with a multiple-testing correction the default is much larger. For exploratory work set `trials()` to a few thousand (the p-values then have a standard error of up to `0.5/sqrt(`trials`)`). `set seed` or `seed()` makes the result reproducible.
 
-`generate(newname)` and `replace`: name of the network created; an existing network is only overwritten with `replace`.
+`name(newname)` and `replace`: name of the network created; an existing network is only overwritten with `replace`.
 
 ## Remarks
 
@@ -91,12 +91,12 @@ Disparity filter of a valued network, with a Holm correction
 
 ```stata
 . nwset, mat((0,9,1,1\9,0,1,2\1,1,0,8\1,2,8,0)) name(w) undirected
-. nwbackbone w, method(disparity) alpha(0.2) mtc(holm) generate(wb)
+. nwbackbone w, method(disparity) alpha(0.2) mtc(holm) name(wb)
 ```
 Keep the ties of a valued network with a value above 3, with their values
 
 ```stata
-. nwbackbone w, method(global) threshold(3) keepvalues generate(wg)
+. nwbackbone w, method(global) threshold(3) keepvalues name(wg)
 ```
 Load a two-mode network (women by social events)
 
@@ -106,12 +106,12 @@ Load a two-mode network (women by social events)
 Backbone of the projection of a two-mode network (persons by events) onto the persons
 
 ```stata
-. nwbackbone davis, method(sdsm) alpha(0.05) mtc(BH) project(1) generate(persons)
+. nwbackbone davis, method(sdsm) alpha(0.05) mtc(BH) project(1) name(persons)
 ```
 Fixed degree sequence model with 2,000 random networks
 
 ```stata
-. nwbackbone davis, method(fdsm) trials(2000) seed(1) generate(persons_fdsm)
+. nwbackbone davis, method(fdsm) trials(2000) seed(1) name(persons_fdsm)
 ```
 
 ## Stored results
@@ -155,4 +155,4 @@ Zweig, K. A. and M. Kaufmann. 2011. A systematic approach to the one-mode projec
 
 ---
 
-*nwcommands version 3.39.0, 26 November 2026* ([check your installed version](nwversion))
+*nwcommands version 3.42.0, 30 November 2026* ([check your installed version](nwversion))

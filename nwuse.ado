@@ -63,7 +63,7 @@ program nwuse
 			}
 			else {
 				foreach onenet of local __nwu_new {
-					capture nwdrop `onenet'
+					_nwdropexact `onenet'
 				}
 			}
 		}

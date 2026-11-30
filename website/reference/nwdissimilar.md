@@ -20,6 +20,7 @@ nwdissimilar
 type(type)
 context(context)
 name(newnetname)
+replace
 xvars
 labs(lab1 lab2 ...)
 vars(newvarlist)
@@ -30,7 +31,8 @@ force]
 |---|---|
 | `type`(*[type](nwdissimilar)*) | Type of dissimilarity between two nodes; default = euclidean |
 | `context`(*[context](nwdissimilar)*) | Context definition for dissimilarity calculation; default = both |
-| `name`(*[newnetname](newnetname)*) | Name of the new dissimilarity network; default = *_dissimilar*; when the name is in use, a new valid name is chosen |
+| `name`(*[newnetname](newnetname)*) | Name of the new dissimilarity network; default = *_dissimilar* |
+| `replace` | overwrite a network of the name given in `name()` if it exists (without it, a name in use is an error); see [nwoptions](nwoptions) |
 | `xvars` | Generate Stata variables for the network |
 | `labs`(*lab1 lab2 ...*) | overwrite node labels; default = the source network's own labels |
 | `vars`(*`newvarlist`*) | new variables that are used for the network |
@@ -97,4 +99,4 @@ The result is a dense *n*-by-*n* valued network. About 8 matrices of that size a
 
 ---
 
-*nwcommands version 3.39.0, 26 November 2026* ([check your installed version](nwversion))
+*nwcommands version 3.42.0, 30 November 2026* ([check your installed version](nwversion))

@@ -262,7 +262,7 @@ program _nwclustering_single
 	capture noisily _opts_oneof "binary arithmetic geometric maximum minimum" "measure" "`measure'" 6556
 	if _rc {
 		local __rc = _rc
-		if `symnet_created' capture nwdrop `symnet'
+		if `symnet_created' _nwdropexact `symnet'
 		exit `__rc'
 	}
 
@@ -274,7 +274,7 @@ program _nwclustering_single
 		// (success) even though the printed message says the command
 		// failed and no generate() variable was ever created - a
 		// silent-success bug that would fool any caller checking _rc.
-		if `symnet_created' capture nwdrop `symnet'
+		if `symnet_created' _nwdropexact `symnet'
 		exit 198
 	}
 	capture confirm new variable `generate'
@@ -398,7 +398,7 @@ program _nwclustering_single
 	// would still print the correct results while returning a
 	// misleading nonzero code to any caller that checks `_rc'.
 	if `symnet_created' {
-		capture nwdrop `symnet'
+		_nwdropexact `symnet'
 	}
 	_return restore rcluster
 end
@@ -525,6 +525,8 @@ program _nwclustering_two
 	if "`generate'" != "" {
 		capture confirm new variable `generate'
 		if _rc capture drop `generate'
+		// one row per node: the data set may hold fewer or more observations than the network has nodes
+		if _N < `nodes' qui set obs `nodes'
 		qui gen `generate' = .
 		mata: _nw2c_run(`netobj', `nodes', `level', "`measure'", "`generate'")
 		local C_avg = r(C_avg)
@@ -615,7 +617,7 @@ void _nw2c_run(pointer(class nw_def scalar) scalar netobj, real scalar nodes,
 		}
 		total_pot = aux[1]
 		total_clo = aux[2]
-		st_store(., genvar, clov :/ potv)
+		st_store((1::nodes), genvar, clov :/ potv)
 		st_numscalar("r(C_global)", total_pot > 0 ? total_clo/total_pot : .)
 		st_numscalar("r(C_avg)", mean(select(clov:/potv, potv:>0)))
 		return
@@ -681,7 +683,7 @@ void _nw2c_run(pointer(class nw_def scalar) scalar netobj, real scalar nodes,
 		}
 	}
 
-	st_store(., genvar, clov :/ potv)
+	st_store((1::nodes), genvar, clov :/ potv)
 	st_numscalar("r(C_global)", total_pot > 0 ? total_clo/total_pot : .)
 	st_numscalar("r(C_avg)", mean(select(clov:/potv, potv:>0)))
 }

@@ -33,7 +33,7 @@ BEGIN
   TEXT tx_seed 20 222 260 ., label("fdsm: random-number seed")
   EDIT ed_seed 290 222 90 ., nomem numonly option(seed)
   TEXT tx_generate 20 250 260 ., label("Name of backbone network (default backbone)")
-  EDIT ed_generate 290 250 190 ., nomem option(generate)
+  EDIT ed_generate 290 250 190 ., nomem option(name)
   CHECKBOX cx_signed 20 282 240 ., label("signed (significantly weak ties as -1)") option(signed)
   CHECKBOX cx_keepvalues 20 308 240 ., label("keepvalues (keep tie values)") option(keepvalues)
   CHECKBOX cx_missing 20 334 240 ., label("missingaszero (test dyads with no tie)") option(missingaszero)

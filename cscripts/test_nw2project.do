@@ -138,10 +138,11 @@ replace alter2 = "Oxford" in 4
 nw2fromedge ego2 alter2 value2, name(mynet2)
 
 nw2project mynet2, project(2) name(collideproj)
-nw2project mynet2, project(2) name(collideproj)
+capture nw2project mynet2, project(2) name(collideproj)
+assert _rc == 483
 capture _nwsyntax collideproj_1, other(_check)
-assert _rc == 0
-di "=== NAME COLLISION AUTO-INCREMENTS VERIFIED ==="
+assert _rc != 0
+di "=== NAME IN USE IS REFUSED VERIFIED ==="
 
 nw2project mynet2, project(2) name(collideproj) replace
 * r(nodes)/r(ties) display line bugfix regression, checked immediately

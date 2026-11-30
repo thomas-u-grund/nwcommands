@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 3.41.0  30nov2026}{...}
+{* *! version 3.42.0  30nov2026}{...}
 
 {phang}
 {help nwcommands:NW-4 start} {hline 2} Getting started
@@ -129,4 +129,4 @@ Most commands also have a dialog box: after {cmd:nwinstall, all}, the {bf:Networ
 {bf:User}.
 
 {hline}
-{pstd}{it:nwcommands version 3.41.0, 30 November 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.42.0, 30 November 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

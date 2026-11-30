@@ -21,6 +21,7 @@
 [{opt mode}({it:{help nwexpand##expand_mode:expand_mode}})
 {opth nodes(integer)}
 {opth name(string)}
+{opt replace}
 {opt xvars}
 {opt undirected}
 {opth ntimes(int)}]
@@ -34,6 +35,7 @@
 {synopt:{opt mode}({it:{help nwexpand##expand_mode:expand_mode}})}mode used to generate probabilities for ties, one entry per variable; default = {it:same}{p_end}
 {synopt:{opth nodes(integer)}}number of nodes; if not specified the number of valid cases of {it:{help varname}} is used{p_end}
 {synopt:{opth name(newnetname)}}name of the new random network; default = {it:homophily}{p_end}
+{synopt:{opt replace}}overwrite a network of the name given in {opt name()} if it exists; see {help nwoptions##replace:nwoptions}{p_end}
 {synopt:{opt xvars}}generate Stata variables for the network{p_end}
 {synopt:{opt undirected}}generate an undirected network{p_end}
 {synopt:{opth ntimes(int)}}number of networks to be generated, named {it:name}_1, {it:name}_2, ...; default = 1; {bf:r(netlist)} lists them{p_end}
@@ -164,4 +166,4 @@ than 50,000,000 dyads), before any matrix is built.
 	{help nwdyadprob}
 
 {hline}
-{pstd}{it:nwcommands version 3.41.0, 30 November 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.42.0, 30 November 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

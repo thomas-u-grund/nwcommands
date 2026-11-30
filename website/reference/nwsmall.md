@@ -23,6 +23,7 @@ prob(float)
 undirected
 ntimes(int)
 name(newnetname)
+replace
 labs(lab1,lab2,...)
 xvars]
 nwsmall 
@@ -48,9 +49,10 @@ xvars]
 | `undirected` | generate an undirected network; default = directed |
 | `ntimes(int)` | number of small-world networks to be generated; default = 1 |
 | `name`(*[newnetname](newnetname)*) | name of the new network; default = *small* |
+| `replace` | overwrite a network of the name given in `name()` if it exists; see [nwoptions](nwoptions) |
 | `labs`(*lab1,lab2,...*) | overwrite node labels (separated by commas) |
 | `xvars` | generate Stata variables for the network |
-| `noreplace` | reserved; currently a no-op - the create/replace collision guard on `name()` already applies regardless |
+| `noreplace` | reserved; has no effect (a network named in `name()` is only overwritten with `replace`) |
 
 ## Description
 
@@ -109,4 +111,4 @@ Watts, D. J., Strogatz, S. H. (1998). Collective dynamics of 'small-world' netwo
 
 ---
 
-*nwcommands version 3.39.0, 26 November 2026* ([check your installed version](nwversion))
+*nwcommands version 3.42.0, 30 November 2026* ([check your installed version](nwversion))

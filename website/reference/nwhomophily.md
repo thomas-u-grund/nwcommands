@@ -22,6 +22,7 @@ density(float)
 [mode(expand_mode)
 nodes(integer)
 name(string)
+replace
 xvars
 undirected
 ntimes(int)]
@@ -34,6 +35,7 @@ ntimes(int)]
 | `mode`(*[expand_mode](nwexpand)*) | mode used to generate probabilities for ties, one entry per variable; default = *same* |
 | `nodes(integer)` | number of nodes; if not specified the number of valid cases of *`varname`* is used |
 | `name(newnetname)` | name of the new random network; default = *homophily* |
+| `replace` | overwrite a network of the name given in `name()` if it exists; see [nwoptions](nwoptions) |
 | `xvars` | generate Stata variables for the network |
 | `undirected` | generate an undirected network |
 | `ntimes(int)` | number of networks to be generated, named *name*_1, *name*_2, ...; default = 1; **r(netlist)** lists them |
@@ -119,4 +121,4 @@ The tie probabilities are an *n*-by-*n* matrix and the ties are drawn with these
 
 ---
 
-*nwcommands version 3.39.0, 26 November 2026* ([check your installed version](nwversion))
+*nwcommands version 3.42.0, 30 November 2026* ([check your installed version](nwversion))

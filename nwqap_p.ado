@@ -8,9 +8,9 @@ program nwqap_p
 	if "`e(cmd)'" != "nwqap" {
 		error 301
 	}
-	syntax anything(name=newnet id="new network name") [if] [in] [, *]
+	syntax anything(name=newnet id="new network name") [if] [in] [, REPlace *]
 	if `"`options'"' != "" | `"`if'`in'"' != "" {
-		di "{err}predict after {bf:nwqap} takes only a new network name: {bf:predict} {it:newnetname}"
+		di "{err}predict after {bf:nwqap} takes only a new network name (and {bf:replace}): {bf:predict} {it:newnetname}"
 		exit 198
 	}
 	capture mata: st_numscalar("__nwqap_ok", rows(__nwqapfit))
@@ -19,8 +19,14 @@ program nwqap_p
 		exit 498
 	}
 	capture scalar drop __nwqap_ok
-	nwvalidate `newnet'
-	local newnet = r(validname)
+	quietly nwvalidate `newnet'
+	if "`r(exists)'" == "true" {
+		if "`replace'" == "" {
+			di "{err}{p 0 0 2}Network {bf:`newnet'} already exists. Specify option {bf:replace} to overwrite it, or choose another name.{p_end}"
+			exit 483
+		}
+		_nwdropexact `newnet'
+	}
 	if "`e(fit_directed)'" == "true" {
 		qui nwset, mat(__nwqapfit) name(`newnet') directed labs(`e(fit_labs)')
 	}

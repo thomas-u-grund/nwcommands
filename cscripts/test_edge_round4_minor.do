@@ -78,22 +78,29 @@ foreach p in "pajek net" "gml gml" "ucinet dl" "edgelist txt" {
 	nwexport a, type(`type') fname("`f'") replace
 }
 
-* nwdichotomize: generate() and prefix() together give both sets of results, all binary; names in use are left alone
+* nwdichotomize: generate() and prefix() together give both sets of results, all binary; a name in use stops the command
 nwclear
 mata: __V = (0,5,1\5,0,0\1,0,0)
 nwset, mat(__V) name(n1)
 nwset, mat(__V) name(taken)
 nwset, mat(__V) name(p_n1)
+capture nwdichotomize n1, threshold(2) generate(fa) prefix(p_)
+assert _rc == 483
+qui nwset
+assert `: word count `r(nets)'' == 3
+nwdrop p_n1
+nwset, mat(__V) name(other_n1)
 nwdichotomize n1, threshold(2) generate(fa) prefix(p_)
 qui nwset
 local nets `r(nets)'
 assert `: word count `nets'' == 5
-foreach x in n1 taken p_n1 {
+foreach x in n1 taken other_n1 {
 	qui nwname `x'
 	assert "`r(valued)'" != "false"
 }
-local new : list nets - __none
-local new : subinstr local new "n1 taken p_n1" ""
+local old "n1 taken other_n1"
+local new : list nets - old
+assert `: word count `new'' == 2
 foreach x of local new {
 	qui nwname `x'
 	assert "`r(valued)'" == "false"

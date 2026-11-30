@@ -19,7 +19,8 @@ nwcollapse
 [netname]
 [,
 by(varname) 
-generate(newnetname) 
+name(newnetname) 
+replace
 options]
 ```
 
@@ -27,7 +28,7 @@ options]
 
 This command collapses a network, i.e. it merges network nodes. It works very similar as `collapse`. With option `by(varname)` one specifies which nodes should be merged. The rule for collapsing two nodes are specified with *stat*, by default *stat* = **max** (`see here for possible values`). For example, when nodes A and B are collapsed to node Z, Z inherits all the ties from node A and B. A merged node takes the label of the first node of its group with the prefix **new_** (e.g. *new_A*); a node that is alone in its group keeps its label.
 
-By default, an existing network is replaced, unless option `generate(newnetname)` is specified.
+By default, an existing network is replaced, unless option `name(newnetname)` is specified; with `name()`, an existing network of that name is overwritten only with `replace`. `generate()` is the older spelling of `name()` and still works; see [nwoptions](nwoptions).
 
 ## Network types
 
@@ -54,4 +55,4 @@ This collapses the first and the second node of a random network. The collapsed 
 
 ---
 
-*nwcommands version 3.39.0, 26 November 2026* ([check your installed version](nwversion))
+*nwcommands version 3.42.0, 30 November 2026* ([check your installed version](nwversion))

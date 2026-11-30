@@ -27,12 +27,12 @@
 {synopthdr}
 {synoptline}
 {synopt:{opt project(1|2)}}Mode/level to collapse to{p_end}
-{synopt:{opth name(newnetname)}}Name of the new one-mode network; default = {it:project}; when the name is in use and {opt replace} is not given, a new valid name is chosen (with a warning){p_end}
+{synopt:{opth name(newnetname)}}Name of the new one-mode network; default = {it:project}{p_end}
 {synopt:{opt stat(min|max|minmax|sum|mean|count|binary|jaccard|cosine|newman)}}How to combine tie values (or, for the last 5, how to score shared-neighbor structure directly; {it:newman} is the
 collaboration weight of Newman 2001, the sum over the shared nodes of the other mode of 1/(k - 1) with k the number of ties of the shared node, the weight of {cmd:tnet::projecting_tm}; for tie values
 the mean of tnet's two directions); default = {it:minmax}{p_end}
 {synopt:{opt xvars}}Generate Stata variables for the new network{p_end}
-{synopt:{opt replace}}Replace an existing network of the same name{p_end}
+{synopt:{opt replace}}overwrite a network of the name given in {opt name()} if it exists; without it a name in use is an error{p_end}
 
 {p2colreset}{...}
 
@@ -142,4 +142,4 @@ which {opt stat()}) is recorded on the new network itself, not just printed - se
 {p 4 4 2}{help nwproject} (an exact alias for this command), {help nw2set}, {help nw2fromedge}, {help nw2toedge}, {help nw2clustering}{p_end}
 
 {hline}
-{pstd}{it:nwcommands version 3.41.0, 30 November 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.42.0, 30 November 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

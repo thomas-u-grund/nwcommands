@@ -28,7 +28,7 @@ replace]
 | `at(#)` | The timepoint to slice at |
 | `name(newnetname)` | Name of the new static network; default = *atview* |
 | `xvars` | Generate Stata variables for the new network |
-| `replace` | Replace an existing network of the same name |
+| `replace` | overwrite a network of the name given in `name()` if it exists; without it a name in use is an error |
 
 ## Description
 
@@ -87,4 +87,4 @@ For a temporal network of more than 2,000 nodes the times (or the starts and end
 
 ---
 
-*nwcommands version 3.39.0, 26 November 2026* ([check your installed version](nwversion))
+*nwcommands version 3.42.0, 30 November 2026* ([check your installed version](nwversion))

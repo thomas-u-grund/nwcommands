@@ -18,13 +18,13 @@ nwsimmelian
 [netname]
 [,
 name(newnetname)
-nwreplace]
+replace]
 ```
 
 | | |
 |---|---|
-| `name(newnetname)` | Save Simmelian ties as new network; default *_simmelian* |
-| `nwreplace` | Replace the network *name()* if it already exists |
+| `name(newnetname)` | Save Simmelian ties as new network; default *_simmelian*, or the next free name when that is taken |
+| `replace` | overwrite the network named in `name()`, or the default *_simmelian* (`nwreplace` is an older spelling); see [nwoptions](nwoptions) |
 
 ## Description
 
@@ -64,4 +64,4 @@ Krackhardt, D. (1999). The ties that torture: Simmelian tie analysis in organiza
 
 ---
 
-*nwcommands version 3.39.0, 26 November 2026* ([check your installed version](nwversion))
+*nwcommands version 3.42.0, 30 November 2026* ([check your installed version](nwversion))

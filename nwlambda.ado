@@ -14,6 +14,8 @@ program nwlambda, rclass
 	if r(shown) == 1 di `"`r(msg)'"'
 	_nwdenseguard, command(nwlambda) nodes(`nodes') copies(2) alternative(Lambda (the number of edge-disjoint paths) is computed for every pair of nodes and stored as an n x n network. Use nwbridges for the weakest ties or a part of the network (nwsubset).) `force'
 
+	// a name the user gives is never changed; the default name gives way to a free one
+	local __given = ("`name'" != "")
 	if "`name'" == "" {
 		local name "lambda"
 	}
@@ -28,6 +30,10 @@ program nwlambda, rclass
 	nwvalidate `name'
 	if "`r(exists)'" == "true" {
 		local __replacing = ("`replace'" != "")
+		if "`replace'" == "" & `__given' {
+			di "{err}{p 0 0 2}Network {bf:`name'} already exists. Specify option {bf:replace} to overwrite it, or choose another name.{p_end}"
+			exit 483
+		}
 		if "`replace'" == "" {
 			di "{txt}{p 0 0 2}Warning! Switched to netname {res}`r(validname)'{txt} because {res}`name'{txt} already in use.{p_end}"
 			local name = r(validname)
@@ -42,7 +48,7 @@ program nwlambda, rclass
 	mata: `__nw_names' = `netobj'->get_nodenames()
 	// The old network under replace is dropped only here, after everything has been read from the source: a drop moves
 	// the stored networks, so that netobj would point to another network (and a failed computation keeps the old one).
-	if `__replacing' capture nwdrop `name'
+	if `__replacing' _nwdropexact `name'
 	nwset, mat(`__nw_lam') name(`name') undirected nodenames(`__nw_names')
 	mata: mata drop `__nw_lam' `__nw_names'
 

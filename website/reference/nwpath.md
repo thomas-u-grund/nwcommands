@@ -18,9 +18,9 @@ nwpath
 [netname],
 ego(nodename) | egoid(nodeid)
 alter(nodename) | alterid(nodeid)
-[generate(newnetnamestub)
+[name(newnetnamestub)
 sym
-nwreplace
+replace
 nopaths
 bin:ary
 alpha(real)]
@@ -34,9 +34,9 @@ alpha(real)]
 | `alter(nodename)` | Name of destination node |
 | `egoid(nodeid)` | Nodeid of start node |
 | `alterid(nodeid)` | Nodeid of destination node |
-| `generate(newnetnamestub)` | Save paths as networks beginning with *newnetnamestub* |
-| `sym` | Symmetrize network for calculation; cannot be combined with `generate()` |
-| `nwreplace` | Overwrite networks with *newnetnamestub* |
+| `name(newnetnamestub)` | Save paths as networks beginning with *newnetnamestub*. `generate()` is the older spelling of `name()` and still works; see [nwoptions](nwoptions) |
+| `sym` | Symmetrize network for calculation; cannot be combined with `name()` |
+| `replace` | Overwrite networks with *newnetnamestub* (`nwreplace` is an older spelling) |
 | `nopaths` | Do not print the list of paths; the results in `r()` are still returned |
 | `bin:ary` | Ignore the tie values of a valued network (by default they are used) |
 | `alpha(real)` | Cost of a step along a tie of value w: 1/w^alpha (default 1 on a valued network; accepted on any network) |
@@ -45,9 +45,9 @@ alpha(real)]
 
 ` nwpath` calculates the shortest paths between node *ego* and node *alter*, i.e. ways how the nodes are connected with each other. When *ego* and *alter* are the same node, the path is the node itself, of length 0 (as in igraph).
 
-With option `generate(newnetname)` the command produces one new network for each valid path that is found. For example, if three paths are found between nodes *ego* and *alter*, the networks *newnetnamestub_1, newnetnamestub_2, newnetnamestub_3* are produced. On an undirected network each tie of a path network is undirected (stored in both directions).
+With option `name(newnetname)` the command produces one new network for each valid path that is found. For example, if three paths are found between nodes *ego* and *alter*, the networks *newnetnamestub_1, newnetnamestub_2, newnetnamestub_3* are produced. On an undirected network each tie of a path network is undirected (stored in both directions).
 
-Errors: a node that does not exist, or an id out of range, stops the command with **r(485)**; a path network that already exists without `nwreplace` with **r(483)**; a missing or invalid option with **r(198)** (see [nwerrorcodes](nwerrorcodes)).
+Errors: a node that does not exist, or an id out of range, stops the command with **r(485)**; a path network that already exists without `replace` with **r(483)**; a missing or invalid option with **r(198)** (see [nwerrorcodes](nwerrorcodes)).
 
 ## Options
 
@@ -57,17 +57,17 @@ Errors: a node that does not exist, or an id out of range, stops the command wit
 
 - **`sym`** --- Calculates everything on the symmetrized network.
 
-- **`generate(newnetnamestub)`** --- Save the paths as networks. This can be used to display paths using nwplot, see example.
+- **`name(newnetnamestub)`** --- Save the paths as networks. This can be used to display paths using nwplot, see example.
 
 ## Remarks
 
-It can be a good idea to save the paths between two nodes by specifying `generate(newnetname)` for plotting. For example,
+It can be a good idea to save the paths between two nodes by specifying `name(newnetname)` for plotting. For example,
 
 ```stata
 . nwwebuse florentine, nwclear
-. nwpath flobusiness, ego(medici) alter(peruzzi) generate(medici_peruzzi)
+. nwpath flobusiness, ego(medici) alter(peruzzi) name(medici_peruzzi)
 ```
-There is exactly one shortest path between *medici* and *peruzzi*, so a single network, *medici_peruzzi_1*, is generated (`generate()` is a stub - one network per shortest path found, numbered *_1*, *_2*, ... - so a pair of nodes with multiple shortest paths would instead produce *medici_peruzzi_1*, *medici_peruzzi_2*, and so on). One can now use this new network to represent the edgecolor when plotting the original network.
+There is exactly one shortest path between *medici* and *peruzzi*, so a single network, *medici_peruzzi_1*, is generated (`name()` is a stub - one network per shortest path found, numbered *_1*, *_2*, ... - so a pair of nodes with multiple shortest paths would instead produce *medici_peruzzi_1*, *medici_peruzzi_2*, and so on). One can now use this new network to represent the edgecolor when plotting the original network.
 
 ```stata
 . nwplot flobusiness, edgecolor(medici_peruzzi_1) scheme(s2network)
@@ -79,7 +79,7 @@ There is exactly one shortest path between *medici* and *peruzzi*, so a single n
 
 ## Limits
 
-The paths are enumerated from the stored ties and `generate()` writes each path as a network of its ties; neither builds a matrix. The number of walks examined grows with the degree to the power of the path length.
+The paths are enumerated from the stored ties and `name()` writes each path as a network of its ties; neither builds a matrix. The number of walks examined grows with the degree to the power of the path length.
 
 ## Examples
 
@@ -118,4 +118,4 @@ The paths are enumerated from the stored ties and `generate()` writes each path 
 
 ---
 
-*nwcommands version 3.39.0, 26 November 2026* ([check your installed version](nwversion))
+*nwcommands version 3.42.0, 30 November 2026* ([check your installed version](nwversion))

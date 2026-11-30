@@ -24,6 +24,7 @@
 {opt detail}
 {opt save}({it:{help filename}})
 {opth predict(newnetname)}
+{opt replace}
 {opt plot}
 {opt name(string)}
 {opt gsaving(filename)}
@@ -45,6 +46,7 @@
 {synopt:{opt save}({it:{help filename}})}save coefficients from permutations in file{p_end}
 {synopt:{opth predict(newnetname)}}store the fitted dyad-level values (from {bf:type()}'s own default prediction, e.g. Pr(y=1) for {bf:logit}/{bf:probit}, the fitted mean for {bf:regress}) as a new
 valued network{p_end}
+{synopt:{opt replace}}with {opt predict()}: overwrite a network of that name if it exists; see {help nwoptions##replace:nwoptions}{p_end}
 {synopt:{opt plot}}Draw one histogram panel per coefficient (including the constant), each with a dashed reference line at the observed coefficient against its own {opt permutations()} null draws -
 the same comparison R's {bf:sna::plot.qaptest()} draws, generalized to every coefficient in the regression{p_end}
 {synopt:{opt name(string)}}Name for the combined graph created by {opt plot}; default = {bf:qap}{p_end}
@@ -274,7 +276,8 @@ permutation testing exists in the first place. The data set holds one row per no
 so fitted values cannot be stored in a variable: after {cmd:nwqap}, {cmd:predict} {it:newnetname}
 stores the dyad-level fitted values of the last model as a new valued network (the same as
 {opth predict(newnetname)} at estimation time; the values are kept in memory until the next
-{cmd:nwqap}, and {cmd:predict} takes no variable name, {cmd:if}, {cmd:in} or options).
+{cmd:nwqap}, and {cmd:predict} takes no variable name, {cmd:if} or {cmd:in}; its only option is {opt replace}, to overwrite a network
+of that name).
 
 {synoptset 20 tabbed}{...}
 {p2col 5 20 24 2: Scalars}{p_end}
@@ -303,4 +306,4 @@ stores the dyad-level fitted values of the last model as a new valued network (t
 	{help nwergm}, {help nwpermute}
 
 {hline}
-{pstd}{it:nwcommands version 3.41.0, 30 November 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.42.0, 30 November 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

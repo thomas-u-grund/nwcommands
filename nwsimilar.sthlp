@@ -19,6 +19,7 @@
 {opt type}({it:{help nwsimilar##type:type}})
 {opt context}({it:{help nwsimilar##context:context}})
 {opt name}({it:{help newnetname}})
+{opt replace}
 {opt xvars}
 {opt force}]
 
@@ -29,6 +30,7 @@
 {synopt:{opt context}({it:{help nwsimilar##context:context}})}Context definition for similarity calculation; default = both (alias: {opt mode()}, kept for backward compatibility - {help nwdissimilar},
 this command's own sibling, uses {opt context()} for the identical concept){p_end}
 {synopt:{opt name}({it:{help newnetname}})}Name of the new similarity network; default = {it:_similar}{p_end}
+{synopt:{opt replace}}overwrite a network of the name given in {opt name()} if it exists (without it, a name in use is an error); see {help nwoptions##replace:nwoptions}{p_end}
 {synopt:{opt xvars}}Generate Stata variables for the network{p_end}
 {synopt:{opt force}}Run the command although its matrices would not fit in memory (it stops with r(484) above about 12,900 nodes otherwise){p_end}
 
@@ -155,4 +157,4 @@ about 12,900 nodes the command stops at once with r(484) and a message with the 
 	{help nwdissimilar}, {help nwcorrelate}, {help nwhierarchy}, {help nwregular}
 
 {hline}
-{pstd}{it:nwcommands version 3.41.0, 30 November 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.42.0, 30 November 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

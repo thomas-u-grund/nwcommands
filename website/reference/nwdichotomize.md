@@ -18,13 +18,14 @@ nwdichotomize
 netlist
 ,
 threshold(#)
-[generate(newnetlist) prefix(str)]
+[name(newnetlist) replace prefix(str)]
 ```
 
 | | |
 |---|---|
 | `threshold(#)` | cutoff value; dyads with a value **>= #** become 1, all others become 0 |
-| `generate(newnetlist)` | save the dichotomized network(s) under new name(s); default is to replace the original network(s) in place |
+| `name(newnetlist)` | save the dichotomized network(s) under new name(s); default is to replace the original network(s) in place. `generate()` is the older spelling of `name()` and still works; see [nwoptions](nwoptions) |
+| `replace` | with `name()` or `prefix()`: overwrite networks of these names if they exist; without it a name in use is an error |
 | `prefix(str)` | generate new networks with *str* prefix, instead of replacing in place |
 
 ## Description
@@ -36,7 +37,7 @@ threshold(#)
 ```
 It has its own name so that the common "binarize at a cutoff" operation does not require knowing [nwrecode](nwrecode)'s own general recode-rule syntax. For anything beyond a single cutoff (multiple bands, missing-value handling, etc.), use [nwrecode](nwrecode) directly.
 
-As with [nwrecode](nwrecode) (and following the package's general convention for commands where in-place modification is the default), the network is dichotomized in place unless `generate()` or `prefix()` is specified, in which case the original is left untouched and the result is saved under a new name instead.
+As with [nwrecode](nwrecode) (and following the package's general convention for commands where in-place modification is the default), the network is dichotomized in place unless `name()` or `prefix()` is specified, in which case the original is left untouched and the result is saved under a new name instead.
 
 ## Network types
 
@@ -59,9 +60,9 @@ Build a small valued trade network (export values between three countries), then
 Instead of the in-place call, keep the original valued network and save the binary version under a new name:
 
 ```stata
-. nwdichotomize trade, threshold(100) generate(trade_binary)
+. nwdichotomize trade, threshold(100) name(trade_binary)
 ```
 
 ---
 
-*nwcommands version 3.39.0, 26 November 2026* ([check your installed version](nwversion))
+*nwcommands version 3.42.0, 30 November 2026* ([check your installed version](nwversion))

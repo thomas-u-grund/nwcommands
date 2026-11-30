@@ -82,7 +82,7 @@ program nwrandomwalk, rclass
 		}
 		summarize `generate'
 	}
-	if `__nw1m' capture nwdrop __nw1m
+	if `__nw1m' _nwdropexact __nw1m
 end
 
 capture mata: mata drop nw_hitting_directed()

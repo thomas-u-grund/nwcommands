@@ -19,7 +19,7 @@ nwsym
 [,
 mode(mode)
 check
-generate(newnetname)
+name(newnetname)
 replace]
 ```
 
@@ -27,8 +27,8 @@ replace]
 |---|---|
 | `mode`(*[mode](nwsym)*) | Logic for creating an undirected tie |
 | `check` | Check if network is symmetric (regardless of whether is declared as directed or undirected) |
-| `generate`(*[newnetname](newnetname)*) | Save symmetrization as new network |
-| `replace` | Symmetrize in place (the default when neither `replace` nor `generate()` is given - this option exists to state that choice explicitly rather than to change behavior). Cannot be combined with `generate()` |
+| `name`(*[newnetname](newnetname)*) | Save the symmetrized network as a new network; the original stays as it was. `generate()` is the older spelling of `name()` and still works; see [nwoptions](nwoptions) |
+| `replace` | With `name()`: overwrite a network of that name if it exists. Alone: change *netname* itself, which is also what happens without `name()` |
 
 ## Missing ties
 
@@ -46,7 +46,7 @@ Alternatively, with **mode(min)** an undirected tie is only formed when there ar
 
 *M_ij = min( M_ij, M_ji )*
 
-When not specified otherwise, the network [netname](netname) is replaced with the symmetrized network (equivalently, `replace` can be given explicitly to state this). In case `generate()` is specified the new symmetrized network is saved as [newnetname](netname) instead, and the original network is left untouched. `replace` and `generate()` are mutually exclusive.
+When not specified otherwise, the network [netname](netname) is replaced with the symmetrized network (equivalently, `replace` can be given explicitly to state this). In case `name()` is specified, the symmetrized network is saved as a new network under that name and the original network is left untouched.
 
 Option **check** tests if the underlying adjacency matrix of the network is symmetric (but does not symmetrize the network). Notice that this is independent of any meta-information saved together with the network (see [nwname](nwname)). Hence, a network can be set as directed, but still be symmetric. In contrast, all undirected networks are by default also symmetric.
 
@@ -95,4 +95,4 @@ With option `check`, `nwsym` stores the following in **r()**:
 
 ---
 
-*nwcommands version 3.40.0, 29 November 2026* ([check your installed version](nwversion))
+*nwcommands version 3.42.0, 30 November 2026* ([check your installed version](nwversion))

@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 3.41.0  30nov2026}{...}
+{* *! version 3.42.0  30nov2026}{...}
 {phang}
 {help nwcommands:NW-2 topical} {hline 2} Topical list of network commands
 
@@ -108,6 +108,7 @@
 {p2col:    {bf:{help nwkeep }}}Keep networks or nodes{p_end}
 {p2col:    {bf:{help nwkeepnodes }}}Keep nodes of a network{p_end}
 {p2col:    {bf:{help nwnoderename }}}Rename a single node in a network{p_end}
+{p2col:    {bf:{help nwoptions }}}Options that many commands share{p_end}
 {p2col:    {bf:{help nwpreserve }}}Preserve and restore network data{p_end}
 {p2col:    {bf:{help nwproject }}}One-mode projection of a two-mode network (alias for nw2project){p_end}
 {p2col:    {bf:{help nwrecode }}}Recode a network{p_end}
@@ -285,4 +286,4 @@ Which package do you need? See {browse "https://nwcommands.org/which-package/"}.
 {p2colreset}{...}
 
 {hline}
-{pstd}{it:nwcommands version 3.41.0, 30 November 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.42.0, 30 November 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

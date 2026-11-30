@@ -5,7 +5,14 @@ program nwsym
 	// `vars(string)' removed - it was accepted by syntax but never
 	// referenced anywhere in this file's body (a fully dead,
 	// undocumented no-op; confirmed via a direct probe).
-	syntax [anything(name=netname)][, check generate(string) replace mode(string)]
+	syntax [anything(name=netname)][, check generate(string) name(string) replace mode(string)]
+	_nwnameopt, name(`name') generate(`generate') replace(`replace')
+	// with name(), replace only says that an existing network of that name may be overwritten
+	local __over ""
+	if `__byname' {
+		local __over "`replace'"
+		local replace ""
+	}
 	_nwsyntax `netname', max(1)
 	local __symdir "`directed'"
 
@@ -65,8 +72,8 @@ program nwsym
 	}
 
 	if ("`generate'" != ""){
-		nwduplicate `netname', name(`generate')
-		_nwsyntax
+		nwduplicate `netname', name(`generate') `__over'
+		_nwsyntax `generate'
 		mata: `netobj'->symmetrize("`mode'")
 	}
 	else{

@@ -10,6 +10,10 @@ program nwring
 	// rewiring feature here would be new functionality, not a bug fix -
 	// out of scope for this pass; see nwsmall for the small-world
 	// variant if that behavior is wanted.
+	// plain replace is taken off first: next to noreplace, -syntax- would accept it without reporting it
+	syntax anything(name=nodes) [, REPlace *]
+	local __replace `replace'
+	local 0 `"`nodes', `options'"'
 	syntax anything(name=nodes), k(integer) [ weights(string) ntimes(integer 1) labs(string) name(string) undirected noreplace xvars]
 	_nwlibcheck
 
@@ -33,6 +37,11 @@ program nwring
 		di in smcl as txt "{p}"
 		qui nwset
 		local oldnetlist `r(nets)'
+		local __stem "`name'"
+		if !`name_was_given' {
+			local __stem "ring"
+		}
+		_nwtimesnames, stem(`__stem') times(`ntimes') given(`name_was_given') `__replace'
 		forvalues i = 1/`ntimes'{
 			if mod(`i', 25) == 0 {
 				di in smcl as txt "...`i'"
@@ -47,7 +56,7 @@ program nwring
 			// silent bug: ntimes()>1 always came back unweighted
 			// regardless of weights() - see nwrandom.ado's/nwpref.ado's
 			// own identical fix).
-			nwring `nodes', k(`k') name(`name'_`i') weights(`weights') labs(`labs') `xvars' `undirected'
+			nwring `nodes', k(`k') name(`: word `i' of `__ntnames'') weights(`weights') labs(`labs') `xvars' `undirected' `__replace'
 		}
 		// Feature parity (moderate-severity pass, generators_structural
 		// group): only nwrandom exposed r(netlist) for its own ntimes()>1
@@ -55,7 +64,7 @@ program nwring
 		// convention but never returned it.
 		qui nwset
 		local newnetlist `r(nets)'
-		local netlist : list newnetlist - oldnetlist
+		local netlist "`__ntnames'"
 		mata: st_rclear()
 		mata: st_global("r(netlist)", "`netlist'")
 		exit
@@ -65,6 +74,9 @@ program nwring
 		tempname __nwtrip
 		mata: `__nwtrip' = nw_ring_triplets(`nodes', `k')
 		mata: st_rclear()
+		if "`__replace'" != "" {
+			_nwdropexact `name'
+		}
 		_nwsetsparse, triplets(`__nwtrip') nodes(`nodes') name(`name') labs(`labs') `undirected'
 		capture mata: mata drop `__nwtrip'
 	}
@@ -91,6 +103,9 @@ program nwring
 			capture mata: `__nwnew' = `__nwnew' :* `w'
 		}
 		mata: st_rclear()
+		if "`__replace'" != "" {
+			_nwdropexact `name'
+		}
 		nwset, mat(`__nwnew') labs(`labs') name(`name') `undirected' nwgenerated
 	}
 	if "`xvars'" == "" {

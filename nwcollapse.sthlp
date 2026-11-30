@@ -18,7 +18,8 @@
 [{it:{help netname}}]
 [{cmd:,}
 {opth by(varname)} 
-{opth generate(newnetname)} 
+{opth name(newnetname)} 
+{opt replace}
 {it:{help collapse##table_options:options}}]
 
 
@@ -31,7 +32,8 @@ A and B are collapsed to node Z, Z inherits all the ties from node A and B. A me
 {bf:new_} (e.g. {it:new_A}); a node that is alone in its group keeps its label.
 
 {pstd}
-By default, an existing network is replaced, unless option {opt generate(newnetname)} is specified. 
+By default, an existing network is replaced, unless option {opt name(newnetname)} is specified; with {opt name()}, an existing network of that name is
+overwritten only with {opt replace}. {opt generate()} is the older spelling of {opt name()} and still works; see {help nwoptions##name:nwoptions}. 
 
 
 {marker examples}{...}
@@ -69,4 +71,4 @@ This collapses the first and the second node of a random network. The collapsed 
 	{help collapse}
 
 {hline}
-{pstd}{it:nwcommands version 3.41.0, 30 November 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.42.0, 30 November 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

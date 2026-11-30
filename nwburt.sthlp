@@ -20,9 +20,9 @@
 {synopthdr}
 {synoptline}
 {synopt:{opt binary}}Valued network: ignore the tie values; every positive value is a tie{p_end}
-{synopt:{opt dyadredundancy}}Save dyadic redundancy as new network {it:dyadredundancy} (an existing network of that name is replaced){p_end}
-{synopt:{opt dyadconstraint}}Save dyadic constraint as new network {it:dyadconstraint} (an existing network of that name is replaced){p_end}
-{synopt:{opt replace}}Replace existing {it:_effsize}/{it:_efficiency}/{it:_constraint}/{it:_hierarchy} variables{p_end}
+{synopt:{opt dyadredundancy}}Save dyadic redundancy as new network {it:dyadredundancy}, or under the next free name when that is taken; {opt replace} overwrites it{p_end}
+{synopt:{opt dyadconstraint}}Save dyadic constraint as new network {it:dyadconstraint}, or under the next free name when that is taken; {opt replace} overwrites it{p_end}
+{synopt:{opt replace}}Replace existing {it:_effsize}/{it:_efficiency}/{it:_constraint}/{it:_hierarchy} variables and the dyadic networks{p_end}
 {synopt:{opt silent}}Suppress summary output{p_end}
 {synopt:{opt dir:ection(string)}}Directed network: {it:both} (default), {it:out} or {it:in}: which ties count as the ties of ego{p_end}
 
@@ -216,4 +216,4 @@ University Press.
 	{help nwconstraint}, {help nwbridges}
 
 {hline}
-{pstd}{it:nwcommands version 3.41.0, 30 November 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.42.0, 30 November 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

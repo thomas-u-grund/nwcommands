@@ -17,7 +17,8 @@
 [{it:{help netname}}],
 {cmd:nodenames}({it:n1, n2, ...})
 [{opt mode(numlist)}
-{opt generate}({it:{help newnetname}})
+{opt name}({it:{help newnetname}})
+{opt replace}
 {opt xvars}]
 
 {synoptline}
@@ -29,14 +30,15 @@
 {synopt:{opt nodenames}({it:n1, n2, ...})}Node identifiers separated by commas; an identifier may contain spaces ({cmd:nodenames(Thomas Grund, Peter)} adds two nodes){p_end}
 {synopt:{opt mode(numlist)}}Two-mode (bipartite) networks only: the mode (1 or 2) each new node belongs to. Either a SINGLE value (applied to every new node) or one value per node listed in
 {opt nodenames()}, in the same order. Required when {help netname} is two-mode and omitted only for a one-mode network, where it would be meaningless{p_end}
-{synopt:{opt generate}({it:{help newnetname}})}Save as new network{p_end}
+{synopt:{opt name}({it:{help newnetname}})}Save as a new network and keep the original as it was. {opt generate()} is the older spelling of {opt name()} and still works; see {help nwoptions##name:nwoptions}{p_end}
+{synopt:{opt replace}}with {opt name()}: overwrite a network of that name if it exists{p_end}
 {synopt:{opt xvars}}Generate Stata variables for the network{p_end}
 
 
 {title:Description}
 
 {pstd}
-Add isolate nodes to an existing networks. By default, {help netname} is replaced, unless {bf:generate()} is specified.
+Add isolate nodes to an existing networks. By default, {help netname} is replaced, unless {bf:name()} is specified.
 
 {pstd}
 An isolate node added this way has no ties to any existing node. A network built from an edgelist
@@ -81,4 +83,4 @@ with no memberships, and a mode-2 "institution" with no members):
 	{cmd:. nwaddnodes mynet, nodenames(NewPerson, NewInstitution) mode(1 2)}
 
 {hline}
-{pstd}{it:nwcommands version 3.41.0, 30 November 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.42.0, 30 November 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

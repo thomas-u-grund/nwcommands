@@ -83,8 +83,8 @@ mata: assert(J9[2,3] == 1)
 nwclear
 nwset, mat((0,1\1,0)) name(tinynet)
 nwsimindex tinynet, name(collidenet)
-nwsimindex tinynet, name(collidenet)
-assert `"`r(netname)'"' == `"collidenet_1"'
+capture nwsimindex tinynet, name(collidenet)
+assert _rc == 483
 nwsimindex tinynet, name(collidenet) replace
 assert `"`r(netname)'"' == `"collidenet"'
 

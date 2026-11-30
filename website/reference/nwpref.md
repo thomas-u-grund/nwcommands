@@ -23,6 +23,7 @@ prob(float)
 weights(p1, p2,...)
 undirected
 name(newnetname)
+replace
 labs(lab1, lab2, ...)
 xvars
 ntimes(int)
@@ -39,10 +40,11 @@ stub(string)]
 | `weights(p1, p2,...)` | probabilities p_k for tie weights k |
 | `undirected` | generate an undirected network; default = directed |
 | `name`(*[newnetname](newnetname)*) | name of the new network |
+| `replace` | overwrite a network of the name given in `name()` if it exists; see [nwoptions](nwoptions) |
 | `labs`(*lab1, lab2, ...*) | overwrite node labels |
 | `xvars` | generate Stata variables for the network |
 | `ntimes(int)` | number of preferential-attachment networks to be generated (named *name*_1, *name*_2, ...); default = 1 |
-| `noreplace` | reserved; currently a no-op - the create/replace collision guard on `name()` already applies regardless |
+| `noreplace` | reserved; has no effect (a network named in `name()` is only overwritten with `replace`) |
 | `vars(string)` | accepted; has no effect |
 | `stub(string)` | accepted; has no effect |
 
@@ -96,4 +98,4 @@ Barabasi, A-L., Albert, R. (1999). Emergence of scaling in random networks. *Sci
 
 ---
 
-*nwcommands version 3.39.0, 26 November 2026* ([check your installed version](nwversion))
+*nwcommands version 3.42.0, 30 November 2026* ([check your installed version](nwversion))

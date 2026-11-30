@@ -21,7 +21,7 @@
 {opt sym}
 {opt symopt(options)}
 {opth name(string)}
-{opt nwreplace}
+{opt replace}
 {opt noreplace}
 {opth generate(newvarname)}
 {opt xvars}
@@ -43,7 +43,7 @@
 {synopt:{opt sym}}Calculate distances from symmetrized network{p_end}
 {synopt:{opt symopt(options)}}Options controlling the symmetrization when {opt sym} is specified (see {help nwsym}){p_end}
 {synopt:{opt name}({it:{help newnetname}})}Name of the new distance network; default = {it:_geodesic}{p_end}
-{synopt:{opt nwreplace}}Overwrite existing network {it:newnetname}; the default {it:_geodesic} is overwritten without it{p_end}
+{synopt:{opt replace}}Overwrite existing network {it:newnetname}; the default {it:_geodesic} is overwritten without it ({opt nwreplace} is an older spelling){p_end}
 {synopt:{opt noreplace}}Do not overwrite the default network {it:_geodesic} either: stop with an error if it exists{p_end}
 {synopt:{opth generate(newvarname)}}Name of the Stata variable that stores each node's eccentricity; if omitted, eccentricity is not computed as a Stata variable at all (it is still available via
 {bf:r(radius)}, the network-wide minimum){p_end}
@@ -82,8 +82,7 @@ omit {opt generate()} to skip this per-node variable entirely (unlike most other
 here, not this command's main purpose). Like the diameter, {bf:r(radius)} is undefined ({bf:r(radius) = -1}) when the network has
 unconnected pairs and {bf:unconnected()} was not specified; a node's eccentricity is then the longest
 distance to the nodes it can reach. An existing {opt generate()}
-variable is overwritten when {bf:nwreplace} is specified (there is no separate {bf:replace} option for
-just the variable).
+variable is only overwritten with {opt replace}, which covers both the network and the variable.
 
 {pstd}
 By default, the distance between two unconnected nodes {it:i} and {it:j}, i.e. there is no path that connects node {it:i} with node {it:j}, is set to missing. The average shortest path length, the
@@ -186,7 +185,7 @@ other 15 nodes. The next example, makes use of the option {bf:unconnected()} to 
 these non-existent paths a certain length. Here, the option {bf:unconnected(max)} assigns
 them the length 6.
 
-    {com}. nwgeodesic flomarriage, unconnected(max) nwreplace
+    {com}. nwgeodesic flomarriage, unconnected(max) replace
 
     {res}{hline 40}
     {txt}  Network name: {res}flomarriage
@@ -258,4 +257,4 @@ networks, and centrality. {it:Physical Review E} 64, 016132.
 	{help nwcloseness}, {help nwreach}, {help nwpath}, {help nwcomponents}
 
 {hline}
-{pstd}{it:nwcommands version 3.41.0, 30 November 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.42.0, 30 November 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

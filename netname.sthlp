@@ -60,6 +60,9 @@ to change the current network use {it: {help nwcurrent}}.
  Furthermore, {it: {help nwload}} also changes the current network. 
 
 
+{pstd}
+On how commands name their results ({opt name()}, {opt generate()}, {opt replace}) and on loading data, see {help nwoptions}.
+
 {marker examples}{...}
 {title:Examples}
 
@@ -69,4 +72,4 @@ to change the current network use {it: {help nwcurrent}}.
 {phang}{cmd:. nwcomponents *marriage, generate(comp)}{p_end}
 
 {hline}
-{pstd}{it:nwcommands version 3.41.0, 30 November 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.42.0, 30 November 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

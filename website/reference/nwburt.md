@@ -20,9 +20,9 @@ nwburt [netname] [, binary dyadredundancy dyadconstraint replace silent dir:ecti
 | | |
 |---|---|
 | `binary` | Valued network: ignore the tie values; every positive value is a tie |
-| `dyadredundancy` | Save dyadic redundancy as new network *dyadredundancy* (an existing network of that name is replaced) |
-| `dyadconstraint` | Save dyadic constraint as new network *dyadconstraint* (an existing network of that name is replaced) |
-| `replace` | Replace existing *_effsize*/*_efficiency*/*_constraint*/*_hierarchy* variables |
+| `dyadredundancy` | Save dyadic redundancy as new network *dyadredundancy*, or under the next free name when that is taken; `replace` overwrites it |
+| `dyadconstraint` | Save dyadic constraint as new network *dyadconstraint*, or under the next free name when that is taken; `replace` overwrites it |
+| `replace` | Replace existing *_effsize*/*_efficiency*/*_constraint*/*_hierarchy* variables and the dyadic networks |
 | `silent` | Suppress summary output |
 | `dir:ection(string)` | Directed network: *both* (default), *out* or *in*: which ties count as the ties of ego |
 
@@ -121,4 +121,4 @@ Burt, R. S. (1992). *Structural Holes: The Social Structure of Competition*. Cam
 
 ---
 
-*nwcommands version 3.39.0, 26 November 2026* ([check your installed version](nwversion))
+*nwcommands version 3.42.0, 30 November 2026* ([check your installed version](nwversion))
