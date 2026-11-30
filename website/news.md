@@ -12,6 +12,15 @@ has_toc: false
 
 Announcements about workshops, talks, the book and teaching material, newest first. They also go to the [nwcommands mailing list](https://groups.google.com/g/nwcommands). New versions of the software are listed on the [Release notes](../releases/) page, with the current version of every package.
 
+## 30 November 2026: Video tutorials
+
+Video tutorials on network analysis in Stata are on YouTube, in two playlists:
+
+- [Network Analysis in Stata with nwcommands](https://www.youtube.com/playlist?list=PLZbcIoPhcKSw): ten videos on the core, from installation to describing, plotting and testing networks.
+- [Statistical network models in Stata with nwcommands](https://www.youtube.com/playlist?list=PLBzwwyAsCse8): nine videos on the packages for statistical models of networks.
+
+The [Videos](../videos/) page shows them all, each with its written tutorials.
+
 ## 22 November 2026: Workshops at Sunbelt 2027 in Montreal
 
 Two workshops are planned for the Sunbelt conference of the International Network for Social Network Analysis (INSNA) in Montreal, Canada: one on network analysis with nwcommands in general, and one on statistical models of networks in Stata (the packages for stochastic actor-oriented, exponential random graph, dynamic network actor, relational event, autologistic actor attribute, latent space and stochastic block models). The conference runs from Monday 21 to Saturday 26 June 2027 at Le Centre Sheraton Montreal Hotel. INSNA schedules the workshops on Monday 21 June (9:00 to 16:00), Tuesday 22 June (9:00 to 16:00) and Wednesday 23 June (9:00 to 12:00), all in person. The workshops are proposed to INSNA; the dates and times will be posted here once INSNA has confirmed and scheduled them. For registration, the programme and all other information, see the [Sunbelt 2027 Montreal website](https://www.insna.org/events/sunbelt-2027-montreal). The [workshop slides](../book/teaching/workshop/) of the three-session workshop are already available.
