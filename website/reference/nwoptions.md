@@ -14,7 +14,7 @@ Options that many commands share
 
 Two kinds of results can come out of a command: networks, which `nwcommands` keeps beside the data, and variables, which are part of the data. Two options say what each is called:
 
-- `generate()` names new **variables**.break
+- `generate()` names new **variables**.
 - `name()` names a new **network** (in commands that draw, a new **graph**, as in Stata).
 
 The help file of each command says which of these options it takes, and what it does when something differs from this page.
@@ -32,8 +32,10 @@ Measures such as [nwdegree](nwdegree), [nwbetween](nwbetween), or [nwcommunity](
 - [nwaddnodes](nwaddnodes), [nwcollapse](nwcollapse), [nwdichotomize](nwdichotomize), [nwdropnodes](nwdropnodes), [nwkeepnodes](nwkeepnodes), [nwrecode](nwrecode),
 - [nwsym](nwsym) ([nwsymmetrize](nwsymmetrize)), [nwtranspose](nwtranspose)
 
-- `. nwrecode friends (2/5 = 1)` *changes friends*
-- `. nwrecode friends (2/5 = 1), name(any)` *leaves friends, makes any*
+```
+. nwrecode friends (2/5 = 1)              changes friends
+. nwrecode friends (2/5 = 1), name(any)    leaves friends, makes any
+```
 
 [nwsubset](nwsubset) and [nwduplicate](nwduplicate) always make a new network. [nwpermute](nwpermute) needs `name()` or `replace`. For the commands of the first list, `replace` without `name()` is accepted: the network is changed in place. In [nwpath](nwpath), `name()` is the stem of the names of the networks that show the paths.
 
@@ -55,11 +57,12 @@ Where `replace` appears inside `saving()`, `save()`, or `export()`, it refers to
 
 [nwuse](nwuse), [nwwebuse](nwwebuse), and [nwimport](nwimport) bring networks into memory together with data about their nodes. When something is already in memory that would be lost, they stop and ask for one of these options:
 
-- p2col :`nwclear`remove the networks and the data in memory, then load
-- p2col :`nwappend`keep what is in memory and add the new networks
-- p2col :`clear`load and discard what is in memory, as `nwclear` does
-- p2col :`force`(`nwuse` and `nwwebuse`, with `nwappend`) when a network being added has the name of one in memory,
-- give the new one another name
+| Option | What it does |
+|:---|:---|
+| `nwclear` | remove the networks and the data in memory, then load |
+| `nwappend` | keep what is in memory and add the new networks |
+| `clear` | load and discard what is in memory, as `nwclear` does |
+| `force` | (`nwuse` and `nwwebuse`, with `nwappend`) when a network being added has the name of one in memory, give the new one another name |
 
 In [nwset](nwset) and [nw2set](nw2set), which create a network from what is already in memory, the words mean something narrower: `clear` removes the existing networks and keeps the data, and `nwclear` removes both.
 
