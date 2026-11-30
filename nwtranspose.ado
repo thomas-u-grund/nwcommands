@@ -25,8 +25,8 @@ program nwtranspose
 	if ("`generate'" != ""){
 		_nwreservedname `"`generate'"'
 		mata: nw_assert_netname(st_local("generate"))
-		capture _nwsyntax `generate', other(_check)
-		local __tr_exists = (_rc == 0)
+		_nwexists `generate'
+		local __tr_exists `__nwexists'
 		if `__tr_exists' & "`replace'" == "" {
 			di "{err}{p 0 0 2}Network {bf:`generate'} already exists. Use option {bf:replace} or specify a different {bf:generate()}.{p_end}"
 			exit `errNWsExists'

@@ -6,7 +6,7 @@ program nwegoplot, rclass
 
 	// a helper network left by an earlier run is dropped first: a drop moves the stored networks, so nothing may be
 	// looked up before it
-	if "`edgecolor'" == "" capture nwdrop _nwegoplot_ties
+	if "`edgecolor'" == "" _nwdropexact _nwegoplot_ties
 	_nwsyntax `netname'
 	_nwmissnote `netname'
 	_nw2guard `netname', cmd(nwegoplot)
@@ -108,7 +108,7 @@ program nwegoplot, rclass
 	if `rc' {
 		capture noisily nwplot `netname' if `inego', nodexy(`x' `y') layout(nodexy, norescale) aspectratio(`aspectratio') size(`size') `ecol' `options'
 	}
-	if "`tienet'" != "" capture nwdrop `tienet'
+	if "`tienet'" != "" _nwdropexact `tienet'
 	if `rc' exit `rc'
 
 	if "`generate'" != "" {

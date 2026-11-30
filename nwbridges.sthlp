@@ -19,14 +19,14 @@
 [{cmd:,}
 {opth name(newnetname)}
 {opt type}({it:{help nwbridges##bridge_type:type}})
-{opt nwreplace}]
+{opt replace}]
 
 {synoptset 25 tabbed}{...}
 {synopthdr}
 {synoptline}
-{synopt:{opth name(newnetname)}}Save bridges as network; default = {it:_bridges}.{p_end}
+{synopt:{opth name(newnetname)}}Save bridges as network; default = {it:_bridges}, or the next free name when that is taken.{p_end}
 {synopt:{opt type}({it:{help nwbridges##bridge_type:type}})}Type of bridge; default = {it:global}{p_end}
-{synopt:{opt nwreplace}}Overwrite network {it:newnetname}.{p_end}
+{synopt:{opt replace}}overwrite the network named in {opt name()}, or the default {it:_bridges} ({opt nwreplace} is an older spelling); see {help nwoptions##replace:nwoptions}{p_end}
 
 {synoptset 20 tabbed}{...}
 {marker bridge_type}{...}
@@ -70,7 +70,7 @@ not applicable. See {help nwnetworktypes}.{p_end}
 
 	{cmd:. nwwebuse florentine, nwclear}
 	{cmd:. nwbridges flobusiness}
-	{cmd:. nwbridges flobusiness, type(local) nwreplace}
+	{cmd:. nwbridges flobusiness, type(local) replace}
 
 
 {title:Stored results}

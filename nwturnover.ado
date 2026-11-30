@@ -61,7 +61,7 @@ program nwturnover, rclass
 	foreach __k in 1 2 {
 		_nwsyntax `netname`__k''
 		if "`is2mode'" == "true" {
-			capture nwdrop __nwt`__k'
+			_nwdropexact __nwt`__k'
 			qui nwduplicate `netname`__k'', name(__nwt`__k')
 			qui _nwsyntax __nwt`__k'
 			mata: `netobj'->set_2mode(0)
@@ -158,8 +158,8 @@ program nwturnover, rclass
 	// see nwbrokerage.ado's own header comment: the "already exists"
 	// probe above leaves _rc stale even after a fully successful run -
 	// reset explicitly and silently.
-	capture nwdrop __nwt1
-	capture nwdrop __nwt2
+	_nwdropexact __nwt1
+	_nwdropexact __nwt2
 	capture confirm variable `netgenerate', exact
 
 	if "`silent'" == "" {

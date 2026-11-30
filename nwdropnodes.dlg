@@ -29,7 +29,7 @@ BEGIN
   TEXT tx_cx_netonly 20 166 260 ., label("Drop network only; keep all Stata variables")
   CHECKBOX cx_netonly 290 166 190 ., label("netonly") option(netonly)
   TEXT tx_cb_generate 20 194 260 ., label("Create a new network; keep the original")
-  COMBOBOX cb_generate 290 194 190 ., dropdown contents(netlist) nomem option(generate)
+  COMBOBOX cb_generate 290 194 190 ., dropdown contents(netlist) nomem option(name)
 END
 
 LIST netlist

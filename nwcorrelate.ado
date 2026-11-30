@@ -74,7 +74,7 @@ program nwcorrelate_nodes
 	}
 	_nwtargetcheck `name', source(`netname') given(`__given') `replace' `nwreplace'
 	
-	capture nwdrop `name'
+	_nwdropexact `name'
 
 	if "`context'" == "outgoing" {
 		local neighborhood = 1
@@ -121,7 +121,7 @@ end
 
 capture program drop nwcorrelate_nets	
 program nwcorrelate_nets
-syntax [anything(name=netnames)] [, ifcond(string) keepexpand context(string) mode(string) ATTRibute(string) PERMutations(integer 1) SAVe(string asis) force NOPlot NAME(string) SAVing(string asis) EXPort(string asis) *]
+syntax [anything(name=netnames)] [, ifcond(string) keepexpand replace context(string) mode(string) ATTRibute(string) PERMutations(integer 1) SAVe(string asis) force NOPlot NAME(string) SAVing(string asis) EXPort(string asis) *]
 unw_defs
 	if `permutations' < 0 {
 		di "{err}Option {bf:permutations()} must not be negative."
@@ -154,11 +154,19 @@ unw_defs
 	local netname1 : word 1 of `netname'
 	local netname2 : word 2 of `netname'
 	
-	// under keepexpand the network mode_varname is replaced; it is dropped before netobj is looked up, because a drop
-	// moves the stored networks
+	// under keepexpand the attribute network is kept as mode_varname, or under the next free name when that is taken;
+	// with replace the old mode_varname is overwritten (dropped before netobj is looked up, because a drop moves the
+	// stored networks)
+	local __keepname "`mode'_`attribute'"
 	if "`attribute'" != "" & "`keepexpand'" != "" {
-		_nwtargetcheck `mode'_`attribute', source(`netname1') given(0)
-		capture nwdrop `mode'_`attribute'
+		if "`replace'" != "" {
+			_nwtargetcheck `__keepname', source(`netname1') given(0)
+			_nwdropexact `__keepname'
+		}
+		else {
+			_nwdefaultname `__keepname'
+			local __keepname "`__freename'"
+		}
 	}
 
 	_nwdatasync `netname1'
@@ -170,10 +178,9 @@ unw_defs
 	
 	if "`attribute'" != "" {
 		confirm variable `attribute'
-		// the expanded network is a temporary network unless keepexpand asks to keep it as mode_varname
-		// (which then replaces a network of that name)
+		// the expanded network is a temporary network unless keepexpand asks to keep it
 		if "`keepexpand'" != "" {
-			local __expnet "`mode'_`attribute'"
+			local __expnet "`__keepname'"
 		}
 		else {
 			tempname __expnet
@@ -185,6 +192,7 @@ unw_defs
 		}
 		local netname2 = "`__expnet'"
 		local netname2show = "`mode'_`attribute'"
+		if "`keepexpand'" != "" local netname2show "`__keepname'"
 	}
 	else {
 		local netname2show "`netname2'"
@@ -228,7 +236,7 @@ unw_defs
 	// operand-less comparison. Caught here with a clear message instead.
 	if "`corr'" == "" | "`corr'" == "." {
 		di "{err}{p 0 0 2}Correlation is undefined (one of the two networks has zero variance).{p_end}"
-		if "`attribute'" != "" & "`keepexpand'" == "" capture nwdrop `netname2'
+		if "`attribute'" != "" & "`keepexpand'" == "" _nwdropexact `netname2'
 		exit 198
 	}
 	
@@ -331,7 +339,7 @@ unw_defs
 	_return hold r1
 	if "`attribute'" != "" {
 		if "`keepexpand'" == "" {
-			capture nwdrop `netname2'
+			_nwdropexact `netname2'
 		}
 	}
 	_return restore r1

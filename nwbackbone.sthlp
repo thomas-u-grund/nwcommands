@@ -27,8 +27,8 @@
 {synopt:{opt p:roject(1|2)}}two-mode network: the mode whose projection is filtered; default {cmd:1}{p_end}
 {synopt:{opt tri:als(#)}}{cmd:method(fdsm)}: number of random networks{p_end}
 {synopt:{opt seed(#)}}random-number seed ({cmd:method(fdsm)}){p_end}
-{synopt:{opt gen:erate(newname)}}name of the backbone network; default {cmd:backbone}{p_end}
-{synopt:{opt replace}}overwrite an existing network of that name{p_end}
+{synopt:{opt name(newname)}}name of the backbone network; default {cmd:backbone}, or the next free name when that is taken. {opt gen:erate()} is the older spelling and still works; see {help nwoptions##name:nwoptions}{p_end}
+{synopt:{opt replace}}overwrite the network named in {opt name()}, or the default {cmd:backbone}{p_end}
 {synopt:{opt silent}}do not show the summary{p_end}
 {synoptline}
 {p 4 6 2}* {opt method()} is required.{p_end}
@@ -112,7 +112,7 @@ multiple-testing correction the default is much larger. For exploratory work set
 (the p-values then have a standard error of up to {cmd:0.5/sqrt(}trials{cmd:)}). {cmd:set seed} or {opt seed()} makes the result reproducible.
 
 {phang}
-{opt generate(newname)} and {opt replace}: name of the network created; an existing network is only overwritten with {opt replace}.
+{opt name(newname)} and {opt replace}: name of the network created; an existing network is only overwritten with {opt replace}.
 
 {title:Remarks}
 
@@ -166,19 +166,19 @@ binary one-mode network see {help nwdichotomize} for the opposite direction (val
 
 {pstd}Disparity filter of a valued network, with a Holm correction{p_end}
 {phang2}{cmd:. nwset, mat((0,9,1,1\9,0,1,2\1,1,0,8\1,2,8,0)) name(w) undirected}{p_end}
-{phang2}{cmd:. nwbackbone w, method(disparity) alpha(0.2) mtc(holm) generate(wb)}{p_end}
+{phang2}{cmd:. nwbackbone w, method(disparity) alpha(0.2) mtc(holm) name(wb)}{p_end}
 
 {pstd}Keep the ties of a valued network with a value above 3, with their values{p_end}
-{phang2}{cmd:. nwbackbone w, method(global) threshold(3) keepvalues generate(wg)}{p_end}
+{phang2}{cmd:. nwbackbone w, method(global) threshold(3) keepvalues name(wg)}{p_end}
 
 {pstd}Load a two-mode network (women by social events){p_end}
 {phang2}{cmd:. nwwebuse davis, nwclear}{p_end}
 
 {pstd}Backbone of the projection of a two-mode network (persons by events) onto the persons{p_end}
-{phang2}{cmd:. nwbackbone davis, method(sdsm) alpha(0.05) mtc(BH) project(1) generate(persons)}{p_end}
+{phang2}{cmd:. nwbackbone davis, method(sdsm) alpha(0.05) mtc(BH) project(1) name(persons)}{p_end}
 
 {pstd}Fixed degree sequence model with 2,000 random networks{p_end}
-{phang2}{cmd:. nwbackbone davis, method(fdsm) trials(2000) seed(1) generate(persons_fdsm)}{p_end}
+{phang2}{cmd:. nwbackbone davis, method(fdsm) trials(2000) seed(1) name(persons_fdsm)}{p_end}
 
 {title:References}
 

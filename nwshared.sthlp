@@ -24,9 +24,9 @@
 {synoptset 25 tabbed}{...}
 {synopthdr}
 {synoptline}
-{synopt:{opth name(newnetname)}}Save as new network; default {it:_shared}{p_end}
+{synopt:{opth name(newnetname)}}Save as new network; default {it:_shared}, or the next free name when that is taken{p_end}
 {synopt:{opt undirected}}Treat all ties as undirected for calculation{p_end}
-{synopt:{opt replace}}if a network named {it:newnetname} already exists, drop it and use this name anyway (alias: {opt nwreplace}){p_end}
+{synopt:{opt replace}}overwrite the network named in {opt name()}, or the default {it:_shared} ({opt nwreplace} is an older spelling); see {help nwoptions##replace:nwoptions}{p_end}
 
 
 {title:Description}

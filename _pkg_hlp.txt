@@ -6,6 +6,7 @@ f netexp.sthlp
 f netlist.sthlp
 f netname.sthlp
 f newnetname.sthlp
+f nwoptions.sthlp
 f nodeid.sthlp
 f nw2clustering.sthlp
 f nw2degree.sthlp

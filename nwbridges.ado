@@ -6,7 +6,10 @@ program nwbridges
 	// grep) - `type(distance)' (one of the three real `type()' values,
 	// see `_opts_oneof' below) already covers this, making the bare flag
 	// a confusing, fully dead duplicate. Removed.
-	syntax [anything(name=netname)] [, nwreplace name(string) type(string)]
+	syntax [anything(name=netname)] [, nwreplace REPlace name(string) type(string)]
+	if "`replace'" != "" {
+		local nwreplace nwreplace
+	}
 	_nwsyntax `netname'
 	_nwmissnote `netname'
 	_nwvaluednote `netname'
@@ -23,16 +26,20 @@ program nwbridges
 	
 	if "`generate'" == "" {
 		local generate "_bridges"
+		if "`nwreplace'" == "" {
+			_nwdefaultname `generate'
+			local generate "`__freename'"
+		}
 	}
 
 	// the input cannot receive the result: it would be dropped before or while the result is formed
 	_nwtargetcheck `generate', source(`netname') given(0)
-	capture _nwsyntax `generate', other(other)
-	if _rc == 0 & "`nwreplace'" == "" {
-		di "{err}Network {bf:`generate'} already exists; use {bf:nwreplace}"
+	_nwexists `generate'
+	if `__nwexists' & "`nwreplace'" == "" {
+		di "{err}Network {bf:`generate'} already exists; specify option {bf:replace} or a different {bf:name()}"
 		exit 483
 	}
-	capture nwdrop `generate'
+	_nwdropexact `generate'
 	nwduplicate `netname', name(`generate')
 
 	_nwsyntax `generate'

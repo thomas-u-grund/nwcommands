@@ -203,16 +203,17 @@ mata: mata drop logitfitted
 
 * --- predict()'s name-collision handling matches every other
 * network-creating command: a second call with the same predict()
-* name auto-renames rather than silently overwriting.
+* name stops; replace overwrites.
 nwclear
 nwset, mat((0,1,0,1,0\1,0,1,0,1\0,1,0,0,1\1,0,0,0,0\0,1,1,0,0)) name(iv1) undirected labs(A,B,C,D,E)
 nwset, mat((0,2,0,2,0\2,0,2,0,2\0,2,0,0,2\2,0,0,0,0\0,2,2,0,0)) name(wdv) undirected labs(A,B,C,D,E)
 nwqap wdv iv1, permutations(2) type(regress) predict(wdvfitted)
 assert _rc == 0
-nwqap wdv iv1, permutations(2) type(regress) predict(wdvfitted)
-assert _rc == 0
+capture nwqap wdv iv1, permutations(2) type(regress) predict(wdvfitted)
+assert _rc == 483
 capture _nwsyntax wdvfitted_1, other(_check)
-assert _rc == 0
+assert _rc != 0
+nwqap wdv iv1, permutations(2) type(regress) predict(wdvfitted) replace
 
 
 * --- alpha-audit regression: when the FINAL, non-permuted, real-data

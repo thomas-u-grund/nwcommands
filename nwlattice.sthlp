@@ -20,6 +20,7 @@
 {opt xwrap}
 {opt ywrap}
 {opt name}({it:{help newnetname}})
+{opt replace}
 {opt vars}({it:{help newvarlist}})
 {opt stub}({it:string})
 {opt labs}({it:lab1 lab2 ...})
@@ -35,12 +36,13 @@
 {synopt:{opt ywrap}}wrap vertically{p_end}
 {synopt:{opt undirected}}generate an undirected network; default = directed{p_end}
 {synopt:{opt name}({it:{help newnetname}})}name of the new network; default = {it:lattice}{p_end}
+{synopt:{opt replace}}overwrite a network of the name given in {opt name()} if it exists; see {help nwoptions##replace:nwoptions}{p_end}
 {synopt:{opt vars}({it:{help newvarlist}})}new variables that are used for the network{p_end}
 {synopt:{opt stub}({it:string})}stub of the variable names when {opt vars()} does not give one name per node; default = {it:lattice}{p_end}
 {synopt:{opt labs}({it:lab1 lab2 ...})}node labels{p_end}
 {synopt:{opt xvars}}generate Stata variables for the network{p_end}
 {synopt:{opth ntimes(int)}}number of networks to be generated; default = 1{p_end}
-{synopt:{opt noreplace}}reserved; currently a no-op - the create/replace collision guard on {opt name()} already applies regardless{p_end}
+{synopt:{opt noreplace}}reserved; has no effect (a network named in {opt name()} is only overwritten with {opt replace}){p_end}
 
 {title:Description}
 

@@ -107,13 +107,13 @@ assert         r(id)            == 1
 * silently fails to populate `replace' when both are present, see
 * nwsym.ado's own header comment and docs/CERTIFICATION.md). `replace' is
 * an explicit, no-behavior-change synonym for the existing default
-* (in-place symmetrization); it errors when combined with generate(),
-* since the two request opposite outcomes.
+* (in-place symmetrization). With generate() (the older spelling of
+* name()) it means: overwrite the network of that name if there is one.
 nwclear
 nwset, mat((1,2,0\4,0,0\1,0,0)) name(replacetest)
-capture noisily nwsym replacetest, replace generate(x) mode(max)
-assert _rc == 198
+nwsym replacetest, replace generate(x) mode(max)
 mata: assert((*__nw.nws.pdefs[__nw.nws.get_index_of("replacetest")]->get_matrix())[1,2] == 2)
+mata: assert((*__nw.nws.pdefs[__nw.nws.get_index_of("x")]->get_matrix())[1,2] == 4)
 
 * `replace' alone: in-place, identical to the bare-call default.
 nwclear

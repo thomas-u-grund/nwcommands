@@ -17,9 +17,9 @@
 [{it:{help netname}}],
 {c -(}{opth ego(nodename)} | {opth egoid(nodeid)}{c )-}
 {c -(}{opth alter(nodename)} | {opth alterid(nodeid)}{c )-}
-[{opth generate(newnetnamestub)}
+[{opth name(newnetnamestub)}
 {opt sym}
-{opt nwreplace}
+{opt replace}
 {opt nopaths}
 {opt bin:ary}
 {opth alpha(real)}]
@@ -33,9 +33,9 @@
 {synopt:{opth alter(nodename)}}Name of destination node{p_end}
 {synopt:{opth egoid(nodeid)}}Nodeid of start node{p_end}
 {synopt:{opth alterid(nodeid)}}Nodeid of destination node{p_end}
-{synopt:{opth generate(newnetnamestub)}}Save paths as networks beginning with {it:newnetnamestub}{p_end}
-{synopt:{opt sym}}Symmetrize network for calculation; cannot be combined with {opt generate()}{p_end}
-{synopt:{opt nwreplace}}Overwrite networks with {it:newnetnamestub}{p_end}
+{synopt:{opth name(newnetnamestub)}}Save paths as networks beginning with {it:newnetnamestub}. {opt generate()} is the older spelling of {opt name()} and still works; see {help nwoptions##name:nwoptions}{p_end}
+{synopt:{opt sym}}Symmetrize network for calculation; cannot be combined with {opt name()}{p_end}
+{synopt:{opt replace}}Overwrite networks with {it:newnetnamestub} ({opt nwreplace} is an older spelling){p_end}
 {synopt:{opt nopaths}}Do not print the list of paths; the results in {cmd:r()} are still returned{p_end}
 {synopt:{opt bin:ary}}Ignore the tie values of a valued network (by default they are used){p_end}
 {synopt:{opth alpha(real)}}Cost of a step along a tie of value w: 1/w^alpha (default 1 on a valued network; accepted on any network){p_end}
@@ -51,13 +51,13 @@ are connected with each other. When {it:ego} and {it:alter} are the same node, t
 length 0 (as in igraph).
 
 {pstd}
-With option {opth generate(newnetname)} the command produces one new network for each valid path that is found.
+With option {opth name(newnetname)} the command produces one new network for each valid path that is found.
 For example, if three paths are found between nodes {it:ego} and {it:alter}, the networks {it:newnetnamestub_1, newnetnamestub_2, newnetnamestub_3}
 are produced. On an undirected network each tie of a path network is undirected (stored in both directions).
 
 {pstd}
 Errors: a node that does not exist, or an id out of range, stops the command with {bf:r(485)}; a path network that
-already exists without {opt nwreplace} with {bf:r(483)}; a missing or invalid option with {bf:r(198)}
+already exists without {opt replace} with {bf:r(483)}; a missing or invalid option with {bf:r(198)}
 (see {help nwerrorcodes}).
 
 
@@ -69,22 +69,22 @@ already exists without {opt nwreplace} with {bf:r(483)}; a missing or invalid op
 
 {p2col 5 30 30 30:{opt sym}}Calculates everything on the symmetrized network.{p_end}
 
-{p2col 5 30 30 30:{opth generate(newnetnamestub)}}Save the paths as networks. This can be used to display 
+{p2col 5 30 30 30:{opth name(newnetnamestub)}}Save the paths as networks. This can be used to display 
 paths using nwplot, see example.{p_end}
 
 
 {title:Remarks}
 
 {pstd}
-It can be a good idea to save the paths between two nodes by specifying {opth generate(newnetname)} for plotting.
+It can be a good idea to save the paths between two nodes by specifying {opth name(newnetname)} for plotting.
 For example, 
 
 	{cmd:. nwwebuse florentine, nwclear}
-	{cmd:. nwpath flobusiness, ego(medici) alter(peruzzi) generate(medici_peruzzi)}
+	{cmd:. nwpath flobusiness, ego(medici) alter(peruzzi) name(medici_peruzzi)}
 
 {pstd}
 There is exactly one shortest path between {it:medici} and {it:peruzzi}, so a single network,
-{it:medici_peruzzi_1}, is generated ({opt generate()} is a stub - one network per shortest path found,
+{it:medici_peruzzi_1}, is generated ({opt name()} is a stub - one network per shortest path found,
 numbered {it:_1}, {it:_2}, ... - so a pair of nodes with multiple shortest paths would instead
 produce {it:medici_peruzzi_1}, {it:medici_peruzzi_2}, and so on).
 One can now use this new network to represent the edgecolor when plotting the original network.
@@ -104,7 +104,7 @@ for the bipartite graph read as a one-mode network. {bf:Signed:} not checked. Se
 {title:Limits}
 
 {pstd}
-The paths are enumerated from the stored ties and {opt generate()} writes each path as a network of its ties; neither builds a matrix. The number of walks examined grows with the
+The paths are enumerated from the stored ties and {opt name()} writes each path as a network of its ties; neither builds a matrix. The number of walks examined grows with the
 degree to the power of the path length.
 
 

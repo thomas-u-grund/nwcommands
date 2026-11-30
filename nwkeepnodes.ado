@@ -1,7 +1,7 @@
 capture program drop nwkeepnodes
 program nwkeepnodes 
 	version 9
-	syntax [anything(name=netname)] [, nodes(string) generate(passthru) attributes(passthru) *]
+	syntax [anything(name=netname)] [, nodes(string) generate(passthru) name(passthru) replace attributes(passthru) *]
 
 	// BUGFIX: omitting both nodes() and keepmat() entirely used to be
 	// silently interpreted as "keep nothing" (an empty keep-list), which
@@ -55,7 +55,7 @@ program nwkeepnodes
 	// be built as a macro (nodes(1 2 3 ...)): 110,000 characters at 20,000 nodes, over Stata/BE's 264,408 characters
 	// from about 48,000 nodes, and a subinstr per kept node on it.
 	if strpos(`"`options'"', "keepmat(") > 0 {
-		nwdropnodes `netname', `generate' `attributes' `options'
+		nwdropnodes `netname', `generate' `name' `replace' `attributes' `options'
 	}
 	else {
 		tempname __kn_keep
@@ -65,7 +65,7 @@ program nwkeepnodes
 				mata: `__kn_keep'[`j'] = 1
 			}
 		}
-		nwdropnodes `netname', keepmat(`__kn_keep') `generate' `attributes' `options'
+		nwdropnodes `netname', keepmat(`__kn_keep') `generate' `name' `replace' `attributes' `options'
 		capture mata: mata drop `__kn_keep'
 	}
 end

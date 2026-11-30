@@ -161,7 +161,7 @@ program nwspectral, rclass
 		noi sum `netgenerate'
 		noi di " "
 	}
-	if `__nw1m' capture nwdrop __nw1m
+	if `__nw1m' _nwdropexact __nw1m
 	if "`plot'" != "" {
 		_nwspectral_plot `__ev', netname(`netname') name(`__gname') nodes(`nodes') measure(`netmeasure') ///
 			`=cond("`embedding'" != "", "embed(nw_spectral_embed)", "")' saving(`"`__gsv'"') export(`"`__gex'"') gopts(`"`options'"')

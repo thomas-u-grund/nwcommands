@@ -803,7 +803,7 @@ program _nwnd_load, rclass
 		if "`before'" == "" & "`new'" != "" capture mata: mata drop `nw'
 		else {
 			foreach onenet of local new {
-				capture nwdrop `onenet', netonly
+				_nwdropexact `onenet'
 			}
 		}
 		if "`current'" != "" capture mata: `nws'.make_current_from_name("`current'")

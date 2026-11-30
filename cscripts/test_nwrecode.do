@@ -63,15 +63,18 @@ mata: assert(Mnew[2,3] == 20)
 * accounted for - nwreplacemat kept operating on the literal requested
 * name, which still resolved to the pre-existing network). Confirmed
 * fixed: the unrelated network is untouched, and the actual recoded
-* result lands under nwduplicate's own auto-incremented name.
+* result lands under nwduplicate's own auto-incremented name. Since
+* 3.42.0 the command stops instead; replace overwrites.
 nwclear
 nwset, mat((0,1,2,0\1,0,3,0\2,3,0,4\0,0,4,0)) name(reccoll1) undirected labs(A,B,C,D)
 nwset, mat((0,1\1,0)) name(reccoll2)
-nwrecode reccoll1(1/2=1)(3/max=2), generate(reccoll2)
+capture nwrecode reccoll1(1/2=1)(3/max=2), generate(reccoll2)
+assert _rc == 483
 nwtomata reccoll2, mat(Munrelated)
 mata: assert(Munrelated[2,1] == 1)
 mata: assert(rows(Munrelated) == 2)
-nwtomata reccoll2_1, mat(Mrecoded)
+nwrecode reccoll1(1/2=1)(3/max=2), generate(reccoll2) replace
+nwtomata reccoll2, mat(Mrecoded)
 mata: assert(Mrecoded[2,1] == 1)
 mata: assert(Mrecoded[3,1] == 1)
 mata: assert(Mrecoded[4,3] == 2)
@@ -84,10 +87,12 @@ di "=== generate() collision REGRESSION VERIFIED ==="
 nwclear
 nwset, mat((0,1\1,0)) name(net3)
 nwset, mat((0,1\1,0)) name(recoded_net3)
-nwrecode net3(1=5), prefix(recoded_)
+capture nwrecode net3(1=5), prefix(recoded_)
+assert _rc == 483
 nwtomata recoded_net3, mat(Munrel2)
 mata: assert(Munrel2[1,2] == 1)
-nwtomata recoded_net3_1, mat(Mrec2)
+nwrecode net3(1=5), prefix(recoded_) replace
+nwtomata recoded_net3, mat(Mrec2)
 mata: assert(Mrec2[1,2] == 5)
 di "=== prefix() collision REGRESSION VERIFIED ==="
 

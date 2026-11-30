@@ -4,6 +4,68 @@ All notable changes to the nwcommands core package. The format follows [Keep a C
 versions follow [Semantic Versioning](https://semver.org/). The model families have their own packages and changelogs
 (`nwsaom`, `nwergm`, `nwdynam`, `nwrem`, `nwalaam`, `nwsbm`, `nwlsm`).
 
+## [Unreleased]
+
+**Summary.** One rule for naming results: `name()` names a new network (or graph), `generate()` names new Stata
+variables. Existing do-files keep working.
+
+### Naming results
+- `nwaddnodes`, `nwbackbone`, `nwcollapse`, `nwdichotomize`, `nwdropnodes`, `nwkeepnodes`, `nwpath`, `nwpermute`,
+  `nwrecode`, `nwsym` (and `nwsymmetrize`) take `name()` for the new network, as `nwtranspose` already did. `generate()`
+  is the older spelling and works as before. Without either, the commands do what they did before (most change the
+  network itself). Giving both with different names is an error.
+- With `name()` or `generate()`, a network that exists is only overwritten with `replace`; the name of the network
+  itself with `replace` changes it in place. (`nwsym` now accepts `replace` together with `generate()`.)
+- New help file `help nwoptions`: the options that many commands share (`name()`, `generate()`, `replace`, `nwclear`,
+  `nwappend`, `clear`, `force`, `xvars`).
+- The dialog boxes write `name()`.
+
+### A name you type is never changed (do-files that relied on this now stop)
+- `nwsimilar`, `nwdissimilar`, `nwsimindex`, `nwlambda`, `nw2project`, `nwattime`, `nwrecode` and `nwdichotomize`
+  (`name()`, `generate()`, `into()` and `prefix()`), `nwqap, predict()`, `predict` after `nwqap`, `nwname, newname()`
+  and `nwimport, name() nwappend` used to choose another name, such as `x_1`, when the name was in use. They now stop
+  with r(483) and change nothing: add `replace` (where the command has it) or choose another name. `nwqap` and
+  its `predict` have the new option `replace`. A default name (none typed) still gives way to a free one.
+- Fixed: `nwrename` with names to be swapped, `(a b) (b a)`, gave `a` and `b_1`.
+
+### ntimes()
+- With the default name, `ntimes()` takes the next free numbers, so the same line can be run again
+  (`random_1` to `random_20`, then `random_21` to `random_40`). It used to stop, sometimes after making some of the
+  networks. With a typed `name()`, all names are checked before the first network is made; `replace` overwrites.
+  `r(netlist)` lists the networks made, also those overwritten.
+
+### replace
+- Fixed: `nwrandom`, `nwlattice`, `nwring`, `nwsmall` and `nwpref` stopped with "specify option replace" also when
+  `replace` was given. `nwdyadprob`, `nwhomophily`, `nwsimilar`, `nwdissimilar` and `nwreach` did not accept it.
+  All of them now overwrite the network with `replace`; the old one is only dropped when the new one has been computed.
+- `nwreach`, `nwgeodesic`, `nwsimmelian`, `nwbridges` and `nwpath` accept `replace` for `nwreplace`, which still works.
+- Fixed: `nw2set` with option `clear` stopped with "option netonly not allowed".
+
+### Nothing is overwritten without replace (some do-files stop or get another name)
+- `nwbalance` has the option `replace`; a variable named in `generate()` is only overwritten with it. The variables
+  under the default names (`_balance`, `_baltriad`, `_clotriad`) are overwritten by the next run, as before.
+- `nwcorrelate, keepexpand` takes the next free name when a network *mode_varname* exists; `replace` overwrites it.
+- `nwburt, dyadredundancy dyadconstraint` takes the next free names when these networks exist; `replace` overwrites them.
+
+### Default names
+- `nwreach`, `nwshared`, `nwsimmelian`, `nwbridges` and `nwbackbone` take the next free name when their default name
+  is taken (they used to stop), as the other commands do. `nwgeodesic` and `nwcorrelate` keep writing to `_geodesic`
+  and `_corr`.
+- `nwneighbor` takes `name()` and `replace` for `subnet()` and `subreplace`, which still work.
+- `nwaddnodes`, `nwcollapse`, `nwdichotomize`, `nwdropnodes`, `nwkeepnodes` and `nwrecode` accept `replace` without
+  `name()` (a change in place).
+
+### Fixed
+- **Networks could be deleted by mistake.** Several commands took the name of a new network for an abbreviation of an
+  existing one: with only `friends2014` in memory, `nwgenerate friends = ..., replace` deleted `friends2014`, and
+  commands that clear a result name before writing it could do the same; others reported that `friends` existed. Result
+  names are now matched in full. (A network that the user refers to may still be abbreviated.)
+- After a failed `nwimport, nwappend` or `nwnetworkdata` load, the networks already added were not removed.
+- `nw2clustering, generate()` (and `nwclustering` on a two-mode network with `generate()`) stopped with r(3200) unless
+  the data had as many observations as the network has nodes.
+- `nwhomophily` and `nwdyadprob, density()` stopped with r(3300) when some dyads had very large weights; the ties are
+  then drawn one after the other. Results that could be drawn before are unchanged.
+
 ## [3.41.0] - 2026-11-30
 
 **Summary.** Missing ties and missing attribute values are handled alike across the commands, and several wrong results

@@ -15,7 +15,7 @@
 {p 8 16 2}
 {cmd:nwrecode} [{it:{help netlist}}] {cmd:(}{it:rule}{cmd:)} 
 [{cmd:(}{it:rule}{cmd:)} {it:...}]
-[{cmd:,} {opt generate}({it:{help newnetname:newnetlist}}) {opt prefix}({it:str}) {opt test}]
+[{cmd:,} {opt name}({it:{help newnetname:newnetlist}}) {opt replace} {opt prefix}({it:str}) {opt test}]
 
 
 {phang}
@@ -42,8 +42,9 @@ last rules specified.  {cmd:else} may not be combined with {cmd:missing} or
 {synopthdr}
 {synoptline}
 {syntab :Options}
-{synopt :{opth generate(newnetlist)}}generate {it:{help newnetname:newnetlist}} containing transformed
-networks; default is to replace existing networks{p_end}
+{synopt :{opth name(newnetlist)}}make {it:{help newnetname:newnetlist}} containing the transformed
+networks; default is to change the networks themselves{p_end}
+{synopt :{opt replace}}with {opt name()} or {opt prefix()}: overwrite networks of these names if they exist{p_end}
 {synopt :{opt prefix(str)}}generate new networks with {it:str} prefix{p_end}
 {synopt :{opt t:est}}test that rules are invoked and do not overlap{p_end}
 {synoptline}
@@ -86,12 +87,14 @@ directly whenever you need something {help nwdichotomize} does not offer - multi
 {dlgtab:Options}
 
 {phang}
-{opt generate}({it:{help newnetname:newnetlist}}) specifies the names of the network(s) that will contain
-the transformed dyads.  {opt into()} is a synonym for {opt generate()}.
+{opt name}({it:{help newnetname:newnetlist}}) specifies the names of the network(s) that will contain
+the transformed dyads. A name that is in use is an error: add {opt replace} to overwrite that network, or choose another name.
+The same holds for the names made with {opt prefix()}. {opt generate()} and {opt into()} are older spellings of {opt name()}
+(see {help nwoptions##name:nwoptions}).
 
-{pmore}
-If generate() is not specified, the input networks are overwritten;
-Overwriting networks is dangerous (you cannot undo changes), so we strongly recommend specifying {opt generate()}.
+{pstd}
+If {opt name()} is not specified, the input networks are overwritten.
+Overwriting networks is dangerous (you cannot undo changes), so we strongly recommend specifying {opt name()}.
 
 {phang}
 {opt prefix(str)} specifies that the recoded networks be returned in new
@@ -130,20 +133,20 @@ value, or turns ties into missing values, recodes the whole matrix (guarded at 2
 
 {pstd}For {it:gang}, change 1 to 5, leave all other values unchanged, and store
 the results in {cmd:nx}{p_end}
-{phang2}{cmd:. nwrecode gang (1 = 5), generate(nx)}
+{phang2}{cmd:. nwrecode gang (1 = 5), name(nx)}
 
 {pstd}List the network adjacency matrix{p_end}
 {phang2}{cmd:. nwsummarize gang nx, mat}
 
 {pstd}For {it:gang}, swap 1 and 2, and store the results in {cmd:nx1}{p_end}
-{phang2}{cmd:. nwrecode gang (1 = 2) (2 = 1), generate(nx1)}
+{phang2}{cmd:. nwrecode gang (1 = 2) (2 = 1), name(nx1)}
 
 {pstd}List the network adjacency matrix{p_end}
 {phang2}{cmd:. nwsummarize gang nx1, mat}
 
 {pstd}For {it:gang}, collapse 1 and 2 into 1, change 3 through 4
 to 2, and store the results in {cmd:nx2}{p_end}
-{phang2}{cmd:. nwrecode gang (1 2 = 1) (3/4 = 2), generate(nx2)}
+{phang2}{cmd:. nwrecode gang (1 2 = 1) (3/4 = 2), name(nx2)}
 
 {pstd}List the network adjacency matrix{p_end}
 {phang2}{cmd:. nwsummarize gang nx2, mat}

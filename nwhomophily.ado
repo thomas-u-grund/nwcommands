@@ -8,7 +8,7 @@ program def nwhomophily
 	// has no stub()-equivalent option of its own to forward it to either -
 	// wiring up a real implementation would mean extending nwdyadprob
 	// too, out of scope for a moderate-severity doc/dead-option fix.
-	syntax varlist(min=1), homophily(string) density(real) [mode(string) nodes(string) name(string) xvars undirected ntimes(integer 1)]
+	syntax varlist(min=1), homophily(string) density(real) [mode(string) nodes(string) name(string) xvars undirected ntimes(integer 1) REPlace]
 	_nwlibcheck
 	
 	local vc = wordcount("`varlist'")
@@ -87,7 +87,13 @@ program def nwhomophily
 		di "{err}density() is a share of the dyads: give a number between 0 and 1."
 		exit 198
 	}
-	nwdyadprob , mat(`__temp0') density(`density') name(`name') `undirected' `xvars' ntimes(`ntimes')
+	// ntimes() with the default name: nwdyadprob takes the next free numbers after "homophily"
+	local __stemopt ""
+	if !`name_was_given' & `ntimes' != 1 {
+		local name "homophily"
+		local __stemopt "defaultstem"
+	}
+	nwdyadprob , mat(`__temp0') density(`density') name(`name') `undirected' `xvars' ntimes(`ntimes') `replace' `__stemopt'
 	local __nwh_list `r(netlist)'
 	mata: mata drop `__temp0'
 	if `ntimes' != 1 {

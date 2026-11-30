@@ -17,7 +17,7 @@
 [{cmd:,}
 {opt mode}({it:{help nwsym##mode:mode}})
 {opt check}
-{opth generate(newnetname)}
+{opth name(newnetname)}
 {opt replace}]
 
 {synoptset 25 tabbed}{...}
@@ -25,9 +25,8 @@
 {synoptline}
 {synopt:{opt mode}({it:{help nwsym##mode:mode}})}Logic for creating an undirected tie{p_end}
 {synopt:{opt check}}Check if network is symmetric (regardless of whether is declared as directed or undirected){p_end}
-{synopt:{opt generate}({it:{help newnetname}})}Save symmetrization as new network{p_end}
-{synopt:{opt replace}}Symmetrize in place (the default when neither {opt replace} nor {opt generate()} is given - this option exists to state that choice explicitly rather than to change
-behavior). Cannot be combined with {opt generate()}{p_end}
+{synopt:{opt name}({it:{help newnetname}})}Save the symmetrized network as a new network; the original stays as it was. {opt generate()} is the older spelling of {opt name()} and still works; see {help nwoptions##name:nwoptions}{p_end}
+{synopt:{opt replace}}With {opt name()}: overwrite a network of that name if it exists. Alone: change {it:netname} itself, which is also what happens without {opt name()}{p_end}
 
 {p2colreset}{...}
 {synoptset 20 tabbed}{...}
@@ -80,8 +79,7 @@ node {it:j} and a tie from node {it:j} to node {it:i}.
 
 {pstd}
 When not specified otherwise, the network {help netname} is replaced with the symmetrized network (equivalently, {opt replace} can be given explicitly to state this).
-In case {opt generate()} is specified the new symmetrized network is saved as {help netname:newnetname} instead, and the original network is left untouched. {opt replace} and {opt generate()} are
-mutually exclusive.
+In case {opt name()} is specified, the symmetrized network is saved as a new network under that name and the original network is left untouched.
 
 {pstd}
 Option {bf:check} tests if the underlying adjacency matrix of the network is symmetric (but does not 

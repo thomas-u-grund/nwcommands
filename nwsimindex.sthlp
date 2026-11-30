@@ -28,7 +28,7 @@
 {synopt:{opt measure(common|jaccard|dice|cosine|adamicadar)}}Which similarity index to compute; default = {it:jaccard}{p_end}
 {synopt:{opth name(newnetname)}}Name of the new similarity network; default = {it:simindex}{p_end}
 {synopt:{opt xvars}}Generate Stata variables for the new network{p_end}
-{synopt:{opt replace}}Replace an existing network of the same name; without it a free name is used and a warning is shown{p_end}
+{synopt:{opt replace}}overwrite a network of the name given in {opt name()} if it exists; without it a name in use is an error{p_end}
 {synopt:{opt force}}Run the command although its matrices would not fit in memory (it stops with r(484) above about 17,300 nodes otherwise){p_end}
 
 {p2colreset}{...}

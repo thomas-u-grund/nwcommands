@@ -82,7 +82,7 @@ xa r(edges) == 3
 nwtomata _simmelian, mat(S)
 xm assert(S[1,2] == 1 & S[2,3] == 1 & S[3,4] == 0)
 * name exists: r(483); nwreplace replaces
-capture nwsimmelian tt
+capture nwsimmelian tt, name(_simmelian)
 xa _rc == 483
 nwsimmelian tt, nwreplace
 nwsimmelian tt, name(sim2)
@@ -132,7 +132,7 @@ nwshared d3, name(sd3) undirected
 nwtomata sd3, mat(S)
 xm assert(S[1,2] == 1)
 * name exists, replace/nwreplace, both together
-capture nwshared tt
+capture nwshared tt, name(_shared)
 xa _rc == 483
 nwshared tt, replace
 capture nwshared tt, replace nwreplace
@@ -169,9 +169,9 @@ capture nwsimindex p3, measure(pearson) name(s_x)
 xa _rc == 6556
 capture nwname s_x
 xa _rc != 0
-* an existing name without replace: a new name is chosen (warning), r(netname) says which
-nwsimindex p3, name(s_def)
-xa "`r(netname)'" != "s_def"
+* an existing name without replace: refused (3.42.0)
+capture nwsimindex p3, name(s_def)
+xa _rc == 483
 nwsimindex p3, name(s_def) replace
 xa "`r(netname)'" == "s_def"
 mata: mata drop S

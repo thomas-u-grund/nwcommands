@@ -200,7 +200,7 @@ program nwcug, rclass
 	if `__two' {
 		// two-mode: one copy of the network is redrawn in place (native kernel 53): the same nodes, names and attributes
 		local __model = cond("`condition'" == "density", 1, cond("`condition'" == "mode1degree", 2, cond("`condition'" == "mode2degree", 3, 4)))
-		capture nwdrop `base'
+		_nwdropexact `base'
 		qui nwduplicate `origname', name(`base')
 		qui _nwsyntax `base'
 		local __dobj "`netobj'"
@@ -229,7 +229,7 @@ program nwcug, rclass
 	}
 	else if "`condition'" == "degrees" {
 		// one-mode, degrees kept: one copy of the network is rewired in place, draw after draw (a chain of tie swaps)
-		capture nwdrop `base'
+		_nwdropexact `base'
 		qui nwduplicate `origname', name(`base')
 		qui _nwsyntax `base'
 		local __dobj "`netobj'"
@@ -255,7 +255,7 @@ program nwcug, rclass
 	}
 	else {
 	forvalues i = 1/`reps' {
-		capture nwdrop `base'
+		_nwdropexact `base'
 		if "`condition'" == "census" {
 			qui nwrandom `nodes', census(`obsmutual' `obsasym') name(`base') nodenamesmata(`origlabs')
 		}
@@ -267,7 +267,7 @@ program nwcug, rclass
 		mata: __nwcug_nullvals[`i'] = `v'
 	}
 	}
-	capture nwdrop `base'
+	_nwdropexact `base'
 	restore
 
 	// Defense in depth alongside the `labs()' fix above: if stat() still

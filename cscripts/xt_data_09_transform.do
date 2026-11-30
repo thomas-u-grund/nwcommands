@@ -55,8 +55,8 @@ xt_snap a1
 capture noisily nwsym src, generate(srcs)
 xt_chk `=(_rc == 483)' "nwsym generate() of an existing network: r(483) (got `=_rc')"
 xt_same a1 "nwsym generate() in use"
-capture noisily nwsym src, generate(x) replace
-xt_chk `=(_rc == 198)' "nwsym generate() with replace: r(198) (got `=_rc')"
+capture noisily nwsym src, generate(srcs) replace
+xt_chk `=(_rc == 0)' "nwsym generate() with replace overwrites (got `=_rc')"
 xt_same a1 "nwsym generate() with replace"
 capture noisily nwsym src, mode(median)
 xt_chk `=(_rc == 6555 | _rc == 6556)' "nwsym mode(median) refused (got `=_rc')"

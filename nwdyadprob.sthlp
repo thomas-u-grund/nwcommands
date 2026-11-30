@@ -20,6 +20,7 @@
 {opth density(float)}
 {opt weights(p1, p2,...)}
 {opth name(netname)}
+{opt replace}
 {opt xvars}
 {opt undirected}
 {opt labs}({it:lab1 lab2 ...})
@@ -33,6 +34,7 @@
 {synopt:{opth density(float)}}density of the new network{p_end}
 {synopt:{opt weights(p1, p2,...)}}probabilities p_k for tie weights k{p_end}
 {synopt:{opth name(netname)}}name of the new random network{p_end}
+{synopt:{opt replace}}overwrite a network of the name given in {opt name()} if it exists; see {help nwoptions##replace:nwoptions}{p_end}
 {synopt:{opt xvars}}generate Stata variables for the network{p_end}
 {synopt:{opt undirected}}generate undirected network{p_end}
 {synopt:{opt labs}({it:lab1 lab2 ...})}overwrite node labels{p_end}
@@ -57,6 +59,9 @@ With {bf:density(}{it:d}{bf:)}, exactly {it:n}({it:n}-1){it:d} ties (half as man
 without replacement, with inclusion probabilities proportional to the tie values {it:e_ij} of {help netname} (or to the
 values in {bf:mat()}). The values are relative weights and are used as they are, also when they are larger than 1; they
 cannot be negative. The command stops with an error when fewer dyads have a non-zero weight than ties are requested.
+When some dyads have so much weight that no draw can include each dyad with a probability proportional to its weight
+(the probability would exceed one), the ties are drawn one after the other, each with probability proportional to the
+weight among the dyads not yet drawn, and the command says so. (Versions before 3.42.0 stopped with error 3300.)
 
 {pstd}
 With option {bf:weights(}{it:p1, p2,...}{bf:)} the command generates a weighted network. Here,

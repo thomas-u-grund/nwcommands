@@ -572,7 +572,7 @@ program _nwmovie_run
 		_nwmovie_reg "`_nwmv_out'"
 		qui nwplot _nwmv_cumnet, ignorelgc `_nwmv_layout' iterations(`iterations') interactive noopen movieexport("`_nwmv_out'") `_nwmv_color' `_nwmv_symbol' `_nwmv_size' `_nwmv_colorpalette' `_nwmv_symbolpalette' `_nwmv_scheme' `_nwmv_label'
 		_nwmovie_reg "`r(interactive)'"
-		capture nwdrop _nwmv_cumnet
+		_nwdropexact _nwmv_cumnet
 		restore
 		capture confirm file "`_nwmv_out'"
 		if _rc {

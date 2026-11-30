@@ -1,6 +1,7 @@
 capture program drop nwdyadprob
 program nwdyadprob
-	syntax [anything(name=weightnet)],  [ weights(string) density(string) mat(string) name(string) labs(passthru) xvars undirected ntimes(integer 1)]
+	syntax [anything(name=weightnet)],  [ weights(string) density(string) mat(string) name(string) labs(passthru) xvars undirected ntimes(integer 1) REPlace defaultstem]
+	local __replace `replace'
 	
 	unw_defs
 
@@ -33,15 +34,25 @@ program nwdyadprob
 	if `ntimes' != 1 {
 		qui nwset
 		local oldnetlist `r(nets)'
+		local __stem "`name'"
+		if !`name_was_given' {
+			local __stem "dyadprob"
+		}
+		// nwhomophily passes its own default name on
+		if "`defaultstem'" != "" {
+			local __stem "`name'"
+			local name_was_given 0
+		}
+		_nwtimesnames, stem(`__stem') times(`ntimes') given(`name_was_given') `__replace'
 		forvalues i = 1/`ntimes' {
 			if mod(`i', 25) == 0 {
 				di in smcl as txt "...`i'"
 			}
-			nwdyadprob `weightnet', weights(`weights') density(`density') mat(`mat') name(`name'_`i') `labs' `xvars' `undirected'
+			nwdyadprob `weightnet', weights(`weights') density(`density') mat(`mat') name(`: word `i' of `__ntnames'') `labs' `xvars' `undirected' `__replace'
 		}
 		qui nwset
 		local newnetlist `r(nets)'
-		local netlist : list newnetlist - oldnetlist
+		local netlist "`__ntnames'"
 		mata: st_rclear()
 		mata: st_global("r(netlist)", "`netlist'")
 		exit
@@ -163,6 +174,9 @@ program nwdyadprob
 				capture mata: `__nwnew' = `__nwnew' :* `w'
 				capture mata: mata drop `w'
 			}
+			if "`__replace'" != "" {
+				_nwdropexact `name'
+			}
 			nwset, mat(`__nwnew') name(`name') `labs' `xvars' nwgenerated
 
 			if "`undirected'" != "" {
@@ -201,7 +215,7 @@ program nwdyadprob
 		// the helper in every case and then pass the error on.
 		// the helper network has a temporary name: a network of the user is never dropped
 		tempname __nwdptmp
-		capture nwdrop `__nwdptmp'
+		_nwdropexact `__nwdptmp'
 		capture noisily {
 		nwset, mat(`mat') name(`__nwdptmp')
 		nwreplace `__nwdptmp' = `__nwdptmp' * 10
@@ -230,7 +244,25 @@ program nwdyadprob
 			error 198
 		}
 		qui drop if `nw_ego' == `nw_alter'
-		_nwgsample `ties' [aweight=`__nwdptmp'], generate(link)
+		// a draw of all ties at once with probabilities proportional to the weights exists only when no dyad would
+		// need a probability above one; otherwise the ties are drawn one after the other, each with probability
+		// proportional to the weight among the dyads not yet drawn (the keys ln(u)/weight, the largest first)
+		tempvar __w __key __order
+		qui gen double `__w' = `__nwdptmp'
+		qui sum `__w'
+		if r(max) * `ties' <= r(sum) {
+			_nwgsample `ties' [aweight=`__nwdptmp'], generate(link)
+		}
+		else {
+			noi di "{txt}{p 0 0 2}(some dyads have so much weight that the ties are drawn one after the other, each with probability proportional to the weight){p_end}"
+			qui gen long `__order' = _n
+			qui gen double `__key' = ln(runiform()) / `__w' if `__w' > 0
+			sort `__key'
+			qui count if `__key' < .
+			local __npos = r(N)
+			qui gen byte link = `__key' < . & _n > `__npos' - floor(`ties')
+			sort `__order'
+		}
 		// REAL BUG FOUND AND FIXED (docs/ROADMAP.md's own tracked
 		// nwhomophily investigation - "homophily(2) and homophily(-2)
 		// produce identical output"): this used to hand the selected
@@ -287,11 +319,14 @@ program nwdyadprob
 		// held while preserved, so that it gets the same node labels as
 		// `_tempdyad' did and the rows are not re-sorted on restore
 		restore
+		if "`__replace'" != "" {
+			_nwdropexact `name'
+		}
 		nwset, mat(`__densemat') name(`name') `labs' `xvars' nwgenerated
 		mata: mata drop `__densemat'
 		}
 		local __nwdp_rc = _rc
-		capture nwdrop `__nwdptmp'
+		_nwdropexact `__nwdptmp'
 		capture mata: mata drop `__densemat'
 		if `__nwdp_rc' != 0 {
 			exit `__nwdp_rc'

@@ -36,6 +36,10 @@ program nwshared
 
 	if "`name'" == "" {
 		local name "_shared"
+		if "`nwreplace'" == "" {
+			_nwdefaultname `name'
+			local name "`__freename'"
+		}
 	}
 	_nwtargetcheck `name', source(`netname') given(0)
 	nwvalidate `name'
@@ -49,7 +53,7 @@ program nwshared
 		// Error-code coherence pass: consolidated onto `errNWsExists'
 		// (483, unw_defs.ado) - see nwsimmelian.ado's own identical fix
 		// for the full history of this convention's drift.
-		noi di "{err}{p 0 0 2}No, network {bf:`name'} already exists; use differentname or option {bf:nwreplace}.{p_end}"
+		noi di "{err}{p 0 0 2}No, network {bf:`name'} already exists; specify option {bf:replace} or a different {bf:name()}.{p_end}"
 		exit `errNWsExists'
 	}
 	// BUGFIX: was an unconditional `capture nwdrop `name'' - when `name'
@@ -94,6 +98,6 @@ program nwshared
 	// `nwdrop `name'' fix above, just at the opposite end of the
 	// program.
 	if "`undirected'" != "" {
-		capture nwdrop `symmetrized'
+		_nwdropexact `symmetrized'
 	}
 end

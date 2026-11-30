@@ -7,6 +7,10 @@ program nwrandom
 	// instead of erroring, unlike every sibling generator in this group
 	// (nwpref/nwlattice/nwring/nwsmall), none of which have this
 	// wildcard and all of which correctly reject unknown options.
+	// plain replace is taken off first: next to noreplace, -syntax- would accept it without reporting it
+	syntax anything(name=nodes) [, REPlace *]
+	local __replace `replace'
+	local 0 `"`nodes', `options'"'
 	syntax anything(name=nodes), [weights(string) selfloop ntimes(integer 1) Census(numlist integer min=1 max=3) Density(string) Prob(string) labs(string) NODENAMESmata(string) name(string) undirected directed xvars noreplace DEGree(string) OUTdegree(string) INdegree(string) SWAPS(integer -1)]
 	unw_defs
 	if "`directed'" != "" & "`undirected'" != "" {
@@ -74,6 +78,11 @@ program nwrandom
 		di in smcl as txt "{p}"
 		qui nwset
 		local oldnetlist `r(nets)'
+		local __stem "`name'"
+		if !`name_was_given' {
+			local __stem "random"
+		}
+		_nwtimesnames, stem(`__stem') times(`ntimes') given(`name_was_given') `__replace'
 		forvalues i = 1/`ntimes'{
 			if mod(`i', 25) == 0 {
 				di in smcl as txt "...`i'"
@@ -82,11 +91,11 @@ program nwrandom
 			// every ntimes()>1 call silently came back as a plain
 			// unweighted 0/1 network regardless of weights(), no
 			// warning or error.
-			nwrandom `nodes', census(`census') name(`name'_`i') density(`density') prob(`prob') weights(`weights') `selfloop' `xvars' `undirected' `directed' `replace' labs(`labs') nodenamesmata(`nodenamesmata') degree(`degree') outdegree(`outdegree') indegree(`indegree') swaps(`swaps')
+			nwrandom `nodes', census(`census') name(`: word `i' of `__ntnames'') density(`density') prob(`prob') weights(`weights') `selfloop' `xvars' `undirected' `directed' `replace' labs(`labs') nodenamesmata(`nodenamesmata') degree(`degree') outdegree(`outdegree') indegree(`indegree') swaps(`swaps') `__replace'
 		}
 		qui nwset
 		local newnetlist `r(nets)'
-		local netlist : list newnetlist - oldnetlist
+		local netlist "`__ntnames'"
 		mata: st_rclear()
 		mata: st_global("r(netlist)", "`netlist'")
 		exit
@@ -153,9 +162,15 @@ program nwrandom
 		}
 		mata: st_rclear()
 		if "`nodenamesmata'" != "" {
+			if "`__replace'" != "" {
+				_nwdropexact `name'
+			}
 			_nwsetsparse, triplets(`__trip') nodes(`nodes') name(`name') nodenames(`nodenamesmata') `undirected'
 		}
 		else {
+			if "`__replace'" != "" {
+				_nwdropexact `name'
+			}
 			_nwsetsparse, triplets(`__trip') nodes(`nodes') name(`name') labs(`labs') `undirected'
 		}
 		capture mata: mata drop `__trip'
@@ -197,9 +212,15 @@ program nwrandom
 		}
 		mata: st_rclear()
 		if "`nodenamesmata'" != "" {
+			if "`__replace'" != "" {
+				_nwdropexact `name'
+			}
 			_nwsetsparse, triplets(`__nwtrip') nodes(`nodes') name(`name') nodenames(`nodenamesmata') `undirected' `selfloop'
 		}
 		else {
+			if "`__replace'" != "" {
+				_nwdropexact `name'
+			}
 			_nwsetsparse, triplets(`__nwtrip') nodes(`nodes') name(`name') labs(`labs') `undirected' `selfloop'
 		}
 		capture mata: mata drop `__nwtrip'
@@ -275,9 +296,15 @@ program nwrandom
 		// nodenamesmata(): name of a Mata string vector with the node names. Long node name lists must not travel
 		// in a Stata option string (labs()): Stata inserts a blank every 5,292 characters of an option value.
 		if "`nodenamesmata'" != "" {
+			if "`__replace'" != "" {
+				_nwdropexact `name'
+			}
 			nwset, mat(`__nwnew') name(`name') nodenames(`nodenamesmata') `undirected' `selfloop' nwgenerated
 		}
 		else {
+			if "`__replace'" != "" {
+				_nwdropexact `name'
+			}
 			nwset, mat(`__nwnew') name(`name') labs(`labs') `undirected' `selfloop' nwgenerated
 		}
 	}
