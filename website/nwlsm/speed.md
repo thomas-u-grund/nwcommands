@@ -36,9 +36,6 @@ one chain only a little: four take about 15% less time than one.
 
 ## What the ratios do not show
 
-- **Fixed costs.** In an earlier analysis, a large part of the difference came from the time each program needs
-  besides the sampling iterations. Per iteration, `nwlsm` was 1.6 to 2.5 times as fast, so the ratio of longer runs
-  can be smaller.
 - **Only these models** were timed: no random effects, clusters, valued networks or directed networks.
 - These are measurements on one computer with one thread. Another computer, several threads, another linear
 algebra library or other settings can change the ratios. A ratio of times is also not a ratio for the same piece of

@@ -64,7 +64,6 @@ network models, from the Stata command line or from dialog boxes.
   <a class="pkg-card" href="{{ '/nwrem/' | relative_url }}">
     <span class="pkg-card-logo"><img src="{{ '/assets/images/packages/nwrem.png' | relative_url }}" alt="nwrem" width="129" height="50"></span>
     <span class="pkg-card-text">Relational event models (REM)</span>
-    <span class="pkg-card-speed">At least 16&times; as fast as relevent&dagger;</span>
   </a>
   <a class="pkg-card" href="{{ '/nwalaam/' | relative_url }}">
     <span class="pkg-card-logo"><img src="{{ '/assets/images/packages/nwalaam.png' | relative_url }}" alt="nwalaam" width="168" height="50"></span>
@@ -78,13 +77,12 @@ network models, from the Stata command line or from dialog boxes.
   <a class="pkg-card" href="{{ '/nwsbm/' | relative_url }}">
     <span class="pkg-card-logo"><img src="{{ '/assets/images/packages/nwsbm.png' | relative_url }}" alt="nwsbm" width="140" height="50"></span>
     <span class="pkg-card-text">Stochastic block models</span>
-    <span class="pkg-card-speed">3.3&times; as fast as sbm*&Dagger;</span>
+    <span class="pkg-card-speed">3.3&times; as fast as sbm*&dagger;</span>
   </a>
 </div>
 
 \* Median over the models of our benchmark: one Linux computer, one thread, default settings, 26 November 2026. For goldfish, its compiled engine, the faster one.
-&dagger; `nwrem`: the smallest ratio of an earlier benchmark (16 November 2026).
-&Dagger; With R's reference linear algebra library; with Intel's MKL, tried on one network, R was faster.
+&dagger; With R's reference linear algebra library; with Intel's MKL, tried on one network, R was faster.
 The programs do not always do the same amount of work: [method, all results and limits](nwcommands/speed/).
 {: .fs-2 }
 

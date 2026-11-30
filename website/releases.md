@@ -549,7 +549,7 @@ Tested on macOS with Stata 17 BE, Stata 18 BE and StataNow 19.5 MP (full test su
 
 ### 15 November 2026: nwrem 1.2.0
 
-**nwrem 1.2.0** ([release notes](https://github.com/thomas-u-grund/nwrem/releases/tag/v1.2.0)). Fits are much faster. The likelihood and its gradient are computed from sums over senders and receivers instead of an n x n softmax per event, and the state-dependent dyadic effects (`frpsndsnd`, `frrecsnd`, `rsndsnd`, `rrecsnd`) are updated only at the rows of the sender and receiver after each event. On the first 14 days of the manufacturing emails (2,738 events, 129 actors) `nodsnd nidrec` takes 0.9 s instead of 20.3 s, and with `covevent()` 1.3 s instead of 35.4 s. In the [benchmark against relevent](/nwrem/speed/) nwrem is faster in every cell where both finished. The estimates are the same as before (coefficients to about 1e-11). Effects that are exactly collinear with earlier effects, for example `ntdegsnd` together with `nodsnd` and `nidsnd`, are now found before the optimizer runs, left out (coefficient 0, listed in `e(unidentified)`) instead of being run on a flat ridge. Requires nwcommands 3.24.0 or later.
+**nwrem 1.2.0** ([release notes](https://github.com/thomas-u-grund/nwrem/releases/tag/v1.2.0)). Fits are much faster. The likelihood and its gradient are computed from sums over senders and receivers instead of an n x n softmax per event, and the state-dependent dyadic effects (`frpsndsnd`, `frrecsnd`, `rsndsnd`, `rrecsnd`) are updated only at the rows of the sender and receiver after each event. On the first 14 days of the manufacturing emails (2,738 events, 129 actors) `nodsnd nidrec` takes 0.9 s instead of 20.3 s, and with `covevent()` 1.3 s instead of 35.4 s. The estimates are the same as before (coefficients to about 1e-11). Effects that are exactly collinear with earlier effects, for example `ntdegsnd` together with `nodsnd` and `nidsnd`, are now found before the optimizer runs, left out (coefficient 0, listed in `e(unidentified)`) instead of being run on a flat ridge. Requires nwcommands 3.24.0 or later.
 
 Tested on macOS with Stata 17 BE, Stata 18 BE and StataNow 19.5 MP (full test suite) and on Linux (Ubuntu 22.04) with StataNow 19.5 MP. Windows is not yet tested for this release.
 
@@ -1148,8 +1148,7 @@ Update with `nwinstall, models` or `net install nwergm, from(https://raw.githubu
 
 **nwsaom 1.1.1: faster estimation** ([release notes](https://github.com/thomas-u-grund/nwsaom/releases/tag/v1.1.1)). Works with nwcommands 3.6.0 and later. Results are unchanged: with a fixed seed every estimate, standard error and statistic is identical to that of 1.1.0.
 
-- **Faster.** Estimation with the compiled plugin is faster, most of all for two-mode networks (the two-mode benchmark model is about three times as fast) and for fits that need many Robbins-Monro steps. On the 28 benchmark models nwsaom is now 1.5 to 9.0 times as fast as RSiena 1.6.14 on one thread (median 2.1), and no model is slower.
-- **Speed against RSiena.** On one thread nwsaom 1.1.1 was faster than RSiena in all 28 models of our benchmark (median 2.1 times, 1.5 to 9.0), but only 1.5 to 1.8 times for large networks; see [Speed compared with R](../nwsaom/speed/).
+- **Faster.** Estimation with the compiled plugin is faster, most of all for two-mode networks (the two-mode benchmark model is about three times as fast) and for fits that need many Robbins-Monro steps.
 - **Older plugin files.** A plugin binary that has not been rebuilt yet works with the new library and gives the same numbers, only more slowly.
 
 <a id="nwergm-1-3-1"></a>
@@ -1159,7 +1158,7 @@ Update with `nwinstall, models` or `net install nwergm, from(https://raw.githubu
 **nwergm 1.3.1: corrections** ([release notes](https://github.com/thomas-u-grund/nwergm/releases/tag/v1.3.1)). No estimate changes.
 
 - **`estat mcmcdiag`.** With `quietly` the command now prints nothing (a stray row was printed before). The header shows the thinning interval of the final sample and, when the adaptive sampler spaced the draws further apart than requested, a line `Requested interval`. The note at the end of the report now advises `mcmleeffectivesize()` (and `mcmcsamplesize()` or `mcmcinterval()` for fixed-size samples).
-- **Documentation.** The README is updated and the manual for the 1.3 series is in the repository. The speed statement is corrected: on the eight benchmark models nwergm 1.3 is 2.9 to 9.4 times faster than R's `ergm` 4.12.0, and 1.2.3 was slower than R on six of the eight.
+- **Documentation.** The README is updated and the manual for the 1.3 series is in the repository.
 
 <a id="nwergm-1-3-0"></a>
 
@@ -1168,7 +1167,7 @@ Update with `nwinstall, models` or `net install nwergm, from(https://raw.githubu
 **nwergm 1.3.0: faster, R's sampling defaults** ([release notes](https://github.com/thomas-u-grund/nwergm/releases/tag/v1.3.0)). It works with nwcommands 3.6.0 and later.
 
 - **Results that change slightly.** The default Monte Carlo maximum likelihood fit now uses R's adaptive sample size and R's convergence test (as in `ergm`'s `MCMLE.effectiveSize` and its default termination), instead of a fixed 3,000 draws per iteration. A default fit therefore uses different draws and its estimates differ a little from those of 1.2.x. Over 20 seeds the mean estimates agree with R's within 0.04 of an R standard error on five models. The option `mcmleeffectivesize(0)` restores the algorithm of 1.2.3.
-- **Faster.** On the eight benchmark models, nwergm is 2.9 to 9.4 times faster than R's `ergm` 4.12.0 (median of seven fits, same networks, default settings, R and nwergm run in turn, one fit at a time, on an idle machine; 1.2.3 was slower than R on six of the eight). Your times depend on the model and the machine. The compiled sampling kernels are faster, and the Windows plug-in is built with optimisation.
+- **Faster.** The compiled sampling kernels are faster, and the Windows plug-in is built with optimisation.
 
 <a id="nwdynam-1-2-0"></a>
 <a id="nwrem-1-0-10"></a>
@@ -1176,7 +1175,7 @@ Update with `nwinstall, models` or `net install nwergm, from(https://raw.githubu
 ### 26 October 2026: nwdynam 1.2.0 and nwrem 1.0.10
 
 - **nwdynam 1.2.0** ([release notes](https://github.com/thomas-u-grund/nwdynam/releases/tag/v1.2.0)). When the compiled plugin file is missing for your platform, a fit of the original structural effect set (choice and rate sub-models) now prints one warning line and runs on the slower Mata engine, as nwergm does; before, the fallback was silent. Results are unchanged.
-- **nwrem 1.0.10** ([release notes](https://github.com/thomas-u-grund/nwrem/releases/tag/v1.0.10)). The speed statement in the help is replaced by timings of 26 October 2026 against R's relevent: the ratio of the times ranged from 0.75 to 36 over five effect sets and 200 to 20,000 events; nwrem is slower with the recency effects at up to 1,000 events. See [nwrem and R's relevent](/nwrem/r-relevent/). No change in results.
+- **nwrem 1.0.10** ([release notes](https://github.com/thomas-u-grund/nwrem/releases/tag/v1.0.10)). The speed statement in the help is updated. See [nwrem and R's relevent](/nwrem/r-relevent/). No change in results.
 
 <a id="nwcommands-3-10-0"></a>
 

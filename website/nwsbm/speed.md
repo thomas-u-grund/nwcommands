@@ -33,14 +33,13 @@ ICL.
 
 **With Intel's MKL library in place of the reference BLAS, R was faster.** This was tried only on the network of 200
 actors: `sbm` took 0.22 s and `blockmodels` 0.21 s, against 0.26 s for `nwsbm` (R's time divided by that of `nwsbm`:
-about 0.8). The R times with MKL come from an earlier run with the same versions of R and the two packages; the
-`nwsbm` time is from the run above. R users with an optimized linear algebra library should not expect the ratios of
+about 0.8). The R times with MKL, with the same versions of R and the two packages, were not timed in the same run as
+the `nwsbm` time, which is the one above. R users with an optimized linear algebra library should not expect the ratios of
 the table.
 
 ## What the ratios do not show
 
-- **Not the same work.** The programs differ in how many starting solutions they try. In an earlier count, `nwsbm`
-  made more optimization runs than the R packages and needed less time for each.
+- **Not the same work.** The programs differ in how many starting solutions they try.
 - **Only these models** were timed: no two-mode, valued, degree-corrected or covariate models.
 - These are measurements on one computer with one thread. Another computer, several threads, another linear
 algebra library or other settings can change the ratios. A ratio of times is also not a ratio for the same piece of
