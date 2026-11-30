@@ -12,6 +12,8 @@ description: "New to nwcommands? Install it, plot your first network, bring in y
 
 This page takes you from installation to a plot of your own data in about 15 minutes. Follow it from top to bottom.
 
+{% include video.html key="start" %}
+
 1. TOC
 {:toc}
 

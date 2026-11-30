@@ -11,6 +11,8 @@ Real network data rarely arrives as an nwcommands-native object — it's a text 
 matrix, or something a collaborator built in Pajek. This tutorial covers moving data across that
 boundary in both directions.
 
+{% include video.html key="import" %}
+
 ## Importing a plain edgelist
 
 `nwimport` reads a range of common formats, and `filename` can be a URL — no local download

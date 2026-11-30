@@ -13,6 +13,8 @@ one, how the analysis commands use the values, and how to get back to a plain pr
 command by command, are on the reference page [valued networks](../../nwcommands/valued-networks/); the script of
 this tutorial is [`example.do`](example.do) and the complete output [`example.log`](example.log).
 
+{% include video.html key="morethanties" %}
+
 ## Making a valued network
 
 nwcommands keeps a **valued flag** with every network, set when the network is created and not worked out again

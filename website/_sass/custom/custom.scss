@@ -48,3 +48,12 @@ table.compact-table {
 table.note-table {
   th:last-child, td:last-child { min-width: 16rem; }
 }
+
+// Video tutorials (_includes/video.html)
+.video { max-width: 40rem; margin: 1rem 0 1.5rem; }
+.main-content a.video-play { display: block; position: relative; background-image: none; }
+.video-play img, .video-frame { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border: 1px solid $border-color; border-radius: 8px; }
+.video-button { position: absolute; right: 4%; bottom: 8%; width: 4rem; height: 2.8rem; border-radius: 10px; background: rgba(0, 0, 0, 0.72); }
+.video-button::after { content: ""; position: absolute; left: 1.55rem; top: 0.75rem; border-style: solid; border-width: 0.65rem 0 0.65rem 1.1rem; border-color: transparent transparent transparent #fff; }
+.video-play:hover .video-button, .video-play:focus .video-button { background: #7f15f3; }
+.video figcaption { font-size: 0.8rem; color: $grey-dk-100; margin-top: 0.4rem; }

@@ -16,6 +16,8 @@ random results at least as extreme as what you observed.
 
 The script is [`example.do`](example.do), the complete output [`example.log`](example.log).
 
+{% include video.html key="testing" %}
+
 ## Is a statistic unusual for this size and density? `nwcug`
 
 Many statistics depend mechanically on density: a network with many ties has more triangles and fewer

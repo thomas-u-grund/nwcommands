@@ -13,6 +13,8 @@ once. This tutorial covers the model that makes that work: netnames, the current
 how networks and your ordinary Stata variables share the same session without getting in each
 other's way.
 
+{% include video.html key="concepts" %}
+
 ## Multiple networks, one current network
 
 Loading a network doesn't clear anything — some datasets even declare more than one network at

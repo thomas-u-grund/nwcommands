@@ -14,6 +14,8 @@ nwcommands isn't on Stata's built-in SSC-style search path, so installing the co
 process: first you install a small starter package (`nwinstall` itself) from the address of the project, and
 then `nwinstall, everything` downloads everything else for you.
 
+{% include video.html key="start" %}
+
 ## Installing from scratch
 
 ```stata

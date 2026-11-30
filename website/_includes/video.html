@@ -1,0 +1,28 @@
+{%- comment -%}
+  One video tutorial. Use: include video.html key="centrality" (keys in _data/videos.yml).
+  Shows a thumbnail stored on this site. YouTube's player is loaded only after a click; without JavaScript the
+  thumbnail is a link to the video on YouTube.
+{%- endcomment -%}
+{%- assign v = site.data.videos[include.key] %}
+<figure class="video">
+  <a class="video-play" href="https://www.youtube.com/watch?v={{ v.id }}" data-video="{{ v.id }}" aria-label="Play the video: {{ v.title | escape }}"><img src="{{ '/assets/images/videos/' | append: include.key | append: '.jpg' | relative_url }}" alt="" width="1280" height="720" loading="lazy"><span class="video-button" aria-hidden="true"></span></a>
+  <figcaption>Video ({{ v.length }}): {{ v.about }} Playing it loads the player from YouTube.</figcaption>
+</figure>
+<script>
+if (!window.nwVideo) {
+  window.nwVideo = true;
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest("a.video-play");
+    if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    var f = document.createElement("iframe");
+    f.src = "https://www.youtube-nocookie.com/embed/" + a.dataset.video + "?autoplay=1&rel=0";
+    f.title = a.getAttribute("aria-label").replace("Play the video: ", "");
+    f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+    f.allowFullscreen = true;
+    f.referrerPolicy = "strict-origin-when-cross-origin";
+    f.className = "video-frame";
+    a.replaceWith(f);
+  });
+}
+</script>

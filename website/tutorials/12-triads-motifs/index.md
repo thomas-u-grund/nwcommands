@@ -16,6 +16,8 @@ raw material of the model-based tutorials: reciprocity and transitivity are the 
 This tutorial uses the "likes" network of Sampson's monks (`samplike`, 18 monks, directed). The script is
 [`example.do`](example.do), the complete output [`example.log`](example.log).
 
+{% include video.html key="likewithlike" %}
+
 ## Dyads: the dyad census and reciprocity
 
 A **dyad** is a pair of nodes. In a directed network every dyad is in one of three states: **mutual** (both

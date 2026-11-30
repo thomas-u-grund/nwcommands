@@ -39,6 +39,8 @@ and alcohol use (`alcohol1`: 1 to 5). The script is [`example.do`](example.do), 
    Temporal: false
 ```
 
+{% include video.html key="likewithlike" %}
+
 ## A number across ties: assortativity
 
 `nwassortativity` takes a numeric node attribute and computes the correlation between its value at one end of

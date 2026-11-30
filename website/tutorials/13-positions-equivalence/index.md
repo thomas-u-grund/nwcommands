@@ -17,6 +17,8 @@ The tutorial uses the "likes" network of Sampson's monks (`samplike`, 18 monks, 
 positions found with the monks' three known factions. The script is [`example.do`](example.do), the complete
 output [`example.log`](example.log).
 
+{% include video.html key="groups" %}
+
 ## Similarity and dissimilarity of tie profiles
 
 The **tie profile** of a node is its row (outgoing ties) and column (incoming ties) of the adjacency matrix.

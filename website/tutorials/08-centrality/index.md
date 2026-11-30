@@ -11,6 +11,8 @@ description: "Degree, betweenness, closeness, eigenvector, PageRank, and Katz ce
 commands captures a different notion of importance. This tutorial runs all six on the same
 network, the Florentine marriage network, so the different rankings can be compared directly.
 
+{% include video.html key="centrality" %}
+
 ## Degree
 
 `nwdegree` counts a node's direct ties:

@@ -24,6 +24,8 @@ script is [`example.do`](example.do), the complete output [`example.log`](exampl
 
 (`Arcs: 113`, `Density: .0461`; the second wave has 116 arcs. The full summaries are in the log.)
 
+{% include video.html key="morethanties" %}
+
 ## Turnover: stable, formed and dissolved ties
 
 `nwturnover` compares two networks on the same nodes and counts the ties that were **stable** (present in both),

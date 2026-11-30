@@ -11,6 +11,8 @@ Beyond a single shortest path between two named nodes (covered in
 [Visualization](../05-visualization) via `nwpath`), this tutorial covers three ways of
 characterizing a network's overall path structure and each node's own local neighborhood.
 
+{% include video.html key="reaching" %}
+
 ## Geodesics
 
 `nwgeodesic` computes the shortest-path distance between *every* pair of nodes at once, saving

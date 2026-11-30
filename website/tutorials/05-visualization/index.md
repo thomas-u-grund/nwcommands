@@ -11,6 +11,8 @@ description: "Plot styling and network movies."
 edge-list-to-coordinates plumbing required. This tutorial covers styling a static plot, exporting
 publication-quality vector graphics, and building interactive and animated views of a network.
 
+{% include video.html key="plot" %}
+
 ## A basic plot
 
 With no styling options, `nwplot` just shows the structure:
