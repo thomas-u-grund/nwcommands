@@ -87,7 +87,13 @@ program def nwhomophily
 		di "{err}density() is a share of the dyads: give a number between 0 and 1."
 		exit 198
 	}
-	nwdyadprob , mat(`__temp0') density(`density') name(`name') `undirected' `xvars' ntimes(`ntimes') `replace'
+	// ntimes() with the default name: nwdyadprob takes the next free numbers after "homophily"
+	local __stemopt ""
+	if !`name_was_given' & `ntimes' != 1 {
+		local name "homophily"
+		local __stemopt "defaultstem"
+	}
+	nwdyadprob , mat(`__temp0') density(`density') name(`name') `undirected' `xvars' ntimes(`ntimes') `replace' `__stemopt'
 	local __nwh_list `r(netlist)'
 	mata: mata drop `__temp0'
 	if `ntimes' != 1 {

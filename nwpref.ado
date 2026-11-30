@@ -52,6 +52,11 @@ program nwpref
 		di in smcl as txt "{p}"
 		qui nwset
 		local oldnetlist `r(nets)'
+		local __stem "`name'"
+		if !`name_was_given' {
+			local __stem "pref"
+		}
+		_nwtimesnames, stem(`__stem') times(`ntimes') given(`name_was_given') `__replace'
 		forvalues i = 1/`ntimes'{
 			if mod(`i', 25) == 0 {
 				di in smcl as txt "...`i'"
@@ -60,7 +65,7 @@ program nwpref
 			// every ntimes()>1 call silently came back as a plain
 			// unweighted 0/1 network regardless of weights(), no
 			// warning or error.
-			nwpref `nodes', m0(`m0') m(`m') prob(`prob') name(`name'_`i') stub(`stub') `xvars' `undirected' vars(`vars') labs(`labs') weights(`weights') `__replace'
+			nwpref `nodes', m0(`m0') m(`m') prob(`prob') name(`: word `i' of `__ntnames'') stub(`stub') `xvars' `undirected' vars(`vars') labs(`labs') weights(`weights') `__replace'
 		}
 		// Feature parity (moderate-severity pass, generators_structural
 		// group): only nwrandom exposed r(netlist) for its own ntimes()>1
@@ -68,7 +73,7 @@ program nwpref
 		// convention but never returned it.
 		qui nwset
 		local newnetlist `r(nets)'
-		local netlist : list newnetlist - oldnetlist
+		local netlist "`__ntnames'"
 		mata: st_rclear()
 		mata: st_global("r(netlist)", "`netlist'")
 		exit

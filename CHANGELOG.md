@@ -28,6 +28,12 @@ variables. Existing do-files keep working.
   its `predict` have the new option `replace`. A default name (none typed) still gives way to a free one.
 - Fixed: `nwrename` with names to be swapped, `(a b) (b a)`, gave `a` and `b_1`.
 
+### ntimes()
+- With the default name, `ntimes()` takes the next free numbers, so the same line can be run again
+  (`random_1` to `random_20`, then `random_21` to `random_40`). It used to stop, sometimes after making some of the
+  networks. With a typed `name()`, all names are checked before the first network is made; `replace` overwrites.
+  `r(netlist)` lists the networks made, also those overwritten.
+
 ### replace
 - Fixed: `nwrandom`, `nwlattice`, `nwring`, `nwsmall` and `nwpref` stopped with "specify option replace" also when
   `replace` was given. `nwdyadprob`, `nwhomophily`, `nwsimilar`, `nwdissimilar` and `nwreach` did not accept it.

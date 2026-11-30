@@ -67,11 +67,16 @@ program nwlattice
 		di in smcl as txt "{p}"
 		qui nwset
 		local oldnetlist `r(nets)'
+		local __stem "`name'"
+		if !`name_was_given' {
+			local __stem "lattice"
+		}
+		_nwtimesnames, stem(`__stem') times(`ntimes') given(`name_was_given') `__replace'
 		forvalues i = 1/`ntimes'{
 			if mod(`i', 25) == 0 {
 				di in smcl as txt "...`i'"
 			}
-			nwlattice `cols' `rows', name(`name'_`i') stub(`stub') `xvars' `undirected' labs(`labs') vars(`latticevars') `__replace'
+			nwlattice `cols' `rows', name(`: word `i' of `__ntnames'') stub(`stub') `xvars' `undirected' labs(`labs') vars(`latticevars') `__replace'
 		}
 		// Feature parity (moderate-severity pass, generators_structural
 		// group): only nwrandom exposed r(netlist) for its own ntimes()>1
@@ -79,7 +84,7 @@ program nwlattice
 		// convention but never returned it.
 		qui nwset
 		local newnetlist `r(nets)'
-		local netlist : list newnetlist - oldnetlist
+		local netlist "`__ntnames'"
 		mata: st_rclear()
 		mata: st_global("r(netlist)", "`netlist'")
 		exit

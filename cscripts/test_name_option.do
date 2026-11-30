@@ -391,6 +391,58 @@ capture nwqap a other, permutations(5) predict(a) replace
 assert _rc == 483
 
 * ---------------------------------------------------------------------------------------------
+* ntimes(): many networks, numbered. With the default name the next free numbers are taken, so the same line works
+* again; with a typed name all names are checked before the first network is made.
+capture program drop many
+program many
+	args cmd default
+	base
+	quietly `cmd' ntimes(3)
+	assert "`r(netlist)'" == "`default'_1 `default'_2 `default'_3"
+	quietly `cmd' ntimes(3)
+	assert "`r(netlist)'" == "`default'_4 `default'_5 `default'_6"
+	nlist
+	assert `: word count $L' == 8
+	* one number in use: it is left out, and nothing is overwritten
+	base
+	quietly nwduplicate other, name(`default'_2)
+	sig `default'_2
+	local o0 "$S"
+	quietly `cmd' ntimes(3)
+	assert "`r(netlist)'" == "`default'_1 `default'_3 `default'_4"
+	sig `default'_2
+	assert "$S" == `"`o0'"'
+	* a typed name: stops before anything is made; replace overwrites
+	base
+	quietly nwduplicate other, name(m_2)
+	capture `cmd' name(m) ntimes(3)
+	assert _rc == 483
+	nlist
+	assert "$L" == "a other m_2"
+	quietly `cmd' name(m) ntimes(3) replace
+	assert "`r(netlist)'" == "m_1 m_2 m_3"
+	nlist
+	assert `: word count $L' == 5
+	quietly `cmd' name(m) ntimes(3) replace
+	assert "`r(netlist)'" == "m_1 m_2 m_3"
+	di as res "ok: ntimes `default'"
+end
+many "nwrandom 5, prob(.5)" random
+many "nwlattice 3 3," lattice
+many "nwring 8, k(2)" ring
+many "nwsmall 8, k(2) shortcuts(2)" small
+many "nwpref 8," pref
+many "nwdyadprob, density(.3) mat(J(4,4,.5))" dyadprob
+many "nwhomophily grp, homophily(1) density(.15) nodes(5)" homophily
+* a single network under the default name before, as well
+base
+quietly nwrandom 5, prob(.5)
+quietly nwrandom 5, prob(.5) ntimes(2)
+assert "`r(netlist)'" == "random_1 random_2"
+quietly nwrandom 10, prob(.1) ntimes(20)
+assert `: word count `r(netlist)'' == 20
+
+* ---------------------------------------------------------------------------------------------
 * The rule, for every command of the package: generate() names new Stata variables; a command whose generate()
 * names a new network also takes name(). A new command with generate() has to be put in one of the two lists.
 local netcmds "nwaddnodes nwbackbone nwcollapse nwdichotomize nwdropnodes nwkeepnodes nwpath nwpermute nwrecode nwsym nwtranspose"

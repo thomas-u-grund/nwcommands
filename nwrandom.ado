@@ -78,6 +78,11 @@ program nwrandom
 		di in smcl as txt "{p}"
 		qui nwset
 		local oldnetlist `r(nets)'
+		local __stem "`name'"
+		if !`name_was_given' {
+			local __stem "random"
+		}
+		_nwtimesnames, stem(`__stem') times(`ntimes') given(`name_was_given') `__replace'
 		forvalues i = 1/`ntimes'{
 			if mod(`i', 25) == 0 {
 				di in smcl as txt "...`i'"
@@ -86,11 +91,11 @@ program nwrandom
 			// every ntimes()>1 call silently came back as a plain
 			// unweighted 0/1 network regardless of weights(), no
 			// warning or error.
-			nwrandom `nodes', census(`census') name(`name'_`i') density(`density') prob(`prob') weights(`weights') `selfloop' `xvars' `undirected' `directed' `replace' labs(`labs') nodenamesmata(`nodenamesmata') degree(`degree') outdegree(`outdegree') indegree(`indegree') swaps(`swaps') `__replace'
+			nwrandom `nodes', census(`census') name(`: word `i' of `__ntnames'') density(`density') prob(`prob') weights(`weights') `selfloop' `xvars' `undirected' `directed' `replace' labs(`labs') nodenamesmata(`nodenamesmata') degree(`degree') outdegree(`outdegree') indegree(`indegree') swaps(`swaps') `__replace'
 		}
 		qui nwset
 		local newnetlist `r(nets)'
-		local netlist : list newnetlist - oldnetlist
+		local netlist "`__ntnames'"
 		mata: st_rclear()
 		mata: st_global("r(netlist)", "`netlist'")
 		exit

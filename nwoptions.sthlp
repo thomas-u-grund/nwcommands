@@ -69,7 +69,8 @@ not both.
 {opt replace} allows a command to overwrite something that exists: the network named in {opt name()}, or the variables
 named in {opt generate()}. When a name that you give to a network is in use, the command stops and changes nothing:
 add {opt replace}, or choose another name. A name that you type is never changed to another one. (A command that uses
-a default name because you gave none may choose a free one, such as {it:random_1}.) Renaming with {help nwrename}
+a default name because you gave none may choose a free one, such as {it:random_1}; with {opt ntimes()} it takes the next free
+numbers.) Renaming with {help nwrename}
 needs a free name. Some commands that create networks have also used {opt nwreplace}, which still works.
 
 {pstd}

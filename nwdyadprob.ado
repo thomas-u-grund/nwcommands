@@ -1,6 +1,6 @@
 capture program drop nwdyadprob
 program nwdyadprob
-	syntax [anything(name=weightnet)],  [ weights(string) density(string) mat(string) name(string) labs(passthru) xvars undirected ntimes(integer 1) REPlace]
+	syntax [anything(name=weightnet)],  [ weights(string) density(string) mat(string) name(string) labs(passthru) xvars undirected ntimes(integer 1) REPlace defaultstem]
 	local __replace `replace'
 	
 	unw_defs
@@ -34,15 +34,25 @@ program nwdyadprob
 	if `ntimes' != 1 {
 		qui nwset
 		local oldnetlist `r(nets)'
+		local __stem "`name'"
+		if !`name_was_given' {
+			local __stem "dyadprob"
+		}
+		// nwhomophily passes its own default name on
+		if "`defaultstem'" != "" {
+			local __stem "`name'"
+			local name_was_given 0
+		}
+		_nwtimesnames, stem(`__stem') times(`ntimes') given(`name_was_given') `__replace'
 		forvalues i = 1/`ntimes' {
 			if mod(`i', 25) == 0 {
 				di in smcl as txt "...`i'"
 			}
-			nwdyadprob `weightnet', weights(`weights') density(`density') mat(`mat') name(`name'_`i') `labs' `xvars' `undirected' `__replace'
+			nwdyadprob `weightnet', weights(`weights') density(`density') mat(`mat') name(`: word `i' of `__ntnames'') `labs' `xvars' `undirected' `__replace'
 		}
 		qui nwset
 		local newnetlist `r(nets)'
-		local netlist : list newnetlist - oldnetlist
+		local netlist "`__ntnames'"
 		mata: st_rclear()
 		mata: st_global("r(netlist)", "`netlist'")
 		exit

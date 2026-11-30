@@ -62,6 +62,11 @@ program nwsmall
 		di in smcl as txt "{p}"
 		qui nwset
 		local oldnetlist `r(nets)'
+		local __stem "`name'"
+		if !`name_was_given' {
+			local __stem "small"
+		}
+		_nwtimesnames, stem(`__stem') times(`ntimes') given(`name_was_given') `__replace'
 		forvalues i = 1/`ntimes'{
 			if mod(`i', 25) == 0 {
 				di in smcl as txt "...`i'"
@@ -74,7 +79,7 @@ program nwsmall
 			// this recursive call never did (ntimes()>1 always came
 			// back unweighted regardless of weights() - see
 			// nwrandom.ado's/nwpref.ado's own identical fix).
-			nwsmall `nodes', k(`k') name(`name'_`i') shortcuts(`shortcuts') prob(`prob') weights(`weights') labs(`labs') `xvars' `undirected' `__replace'
+			nwsmall `nodes', k(`k') name(`: word `i' of `__ntnames'') shortcuts(`shortcuts') prob(`prob') weights(`weights') labs(`labs') `xvars' `undirected' `__replace'
 		}
 		// Feature parity (moderate-severity pass, generators_structural
 		// group): only nwrandom exposed r(netlist) for its own ntimes()>1
@@ -82,7 +87,7 @@ program nwsmall
 		// convention but never returned it.
 		qui nwset
 		local newnetlist `r(nets)'
-		local netlist : list newnetlist - oldnetlist
+		local netlist "`__ntnames'"
 		mata: st_rclear()
 		mata: st_global("r(netlist)", "`netlist'")
 		exit
