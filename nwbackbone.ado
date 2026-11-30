@@ -78,7 +78,13 @@ program nwbackbone, rclass
 		}
 	}
 	local name "`generate'"
-	if "`name'" == "" local name "backbone"
+	if "`name'" == "" {
+		local name "backbone"
+		if "`replace'" == "" {
+			_nwdefaultname `name'
+			local name "`__freename'"
+		}
+	}
 	if `seed' != -1 set seed `seed'
 
 	// the data

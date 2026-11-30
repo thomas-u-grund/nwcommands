@@ -118,7 +118,7 @@ program nwsmall
 		}
 		mata: st_rclear()
 		if "`__replace'" != "" {
-			capture nwdrop `name'
+			_nwdropexact `name'
 		}
 		_nwsetsparse, triplets(`__nwtrip') nodes(`nodes') name(`name') labs(`labs') `undirected'
 		capture mata: mata drop `__nwtrip'
@@ -154,7 +154,7 @@ program nwsmall
 	
 		mata: st_rclear()
 		if "`__replace'" != "" {
-			capture nwdrop `name'
+			_nwdropexact `name'
 		}
 		nwset, mat(`__nwnew') labs(`labs') name(`name') `undirected' nwgenerated
 	}

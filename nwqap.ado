@@ -481,7 +481,7 @@ syntax [anything (name=formula)] [, detail type(string) typeoptions(string) mode
 	}
 	if "`predict'" != "" {
 		if "`replace'" != "" {
-			capture nwdrop `predict'
+			_nwdropexact `predict'
 		}
 		if "`directed'" == "true" {
 			qui nwset, mat(__nwqap_fitted_mat) name(`predict') directed labs(`labs')

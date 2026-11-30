@@ -153,7 +153,7 @@ program nwlattice
 	
 	mata: st_rclear()
 	if "`__replace'" != "" {
-		capture nwdrop `name'
+		_nwdropexact `name'
 	}
 	nwset, mat(__nwlattice_newmat) vars(`latticevars') name(`name') `undirected' labs(`labs') nwgenerated
 	if "`xvars'" == "" {

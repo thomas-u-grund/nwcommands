@@ -30,7 +30,8 @@ The help file of each command says which of these options it takes, and what it 
 Measures such as {help nwdegree}, {help nwbetween}, or {help nwcommunity} store one value for each node in Stata variables.
 {opt generate()} names these variables. When a command returns several variables, give one name for each, or leave
 the option out to get the default names. Most commands stop when a variable of that name exists, unless {opt replace} is given;
-where a command overwrites its variables without asking, its help file says so.
+where a command overwrites its variables without asking, its help file says so. ({help nwbalance} overwrites the variables
+under its default names; the ones you name in {opt generate()} are protected.)
 
 
 {marker name}{...}
@@ -52,7 +53,8 @@ changes a variable. With {opt name()} the result is a new network, and the origi
 
 {pstd}
 {help nwsubset} and {help nwduplicate} always make a new network. {help nwpermute} needs {opt name()} or {opt replace}.
-{help nwbackbone} makes a new network, called {it:backbone} unless {opt name()} says otherwise. In {help nwpath},
+For the commands of the first list, {opt replace} without {opt name()} is accepted: the network is changed in place.
+In {help nwpath},
 {opt name()} is the stem of the names of the networks that show the paths.
 
 {pstd}
@@ -62,15 +64,30 @@ for the name of a new network. This spelling still works, so existing do-files d
 not both.
 
 
+{marker default}{...}
+{title:Default names}
+
+{pstd}
+Without {opt name()} a new network gets the default name of the command, such as {it:random}, {it:_reach} or
+{it:backbone}. When that name is taken, the command takes the next free one, such as {it:random_1}, and what is in
+memory stays; with {opt replace} it overwrites the default name. There are two exceptions: {help nwgeodesic} and the
+node correlations of {help nwcorrelate} always write their results to {it:_geodesic} and {it:_corr} (with
+{opt noreplace}, {help nwgeodesic} stops instead).
+
+{pstd}
+Only a name that matches in full counts as taken or is overwritten. A network that you refer to may be abbreviated, as
+a variable in Stata: with only {it:friends2014} in memory, {cmd:nwsummarize friends} and {cmd:nwdrop friends} act on
+it. A command that makes a network {it:friends} leaves {it:friends2014} alone.
+
+
 {marker replace}{...}
 {title:replace}
 
 {pstd}
 {opt replace} allows a command to overwrite something that exists: the network named in {opt name()}, or the variables
 named in {opt generate()}. When a name that you give to a network is in use, the command stops and changes nothing:
-add {opt replace}, or choose another name. A name that you type is never changed to another one. (A command that uses
-a default name because you gave none may choose a free one, such as {it:random_1}; with {opt ntimes()} it takes the next free
-numbers.) Renaming with {help nwrename}
+add {opt replace}, or choose another name. A name that you type is never changed to another one. (Default names are
+described above; with {opt ntimes()} the next free numbers are taken.) Renaming with {help nwrename}
 needs a free name. Some commands that create networks have also used {opt nwreplace}, which still works.
 
 {pstd}

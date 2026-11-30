@@ -18,7 +18,11 @@ assert pazzi[14] == 0
 nwclear
 nwrandom 3, prob(1) name(dupnet)
 nwset, mat((0,1\1,0)) name(_simmelian)
-capture noisily nwsimmelian dupnet
+* 3.42.0: a taken default name gives the next free one; the earlier network stays; nwreplace overwrites _simmelian
+nwsimmelian dupnet
+nwds
+assert "`r(netlist)'" == "dupnet _simmelian _simmelian_1"
+capture noisily nwsimmelian dupnet, name(_simmelian)
 assert _rc == 483
 nwsimmelian dupnet, nwreplace
 assert _rc == 0

@@ -26,12 +26,12 @@ program nwgenerate
 	
 	unw_defs
 		
-	capture _nwsyntax `newnetname'
+	_nwexists `newnetname'
 	// a network to be replaced is dropped only after the new one exists:
 	// the expression may refer to it, and the new one may fail
-	local __ng_exists = (_rc == 0)
+	local __ng_exists `__nwexists'
 
-	if _rc == 0 & (strpos("`options'", "replace")==0){
+	if `__ng_exists' & (strpos("`options'", "replace")==0){
 		// Error-code coherence pass: consolidated onto `errNWsExists'
 		// (483, unw_defs.ado) - see nwsimmelian.ado's own fix for the
 		// history of this convention's drift onto an undocumented `6099'.
@@ -62,8 +62,7 @@ program nwgenerate
 			di "{err}{p 0 0 2}A number alone has no size: use a network in the expression (for example {bf:nwgen b = 2 * a}), or {help nwrandom}.{p_end}"
 			exit 198
 		}
-		capture _nwname `newnetname'
-		if _rc == 0 & (strpos("`options'", "replace")==0){
+		if `__ng_exists' & (strpos("`options'", "replace")==0){
 			// Error-code coherence pass: the identical "already exists,
 			// specify replace" situation as the guard just above (and
 			// several sibling commands) - consolidated onto
@@ -482,8 +481,8 @@ program nwgenerate
 		}
 		local __ngrc = _rc
 		if "`__ngpark'" != "" {
-			capture _nwsyntax `newnetname', other(_ngchk)
-			if `__ngrc' & _rc mata: `nws'.rename("`__ngpark'", "`newnetname'")
+			_nwexists `newnetname'
+			if `__ngrc' & !`__nwexists' mata: `nws'.rename("`__ngpark'", "`newnetname'")
 			else nwdrop `__ngpark'
 		}
 		if `__ngrc' exit `__ngrc'

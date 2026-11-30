@@ -11,10 +11,8 @@ program nwrecode
 		local generate "`into'"
 	}
 	_nwnameopt, name(`name') generate(`generate') replace(`replace')
-	if "`replace'" != "" & !`__byname' & "`prefix'" == "" {
-		di "{err}Option {bf:replace} is only used with {bf:name()}."
-		exit 198
-	}
+	// without name(), the network is changed in place: replace is accepted and has nothing to overwrite
+	if !`__byname' & "`prefix'" == "" local replace ""
 	
 	local ruleStart = strpos("`arg'", "(")
 	local netname = substr("`arg'",1, `=`ruleStart'-1')
@@ -124,7 +122,7 @@ program nwrecode
 			if "`prefix'" != "" {
 				local prefixtarget "`prefix'`onenet'"
 				if "`replace'" != "" {
-					capture nwdrop `prefixtarget'
+					_nwdropexact `prefixtarget'
 				}
 				nwduplicate `onenet', name(`prefixtarget')
 				local targets "`targets' `prefixtarget'"
@@ -132,7 +130,7 @@ program nwrecode
 			if "`generate'" != "" {
 				if "``i''" != "" & !("`replace'" != "" & "``i''" == "`onenet'") {
 					if "`replace'" != "" {
-						capture nwdrop ``i''
+						_nwdropexact ``i''
 					}
 					local gentarget "``i''"
 					nwduplicate `onenet', name(`gentarget')
@@ -190,7 +188,7 @@ program _nwrecode_dense
 		if "`prefix'" != "" {
 			local prefixtarget "`prefix'`onenet'"
 			if "`replace'" != "" {
-				capture nwdrop `prefixtarget'
+				_nwdropexact `prefixtarget'
 			}
 			nwduplicate `onenet', name(`prefixtarget')
 			nwreplacemat `prefixtarget', newmat(__nwrec_M)
@@ -198,7 +196,7 @@ program _nwrecode_dense
 		if "`generate'" != "" {
 			if "``gi''" != "" & !("`replace'" != "" & "``gi''" == "`onenet'") {
 				if "`replace'" != "" {
-					capture nwdrop ``gi''
+					_nwdropexact ``gi''
 				}
 				local gentarget "``gi''"
 				nwduplicate `onenet', name(`gentarget')

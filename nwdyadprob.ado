@@ -175,7 +175,7 @@ program nwdyadprob
 				capture mata: mata drop `w'
 			}
 			if "`__replace'" != "" {
-				capture nwdrop `name'
+				_nwdropexact `name'
 			}
 			nwset, mat(`__nwnew') name(`name') `labs' `xvars' nwgenerated
 
@@ -215,7 +215,7 @@ program nwdyadprob
 		// the helper in every case and then pass the error on.
 		// the helper network has a temporary name: a network of the user is never dropped
 		tempname __nwdptmp
-		capture nwdrop `__nwdptmp'
+		_nwdropexact `__nwdptmp'
 		capture noisily {
 		nwset, mat(`mat') name(`__nwdptmp')
 		nwreplace `__nwdptmp' = `__nwdptmp' * 10
@@ -244,7 +244,25 @@ program nwdyadprob
 			error 198
 		}
 		qui drop if `nw_ego' == `nw_alter'
-		_nwgsample `ties' [aweight=`__nwdptmp'], generate(link)
+		// a draw of all ties at once with probabilities proportional to the weights exists only when no dyad would
+		// need a probability above one; otherwise the ties are drawn one after the other, each with probability
+		// proportional to the weight among the dyads not yet drawn (the keys ln(u)/weight, the largest first)
+		tempvar __w __key __order
+		qui gen double `__w' = `__nwdptmp'
+		qui sum `__w'
+		if r(max) * `ties' <= r(sum) {
+			_nwgsample `ties' [aweight=`__nwdptmp'], generate(link)
+		}
+		else {
+			noi di "{txt}{p 0 0 2}(some dyads have so much weight that the ties are drawn one after the other, each with probability proportional to the weight){p_end}"
+			qui gen long `__order' = _n
+			qui gen double `__key' = ln(runiform()) / `__w' if `__w' > 0
+			sort `__key'
+			qui count if `__key' < .
+			local __npos = r(N)
+			qui gen byte link = `__key' < . & _n > `__npos' - floor(`ties')
+			sort `__order'
+		}
 		// REAL BUG FOUND AND FIXED (docs/ROADMAP.md's own tracked
 		// nwhomophily investigation - "homophily(2) and homophily(-2)
 		// produce identical output"): this used to hand the selected
@@ -302,13 +320,13 @@ program nwdyadprob
 		// `_tempdyad' did and the rows are not re-sorted on restore
 		restore
 		if "`__replace'" != "" {
-			capture nwdrop `name'
+			_nwdropexact `name'
 		}
 		nwset, mat(`__densemat') name(`name') `labs' `xvars' nwgenerated
 		mata: mata drop `__densemat'
 		}
 		local __nwdp_rc = _rc
-		capture nwdrop `__nwdptmp'
+		_nwdropexact `__nwdptmp'
 		capture mata: mata drop `__densemat'
 		if `__nwdp_rc' != 0 {
 			exit `__nwdp_rc'

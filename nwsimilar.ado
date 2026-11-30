@@ -85,7 +85,7 @@ program nwsimilar
 	if "`is2mode'" == "true" {
 		mata: __nwsim = nw_twomode_profile(`srcmata', strtoreal(`netobj'->get_modes())', "`type'")
 		if "`__replace'" != "" {
-			capture nwdrop `name'
+			_nwdropexact `name'
 		}
 		nwset, mat(__nwsim) name(`name') selfloop undirected nodenames(`__nwsim_names')
 		capture mata mata drop __nwsim
@@ -98,7 +98,7 @@ program nwsimilar
 
 	if "`type'" == "pearson" {
 		if "`__replace'" != "" {
-			capture nwdrop `name'
+			_nwdropexact `name'
 		}
 		qui nwcorrelate `netname', name(`name')
 	}
@@ -145,7 +145,7 @@ program nwsimilar
 		// missing (no self-ties) when selfloop is not given. See
 		// nwdissimilar.ado's identical fix for the full explanation.
 		if "`__replace'" != "" {
-			capture nwdrop `name'
+			_nwdropexact `name'
 		}
 		nwset, mat(__nwsim) name(`name') selfloop nodenames(`__nwsim_names')
 		capture mata mata drop __nwsim

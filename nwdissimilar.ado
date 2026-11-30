@@ -113,14 +113,14 @@ program nwdissimilar
 		mata: __nwdissim = nw_twomode_profile(`srcmata', strtoreal(`othernetobj'->get_modes())', "`__t2'")
 		if `__nwdis_usenames' {
 			if "`__replace'" != "" {
-				capture nwdrop `name'
+				_nwdropexact `name'
 			}
 			nwset, mat(__nwdissim) name(`name') selfloop undirected nodenames(`__nwdis_names') `vars'
 			capture mata mata drop `__nwdis_names'
 		}
 		else {
 			if "`__replace'" != "" {
-				capture nwdrop `name'
+				_nwdropexact `name'
 			}
 			nwset, mat(__nwdissim) name(`name') selfloop undirected `labs' `vars' nwgenerated
 		}
@@ -159,14 +159,14 @@ program nwdissimilar
 	// confirmed via a direct nwset/nwtomatafast round-trip probe.
 	if `__nwdis_usenames' {
 		if "`__replace'" != "" {
-			capture nwdrop `name'
+			_nwdropexact `name'
 		}
 		nwset, mat(__nwdissim) name(`name') selfloop nodenames(`__nwdis_names') `vars'
 		capture mata mata drop `__nwdis_names'
 	}
 	else {
 		if "`__replace'" != "" {
-			capture nwdrop `name'
+			_nwdropexact `name'
 		}
 		nwset, mat(__nwdissim) name(`name') selfloop `labs' `vars' nwgenerated
 	}

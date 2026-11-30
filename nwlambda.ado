@@ -48,7 +48,7 @@ program nwlambda, rclass
 	mata: `__nw_names' = `netobj'->get_nodenames()
 	// The old network under replace is dropped only here, after everything has been read from the source: a drop moves
 	// the stored networks, so that netobj would point to another network (and a failed computation keeps the old one).
-	if `__replacing' capture nwdrop `name'
+	if `__replacing' _nwdropexact `name'
 	nwset, mat(`__nw_lam') name(`name') undirected nodenames(`__nw_names')
 	mata: mata drop `__nw_lam' `__nw_names'
 

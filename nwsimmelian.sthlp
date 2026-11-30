@@ -23,8 +23,8 @@
 {synoptset 25 tabbed}{...}
 {synopthdr}
 {synoptline}
-{synopt:{opth name(newnetname)}}Save Simmelian ties as new network; default {it:_simmelian}{p_end}
-{synopt:{opt replace}}Replace the network {it:name()} if it already exists ({opt nwreplace} is an older spelling){p_end}
+{synopt:{opth name(newnetname)}}Save Simmelian ties as new network; default {it:_simmelian}, or the next free name when that is taken{p_end}
+{synopt:{opt replace}}overwrite the network named in {opt name()}, or the default {it:_simmelian} ({opt nwreplace} is an older spelling); see {help nwoptions##replace:nwoptions}{p_end}
 
 
 {title:Description}

@@ -3,10 +3,8 @@ capture program drop nwaddnodes
 program nwaddnodes
 	syntax [anything(name=netname)], nodenames(string) [mode(numlist) generate(string) name(string) replace xvars]
 	_nwnameopt, name(`name') generate(`generate') replace(`replace')
-	if "`replace'" != "" & !`__byname' {
-		di "{err}Option {bf:replace} is only used with {bf:name()}."
-		exit 198
-	}
+	// without name(), the network is changed in place: replace is accepted and has nothing to overwrite
+	if !`__byname' local replace ""
 
 	_nwsyntax `netname', max(1)
 

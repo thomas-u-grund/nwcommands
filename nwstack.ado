@@ -14,8 +14,8 @@ program nwstack, rclass
 	local k : word count `netlist'
 
 	if "`replace'" == "" {
-		capture _nwsyntax `name', max(1)
-		if _rc == 0 {
+		_nwexists `name'
+		if `__nwexists' {
 			di as err "network {bf:`name'} already exists; use {bf:replace}"
 			exit 483
 		}

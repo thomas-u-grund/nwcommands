@@ -275,7 +275,7 @@ program nwimport, rclass
 			local __nwi_arc = _rc
 			capture frame drop `__nwi_work'
 			foreach __nwi_n of local __nwi_new {
-				capture nwdrop `__nwi_n', netonly
+				_nwdropexact `__nwi_n'
 			}
 			if "`__nwi_cur'" != "" capture mata: `nws'.make_current_from_name("`__nwi_cur'")
 			exit `__nwi_arc'

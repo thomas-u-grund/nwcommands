@@ -84,7 +84,7 @@ program nwpref
 		mata: `__nwtrip' = nw_pref_triplets(`nodes', `m0', `m', `prob', `directed')
 		mata: st_rclear()
 		if "`__replace'" != "" {
-			capture nwdrop `name'
+			_nwdropexact `name'
 		}
 		_nwsetsparse, triplets(`__nwtrip') nodes(`nodes') name(`name') labs(`labs') `undirected'
 		capture mata: mata drop `__nwtrip'
@@ -125,7 +125,7 @@ program nwpref
 		// the caller's chosen name at all.
 		mata: st_rclear()
 		if "`__replace'" != "" {
-			capture nwdrop `name'
+			_nwdropexact `name'
 		}
 		nwset, mat(`__nwnew') name(`name') `undirected' labs(`labs') nwgenerated
 	}

@@ -26,16 +26,20 @@ program nwbridges
 	
 	if "`generate'" == "" {
 		local generate "_bridges"
+		if "`nwreplace'" == "" {
+			_nwdefaultname `generate'
+			local generate "`__freename'"
+		}
 	}
 
 	// the input cannot receive the result: it would be dropped before or while the result is formed
 	_nwtargetcheck `generate', source(`netname') given(0)
-	capture _nwsyntax `generate', other(other)
-	if _rc == 0 & "`nwreplace'" == "" {
+	_nwexists `generate'
+	if `__nwexists' & "`nwreplace'" == "" {
 		di "{err}Network {bf:`generate'} already exists; specify option {bf:replace} or a different {bf:name()}"
 		exit 483
 	}
-	capture nwdrop `generate'
+	_nwdropexact `generate'
 	nwduplicate `netname', name(`generate')
 
 	_nwsyntax `generate'

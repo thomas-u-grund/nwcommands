@@ -68,7 +68,7 @@ program nwattime, rclass
 
 	// The old network under replace is dropped only here, after everything has been read from the source: a drop moves
 	// the stored networks, so that netobj would point to another network (and a failed computation keeps the old one).
-	if `__replacing' capture nwdrop `name'
+	if `__replacing' _nwdropexact `name'
 	mata: __nw.nws.add("`name'")
 	_nwsyntax `name'
 	mata: `netobj'->create_by_name_sparse(`__srcnames')

@@ -27,7 +27,7 @@ BEGIN
   TEXT tx_cx_replace 20 138 260 ., label("Overwrite the variable in generate() if it exists")
   CHECKBOX cx_replace 290 138 190 ., label("replace") option(replace)
   TEXT tx_ed_subnet 20 166 260 ., label("Save ego's neighborhood as a new network")
-  EDIT ed_subnet 290 166 190 ., nomem option(subnet)
+  EDIT ed_subnet 290 166 190 ., nomem option(name)
   TEXT tx_cx_subreplace 20 194 260 ., label("overwrite an existing network of that name")
   CHECKBOX cx_subreplace 290 194 190 ., label("subreplace") option(subreplace)
 END

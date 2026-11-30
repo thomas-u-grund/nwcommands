@@ -15,7 +15,7 @@ program nwcollapse
 		capture mata: st_local("__nwc_after", invtokens(`nws'.get_names()))
 		local __nwc_new : list __nwc_after - __nwc_before
 		foreach __nwc_n of local __nwc_new {
-			capture nwdrop `__nwc_n'
+			_nwdropexact `__nwc_n'
 		}
 		if "`__nwc_cur'" != "" capture mata: `nws'.make_current_from_name("`__nwc_cur'")
 		exit `__nwc_rc'
@@ -28,10 +28,8 @@ capture program drop _nwcollapse_main
 program _nwcollapse_main
 	syntax [anything] [, generate(string) name(string) replace by(varname) *]
 	_nwnameopt, name(`name') generate(`generate') replace(`replace')
-	if "`replace'" != "" & !`__byname' {
-		di "{err}Option {bf:replace} is only used with {bf:name()}."
-		exit 198
-	}
+	// without name(), the network is changed in place: replace is accepted and has nothing to overwrite
+	if !`__byname' local replace ""
 	
 	preserve
 	gettoken stat netname : anything, parse(")")
@@ -115,7 +113,7 @@ program _nwcollapse_main
 	if "`generate'" == "`original'" & "`replace'" != "" local generate ""
 	if "`generate'" != "" {
 		if "`replace'" != "" {
-			capture nwdrop `generate'
+			_nwdropexact `generate'
 		}
 		qui nwfromedge _fromid _toid `__nwcolcopy', name(`generate') `__dirflag'
 	}

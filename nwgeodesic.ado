@@ -248,8 +248,8 @@ program _nwgeodesic_single
 		local symmetrized "true"
 	}
 	_nwtargetcheck `name', source(`origname') given(0)
-	capture _nwsyntax `name', other(_check)
-	local name_exists = (_rc == 0)
+	_nwexists `name'
+	local name_exists `__nwexists'
 	// noreplace: also the default network _geodesic is not overwritten
 	if `name_exists' & "`nwreplace'" == "" & (`name_given' | "`replace'" == "noreplace") {
 		di "{pstd} {err}Network {bf:`name'} already exists; specify option {bf:replace} or another {it:newnetname} with {bf:name()}{p_end}"
@@ -262,7 +262,7 @@ program _nwgeodesic_single
 	// same pass. `name_exists' above already knows whether there is
 	// anything to drop.
 	if `name_exists' {
-		capture nwdrop `name'
+		_nwdropexact `name'
 	}
 	tempname __nw_gd
 	nwduplicate `netname', name(`name')
@@ -296,8 +296,8 @@ program _nwgeodesic_single
 		}
 		else if `nodes' > 100 & "`force'" == "" {
 			mata: mata drop `__nw_gd'
-			capture nwdrop `name'
-			if "`symmetrized'" == "true" capture nwdrop `symnet'
+			_nwdropexact `name'
+			if "`symmetrized'" == "true" _nwdropexact `symnet'
 			di "{err}{p 0 0 2}Distances on a valued network of more than 100 nodes need the native plugin of the current version, which this platform does not have.{p_end}"
 			di "{err}{p 0 0 2}Use option {bf:force} to compute them with the slow Mata routine, or option {bf:binary} to count steps.{p_end}"
 			exit 198
@@ -466,7 +466,7 @@ program _nwgeodesic_single
 	// nwshared.ado this same pass. Only drop it when it was genuinely
 	// created.
 	if "`symmetrized'" != "" {
-		capture nwdrop `symnet'
+		_nwdropexact `symnet'
 	}
 
 

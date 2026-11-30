@@ -27,8 +27,8 @@
 {synopt:{opt p:roject(1|2)}}two-mode network: the mode whose projection is filtered; default {cmd:1}{p_end}
 {synopt:{opt tri:als(#)}}{cmd:method(fdsm)}: number of random networks{p_end}
 {synopt:{opt seed(#)}}random-number seed ({cmd:method(fdsm)}){p_end}
-{synopt:{opt name(newname)}}name of the backbone network; default {cmd:backbone}. {opt gen:erate()} is the older spelling and still works; see {help nwoptions##name:nwoptions}{p_end}
-{synopt:{opt replace}}overwrite an existing network of that name{p_end}
+{synopt:{opt name(newname)}}name of the backbone network; default {cmd:backbone}, or the next free name when that is taken. {opt gen:erate()} is the older spelling and still works; see {help nwoptions##name:nwoptions}{p_end}
+{synopt:{opt replace}}overwrite the network named in {opt name()}, or the default {cmd:backbone}{p_end}
 {synopt:{opt silent}}do not show the summary{p_end}
 {synoptline}
 {p 4 6 2}* {opt method()} is required.{p_end}

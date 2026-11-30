@@ -163,13 +163,13 @@ program nwrandom
 		mata: st_rclear()
 		if "`nodenamesmata'" != "" {
 			if "`__replace'" != "" {
-				capture nwdrop `name'
+				_nwdropexact `name'
 			}
 			_nwsetsparse, triplets(`__trip') nodes(`nodes') name(`name') nodenames(`nodenamesmata') `undirected'
 		}
 		else {
 			if "`__replace'" != "" {
-				capture nwdrop `name'
+				_nwdropexact `name'
 			}
 			_nwsetsparse, triplets(`__trip') nodes(`nodes') name(`name') labs(`labs') `undirected'
 		}
@@ -213,13 +213,13 @@ program nwrandom
 		mata: st_rclear()
 		if "`nodenamesmata'" != "" {
 			if "`__replace'" != "" {
-				capture nwdrop `name'
+				_nwdropexact `name'
 			}
 			_nwsetsparse, triplets(`__nwtrip') nodes(`nodes') name(`name') nodenames(`nodenamesmata') `undirected' `selfloop'
 		}
 		else {
 			if "`__replace'" != "" {
-				capture nwdrop `name'
+				_nwdropexact `name'
 			}
 			_nwsetsparse, triplets(`__nwtrip') nodes(`nodes') name(`name') labs(`labs') `undirected' `selfloop'
 		}
@@ -297,13 +297,13 @@ program nwrandom
 		// in a Stata option string (labs()): Stata inserts a blank every 5,292 characters of an option value.
 		if "`nodenamesmata'" != "" {
 			if "`__replace'" != "" {
-				capture nwdrop `name'
+				_nwdropexact `name'
 			}
 			nwset, mat(`__nwnew') name(`name') nodenames(`nodenamesmata') `undirected' `selfloop' nwgenerated
 		}
 		else {
 			if "`__replace'" != "" {
-				capture nwdrop `name'
+				_nwdropexact `name'
 			}
 			nwset, mat(`__nwnew') name(`name') labs(`labs') `undirected' `selfloop' nwgenerated
 		}

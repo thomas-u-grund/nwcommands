@@ -36,6 +36,10 @@ program nwshared
 
 	if "`name'" == "" {
 		local name "_shared"
+		if "`nwreplace'" == "" {
+			_nwdefaultname `name'
+			local name "`__freename'"
+		}
 	}
 	_nwtargetcheck `name', source(`netname') given(0)
 	nwvalidate `name'
@@ -94,6 +98,6 @@ program nwshared
 	// `nwdrop `name'' fix above, just at the opposite end of the
 	// program.
 	if "`undirected'" != "" {
-		capture nwdrop `symmetrized'
+		_nwdropexact `symmetrized'
 	}
 end

@@ -53,7 +53,7 @@ foreach order in middle last {
 	if "`order'" == "middle" nwrandom 9, prob(.3) name(oth) undirected
 	capture drop grp
 	gen grp = mod(_n, 2) in 1/6
-	nwcorrelate src, attribute(grp) mode(same) keepexpand permutations(5)
+	nwcorrelate src, attribute(grp) mode(same) keepexpand replace permutations(5)
 	nwsummarize same_grp
 	assert r(nodes) == 6
 

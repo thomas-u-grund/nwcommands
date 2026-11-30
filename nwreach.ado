@@ -18,6 +18,10 @@ program nwreach
 
 	if "`name'" == "" {
 		local name "`nwgen_reach'"
+		if "`nwreplace'" == "" {
+			_nwdefaultname `name'
+			local name "`__freename'"
+		}
 	}
 
 	// BUGFIX: this used to unconditionally `capture nwdrop `name'' with
@@ -29,12 +33,12 @@ program nwreach
 	// nwpath/nwbridges) requires `nwreplace' before overwriting an
 	// existing target name - now matches that convention.
 	_nwtargetcheck `name', source(`reachnet') given(0)
-	capture _nwsyntax `name', other(_check)
-	if _rc == 0 & "`nwreplace'" == "" {
+	_nwexists `name'
+	if `__nwexists' & "`nwreplace'" == "" {
 		di "{err}{p 0 0 2}Network {bf:`name'} already exists; specify option {bf:replace} or a different {bf:name()}.{p_end}"
 		exit 483
 	}
-	if _rc == 0 {
+	if `__nwexists' {
 		nwdrop `name'
 	}
 	qui nwgeodesic `reachnet', name(`name') binary `sym' unconnected(`missing2') nwreplace

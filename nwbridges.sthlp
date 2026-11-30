@@ -24,9 +24,9 @@
 {synoptset 25 tabbed}{...}
 {synopthdr}
 {synoptline}
-{synopt:{opth name(newnetname)}}Save bridges as network; default = {it:_bridges}.{p_end}
+{synopt:{opth name(newnetname)}}Save bridges as network; default = {it:_bridges}, or the next free name when that is taken.{p_end}
 {synopt:{opt type}({it:{help nwbridges##bridge_type:type}})}Type of bridge; default = {it:global}{p_end}
-{synopt:{opt replace}}Overwrite network {it:newnetname}. ({opt nwreplace} is an older spelling){p_end}
+{synopt:{opt replace}}overwrite the network named in {opt name()}, or the default {it:_bridges} ({opt nwreplace} is an older spelling); see {help nwoptions##replace:nwoptions}{p_end}
 
 {synoptset 20 tabbed}{...}
 {marker bridge_type}{...}

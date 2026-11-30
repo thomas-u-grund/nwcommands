@@ -49,6 +49,9 @@ f _nwsyntax.ado
 f _nwreservedname.ado
 f _nwtargetcheck.ado
 f _nwnameopt.ado
+f _nwdropexact.ado
+f _nwexists.ado
+f _nwdefaultname.ado
 f _nwtimesnames.ado
 f _nwlibcheck.ado
 f _nwtemporal.ado

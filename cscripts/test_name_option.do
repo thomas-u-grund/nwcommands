@@ -164,12 +164,6 @@ assert "$L" == "`gl'"
 capture nwpath a, ego(u) alter(y) name(p) generate(q)
 assert _rc == 198
 
-* replace on its own is refused where it has no other meaning
-foreach c in "nwkeepnodes a, nodes(1/3)" "nwdropnodes a, nodes(5)" "nwaddnodes a, nodenames(p)" "nwrecode a (2=9)," "nwdichotomize a, threshold(2)" "nwcollapse (sum) a, by(grp)" {
-	base
-	capture `c' replace
-	assert _rc == 198
-}
 * nwpermute with neither option still stops
 base
 capture nwpermute a
@@ -443,6 +437,182 @@ quietly nwrandom 10, prob(.1) ntimes(20)
 assert `: word count `r(netlist)'' == 20
 
 * ---------------------------------------------------------------------------------------------
+* nothing that exists is overwritten without replace, and the commands treat default names alike
+
+* replace alone: the change in place that these commands make anyway
+foreach cmd in "nwrecode a (1=2)," "nwdichotomize a, threshold(2)" "nwkeepnodes a, nodes(1/4)" "nwdropnodes a, nodes(5)" "nwaddnodes a, nodenames(z)" "nwcollapse (sum) a, by(grp)" {
+	base
+	quietly `cmd'
+	sig a
+	local ref "$S"
+	nlist
+	local refl "$L"
+	base
+	quietly `cmd' replace
+	sig a
+	assert "$S" == `"`ref'"'
+	nlist
+	assert "$L" == "`refl'"
+}
+di as res "ok: replace alone"
+
+* a taken default name: the next free one, and the earlier result stays; replace overwrites the default name
+foreach pair in "nwreach:_reach" "nwshared:_shared" "nwsimmelian:_simmelian" "nwbridges:_bridges" "nwbackbone:backbone" {
+	gettoken cmd def : pair, parse(":")
+	local def = substr("`def'", 2, .)
+	local opts ""
+	if "`cmd'" == "nwshared" local opts ", undirected"
+	if "`cmd'" == "nwbackbone" local opts ", method(global) threshold(2)"
+	local sep = cond("`opts'" == "", ",", "")
+	base
+	quietly nwduplicate other, name(`def')
+	sig `def'
+	local mine "$S"
+	quietly `cmd' a `opts'
+	nlist
+	assert "$L" == "a other `def' `def'_1"
+	sig `def'
+	assert "$S" == `"`mine'"'
+	quietly `cmd' a `opts' `sep' replace
+	nlist
+	assert "$L" == "a other `def'_1 `def'"
+	sig `def'
+	assert "$S" != `"`mine'"'
+	di as res "ok: default name `cmd'"
+}
+
+* nwbalance: a variable named in generate() is only overwritten with replace; the default names are results
+base
+generate str4 mine = "mine"
+capture nwbalance a, generate(mine r2 r3)
+assert _rc == 110
+assert mine == "mine"
+capture confirm variable r2
+assert _rc
+quietly nwbalance a, generate(mine r2 r3) replace
+confirm numeric variable mine
+quietly nwbalance a
+quietly nwbalance other
+di as res "ok: nwbalance"
+
+* nwcorrelate, keepexpand: a network of the generated name stays unless replace is given
+base
+quietly nwduplicate other, name(same_grp)
+sig same_grp
+local mine "$S"
+quietly nwcorrelate a, attribute(grp) keepexpand
+sig same_grp
+assert "$S" == `"`mine'"'
+confirm name same_grp_1
+nlist
+assert "$L" == "a other same_grp same_grp_1"
+quietly nwcorrelate a, attribute(grp) keepexpand replace
+sig same_grp
+assert "$S" != `"`mine'"'
+di as res "ok: nwcorrelate keepexpand"
+
+* nwneighbor: name() and replace; subnet() and subreplace as before
+base
+quietly nwneighbor a, ego(u) name(nb)
+sig nb
+local ref "$S"
+base
+quietly nwneighbor a, ego(u) subnet(nb)
+sig nb
+assert "$S" == `"`ref'"'
+capture nwneighbor a, ego(u) name(other)
+assert _rc == 483
+capture nwneighbor a, ego(u) name(nb2) subnet(nb3)
+assert _rc == 198
+sig other
+local o "$S"
+quietly nwneighbor a, ego(u) name(other) replace
+sig other
+assert "$S" != `"`o'"'
+quietly nwneighbor a, ego(u) subnet(other) subreplace
+di as res "ok: nwneighbor name()"
+
+* nw2clustering, generate(): any number of observations in the data
+foreach nobs in 3 7 12 {
+	nwclear
+	clear
+	nwset, mat((1,1,0\0,1,1\1,0,1\0,0,1)) name(two) bipartite
+	clear
+	set obs `nobs'
+	quietly nw2clustering two, generate(cc)
+	assert _N >= 7
+	quietly summarize cc
+	assert r(N) == 3
+}
+di as res "ok: nw2clustering observations"
+
+* nwhomophily with weights so unequal that a draw of all ties at once does not exist
+foreach spec in "5 .3" "30 .5" {
+	gettoken n d : spec
+	nwclear
+	clear
+	set obs `n'
+	generate grp = _n <= 2
+	set seed 1
+	quietly nwhomophily grp, homophily(6) density(`d') name(h)
+	quietly nwsummarize h
+	assert reldif(r(density), floor(`n' * (`n' - 1) * `d' + 1e-9) / (`n' * (`n' - 1))) < .06
+	set seed 1
+	quietly nwhomophily grp, homophily(6) density(`d') name(h2) undirected
+}
+di as res "ok: nwhomophily unequal weights"
+
+* ---------------------------------------------------------------------------------------------
+* the name of a result is never read as an abbreviation: a network whose name merely begins with it stays
+foreach cmd in "nwbridges a, name(friends)" "nwbridges a, name(friends) replace" "nwreach a, name(friends)" "nwreach a, name(friends) replace" "nwgeodesic a, name(friends)" "nwsimmelian a, name(friends) replace" "nwgenerate friends = a" "nwgenerate friends = a, replace" "nwduplicate a, name(friends) replace" "nwrandom 5, prob(.5) name(friends) replace" "nwtranspose a, name(friends)" "nwpermute a, name(friends)" "nwsym a, name(friends)" "nwrecode a (2=9), name(friends)" "nwstack a other, name(friends)" "nwsimilar a, name(friends) replace" "nwlattice 2 2, name(friends) replace" "nwcorrelate a, context(both) name(friends)" "nwbackbone a, method(global) threshold(2) name(friends) replace" "nwneighbor a, ego(u) name(friends)" "nwqap a other, permutations(3) predict(friends) replace" {
+	base
+	quietly nwduplicate other, name(friends2014)
+	sig friends2014
+	local mine "$S"
+	capture noisily `cmd'
+	if _rc {
+		di as err "failed: `cmd'"
+		exit 9
+	}
+	_nwexists friends
+	assert `__nwexists'
+	_nwexists friends2014
+	assert `__nwexists'
+	sig friends2014
+	assert "$S" == `"`mine'"'
+}
+di as res "ok: result names are not abbreviations"
+
+* the same for default names: a second result of the same command stays when the first name is written again
+base
+quietly nwduplicate other, name(_reach)
+quietly nwreach a
+quietly nwreach a, replace
+_nwexists _reach_1
+assert `__nwexists'
+base
+quietly nwduplicate other, name(random_1)
+quietly nwrandom 4, prob(.5) name(random) replace
+_nwexists random_1
+assert `__nwexists'
+* nwburt keeps a network of the user that has the name of one of its dyad networks
+base
+quietly nwduplicate other, name(dyadconstraint)
+sig dyadconstraint
+local mine "$S"
+quietly nwburt a, dyadconstraint binary
+sig dyadconstraint
+assert "$S" == `"`mine'"'
+_nwexists dyadconstraint_1
+assert `__nwexists'
+* a reference to a network that the user types may still be abbreviated
+base
+quietly nwduplicate other, name(friends2014)
+quietly nwsummarize friends
+assert "`r(name)'" == "friends2014"
+di as res "ok: default names and abbreviations"
+
+* ---------------------------------------------------------------------------------------------
 * The rule, for every command of the package: generate() names new Stata variables; a command whose generate()
 * names a new network also takes name(). A new command with generate() has to be put in one of the two lists.
 local netcmds "nwaddnodes nwbackbone nwcollapse nwdichotomize nwdropnodes nwkeepnodes nwpath nwpermute nwrecode nwsym nwtranspose"
@@ -489,6 +659,18 @@ foreach c of local netcmds {
 	mata: st_local("has", strofreal(nt_genopt(st_local("core") + st_local("c") + ".ado", 1)))
 	if !`has' {
 		di as err "`c' makes a network with generate() and does not take name()"
+		local ++bad
+	}
+}
+assert `bad' == 0
+
+* no command clears the name of a result with -capture nwdrop-: it would drop a network that the name abbreviates
+local bad 0
+foreach f of local files {
+	if inlist("`f'", "_nwdropexact.ado", "nwplot.ado", "nwset.ado", "nw2set.ado") continue
+	mata: st_local("hit", strofreal(any(regexm(cat(st_local("core") + st_local("f")), "^[^*/]*(cap|capture) +(qui[a-z]* +)?nwdrop +[^_ ]"))))
+	if "`f'" != "nwgenerate.ado" & `hit' {
+		di as err "`f' uses capture nwdrop: use _nwdropexact"
 		local ++bad
 	}
 }

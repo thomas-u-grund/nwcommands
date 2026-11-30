@@ -256,7 +256,7 @@ nwreach dp3
 nwtomata _reach, mat(R)
 xm assert(R[1,2] == 1 & R[1,3] == 1 & R[2,3] == 1)
 xm assert(R[2,1] == 0 & R[3,1] == 0 & R[3,2] == 0)
-capture nwreach dp3
+capture nwreach dp3, name(_reach)
 xa _rc == 483
 nwreach dp3, nwreplace sym
 nwtomata _reach, mat(R)

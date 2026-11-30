@@ -82,7 +82,7 @@ xa r(edges) == 3
 nwtomata _simmelian, mat(S)
 xm assert(S[1,2] == 1 & S[2,3] == 1 & S[3,4] == 0)
 * name exists: r(483); nwreplace replaces
-capture nwsimmelian tt
+capture nwsimmelian tt, name(_simmelian)
 xa _rc == 483
 nwsimmelian tt, nwreplace
 nwsimmelian tt, name(sim2)
@@ -132,7 +132,7 @@ nwshared d3, name(sd3) undirected
 nwtomata sd3, mat(S)
 xm assert(S[1,2] == 1)
 * name exists, replace/nwreplace, both together
-capture nwshared tt
+capture nwshared tt, name(_shared)
 xa _rc == 483
 nwshared tt, replace
 capture nwshared tt, replace nwreplace

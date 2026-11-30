@@ -75,7 +75,7 @@ program nwring
 		mata: `__nwtrip' = nw_ring_triplets(`nodes', `k')
 		mata: st_rclear()
 		if "`__replace'" != "" {
-			capture nwdrop `name'
+			_nwdropexact `name'
 		}
 		_nwsetsparse, triplets(`__nwtrip') nodes(`nodes') name(`name') labs(`labs') `undirected'
 		capture mata: mata drop `__nwtrip'
@@ -104,7 +104,7 @@ program nwring
 		}
 		mata: st_rclear()
 		if "`__replace'" != "" {
-			capture nwdrop `name'
+			_nwdropexact `name'
 		}
 		nwset, mat(`__nwnew') labs(`labs') name(`name') `undirected' nwgenerated
 	}

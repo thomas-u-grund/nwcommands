@@ -65,8 +65,8 @@ program nwpermute
 	if "`generate'" != "" {
 		_nwreservedname `"`generate'"'
 		mata: nw_assert_netname(st_local("generate"))
-		capture _nwsyntax `generate', other(_chk)
-		local __pm_exists = (_rc == 0)
+		_nwexists `generate'
+		local __pm_exists `__nwexists'
 		if `__pm_exists' & "`nwreplace'" == "" & "`replace'" == "" {
 			di "{err}{p 0 0 2}Network {bf:`generate'} already exists; specify option {bf:replace} or another {bf:name()}{p_end}"
 			exit 483

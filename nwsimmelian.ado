@@ -25,6 +25,10 @@ program nwsimmelian
 	
 	if "`name'" == "" {
 		local name "_simmelian"
+		if "`nwreplace'" == "" {
+			_nwdefaultname `name'
+			local name "`__freename'"
+		}
 	}
 	// the input cannot receive the result: it would be dropped before or while the result is formed
 	_nwtargetcheck `name', source(`netname') given(0)
@@ -45,7 +49,7 @@ program nwsimmelian
 		noi di "{err}{p 0 0 2}No, network {bf:`name'} already exists; specify option {bf:replace} or a different {bf:name()}.{p_end}"
 		exit `errNWsExists'
 	}
-	capture nwdrop `name'
+	_nwdropexact `name'
 
 	nwduplicate `netname', name(`name')
 	_nwsyntax

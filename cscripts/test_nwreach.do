@@ -67,7 +67,11 @@ nwclear
 nwset, mat((0,1,0\1,0,0\0,0,0)) name(net1) undirected labs(A,B,C)
 nwduplicate net1, name(_reach)
 nwset, mat((0,1,1\1,0,1\1,1,0)) name(net2) undirected labs(X,Y,Z)
-capture noisily nwreach net2
+* 3.42.0: a taken default name gives the next free one; a typed name stops
+nwreach net2
+nwds
+assert "`r(netlist)'" == "net1 _reach net2 _reach_1"
+capture noisily nwreach net2, name(_reach)
 assert _rc == 483
 nwsummarize _reach
 assert r(nodes) == 3

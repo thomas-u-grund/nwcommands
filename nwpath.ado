@@ -176,20 +176,20 @@ program nwpath
 	_return restore `rstore', hold
 	if "`generate'" != "" {
 		forvalues i = 1/`r(paths)' {
-			capture _nwsyntax `generate'_`i', other("other")
-			if _rc == 0 & "`nwreplace'" == "" {
-				capture nwdrop `_sym'
+			_nwexists `generate'_`i'
+			if `__nwexists' & "`nwreplace'" == "" {
+				_nwdropexact `_sym'
 				di "{pstd} {err}Network {bf:`generate'_`i'} already exists; specify option {bf:replace} or another {bf:name()}{p_end}"
 				exit `errNWsExists'
 			}
-			capture nwdrop `generate'_`i'
+			_nwdropexact `generate'_`i'
 			nwduplicate `netname', name(`generate'_`i')
 			_nwsyntax 
 			mata: nwpath_net(`netobj', `_path', `i')
 		}
 	}
 	
-	capture nwdrop `_sym'
+	_nwdropexact `_sym'
 	_return restore `rstore'
 	capture mata: mata drop `_path'
 end

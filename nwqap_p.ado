@@ -25,7 +25,7 @@ program nwqap_p
 			di "{err}{p 0 0 2}Network {bf:`newnet'} already exists. Specify option {bf:replace} to overwrite it, or choose another name.{p_end}"
 			exit 483
 		}
-		capture nwdrop `newnet'
+		_nwdropexact `newnet'
 	}
 	if "`e(fit_directed)'" == "true" {
 		qui nwset, mat(__nwqapfit) name(`newnet') directed labs(`e(fit_labs)')

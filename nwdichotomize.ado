@@ -3,10 +3,8 @@ capture program drop nwdichotomize
 program nwdichotomize
 	syntax anything(name=netname), THRESHOLD(real) [generate(string) prefix(string) name(string) replace]
 	_nwnameopt, name(`name') generate(`generate') replace(`replace')
-	if "`replace'" != "" & !`__byname' & "`prefix'" == "" {
-		di "{err}Option {bf:replace} is only used with {bf:name()}."
-		exit 198
-	}
+	// without name(), the network is changed in place: replace is accepted and has nothing to overwrite
+	if !`__byname' & "`prefix'" == "" local replace ""
 
 	local __nwd_dups : list dups generate
 	if "`__nwd_dups'" != "" {
