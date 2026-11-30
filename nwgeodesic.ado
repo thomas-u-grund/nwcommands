@@ -179,6 +179,7 @@ program _nwgeodesic_single
 	local symmetrized "false"
 
 	_nwsyntax `netname', max(1)
+	_nwmissnote `netname'
 	_nwdenseguard, command(nwgeodesic) nodes(`nodes') copies(2) alternative(The distances between all pairs of nodes form an n x n matrix. Use nwcloseness or nwkatz for sums over the distances, nwcomponents for connectedness, nwpath for one pair, or a part of the network (nwsubset).) `force'
 
 	local __alpha_given = (strpos(lower(`"`0'"'), "alpha(") > 0)

@@ -21,6 +21,7 @@ program nwshared
 	}
 	unw_defs
 	_nwsyntax `netname'
+	_nwmissnote `netname'
 	// A directed network needs the option undirected (documented): shared
 	// ties are a property of the symmetric network. Before 3.7.0 the
 	// command ran on a directed network without it and without a message.

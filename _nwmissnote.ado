@@ -1,10 +1,11 @@
 capture program drop _nwmissnote
 program _nwmissnote, rclass
 	// Prints "(N missing ties treated as 0)" when the network has missing tie values; nothing otherwise.
-	//   _nwmissnote <net> [, quiet noprint]
+	//   _nwmissnote <net> [, quiet noprint pairs other]
+	// pairs: the command leaves the missing pairs out.  other: it neither counts them as 0 nor simply leaves them out.
 	// r(nmissing) is the number of missing ties (undirected: pairs; the diagonal of a network without self-loops and
 	// the structurally empty blocks of a two-mode network are not counted).
-	syntax anything(name=netname) [, quiet noPRint]
+	syntax anything(name=netname) [, quiet noPRint pairs other]
 	return scalar nmissing = 0
 	_nwsyntax `netname', max(1)
 	tempname mm
@@ -12,7 +13,9 @@ program _nwmissnote, rclass
 	local nm = scalar(`mm')
 	return scalar nmissing = `nm'
 	if `nm' > 0 & "`quiet'" == "" & "`noprint'" == "" {
-		di "{txt}{p 4 4 2}(`nm' missing ties treated as 0){p_end}"
+		if "`pairs'" != "" di "{txt}{p 4 4 2}(`nm' missing ties: pairs with a missing value are left out){p_end}"
+		else if "`other'" != "" di "{txt}{p 4 4 2}(`nm' missing ties: not the same as 0 in this calculation){p_end}"
+		else di "{txt}{p 4 4 2}(`nm' missing ties treated as 0){p_end}"
 	}
 end
 

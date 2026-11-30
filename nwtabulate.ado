@@ -60,6 +60,7 @@ program nwtab1
 	// listed), tabulated with frequency weights: the table of listing all
 	// N x N dyads without the N x N rows
 	_nwsyntax `netname'
+	_nwmissnote `netname', pairs
 	drop _all
 	tempvar freq
 	mata: `netobj'->value_counts_to_vars(("`directed'" == "false"), "`netname'", "`freq'", 0)
@@ -128,6 +129,7 @@ program nwtab2
 	local upper = "upper"
 	foreach net in `netname' {
 		_nwsyntax `net'
+		_nwmissnote `net', pairs
 		if "`directed'" == "true" {
 			local upper = ""
 		}

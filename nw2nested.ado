@@ -8,6 +8,7 @@ program nw2nested, rclass
 	syntax [anything(name=netname)] [, LEVel(integer 2) silent]
 
 	_nwsyntax `netname', max(1)
+	_nwmissnote `netname'
 	if "`is2mode'" != "true" {
 		di "{err}{p 0 0 2}nw2nested requires a two-mode network; {bf:`netname'} is one-mode (see {help nw2set}).{p_end}"
 		exit 198

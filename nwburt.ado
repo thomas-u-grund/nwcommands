@@ -5,6 +5,7 @@ program nwburt, rclass
 	syntax [anything(name=netname)] [, dyadredundancy dyadconstraint BINary replace silent DIRection(string)]
 
 	_nwsyntax `netname'
+	_nwmissnote `netname'
 
 	// direction(both|out|in): which ties of a directed network count as the ties of ego (both: Burt's convention,
 	// z_ij + z_ji; out: the ties ego sends; in: the ties ego receives). No effect on an undirected network.

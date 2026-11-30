@@ -85,6 +85,7 @@ program nwaltergen
 	}
 
 	_nwsyntax `net'
+	_nwmissnote `netname'
 	if "`stat'" == "wmean" & "`valued'" == "true" {
 		qui nwsummarize `netname'
 		if r(minval) < 0 {

@@ -28,6 +28,11 @@ program nwnetworkdata, rclass
 		_nwnd_`sub' `rest'
 		return add
 	}
+	else if "`sub'" == "known" {
+		// r(known) = 1 when the catalogue has a data set or network of this name (used by nwwebuse)
+		_nwnd_known `rest'
+		return add
+	}
 	else if "`sub'" == "source" {
 		_nwnd_srcpub `rest'
 		return add
@@ -486,6 +491,15 @@ program _nwnd_csv
 	// a csv with every column as text (types are restored from the attrs file where it matters)
 	args path
 	qui import delimited using `"`path'"', varnames(1) stringcols(_all) bindquote(strict) encoding("utf-8") case(preserve) clear
+end
+
+capture program drop _nwnd_known
+program _nwnd_known, rclass
+	args name
+	preserve
+	_nwnd_catalogue
+	qui count if net == `"`name'"' | obj == `"`name'"'
+	return scalar known = (r(N) > 0)
 end
 
 capture program drop _nwnd_catalogue

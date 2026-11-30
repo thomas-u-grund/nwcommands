@@ -21,13 +21,12 @@
         {help netexample##glasgow:glasgow}{col 29}{stata "nwwebuse glasgow, nwclear":use} | {stata "describe using https://nwcommands.org/examples/glasgow.dta":describe}
         {help netexample##hpotter:hpotter}{col 29}{stata "nwwebuse hpotter, nwclear":use} | {stata "describe using https://nwcommands.org/examples/hpotter.nwdta":describe}
         {help netexample##kapferer:kapferer}{col 29}{stata "nwwebuse kapferer, nwclear":use} | {stata "describe using https://nwcommands.org/examples/kapferer.nwdta":describe}
-        {help netexample##klas12b:klas12b}{col 29}{stata "nwwebuse klas12b, nwclear":use} | {stata "describe using https://nwcommands.org/examples/klas12b.nwdta":describe}
+        {help netexample##klas12b:klas12b}{col 29}{stata "nwwebuse klas12b, nwclear":use} (downloaded)
         {help netexample##s50:s50}{col 29}{stata "nwwebuse s50, nwclear":use} | {stata "describe using https://nwcommands.org/examples/s50.nwdta":describe}
         {it:One-time social networks}
         {help netexample##florentine:florentine}{col 29}{stata "nwwebuse florentine, nwclear":use} | {stata "describe using https://nwcommands.org/examples/florentine.dta":describe}
         {help netexample##gang:gang}{col 29}{stata "nwwebuse gang, nwclear":use} | {stata "describe using https://nwcommands.org/examples/gang.dta":describe}
         {help netexample##lazega:lazega}{col 29}{stata "nwwebuse lazega, nwclear":use} | {stata "describe using https://nwcommands.org/examples/lazega.nwdta":describe}
-        {help netexample##mesa:mesa}{col 29}{stata "nwwebuse mesa, nwclear":use} | {stata "describe using https://nwcommands.org/examples/mesa.nwdta":describe}
         {help netexample##sampson:sampson}{col 29}{stata "nwwebuse sampson, nwclear":use} | {stata "describe using https://nwcommands.org/examples/sampson.nwdta":describe}
         {help netexample##usstates:usstates}{col 29}{stata "nwwebuse usstates, nwclear":use} | {stata "describe using https://nwcommands.org/examples/usstates.nwdta":describe}
         {help netexample##zachary:zachary}{col 29}{stata "nwwebuse zachary, nwclear":use} | {stata "describe using https://nwcommands.org/examples/zachary.nwdta":describe}
@@ -43,8 +42,8 @@
         {it:Networks that are not social}
         {help netexample##chesapeake:chesapeake}{col 29}{stata "nwwebuse chesapeake, nwclear":use} | {stata "describe using https://nwcommands.org/examples/chesapeake.nwdta":describe}
         {help netexample##macaque:macaque}{col 29}{stata "nwwebuse macaque, nwclear":use} | {stata "describe using https://nwcommands.org/examples/macaque.nwdta":describe}
-        {help netexample##usair:usair}{col 29}{stata "nwwebuse usair, nwclear":use} | {stata "describe using https://nwcommands.org/examples/usair.nwdta":describe}
-        {help netexample##usair_full:usair_full}{col 29}{stata "nwwebuse usair_full, nwclear":use} | {stata "describe using https://nwcommands.org/examples/usair_full.nwdta":describe}
+        {help netexample##usair:usair}{col 29}{stata "nwwebuse usair, nwclear":use} | {stata "describe using https://nwcommands.org/examples/usair_bts.nwdta":describe}
+        {help netexample##usair_full:usair_full}{col 29}{stata "nwwebuse usair_full, nwclear":use} | {stata "describe using https://nwcommands.org/examples/usair_full_bts.nwdta":describe}
         {help netexample##usmap:usmap}{col 29}(a map for {cmd:basemap(usmap)}, not a network) | {stata "describe using https://nwcommands.org/examples/usmap.dta":describe}
         {it:The networkdata collection (not shipped)}
 
@@ -71,6 +70,7 @@ The attributes of the 276 pupils are in the plain data set {cmd:czech_pupils}: {
 whole-classroom talk per lesson), {it:lit1} and {it:lit2} (reading literacy at the two waves), {it:need_success}
 and {it:avoid_failure} (motivation, 1 to 5) and {it:nact} (the logarithm of the number of pupils in the classroom).
 Literacy and parents' occupation have missing values.
+When you fit {helpb nwsaom} to these networks, declare the missing ties with its option {opt missnet()}.
 
 {pstd}
 Each network has the pupils of its own classroom as nodes. Stack them with {helpb nwstack} for a joint model of
@@ -80,7 +80,8 @@ several groups ({help nwsaom}, option {cmd:groups()}) and merge the pupils' attr
 {phang2}{cmd:. clear}{p_end}
 {phang2}{cmd:. nwstack class*_w1, name(w1) group(class)}{p_end}
 {phang2}{cmd:. nwstack class*_w2, name(w2)}{p_end}
-{phang2}{cmd:. bysort class: generate pupil = _n}{p_end}
+{phang2}{cmd:. generate row = _n}{p_end}
+{phang2}{cmd:. bysort class (row): generate pupil = _n}{p_end}
 {phang2}{cmd:. merge 1:1 class pupil using "$nwwebpath/czech_pupils.dta", nogenerate}{p_end}
 
 {pmore}
@@ -142,6 +143,15 @@ The variables included are:
 
 		= 1 (not regular)
 		= 2 (regular).
+
+{pstd}
+{bf:Licence}
+
+{pstd}
+Published data of a widely used excerpt (the {it:s50} data of the Siena project, also distributed with R's {cmd:RSiena}),
+redistributed with citation of the sources. We know of no licence statement for the data, and they are not covered by the
+GPL-3 of nwcommands. The Siena page says that the 50-pupil excerpt is not a properly delineated network and should be used
+for numerical illustration only.
 
 {pmore}
 {bf:References}
@@ -208,20 +218,25 @@ Distributed with R's own {cmd:ergm} package as {cmd:data(kapferer)} (part of the
 {hline}
 
 {marker klas12b}
-{title:Klas12b data}
+{title:Klas12b data (downloaded, not part of nwcommands)}
 
 {pstd}
-{bf:Networks:} {it:klas12b_wave1, klas12b_wave2, klas12b_wave3, klas12b_wave4, klas12b_primary} (directed){p_end}
-{pstd}
-{bf:Vertex attributes:}
-{it:delinq1, delinq3, delinq3, delinq4, alcohol2, alcohol3, alcohol4, sex age, ethnicity, age, religion, advice}
+{cmd:nwwebuse klas12b} downloads the data set {it:knecht} from David Schoch's {help nwnetworkdata:networkdata collection}
+({browse "https://github.com/schochastics/networkdata":github.com/schochastics/networkdata}) and gives the networks and variables
+the names used here. nwcommands does not ship these data, and we know of no licence for them: check the source and cite it
+before you pass them on.
 
 {pstd}
-As loaded via {opt nwwebuse}, each network's own tie indicator is binary (1 = nomination,
-0 = otherwise) - the raw source coding's own {bf:9} (missing) and {bf:10} (not a member of the
-classroom at that wave, a structural zero) both collapse to "no tie" rather than surviving as a
-separate valued/missing distinction, so a "0" in the loaded network does not distinguish an
-explicit non-nomination from a genuinely unobserved or structurally absent dyad.
+{bf:Networks:} {it:klas12b_wave1, klas12b_wave2, klas12b_wave3, klas12b_wave4} (directed){p_end}
+{pstd}
+{bf:Vertex attributes:} {it:delinq4, alcohol4, sex, age, ethnicity, religion}. With {opt nwappend}, the variables keep the names of
+the source ({it:deli, alcohol, gender, age, ethnic, religion}).
+
+{pstd}
+The collection has one tie of a pupil to themselves at wave 2, which {cmd:nwwebuse} removes. It does not have delinquency and
+alcohol use at earlier waves, school advice, or the network of pupils who went to the same primary school. A nomination is 1 and
+anything else 0, so a 0 does not distinguish a pupil who was not named from a missing answer or a pupil who was not in the class
+at that wave.
 
 {pstd}
 This data is about a friendship network in a Dutch school class. The data were collected between September 2003 and June 2004 by Andrea 
@@ -234,73 +249,16 @@ at four time points at intervals of three months. There were 17 girls and 9 boys
 year. Network data were assessed by asking students to indicate up to twelve classmates which they considered good friends.
 
 {pstd}
-Delinquency is defined as a rounded average over four types of minor delinquency (stealing, vandalism, graffiti, and fighting), measured in
-each of the four waves of data collection. The five-point scale ranged from `never' to `more than 10 times', and the distribution is highly
-skewed. In a range of 1-5, the mode was 1 at all four waves, the average rose over time from 1.4 to 2.0, and the value 5 was never observed.
+{it:delinq4}: delinquency at wave 4, the rounded average of four items (stealing, vandalism, graffiti, fighting), from 1 (never)
+to 5 (more than 10 times); 0 = missing.{p_end}
 
 {pstd}
-Friendship networks at four waves {it:klas12b_wave1-4}:	
-
-	0 = no,
-	1 = yes,
-	9 = missing,
-	10 = not a member of the classroom (structural zero).
-	
+{it:alcohol4}: how often the pupil drank alcohol with friends in the last three months, from 1 (never) to 5 (more than 10
+times); 0 = missing.{p_end}
 
 {pstd}
-Same primary school ({it:klas12b_primary}): 
-	
-	0 = no, 
-	1 = yes.
-	
-{pstd}
-{it:delinq1, delinq3, delinq3, delinq4}: Delinquency at waves 1, 2, 3 and 4; rounded average of four items (stealing, vandalizing, fighting, graffiti).{p_end}
-
-	1 = never, 
-	2 = once, 
-	3 = 2-4 times, 
-	4 = 5-10 times, 
-	5 = more than 10 times;
-	0 = missing.
-	
-{pstd}
-{it:alcohol2, alcohol3, alcohol4}: Alcohol use ("How often did you drink alcohol with friends in the last three months?"), but it refers only to waves 2-3-4. 
-
-	1 = never, 
-	2 = once, 
-	3 = 2-4 times, 
-	4 = 5-10 times, 
-	5 = more than 10 times;
-	0 = missing.
-
-{pstd}
-{it:sex (1 = girl, 2 = boy)}
-
-{pstd}
-{it:age (in years)}
-
-{pstd}
-{it:ethnicity}
-	
-	1 = Dutch, 
-	2 = other, 
-	0 = missing
-
-{pstd}	
-{it:religion}
-
-	1 = Christian, 
-	2 = non-religious, 
-	3 = non-Christian religion, 
-	0 = missing
-	
-{pstd}
-{it:advice} contains the variable "school advice", the assessment given at the end of primary school about the school capacities of the pupil
-
-	4 = low, 
-	8 = high, 
-	0 = missing
-
+{it:sex}: 1 = girl, 2 = boy. {it:age}: in years. {it:ethnicity}: 1 = Dutch, 2 = other, 0 = missing. {it:religion}: 1 = Christian,
+2 = non-religious, 3 = non-Christian religion, 0 = missing.{p_end}
 
 {pmore}
 {bf:Reference}
@@ -378,6 +336,15 @@ the number of {it:priorates} (seats on the civic council) held between 1282- 134
 Substantively, the data include families who were locked in a struggle for political control of the city of Florence around
 1430. Two factions were dominant in this struggle: one revolved around the infamous Medicis (9), the other around the powerful Strozzis (15).
 
+{pstd}
+{bf:Licence}
+
+{pstd}
+Published historical data, widely distributed with network software; they are facts about marriages and business
+ties and are redistributed with citation of the sources. No licence statement of the collector is known to us, and they are not
+covered by the GPL-3 of nwcommands. The R package {browse "https://github.com/statnet/statnet.data":statnet.data} distributes the
+marriage and business ties under {browse "https://creativecommons.org/licenses/by/4.0/":CC BY 4.0}.
+
 {pmore}
 {bf:References}
 
@@ -407,6 +374,13 @@ Network tie values:
 		= 3 (co-offend together, serious crime)
 		= 4 (co-offend together, serious crime, kin)
 		
+{pstd}
+{bf:Licence}
+
+{pstd}
+The data are available under the {browse "https://creativecommons.org/licenses/by/4.0/":CC BY 4.0} licence (credit Grund and Densley
+and cite the publications below), not under the GPL-3 of nwcommands.
+
 {pmore}
 {bf:References}
 
@@ -439,6 +413,15 @@ with the firm. {it:officenum} (1 Boston, 2 Hartford, 3 Providence), {it:practice
 with value labels, for commands that need numeric groups. Node labels are plain sequential ids (1-71) - the original data anonymizes the
 lawyers themselves.
 
+{pstd}
+{bf:Licence}
+
+{pstd}
+Public data, free to use (permission of E. Lazega). The study's data are archived at Sciences Po,
+{browse "https://doi.org/10.21410/7E4/TZU9ZM":doi:10.21410/7E4/TZU9ZM}, under
+{browse "https://creativecommons.org/licenses/by-sa/4.0/":CC BY-SA 4.0} (credit, same licence for changed versions). They are not
+covered by the GPL-3 of nwcommands.
+
 {pmore}
 {bf:Reference}
 
@@ -454,57 +437,6 @@ Networks, 19, 375-397.
 {pmore}
 Distributed with R's own {cmd:ergm.multi} package as {cmd:data(Lazega)} (part of the Statnet
 Project).
-
-{marker mesa}
-{title:Mesa High data}
-
-{pstd}
-{bf:Networks:} {it:mesa} (undirected){p_end}
-{pstd}
-{bf:Vertex attributes:} {it:grade, race, sex}
-
-{pstd}
-This is "Faux Mesa High" - a simulated but realistic 205-student high-school friendship network
-built to reproduce the same size, grade/race/sex composition, and homophily/degree structure as a
-real school network from the National Longitudinal Study of Adolescent Health (Add Health), without
-disclosing the real (restricted-access) data itself. The single most widely used worked example in
-R {cmd:ergm}'s own documentation and teaching materials for {opt nodematch()}/{opt nodemix()}/
-{opt gwesp()}-style homophily and triad-closure effects. {it:grade} is US school grade (7-12);
-{it:race} is {it:White}, {it:Black}, {it:Hisp} (Hispanic), {it:NatAm} (Native American), or
-{it:Other}; {it:sex} is {it:F}/{it:M}. 57 of the 205 students report no friendship ties at all
-(isolates) - kept in the loaded network exactly as in the original data, not silently dropped.
-
-{pmore}
-{bf:Reference}
-
-{pmore}
-Resnick, M.D. et al. (1997). Protecting adolescents from harm: Findings from the National
-Longitudinal Study on Adolescent Health. Journal of the American Medical Association, 278,
-823-832.
-
-{pmore}
-Hunter, D.R., Handcock, M.S., Butts, C.T., Goodreau, S.M., and Morris, M. (2008). ergm: A Package
-to Fit, Simulate and Diagnose Exponential-Family Models for Networks. Journal of Statistical
-Software, 24(3).
-
-{pmore}
-Handcock, M.S., Hunter, D.R., Butts, C.T., Goodreau, S.M., and Morris, M. (2003). statnet: Software
-tools for the statistical modeling of network data. {browse "https://statnet.org"}
-
-{pmore}
-Distributed with R's own {cmd:ergm} package as {cmd:data(faux.mesa.high)} (part of the Statnet
-Project).
-
-{pmore}
-{bf:Licence}
-
-{pmore}
-This data set is not covered by the GPL-3 licence of nwcommands. The documentation of R's {cmd:ergm}
-names {browse "https://creativecommons.org/licenses/by-nc-nd/2.5/":CC BY-NC-ND 2.5}
-(credit the source, no commercial use, no sharing of changed versions). The R package
-{browse "https://github.com/statnet/statnet.data":statnet.data} distributes the same network and attributes under
-{browse "https://creativecommons.org/licenses/by/4.0/":CC BY 4.0}. Check these terms before you pass the data on. Here
-the data are converted to the nwcommands format; the ties and the attributes are those of the source.
 
 {marker sampson}
 {title:Sampson monastery data}
@@ -796,6 +728,14 @@ area {it:i} to area {it:j} whenever a projection from {it:i} to {it:j} is docume
 literature. Not a social network: included as a worked example of a real, published, non-social
 directed network of comparable size to this package's other bundled examples.
 
+{pstd}
+{bf:Licence}
+
+{pstd}
+Taken from the R package {cmd:igraphdata}, which distributes the data under
+{browse "https://creativecommons.org/licenses/by-sa/2.0/uk/":CC BY-SA 2.0 UK} (credit, same licence for changed versions). Not
+covered by the GPL-3 of nwcommands.
+
 {pmore}
 {bf:Reference}
 
@@ -812,54 +752,50 @@ Journal of Neuroscience, 23(7), 1919-1930.
 {bf:Vertex attributes:} {it:Name, City, Lat, Lon, degree}{p_end}
 
 {pstd}
-This is a directed network of the 50 busiest US airports (by direct-route degree) and the direct
-routes between them, built from OpenFlights' airport and route databases. A tie from airport
-{it:i} to airport {it:j} means at least one airline flew a direct, no-stop route from {it:i} to
-{it:j} at the time OpenFlights' route data was current. Restricted to the top 50 airports by
-degree, not the full set of several hundred US airports OpenFlights covers, to keep this network
-at a size comparable to this package's other example networks - {it:degree} itself records each
-airport's own direct-route degree in the {it:full}, unrestricted US network, not just within this
-50-airport subset, so it will not generally match {help nwdegree:nwdegree}'s own count computed
-on {it:usair} as loaded. Not a social network: included as a worked example of a real,
-non-social, directed transportation network. The outlines of the US states, for drawing the airports on a
-map, are in {bf:usmap} (not a network): {cmd:nwplot usair, nodexy(Lon Lat) basemap(usmap)} (see {help nwplot}).
+A directed network of the 50 best connected US airports in 2025 and the routes among them, taken from {help netexample##usair_full:usair_full}:
+the 50 airports with direct ties to the most other airports. A tie from airport {it:i} to airport {it:j} means that US carriers
+performed at least 52 scheduled passenger departures from {it:i} to {it:j} in 2025. {it:degree} is the number of airports an
+airport is directly tied to, in either direction, in the full network, so it differs from {help nwdegree:nwdegree}'s count on
+{it:usair} as loaded. Not a social network: a real, directed transportation network. The outlines of the US states, for drawing
+the airports on a map, are in {bf:usmap} (not a network): {cmd:nwplot usair, nodexy(Lon Lat) basemap(usmap)} (see {help nwplot}).
 
 {pmore}
-{bf:Reference}
+{bf:Source}
 
 {pmore}
-OpenFlights.org Airport and Route Databases, https://openflights.org/data.php. Distributed under the Open Database License.
+US Bureau of Transportation Statistics, as for {help netexample##usair_full:usair_full}.
 
 {marker usair_full}
 {title:Full US airport network (usair_full)}
 
 {pstd}
-{bf:Networks:} {it:usair_full}{p_end}
+{bf:Networks:} {it:usair_full}, and the valued networks {it:usair_full_passengers} and {it:usair_full_departures}{p_end}
 {pstd}
-{bf:Vertex attributes:} {it:iata, name, city, lat, lon, _outdegree, _indegree, _degree}{p_end}
+{bf:Vertex attributes:} {it:iata, name, city, state, lat, lon, _outdegree, _indegree, _degree}{p_end}
 
 {pstd}
-The unrestricted counterpart of {it:usair}: every US airport with at least one scheduled non-stop
-domestic route in OpenFlights' route database, 549 airports and 5,450 directed routes. A tie from
-airport {it:i} to airport {it:j} means that the route database lists at least one route from {it:i}
-to {it:j}. The network has three connected components (541, 4 and 4 airports), so it is a real
-example of a larger network that is not connected: use {help nwcloseness:nwcloseness} with
-{cmd:unconnected(max)}. The route data are from about 2014 (the supplier stopped updating them in
-June 2014).
+The US domestic scheduled passenger network of 2025: 648 airports (including airports in US territories) and 7,702 directed
+routes. A tie from airport {it:i} to airport {it:j} means that US carriers performed at least 52 departures of scheduled
+passenger service (service class F, with passengers on board) from {it:i} to {it:j} in the year, on average one a week.
+{it:usair_full_passengers} gives the passengers of each of these routes in the year, and {it:usair_full_departures} the
+departures. {it:iata} is the airport code of the 2025 data; name, city, state and position are those valid on 31 December 2025.
+Ignoring direction, the network has six components (627, 8, 6, 3, 2 and 2 airports), so it is a real example of a larger
+network that is not connected: use {help nwcloseness:nwcloseness} with {cmd:unconnected(max)}.
 
 {pmore}
-{bf:Source and licence}
+{bf:Source}
 
 {pmore}
-OpenFlights, Airport Database and Route Database, https://openflights.org/data. "The OpenFlights
-Airport, Airline, Plane and Route Databases are made available under the Open Database License."
-(ODbL 1.0, https://opendatacommons.org/licenses/odbl/1-0/); "Any rights in individual contents of the
-database are licensed under the Database Contents License." The airport data derive from OurAirports
-and DAFIF and the route data from Airline Route Mapper. This is a derived database, adapted by Thomas
-U. Grund: only US airports with an IATA code were used, duplicate routes over airlines were merged,
-airports without a route were dropped, and only the columns named above were kept. It is made
-available under the ODbL 1.0 with attribution to OpenFlights; derived databases must again be
-offered under the ODbL. It is not covered by the GPL-3 of the code.
+U.S. Department of Transportation, Bureau of Transportation Statistics, TranStats ({browse "https://www.transtats.bts.gov/"}):
+T-100 Domestic Segment (U.S. Carriers), 2025, and the Master Coordinate table of the Aviation Support Tables, both
+downloaded on 30 November 2026. These are data of a US federal agency; please cite the Bureau of Transportation Statistics.
+We have not seen a licence statement for these two tables. The files are built with {it:tools/build_usair.do}; they are a
+selection and aggregation by Thomas U. Grund, not an official product of the agency.
+
+{pmore}
+Versions of {cmd:nwcommands} before this one load earlier networks of the same names, built from OpenFlights
+({browse "https://openflights.org/data"}, Open Database License). Those files, {it:usair.nwdta} and {it:usair_full.nwdta},
+remain available; {cmd:nwwebuse usair} now loads {it:usair_bts.nwdta}.
 
 {hline}
 

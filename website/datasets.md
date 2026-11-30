@@ -37,6 +37,7 @@ The core package ships with example networks, so every tutorial and help example
 ### glasgow: Teenage Friends and Lifestyle Study
 - **What:** 50 girls from a school in the West of Scotland, friendship nominations (up to twelve best friends) at three waves, directed. Networks `glasgow1`, `glasgow2`, `glasgow3` (113, 116 and 122 ties). Attributes: smoking, alcohol use and sport at each wave.
 - **Source:** an excerpt of the Teenage Friends and Lifestyle Study. Michell, L. and Amos, A. (1997), *Social Science & Medicine* 44, 1861-1869; Pearson, M. and Michell, L. (2000), *Drugs: Education, Prevention and Policy* 7, 21-37; Pearson, M. and West, P. (2003), *Connections* 25(2), 59-76.
+- **Terms:** we know of no licence statement for the data; they are not covered by the GPL-3 of nwcommands and are redistributed with citation. The Siena page says that the 50-pupil excerpt is not a properly delineated network and should be used for numerical illustration only.
 - **Load:** `nwwebuse glasgow`
 - **Used in:** [nwsaom tutorials 1](../nwsaom/tutorial-1-first-saom/), [4](../nwsaom/tutorial-4-selection-influence/), [5](../nwsaom/tutorial-5-testing-comparing/), [6](../nwsaom/tutorial-6-beyond/), [7](../nwsaom/tutorial-7-composition-missing/), [9](../nwsaom/tutorial-9-undirected-twomode/), [10](../nwsaom/tutorial-10-endowment-interaction-rate/), [11](../nwsaom/tutorial-11-simulation/), [12](../nwsaom/tutorial-12-estimation-speed/) and [14](../nwsaom/tutorial-14-several-groups/) (as csv files, the 50 pupils cut into three groups).
 
@@ -53,7 +54,8 @@ The core package ships with example networks, so every tutorial and help example
 - **Used in:** [nwergm tutorial 3](../nwergm/tutorial-3-diagnostics/).
 
 ### klas12b: a Dutch school class
-- **What:** 26 students (17 girls, 9 boys) in their first year of secondary school, friendship at four waves three months apart, directed. Networks `klas12b_wave1` to `klas12b_wave4`, plus `klas12b_primary` (same primary school). Attributes: delinquency (four waves), alcohol (waves 2-4), sex, age, ethnicity, religion, school advice.
+- **What:** 26 students (17 girls, 9 boys) in their first year of secondary school, friendship at four waves three months apart, directed. Networks `klas12b_wave1` to `klas12b_wave4`. Attributes: delinquency and alcohol use at wave 4, sex, age, ethnicity, religion.
+- **Not part of nwcommands:** `nwwebuse klas12b` downloads the data set `knecht` from David Schoch's [networkdata collection](schoch/). We know of no licence for these data: check the source and cite it before you pass them on.
 - **Source:** collected by Andrea Knecht (supervised by Chris Baerveldt, University of Utrecht), 2003-2004. Knecht, A. (2008), *Friendship Selection and Friends' Influence*, PhD dissertation, University of Utrecht. Knecht, Snijders, Baerveldt, Steglich and Raub, "Friendship and delinquency: selection and influence processes in early adolescence", *Social Development*, [doi:10.1111/j.1467-9507.2009.00564.x](https://doi.org/10.1111/j.1467-9507.2009.00564.x).
 - **Load:** `nwwebuse klas12b`
 - **Used in:** [nwsaom tutorial 8](../nwsaom/tutorial-8-covariates/) (changing and dyadic covariates).
@@ -69,28 +71,23 @@ The core package ships with example networks, so every tutorial and help example
 ### florentine: Florentine families
 - **What:** 16 Renaissance Florentine families, marriage ties (`flomarriage`, undirected, 20 ties) and business ties (`flobusiness`, undirected, 15 ties). Attributes: wealth and number of priorates.
 - **Source:** Padgett, J. F. (1994), *Marriage and Elite Structure in Renaissance Florence, 1282-1500*, paper delivered to the Social Science History Association; Breiger, R. and Pattison, P. (1986), "Cumulated social roles", *Social Networks* 8, 215-256.
+- **Terms:** published historical data; no licence statement of the collector is known to us, and they are not covered by the GPL-3 of nwcommands. The R package [statnet.data](https://github.com/statnet/statnet.data) distributes the marriage and business ties under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - **Load:** `nwwebuse florentine`
 - **Used in:** the core tutorials [3](../tutorials/03-importing-exporting/), [6](../tutorials/07-manipulating-networks/) and [7](../tutorials/08-centrality/).
 
 ### gang: a London street gang
 - **What:** 54 members of a youth gang, undirected, 133 ties (the reference lists tie types from hanging out to co-offending). Attributes: age, birthplace, residence, arrests, convictions, prison, music.
-- **Source:** collected by James Densley and Thomas Grund. Grund, T. and Densley, J. (2012), *European Journal of Criminology* 9(3), 388-406; Grund, T. and Densley, J. (2014), *Journal of Contemporary Criminal Justice*.
+- **Source:** collected by James Densley and Thomas Grund. Grund, T. and Densley, J. (2012), *European Journal of Criminology* 9(4), 388-406; Grund, T. and Densley, J. (2015), *Journal of Contemporary Criminal Justice* 31(3), 354-370.
+- **Terms:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (credit Grund and Densley), not the GPL-3 of nwcommands.
 - **Load:** `nwwebuse gang`
 - **Used in:** examples in the [command reference](../reference/nwplot).
 
 ### lazega: lawyers in a corporate law firm
 - **What:** 71 lawyers, three directed networks: advice (`lazega_adv`, 892 ties), co-work (`lazega_cow`) and friendship (`lazega_fr`, 575 ties). Attributes: age, gender, office, practice, school, seniority, status, years with the firm; office, practice and status also as numbers with value labels (`officenum`, `practicenum`, `partner`).
 - **Source:** Lazega, E. (2001), *The Collegial Phenomenon*, Oxford University Press; Lazega, E. and van Duijn, M. (1997), *Social Networks* 19, 375-397.
+- **Terms:** public data, free to use (permission of E. Lazega); the study's data are archived at [Sciences Po](https://doi.org/10.21410/7E4/TZU9ZM) under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Not covered by the GPL-3 of nwcommands.
 - **Load:** `nwwebuse lazega`
 - **Used in:** [nwergm tutorials 2](../nwergm/tutorial-2-terms/), [3](../nwergm/tutorial-3-diagnostics/) and [5](../nwergm/tutorial-5-constraints-twomode-operators/).
-
-### mesa: Faux Mesa High
-- **What:** a simulated friendship network of 205 students, undirected, 203 ties, 57 isolates. Attributes: grade, race, sex.
-- **Source:** simulated to match the size and composition of a school in the National Longitudinal Study of Adolescent Health; it is the `faux.mesa.high` example of R's ergm (Hunter, Handcock, Butts, Goodreau and Morris 2008, *Journal of Statistical Software* 24(3)). It is not real survey data.
-- **Cite:** Resnick, M. D. et al. (1997), *JAMA* 278, 823-832 (the study behind the model), and Handcock, M.S., Hunter, D.R., Butts, C.T., Goodreau, S.M., and Morris, M. (2003), statnet: Software tools for the statistical modeling of network data. https://statnet.org.
-- **Licence:** not covered by the GPL-3 licence of nwcommands. R's ergm documentation names [CC BY-NC-ND 2.5](https://creativecommons.org/licenses/by-nc-nd/2.5/); the R package [statnet.data](https://github.com/statnet/statnet.data) distributes the same network and attributes under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Converted to the nwcommands format; ties and attributes as in the source.
-- **Load:** `nwwebuse mesa`
-- **Used in:** [nwergm tutorial 2](../nwergm/tutorial-2-terms/).
 
 ### sampson: Sampson's monastery
 - **What:** 18 novice monks; ranked choices (1 to 3, valued, directed) at three times (`samplk1` to `samplk3`) and a liking ranking (`samplike`, 88 ties). Attributes: faction (Loyal, Turks, Outcasts) and "Cloisterville".
@@ -172,18 +169,19 @@ These show that the commands work on any network.
 ### macaque: cortical areas of the macaque
 - **What:** 45 visuotactile areas of the macaque cortex, directed, 463 ties (a projection from one area to another).
 - **Source:** Negyessy, L., Nepusz, T., Kocsis, L. and Bazso, F. (2006), *European Journal of Neuroscience* 23(7), 1919-1930.
+- **Terms:** [CC BY-SA 2.0 UK](https://creativecommons.org/licenses/by-sa/2.0/uk/), as distributed in the R package igraphdata; not covered by the GPL-3 of nwcommands.
 - **Load:** `nwwebuse macaque`
 
 ### usair: US airports
-- **What:** the 50 busiest US airports, directed, direct routes between them. Attributes: name, city, latitude, longitude, degree in the full US network.
-- **Source and licence:** OpenFlights airport and route databases, [openflights.org/data](https://openflights.org/data), made available under the [Open Database License (ODbL 1.0)](https://opendatacommons.org/licenses/odbl/1-0/). This is a derived database, adapted by Thomas U. Grund (see `usair_full` below for the changes); it is offered under the ODbL, not under the GPL-3 of the code.
+- **What:** the 50 best connected US airports of 2025 (those with direct routes to the most other airports) and the routes among them, directed. Attributes: `Name`, `City`, `Lat`, `Lon` and `degree`, the number of airports an airport is directly tied to in the full network.
+- **Source:** U.S. Bureau of Transportation Statistics, as for `usair_full` below.
 - **Load:** `nwwebuse usair`
 
 ### usair_full: the full US airport network
-- **What:** every US airport with at least one scheduled non-stop domestic route in OpenFlights' route database: 549 airports and 5,450 directed routes (density 0.018). Network `usair_full`, node names are the IATA codes (ATL, DEN, ...). Attributes: `iata`, `name`, `city`, `lat`, `lon` and the out-, in- and total degree (`_outdegree`, `_indegree`, `_degree`). The network falls into three connected components: 541 airports, an Alaska/Aleutian seaplane cluster of 4 and a San Juan Islands seaplane cluster of 4. A real example of a larger, messier network: Anchorage has by far the largest betweenness, and closeness needs `unconnected(max)`.
-- **Source:** OpenFlights, *Airport Database* and *Route Database*, [openflights.org/data](https://openflights.org/data). The page states: "The OpenFlights Airport, Airline, Plane and Route Databases are made available under the Open Database License." and "Any rights in individual contents of the database are licensed under the Database Contents License." (ODbL 1.0, [opendatacommons.org/licenses/odbl/1-0](https://opendatacommons.org/licenses/odbl/1-0/); DbCL 1.0, [opendatacommons.org/licenses/dbcl/1.0](http://opendatacommons.org/licenses/dbcl/1.0/)). The airport data derive from OurAirports and DAFIF and the route data from Airline Route Mapper, which the page calls public domain. The route data are from about 2014: the third party that supplies them stopped updating them in June 2014, so the network is a snapshot and not today's flight schedule.
-- **Changes (derived database):** adapted by Thomas U. Grund. Only airports in the United States with an IATA code were used. A tie runs from the origin to the destination airport if the route database lists at least one route between them; duplicates over airlines were merged and there are no self-loops. Airports without such a route were dropped. Of the original columns the IATA code, name, city, latitude and longitude were kept and the degrees were added. The result is stored in the nwcommands network file format.
-- **Licence and redistribution:** this derived database is made available under the Open Database License 1.0 (ODbL), with attribution to OpenFlights (openflights.org); any database derived from it must again be offered under the ODbL and kept open. It is not covered by the GPL-3 of the code.
+- **What:** the US domestic scheduled passenger network of 2025: 648 airports (including airports in US territories) and 7,702 directed routes. A tie means that US carriers performed at least 52 scheduled passenger departures on the route in 2025, on average one a week. The valued networks `usair_full_passengers` and `usair_full_departures` give the passengers and departures of each route. Node names are the airport codes of the 2025 data (ATL, DEN, ...). Attributes: `iata`, `name`, `city`, `state`, `lat`, `lon` and the out-, in- and total degree. Ignoring direction, the network has six components (627, 8, 6, 3, 2 and 2 airports): a real example of a larger network that is not connected, where closeness needs `unconnected(max)`.
+- **Source:** U.S. Department of Transportation, Bureau of Transportation Statistics, [TranStats](https://www.transtats.bts.gov/): T-100 Domestic Segment (U.S. Carriers), 2025, and the Master Coordinate table, downloaded 30 November 2026.
+- **Terms:** data of a US federal agency; please cite the Bureau of Transportation Statistics. We have not seen a licence statement for these two tables, and none is claimed.
+- **Selection:** scheduled passenger service (class F) with passengers; months and carriers added up for each route; routes with at least 52 departures; names and positions as valid on 31 December 2025. The script `tools/build_usair.do` builds the files; this is not an official product of the agency.
 - **Load:** `nwwebuse usair_full`
 - **Used in:** the book *Network Analysis with Stata* (performance appendix); examples for the centrality commands, `nwcomponents` and `nwcloseness, unconnected(max)`.
 
@@ -203,7 +201,7 @@ The Siena project describes and distributes its example data at [stats.ox.ac.uk/
 | van de Bunt students | no |
 | Zeggelink students | no |
 | van Duijn students | no |
-| Knecht classroom | yes: `nwwebuse klas12b` |
+| Knecht classroom | downloaded from the networkdata collection: `nwwebuse klas12b` (part of the data) |
 | Teenage Friends and Lifestyle Study (the `s50` excerpt and Glasgow) | yes: `nwwebuse s50` and `nwwebuse glasgow` |
 | Baerveldt | no |
 | Harry Potter | yes: `nwwebuse hpotter` |
@@ -213,4 +211,4 @@ Please check the terms of use on the Siena page before you reuse these data.
 
 ## More networks: the networkdata collection
 
-Besides the example data shipped with nwcommands (above), `nwwebuse networkdata` loads the 989 network data sets (2,274 networks) of David Schoch's R package *networkdata*, for example `nwwebuse networkdata karate` or `nwwebuse networkdata southern_women`. nwcommands ships none of these data: each one is downloaded from Schoch's repository when you ask for it and read on your computer with Stata alone (no R needed; the option `withr` of `nwnetworkdata` uses R with the package igraph instead). Every load prints which network was loaded and where the data came from. The [Schoch networkdata](schoch/) page describes every data set with its source and references.
+Besides the example data shipped with nwcommands (above), `nwwebuse` loads the network data sets of David Schoch's R package *networkdata* (989 data sets, 2,274 networks) by their name, for example `nwwebuse karate` or `nwwebuse southern_women`. The data sets of nwcommands come first: `macaque`, `s50` and `sampson` are in both and load the files of nwcommands; `nwwebuse networkdata sampson` loads the collection's. nwcommands ships none of these data: each one is downloaded from Schoch's repository when you ask for it and read on your computer with Stata alone (no R needed; the option `withr` of `nwnetworkdata` uses R with the package igraph instead). Every load prints which network was loaded and where the data came from. The [Schoch networkdata](schoch/) page describes every data set with its source and references.

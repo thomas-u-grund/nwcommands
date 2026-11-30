@@ -58,6 +58,12 @@ program nwsym
 	// real caller of the old one).
 	_opts_oneof "max min sum mean" "mode" "`mode'" 6556
 
+	// pairs with a tie observed in one direction and the other direction missing (said in a note below)
+	local __ngap = 0
+	if "`mode'" != "min" & "`__symdir'" == "true" {
+		mata: st_local("__ngap", strofreal(nw_sym_ngaps(`netobj')))
+	}
+
 	if ("`generate'" != ""){
 		nwduplicate `netname', name(`generate')
 		_nwsyntax
@@ -68,6 +74,9 @@ program nwsym
 		mata: `netobj'->symmetrize("`mode'")
 	}
 	nwsync `netname'
+	if `__ngap' > 0 {
+		di "{txt}{p 4 4 2}(`__ngap' pair(s) with a tie in one direction and a missing value in the other: the observed tie is used){p_end}"
+	}
 	// max and min leave an undirected network as it is
 	if !("`__symdir'" == "false" & inlist("`mode'", "max", "min")) {
 		if "`generate'" != "" _nwdetemporal `generate'

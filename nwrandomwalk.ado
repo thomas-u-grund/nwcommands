@@ -5,6 +5,7 @@ program nwrandomwalk, rclass
 	syntax [anything(name=netname)], TARGET(string) [GENerate(string) replace silent BINary ONEmode SYMmetrize]
 
 	_nwsyntax `netname'
+	_nwmissnote `netname'
 	_nw2guard `netname', cmd(nwrandomwalk) allowone `onemode'
 	local __nw1m = r(copied)
 	local __origname "`netname'"

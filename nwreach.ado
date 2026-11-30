@@ -5,6 +5,7 @@ program nwreach
 	// no-op).
 	syntax [anything(name=reachnet)], [ name(string) xvars sym nwreplace force]
 	_nwsyntax `reachnet', name(reachnet)
+	_nwmissnote `reachnet'
 	_nwvaluednote `reachnet'
 	if r(shown) == 1 {
 		noi di `"`r(msg)'"'

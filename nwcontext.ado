@@ -4,6 +4,7 @@ program nwcontext
 	version 9
 	syntax [anything(name=netname)],  ATTRibute(string) [ stat(string) mode(string) GENerate(string) mat(string) noweight REPlace force ]
 	_nwsyntax `netname', max(1)
+	_nwmissnote `netname'
 	// the statistics use the values as numbers, except the most common value (mode, modeego), which also takes text;
 	// a string variable was read as all missing and gave an empty variable without an error (3.20.1)
 	confirm variable `attribute'

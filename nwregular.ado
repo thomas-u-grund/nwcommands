@@ -5,6 +5,7 @@ program nwregular, rclass
 	syntax [anything(name=netname)] , GENerate(string) [replace silent]
 
 	_nwsyntax `netname'
+	_nwmissnote `netname'
 	_nw2guard `netname', cmd(nwregular)
 
 	capture confirm variable `generate', exact

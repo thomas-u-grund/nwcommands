@@ -49,6 +49,7 @@ program nwbackbone, rclass
 	}
 
 	_nwsyntax `netname', max(1)
+	_nwmissnote `netname'
 	if `nodes' < 3 {
 		di "{err}The network needs at least 3 nodes."
 		exit 198

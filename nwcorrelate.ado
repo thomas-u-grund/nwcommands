@@ -54,6 +54,7 @@ program nwcorrelate_nodes
 	// _nwsyntax exports a local named directed: keep the options under other names
 	local _ud_opts `undirected' `directed'
 	_nwsyntax `netname'
+	_nwmissnote `netname', other
 	_nw2guard `netname', cmd(nwcorrelate)
 	// the node-by-node correlations are computed with about 25 dense n x n matrices at once (5,000 nodes: 10 s and
 	// 5.1 GB; 10,000 nodes: more than 12 GB), so a larger network is refused before any of them is allocated
@@ -190,6 +191,8 @@ unw_defs
 	}
 	
 	_nwsyntax `netname2'
+	_nwmissnote `netname1', pairs
+	_nwmissnote `netname2', pairs
 	local netnodes2 `nodes'
 	local netobj2 `netobj'
 	

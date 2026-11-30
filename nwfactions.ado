@@ -17,6 +17,7 @@ program nwfactions, rclass
 	}
 
 	_nwsyntax `netname'
+	_nwmissnote `netname'
 	_nw2guard `netname', cmd(nwfactions)
 	_nwsymguard `netname', cmd(nwfactions) `symmetrize'
 	local __symmsg `"`r(msg)'"'

@@ -107,6 +107,33 @@ program nwwebuse
 	local path = "\$nwwebpath"
 	local thispath = "`path'"
 	local webname = subinstr("`anything'", ".dta","",99)
+	// The Knecht classroom (klas12b) is not part of nwcommands: it is downloaded from the networkdata collection.
+	// A source set by the user (nwwebuse set) is used as before.
+	if "`webname'" == "klas12b" & inlist("`thispath'", "`default'", "`github'") {
+		_nwwebuse_klas12b, `options'
+		capture qui nwload, labelonly
+		exit
+	}
+	// The airport networks are built from data of the US Bureau of Transportation Statistics and are in files of their
+	// own; usair.nwdta and usair_full.nwdta (from OpenFlights) stay on the server unchanged for older versions.
+	if inlist("`webname'", "usair", "usair_full") & inlist("`thispath'", "`default'", "`github'") {
+		local webname "`webname'_bts"
+	}
+	// A name that nwcommands has no data set of, but the networkdata collection does, is loaded from the collection
+	// ("nwwebuse karate"). The names of the package's own files come first (macaque, s50 and sampson are in both), so
+	// that they always load the same data; the list holds the .nwdta and .dta files of data/.
+	local __own "baerveldt baerveldt_pupils bla chesapeake czech czech_pupils davis example1 florentine ftdirectors_se gahuku gang gang2 glasgow glasgow_edge hpotter institutions kapferer klas12b lazega macaque manufacturing manufacturing_nodes mesa mynet1 s50 sampson senate114 senate93 stockholm test thomas usair usair_bts usair_full usair_full_bts usmap usstates zachary"
+	local __isown : list webname in __own
+	if !`__isown' & wordcount(`"`webname'"') == 1 & inlist("`thispath'", "`default'", "`github'") {
+		local __known 0
+		capture nwnetworkdata known `webname'
+		if !_rc local __known = r(known)
+		if `__known' {
+			if trim(`"`options'"') != "" nwnetworkdata `webname', `options'
+			else nwnetworkdata `webname'
+			exit
+		}
+	}
 	if substr("`webname'",1,4) == "http" {
 		nwuse `webname', `options'
 	}
@@ -134,4 +161,39 @@ program nwwebuse
 	// `nwload''s own "no current network" error as if this command had
 	// failed.
 	capture qui nwload, labelonly
+end
+
+capture program drop _nwwebuse_klas12b
+program _nwwebuse_klas12b
+	// nwnetworkdata knecht, with the network and variable names that nwwebuse klas12b has used
+	syntax [, nwclear NWAPPend clear *]
+	if "`nwappend'" != "" {
+		forvalues w = 1/4 {
+			capture _nwsyntax klas12b_wave`w', max(1) other(__kl)
+			if !_rc {
+				di as err "{p 0 0 2}a network {bf:klas12b_wave`w'} is already in memory{p_end}"
+				exit 110
+			}
+		}
+	}
+	nwnetworkdata knecht, `nwclear' `nwappend' `clear' name(klas12b_wave) `options'
+	quietly forvalues w = 1/4 {
+		nwrename klas12b_wave_`w' klas12b_wave`w'
+	}
+	// the source has one tie of a pupil to themselves (wave 2)
+	tempname __klm
+	_nwsyntax klas12b_wave2, max(1)
+	mata: `__klm' = *(`netobj'->get_matrix()); _diag(`__klm', 0)
+	quietly nwreplacemat klas12b_wave2, newmat(`__klm') nosync
+	mata: mata drop `__klm'
+	_nwsyntax klas12b_wave2, max(1)
+	mata: `netobj'->set_selfloop(0)
+	if "`nwappend'" == "" {
+		capture rename gender sex
+		capture rename ethnic ethnicity
+		capture rename deli delinq4
+		capture rename alcohol alcohol4
+	}
+	_nwsyntax klas12b_wave4, max(1)
+	di as txt "{p 0 0 2}(klas12b is not part of nwcommands: the data come from David Schoch's networkdata collection (data set {bf:knecht}), see {help netexample##klas12b}. They hold friendship at four waves, sex, age, ethnicity and religion, and delinquency and alcohol use at wave 4 only; there is no primary-school network. The self-tie in wave 2 is removed.){p_end}"
 end

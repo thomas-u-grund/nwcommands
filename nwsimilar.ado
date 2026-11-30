@@ -6,6 +6,7 @@ program nwsimilar
 	// named the same as any of _nwsyntax's other exports, so calling it
 	// directly is a safe, direct simplification.
 	_nwsyntax `netname'
+	_nwmissnote `netname', other
 	_nwdenseguard, command(nwsimilar) nodes(`nodes') copies(9) alternative(The result is a network with a tie for every pair of nodes. Compute it for a part of the network (nwsubset, nwego, nwkeepnodes) or take the ties with nwtoedge, compress into other software.) `force'
 
 	// Naming consistency (moderate-severity pass, generators_derived

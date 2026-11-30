@@ -9,8 +9,26 @@ versions follow [Semantic Versioning](https://semver.org/). The model families h
 **Summary.** Missing values are handled the same way across the commands that use node attributes, two wrong results
 with missing data are fixed, and text attributes are accepted in two more places.
 
+### Missing ties
+- More commands say how they treat missing ties, with their number: most count them as 0, `nwtabulate` and
+  `nwcorrelate` of two networks leave the pairs out, and a few calculations (`nwsimilar`, `nwdissimilar`, `nwconcor`,
+  `nwcoreperiphery`, `nwcorrelate` of nodes) say that the result is not the same as with 0. Results are unchanged.
+
 ### Example data
 
+- `nwwebuse` finds the networkdata collection by name: `nwwebuse karate` loads from the collection when nwcommands has
+  no data set of that name. The data sets of nwcommands come first (`macaque`, `s50` and `sampson` are in both).
+- New US airport data: `nwwebuse usair` and `usair_full` now load networks built from 2025 data of the US Bureau of
+  Transportation Statistics (648 airports, 7,702 routes with at least 52 scheduled passenger departures; passenger and
+  departure counts as valued networks), in place of the OpenFlights networks of about 2014. **Results on these networks
+  change.** The old files stay on the server for earlier versions.
+- `nwwebuse klas12b` now downloads the Dutch school class from the networkdata collection (data set `knecht`) with
+  the same network names; the four friendship networks are the same as before. Delinquency and alcohol use are there
+  for wave 4 only, and school advice and the network `klas12b_primary` are not. The data are no longer an example
+  data set of nwcommands.
+- Faux Mesa High (`mesa`) is no longer a documented example data set; `nwwebuse mesa` still works.
+- `help netexample`, `NOTICE.md` and the website state the terms of more data sets (gang: CC BY 4.0; lazega: CC BY-SA
+  4.0; macaque: CC BY-SA 2.0 UK; florentine and glasgow: no licence statement known).
 - The example network `chesapeake` is rebuilt from the R package enaR (GPL-3) instead of a copy that traced back
   to the Pajek data collection. Flows, biomass and node types are unchanged. The node names are those of enaR, with
   capitals and in full ("Sediment Particulate Carbon" instead of "sediment particulate orga"), so the node order
@@ -18,6 +36,12 @@ with missing data are fixed, and text attributes are accepted in two more places
   two.
 
 ### Results that change (only where values are missing)
+- Directed networks with missing ties: `nwsym` (modes `max`, `mean` and `sum`), `nwdyads` and the commands that
+  make a symmetric view of a directed network (`symmetrize` options, `nwshared` and `nwspectral` on directed
+  networks, `nwcug` with dyad statistics) lost a tie that was observed in one direction when the other direction was
+  missing. The observed tie is now used; `nwsym` says for how many pairs. A pair with both directions missing, or one
+  missing and no tie in the other, stays missing in `nwsym`. `mode(min)` is unchanged. Results on data without
+  missing ties do not change.
 - `nwqap, qapspp` with missing ties or attribute values: the observed t statistics and p-values were wrong (the
   routine assumed that only the diagonal is missing). They now match the linear regression on the pairs where
   everything is observed.

@@ -1,46 +1,57 @@
 cscript
 
-* Full US airport network usair_full (OpenFlights, ODbL): counts, components, attributes.
-* Loaded from the local data folder with nwuse (the code path of nwwebuse).
-* Run from the repository root.
+* US airport networks from BTS T-100 2025 (usair_full_bts, usair_bts): counts, components, attributes. Loaded from the local data folder. Run from the repository root.
 
 do unw_core.do
 
-nwuse data/usair_full, nwclear
-nwset
-assert `"`r(nets)'"' == " usair_full"
+nwuse data/usair_full_bts, nwclear
+nwds
+assert wordcount("`r(netlist)'") == 3
+* the binary network is the current one
+nwsummarize
+assert "`r(name)'" == "usair_full" | r(arcs) == 7702
 nwsummarize usair_full
-assert r(nodes) == 549
-assert r(arcs) == 5450
+assert r(nodes) == 648
+assert r(arcs) == 7702
 assert "`r(directed)'" == "true"
 assert "`r(mode2)'" == "false"
+nwsummarize usair_full_passengers
+assert r(arcs) == 7702
 
-* attributes
-foreach v in iata name city lat lon {
+foreach v in iata name city state lat lon {
 	confirm variable `v'
 }
 assert iata == _nwnode
-assert name != "" & city != ""
-qui count if _nwnode == "ATL"
-assert r(N) == 1
-assert name == "Hartsfield Jackson Atlanta International Airport" if _nwnode == "ATL"
-assert city == "Atlanta" if _nwnode == "ATL"
+assert name != "" & city != "" & state != "" & !missing(lat, lon)
+assert strpos(name, "Atlanta") if _nwnode == "ATL"
 
-* three connected components: 541, 4 and 4 airports
 nwcomponents usair_full, generate(comp) weak
-qui tab comp
-assert r(r) == 3
-qui count if comp == 1
-assert r(N) == 541
-qui count if comp != 1
-assert r(N) == 8
+bysort comp: generate size = _N
+qui levelsof comp
+assert r(r) == 6
+qui count if size == 627
+assert r(N) == 627
+sort _nwnode
 
-* degrees stored in the file agree with the network
+* the stored degrees agree with the network
 nwdegree usair_full, generate(od id)
 assert od == _outdegree & id == _indegree
 assert _degree == _outdegree + _indegree
-qui sum _degree
-assert r(max) == 305
-assert _degree == 305 if _nwnode == "ATL"
+
+* every route has at least 52 departures, and the valued networks have the same ties
+nwtomata usair_full, mat(A)
+nwtomata usair_full_departures, mat(D)
+nwtomata usair_full_passengers, mat(P)
+mata: _diag(A, 0); _diag(D, 0); _diag(P, 0)
+mata: assert(A == (D :> 0)); assert(A == (P :> 0)); assert(min(select(vec(D), vec(D) :> 0)) >= 52)
+
+nwuse data/usair_bts, nwclear
+nwsummarize usair
+assert r(nodes) == 50
+assert r(arcs) == 1886
+foreach v in Name City Lat Lon degree {
+	confirm variable `v'
+}
+assert degree <= 191
 
 display "test_usair_full_data: PASS"
