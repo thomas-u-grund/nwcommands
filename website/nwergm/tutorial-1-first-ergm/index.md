@@ -20,7 +20,7 @@ could plausibly have *generated* it, and estimates that process from the data.
 ## Installing nwergm
 
 `nwergm` is its own package (GPL-3), separate from the core `nwcommands`. Install the core first
-(see [Installation & Setup](../01-installation-setup/)), then the model packages:
+(see [Installation & Setup](/tutorials/01-installation-setup/)), then the model packages:
 
 ```stata
 nwinstall, models

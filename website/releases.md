@@ -34,7 +34,7 @@ The current version of each package and every release, newest first. Each entry 
 
 **A do-file may now stop** when it reuses a name that it types. A network that you name is only overwritten with `replace`: commands that used to choose another name such as `x_1` now stop, and so do the few cases that overwrote without asking. Add `replace` or choose another name. When a default name is taken, `nwreach`, `nwshared`, `nwsimmelian`, `nwbridges` and `nwbackbone` use the next free one. No statistic changes.
 
-New: one rule for naming results. `name()` names a new network or graph, `generate()` names new Stata variables, and the older spellings keep working; see the help page [nwoptions](/reference/nwoptions/). `ntimes()` can be run again with the default names. `replace` is accepted by more commands. Fixes for `nw2clustering, generate()`, `nwhomophily` and `nwdyadprob` with very unequal weights, `nwrename` when names are swapped, and `nw2set, clear`.
+New: one rule for naming results. `name()` names a new network or graph, `generate()` names new Stata variables, and the older spellings keep working; see the help page [nwoptions](/reference/nwoptions). `ntimes()` can be run again with the default names. `replace` is accepted by more commands. Fixes for `nw2clustering, generate()`, `nwhomophily` and `nwdyadprob` with very unequal weights, `nwrename` when names are swapped, and `nw2set, clear`.
 
 **nwergm 1.17.0** ([release notes](https://github.com/thomas-u-grund/nwergm/releases/tag/v1.17.0)). **A do-file may now stop:** `nwergm simulate` with `generate()` stops when one of the networks, or the frame of `output(stats)`, exists. Add `replace`, as a loop or a do-file that runs twice with the same names now has to. The default names are overwritten as before. New options `name()` (the same as `generate()`) and `replace`. Fixed: a draw from a fit could delete a network whose name began with the name of the draw. Estimates do not change.
 
@@ -71,7 +71,7 @@ The core Mata library is rebuilt. The other model packages need no update: their
 
 Results that change: networks whose nodes have the same names now share one node order. Before, networks that listed the same names in different orders were compared row by row, without a message, so `nwcorrelate`, `nwqap`, `nwgenerate`, `nwreplace` and the network covariates and waves of the models could give wrong results. `nwqap, qapspp` now follows Dekker, Krackhardt and Snijders (2007), as `sna::netlm`, so its p-values differ. On data that were not in node order, `nwexpand`, `nwassortativity`, `nwmodularity`, `nwdiffuse`, `nwgenerate`, `nwname, newlabsfromvar()` and `nwspmatrix` gave wrong results.
 
-New: the help page [nwattributes](/reference/nwattributes/) explains how the rows of the data belong to the nodes. A note says when rows get node names by position. In `nwplot, interactive` the node labels are readable in small windows, with a slider for their size.
+New: the help page [nwattributes](/reference/nwattributes) explains how the rows of the data belong to the nodes. A note says when rows get node names by position. In `nwplot, interactive` the node labels are readable in small windows, with a slider for their size.
 
 **nwsaom 1.9.3** ([release notes](https://github.com/thomas-u-grund/nwsaom/releases/tag/v1.9.3)). A negative diagonal element of the derivative matrix is treated as in RSiena, with a note that names the parameter; standard errors change only in these cases. A note for `ownx(primcompress)` with a large parameter.
 
@@ -716,7 +716,7 @@ All five were tested on macOS with Stata 17, 18 and 19 (the full test suites), a
 
 ### 11 November 2026: nwcommands 3.19.0
 
-**nwcommands 3.19.0** ([release notes](https://github.com/thomas-u-grund/nwcommands/releases/tag/v3.19.0)). The example data sets now come from [nwcommands.org/examples](https://nwcommands.org/examples/) (GitHub stays the fallback), so their addresses in the output are short. Two fixes: a row with a missing receiver in an edge list now keeps that person as a node without ties (an isolate), with the right number of ties; and `nwimport` reads Pajek files without vertex lines. Long notes and messages wrap between words instead of being cut in the middle of a word. Results do not change.
+**nwcommands 3.19.0** ([release notes](https://github.com/thomas-u-grund/nwcommands/releases/tag/v3.19.0)). The example data sets now come from `nwcommands.org/examples` (GitHub stays the fallback), so their addresses in the output are short. Two fixes: a row with a missing receiver in an edge list now keeps that person as a node without ties (an isolate), with the right number of ties; and `nwimport` reads Pajek files without vertex lines. Long notes and messages wrap between words instead of being cut in the middle of a word. Results do not change.
 
 <a id="nwcommands-3-18-0"></a>
 
