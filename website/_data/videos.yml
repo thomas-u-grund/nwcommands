@@ -94,3 +94,11 @@ rem:
   title: "Relational event models"
   length: "3:14"
   about: "Why this sender picks this receiver at each event, from time-stamped events, with nwrem."
+# the trailer: on the home page only, not part of the playlists
+trailer:
+  id: "8B-OyeWV0Ig"
+  # its thumbnail already shows a play button
+  own_button: true
+  title: "Network Analysis in Stata with nwcommands"
+  length: "0:22"
+  about: "A short look at nwcommands, the free package for network analysis in Stata."
