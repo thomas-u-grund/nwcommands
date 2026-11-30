@@ -1,3 +1,4 @@
+f _nwappenddata.ado
 f _nwposnote.ado
 f _nwrestorenames.ado
 f _nwrowalign.ado

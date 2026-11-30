@@ -38,4 +38,4 @@ A {it:newnetname} is a new {it:{help netname}}, such as
    {help netname}, {help nwoptions} (naming results: {opt name()}, {opt generate()}, {opt replace})
 
 {hline}
-{pstd}{it:nwcommands version 3.41.0, 30 November 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.42.0, 30 November 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

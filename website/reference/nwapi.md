@@ -160,4 +160,4 @@ Catch an error
 
 ---
 
-*nwcommands version 3.39.0, 26 November 2026* ([check your installed version](nwversion))
+*nwcommands version 3.42.0, 30 November 2026* ([check your installed version](nwversion))

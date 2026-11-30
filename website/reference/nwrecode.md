@@ -16,7 +16,7 @@ Recode a network
 ```stata
 nwrecode [netlist] (rule) 
 [(rule) ...]
-[, generate(newnetlist) prefix(str) test]
+[, name(newnetlist) replace prefix(str) test]
 where the most common forms for rule are
 +----------------+-------------+---------------------------+
 | rule           | Example     | Meaning                   |
@@ -50,9 +50,9 @@ For exactly this case, [nwdichotomize](nwdichotomize) is a thin, more directly d
 
 - dlgtab:Options
 
-`generate`(*[newnetlist](newnetname)*) specifies the names of the network(s) that will contain the transformed dyads.  `into()` is a synonym for `generate()`.
+`name`(*[newnetlist](newnetname)*) specifies the names of the network(s) that will contain the transformed dyads. A name that is in use is an error: add `replace` to overwrite that network, or choose another name. The same holds for the names made with `prefix()`. `generate()` and `into()` are older spellings of `name()` (see [nwoptions](nwoptions)).
 
-If generate() is not specified, the input networks are overwritten; Overwriting networks is dangerous (you cannot undo changes), so we strongly recommend specifying `generate()`.
+If `name()` is not specified, the input networks are overwritten. Overwriting networks is dangerous (you cannot undo changes), so we strongly recommend specifying `name()`.
 
 `prefix(str)` specifies that the recoded networks be returned in new networks formed by prefixing the names of the original networks with *str*.
 
@@ -81,7 +81,7 @@ List the network adjacency matrix
 For *gang*, change 1 to 5, leave all other values unchanged, and store the results in `nx`
 
 ```stata
-. nwrecode gang (1 = 5), generate(nx)
+. nwrecode gang (1 = 5), name(nx)
 ```
 List the network adjacency matrix
 
@@ -91,7 +91,7 @@ List the network adjacency matrix
 For *gang*, swap 1 and 2, and store the results in `nx1`
 
 ```stata
-. nwrecode gang (1 = 2) (2 = 1), generate(nx1)
+. nwrecode gang (1 = 2) (2 = 1), name(nx1)
 ```
 List the network adjacency matrix
 
@@ -101,7 +101,7 @@ List the network adjacency matrix
 For *gang*, collapse 1 and 2 into 1, change 3 through 4 to 2, and store the results in `nx2`
 
 ```stata
-. nwrecode gang (1 2 = 1) (3/4 = 2), generate(nx2)
+. nwrecode gang (1 2 = 1) (3/4 = 2), name(nx2)
 ```
 List the network adjacency matrix
 
@@ -126,4 +126,4 @@ List the network adjacency matrices
 
 ---
 
-*nwcommands version 3.39.0, 26 November 2026* ([check your installed version](nwversion))
+*nwcommands version 3.42.0, 30 November 2026* ([check your installed version](nwversion))

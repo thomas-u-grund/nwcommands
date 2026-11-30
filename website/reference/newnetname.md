@@ -33,8 +33,8 @@ A *newnetname* is the name of a network that does not exist yet. A *newnetname* 
 
 ## See also
 
-- [netname](netname)
+- [netname](netname), [nwoptions](nwoptions) (naming results: `name()`, `generate()`, `replace`)
 
 ---
 
-*nwcommands version 3.39.0, 26 November 2026* ([check your installed version](nwversion))
+*nwcommands version 3.42.0, 30 November 2026* ([check your installed version](nwversion))

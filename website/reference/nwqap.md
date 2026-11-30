@@ -25,6 +25,7 @@ typeoptions(regoptions)
 detail
 save(filename)
 predict(newnetname)
+replace
 plot
 name(string)
 gsaving(filename)
@@ -43,6 +44,7 @@ force]
 | `detail` | display details of regression results and the permutation progress lines |
 | `save`(*`filename`*) | save coefficients from permutations in file |
 | `predict(newnetname)` | store the fitted dyad-level values (from **type()**'s own default prediction, e.g. Pr(y=1) for **logit**/**probit**, the fitted mean for **regress**) as a new valued network |
+| `replace` | with `predict()`: overwrite a network of that name if it exists; see [nwoptions](nwoptions) |
 | `plot` | Draw one histogram panel per coefficient (including the constant), each with a dashed reference line at the observed coefficient against its own `permutations()` null draws - the same comparison R's **sna::plot.qaptest()** draws, generalized to every coefficient in the regression |
 | `name(string)` | Name for the combined graph created by `plot`; default = **qap** |
 | `gsav:ing(filename)` | Save the graph (not `save()`, which saves the permutation data) to a `.gph` file; an existing file is replaced |
@@ -142,7 +144,7 @@ This example shows that two individuals are more likely to be friends at time2 (
 
 ## Stored results
 
-`nwqap` is an **eclass** command: results are posted with `ereturn`, so `estimates store`, `estimates table`, and other standard postestimation commands that only need *e(b)*/*e(V)* (e.g. `test`, `lincom`) work as usual. *e(V)* is a diagonal matrix built from each coefficient's own QAP-permutation variance, not a classical OLS/logit covariance matrix - dyadic network data violates the independent- observations assumption those classical formulas require, which is the entire reason QAP permutation testing exists in the first place. The data set holds one row per node, not per dyad, so fitted values cannot be stored in a variable: after `nwqap`, `predict` *newnetname* stores the dyad-level fitted values of the last model as a new valued network (the same as `predict(newnetname)` at estimation time; the values are kept in memory until the next `nwqap`, and `predict` takes no variable name, `if`, `in` or options).
+`nwqap` is an **eclass** command: results are posted with `ereturn`, so `estimates store`, `estimates table`, and other standard postestimation commands that only need *e(b)*/*e(V)* (e.g. `test`, `lincom`) work as usual. *e(V)* is a diagonal matrix built from each coefficient's own QAP-permutation variance, not a classical OLS/logit covariance matrix - dyadic network data violates the independent- observations assumption those classical formulas require, which is the entire reason QAP permutation testing exists in the first place. The data set holds one row per node, not per dyad, so fitted values cannot be stored in a variable: after `nwqap`, `predict` *newnetname* stores the dyad-level fitted values of the last model as a new valued network (the same as `predict(newnetname)` at estimation time; the values are kept in memory until the next `nwqap`, and `predict` takes no variable name, `if` or `in`; its only option is `replace`, to overwrite a network of that name).
 
 - **Scalars**
 - **e(N)** --- number of dyad-level observations
@@ -169,4 +171,4 @@ This example shows that two individuals are more likely to be friends at time2 (
 
 ---
 
-*nwcommands version 3.40.0, 29 November 2026* ([check your installed version](nwversion))
+*nwcommands version 3.42.0, 30 November 2026* ([check your installed version](nwversion))

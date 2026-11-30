@@ -20,6 +20,7 @@ nwsimilar
 type(type)
 context(context)
 name(newnetname)
+replace
 xvars
 force]
 ```
@@ -29,6 +30,7 @@ force]
 | `type`(*[type](nwsimilar)*) | Type of similarity between two nodes; default = pearson |
 | `context`(*[context](nwsimilar)*) | Context definition for similarity calculation; default = both (alias: `mode()`, kept for backward compatibility - [nwdissimilar](nwdissimilar), this command's own sibling, uses `context()` for the identical concept) |
 | `name`(*[newnetname](newnetname)*) | Name of the new similarity network; default = *_similar* |
+| `replace` | overwrite a network of the name given in `name()` if it exists (without it, a name in use is an error); see [nwoptions](nwoptions) |
 | `xvars` | Generate Stata variables for the network |
 | `force` | Run the command although its matrices would not fit in memory (it stops with r(484) above about 12,900 nodes otherwise) |
 
@@ -93,4 +95,4 @@ The result is a dense *n*-by-*n* valued network. 5,000 nodes need about 1.9 GB, 
 
 ---
 
-*nwcommands version 3.39.0, 26 November 2026* ([check your installed version](nwversion))
+*nwcommands version 3.42.0, 30 November 2026* ([check your installed version](nwversion))

@@ -24,9 +24,9 @@ replace]
 
 | | |
 |---|---|
-| `name(newnetname)` | Save as new network; default *_shared* |
+| `name(newnetname)` | Save as new network; default *_shared*, or the next free name when that is taken |
 | `undirected` | Treat all ties as undirected for calculation |
-| `replace` | if a network named *newnetname* already exists, drop it and use this name anyway (alias: `nwreplace`) |
+| `replace` | overwrite the network named in `name()`, or the default *_shared* (`nwreplace` is an older spelling); see [nwoptions](nwoptions) |
 
 ## Description
 
@@ -54,4 +54,4 @@ The two-step paths i -> k -> j are listed from the stored ties (the sum over k o
 
 ---
 
-*nwcommands version 3.39.0, 26 November 2026* ([check your installed version](nwversion))
+*nwcommands version 3.42.0, 30 November 2026* ([check your installed version](nwversion))

@@ -29,7 +29,7 @@ force]
 | `measure(common\|jaccard\|dice\|cosine\|adamicadar)` | Which similarity index to compute; default = *jaccard* |
 | `name(newnetname)` | Name of the new similarity network; default = *simindex* |
 | `xvars` | Generate Stata variables for the new network |
-| `replace` | Replace an existing network of the same name; without it a free name is used and a warning is shown |
+| `replace` | overwrite a network of the name given in `name()` if it exists; without it a name in use is an error |
 | `force` | Run the command although its matrices would not fit in memory (it stops with r(484) above about 17,300 nodes otherwise) |
 
 ## Description
@@ -91,4 +91,4 @@ Adamic, L.A., Adar, E. (2003). Friends and neighbors on the Web. *Social Network
 
 ---
 
-*nwcommands version 3.39.0, 26 November 2026* ([check your installed version](nwversion))
+*nwcommands version 3.42.0, 30 November 2026* ([check your installed version](nwversion))

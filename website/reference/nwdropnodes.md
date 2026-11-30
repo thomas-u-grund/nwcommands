@@ -20,7 +20,8 @@ nwdropnodes
 nodes(nodeid1... or nodelab1...)
 keepmat(matamatrix)
 attributes(varlist)
-generate(newnetname)
+name(newnetname)
+replace
 netonly
 xvars]
 ```
@@ -31,7 +32,8 @@ xvars]
 | `nodes`(*[nodelab1...](nodeid)*) | List of [nodelab's](nodeid) to be dropped |
 | `keepmat`(*matamatrix*) | Mata *nodes* x 1 matrix; 0 = drop, 1 = keep; a matrix of another size is an error |
 | `attributes(varlist)` | Attribute variables that are included in the drop |
-| `generate(newnetname)` | Generates a new network and does not overwrite the original network |
+| `name(newnetname)` | Make a new network and keep the original as it was. `generate()` is the older spelling of `name()` and still works; see [nwoptions](nwoptions) |
+| `replace` | with `name()`: overwrite a network of that name if it exists |
 | `netonly` | Only drops the network, but keeps all Stata variables |
 | `xvars` | Generate Stata variables for the network |
 
@@ -39,7 +41,7 @@ xvars]
 
 Drops nodes from a network. The nodes that are to be dropped can be either specifified by their [nodeid](nodeid) or by their [nodelab](nodeid) in option **nodes()**. Alternatively, one can also drop nodes based on a mata matrix.
 
-By default, the command overwrites the original network. This cannot be undone. Hence, it is recommended to specify option **generate()**, which generates a new network instead and keeps the original network as it was.
+By default, the command overwrites the original network. This cannot be undone. Hence, it is recommended to specify option **name()**, which makes a new network instead and keeps the original network as it was.
 
 Drop the first three nodes of network *flomarriage* and save it as network *flomarriage_reduced*:
 
@@ -47,7 +49,7 @@ Drop the first three nodes of network *flomarriage* and save it as network *flom
 . nwwebuse florentine, nwclear
 ```
 ```stata
-. nwdropnodes flomarriage, nodes(1/3) generate(flomarriage_reduced)
+. nwdropnodes flomarriage, nodes(1/3) name(flomarriage_reduced)
 ```
 Drop the nodes "medici" and "pucci":
 
@@ -92,4 +94,4 @@ A network held as stored ties stays so: the ties between the remaining nodes are
 
 ---
 
-*nwcommands version 3.39.0, 26 November 2026* ([check your installed version](nwversion))
+*nwcommands version 3.42.0, 30 November 2026* ([check your installed version](nwversion))

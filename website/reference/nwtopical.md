@@ -107,6 +107,7 @@ search_exclude: false
 - **[nwkeep](nwkeep)** --- Keep networks or nodes
 - **[nwkeepnodes](nwkeepnodes)** --- Keep nodes of a network
 - **[nwnoderename](nwnoderename)** --- Rename a single node in a network
+- **[nwoptions](nwoptions)** --- Options that many commands share
 - **[nwpreserve](nwpreserve)** --- Preserve and restore network data
 - **[nwproject](nwproject)** --- One-mode projection of a two-mode network (alias for nw2project)
 - **[nwrecode](nwrecode)** --- Recode a network
@@ -267,4 +268,4 @@ The statistical network models are separate packages that need the core. Install
 
 ---
 
-*nwcommands version 3.39.0, 26 November 2026* ([check your installed version](nwversion))
+*nwcommands version 3.42.0, 30 November 2026* ([check your installed version](nwversion))

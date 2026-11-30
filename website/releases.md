@@ -13,9 +13,9 @@ The current version of each package and every release, newest first. Each entry 
 
 | Package | Current version | Released | Release notes | Package page |
 |---|---|---|---|---|
-| **nwcommands** | 3.41.0 | 30 November 2026 | [all releases of nwcommands](https://github.com/thomas-u-grund/nwcommands/releases) | [nwcommands](../nwcommands/) |
-| **nwsaom** | 1.10.0 | 30 November 2026 | [all releases of nwsaom](https://github.com/thomas-u-grund/nwsaom/releases) | [nwsaom](../nwsaom/) |
-| **nwergm** | 1.16.1 | 24 November 2026 | [all releases of nwergm](https://github.com/thomas-u-grund/nwergm/releases) | [nwergm](../nwergm/) |
+| **nwcommands** | 3.42.0 | 30 November 2026 | [all releases of nwcommands](https://github.com/thomas-u-grund/nwcommands/releases) | [nwcommands](../nwcommands/) |
+| **nwsaom** | 1.10.1 | 30 November 2026 | [all releases of nwsaom](https://github.com/thomas-u-grund/nwsaom/releases) | [nwsaom](../nwsaom/) |
+| **nwergm** | 1.17.0 | 30 November 2026 | [all releases of nwergm](https://github.com/thomas-u-grund/nwergm/releases) | [nwergm](../nwergm/) |
 | **nwdynam** | 1.11.2 | 26 November 2026 | [all releases of nwdynam](https://github.com/thomas-u-grund/nwdynam/releases) | [nwdynam](../nwdynam/) |
 | **nwrem** | 1.7.2 | 23 November 2026 | [all releases of nwrem](https://github.com/thomas-u-grund/nwrem/releases) | [nwrem](../nwrem/) |
 | **nwalaam** | 1.4.1 | 30 November 2026 | [all releases of nwalaam](https://github.com/thomas-u-grund/nwalaam/releases) | [nwalaam](../nwalaam/) |
@@ -23,6 +23,24 @@ The current version of each package and every release, newest first. Each entry 
 | **nwsbm** | 1.1.1 | 29 November 2026 | [all releases of nwsbm](https://github.com/thomas-u-grund/nwsbm/releases) | [nwsbm](../nwsbm/) |
 
 ## All releases
+
+<a id="nwcommands-3-42-0"></a>
+<a id="nwergm-1-17-0"></a>
+<a id="nwsaom-1-10-1"></a>
+
+### 30 November 2026: nwcommands 3.42.0, nwergm 1.17.0, nwsaom 1.10.1
+
+**nwcommands 3.42.0** ([release notes](https://github.com/thomas-u-grund/nwcommands/releases/tag/v3.42.0)). Please update: this release fixes a bug that **could delete a network**. A command could take the name of a new network for an abbreviation of an existing one. With only `friends2014` in memory, `nwgenerate friends = ..., replace` deleted `friends2014`.
+
+**A do-file may now stop** when it reuses a name that it types. A network that you name is only overwritten with `replace`: commands that used to choose another name such as `x_1` now stop, and so do the few cases that overwrote without asking. Add `replace` or choose another name. When a default name is taken, `nwreach`, `nwshared`, `nwsimmelian`, `nwbridges` and `nwbackbone` use the next free one. No statistic changes.
+
+New: one rule for naming results. `name()` names a new network or graph, `generate()` names new Stata variables, and the older spellings keep working; see the help page [nwoptions](/reference/nwoptions/). `ntimes()` can be run again with the default names. `replace` is accepted by more commands. Fixes for `nw2clustering, generate()`, `nwhomophily` and `nwdyadprob` with very unequal weights, `nwrename` when names are swapped, and `nw2set, clear`.
+
+**nwergm 1.17.0** ([release notes](https://github.com/thomas-u-grund/nwergm/releases/tag/v1.17.0)). **A do-file may now stop:** `nwergm simulate` with `generate()` stops when one of the networks, or the frame of `output(stats)`, exists. Add `replace`, as a loop or a do-file that runs twice with the same names now has to. The default names are overwritten as before. New options `name()` (the same as `generate()`) and `replace`. Fixed: a draw from a fit could delete a network whose name began with the name of the draw. Estimates do not change.
+
+**nwsaom 1.10.1** ([release notes](https://github.com/thomas-u-grund/nwsaom/releases/tag/v1.10.1)). `estat simulate` and `nwsaom simulate` accept `name()` as another spelling of `generate()`. Estimates do not change.
+
+The core Mata library and the plugins are unchanged. The other model packages need no update.
 
 <a id="nwcommands-3-41-0"></a>
 <a id="nwsaom-1-10-0"></a>

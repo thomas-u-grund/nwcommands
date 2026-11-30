@@ -19,14 +19,14 @@ nwbridges
 [,
 name(newnetname)
 type(type)
-nwreplace]
+replace]
 ```
 
 | | |
 |---|---|
-| `name(newnetname)` | Save bridges as network; default = *_bridges*. |
+| `name(newnetname)` | Save bridges as network; default = *_bridges*, or the next free name when that is taken. |
 | `type`(*[type](nwbridges)*) | Type of bridge; default = *global* |
-| `nwreplace` | Overwrite network *newnetname*. |
+| `replace` | overwrite the network named in `name()`, or the default *_bridges* (`nwreplace` is an older spelling); see [nwoptions](nwoptions) |
 
 ## Description
 
@@ -49,7 +49,7 @@ The command saves all bridges as a new network *newnetname*.
 ```stata
 . nwwebuse florentine, nwclear
 . nwbridges flobusiness
-. nwbridges flobusiness, type(local) nwreplace
+. nwbridges flobusiness, type(local) replace
 ```
 
 ## Stored results
@@ -70,4 +70,4 @@ Burt, R. S. (1992). *Structural Holes: The Social Structure of Competition*. Cam
 
 ---
 
-*nwcommands version 3.39.0, 26 November 2026* ([check your installed version](nwversion))
+*nwcommands version 3.42.0, 30 November 2026* ([check your installed version](nwversion))

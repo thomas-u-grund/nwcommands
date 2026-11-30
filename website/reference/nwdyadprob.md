@@ -21,6 +21,7 @@ mat(matamatrix)
 density(float)
 weights(p1, p2,...)
 name(netname)
+replace
 xvars
 undirected
 labs(lab1 lab2 ...)
@@ -33,6 +34,7 @@ ntimes(int)]
 | `density(float)` | density of the new network |
 | `weights(p1, p2,...)` | probabilities p_k for tie weights k |
 | `name(netname)` | name of the new random network |
+| `replace` | overwrite a network of the name given in `name()` if it exists; see [nwoptions](nwoptions) |
 | `xvars` | generate Stata variables for the network |
 | `undirected` | generate undirected network |
 | `labs`(*lab1 lab2 ...*) | overwrite node labels |
@@ -44,7 +46,7 @@ ntimes(int)]
 
 When no **density()** is given, each tie *x_ij* is drawn independently with probability *p_ij*. Let *e_ij* be the tie values of network [netname](netname). When all of them lie between 0 and 1, *p_ij = e_ij*. Otherwise they are transformed to probabilities first: *p_ij* = invlogit(*e_ij*). The values in **mat()** are used as they are.
 
-With **density(***d***)**, exactly *n*(*n*-1)*d* ties (half as many with `undirected`) are drawn without replacement, with inclusion probabilities proportional to the tie values *e_ij* of [netname](netname) (or to the values in **mat()**). The values are relative weights and are used as they are, also when they are larger than 1; they cannot be negative. The command stops with an error when fewer dyads have a non-zero weight than ties are requested.
+With **density(***d***)**, exactly *n*(*n*-1)*d* ties (half as many with `undirected`) are drawn without replacement, with inclusion probabilities proportional to the tie values *e_ij* of [netname](netname) (or to the values in **mat()**). The values are relative weights and are used as they are, also when they are larger than 1; they cannot be negative. The command stops with an error when fewer dyads have a non-zero weight than ties are requested. When some dyads have so much weight that no draw can include each dyad with a probability proportional to its weight (the probability would exceed one), the ties are drawn one after the other, each with probability proportional to the weight among the dyads not yet drawn, and the command says so. (Versions before 3.42.0 stopped with error 3300.)
 
 With option **weights(***p1, p2,...***)** the command generates a weighted network. Here, *p_k* stands for the probability to sample tie weight *k*. The probabilities *p1, p2..., pn* do not necessarily have to sum up to one; they are standardized.
 
@@ -139,4 +141,4 @@ The result can be nicely plotted in the following way:
 
 ---
 
-*nwcommands version 3.39.0, 26 November 2026* ([check your installed version](nwversion))
+*nwcommands version 3.42.0, 30 November 2026* ([check your installed version](nwversion))

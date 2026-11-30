@@ -21,6 +21,7 @@ k(int)
 [weights(p1, p2,...)
 undirected
 name(newnetname)
+replace
 labs(lab1,lab2,...)
 xvars
 ntimes(int)]
@@ -33,10 +34,11 @@ ntimes(int)]
 | `weights(p1, p2,...)` | probabilities p_k for tie weights k |
 | `undirected` | generate an undirected network; default = directed |
 | `name(newnetname)` | name of the new network; default = *ring* |
+| `replace` | overwrite a network of the name given in `name()` if it exists; see [nwoptions](nwoptions) |
 | `labs`(*lab1,lab2,...*) | overwrite node labels (separated by commas) |
 | `xvars` | generate Stata variables for the network |
 | `ntimes(int)` | number of networks to be generated (named *name*_1, *name*_2, ...); default = 1 |
-| `noreplace` | reserved; currently a no-op - the create/replace collision guard on `name()` already applies regardless |
+| `noreplace` | reserved; has no effect (a network named in `name()` is only overwritten with `replace`) |
 
 ## Description
 
@@ -76,4 +78,4 @@ Above 2,000 nodes the ring is written as a list of ties. `weights()` still uses 
 
 ---
 
-*nwcommands version 3.39.0, 26 November 2026* ([check your installed version](nwversion))
+*nwcommands version 3.42.0, 30 November 2026* ([check your installed version](nwversion))

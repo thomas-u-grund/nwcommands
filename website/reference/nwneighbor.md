@@ -20,23 +20,21 @@ ego(nodename)
 [mode(context)
 generate(newvarname)
 replace
-sub:net(newnetname)
-subreplace]
+name(newnetname)]
 ```
 
 | | |
 |---|---|
 | `mode`(*[context](nwneighbor)*) | Defines the network neighborhood of node *ego*; default = *outgoing* |
 | `generate(newvarname)` | Save information about network neighbors in variable. |
-| `replace` | Overwrite variable *newvarname*. |
-| `sub:net(newnetname)` | Save the induced subgraph on *ego* plus its own neighbors (and every tie among them) as a new network |
-| `subreplace` | Overwrite network *newnetname* if it already exists |
+| `name(newnetname)` | Save the induced subgraph on *ego* plus its own neighbors (and every tie among them) as a new network |
+| `replace` | Overwrite the variable named in `generate()` and the network named in `name()` |
 
 ## Description
 
 ` nwneighbor` returns the network neighbors of *nodename* specified in **ego()**. The network neighborhood of a node is defined in `mode()`. By default, the neighborhood of a node *ego* consists of all nodes *j*, who receive a tie from node *ego*. Tie values are ignored.
 
-`subnet(newnetname)` additionally saves the INDUCED SUBGRAPH on *ego* plus its own neighbors - a genuine new network containing exactly those nodes and every tie the original network has among them (not just ego's own ties) - as *newnetname*. Useful as a starting point for any ego-network-level analysis that needs an actual standalone network object (as opposed to a per-node attribute aggregate, which [nwaltergen](nwaltergen) / [nwego](nwego) already compute directly without needing one). The original network is left untouched; *newnetname* inherits its directedness/valued/self-loop/two-mode status.
+`name(newnetname)` additionally saves the INDUCED SUBGRAPH on *ego* plus its own neighbors - a genuine new network containing exactly those nodes and every tie the original network has among them (not just ego's own ties) - as *newnetname*. Useful as a starting point for any ego-network-level analysis that needs an actual standalone network object (as opposed to a per-node attribute aggregate, which [nwaltergen](nwaltergen) / [nwego](nwego) already compute directly without needing one). The original network is left untouched; *newnetname* inherits its directedness/valued/self-loop/two-mode status. The older spellings `subnet()` and `subreplace` still work.
 
 ## Network types
 
@@ -76,4 +74,4 @@ This shows that the "ginori" family has business relationships with the "barbado
 
 ---
 
-*nwcommands version 3.39.0, 26 November 2026* ([check your installed version](nwversion))
+*nwcommands version 3.42.0, 30 November 2026* ([check your installed version](nwversion))

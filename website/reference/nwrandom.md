@@ -28,6 +28,7 @@ undirected
 directed
 ntimes(int)
 name(newnetname)
+replace
 labs(lab1, lab2, ...)
 selfloop
 xvars]
@@ -47,10 +48,11 @@ xvars]
 | `directed` | generate a directed network; this is the default, so the option changes nothing (it cannot be combined with `undirected`) |
 | `ntimes(int)` | number of random networks to be generated; default = 1 |
 | `name`(*[newnetname](newnetname)*) | name of the new random network; default = *random* |
+| `replace` | overwrite a network of the name given in `name()` if it exists; see [nwoptions](nwoptions) |
 | `labs`(*lab1, lab2, ...*) | overwrite node labels |
 | `selfloop` | allow self-loops (a node tied to itself) in the generated network; default = no self-loops |
 | `xvars` | generate Stata variables for the network |
-| `noreplace` | reserved; currently a no-op - the create/replace collision guard on `name()` already applies regardless |
+| `noreplace` | reserved; has no effect (a network named in `name()` is only overwritten with `replace`) |
 
 ## Description
 
@@ -124,4 +126,4 @@ Generates a one-mode network. **Directed:** directed by default, `undirected` fo
 
 ---
 
-*nwcommands version 3.39.0, 26 November 2026* ([check your installed version](nwversion))
+*nwcommands version 3.42.0, 30 November 2026* ([check your installed version](nwversion))

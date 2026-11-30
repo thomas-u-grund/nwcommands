@@ -20,16 +20,16 @@ nwreach
 sym
 name(newnetname)
 xvars
-nwreplace
+replace
 force]
 ```
 
 | | |
 |---|---|
 | `sym` | Symmetrize network before calculation of reachability |
-| `name(newnetname)` | Name of the new network; default = *_reach* |
+| `name(newnetname)` | Name of the new network; default = *_reach*, or the next free name, such as *_reach_1*, when that is taken |
 | `xvars` | Generate Stata variables for the network |
-| `nwreplace` | if a network named *newnetname* already exists, drop it and use this name anyway - required, not silent (see [nwgeodesic](nwgeodesic) for the same convention) |
+| `replace` | overwrite the network named in `name()`, or the default *_reach* (`nwreplace` is an older spelling); see [nwoptions](nwoptions) |
 | `force` | Run the command although its matrices would not fit in memory (it stops with r(484) above 12 GB otherwise) |
 
 ## Description
@@ -76,4 +76,4 @@ In this example, there is basically one isolate node (node 8) who is unconnected
 
 ---
 
-*nwcommands version 3.39.0, 26 November 2026* ([check your installed version](nwversion))
+*nwcommands version 3.42.0, 30 November 2026* ([check your installed version](nwversion))

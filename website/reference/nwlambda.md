@@ -29,7 +29,7 @@ force]
 | `sym` | On a directed network, analyse the symmetrized network (a tie counts in both directions, with the larger of its two values); without it a directed network with unreciprocated ties is refused (error 198) |
 | `name(newnetname)` | Name of the new connectivity network; default = *lambda* |
 | `xvars` | Generate Stata variables for the new network |
-| `replace` | Replace an existing network of the same name |
+| `replace` | overwrite a network of the name given in `name()` if it exists; without it a name in use is an error |
 | `force` | Run the command although its matrices would not fit in memory (it stops with r(484) above 12 GB otherwise) |
 
 ## Description
@@ -96,4 +96,4 @@ The result is an *n*-by-*n* network and two matrices are held at once: above abo
 
 ---
 
-*nwcommands version 3.39.0, 26 November 2026* ([check your installed version](nwversion))
+*nwcommands version 3.42.0, 30 November 2026* ([check your installed version](nwversion))

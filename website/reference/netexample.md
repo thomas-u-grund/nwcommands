@@ -459,4 +459,4 @@ The networks of Game of Thrones (`got`, one per season), 54 tennis networks (`at
 
 ---
 
-*nwcommands version 3.40.0, 29 November 2026* ([check your installed version](nwversion))
+*nwcommands version 3.42.0, 30 November 2026* ([check your installed version](nwversion))

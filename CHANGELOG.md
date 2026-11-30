@@ -4,10 +4,17 @@ All notable changes to the nwcommands core package. The format follows [Keep a C
 versions follow [Semantic Versioning](https://semver.org/). The model families have their own packages and changelogs
 (`nwsaom`, `nwergm`, `nwdynam`, `nwrem`, `nwalaam`, `nwsbm`, `nwlsm`).
 
-## [Unreleased]
+## [3.42.0] - 2026-11-30
 
 **Summary.** One rule for naming results: `name()` names a new network (or graph), `generate()` names new Stata
-variables. Existing do-files keep working.
+variables, and a network or variable that you name is only overwritten with `replace`. This release also fixes a bug
+that **could delete a network**. Please update. **A do-file may now stop** when it reuses a name that it types: add
+`replace` or choose another name.
+
+### Results that change (read before you re-run old analyses)
+- No statistic changes. What changes is which names commands accept: a typed name that is taken now stops the command
+  (it used to give `x_1`, or to overwrite in a few commands), a taken default name of some commands now gives the next
+  free one, and a network whose name a new result merely abbreviates is no longer deleted. Details below.
 
 ### Naming results
 - `nwaddnodes`, `nwbackbone`, `nwcollapse`, `nwdichotomize`, `nwdropnodes`, `nwkeepnodes`, `nwpath`, `nwpermute`,

@@ -19,7 +19,8 @@ nwkeepnodes
 nodes(nodeid1... or nodelab1...)
 [
 attributes(varlist)
-generate(newnetname)
+name(newnetname)
+replace
 netonly
 xvars]
 nwkeepnodes
@@ -27,7 +28,8 @@ nwkeepnodes
 keepmat(matamatrix)
 [
 attributes(varlist)
-generate(newnetname)
+name(newnetname)
+replace
 netonly
 xvars]
 ```
@@ -38,7 +40,8 @@ xvars]
 | `nodes`(*[nodelab1...](nodeid)*) | List of [nodelab's](nodeid) to be kept |
 | `keepmat`(*matamatrix*) | Mata *nodes* x 1 matrix; 0 = drop, 1 = keep |
 | `attributes(varlist)` | Attribute variables that are included in the drop |
-| `generate(newnetname)` | Generates a new network and does not overwrite the original network |
+| `name(newnetname)` | Make a new network and keep the original as it was. `generate()` is the older spelling of `name()` and still works; see [nwoptions](nwoptions) |
+| `replace` | with `name()`: overwrite a network of that name if it exists |
 | `netonly` | Only update the network, but keep the Stata variables as they were |
 | `xvars` | Generate Stata variables for the network |
 
@@ -46,7 +49,7 @@ xvars]
 
 Keeps nodes of a network. The nodes that are to be kept can be either specifified by their [nodeid](nodeid) or by their [nodelab](nodeid) in option **nodes()**. Alternatively, one can also keep nodes based on a mata matrix.
 
-By default, the command overwrites the original network. This cannot be undone. Hence, it is recommended to specify option **generate()**, which generates a new network instead and keeps the original network as it was.
+By default, the command overwrites the original network. This cannot be undone. Hence, it is recommended to specify option **name()**, which makes a new network instead and keeps the original network as it was.
 
 The command mirrors [nwdropnodes](nwdropnodes).
 
@@ -56,7 +59,7 @@ Keep the first seven nodes of network *flomarriage* and save it as network *flom
 . nwwebuse florentine, nwclear
 ```
 ```stata
-. nwkeepnodes flomarriage, nodes(1/7) generate(flomarriage_reduced)
+. nwkeepnodes flomarriage, nodes(1/7) name(flomarriage_reduced)
 ```
 Keep the nodes "medici" and "pucci":
 
@@ -101,4 +104,4 @@ Note the opposite default polarity between the two interfaces: [nwkeep](nwkeep) 
 
 ---
 
-*nwcommands version 3.39.0, 26 November 2026* ([check your installed version](nwversion))
+*nwcommands version 3.42.0, 30 November 2026* ([check your installed version](nwversion))
