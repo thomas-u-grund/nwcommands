@@ -131,4 +131,4 @@ A network held as stored ties is relabelled tie by tie, with the same permutatio
 	{help nwqap}, {help nwcorrelate}
 
 {hline}
-{pstd}{it:nwcommands version 3.40.0, 29 November 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.41.0, 30 November 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

@@ -32,7 +32,7 @@ program _nwsave_work
 	syntax anything [, old replace *]
 	// anything keeps the quotes of a quoted file name (paths with spaces)
 	local webname `anything'
-	if regexm(`"`webname'"', "\.nwdta$") local webname = substr(`"`webname'"', 1, strlen(`"`webname'"') - 6)
+	if regexm(lower(`"`webname'"'), "\.nwdta$") local webname = substr(`"`webname'"', 1, strlen(`"`webname'"') - 6)
 	else if regexm(`"`webname'"', "\.dta$") local webname = substr(`"`webname'"', 1, strlen(`"`webname'"') - 4)
 	unw_defs
 	_nwsyntax _all, max(99999)

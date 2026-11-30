@@ -144,4 +144,4 @@ With option {opt check}, {cmd:nwsym} stores the following in {bf:r()}:
 	{help nwsymmetrize} (an exact alias for this command)
 
 {hline}
-{pstd}{it:nwcommands version 3.40.0, 29 November 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.41.0, 30 November 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

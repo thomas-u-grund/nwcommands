@@ -4,18 +4,29 @@ All notable changes to the nwcommands core package. The format follows [Keep a C
 versions follow [Semantic Versioning](https://semver.org/). The model families have their own packages and changelogs
 (`nwsaom`, `nwergm`, `nwdynam`, `nwrem`, `nwalaam`, `nwsbm`, `nwlsm`).
 
-## [Unreleased]
+## [3.41.0] - 2026-11-30
 
-**Summary.** Missing values are handled the same way across the commands that use node attributes, two wrong results
-with missing data are fixed, and text attributes are accepted in two more places.
+**Summary.** Missing ties and missing attribute values are handled alike across the commands, and several wrong results
+with missing data are fixed. The data loaders take the same options. `nwwebuse usair` and `usair_full` load new airport
+data, and names of the networkdata collection load directly. **Results on the airport and `chesapeake` data change,
+and a do-file may now stop** when `nwnetworkdata` loads with networks already in memory: add `nwclear` or `nwappend`.
 
 ### Missing ties
 - More commands say how they treat missing ties, with their number: most count them as 0, `nwtabulate` and
   `nwcorrelate` of two networks leave the pairs out, and a few calculations (`nwsimilar`, `nwdissimilar`, `nwconcor`,
   `nwcoreperiphery`, `nwcorrelate` of nodes) say that the result is not the same as with 0. Results are unchanged.
 
+### Loading data
+
+- `nwuse`, `nwwebuse` and `nwnetworkdata` follow one rule: with networks in memory, `nwclear` replaces them and
+  `nwappend` adds to them; `clear` is the same as `nwclear`. **`nwnetworkdata` now stops** when networks are in memory
+  and neither option is given.
+
 ### Example data
 
+- New example data `czech` and `czech_pupils`: friendship in 12 Czech Grade 6 classrooms at two waves (Lintner et al.,
+  CC BY 4.0). They replace the Dutch school classes `baerveldt` and `baerveldt19` as documented examples; those files
+  stay available for earlier versions.
 - `nwwebuse` finds the networkdata collection by name: `nwwebuse karate` loads from the collection when nwcommands has
   no data set of that name. The data sets of nwcommands come first (`macaque`, `s50` and `sampson` are in both).
 - New US airport data: `nwwebuse usair` and `usair_full` now load networks built from 2025 data of the US Bureau of
@@ -88,6 +99,15 @@ with missing data are fixed, and text attributes are accepted in two more places
   network with the same names. (3.40.0 reordered correctly but said nothing.)
 - A second row of a node after the rows of all nodes was ignored by commands that read an attribute when the first
   rows were in node order; they now stop with error 459.
+- `nwimport, type(pajek)` and `type(ucinet)`: files in Windows-1252 gave garbled accented node names and files in UTF-16
+  were not imported. They are now converted to UTF-8, as edge lists are.
+- `nwimport, type(edgelist)`: a file whose name has no ending was not found; tie values with a decimal comma in lists
+  separated by semicolons or tabs stopped the import.
+- `nwimport, type(compressed) delimiter(,)` and `delimiter(",")` stopped with an error.
+- `nwsave` with the ending in capitals (`SAVE.NWDTA`) added a second ending. `nwsave` and `nwuse` now take the ending in
+  any case.
+- The `nwset` dialog box offers option `dropvars`.
+- Help of `nwtabulate`: the stored results with `attribute()` (`r(netname)`, `r(attribute)`).
 
 ## [3.40.0] - 2026-11-29
 
