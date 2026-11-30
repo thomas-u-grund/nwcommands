@@ -29,6 +29,8 @@ program nwdissimilar
 	_opts_oneof "euclidean manhattan nonmatches jaccard hamming" "type" "`type'" 6556
 	_opts_oneof "incoming outgoing both" "context" "`context'" 6556
 	
+	// a name the user gives is never changed; the default name gives way to a free one
+	local __given = ("`name'" != "")
 	if "`name'" == "" {
 		local name = "_dissimilar"
 	}
@@ -39,6 +41,10 @@ program nwdissimilar
 	}
 	nwvalidate `name'
 	if "`r(validname)'" != "`name'" & "`__replace'" == "" {
+		if `__given' {
+			di "{err}{p 0 0 2}Network {bf:`name'} already exists. Specify option {bf:replace} to overwrite it, or choose another name.{p_end}"
+			exit 483
+		}
 		di "{txt}{p 0 0 2}Warning! Switched to netname {res}`r(validname)'{txt} because {res}`name'{txt} already in use.{p_end}"
 	}
 	if "`__replace'" == "" {

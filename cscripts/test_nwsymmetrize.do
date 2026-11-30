@@ -38,11 +38,14 @@ nwsymmetrize mynet, mode(mean) generate(symcopy)
 mata: assert((*__nw.nws.pdefs[__nw.nws.get_index_of("mynet")]->get_matrix())[1,2] == 2)
 mata: assert((*__nw.nws.pdefs[__nw.nws.get_index_of("symcopy")]->get_matrix())[1,2] == 3)
 
-* replace/generate() mutual exclusion forwards through unchanged
+* replace with generate() forwards through: it allows overwriting the network named there
 nwclear
 nwset, mat((1,2,0\4,0,0\1,0,0)) name(mynet)
-capture noisily nwsymmetrize mynet, replace generate(x)
-assert _rc == 198
+nwsymmetrize mynet, replace generate(x)
+capture noisily nwsymmetrize mynet, generate(x)
+assert _rc == 483
+nwsymmetrize mynet, replace generate(x)
+mata: assert((*__nw.nws.pdefs[__nw.nws.get_index_of("mynet")]->get_matrix())[1,2] == 2)
 
 di "=== nwsymmetrize alias VERIFIED ==="
 

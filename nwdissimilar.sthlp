@@ -30,8 +30,8 @@
 {synoptline}
 {synopt:{opt type}({it:{help nwdissimilar##type:type}})}Type of dissimilarity between two nodes; default = euclidean{p_end}
 {synopt:{opt context}({it:{help nwdissimilar##context:context}})}Context definition for dissimilarity calculation; default = both{p_end}
-{synopt:{opt name}({it:{help newnetname}})}Name of the new dissimilarity network; default = {it:_dissimilar}; when the name is in use, a new valid name is chosen{p_end}
-{synopt:{opt replace}}overwrite a network of the name given in {opt name()} if it exists (without it, another name is chosen); see {help nwoptions##replace:nwoptions}{p_end}
+{synopt:{opt name}({it:{help newnetname}})}Name of the new dissimilarity network; default = {it:_dissimilar}{p_end}
+{synopt:{opt replace}}overwrite a network of the name given in {opt name()} if it exists (without it, a name in use is an error); see {help nwoptions##replace:nwoptions}{p_end}
 {synopt:{opt xvars}}Generate Stata variables for the network{p_end}
 {synopt:{opt labs}({it:lab1 lab2 ...})}overwrite node labels; default = the source network's own labels{p_end}
 {synopt:{opt vars}({it:{help newvarlist}})}new variables that are used for the network{p_end}

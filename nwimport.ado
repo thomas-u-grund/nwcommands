@@ -21,6 +21,20 @@ program nwimport, rclass
 		exit 999
 	}
 	
+	// a name given with name() is never changed to another one: checked before the file is read
+	local __nwi_given = ("`name'" != "")
+	if `__nwi_given' & "`nwappend'" != "" & "`nwclear'" == "" {
+		foreach __nwi_n of local name {
+			capture nwvalidate `__nwi_n'
+			if _rc == 0 {
+				if "`r(exists)'" == "true" {
+					di "{err}{p 0 0 2}Network {bf:`__nwi_n'} already exists. Choose another {bf:name()}, or drop that network first ({bf:nwdrop}).{p_end}"
+					exit 483
+				}
+			}
+		}
+	}
+
 	local options_original `"`options'"'
 	
 	if "`name'" != "" {
@@ -173,6 +187,18 @@ program nwimport, rclass
 				
 				local onename : word `i' of `name'
 				if "`onename'" != ""  & "`nameoff'" != "true"{
+					// a name taken from the file name gives way to a free one when it is in use
+					if !`__nwi_given' {
+						qui nwname, id(`j')
+						local __nwi_is "`r(netname)'"
+						if "`onename'" != "`__nwi_is'" {
+							qui nwvalidate `onename'
+							if "`r(exists)'" == "true" {
+								noi di "{txt}network name {bf:`onename'} already exists; newname changed to {bf:`r(validname)'}"
+								local onename "`r(validname)'"
+							}
+						}
+					}
 					local newnamecmd "newname(`onename')"
 				}
 				nwname, id(`j') `newnamecmd' `newdirectedcmd'

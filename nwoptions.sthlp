@@ -67,10 +67,10 @@ not both.
 
 {pstd}
 {opt replace} allows a command to overwrite something that exists: the network named in {opt name()}, or the variables
-named in {opt generate()}. Without it, a command that finds the name in use usually stops and changes nothing.
-{help nwsimilar}, {help nwdissimilar}, and {help nwsimindex} instead choose another network name and say so; so do
-{help nwrecode} and {help nwdichotomize} when the name is given with the older {opt generate()}.
-Some commands that create networks have also used {opt nwreplace}, which still works.
+named in {opt generate()}. When a name that you give to a network is in use, the command stops and changes nothing:
+add {opt replace}, or choose another name. A name that you type is never changed to another one. (A command that uses
+a default name because you gave none may choose a free one, such as {it:random_1}.) Renaming with {help nwrename}
+needs a free name. Some commands that create networks have also used {opt nwreplace}, which still works.
 
 {pstd}
 Where {opt replace} appears inside {opt saving()}, {opt save()}, or {opt export()}, it refers to a file, as in Stata.

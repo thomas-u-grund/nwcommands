@@ -28,7 +28,7 @@
 {synopt:{opt sym}}On a directed network, analyse the symmetrized network (a tie counts in both directions, with the larger of its two values); without it a directed network with unreciprocated ties is refused (error 198){p_end}
 {synopt:{opth name(newnetname)}}Name of the new connectivity network; default = {it:lambda}{p_end}
 {synopt:{opt xvars}}Generate Stata variables for the new network{p_end}
-{synopt:{opt replace}}Replace an existing network of the same name{p_end}
+{synopt:{opt replace}}overwrite a network of the name given in {opt name()} if it exists; without it a name in use is an error{p_end}
 {synopt:{opt force}}Run the command although its matrices would not fit in memory (it stops with r(484) above 12 GB otherwise){p_end}
 
 {p2colreset}{...}

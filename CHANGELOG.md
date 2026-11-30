@@ -14,11 +14,19 @@ variables. Existing do-files keep working.
   `nwrecode`, `nwsym` (and `nwsymmetrize`) take `name()` for the new network, as `nwtranspose` already did. `generate()`
   is the older spelling and works as before. Without either, the commands do what they did before (most change the
   network itself). Giving both with different names is an error.
-- With `name()`, a network that exists is only overwritten with `replace`; `name()` of the network itself with
-  `replace` changes it in place. What `generate()` does with an existing network is unchanged.
+- With `name()` or `generate()`, a network that exists is only overwritten with `replace`; the name of the network
+  itself with `replace` changes it in place. (`nwsym` now accepts `replace` together with `generate()`.)
 - New help file `help nwoptions`: the options that many commands share (`name()`, `generate()`, `replace`, `nwclear`,
   `nwappend`, `clear`, `force`, `xvars`).
 - The dialog boxes write `name()`.
+
+### A name you type is never changed (do-files that relied on this now stop)
+- `nwsimilar`, `nwdissimilar`, `nwsimindex`, `nwlambda`, `nw2project`, `nwattime`, `nwrecode` and `nwdichotomize`
+  (`name()`, `generate()`, `into()` and `prefix()`), `nwqap, predict()`, `predict` after `nwqap`, `nwname, newname()`
+  and `nwimport, name() nwappend` used to choose another name, such as `x_1`, when the name was in use. They now stop
+  with r(483) and change nothing: add `replace` (where the command has it) or choose another name. `nwqap` and
+  its `predict` have the new option `replace`. A default name (none typed) still gives way to a free one.
+- Fixed: `nwrename` with names to be swapped, `(a b) (b a)`, gave `a` and `b_1`.
 
 ### replace
 - Fixed: `nwrandom`, `nwlattice`, `nwring`, `nwsmall` and `nwpref` stopped with "specify option replace" also when

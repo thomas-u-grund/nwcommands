@@ -79,7 +79,7 @@ node {it:j} and a tie from node {it:j} to node {it:i}.
 
 {pstd}
 When not specified otherwise, the network {help netname} is replaced with the symmetrized network (equivalently, {opt replace} can be given explicitly to state this).
-In case {opt name()} is specified, the symmetrized network is saved as a new network under that name and the original network is left untouched. With the older spelling {opt generate()}, {opt replace} cannot be added.
+In case {opt name()} is specified, the symmetrized network is saved as a new network under that name and the original network is left untouched.
 
 {pstd}
 Option {bf:check} tests if the underlying adjacency matrix of the network is symmetric (but does not 

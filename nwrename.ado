@@ -33,11 +33,21 @@ program nwrename
 	local oldnames "`r(oldnames)'"
 	local newnames "`r(newnames)'"
 	restore
-	local i = 1
-	foreach onenet in `oldnames' {
-		local newname : word `i' of `newnames'
-		_nwname `onenet', newname(`newname')
-		local i = `i' + 1
+	// in two steps through free temporary names: a new name may be the old name of another network of the
+	// list (a swap), which cannot be done one network after the other
+	// every new name is checked before the first network is renamed
+	unw_defs
+	foreach newname of local newnames {
+		_nwreservedname `"`newname'"'
+		mata: nw_assert_netname(st_local("newname"))
+	}
+	local n : word count `oldnames'
+	forvalues i = 1/`n' {
+		tempname __nwrn`i'
+		_nwname `: word `i' of `oldnames'', newname(`__nwrn`i'')
+	}
+	forvalues i = 1/`n' {
+		_nwname `__nwrn`i'', newname(`: word `i' of `newnames'')
 	}
 end
 

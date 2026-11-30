@@ -30,7 +30,7 @@
 {synopt:{opt context}({it:{help nwsimilar##context:context}})}Context definition for similarity calculation; default = both (alias: {opt mode()}, kept for backward compatibility - {help nwdissimilar},
 this command's own sibling, uses {opt context()} for the identical concept){p_end}
 {synopt:{opt name}({it:{help newnetname}})}Name of the new similarity network; default = {it:_similar}{p_end}
-{synopt:{opt replace}}overwrite a network of the name given in {opt name()} if it exists (without it, another name is chosen); see {help nwoptions##replace:nwoptions}{p_end}
+{synopt:{opt replace}}overwrite a network of the name given in {opt name()} if it exists (without it, a name in use is an error); see {help nwoptions##replace:nwoptions}{p_end}
 {synopt:{opt xvars}}Generate Stata variables for the network{p_end}
 {synopt:{opt force}}Run the command although its matrices would not fit in memory (it stops with r(484) above about 12,900 nodes otherwise){p_end}
 

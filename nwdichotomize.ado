@@ -3,7 +3,7 @@ capture program drop nwdichotomize
 program nwdichotomize
 	syntax anything(name=netname), THRESHOLD(real) [generate(string) prefix(string) name(string) replace]
 	_nwnameopt, name(`name') generate(`generate') replace(`replace')
-	if "`replace'" != "" & !`__byname' {
+	if "`replace'" != "" & !`__byname' & "`prefix'" == "" {
 		di "{err}Option {bf:replace} is only used with {bf:name()}."
 		exit 198
 	}
@@ -22,14 +22,14 @@ program nwdichotomize
 		local genopt "generate(`generate')"
 	}
 	if `__byname' {
-		local genopt "name(`generate') `replace'"
+		local genopt "name(`generate')"
 	}
 	local prefopt ""
 	if "`prefix'" != "" {
 		local prefopt "prefix(`prefix')"
 	}
 
-	nwrecode `netname' (`=strofreal(`threshold')'/max=1) (min/max=0), `genopt' `prefopt'
+	nwrecode `netname' (`=strofreal(`threshold')'/max=1) (min/max=0), `genopt' `prefopt' `replace'
 
 	// The result has two values only: it is a binary network, whatever the source was. The results are the networks
 	// that are new (nwrecode may have chosen another name than the one asked for) and, without prefix(), the sources
@@ -39,6 +39,12 @@ program nwdichotomize
 	local __nwd_targets : list __nwd_after - __nwd_before
 	// a network overwritten with name() ... replace was in the list before
 	if `__byname' local __nwd_targets : list __nwd_targets | generate
+	if "`prefix'" != "" {
+		foreach __nwd_n in `srcnetname' {
+			local __nwd_p "`prefix'`__nwd_n'"
+			local __nwd_targets : list __nwd_targets | __nwd_p
+		}
+	}
 	if "`prefix'" == "" {
 		local __nwd_ngen : word count `generate'
 		local __nwd_i 1

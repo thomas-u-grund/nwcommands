@@ -11,7 +11,7 @@ program nwrecode
 		local generate "`into'"
 	}
 	_nwnameopt, name(`name') generate(`generate') replace(`replace')
-	if "`replace'" != "" & !`__byname' {
+	if "`replace'" != "" & !`__byname' & "`prefix'" == "" {
 		di "{err}Option {bf:replace} is only used with {bf:name()}."
 		exit 198
 	}
@@ -37,6 +37,24 @@ program nwrecode
 			if `__at' > 0 & `__at' != `__k' {
 				di "{err}{p 0 0 2}{bf:name()} cannot give a result the name of another network that is being recoded ({bf:`one'}).{p_end}"
 				exit 198
+			}
+		}
+	}
+
+	// the names made with prefix() are checked for the whole list before anything is changed
+	if "`prefix'" != "" {
+		foreach one of local othernetname {
+			local __pt "`prefix'`one'"
+			if `: list __pt in othernetname' {
+				di "{err}{p 0 0 2}{bf:prefix()} gives a result the name of a network that is being recoded ({bf:`__pt'}).{p_end}"
+				exit 198
+			}
+			if "`replace'" == "" {
+				quietly nwvalidate `__pt'
+				if "`r(exists)'" == "true" {
+					di "{err}{p 0 0 2}Network {bf:`__pt'} already exists. Specify option {bf:replace} to overwrite it, or choose another name.{p_end}"
+					exit 483
+				}
 			}
 		}
 	}
@@ -104,9 +122,10 @@ program nwrecode
 			local targets ""
 			local inplace = ("`generate'" == "" & "`prefix'" == "")
 			if "`prefix'" != "" {
-				nwvalidate `prefix'`onenet'
-				local prefixtarget = r(validname)
-				if "`prefixtarget'" != "`prefix'`onenet'" di "{txt}{p 0 0 2}Warning! Switched to netname {res}`prefixtarget'{txt} because {res}`prefix'`onenet'{txt} already in use.{p_end}"
+				local prefixtarget "`prefix'`onenet'"
+				if "`replace'" != "" {
+					capture nwdrop `prefixtarget'
+				}
 				nwduplicate `onenet', name(`prefixtarget')
 				local targets "`targets' `prefixtarget'"
 			}
@@ -115,9 +134,7 @@ program nwrecode
 					if "`replace'" != "" {
 						capture nwdrop ``i''
 					}
-					nwvalidate ``i''
-					local gentarget = r(validname)
-					if "`gentarget'" != "``i''" di "{txt}{p 0 0 2}Warning! Switched to netname {res}`gentarget'{txt} because {res}``i''{txt} already in use.{p_end}"
+					local gentarget "``i''"
 					nwduplicate `onenet', name(`gentarget')
 					local targets "`targets' `gentarget'"
 				}
@@ -171,9 +188,10 @@ program _nwrecode_dense
 	}
 	else {
 		if "`prefix'" != "" {
-			nwvalidate `prefix'`onenet'
-			local prefixtarget = r(validname)
-			if "`prefixtarget'" != "`prefix'`onenet'" di "{txt}{p 0 0 2}Warning! Switched to netname {res}`prefixtarget'{txt} because {res}`prefix'`onenet'{txt} already in use.{p_end}"
+			local prefixtarget "`prefix'`onenet'"
+			if "`replace'" != "" {
+				capture nwdrop `prefixtarget'
+			}
 			nwduplicate `onenet', name(`prefixtarget')
 			nwreplacemat `prefixtarget', newmat(__nwrec_M)
 		}
@@ -182,9 +200,7 @@ program _nwrecode_dense
 				if "`replace'" != "" {
 					capture nwdrop ``gi''
 				}
-				nwvalidate ``gi''
-				local gentarget = r(validname)
-				if "`gentarget'" != "``gi''" di "{txt}{p 0 0 2}Warning! Switched to netname {res}`gentarget'{txt} because {res}``gi''{txt} already in use.{p_end}"
+				local gentarget "``gi''"
 				nwduplicate `onenet', name(`gentarget')
 				nwreplacemat `gentarget', newmat(__nwrec_M)
 			}

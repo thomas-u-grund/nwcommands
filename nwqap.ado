@@ -1,7 +1,25 @@
 
 capture program drop nwqap
 program nwqap, eclass
-syntax [anything (name=formula)] [, detail type(string) typeoptions(string) mode(string) PERMutations(integer 500) save(string) predict(string) plot name(string) qapspp force GSAVing(string asis) EXPort(string asis) *]
+syntax [anything (name=formula)] [, detail type(string) typeoptions(string) mode(string) PERMutations(integer 500) save(string) predict(string) plot name(string) qapspp force GSAVing(string asis) EXPort(string asis) REPlace *]
+	// predict() names a new network: checked now, before the permutations are run
+	if "`replace'" != "" & "`predict'" == "" {
+		di "{err}Option {bf:replace} is only used with {bf:predict()}."
+		exit 198
+	}
+	if "`predict'" != "" {
+		quietly nwvalidate `predict'
+		if "`r(exists)'" == "true" {
+			if "`replace'" == "" {
+				di "{err}{p 0 0 2}Network {bf:`predict'} already exists. Specify option {bf:replace} to overwrite it, or choose another name.{p_end}"
+				exit 483
+			}
+			if `: list predict in formula' {
+				di "{err}{p 0 0 2}{bf:predict(`predict')} is a network of the model; give the fitted values another name.{p_end}"
+				exit 483
+			}
+		}
+	}
 	// name(), gsaving(), export() and graph options (the plot options of the plot convention; saving() is not used: save() writes the permutation data)
 	local __uname `"`name'"'
 	_nw_gfinish check, plot(`plot') name(`name') nameok saving(`gsaving') export(`export') gopts(`"`options'"') default(qap) cmd(nwqap)
@@ -462,8 +480,9 @@ syntax [anything (name=formula)] [, detail type(string) typeoptions(string) mode
 		local __nw_fit_labs `"`labs'"'
 	}
 	if "`predict'" != "" {
-		nwvalidate `predict'
-		local predict = r(validname)
+		if "`replace'" != "" {
+			capture nwdrop `predict'
+		}
 		if "`directed'" == "true" {
 			qui nwset, mat(__nwqap_fitted_mat) name(`predict') directed labs(`labs')
 		}

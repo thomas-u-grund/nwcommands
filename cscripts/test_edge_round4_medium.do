@@ -7,7 +7,7 @@ mata: B = (1,0,1 \ 0,1,1 \ 1,1,0 \ 0,0,1)
 nwset, mat(B) name(tm) bipartite
 nwsummarize tm, detail
 
-* a name in use: the result gets a free name; the network of the name in use is not touched
+* a name in use: the command stops, and no network is touched or added; replace overwrites
 foreach cmd in "nwrecode a (1=5), generate(z)" "nwdichotomize a, threshold(1) generate(z)" {
 	nwclear
 	set seed 3
@@ -17,20 +17,25 @@ foreach cmd in "nwrecode a (1=5), generate(z)" "nwdichotomize a, threshold(1) ge
 	nwreplace z = Z
 	nwsummarize z
 	local before "`r(valued)' `r(minval)' `r(maxval)'"
-	tempfile lf
-	quietly log using "`lf'", text replace name(r4m)
-	`cmd'
-	quietly log close r4m
-	mata: assert(sum(strpos(cat(st_local("lf")), "Switched to netname") :> 0) > 0)
+	capture `cmd'
+	assert _rc == 483
 	nwsummarize z
 	assert "`r(valued)' `r(minval)' `r(maxval)'" == "`before'"
-	nwsummarize z_1
+	qui nwset
+	assert `: word count `r(nets)'' == 2
+	`cmd' replace
+	qui nwset
+	assert `: word count `r(nets)'' == 2
+	nwsummarize z
 }
 assert "`r(valued)'" == "false"
 capture noisily nwdichotomize a z, threshold(1) generate(w w)
 assert _rc == 198
-nwsimilar a, name(z)
-nwdissimilar a, name(z)
+foreach c in nwsimilar nwdissimilar {
+	capture `c' a, name(z)
+	assert _rc == 483
+	`c' a, name(z) replace
+}
 
 * nwplot with a condition that no node meets
 nwclear

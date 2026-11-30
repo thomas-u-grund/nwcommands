@@ -20,6 +20,8 @@ program nwsimindex, rclass
 	}
 	_nwdenseguard, command(nwsimindex) nodes(`nodes') copies(5) alternative(The result is a network with a tie for every pair of nodes. Compute it for a part of the network (nwsubset, nwego, nwkeepnodes) or take the ties with nwtoedge, compress into other software.) `force'
 
+	// a name the user gives is never changed; the default name gives way to a free one
+	local __given = ("`name'" != "")
 	if "`name'" == "" {
 		local name "simindex"
 	}
@@ -35,6 +37,10 @@ program nwsimindex, rclass
 	nwvalidate `name'
 	if "`r(exists)'" == "true" {
 		local __replacing = ("`replace'" != "")
+		if "`replace'" == "" & `__given' {
+			di "{err}{p 0 0 2}Network {bf:`name'} already exists. Specify option {bf:replace} to overwrite it, or choose another name.{p_end}"
+			exit 483
+		}
 		if "`replace'" == "" {
 			di "{txt}{p 0 0 2}Warning! Switched to netname {res}`r(validname)'{txt} because {res}`name'{txt} already in use.{p_end}"
 			local name = r(validname)

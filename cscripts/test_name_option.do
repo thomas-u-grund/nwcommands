@@ -188,7 +188,7 @@ assert "$L" == "a other"
 * commands that create a network: an existing name given in name() is overwritten with replace
 capture program drop creator
 program creator
-	args cmd noname
+	args cmd
 	base
 	sig other
 	local o0 "$S"
@@ -208,16 +208,16 @@ program creator
 	quietly `cmd' name(fresh)
 	sig fresh
 	assert "$S" == `"`over'"'
-	* without replace the existing network stays as it was
-	if "`noname'" != "switches" {
-		base
-		sig other
-		local o0 "$S"
-		capture `cmd' name(other)
-		assert _rc == 483
-		sig other
-		assert "$S" == `"`o0'"'
-	}
+	* without replace the command stops, and the existing network stays as it was
+	base
+	sig other
+	local o0 "$S"
+	capture `cmd' name(other)
+	assert _rc == 483
+	sig other
+	assert "$S" == `"`o0'"'
+	nlist
+	assert "$L" == "a other"
 	di as res "ok: `cmd'"
 end
 
@@ -235,10 +235,10 @@ creator "nwgeodesic a,"
 creator "nwshared a, undirected"
 creator "nwsimmelian a,"
 creator "nwbridges a,"
-* these three switch to a free name (with a warning) when replace is not given, as before
-creator "nwsimilar a," switches
-creator "nwdissimilar a," switches
-creator "nwsimindex a," switches
+creator "nwsimilar a,"
+creator "nwdissimilar a,"
+creator "nwsimindex a,"
+creator "nwlambda a, sym"
 
 * the older spelling nwreplace still works
 foreach c in "nwreach a," "nwgeodesic a," "nwshared a, undirected" "nwsimmelian a," "nwbridges a," {
@@ -281,6 +281,114 @@ nlist
 assert "$L" == "a other m_1 m_2"
 capture nwrandom 5, prob(.5) name(m) ntimes(2) bogus
 assert _rc != 0
+
+* ---------------------------------------------------------------------------------------------
+* a name the user types is never changed to another one: the command stops
+capture program drop refused
+program refused
+	args cmd
+	base
+	sig other
+	local o0 "$S"
+	capture noisily `cmd'
+	assert _rc == 483
+	nlist
+	assert "$L" == "a other"
+	sig other
+	assert "$S" == `"`o0'"'
+	di as res "ok: refused `cmd'"
+end
+refused "nwrecode a (2=9), generate(other)"
+refused "nwrecode a (0=1) (nonmissing=0), generate(other)"
+refused "nwrecode a (2=9), into(other)"
+refused "nwdichotomize a, threshold(2) generate(other)"
+refused "nwsym a, generate(other)"
+refused "nwdropnodes a, nodes(5) generate(other)"
+refused "nwcollapse (sum) a, by(grp) generate(other)"
+refused "nwname a, newname(other)"
+capture nwrename a other
+assert _rc == 110
+* generate() with replace overwrites, as name() does
+foreach c in "nwrecode a (2=9)," "nwdichotomize a, threshold(2)" "nwsym a," "nwdropnodes a, nodes(5)" {
+	base
+	quietly `c' generate(other) replace
+	nlist
+	assert "$L" == "a other" | "$L" == "other a"
+}
+
+* prefix(): all names are checked before any network is changed
+base
+quietly nwduplicate other, name(r_other)
+capture nwrecode a other (1=8), prefix(r_)
+assert _rc == 483
+nlist
+assert "$L" == "a other r_other"
+capture nwdichotomize a other, threshold(2) prefix(r_)
+assert _rc == 483
+nlist
+assert "$L" == "a other r_other"
+quietly nwrecode a other (1=8), prefix(r_) replace
+nlist
+assert `: word count $L' == 4
+quietly nwdichotomize a other, threshold(2) prefix(r_) replace
+nlist
+assert `: word count $L' == 4
+
+* nwrename: a refused name leaves every network as it was, also in a list
+base
+capture nwrename a _all
+assert _rc != 0
+capture nwrename (a other) (b _nwnode)
+assert _rc != 0
+nlist
+assert "$L" == "a other"
+
+* nwimport: a typed name that is in use stops the command; the name taken from the file gives way to a free one
+tempfile nt_pajek
+base
+quietly nwexport a, type(pajek) fname(`"`nt_pajek'"') replace
+capture nwimport `"`nt_pajek'.net"', type(pajek) name(other) nwappend
+assert _rc == 483
+nlist
+assert "$L" == "a other"
+quietly nwimport `"`nt_pajek'.net"', type(pajek) nwappend
+quietly nwimport `"`nt_pajek'.net"', type(pajek) nwappend
+nlist
+assert `: word count $L' == 4
+
+* names can be swapped
+base
+sig a
+local a0 "$S"
+sig other
+local o0 "$S"
+nwrename (a other) (other a)
+sig a
+assert "$S" == `"`o0'"'
+sig other
+assert "$S" == `"`a0'"'
+
+* a default name (none typed) still gives way to a free one
+base
+quietly nwsimilar a
+quietly nwsimilar a
+nlist
+assert "$L" == "a other _similar _similar_1"
+
+* nwqap predict() and predict after nwqap
+base
+set seed 3
+capture noisily nwqap a other, permutations(5) predict(other)
+assert _rc == 483
+quietly nwqap a other, permutations(5) predict(fit)
+quietly nwqap a other, permutations(5) predict(fit) replace
+capture predict other
+assert _rc == 483
+quietly predict other, replace
+nlist
+assert `: word count $L' == 3
+capture nwqap a other, permutations(5) predict(a) replace
+assert _rc == 483
 
 * ---------------------------------------------------------------------------------------------
 * The rule, for every command of the package: generate() names new Stata variables; a command whose generate()

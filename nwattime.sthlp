@@ -28,7 +28,7 @@
 {synopt:{opt at(#)}}The timepoint to slice at{p_end}
 {synopt:{opth name(newnetname)}}Name of the new static network; default = {it:atview}{p_end}
 {synopt:{opt xvars}}Generate Stata variables for the new network{p_end}
-{synopt:{opt replace}}Replace an existing network of the same name{p_end}
+{synopt:{opt replace}}overwrite a network of the name given in {opt name()} if it exists; without it a name in use is an error{p_end}
 
 {p2colreset}{...}
 

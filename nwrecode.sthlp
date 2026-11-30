@@ -44,7 +44,7 @@ last rules specified.  {cmd:else} may not be combined with {cmd:missing} or
 {syntab :Options}
 {synopt :{opth name(newnetlist)}}make {it:{help newnetname:newnetlist}} containing the transformed
 networks; default is to change the networks themselves{p_end}
-{synopt :{opt replace}}with {opt name()}: overwrite networks of these names if they exist{p_end}
+{synopt :{opt replace}}with {opt name()} or {opt prefix()}: overwrite networks of these names if they exist{p_end}
 {synopt :{opt prefix(str)}}generate new networks with {it:str} prefix{p_end}
 {synopt :{opt t:est}}test that rules are invoked and do not overlap{p_end}
 {synoptline}
@@ -88,9 +88,9 @@ directly whenever you need something {help nwdichotomize} does not offer - multi
 
 {phang}
 {opt name}({it:{help newnetname:newnetlist}}) specifies the names of the network(s) that will contain
-the transformed dyads. A name that is in use is an error unless {opt replace} is given.
-{opt generate()} and {opt into()} are older spellings that still work (see {help nwoptions##name:nwoptions}); when a name
-given with them is in use, the command picks another name and says so.
+the transformed dyads. A name that is in use is an error: add {opt replace} to overwrite that network, or choose another name.
+The same holds for the names made with {opt prefix()}. {opt generate()} and {opt into()} are older spellings of {opt name()}
+(see {help nwoptions##name:nwoptions}).
 
 {pstd}
 If {opt name()} is not specified, the input networks are overwritten.
