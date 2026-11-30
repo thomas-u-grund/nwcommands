@@ -37,6 +37,7 @@ program nwpath
 		exit 198
 	}
 	_nwsyntax `netname', max(1)
+	_nwmissnote `netname'
 
 	// Tie values: on a valued network the shortest path is the one of least cost, a step along a tie of
 	// value w costing 1/w^alpha (alpha = 1 by default; alpha(-1) reads the values as lengths, as igraph does).

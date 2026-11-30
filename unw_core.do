@@ -3341,6 +3341,31 @@ real matrix nwg_balance(real scalar n, real matrix el)
 }
 
 /*
+	Prepares a square matrix for combining the two directions of every pair: where one direction is missing and the
+	other is an OBSERVED TIE (not 0), the missing cell takes the tie's value (partner = 1; for max and mean) or 0
+	(partner = 0; for sum), so that the observed tie is not lost.  A pair with both directions missing, or with one
+	missing and the other 0, stays missing: whether it has a tie is not known (nwset, undirected declares a missing tie
+	of an edge list by one row, and the other direction is 0).  Row by row, no n x n temporaries.
+*/
+void nw_sym_gapfill(real matrix E, real scalar partner)
+{
+	real scalar i, n
+	real rowvector rw, cl, a, b
+
+	n = rows(E)
+	if (n < 2 | n != cols(E)) return
+	for (i = 1; i < n; i++) {
+		rw = E[i, (i+1)..n]
+		cl = E[(i+1)..n, i]'
+		if (!hasmissing(rw) & !hasmissing(cl)) continue
+		a = (rw :>= .) :& (cl :< .) :& (cl :!= 0)
+		b = (cl :>= .) :& (rw :< .) :& (rw :!= 0)
+		if (any(a)) E[i, selectindex(a) :+ i] = (partner ? select(cl, a) : J(1, sum(a), 0))
+		if (any(b)) E[selectindex(b)' :+ i, i] = (partner ? select(rw, b)' : J(sum(b), 1, 0))
+	}
+}
+
+/*
 	Symmetric weighted pairs of an edgelist() result for the community routines: one row (i, j, w) per
 	pair i < j with the weight get_matrix_mod(val, 0) gives it, the larger of the two directed cells
 	(a missing cell counts as 0); with val = 0 the weight is 1 for a positive larger cell.  Loops are left
@@ -6048,6 +6073,24 @@ string rowvector nw_rowlabels_or(string rowvector deflab, string scalar v, point
 	return(lab)
 }
 
+// says which network's node order a newly declared network was given through the rows of the data
+void nw_note_followed(pointer(class nw_def scalar) scalar p, pointer(class nw_def scalar) rowvector others, string rowvector lab){
+	pointer(class nw_def scalar) scalar q
+	real scalar k
+
+	if (substr(p->get_name(), 1, 2) == "__") return
+	for (k = 1; k <= cols(others); k++) {
+		q = others[k]
+		if (q == NULL) continue
+		if (q == p) continue
+		if (substr(q->get_name(), 1, 2) == "__") continue
+		if (q->get_nodes() != cols(lab)) continue
+		if (q->get_nodenames() != lab) continue
+		printf("{txt}{p 0 0 2}(note: network {bf:%s} has the same node names as network {bf:%s} in another order; its nodes are listed in the order of {bf:%s}, the order of the rows of the data){p_end}\n", p->get_name(), q->get_name(), q->get_name())
+		return
+	}
+}
+
 void nw_align_to_rows(pointer(class nw_def scalar) scalar p, string scalar v, pointer(class nw_def scalar) rowvector others){
 	string rowvector nm, lab, nv
 	real colvector o1, o2, perm
@@ -6072,6 +6115,7 @@ void nw_align_to_rows(pointer(class nw_def scalar) scalar p, string scalar v, po
 	p->set_edge(E)
 	p->set_nodenames(nm[perm'])
 	if (cols(nv) == n) p->set_nodesvar(nv[perm'])
+	nw_note_followed(p, others, lab)
 }
 
 // rows without node names, one per node: give them the names nm, in this order (see nw_align_to_networks())
@@ -11933,6 +11977,8 @@ void `NWdef'::symmetrize(string scalar mode){
 	}
 	ensure_dense_built()
 	d = diagonal(edge)
+	// a tie observed in one direction is not lost because the other direction is missing (min: unknown, stays missing)
+	if (mode != "min") nw_sym_gapfill(edge, mode != "sum")
 
 	// large matrix: pair by pair (row i against column i, above the diagonal) in place; the formulas are the ones
 	// below, cell by cell, but no n x n temporaries (the matrix expressions below hold up to five)
@@ -12661,7 +12707,7 @@ pointer(real matrix) `NWdef'::get_matrix_unvalued(){
 	
 */
 pointer(real matrix) `NWdef'::get_matrix_mod(real scalar getvalued, real scalar getdirected){
-	real matrix res1, res2, d
+	real matrix res1, res2, d, E
 
 	ensure_dense_built()
 	if (isvalued == getvalued & isdirect == getdirected){
@@ -12684,11 +12730,13 @@ pointer(real matrix) `NWdef'::get_matrix_mod(real scalar getvalued, real scalar 
 				return (&(edge))
 			}
 			else {
-				res2 = (edge')
-				res2 = ((edge') :> edge):* res2
-				res1 = edge
-				res1 = (edge :>= (edge')):* res1
-				return(&((res1 + res2) :+ ((edge:==.) :* edge)))
+				E = edge
+				nw_sym_gapfill(E, 1)
+				res2 = (E')
+				res2 = ((E') :> E):* res2
+				res1 = E
+				res1 = (E :>= (E')):* res1
+				return(&((res1 + res2) :+ ((E:==.) :* E)))
 			}
 		}
 		if (getvalued == 0 & getdirected == 0 ) {
@@ -12696,11 +12744,13 @@ pointer(real matrix) `NWdef'::get_matrix_mod(real scalar getvalued, real scalar 
 				return (&(edge))
 			}
 			else {
-				res2 = (edge')
-				res2 = ((edge') :> edge):* res2
-				res1 = edge
-				res1 = (edge :>= (edge')):* res1
-				return(&(((res1 + res2):>0 :& (res1 + res2):!=.) :+ ((edge:==.) :* edge)))
+				E = edge
+				nw_sym_gapfill(E, 1)
+				res2 = (E')
+				res2 = ((E') :> E):* res2
+				res1 = E
+				res1 = (E :>= (E')):* res1
+				return(&(((res1 + res2):>0 :& (res1 + res2):!=.) :+ ((E:==.) :* E)))
 			}
 		}
 	}
@@ -12709,6 +12759,27 @@ pointer(real matrix) `NWdef'::get_matrix_mod(real scalar getvalued, real scalar 
 
 
 
+/* the number of ordered pairs (i, j) of a network with (j, i) an observed tie and (i, j) missing */
+real scalar nw_sym_ngaps(pointer(class nw_def scalar) scalar p)
+{
+	pointer(real matrix) scalar M
+	real scalar i, n, k
+	real rowvector rw, cl
+
+	// (the count of missing cells includes the blanked diagonal of a network without self-loops)
+	if (p->get_missing_edges() == 0) return(0)
+	if (p->get_missing_edges() <= p->get_nodes() & p->is_selfloop() != "true") return(0)
+	M = p->get_matrix()
+	n = rows(*M)
+	k = 0
+	for (i = 1; i < n; i++) {
+		rw = (*M)[i, (i+1)..n]
+		cl = (*M)[(i+1)..n, i]'
+		k = k + sum((rw :>= .) :& (cl :< .) :& (cl :!= 0)) + sum((cl :>= .) :& (rw :< .) :& (rw :!= 0))
+	}
+	return(k)
+}
+
 real matrix `NWdef'::calculate_dyadcensus(){
     real scalar asym
     real scalar mutual
@@ -12716,6 +12787,7 @@ real matrix `NWdef'::calculate_dyadcensus(){
     real matrix el
     real colvector k1, k2, kk
     real scalar nn, m, m2
+    real matrix U
 
     // stored ties (every tie of an unvalued network is a 1): the dyads are found by matching each tie with its reverse
     if (edge_dense_built == `False' & isselfloop != 1 & (is_valued() == "true" | all(cweight :== 1))) {
@@ -12735,10 +12807,12 @@ real matrix `NWdef'::calculate_dyadcensus(){
         return((mutual, asym, null))
     }
 
-    asym = sum((*get_matrix_unvalued() - *get_matrix_unvalued()'):==1) + sum((*get_matrix_unvalued() - *get_matrix_unvalued()'):==-1)
+    // missing ties count as no tie, each direction on its own (before: a missing direction also removed the observed one)
+    U = editmissing(get_matrix_unvalued_copy(), 0)
+    asym = sum((U - U'):==1) + sum((U - U'):==-1)
     asym = asym / 2
-    mutual = sum(*get_matrix_unvalued():* (*get_matrix_unvalued()')) / 2
-    null = rows(*get_matrix_unvalued())
+    mutual = sum(U :* U') / 2
+    null = rows(U)
     // was "(null * (null - 1)) - asym - mutual" - n*(n-1) is the count
     // of ORDERED pairs, but a dyad is an UNORDERED pair (i,j)==(j,i)),
     // so the total dyad count is n*(n-1)/2, not n*(n-1) - the missing

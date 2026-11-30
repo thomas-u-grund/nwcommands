@@ -30,6 +30,10 @@ replace]
 | `generate`(*[newnetname](newnetname)*) | Save symmetrization as new network |
 | `replace` | Symmetrize in place (the default when neither `replace` nor `generate()` is given - this option exists to state that choice explicitly rather than to change behavior). Cannot be combined with `generate()` |
 
+## Missing ties
+
+A pair with both directions observed gets the value given by `mode()`. With `max`, `sum` and `mean`, a tie (a value other than 0) observed in one direction is kept when the other direction is missing: the pair gets the observed value, and a note gives the number of such pairs. With `min` the value of such a pair is not known, and it is missing. A pair with both directions missing, or with one direction missing and the other 0, is missing. So `nwset, undirected` keeps a missing tie that an edge list declares in one row. Commands that count a missing tie as no tie then count a missing pair as no tie.
+
 ## Description
 
 Symmetrizes a network and changes the meta-information of a network, i.e. it transforms a directed network in an undirected network. The logic for this transformation is defined by **mode()**.
@@ -91,4 +95,4 @@ With option `check`, `nwsym` stores the following in **r()**:
 
 ---
 
-*nwcommands version 3.39.0, 26 November 2026* ([check your installed version](nwversion))
+*nwcommands version 3.40.0, 29 November 2026* ([check your installed version](nwversion))

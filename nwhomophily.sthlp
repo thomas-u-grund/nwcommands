@@ -139,6 +139,11 @@ The program needs no additional packages: the weighted sampling of ties is built
 or installed.
 
 
+{pstd}
+A node without a value of a variable is in no group of that variable: in {opt mode(same)}, its pairs count as "not
+the same" (as in {help nwexpand} without {opt keepmissing}).
+
+
 {title:Network types}
 
 {pstd}

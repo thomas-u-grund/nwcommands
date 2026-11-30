@@ -78,6 +78,14 @@ In the {it:gang} network, 1116 potential (undirected) co-offending ties are not 
 92 ties have the value 2 and so on.
 
 
+{title:Missing values}
+
+{pstd}
+In a table by {opt attribute()}, ties with a node whose attribute is missing are left out of the table, of the E-I
+index and, in each draw, of the permutations; a note says how many entries of the tie list that is. Two missing
+values do not count as the same group.
+
+
 {title:Limits}
 
 {pstd}

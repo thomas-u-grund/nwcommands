@@ -136,7 +136,10 @@ foreach c in "lab.csv matrix" "el.csv edgelist" "comp.txt compressed" "good.net 
 	qui nwset
 	assert r(networks) == 1
 	nwimport "`dir'/`f'", type(`t') nwappend name(second)
-	assert _N == 20 & c(k) == 1 & income[20] == 2000
+	* 3.40.1: as with nwuse, the user's observations stay and the nodes of the new network are added after them
+	assert _N > 20 & income[20] == 2000 & missing(income[21])
+	confirm string variable _nwnode
+	assert _nwnode[20] == "" & _nwnode[21] != ""
 	* clear and nwclear: the data of the user are replaced
 	foreach opt in clear nwclear {
 		nwimport "`dir'/`f'", type(`t') `opt'

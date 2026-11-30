@@ -18,6 +18,8 @@ and triad terms (`gwesp`, with its decay parameter).
   which fits a first model and explains `edges`, MPLE and MCMLE.
 * You need the core `nwcommands` and the package `nwergm` (see [Install](../install/)).
 
+**Licence of `mesa`.** These data have their own licence terms; see [Data sets](../../datasets/#mesa-faux-mesa-high).
+
 **Data.** Two networks that ship with `nwcommands` and are loaded with `nwwebuse`: `mesa`, the friendship
 network of 205 students in a US high school (undirected, with the attributes `grade`, `race` and `sex`),
 and `lazega`, the friendship network among 71 lawyers of a law firm (directed, with `practice`,

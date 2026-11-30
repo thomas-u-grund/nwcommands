@@ -24,6 +24,9 @@ Load network data over the web
 Load a network from the networkdata collection (R package by David Schoch; no R needed)
 
 {p 8 16 2}
+{cmd:nwwebuse} {it:name} [{cmd:,} {it:options}]
+
+{p 8 16 2}
 {cmd:nwwebuse} {cmd:networkdata} {it:name} [{cmd:,} {it:options}]
 
 {p 8 16 2}
@@ -72,6 +75,12 @@ the website cannot be reached, {cmd:nwwebuse} loads the same file from GitHub
 
 {pstd}
 Several {help netexample:network datasets} are available from this source. If {it:filename} is specified without a suffix, {cmd:.dta} is assumed.
+
+{pstd}
+A name that nwcommands has no data set of, but the networkdata collection does, is loaded from the collection, for example
+{cmd:nwwebuse karate}. The data sets of nwcommands come first: {cmd:macaque}, {cmd:s50} and {cmd:sampson} are in both and load the
+files of nwcommands; add {cmd:networkdata} to load the collection's. After {cmd:nwwebuse set}, names are looked up at your
+address only.
 
 {pstd}
 {cmd:nwwebuse} {cmd:networkdata} {it:name} loads one of the networks of the R package {it:networkdata} by David Schoch

@@ -72,7 +72,8 @@ program def nwhomophily
 		local onehom = word("`homophily'",`i')
 		local onemode = word("`mode'",`i')
 		
-		nwexpand `onevar' if _n <= `nodes', mode(`onemode') name(_tempexpand)
+		// a node without a value is in no group: its pairs count as "not the same" (nwexpand's default)
+		nwexpand `onevar' if _n <= `nodes', mode(`onemode') name(_tempexpand) nomissnote
 		
 		_nwtomata _tempexpand, mat(`__temp')
 		nwdrop _tempexpand

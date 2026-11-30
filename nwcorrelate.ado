@@ -54,6 +54,7 @@ program nwcorrelate_nodes
 	// _nwsyntax exports a local named directed: keep the options under other names
 	local _ud_opts `undirected' `directed'
 	_nwsyntax `netname'
+	_nwmissnote `netname', other
 	_nw2guard `netname', cmd(nwcorrelate)
 	// the node-by-node correlations are computed with about 25 dense n x n matrices at once (5,000 nodes: 10 s and
 	// 5.1 GB; 10,000 nodes: more than 12 GB), so a larger network is refused before any of them is allocated
@@ -177,7 +178,11 @@ unw_defs
 		else {
 			tempname __expnet
 		}
-		nwexpand `attribute', nodes(`netnodes1') network(`netname1') mode(`mode') name(`__expnet')
+		// a pair with an unknown value is left out of the correlation
+		nwexpand `attribute', nodes(`netnodes1') network(`netname1') mode(`mode') name(`__expnet') keepmissing nomissnote
+		if r(nmissing_nodes) > 0 {
+			di "{txt}{p 0 0 2}(`attribute' is missing for `=r(nmissing_nodes)' of `netnodes1' nodes: pairs with such a node are left out of the correlation){p_end}"
+		}
 		local netname2 = "`__expnet'"
 		local netname2show = "`mode'_`attribute'"
 	}
@@ -186,6 +191,8 @@ unw_defs
 	}
 	
 	_nwsyntax `netname2'
+	_nwmissnote `netname1', pairs
+	_nwmissnote `netname2', pairs
 	local netnodes2 `nodes'
 	local netobj2 `netobj'
 	

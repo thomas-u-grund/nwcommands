@@ -4,20 +4,22 @@ do unw_core.do
 
 * 3.20.1: nwsubset with a compound if condition; nwinstall reports parts it could not install.
 
-capture confirm file "data/usair.nwdta"
+capture confirm file "data/usair_bts.nwdta"
 if !_rc global nwwebpath "`c(pwd)'/data"
 
 // nwsubset: the whole condition selects the nodes (used to negate only its last term)
-nwwebuse usair, nwclear
+* (from the local file: nwwebuse maps usair to usair_bts only at the official addresses)
+if "$nwwebpath" != "" nwuse data/usair_bts, nwclear
+else nwwebuse usair, nwclear
 count if Lat < 50 & Lon > -125
 local want = r(N)
 nwsubset usair if Lat < 50 & Lon > -125, name(main48)
 nwsummarize main48
 assert r(nodes) == `want'
-assert r(nodes) == 48
+assert r(nodes) == 49
 nwsubset usair if Lat >= 50 | Lon <= -125, name(outside)
 nwsummarize outside
-assert r(nodes) == 2
+assert r(nodes) == 1
 nwsubset usair if !(Lat < 50) | Lon > -60, name(neg)
 nwsummarize neg
 local got = r(nodes)

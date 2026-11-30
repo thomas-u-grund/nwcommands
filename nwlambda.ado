@@ -5,6 +5,7 @@ program nwlambda, rclass
 	syntax [anything(name=netname)] [, SYMmetrize name(string) xvars replace force]
 
 	_nwsyntax `netname'
+	_nwmissnote `netname'
 	_nwsymguard `netname', cmd(nwlambda) `symmetrize'
 	if `"`r(msg)'"' != "" {
 		di `"`r(msg)'"'

@@ -18,8 +18,10 @@ program nwclique, rclass
 
 	local __vnquiet = cond(c(noisily) == 0 | "`silent'" != "", "quiet", "")
 	local __vndone 0
+	local __mnq = cond(c(noisily) == 0 | "`silent'" != "", "quiet", "")
 	qui foreach netname_temp in `netname' {
 		_nwsyntax `netname_temp'
+		noisily _nwmissnote `netname_temp', `__mnq'
 		if `__vndone' == 0 {
 			_nwvaluednote `netname_temp', `__vnquiet'
 			if r(shown) == 1 {

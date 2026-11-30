@@ -151,7 +151,7 @@ chapter. Section, chapter and figure numbers refer to the book.
 
 *Hint.* Run `nwpath lazega_adv, ego(n3) alter(n40)`. A path follows the arrows, so the chains from `n3` start with the lawyers whom `n3` asks for advice.
 
-**7.d** (applied) After `nwwebuse usair, nwclear`, run `nwsummarize` and `nwgeodesic` on `usair`, the direct routes among the 50 busiest US airports. Using the density, work out roughly what average distance a random network of the same size and density would have, and compare it with the observed average. Then compare the transitivity from `nwtriads` with the density, and say whether the airports form a small world in the sense of Section 7.6.
+**7.d** (applied) After `nwwebuse usair, nwclear`, run `nwsummarize` and `nwgeodesic` on `usair`, the routes among the 50 best connected US airports. Using the density, work out roughly what average distance a random network of the same size and density would have, and compare it with the observed average. Then compare the transitivity from `nwtriads` with the density, and say whether the airports form a small world in the sense of Section 7.6.
 
 *Hint.* At such a high density, nearly every pair that is not tied directly shares a common neighbor, so a random network averages about $\text{density} \times 1 + (1 - \text{density}) \times 2$. A small world needs clustering well above the density as well as short distances.
 

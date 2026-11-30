@@ -127,6 +127,11 @@ program nwmixing
 	else {
 		di "{txt}{p 4 4 2}(directed network: the table counts every tie from ego (row) to alter (column)){p_end}"
 	}
+	qui count if `netname' != 0 & `netname' != . & (missing(`egoname') | missing(`altername'))
+	local __nwmix_omit = r(N)
+	if `__nwmix_omit' > 0 {
+		di "{txt}{p 4 4 2}(left out of the table and the E-I index: `__nwmix_omit' " cond(`__nwmix_omit' == 1, "entry", "entries") " of the tie list with a node whose `attribute' is missing){p_end}"
+	}
 	if `__nwmix_nmiss' > 0 {
 		di "{txt}{p 4 4 2}(`__nwmix_nmiss' missing ties treated as 0){p_end}"
 	}
@@ -247,7 +252,7 @@ mata:
 real matrix rep_EIvar_net(real scalar reps, pointer(class nw_def scalar) scalar p, real matrix attr)
 {
 	real matrix el
-	real colvector perm, inv, A, intern, extern
+	real colvector perm, inv, A, intern, extern, tot
 	real scalar n, i, total
 
 	if (!nw_ties_only(p)) return(rep_EIvar(reps, *p->get_matrix(), attr))
@@ -259,24 +264,28 @@ real matrix rep_EIvar_net(real scalar reps, pointer(class nw_def scalar) scalar 
 	total = rows(el)
 	intern = J(reps, 1, 0)
 	inv = J(n, 1, .)
+	tot = J(reps, 1, total)
 	for (i = 1; i <= reps; i++) {
 		perm = unorder(n)
 		inv[perm] = (1::n)
 		A = attr[inv]
-		intern[i] = sum(A[el[., 1]] :== A[el[., 2]])
+		// two missing values are not one group: a tie with a missing value is not counted at all
+		intern[i] = sum((A[el[., 1]] :== A[el[., 2]]) :& (A[el[., 1]] :< .))
+		if (missing(attr)) tot[i] = sum((A[el[., 1]] :< .) :& (A[el[., 2]] :< .))
 	}
-	extern = J(reps, 1, total) :- intern
+	extern = tot :- intern
 	return((extern - intern) :/ (extern + intern))
 }
 
 real matrix rep_EIvar(real scalar reps, real matrix net0, real matrix attr){
 	real scalar nsize, total, EI, i
-	real matrix intern, extern, same, attrMat, attrMatTr, permutationVec, perm_net, net1
+	real matrix intern, extern, same, valid, attrMat, attrMatTr, permutationVec, perm_net, net1
 
 	nsize = cols(net0)
 	attrMat = J(nsize, nsize,1) :* attr
 	attrMatTr = attrMat'
-	same = (attrMat:== attrMatTr)
+	same = (attrMat:== attrMatTr) :& (attrMat :< .)
+	valid = (attrMat :< .) :& (attrMatTr :< .)
 	// BUGFIX: this assigned to its argument, which Mata passes by reference: the network's own matrix was
 	// overwritten with its 0/1 pattern after every nwmixing call with permutations (values of a valued network lost)
 	// missing ties are no ties
@@ -303,6 +312,7 @@ real matrix rep_EIvar(real scalar reps, real matrix net0, real matrix attr){
 		permutationVec = unorder(nsize)
 		perm_net = net1[permutationVec, permutationVec]
 		intern[i] = sum(perm_net :* same)
+		if (missing(attr)) total[i] = sum(perm_net :* valid)
 	}
 	extern = total :- intern
 	EI = (extern - intern) :/ (extern + intern)

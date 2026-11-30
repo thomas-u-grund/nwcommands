@@ -7,7 +7,7 @@ program nwexpand
 	// option nwexpand itself never exposed at all, so that instruction
 	// was impossible to follow. Replaced `noreplace' with a real,
 	// working `replace', forwarded to the underlying `nwset' call.
-	syntax varlist(min=1 max=1) [if],[ mode(string) network(string) nodes(integer 0) xvars name(string) labs(string) replace force]
+	syntax varlist(min=1 max=1) [if],[ mode(string) network(string) nodes(integer 0) xvars name(string) labs(string) replace force noMISSNote KEEPMissing]
 	
 	unw_defs
 	
@@ -66,6 +66,7 @@ program nwexpand
 	}
 	_nwdenseguard, command(nwexpand) nodes(`nodes') copies(2) alternative(The result is a network with a tie for every pair of nodes. Expand a part of the nodes (option nodes() or if).) `force'
 	
+	local __nwx_var "`varlist'"
 	capture confirm numeric variable `varlist'
 	if _rc != 0 {
 		tempvar varnum
@@ -98,7 +99,8 @@ program nwexpand
 		local mode = "same"
 	}
 	// the expanded matrix is built row by row (one n x n matrix, not the five of the matrix-product version)
-	mata: __nwexpand_expnet = nwexpand_matrix(__nwexpand_attr, "`mode'")
+	mata: __nwexpand_expnet = nwexpand_matrix(__nwexpand_attr, "`mode'", "`keepmissing'" != "")
+	mata: st_local("__nwx_nmiss", strofreal(missing(__nwexpand_attr), "%18.0g"))
 	if inlist("`mode'", "absdist", "absdistinv", "same") {
 		local undirected "undirected"
 	}
@@ -125,7 +127,20 @@ program nwexpand
 		mata: mata drop __nwx_names
 	}
 	capture mata: mata drop __nwexpand_*
-	capture confirm number 0
+	if `__nwx_nmiss' > 0 & "`missnote'" == "" {
+		if "`mode'" == "same" & "`keepmissing'" == "" {
+			di "{txt}{p 0 0 2}(`__nwx_var' is missing for `__nwx_nmiss' of `nodes' nodes: pairs with such a node are counted as not the same, 0; option keepmissing makes them missing ties){p_end}"
+		}
+		else {
+			di "{txt}{p 0 0 2}(`__nwx_var' is missing for `__nwx_nmiss' of `nodes' nodes: the ties that need these values are missing in network `name'){p_end}"
+		}
+	}
+	_nwexpand_results `__nwx_nmiss'
+end
+
+capture program drop _nwexpand_results
+program _nwexpand_results, rclass
+	return scalar nmissing_nodes = `1'
 end
 	
 capture mata mata drop distMat()
@@ -136,24 +151,33 @@ capture mata mata drop nwexpand_matrix()
 
 mata:
 // The dyad matrix of an attribute, one row at a time:
-//   same      1 where the two values are equal
+//   same      1 where the two values are equal, else 0, also where one is missing (keepmissing: missing there)
 //   dist      value of the ego minus value of the alter
 //   distinv   the negative of dist
 //   absdist   absolute distance
 //   absdistinv  largest absolute distance minus the absolute distance
 //   sender    value of the ego;  receiver   value of the alter
-// A missing value gives missing (0 in "same"), exactly as the earlier matrix-product construction did.
-real matrix nwexpand_matrix(real matrix attr, string scalar mode)
+// A missing value gives missing (0 in "same" without keepmissing).
+real matrix nwexpand_matrix(real matrix attr, string scalar mode, | real scalar keepmissing)
 {
 	real scalar n, i, mx
 	real matrix E
-	real rowvector at
+	real rowvector at, r
+	real vector u
 
 	n = rows(attr)
 	at = attr'
 	E = J(n, n, .)
 	for (i = 1; i <= n; i++) {
-		if (mode == "same") E[i, .] = ((attr[i] :- at) :== 0)
+		if (mode == "same") {
+			r = ((attr[i] :- at) :== 0)
+			if (args() < 3) keepmissing = 0
+			if (keepmissing) {
+				u = (attr[i] >= . ? (1..n) : selectindex(at :>= .))
+				if (length(u)) r[u] = J(1, length(u), .)
+			}
+			E[i, .] = r
+		}
 		else if (mode == "sender") E[i, .] = J(1, n, attr[i])
 		else if (mode == "receiver") E[i, .] = at
 		else if (mode == "distinv") E[i, .] = (attr[i] :- at) :* (-1)

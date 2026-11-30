@@ -152,6 +152,20 @@ int main(int argc, const char *argv[]) {
 			backing:NSBackingStoreBuffered
 			defer:NO];
 		[window setTitle:@"nwplot interactive"];
+		// 1280 x 860 does not fit every screen (a laptop with large scaling): stay within the
+		// usable area, without menu bar and Dock
+		NSScreen *screen = [NSScreen mainScreen];
+		if (screen) {
+			NSRect usable = [screen visibleFrame];
+			NSRect outer = [window frame];
+			if (outer.size.width > usable.size.width || outer.size.height > usable.size.height) {
+				outer.size.width = MIN(outer.size.width, usable.size.width);
+				outer.size.height = MIN(outer.size.height, usable.size.height);
+				[window setFrame:outer display:NO];
+				frame = [window contentRectForFrameRect:outer];
+				frame.origin = NSZeroPoint;
+			}
+		}
 		[window center];
 
 		WKWebViewConfiguration *config = [[WKWebViewConfiguration alloc] init];

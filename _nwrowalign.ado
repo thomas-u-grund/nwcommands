@@ -30,6 +30,17 @@ program _nwrowalign
 		}
 	}
 	mata: st_local("__al", strofreal(nw_rows_aligned(`ra0netobj', "`nw_nodename'")))
+	// rows after the node rows that name a node again: the rows cannot be matched (which of the two holds the values?)
+	if `__al' == 1 & _N > `ra0nodes' {
+		capture confirm string variable `nw_nodename', exact
+		if _rc == 0 {
+			mata: st_local("__dup", nw_rows_repeated(`ra0netobj'->get_nodenames(), "`nw_nodename'"))
+			if `"`__dup'"' != "" {
+				di as err `"{p 0 0 2}node {bf:`__dup'} of network {bf:`first'} is in more than one row of the data (variable {bf:`nw_nodename'}), so the rows cannot be matched to the nodes. The data must have one row per node: drop the extra rows, or reshape the data to wide form.{p_end}"'
+				exit 459
+			}
+		}
+	}
 	// without node names nothing says that the rows are in order: _nwdatasync decides (and stops for data that
 	// cannot be matched)
 	local __named 0
@@ -51,4 +62,24 @@ program _nwrowalign
 		}
 		di "{txt}(data sorted into the node order of network {res}`first'{txt})"
 	}
+end
+
+capture mata: mata drop nw_rows_repeated()
+mata:
+// the first node name that appears again in a row after the node rows (rows 1..n hold the names in node order)
+string scalar nw_rows_repeated(string rowvector names, string scalar v)
+{
+	string colvector rest
+	transmorphic A
+	real scalar i, n
+
+	n = cols(names)
+	rest = st_sdata((n + 1 :: st_nobs()), v)
+	A = asarray_create()
+	for (i = 1; i <= n; i++) asarray(A, names[i], 1)
+	for (i = 1; i <= rows(rest); i++) {
+		if (rest[i] != "") if (asarray_contains(A, rest[i])) return(rest[i])
+	}
+	return("")
+}
 end

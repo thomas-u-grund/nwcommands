@@ -88,6 +88,7 @@ _check_and_post "doc" "nwimport: Gephi GML format spec" "https://docs.gephi.org/
 _check_and_post "doc" "nwimport: Gephi Pajek format spec" "https://docs.gephi.org/desktop/User_Manual/Import/Pajek_NET_Format/"
 _check_and_post "doc" "nwimport: Gephi Ucinet DL format spec" "https://docs.gephi.org/desktop/User_Manual/Import/UCINET_DL_Format/"
 _check_and_post "doc" "netexample: usair citation (OpenFlights)" "https://openflights.org/data.php"
+_check_and_post "doc" "netexample: usair source (BTS TranStats)" "https://www.transtats.bts.gov/"
 _check_and_post "doc" "netexample: s50 citation (RSiena)" "https://www.stats.ox.ac.uk/~snijders/siena/"
 _check_and_post "doc" "netexample: s50 citation (RSiena GitHub)" "https://github.com/stocnet/rsiena"
 _check_and_post "doc" "netexample: lazega/kapferer/mesa/sampson source (ergm on CRAN)" "https://cran.r-project.org/package=ergm"
