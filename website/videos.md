@@ -21,12 +21,6 @@ Short videos on network analysis in Stata with nwcommands: ten on the core and n
 
 Written tutorial: [Tutorial 1: Installation & Setup](../tutorials/01-installation-setup/) and [Start here](../start/).
 
-### Is it more than chance?
-
-{% include video.html key="testing" %}
-
-Written tutorial: [Tutorial 18: Testing Hypotheses about Networks](../tutorials/18-testing/).
-
 ### Core concepts
 
 {% include video.html key="concepts" %}
@@ -74,6 +68,12 @@ Written tutorials: [Tutorial 14: Homophily, Assortativity & Mixing](../tutorials
 {% include video.html key="morethanties" %}
 
 Written tutorials: [Tutorial 15: Two-Mode Networks](../tutorials/15-two-mode-networks/), [Tutorial 16: Valued Networks](../tutorials/16-valued-networks/), [Tutorial 17: Networks over Time](../tutorials/17-networks-over-time/).
+
+### Is it more than chance?
+
+{% include video.html key="testing" %}
+
+Written tutorial: [Tutorial 18: Testing Hypotheses about Networks](../tutorials/18-testing/).
 
 ## Statistical models
 

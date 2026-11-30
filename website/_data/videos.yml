@@ -4,11 +4,6 @@ start:
   title: "Where to start?"
   length: "1:43"
   about: "What nwcommands is, how to install it, and how to choose where to go next."
-testing:
-  id: "OmreRkN5D6c"
-  title: "Is it more than chance?"
-  length: "2:50"
-  about: "Why ordinary tests fail for networks, and the tests that work: CUG, QAP correlation and QAP regression."
 concepts:
   id: "nQTEfNKgNJE"
   title: "Core concepts"
@@ -49,6 +44,11 @@ morethanties:
   title: "Values, two-mode and changing networks"
   length: "2:52"
   about: "When a tie is more than yes or no: valued networks, two-mode networks and networks over time."
+testing:
+  id: "OmreRkN5D6c"
+  title: "Is it more than chance?"
+  length: "2:50"
+  about: "Why ordinary tests fail for networks, and the tests that work: CUG, QAP correlation and QAP regression."
 ergm1:
   id: "SYrOtBjgWh8"
   title: "ERGM, part 1: a first model"
