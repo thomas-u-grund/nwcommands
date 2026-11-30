@@ -60,6 +60,9 @@ to change the current network use {it: {help nwcurrent}}.
  Furthermore, {it: {help nwload}} also changes the current network. 
 
 
+{pstd}
+On how commands name their results ({opt name()}, {opt generate()}, {opt replace}) and on loading data, see {help nwoptions}.
+
 {marker examples}{...}
 {title:Examples}
 

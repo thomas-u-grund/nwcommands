@@ -20,6 +20,7 @@
 {opth density(float)}
 {opt weights(p1, p2,...)}
 {opth name(netname)}
+{opt replace}
 {opt xvars}
 {opt undirected}
 {opt labs}({it:lab1 lab2 ...})
@@ -33,6 +34,7 @@
 {synopt:{opth density(float)}}density of the new network{p_end}
 {synopt:{opt weights(p1, p2,...)}}probabilities p_k for tie weights k{p_end}
 {synopt:{opth name(netname)}}name of the new random network{p_end}
+{synopt:{opt replace}}overwrite a network of the name given in {opt name()} if it exists; see {help nwoptions##replace:nwoptions}{p_end}
 {synopt:{opt xvars}}generate Stata variables for the network{p_end}
 {synopt:{opt undirected}}generate undirected network{p_end}
 {synopt:{opt labs}({it:lab1 lab2 ...})}overwrite node labels{p_end}

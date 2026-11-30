@@ -1,6 +1,7 @@
 capture program drop nwdissimilar
 program nwdissimilar
-	syntax [anything(name=netname)] [, type(string) labs(passthru) vars(passthru) name(string) context(string) xvars force]
+	syntax [anything(name=netname)] [, type(string) labs(passthru) vars(passthru) name(string) context(string) xvars force REPlace]
+	local __replace `replace'
 	// _nwsyntax is a deprecated pure wrapper around _nwsyntax, kept here
 	// only to resolve/default `netname' (_nwsyntax's own c_local export
 	// re-populates it even when empty, meaning "use the current
@@ -32,11 +33,17 @@ program nwdissimilar
 		local name = "_dissimilar"
 	}
 
+	if "`__replace'" != "" & ("`name'" == "`netname'" | "`name'" == "`context'") {
+		di "{err}{p 0 0 2}{bf:name(`name')} is an input network; give the result another name.{p_end}"
+		exit 483
+	}
 	nwvalidate `name'
-	if "`r(validname)'" != "`name'" {
+	if "`r(validname)'" != "`name'" & "`__replace'" == "" {
 		di "{txt}{p 0 0 2}Warning! Switched to netname {res}`r(validname)'{txt} because {res}`name'{txt} already in use.{p_end}"
 	}
-	local name = "`r(validname)'"
+	if "`__replace'" == "" {
+		local name = "`r(validname)'"
+	}
 	
 	local dtype = 0
 	if "`context'" == "incoming" {
@@ -99,10 +106,16 @@ program nwdissimilar
 		local __t2 = cond("`type'" == "hamming", "dhamming", cond("`type'" == "jaccard", "djaccard", cond("`type'" == "manhattan", "manhatten", "`type'")))
 		mata: __nwdissim = nw_twomode_profile(`srcmata', strtoreal(`othernetobj'->get_modes())', "`__t2'")
 		if `__nwdis_usenames' {
+			if "`__replace'" != "" {
+				capture nwdrop `name'
+			}
 			nwset, mat(__nwdissim) name(`name') selfloop undirected nodenames(`__nwdis_names') `vars'
 			capture mata mata drop `__nwdis_names'
 		}
 		else {
+			if "`__replace'" != "" {
+				capture nwdrop `name'
+			}
 			nwset, mat(__nwdissim) name(`name') selfloop undirected `labs' `vars' nwgenerated
 		}
 		capture mata mata drop __nwdissim
@@ -139,10 +152,16 @@ program nwdissimilar
 	// functions above correctly compute 0 for the diagonal themselves -
 	// confirmed via a direct nwset/nwtomatafast round-trip probe.
 	if `__nwdis_usenames' {
+		if "`__replace'" != "" {
+			capture nwdrop `name'
+		}
 		nwset, mat(__nwdissim) name(`name') selfloop nodenames(`__nwdis_names') `vars'
 		capture mata mata drop `__nwdis_names'
 	}
 	else {
+		if "`__replace'" != "" {
+			capture nwdrop `name'
+		}
 		nwset, mat(__nwdissim) name(`name') selfloop `labs' `vars' nwgenerated
 	}
 	capture mata mata drop __nwdissim

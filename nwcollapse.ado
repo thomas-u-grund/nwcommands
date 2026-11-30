@@ -26,7 +26,12 @@ end
 
 capture program drop _nwcollapse_main
 program _nwcollapse_main
-	syntax [anything] [, generate(string) by(varname) *]
+	syntax [anything] [, generate(string) name(string) replace by(varname) *]
+	_nwnameopt, name(`name') generate(`generate') replace(`replace')
+	if "`replace'" != "" & !`__byname' {
+		di "{err}Option {bf:replace} is only used with {bf:name()}."
+		exit 198
+	}
 	
 	preserve
 	gettoken stat netname : anything, parse(")")
@@ -65,9 +70,6 @@ program _nwcollapse_main
 		exit 484
 	}
 
-	if "`name'" == "" {
-		local name "`netname'_collapsed"
-	}
 	
 	// the working copy has a temporary name (it cannot clash with a network of the user) and is dropped at the end
 	tempname __nwcolcopy
@@ -109,7 +111,12 @@ program _nwcollapse_main
 		exit `__nwcrc'
 	}
 	
+	// name() with the network's own name and replace is the change in place
+	if "`generate'" == "`original'" & "`replace'" != "" local generate ""
 	if "`generate'" != "" {
+		if "`replace'" != "" {
+			capture nwdrop `generate'
+		}
 		qui nwfromedge _fromid _toid `__nwcolcopy', name(`generate') `__dirflag'
 	}
 	else {

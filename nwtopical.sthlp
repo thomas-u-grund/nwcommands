@@ -108,6 +108,7 @@
 {p2col:    {bf:{help nwkeep }}}Keep networks or nodes{p_end}
 {p2col:    {bf:{help nwkeepnodes }}}Keep nodes of a network{p_end}
 {p2col:    {bf:{help nwnoderename }}}Rename a single node in a network{p_end}
+{p2col:    {bf:{help nwoptions }}}Options that many commands share{p_end}
 {p2col:    {bf:{help nwpreserve }}}Preserve and restore network data{p_end}
 {p2col:    {bf:{help nwproject }}}One-mode projection of a two-mode network (alias for nw2project){p_end}
 {p2col:    {bf:{help nwrecode }}}Recode a network{p_end}

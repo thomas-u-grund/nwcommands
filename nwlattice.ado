@@ -1,5 +1,9 @@
 capture program drop nwlattice
 program nwlattice
+	// plain replace is taken off first: next to noreplace, -syntax- would accept it without reporting it
+	syntax anything(name=dims) [, REPlace *]
+	local __replace `replace'
+	local 0 `"`dims', `options'"'
 	syntax anything(name=dims) , [xwrap ywrap name(string) labs(string) vars(string) stub(string) xvars undirected noreplace ntimes(integer 1)]
 	version 9
 	_nwlibcheck
@@ -67,7 +71,7 @@ program nwlattice
 			if mod(`i', 25) == 0 {
 				di in smcl as txt "...`i'"
 			}
-			nwlattice `cols' `rows', name(`name'_`i') stub(`stub') `xvars' `undirected' labs(`labs') vars(`latticevars')
+			nwlattice `cols' `rows', name(`name'_`i') stub(`stub') `xvars' `undirected' labs(`labs') vars(`latticevars') `__replace'
 		}
 		// Feature parity (moderate-severity pass, generators_structural
 		// group): only nwrandom exposed r(netlist) for its own ntimes()>1
@@ -143,6 +147,9 @@ program nwlattice
 	}
 	
 	mata: st_rclear()
+	if "`__replace'" != "" {
+		capture nwdrop `name'
+	}
 	nwset, mat(__nwlattice_newmat) vars(`latticevars') name(`name') `undirected' labs(`labs') nwgenerated
 	if "`xvars'" == "" {
 		nwload `randomname', xvars

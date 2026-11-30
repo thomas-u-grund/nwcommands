@@ -1,7 +1,8 @@
 capture program drop nwpermute	
 program nwpermute
 	version 9.0
-	syntax [anything(name=netname)], [ xvars replace nwreplace generate(string) SWAP SWAPS(integer -1)]
+	syntax [anything(name=netname)], [ xvars replace nwreplace generate(string) SWAP SWAPS(integer -1) name(string)]
+	_nwnameopt, name(`name') generate(`generate') replace(`replace'`nwreplace')
 	if "`replace'" == "" & "`generate'" == "" {
 		// Error-code coherence pass: was `999' (this package's own
 		// convention for "loading would discard unsaved data" - an
@@ -9,7 +10,7 @@ program nwpermute
 		// nothing to do with, reused here only by coincidence).
 		// A missing required option is exactly what Stata's own 198
 		// already means package-wide.
-		di "{err}Either option {bf:replace} or {bf:generate} required."
+		di "{err}One of the options {bf:name()} and {bf:replace} is required."
 		exit 198
 	}
 	_nwsyntax `netname', max(1)
@@ -67,7 +68,7 @@ program nwpermute
 		capture _nwsyntax `generate', other(_chk)
 		local __pm_exists = (_rc == 0)
 		if `__pm_exists' & "`nwreplace'" == "" & "`replace'" == "" {
-			di "{err}{p 0 0 2}Network {bf:`generate'} already exists; use {bf:nwreplace} or specify another name in {bf:generate()}{p_end}"
+			di "{err}{p 0 0 2}Network {bf:`generate'} already exists; specify option {bf:replace} or another {bf:name()}{p_end}"
 			exit 483
 		}
 		// permute a temporary copy; the network replaced by generate() is

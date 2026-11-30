@@ -3,7 +3,14 @@ capture program drop nwbackbone
 program nwbackbone, rclass
 	version 15
 	syntax [anything(name=netname)] , Method(string) [ALpha(real 0.05) THReshold(numlist min=1 max=2) MTC(string) ///
-		SIGned KEEPvalues MISSingaszero Project(integer 1) TRIals(integer 0) seed(integer -1) GENerate(string) replace silent]
+		SIGned KEEPvalues MISSingaszero Project(integer 1) TRIals(integer 0) seed(integer -1) GENerate(string) name(string) replace silent]
+	if "`name'" != "" {
+		if "`generate'" != "" & "`generate'" != "`name'" {
+			di "{err}{p 0 0 2}Specify {bf:name()} or {bf:generate()}, not both ({bf:generate()} is the older spelling of {bf:name()}).{p_end}"
+			exit 198
+		}
+		local generate "`name'"
+	}
 
 	local method = lower("`method'")
 	_opts_oneof "global disparity lans mlf sdsm fdsm fixedrow fixedcol fixedfill" "method" "`method'"

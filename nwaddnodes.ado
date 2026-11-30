@@ -1,7 +1,12 @@
 
 capture program drop nwaddnodes
 program nwaddnodes
-	syntax [anything(name=netname)], nodenames(string) [mode(numlist) generate(string) xvars]
+	syntax [anything(name=netname)], nodenames(string) [mode(numlist) generate(string) name(string) replace xvars]
+	_nwnameopt, name(`name') generate(`generate') replace(`replace')
+	if "`replace'" != "" & !`__byname' {
+		di "{err}Option {bf:replace} is only used with {bf:name()}."
+		exit 198
+	}
 
 	_nwsyntax `netname', max(1)
 
@@ -28,10 +33,6 @@ program nwaddnodes
 		exit 198
 	}
 
-	if "`generate'" != "" {
-		nwduplicate `netname', name(`generate')
-		_nwsyntax, max(1)
-	}
 
 	// Counted via its OWN tokenize pass (not by re-joining segments into
 	// a single space-separated local) - a node name is free to contain
@@ -72,6 +73,10 @@ program nwaddnodes
 		}
 	}
 
+	if "`generate'" != "" {
+		nwduplicate `netname', name(`generate') `replace'
+		_nwsyntax `generate', max(1)
+	}
 	tokenize "`nodenames'", parse(",")
 	local __nan_i = 0
 	local onename `1'

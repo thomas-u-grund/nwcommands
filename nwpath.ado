@@ -9,7 +9,15 @@ program nwpath
 	// `name()' could not simply have aliased it (a single fixed name
 	// doesn't fit a multi-network stub the way it does for other
 	// commands in this group).
-	syntax [anything(name=netname)],  [nwreplace ego(string) alter(string) egoid(integer 0) alterid(integer 0) sym generate(string) nopaths alpha(string) BINary]
+	syntax [anything(name=netname)],  [nwreplace ego(string) alter(string) egoid(integer 0) alterid(integer 0) sym generate(string) nopaths alpha(string) BINary name(string) replace]
+	if "`replace'" != "" local nwreplace nwreplace
+	if "`name'" != "" {
+		if "`generate'" != "" & "`generate'" != "`name'" {
+			di "{err}{p 0 0 2}Specify {bf:name()} or {bf:generate()}, not both ({bf:generate()} is the older spelling of {bf:name()}).{p_end}"
+			exit 198
+		}
+		local generate "`name'"
+	}
 	
 	unw_defs
 	if "`sym'" != "" & "`generate'" != "" {
@@ -171,7 +179,7 @@ program nwpath
 			capture _nwsyntax `generate'_`i', other("other")
 			if _rc == 0 & "`nwreplace'" == "" {
 				capture nwdrop `_sym'
-				di "{pstd} {err}Network {bf:`generate'_`i'} already exists; use {bf:nwreplace} or specify another stub {bf:generate()}{p_end}"
+				di "{pstd} {err}Network {bf:`generate'_`i'} already exists; specify option {bf:replace} or another {bf:name()}{p_end}"
 				exit `errNWsExists'
 			}
 			capture nwdrop `generate'_`i'

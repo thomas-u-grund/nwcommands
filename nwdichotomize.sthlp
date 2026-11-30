@@ -17,13 +17,14 @@
 {it:{help netlist}}
 {cmd:,}
 {opt threshold(#)}
-[{opth generate(newnetlist)} {opt prefix(str)}]
+[{opth name(newnetlist)} {opt replace} {opt prefix(str)}]
 
 {synoptset 22 tabbed}{...}
 {synopthdr}
 {synoptline}
 {synopt:{opt threshold(#)}}cutoff value; dyads with a value {bf:>= #} become 1, all others become 0{p_end}
-{synopt:{opth generate(newnetlist)}}save the dichotomized network(s) under new name(s); default is to replace the original network(s) in place{p_end}
+{synopt:{opth name(newnetlist)}}save the dichotomized network(s) under new name(s); default is to replace the original network(s) in place. {opt generate()} is the older spelling of {opt name()} and still works; see {help nwoptions##name:nwoptions}{p_end}
+{synopt:{opt replace}}with {opt name()}: overwrite networks of these names if they exist{p_end}
 {synopt:{opt prefix(str)}}generate new networks with {it:str} prefix, instead of replacing in place{p_end}
 {synoptline}
 {p2colreset}{...}
@@ -47,7 +48,7 @@ knowing {help nwrecode}'s own general recode-rule syntax. For anything beyond a 
 {pstd}
 As with {help nwrecode} (and following the package's general convention for commands
 where in-place modification is the default), the network is dichotomized in place unless
-{opt generate()} or {opt prefix()} is specified, in which case the original is left untouched and
+{opt name()} or {opt prefix()} is specified, in which case the original is left untouched and
 the result is saved under a new name instead.
 
 
@@ -79,7 +80,7 @@ Build a small valued trade network (export values between three countries), then
 {pstd}
 Instead of the in-place call, keep the original valued network and save the binary version under a new name:
 
-	{cmd:. nwdichotomize trade, threshold(100) generate(trade_binary)}
+	{cmd:. nwdichotomize trade, threshold(100) name(trade_binary)}
 
 {hline}
 {pstd}{it:nwcommands version 3.41.0, 30 November 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

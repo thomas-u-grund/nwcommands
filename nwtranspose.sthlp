@@ -16,15 +16,14 @@
 {cmdab: nwtranspose} 
 [{it:{help netname}}]
 [{cmd:,}
-{cmd:generate}({it:{help newnetname}})
 {opt name}({it:{help newnetname}})
 {opt replace}]
 
 {synoptset 25 tabbed}{...}
 {synopthdr}
 {synoptline}
-{synopt:{opt generate}({it:{help newnetname}})}Save transpose as new network (alias: {opt name()}, matching the rest of this group){p_end}
-{synopt:{opt replace}}if a network named {it:newnetname} already exists, drop it and use this name anyway{p_end}
+{synopt:{opt name}({it:{help newnetname}})}Save the transpose as a new network; the original stays as it was. {opt generate()} is the older spelling of {opt name()} and still works; see {help nwoptions##name:nwoptions}{p_end}
+{synopt:{opt replace}}with {opt name()}: overwrite a network of that name if it exists{p_end}
 
 {synoptline}
 {p2colreset}{...}
@@ -35,7 +34,7 @@
 {pstd}
 Simply transposes a network, i.e. a directed tie from node {it:i} to node {it:j} is transformed in a 
 directed tie from node {it:j} to node {it:i}. By default, {cmd:nwtranspose} replaces a network, but you 
-can specify that it should create a new network instead with {bf:generate()}. 
+can specify that it should create a new network instead with {bf:name()}. 
 
 
 {title:Network types}
@@ -67,7 +66,7 @@ A network held as stored ties is transposed tie by tie.
 	5 {c |}  {res}0   0   1   0   0{txt}  {c |}
           {c BLC}{hline 21}{c BRC}
 
-	{com}. nwtranspose net, generate(net_transp)
+	{com}. nwtranspose net, name(net_transp)
 	{com}. nwsummarize net_transp, matonly
 	
 	{res}     {txt}1   2   3   4   5

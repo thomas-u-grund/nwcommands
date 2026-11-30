@@ -19,7 +19,7 @@
 {opt sym}
 {opth name(newnetname)}
 {opt xvars}
-{opt nwreplace}
+{opt replace}
 {opt force}]
 
 
@@ -29,7 +29,7 @@
 {synopt:{opt sym}}Symmetrize network before calculation of reachability{p_end}
 {synopt:{opth name(newnetname)}}Name of the new network; default = {it:_reach}{p_end}
 {synopt:{opt xvars}}Generate Stata variables for the network{p_end}
-{synopt:{opt nwreplace}}if a network named {it:newnetname} already exists, drop it and use this name anyway - required, not silent (see {help nwgeodesic} for the same convention){p_end}
+{synopt:{opt replace}}if a network named {it:newnetname} already exists, drop it and use this name anyway - required, not silent (see {help nwgeodesic} for the same convention) ({opt nwreplace} is an older spelling){p_end}
 {synopt:{opt force}}Run the command although its matrices would not fit in memory (it stops with r(484) above 12 GB otherwise){p_end}
 
 

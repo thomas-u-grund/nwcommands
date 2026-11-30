@@ -6,7 +6,12 @@
 capture program drop nwdropnodes
 program nwdropnodes 
 	version 9
-	syntax [anything(name=netname)] [, xvars nodes(string) keepmat(string) attributes(varlist) netonly generate(string)]
+	syntax [anything(name=netname)] [, xvars nodes(string) keepmat(string) attributes(varlist) netonly generate(string) name(string) replace]
+	_nwnameopt, name(`name') generate(`generate') replace(`replace')
+	if "`replace'" != "" & !`__byname' {
+		di "{err}Option {bf:replace} is only used with {bf:name()}."
+		exit 198
+	}
 	capture numlist "`nodes'"
 	if _rc == 0 {
 		local nodelist = "`r(numlist)'"
@@ -106,7 +111,7 @@ program nwdropnodes
 	// string gets blanks inserted by Stata (every 5,292 characters), which corrupted node names above ~900 nodes
 	// every check has passed: only now make the copy of generate()
 	if "`generate'" != "" {
-		nwduplicate `netname', name(`generate')
+		nwduplicate `netname', name(`generate') `replace'
 		_nwsyntax `generate', max(1)
 	}
 	// nwreplacemat derives the direction from the symmetry of the new

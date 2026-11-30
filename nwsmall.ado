@@ -13,6 +13,10 @@ program nwsmall
 	// this file's own body already assumed the option existed. Added
 	// here to match its own sibling nwring.ado, which already declares
 	// name(string) correctly.
+	// plain replace is taken off first: next to noreplace, -syntax- would accept it without reporting it
+	syntax anything(name=nodes) [, REPlace *]
+	local __replace `replace'
+	local 0 `"`nodes', `options'"'
 	syntax anything(name=nodes), k(integer) [ weights(string) ntimes(integer 1) labs(string) name(string) prob(string) shortcuts(string) undirected noreplace xvars]
 	
 	// BUGFIX: this `di "{err}..."' had no `error' call after it - an
@@ -70,7 +74,7 @@ program nwsmall
 			// this recursive call never did (ntimes()>1 always came
 			// back unweighted regardless of weights() - see
 			// nwrandom.ado's/nwpref.ado's own identical fix).
-			nwsmall `nodes', k(`k') name(`name'_`i') shortcuts(`shortcuts') prob(`prob') weights(`weights') labs(`labs') `xvars' `undirected'
+			nwsmall `nodes', k(`k') name(`name'_`i') shortcuts(`shortcuts') prob(`prob') weights(`weights') labs(`labs') `xvars' `undirected' `__replace'
 		}
 		// Feature parity (moderate-severity pass, generators_structural
 		// group): only nwrandom exposed r(netlist) for its own ntimes()>1
@@ -108,6 +112,9 @@ program nwsmall
 			mata: `__nwtrip' = nw_small_sk_triplets(`nodes', `k', `shortcuts', `directed')
 		}
 		mata: st_rclear()
+		if "`__replace'" != "" {
+			capture nwdrop `name'
+		}
 		_nwsetsparse, triplets(`__nwtrip') nodes(`nodes') name(`name') labs(`labs') `undirected'
 		capture mata: mata drop `__nwtrip'
 	}
@@ -141,6 +148,9 @@ program nwsmall
 		}
 	
 		mata: st_rclear()
+		if "`__replace'" != "" {
+			capture nwdrop `name'
+		}
 		nwset, mat(`__nwnew') labs(`labs') name(`name') `undirected' nwgenerated
 	}
 	if "`xvars'" == "" {

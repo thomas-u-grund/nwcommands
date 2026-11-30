@@ -1,6 +1,7 @@
 capture program drop nwsimilar
 program nwsimilar
-	syntax [anything(name=netname)] [, type(string) name(string) mode(string) context(string) xvars force]
+	syntax [anything(name=netname)] [, type(string) name(string) mode(string) context(string) xvars force REPlace]
+	local __replace `replace'
 	// _nwsyntax is a deprecated pure wrapper around _nwsyntax (re-exports
 	// only 4 of its locals) - this file's own syntax line has no option
 	// named the same as any of _nwsyntax's other exports, so calling it
@@ -37,11 +38,17 @@ program nwsimilar
 		local name = "_similar"
 	}
 
+	if "`__replace'" != "" & ("`name'" == "`netname'" | "`name'" == "`context'") {
+		di "{err}{p 0 0 2}{bf:name(`name')} is an input network; give the result another name.{p_end}"
+		exit 483
+	}
 	nwvalidate `name'
-	if "`r(validname)'" != "`name'" {
+	if "`r(validname)'" != "`name'" & "`__replace'" == "" {
 		di "{txt}{p 0 0 2}Warning! Switched to netname {res}`r(validname)'{txt} because {res}`name'{txt} already in use.{p_end}"
 	}
-	local name = "`r(validname)'"
+	if "`__replace'" == "" {
+		local name = "`r(validname)'"
+	}
 
 	local dtype = 0
 	if "`mode'" == "incoming" {
@@ -71,6 +78,9 @@ program nwsimilar
 	// nodes from different modes are not compared (missing); mode() plays no role (a two-mode network is undirected).
 	if "`is2mode'" == "true" {
 		mata: __nwsim = nw_twomode_profile(`srcmata', strtoreal(`netobj'->get_modes())', "`type'")
+		if "`__replace'" != "" {
+			capture nwdrop `name'
+		}
 		nwset, mat(__nwsim) name(`name') selfloop undirected nodenames(`__nwsim_names')
 		capture mata mata drop __nwsim
 		capture mata mata drop `__nwsim_names'
@@ -81,6 +91,9 @@ program nwsimilar
 	}
 
 	if "`type'" == "pearson" {
+		if "`__replace'" != "" {
+			capture nwdrop `name'
+		}
 		qui nwcorrelate `netname', name(`name')
 	}
 	// Mata functions defined in an ado-file's trailing mata: block are
@@ -125,6 +138,9 @@ program nwsimilar
 		// ordinary relational network's diagonal, which defaults to
 		// missing (no self-ties) when selfloop is not given. See
 		// nwdissimilar.ado's identical fix for the full explanation.
+		if "`__replace'" != "" {
+			capture nwdrop `name'
+		}
 		nwset, mat(__nwsim) name(`name') selfloop nodenames(`__nwsim_names')
 		capture mata mata drop __nwsim
 	}

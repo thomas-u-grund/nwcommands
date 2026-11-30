@@ -2,6 +2,10 @@
 capture program drop nwpref
 program nwpref
 	version 9
+	// plain replace is taken off first: next to noreplace, -syntax- would accept it without reporting it
+	syntax anything(name=nodes) [, REPlace *]
+	local __replace `replace'
+	local 0 `"`nodes', `options'"'
 	syntax anything(name=nodes) [, weights(string) labs(string) ntimes(integer 1) vars(string) stub(string) name(string) m0(integer 2) m(integer 2) prob(real 0) undirected xvars noreplace]
 	set more off
 	
@@ -56,7 +60,7 @@ program nwpref
 			// every ntimes()>1 call silently came back as a plain
 			// unweighted 0/1 network regardless of weights(), no
 			// warning or error.
-			nwpref `nodes', m0(`m0') m(`m') prob(`prob') name(`name'_`i') stub(`stub') `xvars' `undirected' vars(`vars') labs(`labs') weights(`weights')
+			nwpref `nodes', m0(`m0') m(`m') prob(`prob') name(`name'_`i') stub(`stub') `xvars' `undirected' vars(`vars') labs(`labs') weights(`weights') `__replace'
 		}
 		// Feature parity (moderate-severity pass, generators_structural
 		// group): only nwrandom exposed r(netlist) for its own ntimes()>1
@@ -74,6 +78,9 @@ program nwpref
 		tempname __nwtrip
 		mata: `__nwtrip' = nw_pref_triplets(`nodes', `m0', `m', `prob', `directed')
 		mata: st_rclear()
+		if "`__replace'" != "" {
+			capture nwdrop `name'
+		}
 		_nwsetsparse, triplets(`__nwtrip') nodes(`nodes') name(`name') labs(`labs') `undirected'
 		capture mata: mata drop `__nwtrip'
 	}
@@ -112,6 +119,9 @@ program nwpref
 		// depends on this working correctly to produce the network under
 		// the caller's chosen name at all.
 		mata: st_rclear()
+		if "`__replace'" != "" {
+			capture nwdrop `name'
+		}
 		nwset, mat(`__nwnew') name(`name') `undirected' labs(`labs') nwgenerated
 	}
 	if "`xvars'" == "" {

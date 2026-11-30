@@ -150,8 +150,19 @@ end
 capture program drop _nwgeodesic_single
 program _nwgeodesic_single
 	version 9
+	// plain replace is taken off first: next to noreplace, -syntax- would accept it without reporting it
+	// (REPlace also takes noreplace off the line, which the command needs: put it back)
+	local __noreplace = regexm(`"`0'"', ",(.* )?noreplace( |,|$)")
+	syntax [anything(name=netname)] [, REPlace *]
+	local __replace `replace'
+	if `__noreplace' local options `"`options' noreplace"'
+	local 0 `"`netname', `options'"'
 	syntax [anything(name=netname)], [ nwreplace force noreplace name(string) alpha(real 0) BINary xvars unconnected(string) sym symopt(string) generate(string) ///
 		PLOT AVErage GNAME(string asis) SAVing(string asis) EXPort(string asis) *]
+
+	if "`__replace'" != "" {
+		local nwreplace nwreplace
+	}
 
 	// plot: histogram of the geodesic distances (the graph name is gname(): name() is the distance network)
 	_nw_gfinish check, plot(`plot') name(`gname') saving(`saving') export(`export') gopts(`"`options'"') default(geodesic) cmd(nwgeodesic)
@@ -219,7 +230,7 @@ program _nwgeodesic_single
 	if "`eccvar'" != "" {
 		capture confirm variable `eccvar', exact
 		if _rc == 0 & "`nwreplace'" == "" {
-			di "{err}Variable {bf:`eccvar'} already exists; specify {bf:nwreplace}"
+			di "{err}Variable {bf:`eccvar'} already exists; specify option {bf:replace}"
 			exit 110
 		}
 	}
@@ -241,7 +252,7 @@ program _nwgeodesic_single
 	local name_exists = (_rc == 0)
 	// noreplace: also the default network _geodesic is not overwritten
 	if `name_exists' & "`nwreplace'" == "" & (`name_given' | "`replace'" == "noreplace") {
-		di "{pstd} {err}Network {bf:`name'} already exists; use {bf:nwreplace} or specify another {it:newnetname} with {bf:name()}{p_end}"
+		di "{pstd} {err}Network {bf:`name'} already exists; specify option {bf:replace} or another {it:newnetname} with {bf:name()}{p_end}"
 		exit 483
 	}
 	// BUGFIX: was an unconditional `capture nwdrop `name'' - in the

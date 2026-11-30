@@ -10,6 +10,10 @@ program nwring
 	// rewiring feature here would be new functionality, not a bug fix -
 	// out of scope for this pass; see nwsmall for the small-world
 	// variant if that behavior is wanted.
+	// plain replace is taken off first: next to noreplace, -syntax- would accept it without reporting it
+	syntax anything(name=nodes) [, REPlace *]
+	local __replace `replace'
+	local 0 `"`nodes', `options'"'
 	syntax anything(name=nodes), k(integer) [ weights(string) ntimes(integer 1) labs(string) name(string) undirected noreplace xvars]
 	_nwlibcheck
 
@@ -47,7 +51,7 @@ program nwring
 			// silent bug: ntimes()>1 always came back unweighted
 			// regardless of weights() - see nwrandom.ado's/nwpref.ado's
 			// own identical fix).
-			nwring `nodes', k(`k') name(`name'_`i') weights(`weights') labs(`labs') `xvars' `undirected'
+			nwring `nodes', k(`k') name(`name'_`i') weights(`weights') labs(`labs') `xvars' `undirected' `__replace'
 		}
 		// Feature parity (moderate-severity pass, generators_structural
 		// group): only nwrandom exposed r(netlist) for its own ntimes()>1
@@ -65,6 +69,9 @@ program nwring
 		tempname __nwtrip
 		mata: `__nwtrip' = nw_ring_triplets(`nodes', `k')
 		mata: st_rclear()
+		if "`__replace'" != "" {
+			capture nwdrop `name'
+		}
 		_nwsetsparse, triplets(`__nwtrip') nodes(`nodes') name(`name') labs(`labs') `undirected'
 		capture mata: mata drop `__nwtrip'
 	}
@@ -91,6 +98,9 @@ program nwring
 			capture mata: `__nwnew' = `__nwnew' :* `w'
 		}
 		mata: st_rclear()
+		if "`__replace'" != "" {
+			capture nwdrop `name'
+		}
 		nwset, mat(`__nwnew') labs(`labs') name(`name') `undirected' nwgenerated
 	}
 	if "`xvars'" == "" {

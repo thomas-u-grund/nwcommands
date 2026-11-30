@@ -15,7 +15,7 @@ program nw2set
 	// edgelist branch (nw2fromedge/nwfromedge accept a differently-named
 	// `noclear' option, not `clear'/`nwclear').
 	if "`clear'" != "" {
-		nwdrop _all, netonly
+		capture nwdrop _all
 	}
 	if "`nwclear'" != "" {
 		nwclear

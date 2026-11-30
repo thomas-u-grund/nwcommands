@@ -3,7 +3,10 @@ program nwreach
 	// `vars(string)' removed - it was accepted by syntax but never
 	// referenced anywhere in this file's body (a fully dead, undocumented
 	// no-op).
-	syntax [anything(name=reachnet)], [ name(string) xvars sym nwreplace force]
+	syntax [anything(name=reachnet)], [ name(string) xvars sym nwreplace REPlace force]
+	if "`replace'" != "" {
+		local nwreplace nwreplace
+	}
 	_nwsyntax `reachnet', name(reachnet)
 	_nwmissnote `reachnet'
 	_nwvaluednote `reachnet'
@@ -28,7 +31,7 @@ program nwreach
 	_nwtargetcheck `name', source(`reachnet') given(0)
 	capture _nwsyntax `name', other(_check)
 	if _rc == 0 & "`nwreplace'" == "" {
-		di "{err}{p 0 0 2}Network {bf:`name'} already exists; specify {bf:nwreplace} or a different {bf:name()}.{p_end}"
+		di "{err}{p 0 0 2}Network {bf:`name'} already exists; specify option {bf:replace} or a different {bf:name()}.{p_end}"
 		exit 483
 	}
 	if _rc == 0 {

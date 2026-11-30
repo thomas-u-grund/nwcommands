@@ -22,6 +22,7 @@
 {opt undirected}
 {opth ntimes(int)}
 {opt name}({it:{help newnetname}})
+{opt replace}
 {opt labs}({it:lab1,lab2,...})
 {opt xvars}]
 
@@ -49,9 +50,10 @@
 {synopt:{opt undirected}}generate an undirected network; default = directed{p_end}
 {synopt:{opth ntimes(int)}}number of small-world networks to be generated; default = 1{p_end}
 {synopt:{opt name}({it:{help newnetname}})}name of the new network; default = {it:small}{p_end}
+{synopt:{opt replace}}overwrite a network of the name given in {opt name()} if it exists; see {help nwoptions##replace:nwoptions}{p_end}
 {synopt:{opt labs}({it:lab1,lab2,...})}overwrite node labels (separated by commas){p_end}
 {synopt:{opt xvars}}generate Stata variables for the network{p_end}
-{synopt:{opt noreplace}}reserved; currently a no-op - the create/replace collision guard on {opt name()} already applies regardless{p_end}
+{synopt:{opt noreplace}}reserved; has no effect (a network named in {opt name()} is only overwritten with {opt replace}){p_end}
 
 
 {title:Description}

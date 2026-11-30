@@ -22,6 +22,7 @@
 {opt weights(p1, p2,...)}
 {opt undirected}
 {opt name}({it:{help newnetname}})
+{opt replace}
 {opt labs}({it:lab1, lab2, ...})
 {opt xvars}
 {opth ntimes(int)}
@@ -39,10 +40,11 @@
 {synopt:{opt weights(p1, p2,...)}}probabilities p_k for tie weights k{p_end}
 {synopt:{opt undirected}}generate an undirected network; default = directed{p_end}
 {synopt:{opt name}({it:{help newnetname}})}name of the new network{p_end}
+{synopt:{opt replace}}overwrite a network of the name given in {opt name()} if it exists; see {help nwoptions##replace:nwoptions}{p_end}
 {synopt:{opt labs}({it:lab1, lab2, ...})}overwrite node labels{p_end}
 {synopt:{opt xvars}}generate Stata variables for the network{p_end}
 {synopt:{opth ntimes(int)}}number of preferential-attachment networks to be generated (named {it:name}_1, {it:name}_2, ...); default = 1{p_end}
-{synopt:{opt noreplace}}reserved; currently a no-op - the create/replace collision guard on {opt name()} already applies regardless{p_end}
+{synopt:{opt noreplace}}reserved; has no effect (a network named in {opt name()} is only overwritten with {opt replace}){p_end}
 {synopt:{opt vars(string)}}accepted; has no effect{p_end}
 {synopt:{opt stub(string)}}accepted; has no effect{p_end}
 

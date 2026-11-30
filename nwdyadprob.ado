@@ -1,6 +1,7 @@
 capture program drop nwdyadprob
 program nwdyadprob
-	syntax [anything(name=weightnet)],  [ weights(string) density(string) mat(string) name(string) labs(passthru) xvars undirected ntimes(integer 1)]
+	syntax [anything(name=weightnet)],  [ weights(string) density(string) mat(string) name(string) labs(passthru) xvars undirected ntimes(integer 1) REPlace]
+	local __replace `replace'
 	
 	unw_defs
 
@@ -37,7 +38,7 @@ program nwdyadprob
 			if mod(`i', 25) == 0 {
 				di in smcl as txt "...`i'"
 			}
-			nwdyadprob `weightnet', weights(`weights') density(`density') mat(`mat') name(`name'_`i') `labs' `xvars' `undirected'
+			nwdyadprob `weightnet', weights(`weights') density(`density') mat(`mat') name(`name'_`i') `labs' `xvars' `undirected' `__replace'
 		}
 		qui nwset
 		local newnetlist `r(nets)'
@@ -163,6 +164,9 @@ program nwdyadprob
 				capture mata: `__nwnew' = `__nwnew' :* `w'
 				capture mata: mata drop `w'
 			}
+			if "`__replace'" != "" {
+				capture nwdrop `name'
+			}
 			nwset, mat(`__nwnew') name(`name') `labs' `xvars' nwgenerated
 
 			if "`undirected'" != "" {
@@ -287,6 +291,9 @@ program nwdyadprob
 		// held while preserved, so that it gets the same node labels as
 		// `_tempdyad' did and the rows are not re-sorted on restore
 		restore
+		if "`__replace'" != "" {
+			capture nwdrop `name'
+		}
 		nwset, mat(`__densemat') name(`name') `labs' `xvars' nwgenerated
 		mata: mata drop `__densemat'
 		}

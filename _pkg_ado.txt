@@ -48,6 +48,7 @@ f _nwsetsparse.ado
 f _nwsyntax.ado
 f _nwreservedname.ado
 f _nwtargetcheck.ado
+f _nwnameopt.ado
 f _nwlibcheck.ado
 f _nwtemporal.ado
 f _nwtomata.ado

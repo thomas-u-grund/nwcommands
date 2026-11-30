@@ -18,13 +18,13 @@
 [{it:{help netname}}]
 [{cmd:,}
 {opth name(newnetname)}
-{opt nwreplace}]
+{opt replace}]
 
 {synoptset 25 tabbed}{...}
 {synopthdr}
 {synoptline}
 {synopt:{opth name(newnetname)}}Save Simmelian ties as new network; default {it:_simmelian}{p_end}
-{synopt:{opt nwreplace}}Replace the network {it:name()} if it already exists{p_end}
+{synopt:{opt replace}}Replace the network {it:name()} if it already exists ({opt nwreplace} is an older spelling){p_end}
 
 
 {title:Description}

@@ -4,6 +4,29 @@ All notable changes to the nwcommands core package. The format follows [Keep a C
 versions follow [Semantic Versioning](https://semver.org/). The model families have their own packages and changelogs
 (`nwsaom`, `nwergm`, `nwdynam`, `nwrem`, `nwalaam`, `nwsbm`, `nwlsm`).
 
+## [Unreleased]
+
+**Summary.** One rule for naming results: `name()` names a new network (or graph), `generate()` names new Stata
+variables. Existing do-files keep working.
+
+### Naming results
+- `nwaddnodes`, `nwbackbone`, `nwcollapse`, `nwdichotomize`, `nwdropnodes`, `nwkeepnodes`, `nwpath`, `nwpermute`,
+  `nwrecode`, `nwsym` (and `nwsymmetrize`) take `name()` for the new network, as `nwtranspose` already did. `generate()`
+  is the older spelling and works as before. Without either, the commands do what they did before (most change the
+  network itself). Giving both with different names is an error.
+- With `name()`, a network that exists is only overwritten with `replace`; `name()` of the network itself with
+  `replace` changes it in place. What `generate()` does with an existing network is unchanged.
+- New help file `help nwoptions`: the options that many commands share (`name()`, `generate()`, `replace`, `nwclear`,
+  `nwappend`, `clear`, `force`, `xvars`).
+- The dialog boxes write `name()`.
+
+### replace
+- Fixed: `nwrandom`, `nwlattice`, `nwring`, `nwsmall` and `nwpref` stopped with "specify option replace" also when
+  `replace` was given. `nwdyadprob`, `nwhomophily`, `nwsimilar`, `nwdissimilar` and `nwreach` did not accept it.
+  All of them now overwrite the network with `replace`; the old one is only dropped when the new one has been computed.
+- `nwreach`, `nwgeodesic`, `nwsimmelian`, `nwbridges` and `nwpath` accept `replace` for `nwreplace`, which still works.
+- Fixed: `nw2set` with option `clear` stopped with "option netonly not allowed".
+
 ## [3.41.0] - 2026-11-30
 
 **Summary.** Missing ties and missing attribute values are handled alike across the commands, and several wrong results

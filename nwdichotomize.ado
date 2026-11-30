@@ -1,7 +1,12 @@
 
 capture program drop nwdichotomize
 program nwdichotomize
-	syntax anything(name=netname), THRESHOLD(real) [generate(string) prefix(string)]
+	syntax anything(name=netname), THRESHOLD(real) [generate(string) prefix(string) name(string) replace]
+	_nwnameopt, name(`name') generate(`generate') replace(`replace')
+	if "`replace'" != "" & !`__byname' {
+		di "{err}Option {bf:replace} is only used with {bf:name()}."
+		exit 198
+	}
 
 	local __nwd_dups : list dups generate
 	if "`__nwd_dups'" != "" {
@@ -16,6 +21,9 @@ program nwdichotomize
 	if "`generate'" != "" {
 		local genopt "generate(`generate')"
 	}
+	if `__byname' {
+		local genopt "name(`generate') `replace'"
+	}
 	local prefopt ""
 	if "`prefix'" != "" {
 		local prefopt "prefix(`prefix')"
@@ -29,6 +37,8 @@ program nwdichotomize
 	qui nwset
 	local __nwd_after `r(nets)'
 	local __nwd_targets : list __nwd_after - __nwd_before
+	// a network overwritten with name() ... replace was in the list before
+	if `__byname' local __nwd_targets : list __nwd_targets | generate
 	if "`prefix'" == "" {
 		local __nwd_ngen : word count `generate'
 		local __nwd_i 1
