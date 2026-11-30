@@ -97,3 +97,5 @@ The programs do not always do the same amount of work: [method, all results and 
 
 Needs Stata 17 or later; Stata BE is enough. New here? [Start here](start/) takes you from installation to your
 first network, then to your own data.
+
+{% include video.html key="trailer" %}

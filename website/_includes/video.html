@@ -5,7 +5,7 @@
 {%- endcomment -%}
 {%- assign v = site.data.videos[include.key] %}
 <figure class="video">
-  <a class="video-play" href="https://www.youtube.com/watch?v={{ v.id }}" data-video="{{ v.id }}" aria-label="Play the video: {{ v.title | escape }}"><img src="{{ '/assets/images/videos/' | append: include.key | append: '.jpg' | relative_url }}" alt="" width="1280" height="720" loading="lazy"><span class="video-button" aria-hidden="true"></span></a>
+  <a class="video-play" href="https://www.youtube.com/watch?v={{ v.id }}" data-video="{{ v.id }}" aria-label="Play the video: {{ v.title | escape }}"><img src="{{ '/assets/images/videos/' | append: include.key | append: '.jpg' | relative_url }}" alt="" width="1280" height="720" loading="lazy">{% unless v.own_button %}<span class="video-button" aria-hidden="true"></span>{% endunless %}</a>
   <figcaption>Video ({{ v.length }}): {{ v.about }} Playing it loads the player from YouTube.</figcaption>
 </figure>
 <script>
