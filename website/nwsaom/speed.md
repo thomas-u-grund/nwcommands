@@ -57,31 +57,8 @@ A fit converged when its overall maximum convergence ratio was below 0.25, RSien
 fits. Read the ratio with care where convergence differs: on the first two-mode model (S21), **RSiena converged in
 only 1 of 5 fits** and `nwsaom` in 5 of 5.
 
-## More than one core
-
-*An earlier measurement, not repeated for the new run: `nwsaom` 1.5.7 against RSiena 1.6.14 on an Apple M5 Pro
-laptop, 9 November 2026. Its model names differ from those of the table above.*
-
-Both programs can use several cores (nwsaom with `cores()`, RSiena with `useCluster` and several R processes).
-Median seconds per fit over 3 seeds; nwsaom threads and RSiena processes:
-
-| Model | nwsaom 1 | nwsaom 2 | nwsaom 5 | nwsaom 10 | RSiena 1 | RSiena 5 | RSiena 10 |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| R1 (50 actors) | 1.34 | 1.11 | 0.96 | 0.92 | 4.74 | 3.53 | 3.97 |
-| R4 (200 actors) | 22.0 | 18.1 | 15.4 | 14.7 | 89.5 | 34.4 | 29.7 |
-| R5 (200 actors) | 23.6 | 14.0 | 11.7 | 10.9 | 111 | 46.0 | 49.1 |
-{: .compact-table }
-
-Ten threads are 1.5 (R1 and R4) and 2.2 (R5) times as fast as one thread, and 5.2 to 10.2 times as fast as one
-RSiena process. Against the best RSiena setting, nwsaom with ten threads is 3.8 (R1), 2.0 (R4) and 4.2 (R5) times
-as fast. The gain from threads is less than proportional because the second phase of the estimation, where each
-step needs the previous estimate, cannot be split over threads. The estimates of nwsaom are identical for every
-number of threads.
-
 ## What the ratios do not show
 
-- **Several cores.** The earlier measurement above shows that the lead can be smaller when both programs use several
-  cores on larger networks.
 - These are measurements on one computer with one thread. Another computer, several threads, another linear
 algebra library or other settings can change the ratios. A ratio of times is also not a ratio for the same piece of
 work: the programs do not always do the same amount of it.

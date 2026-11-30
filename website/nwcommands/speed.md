@@ -2,7 +2,7 @@
 title: "Speed compared with R"
 parent: "Packages and reference"
 nav_order: 3
-description: "Run times of the Stata model packages against ergm, RSiena, goldfish, latentnet, sbm, blockmodels and relevent, with the cases where R is faster and what the ratios do not show."
+description: "Run times of the Stata model packages against ergm, RSiena, goldfish, latentnet, sbm and blockmodels, with the cases where R is faster and what the ratios do not show."
 permalink: /nwcommands/speed/
 ---
 
@@ -19,8 +19,8 @@ data and the machine. Treat the tables as examples, not as promises.
 ## Summary
 
 The table gives the time of the R program divided by the time of the Stata command: above 1 means that Stata was
-faster. A *case* is one model on one data set. All but the `nwrem` row were measured on 26 November 2026 on one Linux
-computer with one thread.
+faster. A *case* is one model on one data set. All were measured on 26 November 2026 on one Linux computer with one thread,
+except the R times of the MKL row, which were not timed in the same run.
 
 | Comparison | Cases | Median | Range | Agreement of the results |
 |---|---:|---:|---:|---|
@@ -33,29 +33,23 @@ computer with one thread.
 | nwsbm and blockmodels 1.2.1, reference BLAS | 4 | 3.2 | 2.8 to 4.2 | same partition and ICL |
 | nwsbm and sbm, R with the MKL library | 1 | **0.8: R faster** | | same partition and ICL |
 
-| Earlier measurement (16 November 2026, another run) | Result |
-|---|---|
-| [nwrem 1.4.0 and relevent 1.2-1](../../nwrem/speed/) | all cases that both finished: 22 to 3,560 times with a Hessian in relevent, 16 to 2,208 times without; estimates within 0.01 standard errors |
-
 In the cases in which every fit converged, the medians are about the same (3.8 for nwsaom; 108 and 391 for the two
 engines of goldfish). The largest ratio against goldfish's default engine, 1,991, belongs to a case in which goldfish
-did not converge; without it the largest is 765. `nwalaam` has not been compared.
+did not converge; without it the largest is 765. The page has no comparison for `nwalaam` or `nwrem`.
 
 ### What a ratio does not show
 
 - **Not the same work.** The programs do not always do the same amount of work, for example in the number of
-  simulation steps or optimization runs of a fit. On the Lazega network `nwergm` made about 1.16 times as many Monte
-  Carlo proposals as `ergm` (counted with `nwergm` 1.16.0).
+  simulation steps or optimization runs of a fit.
 - **One computer, one thread.** Several threads, another computer or other settings can change the ratios.
 - **The library behind R matters.** With Intel's MKL, tried on one network, R's block model packages were faster than
-  `nwsbm`. The R times for that test come from an earlier run of the same R versions.
-- **Parts of a fit can differ.** In an earlier profile, `ergm` was faster at the maximum pseudolikelihood step alone.
+  `nwsbm`. The R times of that test were not timed in the same run as those of `nwsbm`.
 - **Millisecond fits** are close to the resolution of the timer; do not read their ratios as precise.
 
 ### Where the advantage comes from
 
 None of the R packages is slow R code: ergm's and latentnet's samplers are C, RSiena's simulation and the block model
-code of sbm and blockmodels are C++, goldfish has C++ estimation engines and relevent has compiled code. A difference
+code of sbm and blockmodels are C++, and goldfish has C++ estimation engines. A difference
 in time is therefore not one between compiled and interpreted code. The Stata packages run their inner loops in a
 compiled plug-in written in C, with Mata driving the rest. The plug-ins update the statistics from each single change
 instead of recomputing them, store networks as lists of ties where possible and, in several packages, can use threads.
@@ -70,7 +64,6 @@ The tables, the cases and their limits are on the speed page of each package:
 - [nwergm and ergm](../../nwergm/speed/)
 - [nwsaom and RSiena](../../nwsaom/speed/)
 - [nwdynam and goldfish](../../nwdynam/speed/)
-- [nwrem and relevent](../../nwrem/speed/) (earlier measurement)
 - [nwlsm and latentnet](../../nwlsm/speed/)
 - [nwsbm, sbm and blockmodels](../../nwsbm/speed/)
 
@@ -90,8 +83,4 @@ The tables, the cases and their limits are on the speed page of each package:
 - **Same data and model.** Both programs read the same data and fit the same model with their default control settings.
 - **Scripts and raw timings** of this run are not yet in the public repository.
 
-The `nwrem` comparison, its scripts and raw timings, and earlier measurements of the other packages are described on
-the [nwrem speed page](../../nwrem/speed/) and in the
-[bench folder](https://github.com/thomas-u-grund/nwcommands/tree/main/bench) of the repository.
-
-Last updated 26 November 2026.
+Last updated 30 November 2026.

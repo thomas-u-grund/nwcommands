@@ -49,7 +49,7 @@ at all in the other); `ospsnd` in `nwrem` is the symmetric statistic that the de
 `rem()` of relevent fed with that statistic.
 
 There is no goodness-of-fit command and no intercept (an intercept cancels out of the ordinal likelihood, so it is not
-estimable there). Every fit runs in a compiled plugin (see Speed below). Data preparation differs as well: instead of an
+estimable there). Every fit runs in a compiled plugin. Data preparation differs as well: instead of an
 R edgelist matrix you declare the events with `nwset ..., eventtime()`, add actors that never appear in the log with
 `nwaddnodes`, and read actor attributes from the dataset of the actors (`nwload ..., xvars`).
 
@@ -77,10 +77,6 @@ R edgelist matrix you declare the events with `nwset ..., eventtime()`, add acto
 | `fit.method = "BPM"` with `prior.mean`, `prior.scale`, `prior.nu` | `postmode` with `priormean()`, `priorscale()`, `priordf()` |
 | `rem()` with a support matrix | `riskset(net)` (a pair with value 0 cannot occur), `entry(var)` and `exit(var)` for actors that enter or leave |
 | `summary()` of the fit | the table printed by `nwrem`; `e(b)`, `e(V)`, `e(ll)`, `e(N)`, `e(nodes)` |
-
-## Speed
-
-Every fit of `nwrem` runs in a compiled plugin. We timed `nwrem` 1.4.0 against `rem.dyad()` of relevent 1.2-1 (R 4.6.0) on simulated event streams of 200 to 20,000 events among 20 to 100 actors on a Linux server (16 November 2026). `nwrem` always computes the covariance matrix, so the like-for-like setting in relevent is `hessian=TRUE`; relevent's default is `hessian=FALSE`, and both were timed. `nwrem` was faster than relevent in every cell in which both programs finished: 22 to 3,560 times with the Hessian and 16 to 2,208 times without; the smallest ratios are with the recency effects (`rsndsnd rrecsnd`). relevent did not finish most of the 20,000-event fits within 600 seconds, while `nwrem` finished all of them in 0.2 to 9.5 seconds. All cells, the machine and the method are on the page [Speed compared with relevent](../speed/).
 
 ## Acknowledgment
 

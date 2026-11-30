@@ -35,11 +35,6 @@ reciprocity of receipt, recency, and covariates of actors and of pairs. The esti
 models of the nwcommands family, see [Intro to Longitudinal Network Models](../tutorials/19-intro-longitudinal-models/);
 the sister package that splits each event into the choice of the actor and the choice of the partner is [nwdynam](../nwdynam/).
 
-**Speed is a good reason to use it.** In our benchmark on simulated logs of 200 to 20,000 events, `nwrem` was faster
-than relevent in every case that both programs finished: at least 16 times as fast, and often hundreds of times,
-also when relevent was allowed to skip the standard errors (`nwrem` 1.4.0, relevent 1.2-1, one Linux server, 16 November 2026). The
-[speed page](speed/) has all times, the method and the cases that relevent did not finish.
-
 ## Key facts
 
 | | |
@@ -51,7 +46,6 @@ also when relevent was allowed to skip the standard errors (`nwrem` 1.4.0, relev
 | Postestimation | `estat rank`, `estat actors` and `estat time`: the rank of the observed event among all pairs of the risk set, observed against expected events by actor and over time, with graphs (from version 1.6.0; extensions, relevent has no such methods) |
 | Not implemented | MCMC and BSIR estimation, risk-set sampling, simulation, goodness-of-fit residuals, time-varying covariates |
 | Engine | a compiled plugin for the likelihood, gradient and Hessian (macOS, Linux, Windows); the optimization runs in Mata |
-| Speed | Faster than relevent in every timed cell: 22 to 3,560 times when relevent computes its Hessian (as nwrem always does), 16 to 2,208 times without; the smallest ratios are with recency effects; see [Speed compared with relevent](speed/) |
 | Version | 1.7.2 (23 November 2026) |
 | License | GNU General Public License, version 3 |
 

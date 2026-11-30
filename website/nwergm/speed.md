@@ -39,12 +39,7 @@ two sets of fits of the same program differ (up to 0.09), because both estimate 
 ## What the ratios do not show
 
 - **Not the same number of steps.** The two programs adapt the sampling during a fit, so they do not make the same
-  number of Metropolis-Hastings proposals. In a count made with `nwergm` 1.16.0, not repeated for this run, `nwergm`
-  made 0.44 to 1.2 times as many proposals as `ergm` over the eight models (fewer on five of them), and about 1.16
-  times as many on the Lazega network.
-- **The pseudolikelihood alone.** In an earlier profile with `nwergm` 1.16.0, not repeated for this run, the maximum
-  pseudolikelihood fit by itself was *faster in `ergm`* on every model, by a factor of 1.4 to 7. In `nwergm` the time
-  goes into building the data in Mata, not into the estimation step.
+  number of Metropolis-Hastings proposals.
 - **Models with one coefficient per node and a dyad-dependent term** are slow in both programs: every iteration
   draws at least 32 networks per coefficient.
 - **Without the compiled plug-in**, or with the option that forces the Mata sampler, `nwergm` is far slower than R.
