@@ -18,6 +18,8 @@ both processes in one model, with the network and a behavior as two outcomes tha
 networks `glasgow1`-`glasgow3` and the drinking behavior `alcohol1`-`alcohol3`. Script and log:
 [example.do](example.do), [example.log](example.log).
 
+{% include video.html key="saom2" %}
+
 ## The behavior
 
 The alcohol variables count how often a pupil drinks, in five ordered categories from "non" to

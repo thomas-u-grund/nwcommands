@@ -20,6 +20,8 @@ available from the nwcommands website, so no file is needed. You need the core `
 and the core 3.22.0. The complete script and log are in
 [example.do](example.do) and [example.log](example.log).
 
+{% include video.html key="saom1" %}
+
 ## What a SAOM does, in three sentences
 
 Between two observed waves a network changes through many small, unobserved steps. In each step one

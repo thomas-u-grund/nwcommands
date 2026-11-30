@@ -15,6 +15,8 @@ ties, compute centrality, extract a path. An **exponential-family random graph m
 turns that around: instead of describing one observed network, it asks what statistical process
 could plausibly have *generated* it, and estimates that process from the data.
 
+{% include video.html key="ergm1" %}
+
 ## Installing nwergm
 
 `nwergm` is its own package (GPL-3), separate from the core `nwcommands`. Install the core first

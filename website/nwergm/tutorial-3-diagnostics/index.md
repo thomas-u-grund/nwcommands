@@ -23,6 +23,8 @@ network (undirected, 43 workers), both shipped with `nwcommands`. Run with `nwer
 the script and log are in [example.do](example.do) and [example.log](example.log). The output of
 `estat mcmcdiag` and `estat gof` is long, so only the first tables are shown here.
 
+{% include video.html key="ergm2" %}
+
 ## A fit with a short interval between the draws
 
 Up to `nwergm` 1.1 the sampler kept a draw every 50 steps after a burn-in of 3,000 steps and recorded 3,000 draws
