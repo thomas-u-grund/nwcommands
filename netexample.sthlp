@@ -17,6 +17,7 @@
 {hline}
 
         {it:Longitudinal social networks}
+        {help netexample##czech:czech}{col 29}{stata "nwwebuse czech, nwclear":use} | {stata "describe using https://nwcommands.org/examples/czech.nwdta":describe}
         {help netexample##glasgow:glasgow}{col 29}{stata "nwwebuse glasgow, nwclear":use} | {stata "describe using https://nwcommands.org/examples/glasgow.dta":describe}
         {help netexample##hpotter:hpotter}{col 29}{stata "nwwebuse hpotter, nwclear":use} | {stata "describe using https://nwcommands.org/examples/hpotter.nwdta":describe}
         {help netexample##kapferer:kapferer}{col 29}{stata "nwwebuse kapferer, nwclear":use} | {stata "describe using https://nwcommands.org/examples/kapferer.nwdta":describe}
@@ -34,8 +35,6 @@
         {help netexample##davis:davis}{col 29}{stata "nwwebuse davis, nwclear":use} | {stata "describe using https://nwcommands.org/examples/davis.nwdta":describe}
         {help netexample##ftdirectors_se:ftdirectors_se}{col 29}{stata "nwwebuse ftdirectors_se, nwclear":use} | {stata "describe using https://nwcommands.org/examples/ftdirectors_se.nwdta":describe}
         {it:Signed networks}
-        {help netexample##baerveldt:baerveldt}{col 29}{stata "nwwebuse baerveldt, nwclear":use} | {stata "describe using https://nwcommands.org/examples/baerveldt.nwdta":describe}
-        {help netexample##baerveldt19:baerveldt19}{col 29}{stata "nwwebuse baerveldt19, nwclear":use} | {stata "describe using https://nwcommands.org/examples/baerveldt19.nwdta":describe}
         {help netexample##gahuku:gahuku}{col 29}{stata "nwwebuse gahuku, nwclear":use} | {stata "describe using https://nwcommands.org/examples/gahuku.nwdta":describe}
         {help netexample##senate114:senate114}{col 29}{stata "nwwebuse senate114, nwclear":use} | {stata "describe using https://nwcommands.org/examples/senate114.nwdta":describe}
         {help netexample##senate114:senate93}{col 29}{stata "nwwebuse senate93, nwclear":use} | {stata "describe using https://nwcommands.org/examples/senate93.nwdta":describe}
@@ -48,6 +47,54 @@
         {help netexample##usair_full:usair_full}{col 29}{stata "nwwebuse usair_full, nwclear":use} | {stata "describe using https://nwcommands.org/examples/usair_full.nwdta":describe}
         {help netexample##usmap:usmap}{col 29}(a map for {cmd:basemap(usmap)}, not a network) | {stata "describe using https://nwcommands.org/examples/usmap.dta":describe}
         {it:The networkdata collection (not shipped)}
+
+{hline}
+
+{marker czech}
+{title:Czech school classes (czech)}
+
+{pstd}
+{bf:Networks:} {it:class1_w1}, {it:class1_w2}, {it:class2_w1}, ... {it:class12_w2} (24 networks){p_end}
+
+{pstd}
+Friendship in 12 Grade 6 classrooms of six lower-secondary schools in South Moravia, Czech Republic, at the start
+({it:w1}) and the end ({it:w2}) of the school year 2021/22: 276 pupils, 20 to 26 per classroom. Each pupil wrote down
+the names of the classmates he or she was friends with, as many as he or she wanted. The networks are directed. Pupils
+who did not answer a wave have missing outgoing ties in it (47 of the 552 questionnaires). A node is named {it:s}
+followed by the student ID of the source ({it:s0101} is pupil 01 of classroom 1), so names differ between classrooms.
+Six classrooms took part in a program on classroom talk and six were controls.
+
+{pstd}
+The attributes of the 276 pupils are in the plain data set {cmd:czech_pupils}: {it:_nwnode}, {it:class},
+{it:pupil} (number within the classroom, in the order of the networks' nodes), {it:studentid}, {it:female},
+{it:experimental}, {it:esec} and {it:hisei} (parents' occupation), {it:talk1} and {it:talk2} (seconds of
+whole-classroom talk per lesson), {it:lit1} and {it:lit2} (reading literacy at the two waves), {it:need_success}
+and {it:avoid_failure} (motivation, 1 to 5) and {it:nact} (the logarithm of the number of pupils in the classroom).
+Literacy and parents' occupation have missing values.
+
+{pstd}
+Each network has the pupils of its own classroom as nodes. Stack them with {helpb nwstack} for a joint model of
+several groups ({help nwsaom}, option {cmd:groups()}) and merge the pupils' attributes by classroom and number:
+
+{phang2}{cmd:. nwwebuse czech, nwclear}{p_end}
+{phang2}{cmd:. clear}{p_end}
+{phang2}{cmd:. nwstack class*_w1, name(w1) group(class)}{p_end}
+{phang2}{cmd:. nwstack class*_w2, name(w2)}{p_end}
+{phang2}{cmd:. bysort class: generate pupil = _n}{p_end}
+{phang2}{cmd:. merge 1:1 class pupil using "$nwwebpath/czech_pupils.dta", nogenerate}{p_end}
+
+{pmore}
+{bf:Source and licence}
+
+{pmore}
+Lintner, T., Sedova, K., Sedlacek, M., Salamounova, Z., Svaricek, R., Malikova, K., Rozmahel, I., Vlcek, J. and
+Nekardova, B. (2023). Relational and interactional dynamic network data from Czech lower-secondary school students.
+Mendeley Data, version 2, {browse "https://doi.org/10.17632/9c3dth6cwp.2"}, licensed under CC BY 4.0
+({browse "https://creativecommons.org/licenses/by/4.0/"}). Data article: the same authors (2023), Data in Brief 51,
+109641, {browse "https://doi.org/10.1016/j.dib.2023.109641"}. The data are not covered by the GPL-3 of this package.
+Changes: the friendship matrices were converted to the nwcommands format, nodes were renamed, the attributes were
+recoded and renamed, {it:class}, {it:pupil} and {it:nact} were added, and the interaction data of the source are not
+included.
 
 {hline}
 
@@ -441,8 +488,23 @@ to Fit, Simulate and Diagnose Exponential-Family Models for Networks. Journal of
 Software, 24(3).
 
 {pmore}
+Handcock, M.S., Hunter, D.R., Butts, C.T., Goodreau, S.M., and Morris, M. (2003). statnet: Software
+tools for the statistical modeling of network data. {browse "https://statnet.org"}
+
+{pmore}
 Distributed with R's own {cmd:ergm} package as {cmd:data(faux.mesa.high)} (part of the Statnet
 Project).
+
+{pmore}
+{bf:Licence}
+
+{pmore}
+This data set is not covered by the GPL-3 licence of nwcommands. The documentation of R's {cmd:ergm}
+names {browse "https://creativecommons.org/licenses/by-nc-nd/2.5/":CC BY-NC-ND 2.5}
+(credit the source, no commercial use, no sharing of changed versions). The R package
+{browse "https://github.com/statnet/statnet.data":statnet.data} distributes the same network and attributes under
+{browse "https://creativecommons.org/licenses/by/4.0/":CC BY 4.0}. Check these terms before you pass the data on. Here
+the data are converted to the nwcommands format; the ties and the attributes are those of the source.
 
 {marker sampson}
 {title:Sampson monastery data}
@@ -564,68 +626,6 @@ Evtushenko, A. and Gastner, M. T. (2020). Beyond Fortune 500: Women in a Global 
 In Cherifi, H. et al. (eds.), Complex Networks and Their Applications VIII, vol. 1, 586-598. Springer.
 
 {hline}
-
-{marker baerveldt}
-{title:Dutch school classes (baerveldt)}
-
-{pstd}
-{bf:Networks:} {it:class1_w1}, {it:class1_w2}, {it:class1_ethn}, {it:class2_w1}, ... {it:class15_ethn} (45 networks){p_end}
-
-{pstd}
-Fifteen classes of 33 to 91 pupils (810 in all) of the lower middle level of Dutch secondary schools, observed in
-the third and fourth year, about one year apart. For the first class, {it:class1_w1} and {it:class1_w2} are the
-directed friendship networks at the two waves and {it:class1_ethn} says for each pair of pupils whether they share
-an ethnic background; the other classes follow the same pattern. Each network has the pupils of its own class as nodes; stack them with {helpb nwstack}
-for a joint model of several groups ({help nwsaom}, option {cmd:groups()}). The attributes of all 810 pupils are in the
-plain data set {cmd:baerveldt_pupils} (variables {it:class}, {it:pupil} (number within the class), {it:gender},
-{it:delinq1}, {it:delinq2} (delinquency at the two waves), {it:school} and {it:nact}, the logarithm of the class size).
-It is loaded with {cmd:nwwebuse baerveldt_pupils, nwclear} or merged by {it:class} and {it:pupil}.
-
-{pmore}
-{bf:Source and licence}
-
-{pmore}
-Baerveldt, C., Voelker, B. and Van Rossem, R. (2008). Revisiting selection and influence: an inquiry into the
-friendship networks of high school students and their association with delinquency. Canadian Journal of
-Criminology and Criminal Justice 50, 559-587, doi:10.3138/cjccj.50.5.559; Houtzager, B. and Baerveldt, C. (1999). Social
-Behavior and Personality 27(2), 177-192; Snijders, T. A. B. and Baerveldt, C. (2003). Journal of Mathematical
-Sociology 27, 123-151. The data are those of the Dutch Social Behavior study, distributed on the data pages of the Siena
-project. They have no licence statement of their own, so no licence is asserted here: they are facts about friendships
-and self-reported behavior, not covered by the GPL-3 of this package, and are redistributed with citation of the
-sources. The files were converted to the nwcommands format, 15 classes were kept, and {it:nact} was added.
-All 19 schools of the study are in {help netexample##baerveldt19:baerveldt19}.
-
-{hline}
-
-{marker baerveldt19}
-{title:Dutch secondary schools, all 19 (baerveldt19)}
-
-{pstd}
-{bf:Networks:} {it:school1_w1}, {it:school1_w2}, {it:school1_ethn}, {it:school2_w1}, ... {it:school19_ethn} (57 networks){p_end}
-
-{pstd}
-All 19 schools of the Dutch Social Behavior study that the Siena project distributes (the data set
-{help netexample##baerveldt:baerveldt} has 15 of them). In each school, all pupils in the year of the intermediate track
-(MAVO) were surveyed in the third year (1994/95) and again in the fourth: 31 to 91 pupils per school, 990 in all. The
-pupils could name anyone in their year, so a group is a school year, not a classroom. For the first school,
-{it:school1_w1} and {it:school1_w2} are the directed networks at the two waves (a pupil names another in answer to either of
-two questions, who helps you when you are depressed and whom do you help, up to 12 names each; the study calls this tie
-friendship) and {it:school1_ethn} says for each pair of pupils whether their parents were born in the same country. The
-schools are numbered 1 to 19 in the order of the Siena file numbers. Stack them with {helpb nwstack}:
-{cmd:nwstack school*_w1, name(w1) group(school)}. The attributes of the 990 pupils are in the plain data set
-{cmd:baerveldt19_pupils}: {it:school} (1 to 19), {it:pupil} (number within the school), {it:gender} (1 girls, 2 boys),
-{it:delinq1}, {it:delinq2} (the self-reported number of 23 minor offenses in the last twelve months, as ln(1+x) rounded
-to 0 to 4), {it:siena} (the school's number in the Siena files) and {it:nact} (the logarithm of the number of pupils in
-the school). Merge them by {it:school} and {it:pupil}.
-
-{pmore}
-{bf:Source and licence}
-
-{pmore}
-As for {help netexample##baerveldt:baerveldt}. Schools 1-7, 9, 11, 12 and 14-18 are the 15 classes of {cmd:baerveldt},
-unchanged; schools 8, 10, 13 and 19 are Siena schools 10, 13, 16 and 23. Gender is 1 for girls and 2 for boys (the shares
-by school agree with Snijders and Baerveldt 2003; the Siena file page states the opposite). The ethnicity file of Siena
-school 23 has 72 rows for 73 pupils and was padded with a zero row and column, as the Siena data page describes.
 
 {marker gahuku}
 {title:Gahuku-Gama tribes (signed)}
@@ -755,15 +755,26 @@ http://creativecommons.org/publicdomain/zero/1.0). Attribution is not required b
 {bf:Vertex attributes:} {it:ECO} and {it:Biomass}{p_end}
 
 {pstd}
-This is a food web of the Chesapeake Bay mesohaline ecosystem: 39 compartments (mostly species,
-plus a handful of bookkeeping compartments - Input, Output, Respiration, and two organic-carbon
-pools), with a directed, valued tie from compartment {it:i} to compartment {it:j} whenever carbon
-flows from {it:i} to {it:j}. {it:ECO} codes the compartment type (1 = living organism, 2 = nonliving
-organic pool, 3 = Input, 4 = Output, 5 = Respiration); {it:Biomass} is each compartment's standing
-biomass. A handful of species names are truncated at 25 characters in the original source data
-(e.g. "heterotrophic microflagel"), inherited as-is from that source rather than silently
-guessed at. Not a social network: included as a worked example of a real, published food web of
-comparable size to this package's other bundled examples.
+This is a food web of the Chesapeake Bay mesohaline ecosystem with 39 nodes: 33 groups of living organisms,
+three pools of nonliving organic carbon (dissolved, suspended and sediment), and the three bookkeeping nodes
+Input, Output and Respiration. A directed, valued tie from node {it:i} to node {it:j} gives the carbon that
+flows from {it:i} to {it:j} in a year (mg C per square meter per year). {it:ECO} codes the type of node
+(1 = living, 2 = nonliving pool, 3 = Input, 4 = Output, 5 = Respiration); {it:Biomass} is the standing stock
+of a compartment (mg C per square meter) and 0 for the three bookkeeping nodes. Not a social network: an
+example of a published food web of comparable size to the other example networks.
+
+{pmore}
+{bf:Source and licence}
+
+{pmore}
+R package enaR 3.0.0 (Borrett and Lau; {browse "https://cran.r-project.org/package=enaR"}), data set
+{it:enaModels}, model "Chesapeake Bay", distributed under the GNU General Public License, version 3. The
+package gives no separate licence for the data; its models were compiled by the SEE Lab at the University
+of North Carolina Wilmington. The original study is Baird and Ulanowicz (1989). Changes: the flows that
+cross the boundary of the system became ties with the nodes Input, Output and Respiration; the flow of one
+compartment to itself (Blue Crab, 249.7562) is left out; two spellings were corrected ("Partculate",
+"Microflagelates"). The scripts {it:tools/build_chesapeake.R} and {it:tools/build_chesapeake.do} in the
+source repository rebuild the file.
 
 {pmore}
 {bf:Reference}

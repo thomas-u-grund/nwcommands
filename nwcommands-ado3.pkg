@@ -27,6 +27,7 @@ f nwtranspose.ado
 f nwtriads.ado
 f nwturnover.ado
 f nwunab.ado
+f _nwappenddata.ado
 f nwuse.ado
 f nwutility.ado
 f nwvalidate.ado

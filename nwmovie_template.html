@@ -31,6 +31,21 @@ __NWMOVIE_WEBMMUXER__
   #loopLabel { font-size: 13px; color: #333; display: flex; align-items: center; gap: 4px; white-space: nowrap; }
   #cy { position: absolute; top: 58px; left: 0; right: 0; bottom: 0; }
   #gifStatus { font-size: 12px; color: #666; min-width: 110px; }
+  #scrub { min-width: 60px; }
+  #sizeLabel { font-size: 13px; color: #333; display: flex; align-items: center; gap: 4px; }
+  #overallSize { width: 70px; }
+  #overallSizeLabel { font-size: 12px; color: #666; min-width: 30px; }
+  #toolbar > * { white-space: nowrap; }
+  @media (max-width: 960px) {
+    #toolbar { gap: 6px; padding: 0 8px; }
+    #toolbar button { padding: 6px 8px; font-size: 12px; }
+    #toolbar #btnPlay { width: 78px; }
+    #label { min-width: 0; max-width: 110px; overflow: hidden; text-overflow: ellipsis; }
+    #timeReadout, #speedReadout, #gifStatus { min-width: 0; }
+    #speedSlider, #overallSize { width: 48px; }
+    #sizeLabel { font-size: 12px; }
+    #gifStatus { max-width: 90px; overflow: hidden; text-overflow: ellipsis; }
+  }
   /* On-canvas time/wave readout - same draggable-handle + native CSS
      `resize: both' pattern as nwedit_template.html's own #plotLegend (see
      its own header comment), so this movie's own current wave/time is
@@ -67,6 +82,7 @@ __NWMOVIE_WEBMMUXER__
   <label id="loopLabel"><input type="checkbox" id="loopChk"> Loop</label>
   <input type="range" id="speedSlider" min="0.1" max="5" step="0.1" value="1">
   <span id="speedReadout">1.0x</span>
+  <label id="sizeLabel" title="Size of nodes, ties, arrows, labels and the time readout">Size <input type="range" id="overallSize" min="0.5" max="3" step="0.05" value="1"> <span id="overallSizeLabel">1.0x</span></label>
   <button id="btnGif">Export GIF</button>
   <button id="btnVideo">Export video</button>
   <span id="gifStatus"></span>
@@ -186,12 +202,19 @@ function rgbStringToHex(rgb) {
 // circle-equivalent is "ellipse").
 const STATA_TO_CY_SHAPE = { circle: 'ellipse', square: 'rectangle', triangle: 'triangle', diamond: 'diamond' };
 
+// Sizes scale with the window like the rest of the graph, but never go below these sizes on screen:
+// the fit shrank labels to 4 pixels.
+// "Size" in the toolbar: one factor for everything that is drawn (nodes, ties, arrowheads, labels, the
+// time readout); positions stay. It multiplies the sizes after the minimums.
+let overall = 1;
+const NODE_MIN_PX = 5, EDGE_MIN_PX = 1, ARROW_MIN_PX = 6, LABEL_MIN_PX = 11, LABEL_BASE_FONT = 9;
 function nodeStyleFor(n) {
-  return { 'background-color': rgbStringToHex(n.color), width: n.size, height: n.size, shape: STATA_TO_CY_SHAPE[n.shape] || 'ellipse' };
+  const size = overall * Math.max(n.size, NODE_MIN_PX / cy.zoom());
+  return { 'background-color': rgbStringToHex(n.color), width: size, height: size, shape: STATA_TO_CY_SHAPE[n.shape] || 'ellipse' };
 }
 function edgeStyleFor(e) {
   const c = rgbStringToHex(e.color);
-  return { 'line-color': c, 'target-arrow-color': c, width: e.width };
+  return { 'line-color': c, 'target-arrow-color': c, width: overall * Math.max(e.width, EDGE_MIN_PX / cy.zoom()) };
 }
 
 // Manual width/color tweening for edges (animateToFrame() below), used
@@ -250,9 +273,40 @@ const cy = cytoscape({
   minZoom: 0.1,
   maxZoom: 6
 });
+cy.fit(undefined, 30);
 initialNodes.forEach(n => cy.getElementById(n.id).style(nodeStyleFor(n)));
 if (!isEvent) MOVIE_DATA.keyframes[0].edges.forEach(e => cy.getElementById(e.id).style(edgeStyleFor(e)));
-cy.fit(undefined, 30);
+// labels and arrowheads. Cytoscape's triangle is 0.3 * 29 * arrow-scale graph units long for ties up
+// to about 3 units wide.
+function updateMarkSizes() {
+  cy.nodes().style('font-size', overall * Math.max(LABEL_BASE_FONT, LABEL_MIN_PX / cy.zoom()));
+  // the head grows by the overall factor, whatever Cytoscape makes of the wider tie (3 units is the usual one)
+  const head = w => Math.max(Math.pow(13.37 * w, 0.9), 29);
+  if (MOVIE_DATA.directed) cy.style().selector('edge').style('arrow-scale',
+    Math.max(0.8, ARROW_MIN_PX / (0.3 * 29 * cy.zoom())) * overall * head(3) / head(3 * overall)).update();
+}
+updateMarkSizes();
+// each mode sets this to a function that draws the current moment again (sizes depend on the zoom)
+let redrawCurrent = () => {};
+let userMovedView = false, exporting = false, redrawTimer = null;
+cy.on('dragpan scrollzoom pinchzoom', () => { userMovedView = true; });
+cy.on('dragfree', 'node', () => { userMovedView = true; });
+function refreshSizes() { updateMarkSizes(); if (!playing) redrawCurrent(); }
+cy.on('scrollzoom pinchzoom', () => {
+  clearTimeout(redrawTimer);
+  redrawTimer = setTimeout(() => { if (!exporting) refreshSizes(); }, 120);
+});
+// the graph follows the window as long as nobody has zoomed, panned or moved a node
+let resizeTimer = null;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    if (exporting) return;
+    cy.resize();
+    if (!userMovedView) cy.fit(undefined, 30);
+    refreshSizes();
+  }, 120);
+});
 
 const labelEl = document.getElementById('label');
 const scrubEl = document.getElementById('scrub');
@@ -263,6 +317,14 @@ const speedReadout = document.getElementById('speedReadout');
 const loopChk = document.getElementById('loopChk');
 let playing = false;
 
+document.getElementById('overallSize').addEventListener('input', e => {
+  overall = parseFloat(e.target.value);
+  document.getElementById('overallSizeLabel').textContent = overall.toFixed(1) + 'x';
+  const box = document.getElementById('movieLabelBox');
+  box.style.transformOrigin = '0 100%';
+  box.style.transform = 'scale(' + overall + ')';
+  refreshSizes();
+});
 speedSlider.addEventListener('input', () => {
   speedReadout.textContent = parseFloat(speedSlider.value).toFixed(1) + 'x';
 });
@@ -328,6 +390,11 @@ function enableMovieLabelDrag() {
 let movieLabelScale = 1;
 let movieLabelBaseWidth = null;
 function applyMovieLabelScale(width) {
+  // only a drag of the corner (which leaves an inline width) scales the box; a longer wave title does not
+  if (!document.getElementById('movieLabelBox').style.width) {
+    movieLabelBaseWidth = width;
+    return;
+  }
   if (movieLabelBaseWidth === null) movieLabelBaseWidth = width;
   movieLabelScale = Math.min(4, Math.max(0.6, width / movieLabelBaseWidth));
   movieLabelBody.style.fontSize = (13 * movieLabelScale) + 'px';
@@ -357,9 +424,9 @@ function drawMovieLabelOnCanvas(ctx, text, x, y, w, h, scale) {
   ctx.fillRect(x, y, w, h);
   ctx.strokeRect(x, y, w, h);
   ctx.fillStyle = '#222';
-  ctx.font = (13 * movieLabelScale * scale) + 'px -apple-system, Helvetica, Arial, sans-serif';
+  ctx.font = (13 * movieLabelScale * overall * scale) + 'px -apple-system, Helvetica, Arial, sans-serif';
   ctx.textBaseline = 'middle';
-  ctx.fillText(text, x + 10 * scale, y + h / 2);
+  ctx.fillText(text, x + 10 * overall * scale, y + h / 2);
   ctx.restore();
 }
 
@@ -534,6 +601,7 @@ if (!isEvent) {
   });
 
   applyFrameInstant(0);
+  redrawCurrent = () => applyFrameInstant(curFrame);
 
   window.__nwmovieCaptureFrames = async function (frameDelayMs) {
     const frames = [];
@@ -591,7 +659,7 @@ if (!isEvent) {
         });
       });
       await nextPaint();
-      frames.push({ blob: cy.png({ output: 'blob', full: false, bg: '#ffffff', scale: 1 }), text: frameText });
+      frames.push({ blob: cy.png({ output: 'blob', full: false, bg: '#ffffff', scale: exportScale }), text: frameText });
     }
     applyFrameInstant(curFrame);
     return frames;
@@ -701,6 +769,7 @@ if (isEvent) {
   });
 
   seekTo(tmin, false);
+  redrawCurrent = () => seekTo(clock, false);
 
   window.__nwmovieCaptureFrames = async function (frameDelayMs) {
     const frames = [];
@@ -713,7 +782,7 @@ if (isEvent) {
       await nextPaint();
       // seekTo() above already called updateOverlay(), so labelEl/timeEl
       // already hold exactly this frame's own text.
-      frames.push({ blob: cy.png({ output: 'blob', full: false, bg: '#ffffff', scale: 1 }), text: labelEl.textContent + '   ' + timeEl.textContent });
+      frames.push({ blob: cy.png({ output: 'blob', full: false, bg: '#ffffff', scale: exportScale }), text: labelEl.textContent + '   ' + timeEl.textContent });
     }
     seekTo(clock, false);
     return frames;
@@ -735,13 +804,44 @@ if (isEvent) {
 // time/wave readout baked in at its on-screen position and size. The
 // pixel scale is derived from the captured image itself, since cy.png()
 // compounds its own scale with window.devicePixelRatio.
-async function composeExportFrames(frameDelayMs, status) {
+// The size of an exported file does not depend on the screen or the display scaling: a GIF is
+// GIF_WIDTH pixels wide, a video VIDEO_WIDTH. An unattended export (export()) also draws on a stage of
+// fixed size, so the same command gives the same picture on every computer. An export started with the
+// buttons keeps the framing that is on screen.
+const GIF_WIDTH = 1280, VIDEO_WIDTH = 1920, STAGE_W = 1280, STAGE_H = 800;
+let exportScale = 1;
+function setStage(fixed) {
+  const el = document.getElementById('cy');
+  el.style.right = fixed ? 'auto' : '';
+  el.style.bottom = fixed ? 'auto' : '';
+  el.style.width = fixed ? STAGE_W + 'px' : '';
+  el.style.height = fixed ? STAGE_H + 'px' : '';
+  cy.resize();
+  // the fit includes the labels, whose size depends on the zoom: repeat until the sizes of the
+  // window no longer count
+  for (let i = 0; i < 4; i++) {
+    cy.fit(undefined, 30);
+    refreshSizes();
+  }
+}
+
+async function composeExportFrames(frameDelayMs, status, outWidth) {
   status.textContent = 'Rendering frames...';
+  exporting = true;
+  const fixed = !!AUTO_EXPORT && hasNativeSave;
+  if (fixed) setStage(true);
   const cyRect = document.getElementById('cy').getBoundingClientRect();
   const labelRect = document.getElementById('movieLabelBox').getBoundingClientRect();
-  const frames = await window.__nwmovieCaptureFrames(frameDelayMs);
-  const lx0 = labelRect.left - cyRect.left, ly0 = labelRect.top - cyRect.top;
+  // cy.png() multiplies its scale by the display's pixel ratio
+  // (+0.01: floating point must not take a pixel off the height)
+  exportScale = (outWidth + 0.01) / (cyRect.width * (window.devicePixelRatio || 1));
+  let frames;
+  try { frames = await window.__nwmovieCaptureFrames(frameDelayMs); }
+  finally { exporting = false; }
+  // getBoundingClientRect() includes the overall size
   const lw0 = labelRect.width, lh0 = labelRect.height;
+  // on the fixed stage the readout stands in the lower left corner, wherever the window ends
+  const lx0 = fixed ? 16 : labelRect.left - cyRect.left, ly0 = fixed ? cyRect.height - lh0 - 16 : labelRect.top - cyRect.top;
   const showLabel = !movieLabelRemoved && (lx0 + lw0 > 0 && ly0 + lh0 > 0 && lx0 < cyRect.width && ly0 < cyRect.height);
   const canvases = [];
   for (let i = 0; i < frames.length; i++) {
@@ -766,6 +866,7 @@ async function composeExportFrames(frameDelayMs, status) {
     }
     canvases.push(canvas);
   }
+  if (fixed) setStage(false);
   return canvases;
 }
 
@@ -780,7 +881,8 @@ function blobToBase64(blob) {
 
 async function makeGifBlob(status, delayMs) {
   const GIF_DELAY = delayMs || 90;
-  const canvases = await composeExportFrames(GIF_DELAY, status);
+  // 40 ms: the frames that nwmovie turns into a video with ffmpeg
+  const canvases = await composeExportFrames(GIF_DELAY, status, delayMs === 40 ? VIDEO_WIDTH : GIF_WIDTH);
   const workerUrl = URL.createObjectURL(new Blob([GIF_WORKER_SRC], { type: 'application/javascript' }));
   // gif.js's own default is repeat:0 (loop forever) regardless of the
   // Loop checkbox - explicit here so an exported GIF only loops when Loop

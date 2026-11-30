@@ -47,12 +47,15 @@ nwset, mat((0,1,1\0,0,1\0,0,0)) name(dirnet) directed labs(A,B,C)
 nwassortativity dirnet, silent
 assert _rc == 0
 
-* string attribute must error cleanly (attribute() requires numeric)
+* a string attribute is accepted; one value only gives a missing coefficient
 nwclear
 nwset, mat((0,1\1,0)) name(net2) undirected labs(A,B)
 gen s = "a"
 nwload
-capture nwassortativity net2, attribute(s)
+nwassortativity net2, attribute(s)
+assert r(assortativity) == .
+* a variable that does not exist still stops
+capture nwassortativity net2, attribute(nosuchvar)
 assert _rc != 0
 
 * --- failure path: a name that isn't a loaded network is rejected via
@@ -123,3 +126,81 @@ nwassortativity binassort, weighted silent
 local r_bin_w = r(assortativity)
 assert reldif(`r_bin_w', `r_bin_unw') < 1e-8
 di "=== weighted assortativity on a binary network matches unweighted exactly REGRESSION VERIFIED ==="
+
+* --- a text attribute: coded internally, Newman's coefficient for categories (reference values: igraph
+* 2.x assortativity_nominal() on the same matrices; the categories are named out of alphabetical order)
+nwclear
+clear
+nwset, mat((0,0,1,0,0,0,0,0,0,1,1,0 \ 0,0,0,0,0,1,0,0,0,0,1,1 \ 0,0,0,0,0,1,1,0,0,0,0,0 \ 0,0,0,0,0,1,0,0,1,0,0,0 \ 1,0,0,0,0,0,0,1,0,1,0,0 \ 1,1,1,0,0,0,0,0,1,1,0,1 \ 1,0,1,0,1,0,0,1,0,1,0,0 \ 0,1,1,0,0,0,0,0,0,0,0,1 \ 0,1,0,1,0,0,1,0,0,1,0,1 \ 0,0,0,0,0,1,0,0,0,0,1,1 \ 1,1,1,0,0,0,0,0,0,1,0,0 \ 0,0,0,0,0,0,0,0,0,1,1,0)) name(txtdir) directed
+nwset, mat((0,0,0,0,0,0,1,0,1,0,0,0 \ 0,0,0,0,0,0,0,0,0,0,0,0 \ 0,0,0,0,1,0,1,1,0,0,0,0 \ 0,0,0,0,0,0,0,0,0,0,0,0 \ 0,0,1,0,0,0,0,1,1,1,0,0 \ 0,0,0,0,0,0,0,0,0,1,0,0 \ 1,0,1,0,0,0,0,0,1,0,0,0 \ 0,0,1,0,1,0,0,0,0,0,0,0 \ 1,0,0,0,1,0,1,0,0,1,0,1 \ 0,0,0,0,1,1,0,0,1,0,0,0 \ 0,0,0,0,0,0,0,0,0,0,0,0 \ 0,0,0,0,0,0,0,0,1,0,0,0)) name(txtund) undirected
+generate str5 office = ""
+replace office = "north" in 1
+replace office = "west" in 2
+replace office = "west" in 3
+replace office = "west" in 4
+replace office = "north" in 5
+replace office = "west" in 6
+replace office = "north" in 7
+replace office = "north" in 8
+replace office = "west" in 9
+replace office = "north" in 10
+replace office = "west" in 11
+replace office = "west" in 12
+local k = c(k)
+nwassortativity txtdir, attribute(office) silent
+assert reldif(r(assortativity), 0.138442521632) < 1e-8
+assert "`r(measure)'" == "categorical"
+assert "`r(attribute)'" == "office"
+assert c(k) == `k'
+nwassortativity txtund, attribute(office) silent
+assert reldif(r(assortativity), -0.371428571429) < 1e-8
+local und = r(assortativity)
+* other names for the same categories: the same number
+generate str5 other = cond(office == "south", "zz", cond(office == "north", "mm", "aa"))
+nwassortativity txtund, attribute(other) silent
+assert reldif(r(assortativity), `und') < 1e-8
+* sorted data: rows are matched to the nodes by name
+nwassortativity txtdir, attribute(office) silent
+local dir = r(assortativity)
+gsort -office
+nwassortativity txtdir, attribute(office) silent
+assert reldif(r(assortativity), `dir') < 1e-8
+* weighted on a binary network: the same
+nwassortativity txtdir, attribute(office) weighted silent
+assert reldif(r(assortativity), `dir') < 1e-8
+* a strL variable
+generate strL bigtext = office
+nwassortativity txtdir, attribute(bigtext) silent
+assert reldif(r(assortativity), `dir') < 1e-8
+* a numeric attribute is a quantity as before
+encode office, generate(code)
+nwassortativity txtund, attribute(code) silent
+assert "`r(measure)'" == "numeric"
+
+* all ties within two categories, between them, and ties with an empty value left out
+nwclear
+clear
+nwset, mat((0,1,0,0,0\1,0,0,0,0\0,0,0,1,0\0,0,1,0,1\0,0,0,1,0)) name(blocks) undirected
+generate str1 g = cond(_n <= 2, "a", "b")
+nwassortativity blocks, attribute(g) silent
+assert reldif(r(assortativity), 1) < 1e-8
+replace g = "" in 5
+nwassortativity blocks, attribute(g)
+assert reldif(r(assortativity), 1) < 1e-8
+assert r(ties) == 3
+* one category only: undefined
+replace g = "a"
+nwassortativity blocks, attribute(g) silent
+assert r(assortativity) == .
+replace g = ""
+nwassortativity blocks, attribute(g) silent
+assert r(assortativity) == .
+* weighted, valued network: shares of tie values, by hand: within a 3, within b 1, between 0.5+0.5
+nwclear
+clear
+nwset, mat((0,3,1,0\3,0,0,0\1,0,0,1\0,0,1,0)) name(val) undirected
+generate str1 g = cond(_n <= 2, "a", "b")
+nwassortativity val, attribute(g) weighted silent
+* e = (6,1 \ 1,2)/10, a = b = (.7, .3)
+assert reldif(r(assortativity), (.8 - .58)/(1 - .58)) < 1e-8
+di "=== text attribute assortativity verified against igraph REGRESSION VERIFIED ==="

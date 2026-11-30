@@ -20,6 +20,20 @@ The core package ships with example networks, so every tutorial and help example
 
 ## Longitudinal social networks
 
+### czech: 12 Czech school classes
+- **What:** friendship in 12 Grade 6 classrooms of six lower-secondary schools in South Moravia, Czech Republic, at the start and the end of the school year 2021/22: 276 pupils, 20 to 26 per classroom; 1,940 ties at the first wave and 2,189 at the second. The file `czech` holds 24 directed networks, `class*k*_w1` and `class*k*_w2`. Pupils wrote down the names of the classmates they were friends with, as many as they wanted. Pupils who did not answer a wave (47 of 552 questionnaires) have missing outgoing ties. A node is named `s` followed by the student ID of the source, so names differ between classrooms. The plain data set `czech_pupils` has, for the 276 pupils, `_nwnode`, `class`, `pupil` (number within the classroom), `studentid`, `female`, `experimental` (classroom of an intervention on classroom talk), `esec` and `hisei` (parents' occupation), `talk1` and `talk2` (seconds of whole-classroom talk per lesson), `lit1` and `lit2` (reading literacy), `need_success`, `avoid_failure` and `nact` (log of the classroom size). Literacy and parents' occupation have missing values.
+- **Source and licence:** Lintner, T., Sedova, K., Sedláček, M., Šalamounová, Z., Švaříček, R., Malíková, K., Rozmahel, I., Vlček, J. and Nekardová, B. (2023), *Relational and interactional dynamic network data from Czech lower-secondary school students*, Mendeley Data, version 2, [doi:10.17632/9c3dth6cwp.2](https://doi.org/10.17632/9c3dth6cwp.2), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); data article: *Data in Brief* 51, 109641, [doi:10.1016/j.dib.2023.109641](https://doi.org/10.1016/j.dib.2023.109641). Not covered by the GPL-3 of this package. Changes: the friendship matrices were converted to the nwcommands format, nodes were renamed, attributes were recoded and renamed, `class`, `pupil` and `nact` were added, and the interaction data of the source are not included.
+- **Load:**
+  ```stata
+  . nwwebuse czech, nwclear
+  . clear
+  . nwstack class*_w1, name(w1) group(class)
+  . nwstack class*_w2, name(w2)
+  . bysort class: generate pupil = _n
+  . merge 1:1 class pupil using "$nwwebpath/czech_pupils.dta", nogenerate
+  ```
+- **Used in:** the book *Network Analysis with Stata* (Chapter 26, joint models of several groups); examples for `nwstack`.
+
 ### glasgow: Teenage Friends and Lifestyle Study
 - **What:** 50 girls from a school in the West of Scotland, friendship nominations (up to twelve best friends) at three waves, directed. Networks `glasgow1`, `glasgow2`, `glasgow3` (113, 116 and 122 ties). Attributes: smoking, alcohol use and sport at each wave.
 - **Source:** an excerpt of the Teenage Friends and Lifestyle Study. Michell, L. and Amos, A. (1997), *Social Science & Medicine* 44, 1861-1869; Pearson, M. and Michell, L. (2000), *Drugs: Education, Prevention and Policy* 7, 21-37; Pearson, M. and West, P. (2003), *Connections* 25(2), 59-76.
@@ -73,6 +87,8 @@ The core package ships with example networks, so every tutorial and help example
 ### mesa: Faux Mesa High
 - **What:** a simulated friendship network of 205 students, undirected, 203 ties, 57 isolates. Attributes: grade, race, sex.
 - **Source:** simulated to match the size and composition of a school in the National Longitudinal Study of Adolescent Health; it is the `faux.mesa.high` example of R's ergm (Hunter, Handcock, Butts, Goodreau and Morris 2008, *Journal of Statistical Software* 24(3)). It is not real survey data.
+- **Cite:** Resnick, M. D. et al. (1997), *JAMA* 278, 823-832 (the study behind the model), and Handcock, M.S., Hunter, D.R., Butts, C.T., Goodreau, S.M., and Morris, M. (2003), statnet: Software tools for the statistical modeling of network data. https://statnet.org.
+- **Licence:** not covered by the GPL-3 licence of nwcommands. R's ergm documentation names [CC BY-NC-ND 2.5](https://creativecommons.org/licenses/by-nc-nd/2.5/); the R package [statnet.data](https://github.com/statnet/statnet.data) distributes the same network and attributes under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Converted to the nwcommands format; ties and attributes as in the source.
 - **Load:** `nwwebuse mesa`
 - **Used in:** [nwergm tutorial 2](../nwergm/tutorial-2-terms/).
 
@@ -117,33 +133,6 @@ Both data sets are two-mode networks: nodes of the first mode (people, `_nwmode`
 
 These networks are valued networks whose ties are +1 (positive: alliance, co-operation) or -1 (negative: enmity, opposition); no tie is 0. They are the examples for `nwbalance` (strong structural balance) and for the positive, negative and signed degree (`nwrecode` the positive and the negative part, then `nwdegree`). Load one of them with `nwclear` if other networks are in memory.
 
-### baerveldt: Dutch school classes
-- **What:** 15 classes of 33 to 91 pupils (810 in all) of the lower middle level of Dutch secondary schools, observed twice (third and fourth year, about a year apart). The file `baerveldt` holds 45 networks, three for each class *k*: `class*k*_w1` and `class*k*_w2` (directed friendship at the two waves) and `class*k*_ethn` (whether two pupils share an ethnic background). The plain data set `baerveldt_pupils` has, for the 810 pupils, `class`, `pupil` (number within the class), `gender`, `delinq1` and `delinq2` (self-reported delinquency), `school` and `nact` (log of the class size).
-- **Source and licence:** Dutch Social Behavior study (Chris Baerveldt and colleagues): Baerveldt, C., Völker, B. and Van Rossem, R. (2008), *Canadian Journal of Criminology and Criminal Justice* 50, 559-587, [doi:10.3138/cjccj.50.5.559](https://doi.org/10.3138/cjccj.50.5.559); Houtzager and Baerveldt (1999), *Social Behavior and Personality* 27(2), 177-192; Snijders and Baerveldt (2003), *Journal of Mathematical Sociology* 27, 123-151. Distributed on the data pages of the Siena project. The data have no licence statement of their own, so no licence is asserted here: they are facts, not covered by the GPL-3 of this package, and are redistributed with citation of the sources. Converted to the nwcommands format; 15 classes kept; `nact` added.
-- **Load:**
-  ```stata
-  . nwwebuse baerveldt, nwclear
-  . local nets ""
-  . forvalues k = 1/15 {
-  .     local nets `nets' class`k'_w1
-  . }
-  . clear
-  . nwstack `nets', name(w1) group(class)
-  ```
-- **Used in:** the book *Network Analysis with Stata* (joint models of several groups, `nwsaom` with `groups()`); examples for `nwstack`.
-
-### baerveldt19: all 19 Dutch secondary schools
-- **What:** all 19 schools of the Dutch Social Behavior study that the Siena project distributes (`baerveldt` has 15 of them). In each school, all pupils in the year of the intermediate track (MAVO), surveyed in the third year (1994/95) and again in the fourth: 31 to 91 pupils per school, 990 in all. The pupils could name anyone in their year, so a group is a school year, not a classroom. The file `baerveldt19` holds 57 networks, three for each school *k* (numbered in the order of the Siena file numbers): `school*k*_w1` and `school*k*_w2` (directed: a pupil names another in answer to either of two questions, who helps you when you are depressed and whom do you help; the study calls this tie friendship) and `school*k*_ethn` (whether the parents of two pupils were born in the same country). The plain data set `baerveldt19_pupils` has `school`, `pupil`, `gender` (1 girls, 2 boys), `delinq1` and `delinq2` (self-reported number of 23 minor offenses in the last twelve months, as ln(1+x) rounded to 0 to 4), `siena` (the school's number in the Siena files) and `nact` (log of the number of pupils in the school).
-- **Source and licence:** as for `baerveldt`. Schools 1-7, 9, 11, 12 and 14-18 are the 15 classes of `baerveldt`, unchanged. The ethnicity matrix of Siena school 23 (72 rows for 73 pupils) is padded with a zero row and column.
-- **Load:**
-  ```stata
-  . nwwebuse baerveldt19, nwclear
-  . clear
-  . nwstack school*_w1, name(w1) group(school)
-  . nwstack school*_w2, name(w2)
-  ```
-- **Used in:** the book *Network Analysis with Stata* (Chapter 26, joint models of several groups).
-
 ### gahuku: Gahuku-Gama tribes
 - **What:** alliances (positive, *rova*) and enmities (negative, *hina*) among 16 tribes of the Eastern Central Highlands of New Guinea, undirected: 16 nodes, 29 positive and 29 negative ties (58 of 120 pairs). Network `gahuku`; the nodes are named by tribe (Alika, Asaro, Gahuk, Gama, Gavev, Geham, Kohik, Kotun, Masil, Nagad, Nagam, Notoh, Ove, Seuve, Uheto, Ukudz); no attributes.
 - **Balance:** 68 closed triads, 59 balanced and 9 unbalanced in the strong sense; only 2 of them violate weak balance (7 of the 9 have three negative ties, which weak balance allows), so the network has three camps rather than two. Signed degree (positive minus negative) runs from -3 to 7.
@@ -176,8 +165,8 @@ These networks are valued networks whose ties are +1 (positive: alliance, co-ope
 These show that the commands work on any network.
 
 ### chesapeake: a food web
-- **What:** 39 compartments of the Chesapeake Bay ecosystem, directed and valued (carbon flow), 176 ties. Attributes: compartment type and biomass.
-- **Source:** Baird, D. and Ulanowicz, R. E. (1989), "The seasonal dynamics of the Chesapeake Bay ecosystem", *Ecological Monographs* 59, 329-364.
+- **What:** the Chesapeake Bay mesohaline food web, 39 nodes (33 living compartments, three pools of nonliving carbon, and Input, Output and Respiration), directed and valued (carbon flow), 176 ties. Attributes: node type and biomass.
+- **Source:** the R package [enaR](https://cran.r-project.org/package=enaR) 3.0.0 (GPL-3; no separate licence for the data), model "Chesapeake Bay"; original study: Baird, D. and Ulanowicz, R. E. (1989), "The seasonal dynamics of the Chesapeake Bay ecosystem", *Ecological Monographs* 59, 329-364. The one flow of a compartment to itself is left out.
 - **Load:** `nwwebuse chesapeake`
 
 ### macaque: cortical areas of the macaque
@@ -216,7 +205,7 @@ The Siena project describes and distributes its example data at [stats.ox.ac.uk/
 | van Duijn students | no |
 | Knecht classroom | yes: `nwwebuse klas12b` |
 | Teenage Friends and Lifestyle Study (the `s50` excerpt and Glasgow) | yes: `nwwebuse s50` and `nwwebuse glasgow` |
-| Baerveldt | four classes as csv files with [nwsaom tutorial 13](../nwsaom/tutorial-13-meta-analysis/) and [14](../nwsaom/tutorial-14-several-groups/); not in `nwwebuse` |
+| Baerveldt | no |
 | Harry Potter | yes: `nwwebuse hpotter` |
 | Lazega lawyers | yes: `nwwebuse lazega` |
 

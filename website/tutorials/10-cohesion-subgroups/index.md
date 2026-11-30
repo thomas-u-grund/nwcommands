@@ -14,6 +14,8 @@ different question. This tutorial runs them on two networks that come with the c
 205 students) for components, and Sampson's monks (`sampson`, 18 monks observed in a monastery) for everything else,
 because the monks come with a known grouping (`faction`) to compare the results to.
 
+The `mesa` data have their own licence terms; see [Data sets](../../datasets/#mesa-faux-mesa-high).
+
 The whole script is in [`example.do`](example.do), the complete output in [`example.log`](example.log). Every
 command below that finds groups stores them in a new variable (`generate()`), so you can tabulate them against
 anything else in the data set.

@@ -234,10 +234,11 @@ xa reldif(r(assortativity), -1) < 1e-9
 nwassortativity vstar, binary
 xa "`r(attribute)'" == "degree"
 xa reldif(r(assortativity), -1) < 1e-9
-* a string attribute is an error (confirm numeric variable)
+* a string attribute is taken as categories; with one category the coefficient is undefined
 gen str1 sa = "a"
-capture nwassortativity q4, attribute(sa)
-xa _rc == 7
+nwassortativity q4, attribute(sa) silent
+xa r(assortativity) == .
+xa "`r(measure)'" == "categorical"
 capture nwassortativity nosuchnet
 xa _rc != 0
 di "(5) nwassortativity: ok"

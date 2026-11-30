@@ -305,8 +305,13 @@ in Mata or in another software. Store the two coordinates in variables, in the o
 reposition them, edit the color/shape legend (an edit applies to every node sharing that color/
 shape key, not just one node - the same discrete legend model {cmd:color()}/{cmd:symbol()}
 already use), edit the edge color/pattern legend the same way, and adjust node-size/edge-width
-factors with two sliders. A button exports the picture as it stands, legend included, as a PNG image
-(a raster image; for a vector file, draw the figure in Stata, as below).
+factors with two sliders. The graph is fitted to the window, and fitted again when the window changes size, unless you
+have zoomed, panned or moved something. In a small window, labels are at least 11 pixels high, nodes at least 5 pixels
+wide, ties at least 1 pixel wide and arrowheads at least 6 pixels long (a smaller {cmd:labelopt(mlabsize())} or
+arrow-size slider goes below these sizes). The {bf:Overall size} slider makes everything that is drawn larger or
+smaller together (nodes, ties, arrowheads, labels and the legend) and leaves the positions as they are; it is for
+reading and presenting, goes into the PNG export, and is not written to the saved do-file. The legend is placed where it covers no node. A button exports the picture as it stands, legend included, as a PNG image
+twice the size of the graph on screen, on every display (a raster image; for a vector file, draw the figure in Stata, as below).
 The buttons open a save dialog in the native viewer (on Windows, macOS and Linux) and download the file in an ordinary
 browser tab. Two buttons in the browser save the edits as CSV files; feed them back
 with {opt importcoords()} (paired with {opt nodexy()}, same matched-pair idea as {opt generate()}/

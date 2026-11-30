@@ -48,10 +48,10 @@ The core and the model packages `nwsaom`, `nwergm` and `nwdynam` ship compiled p
   The US airport networks `usair` (50 busiest airports) and `usair_full` (all 549 airports with a domestic
   route, 5,450 directed routes, three components) are derived from the OpenFlights airport and route
   databases (route data of about 2014) and stay under their Open Database License (ODbL 1.0), not the GPL-3.
-  The 15 Dutch school classes `baerveldt` (45 friendship and ethnicity networks) and `baerveldt_pupils` (gender,
-  delinquency, class size), and all 19 schools of the study in `baerveldt19` and `baerveldt19_pupils`, are from the
-  Dutch Social Behavior study of Baerveldt and colleagues; no licence is stated for
-  the data, and they are redistributed with citation of the sources (see `NOTICE.md`).
+  The 12 Czech school classes `czech` (24 friendship networks) and `czech_pupils` are from Lintner et al. (2023),
+  doi:10.17632/9c3dth6cwp.2, CC BY 4.0. The files `baerveldt` and `baerveldt_pupils` (Dutch Social Behavior study of
+  Baerveldt and colleagues; no licence is stated for the data) stay available for existing replication materials
+  (see `NOTICE.md`).
   The event data `manufacturing` (50,233 emails among 144 employees of a manufacturing company, 2010, with the
   reporting hierarchy in `manufacturing_nodes`) are a subset of Michalski 2020, doi:10.7910/DVN/6Z3CGX, CC0 1.0.
   The 989 network data sets (2,274 networks) of the R package networkdata (Schoch 2022, doi:10.5281/zenodo.7189928, MIT)

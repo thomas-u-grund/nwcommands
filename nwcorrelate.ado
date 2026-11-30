@@ -177,7 +177,11 @@ unw_defs
 		else {
 			tempname __expnet
 		}
-		nwexpand `attribute', nodes(`netnodes1') network(`netname1') mode(`mode') name(`__expnet')
+		// a pair with an unknown value is left out of the correlation
+		nwexpand `attribute', nodes(`netnodes1') network(`netname1') mode(`mode') name(`__expnet') keepmissing nomissnote
+		if r(nmissing_nodes) > 0 {
+			di "{txt}{p 0 0 2}(`attribute' is missing for `=r(nmissing_nodes)' of `netnodes1' nodes: pairs with such a node are left out of the correlation){p_end}"
+		}
 		local netname2 = "`__expnet'"
 		local netname2show = "`mode'_`attribute'"
 	}

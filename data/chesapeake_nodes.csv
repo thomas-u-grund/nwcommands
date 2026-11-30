@@ -1,40 +1,40 @@
 "name","ECO","Biomass"
-"phytoplankton",1,3480
-"bacteria in suspended poc",1,79
-"bacteria in sediment poc",1,600
-"benthic diatoms",1,177.25
-"free bacteria",1,390.5
-"heterotrophic microflagel",1,39
-"ciliates",1,148.75
-"zooplankton",1,197.5
-"ctenophores",1,19.25
-"sea nettle",1,1.750007
-"other suspension feeders",1,363.75
-"mya arenaria",1,110
-"oysters",1,1100
-"other polychaetes",1,1186.5
-"nereis",1,113.25
-"macoma spp.",1,1890.25
-"meiofauna",1,337.5
-"crustacean deposit feeder",1,228
-"blue crab",1,275
-"fish larvae",1,0.1000075
-"alewife & blue herring",1,1.15
-"bay anchovy",1,72.75
-"menhaden",1,31.525
-"shad",1,0.450005
-"croaker",1,0.9500025
-"hogchoker",1,9
-"spot",1,35
-"white perch",1,25.475
-"catfish",1,22.375
-"bluefish",1,2.250002
-"weakfish",1,6.300002
-"summer flounder",1,4.425002
-"striped bass",1,4.400002
-"dissolved organic carbon",2,21857.5
-"suspended particulate org",2,7631
-"sediment particulate orga",2,305000
+"Phytoplankton",1,3480
+"Bacteria in Suspended POC",1,79
+"Bacteria in Sediment POC",1,600
+"Benthic Diatoms",1,177.25
+"Free Bacteria",1,390.5
+"Heterotrophic Microflagellates",1,39
+"Ciliates",1,148.75
+"Zooplankton",1,197.5
+"Ctenophores",1,19.25
+"Sea Nettle",1,1.750007
+"Other Suspension Feeders",1,363.75
+"Mya arenaria",1,110
+"Oysters",1,1100
+"Other Polychaetes",1,1186.5
+"Nereis",1,113.25
+"Macoma spp.",1,1890.25
+"Meiofauna",1,337.5
+"Crustacean Deposit Feeder",1,228
+"Blue Crab",1,275
+"Fish Larvae",1,0.1000075
+"Alewife & Blue Herring",1,1.15
+"Bay Anchovy",1,72.75
+"Menhaden",1,31.525
+"Shad",1,0.450005
+"Croaker",1,0.9500025
+"Hogchoker",1,9
+"Spot",1,35
+"White Perch",1,25.475
+"Catfish",1,22.375
+"Bluefish",1,2.250002
+"Weakfish",1,6.300002
+"Summer Flounder",1,4.425002
+"Striped Bass",1,4.400002
+"Dissolved Organic Carbon",2,21857.5
+"Suspended Particulate Carbon",2,7631
+"Sediment Particulate Carbon",2,305000
 "Input",3,0
 "Output",4,0
 "Respiration",5,0

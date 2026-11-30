@@ -30,7 +30,7 @@
 {synoptset 25 tabbed}{...}
 {synopthdr}
 {synoptline}
-{synopt:{opth attribute(varname)}}Numeric attribute variable{p_end}
+{synopt:{opth attribute(varname)}}Node attribute: numeric; {opt stat(mode)} and {opt stat(modeego)} also take text{p_end}
 {synopt:{opt stat}({it:{help nwcontext##statistic:statistic}})}Statistic that is used to calculate context variable for node i from attributes of network neighbors{p_end}
 {synopt:{opt mode}({it:{help nwcontext##context:context}})}Define network neighbors of node i as either nodes j who receive ties from i, send ties to j or both{p_end}
 {synopt:{opth generate(newvarname)}}Name of the context variable to be generated; {opt generate()} or {opt mat()} is required{p_end}
@@ -55,6 +55,10 @@
 {p2col:{cmd: sum}}sum of {help varname} over network neighbors
 		{p_end}
 {p2col:{cmd: sd}}standard deviation of {help varname} over network neighbors
+		{p_end}
+{p2col:{cmd: mode}}most common value of {help varname} over network neighbors; text or numbers
+		{p_end}
+{p2col:{cmd: modeego}}most common value of {help varname} over network neighbors and ego; text or numbers
 		{p_end}
 {p2col:{cmd: meanego}}mean of {help varname} over network neighbors and ego)
 		{p_end}
@@ -116,6 +120,13 @@ Sometimes, however, one might want to calculate statistics including the attribu
 {it:newvarname}[i] = {it:stat}({it:varname}[j]), for all {it:j} with {it:y_ij} > 0 or j == i
 
 
+{pstd}
+{bf:mode} and {bf:modeego} give the most common value among the neighbors (with {bf:modeego}, including the node
+itself). They also take a text variable, and the new variable is then text; a numeric variable keeps its value label.
+On a valued network each neighbor counts with the value of its tie ({opt noweight}: once). Where two or more values
+are equally common the result is missing, and a note says for how many nodes.
+
+
 {title:Scope}
 {pstd}
 Directed and undirected, weighted and unweighted, one-mode and two-mode.
@@ -127,7 +138,7 @@ Directed and undirected, weighted and unweighted, one-mode and two-mode.
 In the case of undirected networks, no {it: mode} option needs to be specified. 
 
 {pstd}
-By default, nodes with missing attributes are excluded from the calculation.
+Neighbors with a missing value are left out of the calculation, and a note says how many ties point to them.
 
 
 {title:Network types}

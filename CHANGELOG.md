@@ -4,6 +4,67 @@ All notable changes to the nwcommands core package. The format follows [Keep a C
 versions follow [Semantic Versioning](https://semver.org/). The model families have their own packages and changelogs
 (`nwsaom`, `nwergm`, `nwdynam`, `nwrem`, `nwalaam`, `nwsbm`, `nwlsm`).
 
+## [Unreleased]
+
+**Summary.** Missing values are handled the same way across the commands that use node attributes, two wrong results
+with missing data are fixed, and text attributes are accepted in two more places.
+
+### Example data
+
+- The example network `chesapeake` is rebuilt from the R package enaR (GPL-3) instead of a copy that traced back
+  to the Pajek data collection. Flows, biomass and node types are unchanged. The node names are those of enaR, with
+  capitals and in full ("Sediment Particulate Carbon" instead of "sediment particulate orga"), so the node order
+  and anything that refers to a node by name change. `help netexample` now counts three nonliving carbon pools, not
+  two.
+
+### Results that change (only where values are missing)
+- `nwqap, qapspp` with missing ties or attribute values: the observed t statistics and p-values were wrong (the
+  routine assumed that only the diagonal is missing). They now match the linear regression on the pairs where
+  everything is observed.
+- `nwassortativity, weighted` with a missing attribute: wrong coefficient (the tie values of the left-out ties stayed
+  in the total weight).
+- `nwmixing` and `nwtabulate, attribute()`: the permutation p-value of the E-I index was wrong with a missing
+  attribute: the permutations kept ties that the observed index leaves out, and counted two missing values as one
+  group.
+- `nwqap` and `nwcorrelate, attribute()` with a missing attribute value: in `mode(same)` the pairs with such a node
+  were counted as "different"; they are left out now, and a note says how many (`nwqap`: `e(nmissing)`; `e(N)` counts
+  the pairs used). `nwexpand` itself gives the same network as before.
+
+### Added
+- `nwexpand, keepmissing`: in `mode(same)`, pairs with a missing value become missing ties instead of 0. Without
+  the option, a note now says how many nodes have no value.
+- `nwassortativity, attribute()` accepts a text variable. It is coded internally and gets Newman's coefficient for
+  categories (as `igraph::assortativity_nominal`); numeric attributes get the correlation as before. New:
+  `r(measure)`, `r(ties_omitted)`.
+- `nwcontext` statistics `mode` and `modeego` (most common value among the neighbors), for text and numbers.
+- Notes on missing attribute values from `nwexpand`, `nwqap`, `nwassortativity`, `nwmixing`, `nwtabulate` and
+  `nwcontext`; section "Missing values" in `help nwattributes`.
+
+### Plots and movies on different screens
+- Fixed: the legend of `nwplot, interactive` (and the time box of `nwmovie`) rescaled its own text whenever its
+  contents changed width, for example after a larger node size or a longer wave title, and could enlarge itself again
+  and again, also in the exported picture. Only dragging its corner scales it now.
+- `nwplot, interactive` and `nwmovie`: a size slider that scales everything drawn (nodes, ties, arrowheads, labels,
+  legend or time readout) while the positions stay.
+- `nwplot, interactive` and `nwmovie`: minimum on-screen sizes in small windows (labels 11 pixels, nodes 5, ties 1,
+  arrowheads 6). Movie labels were 4 to 11 pixels high.
+- Both fit the graph again when the window changes size, unless the view was zoomed, panned or a node moved.
+- `nwplot, interactive`: the legend is placed where it covers no node; if there is no such place, the graph is made
+  narrower and the legend stands beside it. A narrower side panel in small windows.
+- `nwmovie`: the toolbar no longer cuts off its buttons in narrow windows.
+- Exported files no longer depend on the screen: `nwmovie, export()` gives a 1920 x 1200 video or a 1280 x 800 GIF
+  on every computer; exports from the buttons are 1920 (video) or 1280 (GIF) pixels wide; the PNG of
+  `nwplot, interactive` is twice the on-screen size on every display.
+- macOS viewer: the window stays within the usable area of the screen.
+
+### Fixed
+- `help nwcommands`, `help nwstart` and `help nwerrorcodes` listed five of the seven model packages; `nwsbm` and
+  `nwlsm` are added.
+- `nwset` now says so when it lists a network in the order of the rows of the data, which is the node order of a
+  network with the same names. (3.40.0 reordered correctly but said nothing.)
+- A second row of a node after the rows of all nodes was ignored by commands that read an attribute when the first
+  rows were in node order; they now stop with error 459.
+
 ## [3.40.0] - 2026-11-29
 
 **Summary.** Networks whose nodes have the same names now share one node order, so commands that combine two networks

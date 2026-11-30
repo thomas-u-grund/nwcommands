@@ -734,12 +734,83 @@ end
 // ---------------------------------------------------------------------------------------------------------------
 capture program drop _nwnd_load
 program _nwnd_load, rclass
-	syntax anything(name=request) [, from(string) NWClear clear REPlace NAme(string) Element(numlist integer >0) ///
+	// the rule of all loaders (as nwuse): with networks in memory, nwclear replaces and nwappend adds; clear = nwclear
+	syntax anything(name=request) [, from(string) NWClear NWAPPend clear REPlace NAme(string) Element(numlist integer >0) ///
 		VALUEattr(string) BINary REFresh WITHR NOattrs]
-	if _N > 0 & c(changed) & "`clear'" == "" & "`nwclear'" == "" {
-		di as err "{p 0 0 2}no; data in memory would be lost (specify {bf:clear} or {bf:nwclear}){p_end}"
+	unw_defs
+	if "`clear'" != "" & "`nwappend'" == "" local nwclear "nwclear"
+	if "`nwclear'" == "" {
+		quietly nwset
+		local nnow = real("`r(networks)'")
+		if "`nwappend'" == "" & `nnow' > 0 & `nnow' < . {
+			di as err "No; data in memory would be lost. Specify either option {bf:nwclear} or {bf:nwappend}."
+			exit 999
+		}
+	}
+	if c(changed) & (_N > 0 | c(k) > 0) & "`nwclear'`nwappend'" == "" {
+		di as err "{p 0 0 2}no; data in memory would be lost. Save them first, or specify option {bf:clear}, {bf:nwclear} or {bf:nwappend}.{p_end}"
 		exit 4
 	}
+	if "`nwappend'" == "" | "`nwclear'" != "" | c(k) == 0 {
+		_nwnd_loadnets `0'
+		return add
+		exit
+	}
+
+	// nwappend with data in memory: the networks are built in a second frame, on a copy of the data; the data in
+	// memory change only when all of it has worked
+	local before ""
+	local current ""
+	capture mata: st_local("before", invtokens(`nws'.get_names()))
+	capture mata: st_local("current", `nws'.get_current_name())
+	local home "`c(frame)'"
+	tempfile existing result
+	tempname work
+	frame copy `home' `work'
+	frame change `work'
+	quietly save `"`existing'"', emptyok
+	capture noisily _nwnd_loadnets `0'
+	local rc = _rc
+	if !`rc' {
+		return add
+		capture noisily {
+			_nwappenddata, existing(`"`existing'"')
+			capture order `nw_nodename' `nw_included'
+			quietly save `"`result'"', replace emptyok
+		}
+		local rc = _rc
+	}
+	quietly frame change `home'
+	frame drop `work'
+	if `rc' {
+		local after ""
+		capture mata: st_local("after", invtokens(`nws'.get_names()))
+		local new : list after - before
+		if "`before'" == "" & "`new'" != "" capture mata: mata drop `nw'
+		else {
+			foreach onenet of local new {
+				capture nwdrop `onenet', netonly
+			}
+		}
+		if "`current'" != "" capture mata: `nws'.make_current_from_name("`current'")
+		exit `rc'
+	}
+	quietly use `"`result'"', clear
+	// the data have not been saved and belong to no file (as after nwuse)
+	capture confirm new variable _nw_changed
+	if _rc == 0 {
+		quietly generate byte _nw_changed = .
+		drop _nw_changed
+	}
+	global S_FN ""
+	global S_FNDATE ""
+end
+
+capture program drop _nwnd_loadnets
+program _nwnd_loadnets, rclass
+	syntax anything(name=request) [, from(string) NWClear NWAPPend clear REPlace NAme(string) Element(numlist integer >0) ///
+		VALUEattr(string) BINary REFresh WITHR NOattrs]
+	if "`clear'" != "" & "`nwappend'" == "" local nwclear "nwclear"
 	if `: word count `request'' != 1 {
 		di as err "one network or data set name expected"
 		exit 198

@@ -303,6 +303,10 @@ program nwtab3
 	_nwsyntax `netname'
 	
 	qui keep if `netname' != 0 & `netname' != .
+	qui count if missing(`attribute'`nw_ego') | missing(`attribute'`nw_alter')
+	if r(N) > 0 {
+		di "{txt}{p 4 4 2}(left out of the table and the E-I index: " r(N) " " cond(r(N) == 1, "entry", "entries") " of the tie list with a node whose `attribute' is missing){p_end}"
+	}
 	tempname tableres tablecol tablerow
 	if "`directed'" != "true" {
 		tempvar __lo __hi
@@ -425,7 +429,7 @@ mata:
 real matrix rep_EIattr_net(real scalar reps, pointer(class nw_def scalar) scalar p, real matrix attr)
 {
 	real matrix el
-	real colvector perm, inv, A, intern, extern
+	real colvector perm, inv, A, intern, extern, tot
 	real scalar n, i, total
 
 	if (!nw_ties_only(p)) return(rep_EIattr(reps, p->get_matrix_copy(), attr))
@@ -434,13 +438,16 @@ real matrix rep_EIattr_net(real scalar reps, pointer(class nw_def scalar) scalar
 	total = rows(el)
 	intern = J(reps, 1, 0)
 	inv = J(n, 1, .)
+	tot = J(reps, 1, total)
 	for (i = 1; i <= reps; i++) {
 		perm = unorder(n)
 		inv[perm] = (1::n)
 		A = attr[inv]
-		intern[i] = sum(A[el[., 1]] :== A[el[., 2]])
+		// two missing values are not one group: a tie with a missing value is not counted at all
+		intern[i] = sum((A[el[., 1]] :== A[el[., 2]]) :& (A[el[., 1]] :< .))
+		if (missing(attr)) tot[i] = sum((A[el[., 1]] :< .) :& (A[el[., 2]] :< .))
 	}
-	extern = J(reps, 1, total) :- intern
+	extern = tot :- intern
 	return((extern :- intern) :/ (extern :+ intern))
 }
 
@@ -467,7 +474,7 @@ real matrix rep_EInet(real scalar reps, real matrix net1, real matrix net2) {
 
 real matrix rep_EIattr(real scalar reps, real matrix net1, real matrix attr) {
 	real scalar nsize, total, EI, i
-	real matrix intern, extern, permutationVec, perm_net, attr1, attr2
+	real matrix tot, intern, extern, permutationVec, perm_net, attr1, attr2
 	
 	// BUGFIX: this read `net1 != .' (no colon: ONE comparison of the whole matrix, true whenever any cell
 	// differs from missing), so the missing diagonal counted as a tie in every cell, total and internal count
@@ -479,6 +486,7 @@ real matrix rep_EIattr(real scalar reps, real matrix net1, real matrix attr) {
 	
 	intern = J(reps, 1, 0)
 	extern = J(reps, 1, 0)
+	tot = J(reps, 1, total)
 	
 	attr1 = J(1,nsize,attr)
 	attr2 = J(nsize,1,attr')
@@ -486,9 +494,10 @@ real matrix rep_EIattr(real scalar reps, real matrix net1, real matrix attr) {
 	for (i = 1; i <= reps; i ++) {
 		permutationVec = unorder(nsize)
 		perm_net = net1[permutationVec, permutationVec]
-		intern[i] = sum(perm_net :* (attr1:== attr2))
+		intern[i] = sum(perm_net :* ((attr1:== attr2) :& (attr1 :< .)))
+		if (missing(attr)) tot[i] = sum(perm_net :* ((attr1 :< .) :& (attr2 :< .)))
 	}
-	extern = total :- intern
+	extern = tot :- intern
 	EI = (extern :- intern) :/ (extern :+ intern)
 	return(EI)
 }

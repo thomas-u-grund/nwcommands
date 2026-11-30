@@ -1,6 +1,8 @@
 cscript
 
-* Example data set baerveldt (15 Dutch school classes, Baerveldt et al.) with baerveldt_pupils, and nwstack on it.
+* The files baerveldt and baerveldt_pupils are not a documented example data set any more, but replication materials
+* of submitted articles download them, so they must keep loading and must not change.
+* Formerly the example data set baerveldt (15 Dutch school classes, Baerveldt et al.) with baerveldt_pupils, and nwstack on it.
 * Loaded from the local data folder with nwuse, which is the code path of nwwebuse. Run from the repository root.
 
 do unw_core.do

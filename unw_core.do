@@ -6048,6 +6048,24 @@ string rowvector nw_rowlabels_or(string rowvector deflab, string scalar v, point
 	return(lab)
 }
 
+// says which network's node order a newly declared network was given through the rows of the data
+void nw_note_followed(pointer(class nw_def scalar) scalar p, pointer(class nw_def scalar) rowvector others, string rowvector lab){
+	pointer(class nw_def scalar) scalar q
+	real scalar k
+
+	if (substr(p->get_name(), 1, 2) == "__") return
+	for (k = 1; k <= cols(others); k++) {
+		q = others[k]
+		if (q == NULL) continue
+		if (q == p) continue
+		if (substr(q->get_name(), 1, 2) == "__") continue
+		if (q->get_nodes() != cols(lab)) continue
+		if (q->get_nodenames() != lab) continue
+		printf("{txt}{p 0 0 2}(note: network {bf:%s} has the same node names as network {bf:%s} in another order; its nodes are listed in the order of {bf:%s}, the order of the rows of the data){p_end}\n", p->get_name(), q->get_name(), q->get_name())
+		return
+	}
+}
+
 void nw_align_to_rows(pointer(class nw_def scalar) scalar p, string scalar v, pointer(class nw_def scalar) rowvector others){
 	string rowvector nm, lab, nv
 	real colvector o1, o2, perm
@@ -6072,6 +6090,7 @@ void nw_align_to_rows(pointer(class nw_def scalar) scalar p, string scalar v, po
 	p->set_edge(E)
 	p->set_nodenames(nm[perm'])
 	if (cols(nv) == n) p->set_nodesvar(nv[perm'])
+	nw_note_followed(p, others, lab)
 }
 
 // rows without node names, one per node: give them the names nm, in this order (see nw_align_to_networks())

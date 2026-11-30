@@ -133,6 +133,13 @@ A brand-new tie that did not exist in the previous wave pops in at its final sty
 persisting ties (present in both waves) tween their own width/color change.
 
 {pstd}
+The network is fitted to the window, and fitted again when the window changes size, unless you have zoomed, panned or
+moved a node. In a small window, labels are at least 11 pixels high, nodes at least 5 pixels wide, ties at least 1
+pixel wide and arrowheads at least 6 pixels long. The toolbar's {bf:Size} slider makes everything that is drawn larger
+or smaller together (nodes, ties, arrowheads, labels and the time readout); it applies to the exports made with the
+buttons, not to {opt export()}, which runs without the viewer's controls.
+
+{pstd}
 The toolbar's speed slider (0.1x-5x) scales playback speed for both modes - a single wave-to-wave {opt duration()} or the whole event-time
 range {opt speed()} would otherwise take, divided by the live slider value, re-read on every transition/frame so changing it mid-playback
 takes effect immediately - and also scales the timing of the exported GIF and video to match. The Loop checkbox restarts playback from the
@@ -181,7 +188,9 @@ cannot draw while it is, and stops with r(498) if it is. If the file is not writ
 {cmd:nwcommands} itself needs to be installed on macOS and Windows: the encoding is done by the web engine the viewer uses, the one that comes with the operating system (WebKit
 on macOS, WebView2 on Windows); on Linux, {bf:.mp4} and {bf:.webm} need {cmd:ffmpeg} (below), and a {bf:.gif} file needs nothing on any system. A video has 25 frames per second, and its length follows {opt duration()} (panel mode)
 or {opt speed()} (event mode): three waves with the default {cmd:duration(800)} give a movie of 1.6 seconds, so give a larger
-{opt duration()} for a slower one. The frames have the size of the viewer window, at the resolution of the screen.
+{opt duration()} for a slower one. The size of an exported file does not depend on the screen: with {opt export()} a video is
+1920 x 1200 pixels and a {bf:.gif} 1280 x 800, so the same command gives the same picture on every computer. An export
+started with the buttons of the viewer keeps the framing that is on screen; the video is 1920 pixels wide, the GIF 1280.
 
 {pstd}
 {opt export()} needs the native viewer, which is part of the package for all three platforms. If the web engine of a computer cannot encode

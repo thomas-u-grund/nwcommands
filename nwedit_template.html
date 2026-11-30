@@ -92,6 +92,7 @@ __NWEDIT_CYTOSCAPE__
   .plot-legend-row { display: flex; align-items: center; gap: 0.5em; margin: 0.25em 0; white-space: nowrap; }
   .plot-legend-row svg { flex-shrink: 0; }
   .plot-legend-section-title { font-size: 0.83em; text-transform: uppercase; color: #888; margin: 0.5em 0 0.2em; }
+  @media (max-width: 1150px) { #panel { width: 220px; } #cy { right: 220px; } }
 </style>
 </head>
 <body>
@@ -138,6 +139,11 @@ __NWEDIT_CYTOSCAPE__
 </div>
 
 <div id="panel">
+  <div class="section">
+    <h3>Overall size</h3>
+    <input type="range" id="overallSize" min="0.5" max="3" step="0.05" value="1">
+    <div id="overallSizeLabel">1.00&times; everything</div>
+  </div>
   <div class="section">
     <div id="colorRowsBlock">
       <h3>Node legend (color / shape)</h3>
@@ -473,7 +479,8 @@ function enableLegendDrag() {
     box.style.left = rect.left + 'px';
     box.style.top = rect.top + 'px';
     box.style.bottom = 'auto';
-    box.style.transform = 'none';
+    scaleLegendBox();
+    userMovedLegend = true;
     dragging = true;
     offX = e.clientX - box.offsetLeft;
     offY = e.clientY - box.offsetTop;
@@ -499,6 +506,13 @@ let legendScale = 1;
 let legendBaseWidth = null;
 
 function applyLegendScale(width) {
+  // Only a drag of the corner scales the legend; it leaves an inline width behind. A width that changes
+  // because the contents change (larger size swatches, another label) is the new starting width: scaling
+  // on it made the legend enlarge itself again and again.
+  if (!document.getElementById('plotLegend').style.width) {
+    legendBaseWidth = width;
+    return;
+  }
   if (legendBaseWidth === null) legendBaseWidth = width;
   legendScale = Math.min(4, Math.max(0.6, width / legendBaseWidth));
   document.getElementById('plotLegendBody').style.fontSize = (12 * legendScale) + 'px';
@@ -557,7 +571,7 @@ function drawLegendOnCanvas(ctx, x, y, w, h, scale) {
   // is the live on-screen "resized bigger" factor from applyLegendScale()
   // -- both need to compound so the exported legend's content matches what
   // resizing the box on screen actually shows, not just the box outline.
-  const s = scale * legendScale;
+  const s = scale * legendScale * legendFactor();
   ctx.save();
   ctx.fillStyle = 'rgba(255,255,255,0.95)';
   ctx.strokeStyle = '#999';
@@ -692,8 +706,8 @@ function render(data) {
       {
         selector: 'node',
         style: {
-          'width': ele => ele.data('size') * (isIcon(ele.data('shape')) ? ICON_SCALE : 1),
-          'height': ele => ele.data('size') * (isIcon(ele.data('shape')) ? ICON_SCALE : 1),
+          'width': nodeDrawSize,
+          'height': nodeDrawSize,
           'shape': ele => isIcon(ele.data('shape'))
             ? 'rectangle'
             : (STATA_TO_CY_SHAPE[ele.data('shape')] || 'ellipse'),
@@ -721,7 +735,7 @@ function render(data) {
       {
         selector: 'edge',
         style: {
-          'width': 'data(width)',
+          'width': edgeDrawWidth,
           'line-color': 'data(color)',
           'line-style': ele => STATA_TO_CY_LINESTYLE[ele.data('style')] || 'solid',
           // matches nwplot's own default arcstyle(automatic): reciprocated
@@ -732,7 +746,7 @@ function render(data) {
           'curve-style': ele => ele.data('recip') ? 'bezier' : 'straight',
           'target-arrow-shape': 'data(arrow)',
           'target-arrow-color': 'data(arrowColor)',
-          'arrow-scale': 'data(arrowScale)'
+          'arrow-scale': arrowDrawScale
         }
       },
       {
@@ -760,7 +774,13 @@ function render(data) {
   // Size-legend swatches are drawn at base-px * cy.zoom() (currentSizeLegendPx)
   // so they stay honest about actual on-screen node size as the user zooms;
   // re-render both the sidebar rows and the floating legend on every zoom.
-  cy.on('zoom', () => { renderSizeLegendRows(); buildPlotLegend(); updateLabelFont(); });
+  cy.on('zoom', () => { renderSizeLegendRows(); buildPlotLegend(); updateLabelFont(); updateMinSizes(); });
+  userMovedView = false;
+  userMovedLegend = false;
+  overall = 1;
+  document.getElementById('overallSize').value = 1;
+  document.getElementById('overallSizeLabel').textContent = '1.00\u00d7 everything';
+  watchViewport();
 
   document.getElementById('counts').textContent =
     `${data.nodes.length} nodes / ${data.edges.length} edges`;
@@ -778,6 +798,8 @@ function render(data) {
   labelStataScale = data.label_scale || 1;
   document.getElementById('labelFactor').value = 1;
   applyLabelFactor(1);
+  // after the first layout, so that the legend has its size
+  requestAnimationFrame(() => requestAnimationFrame(fitView));
   arrowUserFactor = 1;
   document.getElementById('arrowSizeFactor').value = 1;
   document.getElementById('arrowSizeFactorLabel').textContent = '1.00× arrow size';
@@ -1018,11 +1040,134 @@ function applySizeFactor(factor) {
 // at least LABEL_MIN_PX pixels, larger when the user zooms in far enough, times the factor of
 // nwplot's labelopt(mlabsize()) and of the slider.
 const LABEL_MIN_PX = 11;
+// Nodes and ties scale with the window like the rest of the graph, but are never drawn smaller than
+// this on screen (a node's size range in a small window went down to 3 pixels). viewZoom mirrors
+// cy.zoom() for the style functions; minSizesActive says whether a floor currently changes anything.
+const NODE_MIN_PX = 5, EDGE_MIN_PX = 1, ARROW_MIN_PX = 6;
+let viewZoom = 1, minSizesActive = false;
+// "Overall size": one factor for everything that is drawn (nodes, ties, arrowheads, labels, legend); the
+// positions stay. It multiplies the sizes after the minimums, so a value below 1 can go under them.
+let overall = 1;
+function nodeDrawSize(ele) {
+  return overall * Math.max(ele.data('size') * (isIcon(ele.data('shape')) ? ICON_SCALE : 1), NODE_MIN_PX / viewZoom);
+}
+function edgeBaseWidth(ele) { return Math.max(ele.data('width'), EDGE_MIN_PX / viewZoom); }
+function edgeDrawWidth(ele) { return overall * edgeBaseWidth(ele); }
+// the size of Cytoscape's arrowhead in graph units before arrow-scale
+function arrowBase(width) { return Math.max(Math.pow(13.37 * Math.max(width, 0.1), 0.9), 29); }
+// Cytoscape's triangle is 0.3 * max((13.37 w)^0.9, 29) * arrow-scale graph units long. The floor
+// follows the arrow size slider when that is moved below 1.
+function arrowMinScale(width) {
+  return ARROW_MIN_PX * Math.min(1, arrowUserFactor) / (0.3 * arrowBase(width) * viewZoom);
+}
+function arrowDrawScale(ele) {
+  const w = edgeBaseWidth(ele);
+  // the head grows by exactly the overall factor, whatever Cytoscape makes of the wider tie
+  return Math.max(ele.data('arrowScale'), arrowMinScale(w)) * overall * arrowBase(w) / arrowBase(overall * w);
+}
+function updateMinSizes() {
+  if (!cy) return;
+  viewZoom = cy.zoom();
+  const small = cy.nodes().not('.nwedit-pacman').some(n => n.data('size') * viewZoom < NODE_MIN_PX)
+    || cy.edges().some(e => e.data('width') * viewZoom < EDGE_MIN_PX
+      || (netDirected && e.data('arrowScale') < arrowMinScale(e.data('width'))));
+  if (small || minSizesActive) cy.style().update();
+  minSizesActive = small;
+}
+
+// The graph follows the window: as long as nobody has zoomed, panned or moved a node, a change of
+// the window size fits the graph again and places the legend again.
+let userMovedView = false, userMovedLegend = false;
+// the legend grows with the overall size (a transform leaves its own layout and resize handle alone),
+// but never beyond the graph area: at most its height and 45 percent of its width
+function legendFactor() {
+  const box = document.getElementById('plotLegend');
+  if (!cy || !box.offsetWidth || !box.offsetHeight) return overall;
+  const room = Math.min((cy.height() - 20) / box.offsetHeight, 0.45 * cy.width() / box.offsetWidth);
+  return Math.min(overall, Math.max(Math.min(overall, 1), room));
+}
+function scaleLegendBox() {
+  const box = document.getElementById('plotLegend');
+  box.style.transformOrigin = '0 0';
+  box.style.transform = 'scale(' + legendFactor() + ')';
+}
+function applyOverallSize(value) {
+  overall = value;
+  document.getElementById('overallSizeLabel').textContent = value.toFixed(2) + '\u00d7 everything';
+  if (!cy) return;
+  cy.style().update();
+  updateLabelFont();
+  renderSizeLegendRows();
+  if (userMovedView) scaleLegendBox(); else fitView();
+}
+const FIT_PAD = 30;
+// The legend goes where it covers no node: bottom center (as in a Stata graph) or a corner. If every
+// such place covers a node, the graph is made narrower and the legend stands beside it.
+function legendSpots(W, H, w, h) {
+  const m = 10;
+  return [[(W - w) / 2, H - h - m], [m, H - h - m], [W - w - m, H - h - m], [m, m], [W - w - m, m]];
+}
+function nodesUnder(x, y, w, h) {
+  return cy.nodes().not('.nwedit-pacman').filter(n => {
+    const b = n.renderedBoundingBox({ includeLabels: true, includeOverlays: false });
+    return b.x2 > x && b.x1 < x + w && b.y2 > y && b.y1 < y + h;
+  }).length;
+}
+function setLegendAt(box, x, y) {
+  const o = box.offsetParent ? box.offsetParent.getBoundingClientRect() : { left: 0, top: 0 };
+  const c = document.getElementById('cy').getBoundingClientRect();
+  box.style.left = (c.left - o.left + x) + 'px';
+  box.style.top = (c.top - o.top + y) + 'px';
+  box.style.bottom = 'auto';
+  box.style.right = 'auto';
+  scaleLegendBox();
+}
+function fitView() {
+  if (!cy) return;
+  cy.resize();
+  cy.fit(undefined, FIT_PAD);
+  updateLabelFont();
+  updateMinSizes();
+  const box = document.getElementById('plotLegend');
+  if (userMovedLegend || box.style.display === 'none') return;
+  const f = legendFactor();
+  const W = cy.width(), H = cy.height(), w = box.offsetWidth * f, h = box.offsetHeight * f;
+  let best = null;
+  for (const [x, y] of legendSpots(W, H, w, h)) {
+    const n = nodesUnder(x, y, w, h);
+    if (!best || n < best.n) best = { x, y, n };
+    if (n === 0) break;
+  }
+  if (best.n > 0 && W - w - 20 > 200) {
+    // keep the strip on the left free for the legend and fit the graph into the rest
+    const strip = w + 20;
+    const bb = cy.elements().boundingBox();
+    const z = Math.min((W - strip - 2 * FIT_PAD) / bb.w, (H - 2 * FIT_PAD) / bb.h);
+    cy.viewport({ zoom: z, pan: { x: strip + (W - strip - z * (bb.x1 + bb.x2)) / 2, y: (H - z * (bb.y1 + bb.y2)) / 2 } });
+    updateLabelFont();
+    updateMinSizes();
+    best = { x: 10, y: H - h - 10 };
+  }
+  setLegendAt(box, best.x, best.y);
+}
+function watchViewport() {
+  cy.on('dragpan scrollzoom pinchzoom', () => { userMovedView = true; });
+  cy.on('dragfree', 'node', () => { userMovedView = true; });
+}
+let resizeTimer = null;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    if (!cy) return;
+    if (userMovedView) { cy.resize(); updateMinSizes(); updateLabelFont(); }
+    else fitView();
+  }, 120);
+});
 let labelBaseFont = 8;     // graph units, follows the default node size
 let labelStataScale = 1;   // from labelopt(mlabsize())
 function labelFontUnits() {
   const user = parseFloat(document.getElementById('labelFactor').value) || 1;
-  return Math.max(labelBaseFont, LABEL_MIN_PX / cy.zoom()) * labelStataScale * user;
+  return Math.max(labelBaseFont, LABEL_MIN_PX / cy.zoom()) * labelStataScale * user * overall;
 }
 function updateLabelFont() {
   if (!cy) return;
@@ -1289,7 +1434,9 @@ function exportPng() {
   // exported image pixel-for-pixel below -- full:true instead crops tightly
   // to the graph elements' own bounding box, a different rectangle that the
   // legend's screen coordinates wouldn't line up with.
-  const scale = 2;
+  // cy.png() multiplies its scale by the display's pixel ratio: divide, so that the file is twice
+  // the size of the graph on screen on every display
+  const scale = 2 / (window.devicePixelRatio || 1);
   const cyRect = document.getElementById('cy').getBoundingClientRect();
   const legendRect = document.getElementById('plotLegend').getBoundingClientRect();
   const graphBlob = cy.png({ output: 'blob', full: false, scale, bg: '#ffffff' });
@@ -1877,6 +2024,7 @@ document.getElementById('saveNodesBtn').onclick = saveNodeEdits;
 document.getElementById('saveEdgesBtn').onclick = saveEdgeEdits;
 document.getElementById('saveDoBtn').onclick = saveDoFile;
 document.getElementById('exportBtn').onclick = exportPng;
+document.getElementById('overallSize').oninput = e => applyOverallSize(parseFloat(e.target.value));
 document.getElementById('sizeFactor').oninput = e => applySizeFactor(parseFloat(e.target.value));
 document.getElementById('edgeFactor').oninput = e => applyEdgeFactor(parseFloat(e.target.value));
 document.getElementById('labelFactor').oninput = e => applyLabelFactor(parseFloat(e.target.value));

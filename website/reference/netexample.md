@@ -16,6 +16,7 @@ Example network data sets
 The datasets listed are in [Stata network file-format](nwsave) and hosted on the package's website (nwcommands.org/examples; the GitHub repository is the fallback); `describe` shows the variables of a data set without loading it.
 
 - *Longitudinal social networks*
+  - [czech](netexample)`use` | `describe`
   - [glasgow](netexample)`use` | `describe`
   - [hpotter](netexample)`use` | `describe`
   - [kapferer](netexample)`use` | `describe`
@@ -33,8 +34,6 @@ The datasets listed are in [Stata network file-format](nwsave) and hosted on the
   - [davis](netexample)`use` | `describe`
   - [ftdirectors_se](netexample)`use` | `describe`
 - *Signed networks*
-  - [baerveldt](netexample)`use` | `describe`
-  - [baerveldt19](netexample)`use` | `describe`
   - [gahuku](netexample)`use` | `describe`
   - [senate114](netexample)`use` | `describe`
   - [senate93](netexample)`use` | `describe`
@@ -49,6 +48,29 @@ The datasets listed are in [Stata network file-format](nwsave) and hosted on the
 - *The networkdata collection (not shipped)*
   - [networkdata (collection)](netexample)`overview` | 989 network data sets of the R package networkdata
 
+
+## Czech school classes (czech)
+
+**Networks:** *class1_w1*, *class1_w2*, *class2_w1*, ... *class12_w2* (24 networks)
+
+Friendship in 12 Grade 6 classrooms of six lower-secondary schools in South Moravia, Czech Republic, at the start (*w1*) and the end (*w2*) of the school year 2021/22: 276 pupils, 20 to 26 per classroom. Each pupil wrote down the names of the classmates he or she was friends with, as many as he or she wanted. The networks are directed. Pupils who did not answer a wave have missing outgoing ties in it (47 of the 552 questionnaires). A node is named *s* followed by the student ID of the source (*s0101* is pupil 01 of classroom 1), so names differ between classrooms. Six classrooms took part in a program on classroom talk and six were controls.
+
+The attributes of the 276 pupils are in the plain data set `czech_pupils`: *_nwnode*, *class*, *pupil* (number within the classroom, in the order of the networks' nodes), *studentid*, *female*, *experimental*, *esec* and *hisei* (parents' occupation), *talk1* and *talk2* (seconds of whole-classroom talk per lesson), *lit1* and *lit2* (reading literacy at the two waves), *need_success* and *avoid_failure* (motivation, 1 to 5) and *nact* (the logarithm of the number of pupils in the classroom). Literacy and parents' occupation have missing values.
+
+Each network has the pupils of its own classroom as nodes. Stack them with [nwstack](nwstack) for a joint model of several groups (`nwsaom`, option `groups()`) and merge the pupils' attributes by classroom and number:
+
+```stata
+. nwwebuse czech, nwclear
+. clear
+. nwstack class*_w1, name(w1) group(class)
+. nwstack class*_w2, name(w2)
+. bysort class: generate pupil = _n
+. merge 1:1 class pupil using "$nwwebpath/czech_pupils.dta", nogenerate
+```
+
+**Source and licence**
+
+Lintner, T., Sedova, K., Sedláček, M., Šalamounová, Z., Švaříček, R., Malíková, K., Rozmahel, I., Vlček, J. and Nekardová, B. (2023). Relational and interactional dynamic network data from Czech lower-secondary school students. Mendeley Data, version 2, <https://doi.org/10.17632/9c3dth6cwp.2>, licensed under CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Data article: the same authors (2023), Data in Brief 51, 109641, <https://doi.org/10.1016/j.dib.2023.109641>. The data are not covered by the GPL-3 of this package. Changes: the friendship matrices were converted to the nwcommands format, nodes were renamed, the attributes were recoded and renamed, *class*, *pupil* and *nact* were added, and the interaction data of the source are not included.
 
 ## Glasgow data
 
@@ -279,7 +301,13 @@ Resnick, M.D. et al. (1997). Protecting adolescents from harm: Findings from the
 
 Hunter, D.R., Handcock, M.S., Butts, C.T., Goodreau, S.M., and Morris, M. (2008). ergm: A Package to Fit, Simulate and Diagnose Exponential-Family Models for Networks. Journal of Statistical Software, 24(3).
 
+Handcock, M.S., Hunter, D.R., Butts, C.T., Goodreau, S.M., and Morris, M. (2003). statnet: Software tools for the statistical modeling of network data. https://statnet.org
+
 Distributed with R's own `ergm` package as `data(faux.mesa.high)` (part of the Statnet Project).
+
+**Licence**
+
+This data set is not covered by the GPL-3 licence of nwcommands. The documentation of R's `ergm` names [CC BY-NC-ND 2.5](https://creativecommons.org/licenses/by-nc-nd/2.5/) (credit the source, no commercial use, no sharing of changed versions). The R package [`statnet.data`](https://github.com/statnet/statnet.data) distributes the same network and attributes under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Check these terms before you pass the data on. Here the data are converted to the nwcommands format; the ties and the attributes are those of the source.
 
 ## Sampson monastery data
 
@@ -338,26 +366,6 @@ Davis, A., Gardner, B. B., and Gardner, M. R. (1941). Deep South: A Social Anthr
 Evtushenko, A. and Gastner, M. T. (2019). Data set discussed in "Beyond Fortune 500: Women in a Global Network of Directors". Zenodo, doi:10.5281/zenodo.3553442. Licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). The original data come from the company profiles of the Financial Times web site (retrieved 17 September 2016). This is a derived subset: only companies located in Sweden and all of their directors were kept, and only the columns named above; identifiers were renamed, "NA" became missing, and age and the number of employees were made numeric.
 
 Evtushenko, A. and Gastner, M. T. (2020). Beyond Fortune 500: Women in a Global Network of Directors. In Cherifi, H. et al. (eds.), Complex Networks and Their Applications VIII, vol. 1, 586-598. Springer.
-
-## Dutch school classes (baerveldt)
-
-**Networks:** *class1_w1*, *class1_w2*, *class1_ethn*, *class2_w1*, ... *class15_ethn* (45 networks)
-
-Fifteen classes of 33 to 91 pupils (810 in all) of the lower middle level of Dutch secondary schools, observed in the third and fourth year, about one year apart. For the first class, *class1_w1* and *class1_w2* are the directed friendship networks at the two waves and *class1_ethn* says for each pair of pupils whether they share an ethnic background; the other classes follow the same pattern. Each network has the pupils of its own class as nodes; stack them with [nwstack](nwstack) for a joint model of several groups (`nwsaom`, option `groups()`). The attributes of all 810 pupils are in the plain data set `baerveldt_pupils` (variables *class*, *pupil* (number within the class), *gender*, *delinq1*, *delinq2* (delinquency at the two waves), *school* and *nact*, the logarithm of the class size). It is loaded with `nwwebuse baerveldt_pupils, nwclear` or merged by *class* and *pupil*.
-
-**Source and licence**
-
-Baerveldt, C., Voelker, B. and Van Rossem, R. (2008). Revisiting selection and influence: an inquiry into the friendship networks of high school students and their association with delinquency. Canadian Journal of Criminology and Criminal Justice 50, 559-587, doi:10.3138/cjccj.50.5.559; Houtzager, B. and Baerveldt, C. (1999). Social Behavior and Personality 27(2), 177-192; Snijders, T. A. B. and Baerveldt, C. (2003). Journal of Mathematical Sociology 27, 123-151. The data are those of the Dutch Social Behavior study, distributed on the data pages of the Siena project. They have no licence statement of their own, so no licence is asserted here: they are facts about friendships and self-reported behavior, not covered by the GPL-3 of this package, and are redistributed with citation of the sources. The files were converted to the nwcommands format, 15 classes were kept, and *nact* was added. All 19 schools of the study are in [baerveldt19](netexample).
-
-## Dutch secondary schools, all 19 (baerveldt19)
-
-**Networks:** *school1_w1*, *school1_w2*, *school1_ethn*, *school2_w1*, ... *school19_ethn* (57 networks)
-
-All 19 schools of the Dutch Social Behavior study that the Siena project distributes (the data set [baerveldt](netexample) has 15 of them). In each school, all pupils in the year of the intermediate track (MAVO) were surveyed in the third year (1994/95) and again in the fourth: 31 to 91 pupils per school, 990 in all. The pupils could name anyone in their year, so a group is a school year, not a classroom. For the first school, *school1_w1* and *school1_w2* are the directed networks at the two waves (a pupil names another in answer to either of two questions, who helps you when you are depressed and whom do you help, up to 12 names each; the study calls this tie friendship) and *school1_ethn* says for each pair of pupils whether their parents were born in the same country. The schools are numbered 1 to 19 in the order of the Siena file numbers. Stack them with [nwstack](nwstack): `nwstack school*_w1, name(w1) group(school)`. The attributes of the 990 pupils are in the plain data set `baerveldt19_pupils`: *school* (1 to 19), *pupil* (number within the school), *gender* (1 girls, 2 boys), *delinq1*, *delinq2* (the self-reported number of 23 minor offenses in the last twelve months, as ln(1+x) rounded to 0 to 4), *siena* (the school's number in the Siena files) and *nact* (the logarithm of the number of pupils in the school). Merge them by *school* and *pupil*.
-
-**Source and licence**
-
-As for [baerveldt](netexample). Schools 1-7, 9, 11, 12 and 14-18 are the 15 classes of `baerveldt`, unchanged; schools 8, 10, 13 and 19 are Siena schools 10, 13, 16 and 23. Gender is 1 for girls and 2 for boys (the shares by school agree with Snijders and Baerveldt 2003; the Siena file page states the opposite). The ethnicity file of Siena school 23 has 72 rows for 73 pupils and was padded with a zero row and column, as the Siena data page describes.
 
 ## Gahuku-Gama tribes (signed)
 
