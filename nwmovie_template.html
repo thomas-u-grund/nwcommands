@@ -17,6 +17,8 @@ __NWMOVIE_WEBMMUXER__
 </script>
 <style>
   html, body { margin: 0; padding: 0; height: 100%; font-family: -apple-system, Helvetica, Arial, sans-serif; background: #fff; }
+  :root { --ui: 1; }
+  #toolbar { zoom: var(--ui); }
   #toolbar { position: absolute; top: 0; left: 0; right: 0; height: 58px; background: #f4f4f6; border-bottom: 1px solid #d5d5da; display: flex; align-items: center; padding: 0 12px; gap: 10px; box-sizing: border-box; }
   #toolbar button { padding: 6px 12px; border: 1px solid #b8b8c0; border-radius: 5px; background: #fff; cursor: pointer; font-size: 13px; }
   #toolbar button:hover { background: #eee; }
@@ -29,7 +31,7 @@ __NWMOVIE_WEBMMUXER__
   #speedSlider { width: 90px; }
   #speedReadout { font-size: 12px; color: #666; min-width: 34px; }
   #loopLabel { font-size: 13px; color: #333; display: flex; align-items: center; gap: 4px; white-space: nowrap; }
-  #cy { position: absolute; top: 58px; left: 0; right: 0; bottom: 0; }
+  #cy { position: absolute; top: calc(58px * var(--ui)); left: 0; right: 0; bottom: 0; }
   #gifStatus { font-size: 12px; color: #666; min-width: 110px; }
   #scrub { min-width: 60px; }
   #sizeLabel { font-size: 13px; color: #333; display: flex; align-items: center; gap: 4px; }
@@ -94,6 +96,18 @@ __NWMOVIE_WEBMMUXER__
 </div>
 
 <script>
+// The toolbar and the side panel grow with the window: 1 in a window of the starting size or smaller,
+// up to 1.8 in a large one. Display scaling (125%, 150%, Retina) is the viewer's and the browser's job.
+// So does the smallest size of a node label on screen; exported frames keep the same size on every screen.
+let uiScale = 1;
+let exporting = false;   // true while frames are captured
+function setUiScale() {
+  const f = Math.min(1.8, Math.max(1, Math.min(window.innerWidth / 1280, window.innerHeight / 860)));
+  uiScale = f;
+  document.documentElement.style.setProperty('--ui', f.toFixed(3));
+}
+setUiScale();
+window.addEventListener('resize', setUiScale);   // registered first: the graph is refitted afterwards
 const MOVIE_DATA = __NWMOVIE_DATA__;
 const AUTO_EXPORT = __NWMOVIE_AUTOEXPORT__;
 const GIF_WORKER_SRC = __NWMOVIE_GIFWORKER__;
@@ -279,7 +293,7 @@ if (!isEvent) MOVIE_DATA.keyframes[0].edges.forEach(e => cy.getElementById(e.id)
 // labels and arrowheads. Cytoscape's triangle is 0.3 * 29 * arrow-scale graph units long for ties up
 // to about 3 units wide.
 function updateMarkSizes() {
-  cy.nodes().style('font-size', overall * Math.max(LABEL_BASE_FONT, LABEL_MIN_PX / cy.zoom()));
+  cy.nodes().style('font-size', overall * Math.max(LABEL_BASE_FONT, LABEL_MIN_PX * (exporting ? 1 : uiScale) / cy.zoom()));
   // the head grows by the overall factor, whatever Cytoscape makes of the wider tie (3 units is the usual one)
   const head = w => Math.max(Math.pow(13.37 * w, 0.9), 29);
   if (MOVIE_DATA.directed) cy.style().selector('edge').style('arrow-scale',
@@ -288,7 +302,7 @@ function updateMarkSizes() {
 updateMarkSizes();
 // each mode sets this to a function that draws the current moment again (sizes depend on the zoom)
 let redrawCurrent = () => {};
-let userMovedView = false, exporting = false, redrawTimer = null;
+let userMovedView = false, redrawTimer = null;
 cy.on('dragpan scrollzoom pinchzoom', () => { userMovedView = true; });
 cy.on('dragfree', 'node', () => { userMovedView = true; });
 function refreshSizes() { updateMarkSizes(); if (!playing) redrawCurrent(); }

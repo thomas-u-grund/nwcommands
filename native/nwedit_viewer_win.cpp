@@ -35,6 +35,7 @@
 #pragma comment(lib, "shlwapi.lib")
 #pragma comment(lib, "comdlg32.lib")
 #pragma comment(lib, "crypt32.lib")
+#pragma comment(lib, "gdi32.lib")
 
 using namespace Microsoft::WRL;
 
@@ -108,8 +109,44 @@ static void handleSaveMessage(const std::wstring &msg) {
 	}
 }
 
+// Display scaling. Without a declaration of DPI awareness Windows draws the window at 96 dpi and
+// stretches the bitmap on a scaled screen (125%, 150%, ...): the page and the Save dialog look
+// blurred. The functions are looked up at run time, so the viewer still starts on older Windows 10
+// builds that lack them.
+static void declareDpiAware() {
+	HMODULE user32 = GetModuleHandleW(L"user32.dll");
+	if (!user32) return;
+	typedef BOOL (WINAPI *SetContext)(HANDLE);
+	SetContext setContext = reinterpret_cast<SetContext>(GetProcAddress(user32, "SetProcessDpiAwarenessContext"));
+	// -4 is DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2
+	if (setContext && setContext(reinterpret_cast<HANDLE>(static_cast<INT_PTR>(-4)))) return;
+	SetProcessDPIAware();
+}
+
+// The starting size: 1280 x 860 at 100% scaling, scaled with the screen and never larger than the
+// part of the screen that the taskbar leaves free.
+static void startingSize(int &width, int &height) {
+	HDC screen = GetDC(nullptr);
+	int dpi = screen ? GetDeviceCaps(screen, LOGPIXELSX) : 96;
+	if (screen) ReleaseDC(nullptr, screen);
+	width = MulDiv(1280, dpi, 96);
+	height = MulDiv(860, dpi, 96);
+	RECT work;
+	if (SystemParametersInfoW(SPI_GETWORKAREA, 0, &work, 0)) {
+		if (width > work.right - work.left) width = work.right - work.left;
+		if (height > work.bottom - work.top) height = work.bottom - work.top;
+	}
+}
+
 LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
 	switch (msg) {
+	case 0x02E0: {  // WM_DPICHANGED: the window moved to a screen with another scale
+		RECT *suggested = reinterpret_cast<RECT *>(lParam);
+		SetWindowPos(hwnd, nullptr, suggested->left, suggested->top,
+			suggested->right - suggested->left, suggested->bottom - suggested->top,
+			SWP_NOZORDER | SWP_NOACTIVATE);
+		return 0;
+	}
 	case WM_SIZE:
 		if (g_controller) {
 			RECT bounds;
@@ -127,6 +164,7 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
 int APIENTRY wWinMain(HINSTANCE hInstance, HINSTANCE, LPWSTR lpCmdLine, int nCmdShow) {
 	// argv[1] (the HTML file path) arrives via the normal command line, not
 	// lpCmdLine's own quoting quirks -- use CommandLineToArgvW for a clean parse.
+	declareDpiAware();  // before any window is created
 	int argc = 0;
 	LPWSTR *argv = CommandLineToArgvW(GetCommandLineW(), &argc);
 	if (argc < 2) {
@@ -147,9 +185,11 @@ int APIENTRY wWinMain(HINSTANCE hInstance, HINSTANCE, LPWSTR lpCmdLine, int nCmd
 	wc.lpszClassName = CLASS_NAME;
 	RegisterClass(&wc);
 
+	int width = 1280, height = 860;
+	startingSize(width, height);
 	HWND hwnd = CreateWindowExW(
 		0, CLASS_NAME, L"nwplot interactive", WS_OVERLAPPEDWINDOW,
-		CW_USEDEFAULT, CW_USEDEFAULT, 1280, 860,
+		CW_USEDEFAULT, CW_USEDEFAULT, width, height,
 		nullptr, nullptr, hInstance, nullptr);
 	if (!hwnd) return 1;
 	g_hwnd = hwnd;

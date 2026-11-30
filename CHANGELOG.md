@@ -87,6 +87,11 @@ and a do-file may now stop** when `nwnetworkdata` loads with networks already in
 - `nwplot, interactive`: the legend is placed where it covers no node; if there is no such place, the graph is made
   narrower and the legend stands beside it. A narrower side panel in small windows.
 - `nwmovie`: the toolbar no longer cuts off its buttons in narrow windows.
+- `nwplot, interactive` and `nwmovie`: the buttons, their text and the side panel grow with the window (up to 1.8 times
+  in a large window), and so does the smallest on-screen size of node labels. The button text of `nwplot, interactive`
+  is larger.
+- Windows: on a screen scaled above 100% the interactive window and its Save dialog are no longer blurred, and the
+  window opens in a size that fits the screen.
 - Exported files no longer depend on the screen: `nwmovie, export()` gives a 1920 x 1200 video or a 1280 x 800 GIF
   on every computer; exports from the buttons are 1920 (video) or 1280 (GIF) pixels wide; the PNG of
   `nwplot, interactive` is twice the on-screen size on every display.

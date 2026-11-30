@@ -8,7 +8,9 @@ __NWEDIT_CYTOSCAPE__
 </script>
 <style>
   html, body { margin: 0; padding: 0; height: 100%; font-family: -apple-system, Helvetica, Arial, sans-serif; }
-  #cy { position: absolute; top: 58px; left: 0; right: 260px; bottom: 0; }
+  :root { --ui: 1; }
+  #topbar, #panel { zoom: var(--ui); }
+  #cy { position: absolute; top: calc(58px * var(--ui)); left: 0; right: calc(260px * var(--ui)); bottom: 0; }
   /* Space Invaders Easter egg overlay (setupSpaceInvadersEasterEgg) -- sits
      exactly over #cy's own box so node.renderedPosition() lines up with
      this canvas's pixel space, but pointer-events:none so it never blocks
@@ -16,7 +18,7 @@ __NWEDIT_CYTOSCAPE__
      default; the game itself toggles display:block/none, never removes
      the element). z-index kept below #plotLegend's 50 so the draggable
      legend still shows on top if it happens to overlap the game area. */
-  #siCanvas { position: absolute; top: 58px; left: 0; right: 260px; bottom: 0; z-index: 45; pointer-events: none; display: none; }
+  #siCanvas { position: absolute; top: calc(58px * var(--ui)); left: 0; right: calc(260px * var(--ui)); bottom: 0; z-index: 45; pointer-events: none; display: none; }
   /* Mirrors Stata's own Graph window toolbar (icon-over-label buttons on a
      light gray strip, a thin ruled bottom edge, dark-gray glyphs) rather
      than an ordinary web app's dark navbar with pill buttons -- since this
@@ -34,10 +36,10 @@ __NWEDIT_CYTOSCAPE__
   #topbar .toolbtn {
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     gap: 2px; background: none; border: 1px solid transparent; color: #333;
-    padding: 4px 10px; border-radius: 4px; cursor: pointer; font-size: 10px;
+    padding: 4px 10px; border-radius: 4px; cursor: pointer; font-size: 12px;
     font-family: inherit; line-height: 1.1;
   }
-  #topbar .toolbtn svg { width: 20px; height: 20px; }
+  #topbar .toolbtn svg { width: 22px; height: 22px; }
   #topbar .toolbtn:hover { background: #fff; border-color: #ccc; }
   #topbar .toolbtn:active { background: #e0e0e0; }
   #topbar .sep { width: 1px; align-self: stretch; margin: 8px 6px; background: #ccc; }
@@ -77,7 +79,7 @@ __NWEDIT_CYTOSCAPE__
        instead - and since exportPng() bakes the legend in at wherever it
        visibly sits on screen, this fixes its default position in an
        exported PNG too, not just the live view. */
-    position: absolute; bottom: 16px; left: calc(50% - 130px); transform: translateX(-50%);
+    position: absolute; bottom: 16px; left: calc(50% - 130px * var(--ui)); transform: translateX(-50%);
     min-width: 130px; min-height: 50px;
     max-width: 90%; max-height: 80%;
     background: rgba(255,255,255,0.95); border: 1px solid #999; border-radius: 3px;
@@ -92,7 +94,7 @@ __NWEDIT_CYTOSCAPE__
   .plot-legend-row { display: flex; align-items: center; gap: 0.5em; margin: 0.25em 0; white-space: nowrap; }
   .plot-legend-row svg { flex-shrink: 0; }
   .plot-legend-section-title { font-size: 0.83em; text-transform: uppercase; color: #888; margin: 0.5em 0 0.2em; }
-  @media (max-width: 1150px) { #panel { width: 220px; } #cy { right: 220px; } }
+  @media (max-width: 1150px) { #panel { width: 220px; } #cy { right: calc(220px * var(--ui)); } }
 </style>
 </head>
 <body>
@@ -198,6 +200,17 @@ __NWEDIT_CYTOSCAPE__
 </div>
 
 <script>
+// The toolbar and the side panel grow with the window: 1 in a window of the starting size or smaller,
+// up to 1.8 in a large one. Display scaling (125%, 150%, Retina) is the viewer's and the browser's job.
+// The smallest size of a node label grows by the same factor.
+let uiScale = 1;
+function setUiScale() {
+  const f = Math.min(1.8, Math.max(1, Math.min(window.innerWidth / 1280, window.innerHeight / 860)));
+  uiScale = f;
+  document.documentElement.style.setProperty('--ui', f.toFixed(3));
+}
+setUiScale();
+window.addEventListener('resize', setUiScale);   // registered first: the graph is refitted afterwards
 let cy = null;
 const NODE_DATA = __NWEDIT_DATA__;
 // The nwplot call that wrote this page, without the options of the page itself (interactive, fname(), ...);
@@ -1167,7 +1180,7 @@ let labelBaseFont = 8;     // graph units, follows the default node size
 let labelStataScale = 1;   // from labelopt(mlabsize())
 function labelFontUnits() {
   const user = parseFloat(document.getElementById('labelFactor').value) || 1;
-  return Math.max(labelBaseFont, LABEL_MIN_PX / cy.zoom()) * labelStataScale * user * overall;
+  return Math.max(labelBaseFont, LABEL_MIN_PX * uiScale / cy.zoom()) * labelStataScale * user * overall;
 }
 function updateLabelFont() {
   if (!cy) return;
