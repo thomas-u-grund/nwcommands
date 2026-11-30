@@ -10,8 +10,8 @@ description: "Components, k-cores, cliques, k-plexes, communities, fixed numbers
 "Which nodes belong together?" has no single answer. Some definitions ask who can reach whom (components), some ask
 who is densely tied to whom (cores, cliques, k-plexes), and some ask for a partition of everybody into groups
 (communities, factions, core and periphery). Each is a separate command in nwcommands, and each one answers a
-different question. This tutorial runs them on two networks that come with the core: `mesa` (a school network with
-205 students) for components, and Sampson's monks (`sampson`, 18 monks observed in a monastery) for everything else,
+different question. This tutorial runs them on two networks that come with the core: `gang` (co-offending among 54 members
+of a London youth gang) for components, and Sampson's monks (`sampson`, 18 monks observed in a monastery) for everything else,
 because the monks come with a known grouping (`faction`) to compare the results to.
 
 The `mesa` data have their own licence terms; see [Data sets](../../datasets/#mesa-faux-mesa-high).
@@ -28,12 +28,12 @@ A **component** is a set of nodes that are all connected to one another by some 
 It is the loosest notion of cohesion: two nodes in the same component may be many steps apart.
 
 ```stata
-. nwwebuse mesa, nwclear
+. nwwebuse gang, nwclear
 
-. nwcomponents mesa, generate(compid) silent
+. nwcomponents gang, generate(compid) silent
 
 . display r(components)
-68
+7
 
 . bysort compid: generate csize = _N
 
@@ -41,30 +41,27 @@ It is the loosest notion of cohesion: two nodes in the same component may be man
 
       csize |      Freq.     Percent        Cum.
 ------------+-----------------------------------
-          1 |         57       27.80       27.80
-          2 |          8        3.90       31.71
-          3 |         12        5.85       37.56
-          4 |          8        3.90       41.46
-        120 |        120       58.54      100.00
+          1 |          6       11.11       11.11
+         48 |         48       88.89      100.00
 ------------+-----------------------------------
-      Total |        205      100.00
+      Total |         54      100.00
 ```
 
-There are 68 components, but one of them, with 120 students, holds 59 percent of the school. The other 67 are
-isolates and very small groups. Many network statistics (paths, closeness) are only meaningful inside one connected
-piece, so a common step is to keep the largest one. `lgc` marks it:
+There are 7 components. One of them, with 48 members, holds 89 percent of the gang; the other 6 are isolates,
+members with no co-offending tie in the data. Many network statistics (paths, closeness) are only meaningful
+inside one connected piece, so a common step is to keep the largest one. `lgc` marks it:
 
 ```stata
-. nwcomponents mesa, generate(lgc) lgc silent
+. nwcomponents gang, generate(lgc) lgc silent
 
 . tabulate lgc
 
         lgc |      Freq.     Percent        Cum.
 ------------+-----------------------------------
-          0 |         85       41.46       41.46
-          1 |        120       58.54      100.00
+          0 |          6       11.11       11.11
+          1 |         48       88.89      100.00
 ------------+-----------------------------------
-      Total |        205      100.00
+      Total |         54      100.00
 ```
 
 ## A network with a known group structure

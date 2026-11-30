@@ -3,22 +3,17 @@
 
 nwergm version
 
-* ---- dyad-independent terms: the mesa high school friendship network
-nwwebuse mesa, nwclear
+* ---- dyad-independent terms: co-offending in a London youth gang
+nwwebuse gang, nwclear
 describe
-tabulate race
-tabulate sex
-tabulate grade
+tabulate Birthplace
+tabulate Prison
 
-* node attributes in nwergm must be numeric: encode the string variables
-encode race, generate(race_n)
-encode sex, generate(sex_n)
-
-nwergm mesa, edges
-nwergm mesa, edges nodematch(grade)
-nwergm mesa, edges nodematch(grade race_n sex_n)
-nwergm mesa, edges nodematch(grade) nodematchdiff(sex_n)
-nwergm mesa, edges nodematch(grade) nodefactor(race_n) nodemix(sex_n)
+nwergm gang, edges
+nwergm gang, edges nodematch(Birthplace)
+nwergm gang, edges nodematch(Birthplace Residence Prison)
+nwergm gang, edges nodematchdiff(Birthplace)
+nwergm gang, edges nodematch(Birthplace) nodefactor(Birthplace) nodemix(Prison)
 
 * ---- dyad-dependent terms: the Lazega lawyers' friendship network (directed)
 nwwebuse lazega, nwclear

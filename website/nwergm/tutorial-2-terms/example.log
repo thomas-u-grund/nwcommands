@@ -2,203 +2,194 @@
 . * Requires the core nwcommands and the package nwergm.
 . 
 . nwergm version
-nwergm version 1.6.0, 13nov2026
+nwergm version 1.16.1, 24nov2026
   core package nwcommands : installed (development copy, no distribution date)
   native plugin           : .../nwergm/lib/plugins/macos/ergm_mcmc_macos.plugin (ships with the package, no separate version number)
   compared with           : R ergm 4.12.0
   license                 : GNU GPL-3
 
 . 
-. * ---- dyad-independent terms: the mesa high school friendship network
-. nwwebuse mesa, nwclear
+. * ---- dyad-independent terms: co-offending in a London youth gang
+. nwwebuse gang, nwclear
 
 . describe
 
-Contains data from https://nwcommands.org/examples/mesa.nwdta
- Observations:           205                  
-    Variables:             5                  1 Sep 2026 21:41
-------------------------------------------------------------------------------------------------------------------------------------
+Contains data
+ Observations:            54                  
+    Variables:            10                  
+----------------------------------------------------------------------------------------------------
 Variable      Storage   Display    Value
     name         type    format    label      Variable label
-------------------------------------------------------------------------------------------------------------------------------------
-_nwnode         str40   %40s                  
+----------------------------------------------------------------------------------------------------
+_nwnode         str5    %9s                   
 _nwinclude      float   %9.0g                 
-grade           byte    %8.0g                 
-race            str5    %9s                   
-sex             str1    %9s                   
-------------------------------------------------------------------------------------------------------------------------------------
+Age             byte    %9.0g                 Age
+Birthplace      byte    %9.0g      Birthplace
+                                              Birthplace
+Residence       byte    %9.0g                 Residence
+Arrests         byte    %9.0g                 Arrests
+Convictions     byte    %9.0g                 Convictions
+Prison          byte    %9.0g                 Prison
+Music           byte    %9.0g                 Music
+Ranking         byte    %9.0g                 ranking
+----------------------------------------------------------------------------------------------------
 Sorted by: 
      Note: Dataset has changed since last saved.
 
-. tabulate race
+. tabulate Birthplace
 
-       race |      Freq.     Percent        Cum.
+ Birthplace |      Freq.     Percent        Cum.
 ------------+-----------------------------------
-      Black |          6        2.93        2.93
-       Hisp |        109       53.17       56.10
-      NatAm |         68       33.17       89.27
-      Other |          4        1.95       91.22
-      White |         18        8.78      100.00
+  Caribbean |         12       22.22       22.22
+East Africa |          6       11.11       33.33
+         UK |         24       44.44       77.78
+West Africa |         12       22.22      100.00
 ------------+-----------------------------------
-      Total |        205      100.00
+      Total |         54      100.00
 
-. tabulate sex
+. tabulate Prison
 
-        sex |      Freq.     Percent        Cum.
+     Prison |      Freq.     Percent        Cum.
 ------------+-----------------------------------
-          F |         99       48.29       48.29
-          M |        106       51.71      100.00
+          0 |         30       55.56       55.56
+          1 |         24       44.44      100.00
 ------------+-----------------------------------
-      Total |        205      100.00
-
-. tabulate grade
-
-      grade |      Freq.     Percent        Cum.
-------------+-----------------------------------
-          7 |         62       30.24       30.24
-          8 |         40       19.51       49.76
-          9 |         42       20.49       70.24
-         10 |         25       12.20       82.44
-         11 |         24       11.71       94.15
-         12 |         12        5.85      100.00
-------------+-----------------------------------
-      Total |        205      100.00
+      Total |         54      100.00
 
 . 
-. * node attributes in nwergm must be numeric: encode the string variables
-. encode race, generate(race_n)
-
-. encode sex, generate(sex_n)
-
-. 
-. nwergm mesa, edges
+. nwergm gang, edges
 
 Exponential-family random graph model
 
-Network:               =  mesa
-Nodes:                 =  205
-Ties:                  =  203
+Network:               =  gang
+Nodes:                 =  54
+Ties:                  =  133
 Directed:              =  No
 Estimation:            =  MPLE
 
 ------------------------------------------------------------------------------
-        mesa | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
+        gang | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
 -------------+----------------------------------------------------------------
-       edges |  -4.625021   .0705294   -65.58   0.000    -4.763256   -4.486786
+       edges |  -2.278231   .0910451   -25.02   0.000    -2.456676   -2.099786
 ------------------------------------------------------------------------------
 
-Maximum pseudolikelihood estimate; this is the maximum likelihood estimate only if the model is dyad-independent.
+Maximum pseudolikelihood estimate; this is the maximum likelihood estimate only if the model is
+dyad-independent.
 
-             Null Deviance:   28987.4  on 20910 degrees of freedom
-         Residual Deviance:    2285.7  on 20909 degrees of freedom
+             Null Deviance:    1983.8  on 1431 degrees of freedom
+         Residual Deviance:     885.2  on 1430 degrees of freedom
 
-Log-likelihood: -1142.8711 (df = 1)   AIC:    2287.7   BIC:    2295.7
+Log-likelihood:  -442.5971 (df = 1)   AIC:     887.2   BIC:     892.5
 
-. nwergm mesa, edges nodematch(grade)
-
-Exponential-family random graph model
-
-Network:               =  mesa
-Nodes:                 =  205
-Ties:                  =  203
-Directed:              =  No
-Estimation:            =  MPLE
-
----------------------------------------------------------------------------------
-           mesa | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
-----------------+----------------------------------------------------------------
-          edges |  -6.034045   .1583032   -38.12   0.000    -6.344314   -5.723776
-nodematch_grade |   2.830999   .1773251    15.97   0.000     2.483449     3.17855
----------------------------------------------------------------------------------
-
-Maximum pseudolikelihood estimate; this is the maximum likelihood estimate only if the model is dyad-independent.
-
-             Null Deviance:   28987.4  on 20910 degrees of freedom
-         Residual Deviance:    1939.5  on 20908 degrees of freedom
-
-Log-likelihood:  -969.7742 (df = 2)   AIC:    1943.5   BIC:    1959.4
-
-. nwergm mesa, edges nodematch(grade race_n sex_n)
+. nwergm gang, edges nodematch(Birthplace)
 
 Exponential-family random graph model
 
-Network:               =  mesa
-Nodes:                 =  205
-Ties:                  =  203
+Network:               =  gang
+Nodes:                 =  54
+Ties:                  =  133
 Directed:              =  No
 Estimation:            =  MPLE
 
-----------------------------------------------------------------------------------
-            mesa | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
------------------+----------------------------------------------------------------
-           edges |  -6.600575   .1998753   -33.02   0.000    -6.992324   -6.208827
- nodematch_grade |   2.830693    .177456    15.95   0.000     2.482886    3.178501
-nodematch_race_n |   .4331562   .1429951     3.03   0.002     .1528911    .7134214
- nodematch_sex_n |   .6447389    .149475     4.31   0.000     .3517733    .9377045
-----------------------------------------------------------------------------------
+--------------------------------------------------------------------------------------
+                gang | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
+---------------------+----------------------------------------------------------------
+               edges |  -2.595255   .1239024   -20.95   0.000    -2.838099    -2.35241
+nodematch_Birthplace |   .8522854    .184398     4.62   0.000     .4908721    1.213699
+--------------------------------------------------------------------------------------
 
-Maximum pseudolikelihood estimate; this is the maximum likelihood estimate only if the model is dyad-independent.
+Maximum pseudolikelihood estimate; this is the maximum likelihood estimate only if the model is
+dyad-independent.
 
-             Null Deviance:   28987.4  on 20910 degrees of freedom
-         Residual Deviance:    1911.2  on 20906 degrees of freedom
+             Null Deviance:    1983.8  on 1431 degrees of freedom
+         Residual Deviance:     864.5  on 1429 degrees of freedom
 
-Log-likelihood:  -955.5870 (df = 4)   AIC:    1919.2   BIC:    1951.0
+Log-likelihood:  -432.2406 (df = 2)   AIC:     868.5   BIC:     879.0
 
-. nwergm mesa, edges nodematch(grade) nodematchdiff(sex_n)
+. nwergm gang, edges nodematch(Birthplace Residence Prison)
 
 Exponential-family random graph model
 
-Network:               =  mesa
-Nodes:                 =  205
-Ties:                  =  203
+Network:               =  gang
+Nodes:                 =  54
+Ties:                  =  133
 Directed:              =  No
 Estimation:            =  MPLE
 
------------------------------------------------------------------------------------
-             mesa | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
-------------------+----------------------------------------------------------------
-            edges |  -6.392904   .1856467   -34.44   0.000    -6.756765   -6.029043
-  nodematch_grade |   2.820284   .1774895    15.89   0.000     2.472411    3.168157
-nodematch_sex_n_1 |   .8880277   .1651607     5.38   0.000     .5643186    1.211737
-nodematch_sex_n_2 |    .333064   .1871779     1.78   0.075     -.033798     .699926
------------------------------------------------------------------------------------
+--------------------------------------------------------------------------------------
+                gang | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
+---------------------+----------------------------------------------------------------
+               edges |  -2.773275   .1918032   -14.46   0.000    -3.149202   -2.397347
+nodematch_Birthplace |   .8636333   .1847897     4.67   0.000     .5014522    1.225814
+ nodematch_Residence |   .1755271   .1848984     0.95   0.342    -.1868671    .5379212
+    nodematch_Prison |   .1551435   .1839659     0.84   0.399     -.205423      .51571
+--------------------------------------------------------------------------------------
 
-Maximum pseudolikelihood estimate; this is the maximum likelihood estimate only if the model is dyad-independent.
+Maximum pseudolikelihood estimate; this is the maximum likelihood estimate only if the model is
+dyad-independent.
 
-             Null Deviance:   28987.4  on 20910 degrees of freedom
-         Residual Deviance:    1910.8  on 20906 degrees of freedom
+             Null Deviance:    1983.8  on 1431 degrees of freedom
+         Residual Deviance:     862.9  on 1427 degrees of freedom
 
-Log-likelihood:  -955.4147 (df = 4)   AIC:    1918.8   BIC:    1950.6
+Log-likelihood:  -431.4483 (df = 4)   AIC:     870.9   BIC:     892.0
 
-. nwergm mesa, edges nodematch(grade) nodefactor(race_n) nodemix(sex_n)
+. nwergm gang, edges nodematchdiff(Birthplace)
 
 Exponential-family random graph model
 
-Network:               =  mesa
-Nodes:                 =  205
-Ties:                  =  203
+Network:               =  gang
+Nodes:                 =  54
+Ties:                  =  133
 Directed:              =  No
 Estimation:            =  MPLE
 
--------------------------------------------------------------------------------------
-               mesa | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
---------------------+----------------------------------------------------------------
-              edges |  -3.303633   .4342755    -7.61   0.000    -4.154797   -2.452468
-    nodematch_grade |   2.874633   .1785757    16.10   0.000     2.524631    3.224635
-nodefactor_race_n_2 |  -1.335929   .2233276    -5.98   0.000    -1.773643   -.8982147
-nodefactor_race_n_3 |   -.924473   .2260387    -4.09   0.000    -1.367501   -.4814453
-nodefactor_race_n_4 |  -3.214314   1.025584    -3.13   0.002    -5.224422   -1.204206
-nodefactor_race_n_5 |  -.8606332   .2582152    -3.33   0.001    -1.366726   -.3545407
-  nodemix_sex_n_1_2 |  -.9352662   .1663521    -5.62   0.000     -1.26131   -.6092221
-  nodemix_sex_n_2_2 |  -.6284435   .1849762    -3.40   0.001    -.9909901   -.2658968
--------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------
+                  gang | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
+-----------------------+----------------------------------------------------------------
+                 edges |  -2.595255   .1239024   -20.95   0.000    -2.838099    -2.35241
+nodematch_Birthplace_1 |   1.283068   .3255935     3.94   0.000     .6449167     1.92122
+nodematch_Birthplace_2 |    2.18979   .5414144     4.04   0.000     1.128637    3.250942
+nodematch_Birthplace_3 |   .1973594   .2505646     0.79   0.431    -.2937383    .6884571
+nodematch_Birthplace_4 |   1.762346   .2951117     5.97   0.000     1.183937    2.340754
+----------------------------------------------------------------------------------------
 
-Maximum pseudolikelihood estimate; this is the maximum likelihood estimate only if the model is dyad-independent.
+Maximum pseudolikelihood estimate; this is the maximum likelihood estimate only if the model is
+dyad-independent.
 
-             Null Deviance:   28987.4  on 20910 degrees of freedom
-         Residual Deviance:    1863.4  on 20902 degrees of freedom
+             Null Deviance:    1983.8  on 1431 degrees of freedom
+         Residual Deviance:     836.1  on 1426 degrees of freedom
 
-Log-likelihood:  -931.6931 (df = 8)   AIC:    1879.4   BIC:    1943.0
+Log-likelihood:  -418.0698 (df = 5)   AIC:     846.1   BIC:     872.5
+
+. nwergm gang, edges nodematch(Birthplace) nodefactor(Birthplace) nodemix(Prison)
+
+Exponential-family random graph model
+
+Network:               =  gang
+Nodes:                 =  54
+Ties:                  =  133
+Directed:              =  No
+Estimation:            =  MPLE
+
+-----------------------------------------------------------------------------------------
+                   gang | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
+------------------------+----------------------------------------------------------------
+                  edges |  -2.440038   .2945687    -8.28   0.000    -3.017382   -1.862694
+   nodematch_Birthplace |    1.19277   .1958198     6.09   0.000     .8089703     1.57657
+nodefactor_Birthplace_2 |   .0565505    .218757     0.26   0.796    -.3722053    .4853063
+nodefactor_Birthplace_3 |  -.7065825   .1534339    -4.61   0.000    -1.007307   -.4058576
+nodefactor_Birthplace_4 |    .018591   .1657863     0.11   0.911    -.3063442    .3435262
+     nodemix_Prison_0_1 |    .168678   .2339259     0.72   0.471    -.2898083    .6271644
+     nodemix_Prison_1_1 |   .7621636   .2621749     2.91   0.004     .2483103    1.276017
+-----------------------------------------------------------------------------------------
+
+Maximum pseudolikelihood estimate; this is the maximum likelihood estimate only if the model is
+dyad-independent.
+
+             Null Deviance:    1983.8  on 1431 degrees of freedom
+         Residual Deviance:     819.4  on 1424 degrees of freedom
+
+Log-likelihood:  -409.7101 (df = 7)   AIC:     833.4   BIC:     870.3
 
 . 
 . * ---- dyad-dependent terms: the Lazega lawyers' friendship network (directed)
@@ -227,13 +218,13 @@ nodeicov_seniority |  -.0066358   .0022502    -2.95   0.003    -.0110462   -.002
 ------------------------------------------------------------------------------------
 
 MCMLE converged after 3 iteration(s).
-Evaluating log-likelihood at the estimate (bridge sampling with 16 bridges) ...
+Evaluating the log-likelihood exactly at the estimate ...
 
              Null Deviance:    6889.9  on 4970 degrees of freedom
-         Residual Deviance:    3395.1  on 4966 degrees of freedom
+         Residual Deviance:    3395.2  on 4966 degrees of freedom
 
-Log-likelihood: -1697.5351 (df = 4)   AIC:    3403.1   BIC:    3429.1
-Monte Carlo standard error of the log-likelihood:  .12492
+Log-likelihood: -1697.5977 (df = 4)   AIC:    3403.2   BIC:    3429.2
+(Exact log-likelihood at the estimate; not a Monte Carlo value.)
 
 . nwergm lazega_fr, edges mutual nodematch(prac) nodeicov(seniority) gwesp(0.5) seed(1)
 
@@ -263,7 +254,7 @@ Evaluating log-likelihood at the estimate (bridge sampling with 16 bridges) ...
          Residual Deviance:    3335.1  on 4965 degrees of freedom
 
 Log-likelihood: -1667.5431 (df = 5)   AIC:    3345.1   BIC:    3377.6
-Monte Carlo standard error of the log-likelihood:  .16479
+Monte Carlo standard error of the log-likelihood:  .31731
 
 . nwergm lazega_fr, edges mutual nodematch(prac) nodeicov(seniority) gwesp(1) seed(1)
 
@@ -293,9 +284,10 @@ Evaluating log-likelihood at the estimate (bridge sampling with 16 bridges) ...
          Residual Deviance:    3333.2  on 4965 degrees of freedom
 
 Log-likelihood: -1666.6226 (df = 5)   AIC:    3343.2   BIC:    3375.8
-Monte Carlo standard error of the log-likelihood:  .07321
+Monte Carlo standard error of the log-likelihood:  .27572
 
-. nwergm lazega_fr, edges mutual nodematch(prac) nodeicov(seniority) gwesp(0.5) gwidegree(0.5) seed(1)
+. nwergm lazega_fr, edges mutual nodematch(prac) nodeicov(seniority) gwesp(0.5) gwidegree(0.5) seed(
+> 1)
 
 Exponential-family random graph model
 
@@ -324,4 +316,6 @@ Evaluating log-likelihood at the estimate (bridge sampling with 16 bridges) ...
          Residual Deviance:    3334.1  on 4964 degrees of freedom
 
 Log-likelihood: -1667.0506 (df = 6)   AIC:    3346.1   BIC:    3385.2
-Monte Carlo standard error of the log-likelihood:   .0722
+Monte Carlo standard error of the log-likelihood:  .30686
+
+.

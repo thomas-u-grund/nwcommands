@@ -7,9 +7,6 @@ description: "How to choose and read the terms of an ERGM with nwergm: structura
 
 # Tutorial 2: Terms and model specification
 
-> **Display of the tables.** The coefficient tables on this page were produced before `nwergm` 1.8.0. From 1.8.0 on, a table prints the full term names and leaves out the confidence-interval columns when `linesize` is below 100; the option `ci` brings the intervals back (the names are then cut as before), and `noci` leaves them out. The numbers are the same.
-
-
 **Goal.** Learn how a model is written in `nwergm` and how to read the coefficient of each kind of
 term: covariate terms (`nodematch`, `nodefactor`, `nodemix`, `nodeicov`), structural terms (`mutual`)
 and triad terms (`gwesp`, with its decay parameter).
@@ -18,14 +15,12 @@ and triad terms (`gwesp`, with its decay parameter).
   which fits a first model and explains `edges`, MPLE and MCMLE.
 * You need the core `nwcommands` and the package `nwergm` (see [Install](../install/)).
 
-**Licence of `mesa`.** These data have their own licence terms; see [Data sets](../../datasets/#mesa-faux-mesa-high).
-
-**Data.** Two networks that ship with `nwcommands` and are loaded with `nwwebuse`: `mesa`, the friendship
-network of 205 students in a US high school (undirected, with the attributes `grade`, `race` and `sex`),
-and `lazega`, the friendship network among 71 lawyers of a law firm (directed, with `practice`,
-`seniority` and others). The commands below were run with `nwergm` 1.6.0 and the core 3.22.0; the
-complete script and log are in [example.do](example.do) and [example.log](example.log). Every model
-uses only terms that are in the released version 1.3.1. Models fitted by Monte Carlo involve
+**Data.** Two networks that ship with `nwcommands` and are loaded with `nwwebuse`: `gang`, co-offending
+among 54 members of a London youth gang (undirected, with attributes such as `Birthplace`, `Residence` and
+`Prison`; collected by Grund and Densley, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), and
+`lazega`, the friendship network among 71 lawyers of a law firm (directed, with `practice`, `seniority` and
+others). The commands below were run with `nwergm` 1.16.1 and the core 3.40.0; the complete script and log
+are in [example.do](example.do) and [example.log](example.log). Models fitted by Monte Carlo involve
 simulation, so a repetition with another `seed()` gives slightly different numbers.
 Output is shortened to the coefficient table and the log-likelihood line; `...` marks what is left out.
 
@@ -40,102 +35,107 @@ nwergm netname, edges term1 term2(...) ... [options]
 one, given everything else in the model. One restriction: nodal attributes must be **numeric**, so a
 string variable has to be encoded first.
 
-## Covariate terms on the mesa network
+## Covariate terms on the gang network
 
 ```stata
-. nwwebuse mesa, nwclear
-. encode race, generate(race_n)
-. encode sex, generate(sex_n)
+. nwwebuse gang, nwclear
+. tabulate Birthplace
+. tabulate Prison
 ```
 
-With only `edges` the coefficient is the log-odds of the density of the network:
+`Birthplace` is a numeric variable with value labels: 1 Caribbean, 2 East Africa, 3 UK and 4 West Africa.
+`Prison` is 1 for a member who has been to prison and 0 otherwise. With only `edges` the coefficient is the
+log-odds of the density of the network:
 
 ```stata
-. nwergm mesa, edges
+. nwergm gang, edges
 
 Exponential-family random graph model
 
-Network:               =  mesa
-Nodes:                 =  205
-Ties:                  =  203
+Network:               =  gang
+Nodes:                 =  54
+Ties:                  =  133
 Directed:              =  No
 Estimation:            =  MPLE
 
 ------------------------------------------------------------------------------
-        mesa | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
+        gang | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
 -------------+----------------------------------------------------------------
-       edges |  -4.625021   .0705294   -65.58   0.000    -4.763256   -4.486786
+       edges |  -2.278231   .0910451   -25.02   0.000    -2.456676   -2.099786
 ------------------------------------------------------------------------------
 
-Maximum pseudolikelihood estimate; this is the maximum likelihood estimate only if the model is dyad-independent.
+Maximum pseudolikelihood estimate; this is the maximum likelihood estimate only if the model is
+dyad-independent.
 
-             Null Deviance:   28987.4  on 20910 degrees of freedom
-         Residual Deviance:    2285.7  on 20909 degrees of freedom
+             Null Deviance:    1983.8  on 1431 degrees of freedom
+         Residual Deviance:     885.2  on 1430 degrees of freedom
 
-Log-likelihood: -1142.8711 (df = 1)   AIC:    2287.7   BIC:    2295.7
+Log-likelihood:  -442.5971 (df = 1)   AIC:     887.2   BIC:     892.5
 ```
 
-`nodematch(grade)` adds one statistic: the number of ties between students of the same grade.
+`nodematch(Birthplace)` adds one statistic: the number of ties between members born in the same place.
 
 ```stata
-. nwergm mesa, edges nodematch(grade)
+. nwergm gang, edges nodematch(Birthplace)
 ...
----------------------------------------------------------------------------------
-           mesa | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
-----------------+----------------------------------------------------------------
-          edges |  -6.034045   .1583032   -38.12   0.000    -6.344314   -5.723776
-nodematch_grade |   2.830999   .1773251    15.97   0.000     2.483449     3.17855
----------------------------------------------------------------------------------
+--------------------------------------------------------------------------------------
+                gang | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
+---------------------+----------------------------------------------------------------
+               edges |  -2.595255   .1239024   -20.95   0.000    -2.838099    -2.35241
+nodematch_Birthplace |   .8522854    .184398     4.62   0.000     .4908721    1.213699
+--------------------------------------------------------------------------------------
 ...
-Log-likelihood:  -969.7742 (df = 2)   AIC:    1943.5   BIC:    1959.4
+Log-likelihood:  -432.2406 (df = 2)   AIC:     868.5   BIC:     879.0
 ```
 
-The coefficient 2.83 is large: the odds of a tie between two students of the same grade are
-exp(2.83), about 17 times the odds for students of different grades, holding the other terms fixed.
-Adding race and sex works the same way, one coefficient per variable:
+The coefficient is 0.85: the odds of a tie between two members born in the same place are exp(0.85), about
+2.3 times the odds for members born in different places. Adding residence and prison works the same way, one
+coefficient per variable:
 
 ```stata
-. nwergm mesa, edges nodematch(grade race_n sex_n)
+. nwergm gang, edges nodematch(Birthplace Residence Prison)
 ...
-----------------------------------------------------------------------------------
-            mesa | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
------------------+----------------------------------------------------------------
-           edges |  -6.600575   .1998753   -33.02   0.000    -6.992324   -6.208827
- nodematch_grade |   2.830693    .177456    15.95   0.000     2.482886    3.178501
-nodematch_race_n |   .4331562   .1429951     3.03   0.002     .1528911    .7134214
- nodematch_sex_n |   .6447389    .149475     4.31   0.000     .3517733    .9377045
-----------------------------------------------------------------------------------
+--------------------------------------------------------------------------------------
+                gang | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
+---------------------+----------------------------------------------------------------
+               edges |  -2.773275   .1918032   -14.46   0.000    -3.149202   -2.397347
+nodematch_Birthplace |   .8636333   .1847897     4.67   0.000     .5014522    1.225814
+ nodematch_Residence |   .1755271   .1848984     0.95   0.342    -.1868671    .5379212
+    nodematch_Prison |   .1551435   .1839659     0.84   0.399     -.205423      .51571
+--------------------------------------------------------------------------------------
 ...
-Log-likelihood:  -955.5870 (df = 4)   AIC:    1919.2   BIC:    1951.0
+Log-likelihood:  -431.4483 (df = 4)   AIC:     870.9   BIC:     892.0
 ```
 
-All three kinds of homophily are positive, and grade is by far the strongest. Every term so far depends
-only on the attributes of the two students, so the model is **dyad-independent**: `nwergm` reports the
-maximum pseudolikelihood estimate (MPLE), which for such a model is the maximum likelihood estimate,
-and no simulation is needed.
+Only birthplace stands out (0.86, p < 0.001). Sharing a residence (0.18, p = 0.342) or the same prison
+history (0.16, p = 0.399) adds little. Every term so far depends only on the attributes of the two members,
+so the model is **dyad-independent**: `nwergm` reports the maximum pseudolikelihood estimate (MPLE), which
+for such a model is the maximum likelihood estimate, and no simulation is needed.
 
 ### Pooled or differential homophily
 
 `nodematch` pools all levels of an attribute into one coefficient. `nodematchdiff()` gives one
-coefficient per level, so you can see whether homophily is equally strong for girls and for boys:
+coefficient per level, so you can see whether homophily is equally strong for every birthplace:
 
 ```stata
-. nwergm mesa, edges nodematch(grade) nodematchdiff(sex_n)
+. nwergm gang, edges nodematchdiff(Birthplace)
 ...
------------------------------------------------------------------------------------
-             mesa | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
-------------------+----------------------------------------------------------------
-            edges |  -6.392904   .1856467   -34.44   0.000    -6.756765   -6.029043
-  nodematch_grade |   2.820284   .1774895    15.89   0.000     2.472411    3.168157
-nodematch_sex_n_1 |   .8880277   .1651607     5.38   0.000     .5643186    1.211737
-nodematch_sex_n_2 |    .333064   .1871779     1.78   0.075     -.033798     .699926
------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------
+                  gang | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
+-----------------------+----------------------------------------------------------------
+                 edges |  -2.595255   .1239024   -20.95   0.000    -2.838099    -2.35241
+nodematch_Birthplace_1 |   1.283068   .3255935     3.94   0.000     .6449167     1.92122
+nodematch_Birthplace_2 |    2.18979   .5414144     4.04   0.000     1.128637    3.250942
+nodematch_Birthplace_3 |   .1973594   .2505646     0.79   0.431    -.2937383    .6884571
+nodematch_Birthplace_4 |   1.762346   .2951117     5.97   0.000     1.183937    2.340754
+----------------------------------------------------------------------------------------
 ...
-Log-likelihood:  -955.4147 (df = 4)   AIC:    1918.8   BIC:    1950.6
+Log-likelihood:  -418.0698 (df = 5)   AIC:     846.1   BIC:     872.5
 ```
 
-(The levels of `sex_n` are 1 for F and 2 for M.) The preference for the same sex is clearer among girls
-(0.89, p < 0.001) than among boys (0.33, p = 0.075).
+The preference for members born in the same place is clear among those born in the Caribbean (1.28), East
+Africa (2.19) and West Africa (1.76), but not among those born in the UK (0.20, p = 0.431). The pooled
+coefficient of 0.85 hides this difference.
 
 ### Activity by group and mixing between groups
 
@@ -144,30 +144,28 @@ first level being the reference, as in R. `nodemix()` gives one coefficient per 
 matrix, again with the first cell as the reference:
 
 ```stata
-. nwergm mesa, edges nodematch(grade) nodefactor(race_n) nodemix(sex_n)
+. nwergm gang, edges nodematch(Birthplace) nodefactor(Birthplace) nodemix(Prison)
 ...
--------------------------------------------------------------------------------------
-               mesa | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
---------------------+----------------------------------------------------------------
-              edges |  -3.303633   .4342755    -7.61   0.000    -4.154797   -2.452468
-    nodematch_grade |   2.874633   .1785757    16.10   0.000     2.524631    3.224635
-nodefactor_race_n_2 |  -1.335929   .2233276    -5.98   0.000    -1.773643   -.8982147
-nodefactor_race_n_3 |   -.924473   .2260387    -4.09   0.000    -1.367501   -.4814453
-nodefactor_race_n_4 |  -3.214314   1.025584    -3.13   0.002    -5.224422   -1.204206
-nodefactor_race_n_5 |  -.8606332   .2582152    -3.33   0.001    -1.366726   -.3545407
-  nodemix_sex_n_1_2 |  -.9352662   .1663521    -5.62   0.000     -1.26131   -.6092221
-  nodemix_sex_n_2_2 |  -.6284435   .1849762    -3.40   0.001    -.9909901   -.2658968
--------------------------------------------------------------------------------------
+-----------------------------------------------------------------------------------------
+                   gang | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
+------------------------+----------------------------------------------------------------
+                  edges |  -2.440038   .2945687    -8.28   0.000    -3.017382   -1.862694
+   nodematch_Birthplace |    1.19277   .1958198     6.09   0.000     .8089703     1.57657
+nodefactor_Birthplace_2 |   .0565505    .218757     0.26   0.796    -.3722053    .4853063
+nodefactor_Birthplace_3 |  -.7065825   .1534339    -4.61   0.000    -1.007307   -.4058576
+nodefactor_Birthplace_4 |    .018591   .1657863     0.11   0.911    -.3063442    .3435262
+     nodemix_Prison_0_1 |    .168678   .2339259     0.72   0.471    -.2898083    .6271644
+     nodemix_Prison_1_1 |   .7621636   .2621749     2.91   0.004     .2483103    1.276017
+-----------------------------------------------------------------------------------------
 ...
-Log-likelihood:  -931.6931 (df = 8)   AIC:    1879.4   BIC:    1943.0
+Log-likelihood:  -409.7101 (df = 7)   AIC:     833.4   BIC:     870.3
 ```
 
-The levels of `race_n` are sorted alphabetically (Black, Hisp, NatAm, Other, White), so the reference
-is the small group of 6 Black students. Each `nodefactor_race_n_k` compares group `k` with it: all four
-are negative, so students of the other groups have fewer ties on average. This is a statement about how
-many ties people have, not about with whom they tie. The two `nodemix_sex_n` cells (girl-boy and
-boy-boy) are measured against girl-girl ties, the reference cell: both are negative, so, given the
-other terms, girl-girl is the most frequent kind of tie in these data.
+The reference for `nodefactor` is the Caribbean-born group. The UK-born (`nodefactor_Birthplace_3`,
+-0.71) have fewer ties, given the other terms; the East and West African-born do not differ clearly. This is
+a statement about how many ties members have, not about with whom they offend. The two `nodemix_Prison`
+cells are measured against ties between two members who have not been to prison: ties between two who have
+are more frequent (0.76, p = 0.004), while mixed pairs do not differ clearly.
 
 ## Dyad-dependent terms on the Lazega network
 
