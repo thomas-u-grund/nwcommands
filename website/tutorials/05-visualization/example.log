@@ -1,4 +1,4 @@
-. * Tutorial 4: Visualization
+. * Tutorial 5: Visualization
 . * Run from a directory with nwcommands net-installed (not a dev checkout).
 . 
 . * A basic plot of the current network - no styling, just structure
@@ -97,8 +97,8 @@ Plotting network...
 
 . set seed 42
 
-. nwplot lazega_adv, color(gender) symbol(gender) size(indeg) edgefactor(0.4) inte
-> ractive noopen fname(lazega_pictograms)
+. nwplot lazega_adv, color(gender) symbol(gender) size(indeg) edgefactor(0.4) interactive noopen fname(lazega_pictograms
+> )
 Calculating node coordinates...
 Generating splines...
 Preparing interactive view...
@@ -116,8 +116,8 @@ Plotting network...
 
 . set seed 42
 
-. nwplot lazega_adv, color(office, colorpalette(navy dkorange gs12)) symbol(practice) size(indeg) label(_nwnode) edgefact
-> or(0.4) generate(x y) interactive noopen fname(lazega_advice_interactive)
+. nwplot lazega_adv, color(office, colorpalette(navy dkorange gs12)) symbol(practice) size(indeg) label(_nwnode) edgefac
+> tor(0.4) generate(x y) interactive noopen fname(lazega_advice_interactive)
 Calculating node coordinates...
 Generating splines...
 Preparing interactive view...
@@ -137,11 +137,11 @@ Export coordinates...
   3.         if _rc copy "https://nwcommands.org/tutorials/05-visualization/`f'" "`f'"
   4. }
 
-. * 3. Bring the edits back.  No nodefactor() is given: the size slider is
-. * scaled so that the static plot has the proportions of the view.
-. nwplot lazega_adv, nodexy(x y) importcoords("lazega_saved_nodes.csv") edgeimport("lazega_saved_edges.csv") color(office
-> , colorpalette(navy dkorange gs12)) symbol(practice) size(indeg) label(_nwnode) scheme(s1mono) labelopt(mlabsize(tiny))
->  export("plot_lazega_bringback.svg") replace
+. * 3. Bring the edits back.  nodefactor() sets the size of the symbols; without
+. * it, nwplot uses the slider value saved in the node file.
+. nwplot lazega_adv, nodexy(x y) importcoords("lazega_saved_nodes.csv") edgeimport("lazega_saved_edges.csv") color(offic
+> e, colorpalette(navy dkorange gs12)) symbol(practice) size(indeg) label(_nwnode) scheme(s1mono) labelopt(mlabsize(tiny
+> )) nodefactor(0.37) export("plot_lazega_bringback.svg") replace
 (9 vars, 71 obs)
 (4 vars, 892 obs)
 Generating splines...

@@ -24,6 +24,8 @@ the `nwdynam` package (see [Install](../install/)); the commands were run with `
 For a short, general introduction to event models, see
 [Intro to Longitudinal Network Models](../../tutorials/19-intro-longitudinal-models/).
 
+{% include video.html key="dynam" %}
+
 ## What a DyNAM does, in four sentences
 
 A relational event is a single act from one actor to another at a known moment. Between two events nothing

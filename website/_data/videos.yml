@@ -49,3 +49,48 @@ morethanties:
   title: "Values, two-mode and changing networks"
   length: "2:52"
   about: "When a tie is more than yes or no: valued networks, two-mode networks and networks over time."
+ergm1:
+  id: "SYrOtBjgWh8"
+  title: "ERGM, part 1: a first model"
+  length: "4:00"
+  about: "A first exponential random graph model with nwergm: edges, a covariate, triadic closure and a goodness-of-fit check."
+ergm2:
+  id: "Ts9bEOPrXqs"
+  title: "ERGM, part 2: checking the model"
+  length: "4:10"
+  about: "How to check an ERGM: MCMC diagnostics, goodness of fit, and what to do when a model cannot be fitted."
+saom1:
+  id: "nOGfU38aKfY"
+  title: "SAOM, part 1: a first model"
+  length: "3:33"
+  about: "How a network changes between waves, with nwsaom, and how to check convergence."
+saom2:
+  id: "AzPsaMVfgIY"
+  title: "SAOM, part 2: selection and influence"
+  length: "4:18"
+  about: "Do friends become alike, or do alike people become friends? One model for selection and influence."
+dynam:
+  id: "pR1TEPt1YsE"
+  title: "Dynamic network actor models"
+  length: "3:01"
+  about: "Who acts next, and whom they choose, from time-stamped events, with nwdynam."
+alaam:
+  id: "-hTsoW1VrX8"
+  title: "Autologistic actor attribute models"
+  length: "3:36"
+  about: "A yes/no outcome of the actors of one network, with nwalaam."
+sbm:
+  id: "W5vcLQbjvVg"
+  title: "Stochastic block models"
+  length: "3:36"
+  about: "How to find blocks of actors with the same pattern of ties, with nwsbm."
+lsm:
+  id: "YKPwVd7qUig"
+  title: "Latent space models"
+  length: "4:59"
+  about: "How to fit, check and read a first latent space model with nwlsm."
+rem:
+  id: "geXZ0dSfuX0"
+  title: "Relational event models"
+  length: "3:14"
+  about: "Why this sender picks this receiver at each event, from time-stamped events, with nwrem."

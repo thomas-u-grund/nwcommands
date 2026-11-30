@@ -30,21 +30,21 @@ for all seven model packages at once (`nwinstall, everything` installs the core 
 
 ```stata
 . nwsaom version
-nwsaom version 1.6.0, 13nov2026
+nwsaom version 1.9.3, 29nov2026
 ```
 
 ```stata
 . nwrem version
-nwrem version 1.1.0, 13nov2026
+nwrem version 1.7.2, 23nov2026
 ```
 
 ```stata
 . nwdynam version
-nwdynam version 1.3.0, 13nov2026
+nwdynam version 1.11.2, 26nov2026
 ```
 
 
-The examples below were run with nwsaom 1.6.0, nwrem 1.1.0, nwdynam 1.3.0 and the core `nwcommands` 3.22.0.
+The examples below were run with nwsaom 1.9.3, nwrem 1.7.2, nwdynam 1.11.2 and the core `nwcommands` 3.40.0.
 
 ## Stochastic actor-oriented models (SAOM)
 
@@ -91,7 +91,7 @@ SAOM (Method of Moments, conditional), waves: glasgow1 glasgow2 glasgow3
 Actors: 50                             Periods: 2
 
 ------------------------------------------------------------------------------
-glasgow1_t~3 | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
+        SAOM | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
 -------------+----------------------------------------------------------------
    outdegree |  -2.759213   .1516059   -18.20   0.000    -3.056355   -2.462071
  reciprocity |   2.441024    .198022    12.33   0.000     2.052908     2.82914
@@ -169,7 +169,7 @@ Certainty: RSiena's R_H, the expected certainty of the choices.
 
 Reciprocity and the outdegree term dominate the actors' choices; smoking similarity hardly
 matters. Further postestimation includes `estat gof` (goodness of fit), `estat score` (a test of
-effects held fixed with `fix()`) and `estat simulate`. This is only an overview; the [nwsaom section](../../nwsaom/) has thirteen worked tutorials, an
+effects held fixed with `fix()`) and `estat simulate`. This is only an overview; the [nwsaom section](../../nwsaom/) has fourteen worked tutorials, an
 installation page and a guide for RSiena users. Beyond this model, `nwsaom` also fits
 co-evolving behavior (`behavior()`), several dependent networks (`nwsaom multinet`), maximum
 likelihood instead of the method of moments (`ml`), and Bayesian estimation (`nwsaom bayes`); see
@@ -223,8 +223,8 @@ Events: 10                             Log likelihood:  -15.9033
 ------------------------------------------------------------------------------
         chat | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
 -------------+----------------------------------------------------------------
-      nodsnd |   1.268585   1.354195     0.94   0.349    -1.385589    3.922758
-      nidrec |  -5.567767    3.51114    -1.59   0.113    -12.44948    1.313941
+      nodsnd |   1.268585   1.354195     0.94   0.349    -1.385588    3.922759
+      nidrec |  -5.567766   3.511139    -1.59   0.113    -12.44947    1.313941
 ------------------------------------------------------------------------------
 ```
 
@@ -259,8 +259,8 @@ Events: 10                             Log likelihood:  -10.9009
 ------------------------------------------------------------------------------
         chat | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
 -------------+----------------------------------------------------------------
-       indeg |   .1728906   1.091221     0.16   0.874    -1.965863    2.311645
-      outdeg |  -.1728888    .658234    -0.26   0.793    -1.463004    1.117226
+       indeg |   .1728904   1.091221     0.16   0.874    -1.965864    2.311644
+      outdeg |  -.1728904   .6582341    -0.26   0.793    -1.463006    1.117225
 ------------------------------------------------------------------------------
 ```
 

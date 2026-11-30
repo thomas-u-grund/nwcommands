@@ -14,6 +14,8 @@ outcome is which side a member joined. Source: Zachary, W. W. (1977), *Journal o
 (see the [data sets page](../../datasets/)). You need the core `nwcommands` and the `nwalaam` package (see [Install](../install/)); the commands were run with `nwalaam` 1.2.0.
 The complete script and log are in [example.do](example.do) and [example.log](example.log).
 
+{% include video.html key="alaam" %}
+
 ## What an ALAAM does, in four sentences
 
 A network is observed, and every actor has a yes/no outcome (here: which side of the split). An ALAAM asks which configurations of the outcome on the network are

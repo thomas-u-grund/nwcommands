@@ -1,4 +1,4 @@
-* Tutorial 4: Visualization
+* Tutorial 5: Visualization
 * Run from a directory with nwcommands net-installed (not a dev checkout).
 
 * A basic plot of the current network - no styling, just structure
@@ -52,9 +52,9 @@ foreach f in lazega_saved_nodes.csv lazega_saved_edges.csv {
 	capture confirm file "`f'"
 	if _rc copy "https://nwcommands.org/tutorials/05-visualization/`f'" "`f'"
 }
-* 3. Bring the edits back.  No nodefactor() is given: the size slider is
-* scaled so that the static plot has the proportions of the view.
-nwplot lazega_adv, nodexy(x y) importcoords("lazega_saved_nodes.csv") edgeimport("lazega_saved_edges.csv") color(office, colorpalette(navy dkorange gs12)) symbol(practice) size(indeg) label(_nwnode) scheme(s1mono) labelopt(mlabsize(tiny)) export("plot_lazega_bringback.svg") replace
+* 3. Bring the edits back.  nodefactor() sets the size of the symbols; without
+* it, nwplot uses the slider value saved in the node file.
+nwplot lazega_adv, nodexy(x y) importcoords("lazega_saved_nodes.csv") edgeimport("lazega_saved_edges.csv") color(office, colorpalette(navy dkorange gs12)) symbol(practice) size(indeg) label(_nwnode) scheme(s1mono) labelopt(mlabsize(tiny)) nodefactor(0.37) export("plot_lazega_bringback.svg") replace
 
 nwwebuse glasgow, nwclear
 

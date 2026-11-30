@@ -16,7 +16,7 @@ alone.
 **New to network analysis in Stata?** Start with [Tutorial 1: Installation and setup](01-installation-setup/) and
 read on from there.
 
-Prefer to watch? The core topics are also covered in [short videos](../videos/).
+Prefer to watch? There are [short videos](../videos/) on the core topics and on the statistical models.
 
 ## The core: nwcommands
 

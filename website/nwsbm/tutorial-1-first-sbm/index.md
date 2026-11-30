@@ -13,6 +13,8 @@ description: "Fit stochastic block models with nwsbm to the karate club, choose 
 *Journal of Anthropological Research* 33, 452-473; loaded from the website with `nwwebuse zachary` (see the [data sets page](../../datasets/)). You need the core `nwcommands` and the `nwsbm` package
 (see [Install](../install/)); the commands were run with `nwsbm` 1.0.0 under Stata 17. The complete script and log are in [example.do](example.do) and [example.log](example.log).
 
+{% include video.html key="sbm" %}
+
 ## What a stochastic block model does, in four sentences
 
 Every actor belongs to one of a few blocks that are not observed. The probability of a tie between two actors depends only on their two blocks: there is one probability for each pair of blocks (a small matrix),

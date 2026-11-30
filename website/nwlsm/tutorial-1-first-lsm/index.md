@@ -13,6 +13,8 @@ description: "Fit a first latent space model with nwlsm to the karate club: the 
 loaded from the website with `nwwebuse zachary` (see the [data sets page](../../datasets/)). You need the core `nwcommands` and the `nwlsm` package (see [Install](../install/)); the commands were run with `nwlsm` 1.0.0 under Stata 17.
 The complete script and log are in [example.do](example.do) and [example.log](example.log).
 
+{% include video.html key="lsm" %}
+
 ## What a latent space model does, in five sentences
 
 Every actor has an unobserved position in a space with a few dimensions (here two, a plane). The probability of a tie between two actors falls as the distance between them grows:

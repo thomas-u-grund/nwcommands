@@ -236,7 +236,7 @@ copy "https://nwcommands.org/tutorials/05-visualization/lazega_saved_edges.csv" 
 They bring the edits back like this:
 
 ```stata
-. nwplot lazega_adv, nodexy(x y) importcoords("lazega_saved_nodes.csv") edgeimport("lazega_saved_edges.csv") color(office, colorpalette(navy dkorange gs12)) symbol(practice) size(indeg) label(_nwnode) scheme(s1mono) labelopt(mlabsize(tiny)) export("plot_lazega_bringback.svg") replace
+. nwplot lazega_adv, nodexy(x y) importcoords("lazega_saved_nodes.csv") edgeimport("lazega_saved_edges.csv") color(office, colorpalette(navy dkorange gs12)) symbol(practice) size(indeg) label(_nwnode) scheme(s1mono) labelopt(mlabsize(tiny)) nodefactor(0.37) export("plot_lazega_bringback.svg") replace
 (9 vars, 71 obs)
 (4 vars, 892 obs)
 Generating splines...
@@ -249,12 +249,12 @@ file plot_lazega_bringback.svg saved as SVG format
 
 Things to know about the bring-back:
 
-- **Sizes.** The size slider in the page is a multiplier on the page's own starting size, and the page draws
-  in screen pixels. A slider value of 1 therefore corresponds to about `nodefactor(0.2)` in the static
-  plot. Without `nodefactor()`, `nwplot` uses 0.2 times the saved slider value (1.85 gives
-  `nodefactor(0.37)`), so the static figure has the proportions of the view. Give `nodefactor()` or
-  `edgefactor()` yourself and your value wins over the saved one, for example to make the symbols
-  smaller for a printed page.
+- **Sizes.** The size slider in the page is a multiplier on the node sizes of the call that wrote the page.
+  Without `nodefactor()`, `nwplot` uses the saved slider value as `nodefactor()`: 1, where the slider starts,
+  gives the default sizes. The page draws in screen pixels and the graph relative to its size, so symbols
+  can look larger or smaller in the graph than on the screen. The node file here has a slider value of 1.85,
+  which gives large, overlapping symbols for these 71 lawyers, so the command above sets `nodefactor(0.37)`.
+  A `nodefactor()` or `edgefactor()` that you give always wins over the saved value.
 - **Same network.** The edits are matched to the nodes and ties by row number, so run the bring-back on
   the same network, with the same sort order and the same `if` and `in` restrictions. A mismatch gives
   an error.

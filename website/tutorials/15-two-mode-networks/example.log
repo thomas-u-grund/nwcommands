@@ -1,4 +1,4 @@
-. * Tutorial 9: Two-mode networks
+. * Tutorial 15: Two-mode networks
 . * nwwebuse downloads the two data sets (internet connection needed).
 . 
 . * Southern women: 18 women, 14 social events
@@ -22,8 +22,8 @@
    Temporal: false
 
 . 
-. * Degree in a two-mode network: nwdegree recognises the network and divides the number of ties by the size of the other
->  mode
+. * Degree in a two-mode network: nwdegree recognises the network and divides the number of ties by the size of the othe
+> r mode
 . nwdegree davis, generate(att)
 ----------------------------------------
   Network name: davis
@@ -124,8 +124,8 @@
 
 . 
 . * Plot the two modes in two columns
-. nwplot davis, layout(bipartite, vertical) color(_nwmode) label(_nwnode) scheme(s1network) export("plot_davis.svg") repl
-> ace
+. nwplot davis, layout(bipartite, vertical) color(_nwmode) label(_nwnode) scheme(s1network) export("plot_davis.svg") rep
+> lace
 Calculating node coordinates...
 Plotting network...
 Exporting graph to plot_davis.svg...
@@ -268,8 +268,8 @@ Node position counts stored in np1 to np46 (position ids of bmotif), nodes in ne
   +-----------------------------------------------+
 
 . 
-. * Closeness and betweenness are normalised for the two modes (Borgatti and Everett); onemode gives the numbers of the b
-> ipartite graph read as a one-mode graph
+. * Closeness and betweenness are normalised for the two modes (Borgatti and Everett); onemode gives the numbers of the 
+> bipartite graph read as a one-mode graph
 . nwcloseness davis, generate(cl_ cf_ cn_) silent
 
 . nwcloseness davis, generate(clo1 cfo1 cno1) onemode silent
@@ -322,6 +322,8 @@ Exporting network: davis
 Saved as file: davis_pajek.net
 
 . nwimport davis_pajek.net, type(pajek) name(davis_back) nwappend
+(note: network _value has the same node names as network davis in another order; its nodes are listed in the order of
+davis)
 ------------------------------
 Importing successful
 

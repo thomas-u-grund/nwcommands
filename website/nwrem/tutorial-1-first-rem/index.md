@@ -23,6 +23,8 @@ and the `nwrem` package (see [Install](../install/)); the commands were run with
 script and log are in [example.do](example.do) and [example.log](example.log). For a general introduction to event models, see
 [Intro to Longitudinal Network Models](../../tutorials/19-intro-longitudinal-models/).
 
+{% include video.html key="rem" %}
+
 ## What a REM does, in four sentences
 
 A relational event is one act from a sender to a receiver at a known moment (an e-mail, a call, a hand-shake). A REM
