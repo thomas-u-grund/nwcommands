@@ -18,6 +18,8 @@ The whole script is in [`example.do`](example.do), the complete output in [`exam
 command below that finds groups stores them in a new variable (`generate()`), so you can tabulate them against
 anything else in the data set.
 
+{% include video.html key="groups" %}
+
 ## Components: who can reach whom?
 
 A **component** is a set of nodes that are all connected to one another by some path, directly or through others.

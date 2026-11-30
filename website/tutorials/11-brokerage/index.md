@@ -16,6 +16,8 @@ network (`flomarriage`, 16 families) and on Sampson's monks (`sampson`, 18 monks
 [Tutorial 8](../08-centrality/) already introduced betweenness, the number of shortest paths that run through a
 node. The measures below are related but ask more specific questions.
 
+{% include video.html key="reaching" %}
+
 ## Structural holes: Burt's measures
 
 A **structural hole** is a missing tie between two of a node's contacts. If all of your friends know each other,

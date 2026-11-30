@@ -18,6 +18,8 @@ onto one mode and plot it. The data sets, with their sources and licences, are d
 `nwwebuse davis` and `nwwebuse ftdirectors_se` download the two data sets (core 3.4.0 or later and an internet
 connection are needed).
 
+{% include video.html key="morethanties" %}
+
 ## Southern women: 18 women, 14 events
 
 Eighteen women of a Southern US town and the 14 social events they attended in 1936, as reported in the local

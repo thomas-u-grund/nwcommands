@@ -1,0 +1,51 @@
+# The video tutorials, in the order of the YouTube playlist. Shown by _includes/video.html.
+start:
+  id: "C5t9kh59vDE"
+  title: "Where to start?"
+  length: "1:43"
+  about: "What nwcommands is, how to install it, and how to choose where to go next."
+testing:
+  id: "OmreRkN5D6c"
+  title: "Is it more than chance?"
+  length: "2:50"
+  about: "Why ordinary tests fail for networks, and the tests that work: CUG, QAP correlation and QAP regression."
+concepts:
+  id: "nQTEfNKgNJE"
+  title: "Core concepts"
+  length: "4:17"
+  about: "What a network is in nwcommands, the current network, netlists, and networks next to ordinary Stata variables."
+import:
+  id: "2_PoQDAxVds"
+  title: "Getting your data in"
+  length: "2:58"
+  about: "Turn edge lists and tables into a network, attach information about the people, and get a network back out."
+plot:
+  id: "EHy8LHMfjao"
+  title: "Seeing a network"
+  length: "2:40"
+  about: "Layouts, colors, shapes and sizes: how nwplot draws a network and how to make the picture say something."
+centrality:
+  id: "o237Jx9_bmo"
+  title: "Who matters? Centrality"
+  length: "3:18"
+  about: "Six centrality measures on one network, including degree, betweenness and closeness, and where they disagree."
+reaching:
+  id: "yTVsafoxHIc"
+  title: "Reaching others"
+  length: "3:21"
+  about: "Distance, neighborhoods and structural holes: geodesics, ego networks, bridges and brokerage."
+groups:
+  id: "eV7m52AYRUo"
+  title: "Groups and positions"
+  length: "2:46"
+  about: "Communities, dense cores and positions: two ideas of who belongs together."
+likewithlike:
+  id: "9AEw3AQO5jI"
+  title: "Like with like"
+  length: "2:47"
+  about: "Homophily, reciprocity and local patterns: measure them before you model them."
+morethanties:
+  id: "QJv9udoJc5I"
+  title: "Values, two-mode and changing networks"
+  length: "2:52"
+  about: "When a tie is more than yes or no: valued networks, two-mode networks and networks over time."

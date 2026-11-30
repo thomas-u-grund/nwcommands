@@ -31,6 +31,7 @@ network models, from the Stata command line or from dialog boxes.
 
 ## What's new
 
+- **Videos:** [short video tutorials](videos/), from installation to testing hypotheses about networks.
 - **Workshops:** two workshops are planned for Sunbelt 2027 in Montreal. To organize one elsewhere, get in touch: see [Teaching and workshops](teaching/).
 - **For instructors:** [slides, course outlines and a workshop](teaching/).
 - **For readers of the book:** [do-files and an exercise bank](book/).
