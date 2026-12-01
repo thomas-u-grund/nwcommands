@@ -74,6 +74,10 @@ This shows that there are two components in the Florentine marriage network. All
 
 The components are found from the stored ties. A network with more than 1,000 components (any sparse network of a few thousand nodes) has its component sizes counted in Mata; the table is not printed above 1,000 components, and **r(comp_sizeid)** holds the sizes ordered by size and then by component number.
 
+## See also
+
+- [nwgen](nwgen), [nwkcomponents](nwkcomponents)
+
 ## Stored results
 
 - **Scalars**
@@ -85,10 +89,6 @@ The components are found from the stored ties. A network with more than 1,000 co
 - **Matrices**
 - **r(comp_sizeid)** --- distribution over components: one row per component with the columns size, compid (component id) and share
 
-## See also
-
-- [nwgen](nwgen), [nwkcomponents](nwkcomponents)
-
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

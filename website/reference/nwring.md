@@ -72,10 +72,10 @@ Above 2,000 nodes the ring is written as a list of ties. `weights()` still uses 
 - **Macros**
 - **r(netlist)** --- list of new networks
 
-## See also
+## Also see
 
 - [nwpref](nwpref), [nwrandom](nwrandom), [nwlattice](nwlattice), [nwsmall](nwsmall)
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

@@ -101,10 +101,10 @@ The permutations of `permutations()` act on the stored ties of a network that is
 
 Krackhardt, D., Stern, R.N. (1988). Informal networks and organizational crises: An experimental simulation. *Social Psychology Quarterly* 51(2), 123-140.
 
-## See also
+## Also see
 
 - [nwassortativity](nwassortativity), [nwqap](nwqap), [nwcorrelate](nwcorrelate)
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

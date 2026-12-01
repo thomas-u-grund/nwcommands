@@ -32,7 +32,13 @@ Measures such as [nwdegree](nwdegree), [nwbetween](nwbetween), or [nwcommunity](
 - [nwaddnodes](nwaddnodes), [nwcollapse](nwcollapse), [nwdichotomize](nwdichotomize), [nwdropnodes](nwdropnodes), [nwkeepnodes](nwkeepnodes), [nwrecode](nwrecode),
 - [nwsym](nwsym) ([nwsymmetrize](nwsymmetrize)), [nwtranspose](nwtranspose)
 
-```
+- For example, with a network *friends* whose ties have the values 0 to 5:
+
+```stata
+. nwclear
+. mata: M = floor(6 :* runiform(8, 8))
+. mata: _diag(M, 0)
+. nwset, mat(M) name(friends) directed
 . nwrecode friends (2/5 = 1)              changes friends
 . nwrecode friends (2/5 = 1), name(any)    leaves friends, makes any
 ```
@@ -72,10 +78,10 @@ In [nwset](nwset) and [nw2set](nw2set), which create a network from what is alre
 
 Many commands that create or change networks take `xvars`, which also writes the new network into Stata variables (see [nwload](nwload)).
 
-## See also
+## Also see
 
 [netname](netname), [netlist](netlist), [nwdrop](nwdrop), [nwrename](nwrename), [nwduplicate](nwduplicate), [nwsubset](nwsubset)
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

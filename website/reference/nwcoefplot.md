@@ -51,6 +51,7 @@ With a list of models the coefficients of different models are drawn in one row 
 ## Examples
 
 ```stata
+. nwwebuse florentine, nwclear
 . nwergm flomarriage, edges gwesp(.5)
 . nwcoefplot, eform title("ERGM of the marriage network")
 . nwergm flomarriage, edges triangle
@@ -59,7 +60,7 @@ With a list of models the coefficients of different models are drawn in one row 
 . estimates store m1
 . nwcoefplot m0 m1, keep(edges) export(coefs.png, width(1200))
 . nwcoefplot m0 m1, msymbol(O D) export(coefs_gray.png, width(1200))
-. nwlsm advice, dim(2) influence(belief2 belief1 tenure) neighbors(10)
+. nwlsm flomarriage, dim(2) absdiff(wealth) seed(1)
 . nwcoefplot, noconstant
 ```
 
@@ -79,4 +80,4 @@ With a list of models the coefficients of different models are drawn in one row 
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

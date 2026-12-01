@@ -49,10 +49,10 @@ This collapses the first and the second node of a random network. The collapsed 
 . nwcollapse mynet, by(att)
 ```
 
-## See also
+## Also see
 
 - `collapse`
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

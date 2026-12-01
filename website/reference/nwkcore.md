@@ -62,10 +62,10 @@ Seidman, S.B. (1983). Network structure and minimum degree. *Social Networks* 5(
 
 Batagelj, V., Zaversnik, M. (2003). An O(m) Algorithm for Cores Decomposition of Networks. arXiv:cs/0310049.
 
-## See also
+## Also see
 
 - [nwcomponents](nwcomponents), [nwcommunity](nwcommunity), [nwdegree](nwdegree)
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

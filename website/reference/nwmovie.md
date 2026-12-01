@@ -151,7 +151,7 @@ The same movie written to a video file and to an animated GIF, two seconds per t
 . nwmovie chatlog, window(5) speed(2)
 ```
 
-## See also
+## Also see
 
 - [nwplot](nwplot)
 - `nwrem`
@@ -159,4 +159,4 @@ The same movie written to a video file and to an animated GIF, two seconds per t
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

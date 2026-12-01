@@ -87,10 +87,10 @@ Of the 4 triads in this network, *A-B-C* (all positive) and *A-B-D* (two negativ
 
 Cartwright, D., Harary, F. (1956). Structural balance: a generalization of Heider's theory. *Psychological Review* 63(5), 277-293.
 
-## See also
+## Also see
 
 - [nwtriads](nwtriads), [nwvalue](nwvalue)
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

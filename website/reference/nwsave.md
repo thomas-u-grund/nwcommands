@@ -63,10 +63,10 @@ After this, one can easily load these 5 networks in a new Stata session just as 
 . nwuse mynets, nwclear
 ```
 
-## See also
+## Also see
 
 - [nwuse](nwuse), [nwwebuse](nwwebuse), `save`
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

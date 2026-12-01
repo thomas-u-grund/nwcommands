@@ -83,10 +83,10 @@ Which Florentine family props up OTHERS' betweenness the most, independent of it
 
 Everett, M.G., Borgatti, S.P. (2010). Induced, endogenous and exogenous centrality. *Social* *Networks* 32(4), 339-344.
 
-## See also
+## Also see
 
 - [nwdegree](nwdegree), [nwbetween](nwbetween), [nwcloseness](nwcloseness), [nwevcent](nwevcent), [nwneighbor](nwneighbor)
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

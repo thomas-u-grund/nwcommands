@@ -45,10 +45,10 @@ The command works the same for every network type (see [nwnetworktypes](nwnetwor
 . nwnode flobusiness, ego(medici)
 ```
 
-## See also
+## Also see
 
 - [nwvalue](nwvalue)
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

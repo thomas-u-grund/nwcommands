@@ -101,10 +101,10 @@ Brandes, U. (2001). A faster algorithm for betweenness centrality. *Journal of M
 
 Opsahl, T., Agneessens, F. and Skvoretz, J. (2010). Node centrality in weighted networks: Generalizing degree and shortest paths. *Social Networks* 32 (3), 245-251.
 
-## See also
+## Also see
 
 - [nwpath](nwpath), [nwgeodesic](nwgeodesic), [nwcloseness](nwcloseness), [nwkatz](nwkatz), [nwdegree](nwdegree), [nwcloseness](nwcloseness), [nwevcent](nwevcent)
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

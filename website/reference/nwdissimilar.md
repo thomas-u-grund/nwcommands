@@ -84,7 +84,7 @@ When the native plugin of your platform has this kernel, the cells are formed fr
 
 The result is a dense *n*-by-*n* valued network. About 8 matrices of that size are held at once (10,000 nodes: 6.3 GB). Above about 13,700 nodes the command stops at once with r(484) and a message with the memory needed (25.6 GB at 20,000 nodes); option `force` runs it anyway. The node labels of the new network are the labels of the source network at any size.
 
-## Example
+## Examples
 
 ```stata
 . nwwebuse florentine, nwclear
@@ -93,10 +93,10 @@ The result is a dense *n*-by-*n* valued network. About 8 matrices of that size a
 . nwdissimilar flomarriage, type(hamming) context(outgoing)
 ```
 
-## See also
+## Also see
 
 - [nwsimilar](nwsimilar), [nwcorrelate](nwcorrelate), [nwhierarchy](nwhierarchy)
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

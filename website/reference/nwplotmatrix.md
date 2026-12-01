@@ -99,10 +99,10 @@ One box (five points) is drawn for every pair of nodes, so memory and time grow 
 
 `nwplotmatrix` stores no results of its own in `r()`.
 
-## See also
+## Also see
 
 - [nwplot](nwplot)
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

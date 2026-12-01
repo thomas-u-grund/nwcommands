@@ -86,9 +86,13 @@ The lower 48 states only (the variable **state** of `usmap` holds the postal cod
 `interactive` opens the plot in a browser alongside the usual static plot: drag nodes to reposition them, edit the color/shape legend (an edit applies to every node sharing that color/ shape key, not just one node - the same discrete legend model `color()`/`symbol()` already use), edit the edge color/pattern legend the same way, and adjust node-size/edge-width factors with two sliders. A button exports the picture as it stands, legend included, as a PNG image (a raster image; for a vector file, draw the figure in Stata, as below). The buttons open a save dialog in the native viewer (on Windows, macOS and Linux) and download the file in an ordinary browser tab. Two buttons in the browser save the edits as CSV files; feed them back with `importcoords()` (paired with `nodexy()`, same matched-pair idea as `generate()`/ `nodexy()` above) and `edgeimport()`:
 
 ```stata
+. nwwebuse florentine, nwclear
 . nwplot flomarriage, generate(x y) color(wealth) interactive
-. * drag nodes / edit the legend in the browser, then save both CSVs, then:
-. nwplot flomarriage, nodexy(x y) importcoords("nodes.csv") edgeimport("edges.csv") color(wealth)
+```
+Drag nodes or edit the legend in the browser and save both CSV files. Then this command, with the names of your two files, draws the graph in Stata. It needs the saved files, so it does not run before that step:
+
+```stata
+nwplot flomarriage, nodexy(x y) importcoords("nodes.csv") edgeimport("edges.csv") color(wealth)
 ```
 *Pictograms.* The shape drop-downs of the interactive view also offer pictograms: people (person, woman, man, child, senior, couple, family, group), places and organisations (house, building, factory, school, hospital, bank, church, shop), work and communication (briefcase, laptop, phone, envelope, document, book, chat), transport and symbols (car, airplane, flag, star, heart, shield, lightbulb) and nature (tree, paw, fish). None is assigned automatically. A pictogram takes the color of its group and follows `size()` and the node size slider; it is drawn somewhat larger than an ordinary shape. When `color()` and `symbol()` group the nodes differently, shapes and pictograms have rows of their own; with a single color group each of these rows has its own color picker. For example, choose *man* and *woman* in the page written by
 
@@ -283,10 +287,10 @@ For all commands at network sizes of 1,000 to 100,000 nodes see the web page [Ho
 - **r(signcolor)** --- 1 if the sign colours (solid navy, dashed cranberry) were used
 - **r(modesymbols)** --- 1 if the two modes of a two-mode network got their own symbols
 
-## See also
+## Also see
 
 - [nwplotmatrix](nwplotmatrix), [nwegoplot](nwegoplot), [nwmovie](nwmovie), [netexample](netexample)
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

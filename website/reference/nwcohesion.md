@@ -76,10 +76,10 @@ Kanevsky, A. (1993). Finding all minimum-size separating vertex sets in a graph.
 
 Even, S. (1979). *Graph Algorithms*. Computer Science Press. (the vertex-splitting max-flow reduction for vertex connectivity)
 
-## See also
+## Also see
 
 - [nwkcomponents](nwkcomponents), [nwcomponents](nwcomponents), [nwclique](nwclique), [nwkplex](nwkplex)
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

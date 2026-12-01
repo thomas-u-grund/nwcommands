@@ -106,10 +106,10 @@ The projected network's provenance (which network and mode it was projected from
 - **r(nodes)** --- number of nodes in the projected network
 - **r(ties)** --- number of edges in the projected (undirected) network, each pair counted once
 
-## See also
+## Also see
 
 - [nwproject](nwproject) (an exact alias for this command), [nw2set](nw2set), [nw2fromedge](nw2fromedge), [nw2toedge](nw2toedge), [nw2clustering](nw2clustering)
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

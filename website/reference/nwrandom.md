@@ -120,10 +120,10 @@ Generates a one-mode network. **Directed:** directed by default, `undirected` fo
 - **Macros**
 - **r(netlist)** --- list of new networks
 
-## See also
+## Also see
 
 - [nwsmall](nwsmall), [nwpref](nwpref), [nwlattice](nwlattice), [nwring](nwring), [nwcug](nwcug), [nwpermute](nwpermute)
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

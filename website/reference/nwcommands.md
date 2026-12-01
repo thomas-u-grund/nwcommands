@@ -26,12 +26,26 @@ The statistical models are separate packages that need this core. Install them w
 - **[nwrem](https://nwcommands.org/nwrem/)** --- Relational event models (REM) for timed interaction events
 - **[nwalaam](https://nwcommands.org/nwalaam/)** --- Autologistic actor attribute models (ALAAM): explaining actor outcomes from the network
 
+## Manual
+
+The core is documented by these help files and at [https://nwcommands.org](https://nwcommands.org). Each model package has a user manual of its own, archived at Zenodo; its help file gives the address.
+
+## Version
+
+[nwversion](nwversion) shows the installed version of the core and of every installed model package. Quote it when reporting an analysis.
+
 ## Author
 
-Thomas U. Grund, RWTH Aachen Universitybreak [thomas.u.grund@gmail.com](mailto:thomas.u.grund@gmail.com)break browse "https://github.com/thomas-u-grund/nwcommands"
+Thomas U. Grund, RWTH Aachen University  
+ [thomas.u.grund@gmail.com](mailto:thomas.u.grund@gmail.com)  
+[https://github.com/thomas-u-grund/nwcommands](https://github.com/thomas-u-grund/nwcommands)
 
-Questions and bug reports: browse "https://nwcommands.org/help/". How to cite: [[NW-1.7]](nwintro). nwcommands is free software under the GNU General Public License, version 3, as are the model packages.
+Questions and bug reports: [https://nwcommands.org/help/](https://nwcommands.org/help/). How to cite: [[NW-1.7]](nwintro). nwcommands is free software under the GNU General Public License, version 3, as are the model packages.
+
+## Also see
+
+[nwintro](nwintro), [nwtopical](nwtopical), [nwinstall](nwinstall), [nwversion](nwversion)
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

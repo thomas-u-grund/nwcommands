@@ -74,10 +74,10 @@ Catch a package-specific error code programmatically:
 . }
 ```
 
-## See also
+## Also see
 
 - [nwcommands](nwcommands), [nwtopical](nwtopical)
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

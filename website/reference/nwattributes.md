@@ -66,11 +66,26 @@ Without `_nwnode`, nothing shows which node a row belongs to; see [nwattributes]
 
 ## Adding attributes by node name
 
-Declare the network first, then merge the attributes by name. Suppose the file `ages.dta` has the variables `name` and `age`, with one row per person:
+Declare the network first, then merge the attributes by name. The example first saves the ages, one row per person with the variables `name` and `age`, in a temporary file. With your own data, use your file instead.
 
+- `. nwclear`
+- `. clear`
+- `. input str4 name age`
+- Anna 21
+- Ben 24
+- Carl 19
+- `. end`
+- `. tempfile ages`
+- `. save `ages'`
+- `. clear`
+- `. input str4 ego str4 alter`
+- Carl Anna
+- Anna Ben
+- Ben Anna
+- `. end`
 - `. nwset ego alter, edgelist directed name(club)`
 - `. generate name = _nwnode`
-- `. merge 1:1 name using ages, nogenerate`
+- `. merge 1:1 name using `ages', nogenerate`
 - `. nwsync club, label`
 
 `merge` changes the order of the rows; `nwsync club, label` puts them back into the node order. After `nwset ..., edgelist` the variables of the edge list are no longer in memory, so save them first if you need them. The names must match exactly, including capital letters and blanks.
@@ -138,10 +153,10 @@ and the rows of the data are listed with
 
 - `. list _nwnode age`
 
-## See also
+## Also see
 
 - [nwset](nwset), [nwsync](nwsync), [nwname](nwname), [nwnoderename](nwnoderename), [nwkeepnodes](nwkeepnodes), [nwdropnodes](nwdropnodes), [nwsubset](nwsubset)
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

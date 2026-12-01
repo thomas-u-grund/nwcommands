@@ -50,11 +50,6 @@ The plot is drawn by [nwplot](nwplot) with `nodexy()` and `if`, so all options o
 . nwegoplot glasgow1, ego(n2) hop(2)
 ```
 
-## Also see
-
-- psee
-- [nwplot](nwplot), [nwego](nwego), [nwaltergen](nwaltergen), [nwcontext](nwcontext)
-
 ## Stored results
 
 `nwegoplot` stores the following in `r()`:
@@ -64,6 +59,11 @@ The plot is drawn by [nwplot](nwplot) with `nodexy()` and `if`, so all options o
 - **Macros**
 - **`r(ego)`** --- name of ego
 
+## Also see
+
+- psee
+- [nwplot](nwplot), [nwego](nwego), [nwaltergen](nwaltergen), [nwcontext](nwcontext)
+
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

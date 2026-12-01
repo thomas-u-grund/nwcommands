@@ -53,7 +53,7 @@ More intuitively, the E-I-index simply calculates the number of ties off the dia
 
 The `plot` option draws the table with a built-in bar plot (the same plot the user-written `tabplot` draws; `tabplot` itself is not needed, and is not used even if it is installed). Any further options in `plotoptions()` are passed to `twoway`. The built-in plot follows the idea and the look of Nick Cox's `tabplot` (SSC); thanks to N. J. Cox.
 
-## Example
+## Examples
 
 This loads the Florentine [data](netexample) and shows the attributes of the sending and receiving nodes for those pairs (i,j) who are connected with each other. In this case, it shows the marriage connections between Florentine families who both have a seat in the civic council and so on. For example, there are 12 undirected marriage ties between two Florentine families where both have a seat in the civic council. There are 4 marriage ties where one family has a seat in the civic council and the other one does not.
 
@@ -91,10 +91,10 @@ This loads the Florentine [data](netexample) and shows the attributes of the sen
 - **r(row)** --- the attribute values of the sender (rows)
 - **r(col)** --- the attribute values of the receiver (columns)
 
-## See also
+## Also see
 
 - [one-way nwtabulate](nwtab1), [two-way nwtabulate network](nwtab2), [nwcorrelate](nwcorrelate), [nwqap](nwqap), `tabulate`
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

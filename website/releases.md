@@ -13,16 +13,31 @@ The current version of each package and every release, newest first. Each entry 
 
 | Package | Current version | Released | Release notes | Package page |
 |---|---|---|---|---|
-| **nwcommands** | 3.43.0 | 1 December 2026 | [all releases of nwcommands](https://github.com/thomas-u-grund/nwcommands/releases) | [nwcommands](../nwcommands/) |
-| **nwsaom** | 1.10.1 | 30 November 2026 | [all releases of nwsaom](https://github.com/thomas-u-grund/nwsaom/releases) | [nwsaom](../nwsaom/) |
-| **nwergm** | 1.17.0 | 30 November 2026 | [all releases of nwergm](https://github.com/thomas-u-grund/nwergm/releases) | [nwergm](../nwergm/) |
-| **nwdynam** | 1.11.2 | 26 November 2026 | [all releases of nwdynam](https://github.com/thomas-u-grund/nwdynam/releases) | [nwdynam](../nwdynam/) |
-| **nwrem** | 1.7.2 | 23 November 2026 | [all releases of nwrem](https://github.com/thomas-u-grund/nwrem/releases) | [nwrem](../nwrem/) |
-| **nwalaam** | 1.4.1 | 30 November 2026 | [all releases of nwalaam](https://github.com/thomas-u-grund/nwalaam/releases) | [nwalaam](../nwalaam/) |
-| **nwlsm** | 1.0.7 | 29 November 2026 | [all releases of nwlsm](https://github.com/thomas-u-grund/nwlsm/releases) | [nwlsm](../nwlsm/) |
-| **nwsbm** | 1.1.1 | 29 November 2026 | [all releases of nwsbm](https://github.com/thomas-u-grund/nwsbm/releases) | [nwsbm](../nwsbm/) |
+| **nwcommands** | 3.43.1 | 1 December 2026 | [all releases of nwcommands](https://github.com/thomas-u-grund/nwcommands/releases) | [nwcommands](../nwcommands/) |
+| **nwsaom** | 1.10.2 | 1 December 2026 | [all releases of nwsaom](https://github.com/thomas-u-grund/nwsaom/releases) | [nwsaom](../nwsaom/) |
+| **nwergm** | 1.17.1 | 1 December 2026 | [all releases of nwergm](https://github.com/thomas-u-grund/nwergm/releases) | [nwergm](../nwergm/) |
+| **nwdynam** | 1.11.3 | 1 December 2026 | [all releases of nwdynam](https://github.com/thomas-u-grund/nwdynam/releases) | [nwdynam](../nwdynam/) |
+| **nwrem** | 1.7.3 | 1 December 2026 | [all releases of nwrem](https://github.com/thomas-u-grund/nwrem/releases) | [nwrem](../nwrem/) |
+| **nwalaam** | 1.4.2 | 1 December 2026 | [all releases of nwalaam](https://github.com/thomas-u-grund/nwalaam/releases) | [nwalaam](../nwalaam/) |
+| **nwlsm** | 1.0.8 | 1 December 2026 | [all releases of nwlsm](https://github.com/thomas-u-grund/nwlsm/releases) | [nwlsm](../nwlsm/) |
+| **nwsbm** | 1.1.2 | 1 December 2026 | [all releases of nwsbm](https://github.com/thomas-u-grund/nwsbm/releases) | [nwsbm](../nwsbm/) |
 
 ## All releases
+
+<a id="nwcommands-3-43-1"></a>
+<a id="nwsaom-1-10-2"></a>
+<a id="nwergm-1-17-1"></a>
+<a id="nwdynam-1-11-3"></a>
+<a id="nwrem-1-7-3"></a>
+<a id="nwalaam-1-4-2"></a>
+<a id="nwlsm-1-0-8"></a>
+<a id="nwsbm-1-1-2"></a>
+
+### 1 December 2026: nwcommands 3.43.1, nwsaom 1.10.2, nwergm 1.17.1, nwdynam 1.11.3, nwrem 1.7.3, nwalaam 1.4.2, nwlsm 1.0.8 and nwsbm 1.1.2
+
+**nwcommands 3.43.1** ([release notes](https://github.com/thomas-u-grund/nwcommands/releases/tag/v3.43.1)), **nwsaom 1.10.2** ([release notes](https://github.com/thomas-u-grund/nwsaom/releases/tag/v1.10.2)), **nwergm 1.17.1** ([release notes](https://github.com/thomas-u-grund/nwergm/releases/tag/v1.17.1)), **nwdynam 1.11.3** ([release notes](https://github.com/thomas-u-grund/nwdynam/releases/tag/v1.11.3)), **nwrem 1.7.3** ([release notes](https://github.com/thomas-u-grund/nwrem/releases/tag/v1.7.3)), **nwalaam 1.4.2** ([release notes](https://github.com/thomas-u-grund/nwalaam/releases/tag/v1.4.2)), **nwlsm 1.0.8** ([release notes](https://github.com/thomas-u-grund/nwlsm/releases/tag/v1.0.8)), **nwsbm 1.1.2** ([release notes](https://github.com/thomas-u-grund/nwsbm/releases/tag/v1.1.2)). Help files only; no command and no result changes. The examples in the help files run on their own: each help file's examples work from top to bottom in a new session, loading or creating the data they use. Lines that open a viewer window, make a movie or install something still need you. The help files end with the same sections in the same order and point to the compiled plugin, the Mata library, the manual and the installed version. The ALAAM help has an examples section.
+
+The Mata libraries and the plugins are unchanged.
 
 <a id="nwcommands-3-43-0"></a>
 

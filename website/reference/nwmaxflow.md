@@ -72,10 +72,10 @@ Ford, L.R., Fulkerson, D.R. (1956). Maximal flow through a network. *Canadian Jo
 
 Edmonds, J., Karp, R.M. (1972). Theoretical improvements in algorithmic efficiency for network flow problems. *Journal of the ACM* 19(2), 248-264.
 
-## See also
+## Also see
 
 - [nwmatching](nwmatching), [nwlambda](nwlambda), [nwkcomponents](nwkcomponents), [nwbridges](nwbridges)
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

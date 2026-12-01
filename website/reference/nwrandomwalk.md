@@ -73,10 +73,10 @@ Up to 1,500 nodes the hitting times come from the dense linear system (LU decomp
 
 Lovasz, L. (1993). Random walks on graphs: A survey. *Combinatorics, Paul Erdos is Eighty* 2(1), 1-46.
 
-## See also
+## Also see
 
 - [nwpagerank](nwpagerank), [nwgeodesic](nwgeodesic), [nwkatz](nwkatz), [nwmaxflow](nwmaxflow)
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

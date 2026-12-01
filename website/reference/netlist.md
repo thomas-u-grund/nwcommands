@@ -62,10 +62,10 @@ The next four commands are all equivalent.
 . nwsummarize _all
 ```
 
-## See also
+## Also see
 
 - [netname](netname), [nwsummarize](nwsummarize), [nworder](nworder)
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

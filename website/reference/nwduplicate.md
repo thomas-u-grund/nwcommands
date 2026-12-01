@@ -41,10 +41,10 @@ For example:
 
 The command works the same for every network type (see [nwnetworktypes](nwnetworktypes)). **Temporal:** the copy of a temporal network is temporal: events, times, intervals, the temporal type and the names of the time variables are copied.
 
-## See also
+## Also see
 
 - [nwgenerate](nwgenerate), [nwsubset](nwsubset)
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

@@ -41,10 +41,10 @@ Animate two waves of a network (accepts exactly the same arguments as [nwmovie](
 . nwmoviexy wave1 wave2, duration(400)
 ```
 
-## See also
+## Also see
 
 - [nwmovie](nwmovie), [nwplot](nwplot)
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

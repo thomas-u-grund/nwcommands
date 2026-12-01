@@ -70,6 +70,8 @@ Classified by (edge count, sorted degree sequence) alone - a COMPLETE invariant 
 `nwmotifs` reports a plain census with no significance test of its own - it needs none: because every count is published as an ordinary `r()` scalar, [nwcug](nwcug)'s existing `stat()`/`rname()` template machinery already works against it unmodified, the same "compose with existing infrastructure" pattern [nwlambda](nwlambda) uses with [nwhierarchy](nwhierarchy). To test whether a shape is over- or under-represented relative to a random graph of the same size and density:
 
 ```stata
+. nwclear
+. nwrandom 20, prob(.2) undirected name(mynet)
 . nwcug mynet, stat(nwmotifs ##net##, silent) rname(cycle) condition(density)
 ```
 substituting **path**/**star**/**cycle**/**paw**/**diamond**/**k4** for whichever shape's prevalence is of interest, and `condition(census)` for a directed network to hold the mutual/asymmetric/null dyad counts fixed instead of just density (see [nwcug](nwcug) for the full set of conditioning/tail/reps options this test supports).
@@ -138,10 +140,10 @@ For a two-mode network (without `onemode`) the results are instead:
 
 Milo, R., Shen-Orr, S., Itzkovitz, S., Kashtan, N., Chklovskii, D., Alon, U. (2002). Network Motifs: Simple Building Blocks of Complex Networks. *Science* 298(5594), 824-827.
 
-## See also
+## Also see
 
 - [nw2motifs](nw2motifs) (the bipartite motifs of a two-mode network, the two-mode counterpart), [nwtriads](nwtriads), [nwcug](nwcug), [nwclustering](nwclustering)
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

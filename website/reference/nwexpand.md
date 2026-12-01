@@ -135,10 +135,10 @@ The expanded network is built row by row (one *n*-by-*n* matrix): 10,000 nodes n
 
 The result is a network with a tie for every pair of nodes. Above about 27,000 nodes (12 GB) the command stops at once with r(484); expand a part of the nodes (`nodes()` or `if`), or use `force`.
 
-## See also
+## Also see
 
 - [nwcorrelate](nwcorrelate)
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

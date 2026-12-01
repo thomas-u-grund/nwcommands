@@ -58,10 +58,10 @@ Every column of the matrix becomes a Stata variable, so the number of columns is
 - **r(rows)** --- number of rows of *matamatrix*
 - **r(cols)** --- number of columns of *matamatrix* (with `stub()`)
 
-## See also
+## Also see
 
 - [nwtomata](nwtomata), [nwload](nwload)
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

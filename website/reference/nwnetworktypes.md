@@ -77,10 +77,10 @@ The help file of each command has a short section **Network types** that says on
 
 A small set of commands - the ones most central to network analysis, where getting the weighted/ directed/signed handling exactly right matters most - have been independently re-derived from source code (not just summarized from their own help text), each backed by a quoted line of code, using a classification key of **W1**-**W5** for weighted support and **T1**-**T5** for two-mode support.
 
-## See also
+## Also see
 
 - [nwintro](nwintro), [nwtopical](nwtopical), [introduction to two-mode networks](nw2set)
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

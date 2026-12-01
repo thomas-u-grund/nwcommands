@@ -62,7 +62,7 @@ The program needs no additional packages: the weighted sampling of ties is built
 
 With `mat()` the probabilities are an *n*-by-*n* matrix held by you plus three copies in the command. `density()` weights all dyads and is refused above 7,071 nodes.
 
-## Example
+## Examples
 
 The following example generates a network where ties are more likely to exist between nodes with similar *gender* and different *race*.
 
@@ -135,10 +135,10 @@ The result can be nicely plotted in the following way:
 . graph combine g4.gph g5.gph
 ```
 
-## See also
+## Also see
 
 - [nwhomophily](nwhomophily), [nwgen](nwgen), [nwexpand](nwexpand)
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

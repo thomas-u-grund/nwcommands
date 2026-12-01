@@ -58,10 +58,10 @@ For all commands at network sizes of 1,000 to 100,000 nodes see the web page [Ho
 
 Krackhardt, D. (1999). The ties that torture: Simmelian tie analysis in organizations. *Research in the Sociology of Organizations* (16), 183-210.
 
-## See also
+## Also see
 
 - [nwshared](nwshared)
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

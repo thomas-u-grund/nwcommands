@@ -93,11 +93,11 @@ Using a specific dissimilarity type/context, and a custom variable name:
 - **Macros**
 - **r(rolevar)** --- name of the generated role/position variable
 
-## See also
+## Also see
 
 - [nwdissimilar](nwdissimilar), [nwsimilar](nwsimilar), [nwcomponents](nwcomponents), `cluster`, `clustermat`,
 - [nwdendrogram](nwdendrogram)
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

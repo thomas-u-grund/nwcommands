@@ -122,7 +122,7 @@ Three things to know. First, the build **clears the data and the Mata objects in
 
 The command works the same for every network type (see [nwnetworktypes](nwnetworktypes)).
 
-## Example
+## Examples
 
 New to nwcommands? The full install is two commands:
 
@@ -188,4 +188,4 @@ or make that permanent by adding the same line to your own `profile.do` (see `pr
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

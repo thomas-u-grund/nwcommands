@@ -64,10 +64,10 @@ The command saves all bridges as a new network *newnetname*.
 
 Burt, R. S. (1992). *Structural Holes: The Social Structure of Competition*. Cambridge: Harvard University Press.
 
-## See also
+## Also see
 
 - [nwburt](nwburt), [nwpath](nwpath)
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

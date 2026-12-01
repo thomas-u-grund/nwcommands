@@ -77,10 +77,10 @@ The matching of largest total tie value (valued networks) is computed by the Hun
 
 Hopcroft, J.E., Karp, R.M. (1973). An n^2.5 algorithm for maximum matchings in bipartite graphs. *SIAM Journal on Computing* 2(4), 225-231.
 
-## See also
+## Also see
 
 - [nwmaxflow](nwmaxflow), [nw2project](nw2project), [nw2set](nw2set), [nw2fromedge](nw2fromedge)
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

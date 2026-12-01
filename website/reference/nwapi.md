@@ -154,10 +154,10 @@ Catch an error
 . display _rc
 ```
 
-## See also
+## Also see
 
 [nwprogramming](nwprogramming), [nwtomata](nwtomata), [nwset](nwset), [nwerrorcodes](nwerrorcodes), [nwversion](nwversion)
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

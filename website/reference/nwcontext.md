@@ -115,10 +115,10 @@ You can plot the florentine marriage network with *wealth* as node label to bett
 . nwplot flomarriage, label(wealth)
 ```
 
-## See also
+## Also see
 
 - [nwneighbor](nwneighbor), [nwegoplot](nwegoplot)
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

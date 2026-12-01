@@ -87,6 +87,13 @@ An edgelist or arclist is a set of two (or three in the case of a valued network
 We can declare this data as a two-mode network like this:
 
 ```stata
+. nwclear
+. clear
+. input str7 fromid str3 toid
+Peter   LiU
+Andreas UCD
+Thomas  UCD
+. end
 . nw2set fromid toid, edgelist
 ```
 This commands generates a network with 5 nodes in total; 3 nodes on level 1 (Peter, Andreas, Thomas) and 2 nodes on level 2 (LiU, UCD).
@@ -125,10 +132,10 @@ From a two-mode network one can also produce a one-mode projection (see [nw2proj
 
 A two-mode network is stored as one dense matrix over the nodes of both modes (the cells between nodes of the same mode are missing), so the memory grows with the square of the total number of nodes. With 10 ties per mode-1 node and half as many mode-2 nodes, 7,500 nodes (5,000 + 2,500) need about 1.1 GB and 15,000 nodes (10,000 + 5,000) about 7 GB. [nw2toedge](nw2toedge) without `compress` lists every pair of nodes of the two modes and is refused above 50,000,000 rows.
 
-## See also
+## Also see
 
 - [nwset](nwset) (whose own `twomode`/`bipartite` options can also declare a two-mode network directly), [nw2fromedge](nw2fromedge), [nwload](nwload), [nw2project](nw2project) ([nwproject](nwproject))
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

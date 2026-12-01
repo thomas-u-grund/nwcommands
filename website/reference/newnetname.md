@@ -31,10 +31,10 @@ A *newnetname* is the name of a network that does not exist yet. A *newnetname* 
 . nwrandom 10, prob(.2) name(mynet)
 ```
 
-## See also
+## Also see
 
 - [netname](netname), [nwoptions](nwoptions) (naming results: `name()`, `generate()`, `replace`)
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

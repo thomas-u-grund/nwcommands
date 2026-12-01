@@ -79,10 +79,10 @@ Newman, M. E. J. (2002). Assortative mixing in networks. *Physical Review Letter
 
 Leung, C.C., Chau, H.F. (2007). Weighted assortative and disassortative networks model. *Physica* *A* 378(2), 591-602. (`weighted`'s own extension)
 
-## See also
+## Also see
 
 - [nwdegree](nwdegree), [nwclustering](nwclustering), [nwmixing](nwmixing), [nwcorrelate](nwcorrelate)
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

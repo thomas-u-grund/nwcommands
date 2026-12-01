@@ -37,10 +37,10 @@ Node attributes are merged together. When the same nodes appear in both the *mas
 
 The command works the same for every network type (see [nwnetworktypes](nwnetworktypes)).
 
-## See also
+## Also see
 
 - [nwuse](nwuse), [nwwebuse](nwwebuse), [nwsave](nwsave), `append`
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

@@ -50,10 +50,10 @@ However, the last command does not copy the node labels of network *flomarriage*
 
 A network held as stored ties keeps the ties between the remaining nodes without an *n*-by-*n* matrix. The same holds for [nwdrop](nwdrop), [nwkeep](nwkeep), [nwdropnodes](nwdropnodes) and [nwkeepnodes](nwkeepnodes).
 
-## See also
+## Also see
 
 - [nwgenerate](nwgenerate), [nwduplicate](nwduplicate)
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

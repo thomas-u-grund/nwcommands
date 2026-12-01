@@ -54,7 +54,7 @@ More intuitively, the E-I-index simply calculates the number of ties off the dia
 
 The `plot` option draws the table with a built-in bar plot (the same plot the user-written `tabplot` draws; `tabplot` itself is not needed, and is not used even if it is installed). Any further options in `plotoptions()` are passed to `twoway`. The built-in plot follows the idea and the look of Nick Cox's `tabplot` (SSC); thanks to N. J. Cox.
 
-## Example
+## Examples
 
 This loads the Florentine [data](netexample) and shows the overlap between the networks *flomarriage* and *flobusiness*. Both have the same nodes, i.e. 16 Florentine families.
 
@@ -96,10 +96,10 @@ There are 120 possible (undirected) ties between Florentine families that can ov
 - **r(row)** --- the tie values of *netname1* (rows)
 - **r(col)** --- the tie values of *netname2* (columns)
 
-## See also
+## Also see
 
 - [one-way nwtabulate](nwtab1), [two-way nwtabulate attribute](nwtab3), [nwcorrelate](nwcorrelate), [nwqap](nwqap), `tabulate`
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

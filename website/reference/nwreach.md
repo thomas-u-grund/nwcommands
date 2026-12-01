@@ -70,10 +70,10 @@ Reachability of all pairs of nodes is an *n*-by-*n* matrix; two matrices are hel
 ```
 In this example, there is basically one isolate node (node 8) who is unconnected from everybody else.
 
-## See also
+## Also see
 
 - [nwgeodesic](nwgeodesic), [nwpath](nwpath)
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))
