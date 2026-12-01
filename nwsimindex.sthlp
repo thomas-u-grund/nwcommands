@@ -3,6 +3,7 @@
 {marker topic}
 {helpb nwtopical##analysis_positions:[NW-2.6.4] Positions, roles and similarity}
 
+
 {title:Title}
 
 {p2colset 9 21 22 2}{...}
@@ -112,9 +113,15 @@ Liben-Nowell, D., Kleinberg, J. (2007). The link-prediction problem for social n
 Adamic, L.A., Adar, E. (2003). Friends and neighbors on the Web. {it:Social Networks} 25(3), 211-230.
 
 
-{title:See also}
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
+
+{title:Also see}
 
 	{help nwsimilar}, {help nw2project}, {help nwkcore}, {help nwburt}
 
 {hline}
-{pstd}{it:nwcommands version 3.43.0, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.43.1, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

@@ -3,11 +3,13 @@
 {marker topic}
 {helpb nwtopical##analysis_statmodels:[NW-2.6.7] Statistical tests}
 
+
 {title:Title}
 
 {p2colset 9 23 25 2}{...}
 {p2col :nwspmatrix {hline 2}}Spatial weighting matrix from a network, for {cmd:spregress}{p_end}
 {p2colreset}{...}
+
 
 {title:Syntax}
 
@@ -26,6 +28,7 @@
 {synopt:{opt replace}}overwrite an existing weighting matrix{p_end}
 {synopt:{opt silent}}do not show the summary{p_end}
 {synoptline}
+
 
 {title:Description}
 
@@ -49,6 +52,7 @@ nwcommands. Observations beyond the number of nodes should be missing on the var
 {help spset:spatial-unit ID}: the one the data set already has, the variable named in
 {opt idvar()}, or, if the data set is not {cmd:spset}, a new variable {cmd:_nwid} (the node number) that
 {cmd:nwspmatrix} creates and {cmd:spset}s.
+
 
 {title:Options}
 
@@ -80,6 +84,7 @@ identify the observations uniquely; see {help spset}). Row {it:i} of the matrix 
 {opt matrix(name)} also stores the matrix as a Stata matrix (for {cmd:matrix list}, or for exporting
 it). Stata limits the size of matrices ({help limits:matsize}); if the network is too large for it,
 the weighting matrix {it:spmatname} is still created and a message says so.
+
 
 {title:Remarks}
 
@@ -114,20 +119,6 @@ refused (make a one-mode network first, see {help nwproject}). {cmd:spregress} f
 that depends on the neighbours see the separate package nwalaam.
 {cmd:estat moran, errorlag()} works after {cmd:regress} with a matrix from {cmd:nwspmatrix}.
 
-{title:Stored results}
-
-{pstd}
-{cmd:nwspmatrix} stores the following in {cmd:r()}:
-
-{synoptset 15 tabbed}{...}
-{p2col 5 15 19 2: Scalars}{p_end}
-{synopt:{cmd:r(nodes)}}number of nodes{p_end}
-{synopt:{cmd:r(ties)}}number of nonzero cells of the matrix{p_end}
-{synopt:{cmd:r(isolates)}}number of nodes with a row of zeros{p_end}
-{p2col 5 15 19 2: Macros}{p_end}
-{synopt:{cmd:r(name)}}name of the spatial weighting matrix{p_end}
-{synopt:{cmd:r(network)}}network name{p_end}
-{synopt:{cmd:r(weights)}, {cmd:r(direction)}, {cmd:r(normalize)}}options as used{p_end}
 
 {title:Examples}
 
@@ -144,6 +135,23 @@ that depends on the neighbours see the separate package nwalaam.
 {pstd}Influence also through the covariates of the friends (spatially lagged covariates){p_end}
 {phang2}{cmd:. spregress alcohol2 smoke2 sport2, ml dvarlag(W) ivarlag(W: smoke2)}{p_end}
 
+
+{title:Stored results}
+
+{pstd}
+{cmd:nwspmatrix} stores the following in {cmd:r()}:
+
+{synoptset 15 tabbed}{...}
+{p2col 5 15 19 2: Scalars}{p_end}
+{synopt:{cmd:r(nodes)}}number of nodes{p_end}
+{synopt:{cmd:r(ties)}}number of nonzero cells of the matrix{p_end}
+{synopt:{cmd:r(isolates)}}number of nodes with a row of zeros{p_end}
+{p2col 5 15 19 2: Macros}{p_end}
+{synopt:{cmd:r(name)}}name of the spatial weighting matrix{p_end}
+{synopt:{cmd:r(network)}}network name{p_end}
+{synopt:{cmd:r(weights)}, {cmd:r(direction)}, {cmd:r(normalize)}}options as used{p_end}
+
+
 {title:References}
 
 {phang}
@@ -155,6 +163,13 @@ Doreian, P. 1989. Network autocorrelation models: problems and prospects. In {it
 {phang}
 Leenders, R. T. A. J. 2002. Modeling social influence through network autocorrelation: constructing the weight matrix. {it:Social Networks} 24: 21-47.
 
+
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
+
 {title:Also see}
 
 {psee}
@@ -162,4 +177,4 @@ Leenders, R. T. A. J. 2002. Modeling social influence through network autocorrel
 {p_end}
 
 {hline}
-{pstd}{it:nwcommands version 3.43.0, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.43.1, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

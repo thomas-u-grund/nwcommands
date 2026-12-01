@@ -54,10 +54,10 @@ silent]
 
 Burt, R.S. (1992). *Structural Holes: The Social Structure of Competition*. Harvard University Press. (ego-network density as used in structural holes analysis - see also [nwconstraint](nwconstraint), [nwburt](nwburt))
 
-## See also
+## Also see
 
 - [nwdegree](nwdegree), [nwaltergen](nwaltergen), [nwconstraint](nwconstraint), [nwburt](nwburt), [nwegoplot](nwegoplot)
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

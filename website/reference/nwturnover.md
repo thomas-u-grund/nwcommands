@@ -82,10 +82,10 @@ The ties kept, formed and dissolved are counted from the lists of ties of the tw
 
 Snijders, T.A.B., van de Bunt, G.G., Steglich, C.E.G. (2010). Introduction to stochastic actor-based models for network dynamics. *Social Networks* 32(1), 44-60. (the Jaccard index of network change, used as a standard diagnostic for whether panel-wave data is suitable for dynamic modeling)
 
-## See also
+## Also see
 
 - [nwcorrelate](nwcorrelate), [nwcomponents](nwcomponents), [nwqap](nwqap)
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

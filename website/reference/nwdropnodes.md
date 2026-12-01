@@ -88,10 +88,10 @@ Note the opposite default polarity between the two interfaces: [nwdrop](nwdrop) 
 
 A network held as stored ties stays so: the ties between the remaining nodes are the new network. With 10 ties per node, 20,000 nodes need about 0.3 GB. The node labels of the remaining network are passed on in Mata.
 
-## See also
+## Also see
 
 - [nwkeepnodes](nwkeepnodes), [nwdrop](nwdrop), [nwclear](nwclear), [nwkeep](nwkeep)
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

@@ -3,6 +3,7 @@
 {marker topic}
 {helpb nwtopical##utilities:[NW-2.7] Utilities}
 
+
 {title:Title}
 
 {p2colset 9 20 23 2}{...}
@@ -203,7 +204,7 @@ The shipped libraries are the better choice when they load: a build with your ow
 The command works the same for every network type (see {help nwnetworktypes}).{p_end}
 
 
-{title:Example}
+{title:Examples}
 
 {pstd}
 New to nwcommands? The full install is two commands:
@@ -302,5 +303,11 @@ selectors as the normal network install ({opt ext} is accepted but does nothing,
 without {opt localcopy} - see {opt ext} above), so e.g. {cmd:nwinstall, localcopy dialog}
 copies only the dialog boxes.
 
+
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
 {hline}
-{pstd}{it:nwcommands version 3.43.0, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.43.1, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

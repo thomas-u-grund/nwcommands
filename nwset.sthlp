@@ -3,6 +3,7 @@
 {marker topic}
 {helpb nwtopical##import:[NW-2.2] Import/Export}
 
+
 {title:Title}
 
 {p2colset 9 17 23 2}{...}
@@ -209,8 +210,15 @@ variables defining the edges can also be {help string} variables.
 Here, there are also three relationships: (Peter => Thomas), (Tim => Peter) and (Mathilde => Thomas).
 
 {pstd}
-The following command declares such data as network data and gives the new network the name {it:mynet}:
+The following commands enter these data, declare them as network data and give the new network the name {it:mynet}:
 
+	{cmd:. nwclear}
+	{cmd:. clear}
+	{cmd:. input str8 fromid str6 toid value}
+	{txt}Peter    Thomas 1
+	Tim      Peter  3
+	Mathilde Thomas 2
+	{cmd:. end}
 	{cmd:. nwset fromid toid value, name(mynet) edgelist}
 
 {pstd}
@@ -368,6 +376,14 @@ package goldfish does with the {it:increment} of an event{p_end}
 {pstd}
 For example, this declares a snapshot network from three waves of ties:
 
+	{cmd:. nwclear}
+	{cmd:. clear}
+	{cmd:. input ego alter wave}
+	{txt}1 2 1
+	2 3 1
+	1 3 2
+	3 1 3
+	{cmd:. end}
 	{cmd:. nwset ego alter, time(wave) name(mynet)}
 
 {pstd}
@@ -380,6 +396,13 @@ the ties active at a given timepoint, usable with any {bf:nw*} command exactly l
 two-mode temporal network, declared exactly like an ordinary {bf:twomode} edgelist with a temporal
 option added:
 
+	{cmd:. nwclear}
+	{cmd:. clear}
+	{cmd:. input str5 person str6 organisation wave}
+	{txt}Anna  Choir  1
+	Ben   Choir  1
+	Anna  Chess  2
+	{cmd:. end}
 	{cmd:. nwset person organisation, twomode time(wave) name(mynet)}
 
 {pstd}
@@ -476,10 +499,16 @@ time per pair and take 80 GB each at 100,000 nodes.
 {synopt:{bf:r(nets)}}names of the networks in memory{p_end}
 
 
-{title:See also}
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
+
+{title:Also see}
 
 {p 4 4 2}{help nwattributes} (node attributes and the node order), {help nodeid}, {help nwname}, {help nwds}, {help nwload}, {help nwvalidate}, {help nwsummarize}, {help nw2fromedge}, {help nw2project} ({help nwproject}),
 {help nwattime}, {help nwintro##limits:feasible network sizes}{p_end}
 
 {hline}
-{pstd}{it:nwcommands version 3.43.0, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.43.1, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

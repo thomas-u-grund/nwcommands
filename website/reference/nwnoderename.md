@@ -64,10 +64,10 @@ The command works the same for every network type (see [nwnetworktypes](nwnetwor
 - **Scalars**
 - **r(success)** --- 1 if the node was renamed, 0 if *old_nwnode* was not found or *new_nwnode* is not a valid name
 
-## See also
+## Also see
 
 - [nwrename](nwrename), [nwname](nwname)
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

@@ -81,10 +81,10 @@ For a temporal network of more than 2,000 nodes the times (or the starts and end
 - **r(ties)** --- number of rows in the tie list of the static view (an undirected tie is stored as two rows, so this is twice the number of ties in the printed *Ties* line)
 - **r(at)** --- the timepoint sliced at
 
-## See also
+## Also see
 
 - [nwset](nwset), [nwsummarize](nwsummarize)
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

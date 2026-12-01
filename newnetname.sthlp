@@ -3,11 +3,13 @@
 {marker topic}
 {helpb nwtopical##concept:[NW-2.1] Concepts}
 
+
 {title:Title}
 
 {p2colset 9 22 24 2}{...}
 {p2col :newnetname {hline 2}}Name of a new network{p_end}
 {p2colreset}{...}
+
 
 {marker description}{...}
 {title:Description}
@@ -33,9 +35,15 @@ A {it:newnetname} is a new {it:{help netname}}, such as
 {phang}{cmd:. nwrandom 10, prob(.2) name(mynet)}{p_end}
 
 
-{title:See also}
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
+
+{title:Also see}
 
    {help netname}, {help nwoptions} (naming results: {opt name()}, {opt generate()}, {opt replace})
 
 {hline}
-{pstd}{it:nwcommands version 3.43.0, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.43.1, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

@@ -239,10 +239,10 @@ Granovetter, M. (1973). The strength of weak ties. *American Journal of Sociolog
 
 Zachary, W. (1977). An information flow model for conflict and fission in small groups. *Journal of Anthropological Research* 33, 452-473.
 
-## See also
+## Also see
 
 - [nwtabulate](nwtabulate), [nwexpand](nwexpand)
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

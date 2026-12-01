@@ -28,7 +28,7 @@ For example, for a directed network with 5 nodes, the commands displays the dist
 
 The command makes use of the normal `tabulate` command, hence, all *`tabulate1_options`* can be applied. This can be useful to extract the distribution of tie values for further calculation.
 
-## Example
+## Examples
 
 ```stata
 . nwwebuse gang, nwclear
@@ -51,10 +51,10 @@ Network:  gang      Directed: false
 - In the *gang* network, 1116 potential (undirected) co-offending ties are not realized, 182 ties have the value 1,
 - 92 ties have the value 2 and so on.
 
-## See also
+## Also see
 
 - [two-way nwtabulate](nwtab2), `tabulate`
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

@@ -165,10 +165,10 @@ This example shows that two individuals are more likely to be friends at time2 (
 - **e(pvalues)** --- matrix with QAP p-values, in the same column order as **e(b)**
 - **e(dsp_t)** --- with `qapspp`: the observed t statistics of the independent variables
 
-## See also
+## Also see
 
 - `nwergm`, [nwpermute](nwpermute)
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

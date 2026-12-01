@@ -1,6 +1,7 @@
 {smcl}
 {* *! 12jul2016: Thomas Grund}{...}
 
+
 {title:Title}
 
 {p2colset 9 20 23 2}{...}
@@ -78,7 +79,7 @@ The {opt plot} option draws the table with a built-in bar plot (the same plot th
 further options in {opt plotoptions()} are passed to {help twoway}. The built-in plot follows the idea and the look of Nick Cox's {cmd:tabplot} (SSC); thanks to N. J. Cox.
 
 
-{title:Example}
+{title:Examples}
 
 {pstd}
 This loads the Florentine {help netexample:data} and shows the overlap between
@@ -126,9 +127,15 @@ relationship.
 {synopt:{bf:r(col)}}the tie values of {it:netname2} (columns){p_end}
 
 
-{title:See also}
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
+
+{title:Also see}
 
 {p 4 4 2}{help nwtab1:one-way nwtabulate}, {help nwtab3:two-way nwtabulate attribute}, {help nwcorrelate}, {help nwqap}, {help tabulate}{p_end}
 
 {hline}
-{pstd}{it:nwcommands version 3.43.0, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.43.1, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

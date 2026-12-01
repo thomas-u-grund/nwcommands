@@ -3,6 +3,7 @@
 {marker topic}
 {helpb nwtopical##analysis_paths:[NW-2.6.6] Paths, flows and ego networks}
 
+
 {title:Title}
 
 {p2colset 9 21 22 2}{...}
@@ -83,9 +84,15 @@ Press. (ego-network density as used in structural holes analysis - see also {hel
 {help nwburt})
 
 
-{title:See also}
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
+
+{title:Also see}
 
 	{help nwdegree}, {help nwaltergen}, {help nwconstraint}, {help nwburt}, {help nwegoplot}
 
 {hline}
-{pstd}{it:nwcommands version 3.43.0, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.43.1, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

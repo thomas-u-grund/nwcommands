@@ -3,6 +3,7 @@
 {marker topic}
 {helpb nwtopical##analysis_centrality:[NW-2.6.1] Centrality}
 
+
 {title:Title}
 
 {p2colset 9 20 22 2}{...}
@@ -119,9 +120,15 @@ node) the command stops at once with r(484) and a message; option {opt force} ru
 	{cmd:. sum _closeness _farness _nearness}
 
 
-{title:See also}
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
+
+{title:Also see}
 
 	{help nwgeodesic}, {help nwpath}, {help nwgeodesic}, {help nwbetween}, {help nwdegree}, {help nwevcent}, {help nwkatz}
 
 {hline}
-{pstd}{it:nwcommands version 3.43.0, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.43.1, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

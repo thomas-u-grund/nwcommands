@@ -3,6 +3,7 @@
 {marker topic}
 {helpb nwtopical##analysis_statmodels:[NW-2.6.7] Statistical tests}
 
+
 {title:Title}
 
 {p2colset 9 21 22 2}{...}
@@ -175,6 +176,7 @@ replace the defaults.
 {phang2}{cmd:. nwwebuse florentine, nwclear}{p_end}
 {phang2}{cmd:. nwcug flomarriage, stat(nwclustering) rname(cluster_global) condition(degrees) reps(500) seed(3) plot export(cug.png, width(1200))}{p_end}
 
+
 {title:Stored results}
 
 {synoptset 20 tabbed}{...}
@@ -199,9 +201,15 @@ Anderson, B.S., Butts, C., Carley, K. (1999). The interaction of size and densit
 indices. {it:Social Networks} 21(3), 239-267.
 
 
-{title:See also}
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
+
+{title:Also see}
 
 	{help nwrandom}, {help nwdyads}, {help nwpermute}, {help nwqap}
 
 {hline}
-{pstd}{it:nwcommands version 3.43.0, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.43.1, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

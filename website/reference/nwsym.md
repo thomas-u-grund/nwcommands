@@ -89,10 +89,10 @@ With option `check`, `nwsym` stores the following in **r()**:
 - **r(is_symmetric)** --- "true" or "false"
 - **r(name)** --- name of the network
 
-## See also
+## Also see
 
 - [nwsymmetrize](nwsymmetrize) (an exact alias for this command)
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

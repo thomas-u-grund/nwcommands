@@ -59,10 +59,10 @@ The value of one cell of a network held as stored ties is read from the sparse i
 - **r(ego)** --- name of ego
 - **r(alter)** --- name of alter
 
-## See also
+## Also see
 
 - [nwreplace](nwreplace)
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

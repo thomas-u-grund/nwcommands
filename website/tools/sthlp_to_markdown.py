@@ -708,7 +708,7 @@ SECTION_ORDER = [
     "Supported network types",
     "Stored results",
     "References",
-    "See also",
+    "Also see",
 ]
 
 
@@ -768,7 +768,7 @@ def convert_file(path: Path):
     last = None
     for tm in re.finditer(r"\{title:([^}]*)\}", text):
         t = tm.group(1).strip()
-        if t.lower() in ("title", "syntax") or "{" in t:
+        if t.lower() in ("title", "syntax") or "{" in t or t.lower().startswith("compiled plugin"):
             continue
         if t.lower() in known:
             last = t.lower()

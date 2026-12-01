@@ -1,7 +1,8 @@
 {smcl}
-{* *! version 3.43.0  01dec2026}{...}
+{* *! version 3.43.1  01dec2026}{...}
 {marker topic}
 {helpb nwtopical##utilities:[NW-2.7] Utilities}
+
 
 {title:Title}
 
@@ -15,6 +16,7 @@
 {p 8 17 2}
 {cmd:nwversion}
 
+
 {title:Description}
 
 {pstd}
@@ -27,13 +29,21 @@ Versions follow semantic versioning (MAJOR.MINOR.PATCH). The current release is 
 its tag, for example
 {cmd:net install nwcommands, from("https://raw.githubusercontent.com/thomas-u-grund/nwcommands/v3.0.0/") replace}.
 
+
 {title:Stored results}
 
 {pstd}{cmd:nwversion} stores {cmd:r(version)} (for example {cmd:3.0.0}) and {cmd:r(date)} (for example {cmd:24oct2026}) in {cmd:r()}.
+
+
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
 
 {title:Author}
 
 {pstd}Thomas U. Grund, RWTH Aachen University{p_end}
 
 {hline}
-{pstd}{it:nwcommands version 3.43.0, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.43.1, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

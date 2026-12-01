@@ -35,6 +35,7 @@ When you make alterations to a Mata matrix derived from **nwtomata** you do not 
 The adjacency matrix of a network can also be displayed with:
 
 ```stata
+. nwwebuse florentine, nwclear
 . nwsummarize, mat
 ```
 Advanced programmers who might want to directly interact with the adjacency matrix of a network and not with a copy of it, see [advanced network programming](nwprogramming).
@@ -43,7 +44,7 @@ Advanced programmers who might want to directly interact with the adjacency matr
 
 The command works the same for every network type (see [nwnetworktypes](nwnetworktypes)).
 
-## Example
+## Examples
 
 ```stata
 . nwrandom 5, density(.2) name(net)
@@ -68,10 +69,10 @@ The command works the same for every network type (see [nwnetworktypes](nwnetwor
 - **r(adj)** --- Mata expression for the network's own matrix (see [nwtomatafast](nwtomatafast))
 - **r(netobj)** --- name of the Mata network object
 
-## See also
+## Also see
 
 - [nwtomatafast](nwtomatafast), [nwload](nwload), [nwsummarize](nwsummarize)
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

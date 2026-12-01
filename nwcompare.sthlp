@@ -3,11 +3,13 @@
 {marker topic}
 {helpb nwtopical##analysis_statmodels:[NW-2.6.7] Statistical tests}
 
+
 {title:Title}
 
 {p2colset 9 22 24 2}{...}
 {p2col :nwcompare {hline 2}}Compare the fit statistics of stored network models{p_end}
 {p2colreset}{...}
+
 
 {title:Syntax}
 
@@ -28,6 +30,7 @@
 {synopt:{opt coefopts(options)}}options passed to {helpb nwcoefplot}, for example {cmd:keep()} or {cmd:eform}{p_end}
 {synoptline}
 
+
 {title:Description}
 
 {pstd}
@@ -46,6 +49,7 @@ What is shown for each command:
 {phang2}{cmd:nwsaom}, {cmd:nwalaam}: these estimators (method of moments, Monte Carlo) do not store a likelihood, so only {it:N} and {it:k}, the number of coefficients in {cmd:e(b)}, appear.{p_end}
 {phang2}Other estimation commands: {cmd:e(ll)}, {cmd:e(aic)}, {cmd:e(bic)}; {it:k} is {cmd:e(rank)}, else {cmd:e(df_m)}, else the number of coefficients; AIC and BIC are computed from the log likelihood when not stored.{p_end}
 
+
 {title:Remarks}
 
 {pstd}
@@ -61,8 +65,10 @@ the block model last, or call {cmd:nwcompare} again after fitting it.
 With {opt graph}, {cmd:nwcompare} adds a graph of the coefficients (point estimates with confidence intervals, one colour for each model) of the models that have a coefficient vector, restricted to the
 coefficients that all of them share by name; the sample models in the example below share {cmd:edges}. Models of different kinds that share no coefficient give a note instead of a graph.
 
+
 {title:Examples}
 
+{phang2}{cmd:. nwwebuse florentine, nwclear}{p_end}
 {phang2}{cmd:. nwergm flomarriage, edges}{p_end}
 {phang2}{cmd:. estimates store m0}{p_end}
 {phang2}{cmd:. nwergm flomarriage, edges gwesp(.5)}{p_end}
@@ -75,6 +81,7 @@ coefficients that all of them share by name; the sample models in the example be
 {phang2}{cmd:. nwsbm flomarriage, maxblocks(4) seed(1)}{p_end}
 {phang2}{cmd:. nwcompare m0 m1 .}{p_end}
 
+
 {title:Stored results}
 
 {pstd}
@@ -85,10 +92,17 @@ coefficients that all of them share by name; the sample models in the example be
 {synopt:{cmd:r(names)}}names of the models{p_end}
 {synopt:{cmd:r(commands)}}estimation commands of the models{p_end}
 
+
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
+
 {title:Also see}
 
 {pstd}
 {help nwcoefplot}, {help nwergm}, {help nwsaom}, {help nwlsm}, {help nwsbm}, {help nwalaam}, {help estimates}
 
 {hline}
-{pstd}{it:nwcommands version 3.43.0, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.43.1, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

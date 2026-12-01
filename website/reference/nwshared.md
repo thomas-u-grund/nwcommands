@@ -40,7 +40,7 @@ This command calculates for each connected pair of nodes (i,j) the number of nod
 
 The two-step paths i -> k -> j are listed from the stored ties (the sum over k of in-degree times out-degree) and counted on the ties; no matrix is built.
 
-## Example
+## Examples
 
 ```stata
 . nwwebuse florentine, nwclear
@@ -48,10 +48,10 @@ The two-step paths i -> k -> j are listed from the stored ties (the sum over k o
 . nwplot flomarriage, edgecolor(shared) edgesize(shared) edgefactor(3)
 ```
 
-## See also
+## Also see
 
 - [nwsimmelian](nwsimmelian)
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

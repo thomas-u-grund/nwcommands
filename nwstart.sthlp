@@ -1,8 +1,9 @@
 {smcl}
-{* *! version 3.43.0  01dec2026}{...}
+{* *! version 3.43.1  01dec2026}{...}
 
 {phang}
 {help nwcommands:NW-4 start} {hline 2} Getting started
+
 
 {title:Contents}
 
@@ -128,5 +129,11 @@ The statistical model packages have their own tutorials: {browse "https://nwcomm
 Most commands also have a dialog box: after {cmd:nwinstall, all}, the {bf:Network Analysis} menu appears under
 {bf:User}.
 
+
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
 {hline}
-{pstd}{it:nwcommands version 3.43.0, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.43.1, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

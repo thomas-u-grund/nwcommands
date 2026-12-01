@@ -2,6 +2,7 @@
 {marker topic}
 {helpb nwtopical##programming:[NW-2.9] Programming}
 
+
 {title:Title}
 
 {p2colset 9 18 22 2}{...}
@@ -27,28 +28,35 @@ This can be useful, when you want to directly interact with the underlying adjac
 Caution is advised because the relevant meta-information is not updated when changing the adjacency matrix of a network. 
 
 
-
 {title:Network types}
 
 {pstd}
 The command works the same for every network type (see {help nwnetworktypes}).{p_end}
 
-{title:Example}
+
+{title:Examples}
 
 	{cmd:. nwrandom 5, density(.2) name(net)}
 	{cmd:. nwtomatafast net}
 	{cmd:. return list}
 
-	  
+
 {title:Stored results}
 
 {synoptset 20 tabbed}{...}
 {p2col 5 20 24 2: Macros}{p_end}
 {synopt:{bf:r(mata)}}Mata expression that refers to the network's own adjacency matrix{p_end}
 
-{title:See also}
+
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
+
+{title:Also see}
 
 	{help nwtomata}, {help nwload}, {help nwsummarize}
 
 {hline}
-{pstd}{it:nwcommands version 3.43.0, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.43.1, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

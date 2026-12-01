@@ -119,10 +119,10 @@ Rosvall, M., Bergstrom, C.T. (2008). Maps of random walks on complex networks re
 
 Raghavan, U.N., Albert, R., Kumar, S. (2007). Near linear time algorithm to detect community structures in large-scale networks. *Physical Review E* 76(3), 036106.
 
-## See also
+## Also see
 
 - [nwmodularity](nwmodularity), [nwcomponents](nwcomponents), [nwclustering](nwclustering)
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

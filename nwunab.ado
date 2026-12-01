@@ -12,6 +12,13 @@ program nwunab, rclass
 	local netlist `_temp'
 	
 	unw_defs
+	// with no network in memory the code below stopped with a Mata error (type mismatch)
+	local __nwu_all ""
+	capture mata: st_local("__nwu_all", `nws'.get_names())
+	if _rc | `"`__nwu_all'"' == "" {
+		di as err "{p 0 0 2}No network found. Declare or load one first (see {help nwset}, {help nwuse}).{p_end}"
+		exit `errNWsNotFound'
+	}
 	// Fast path: when every word is the exact name of a registered
 	// network (no wildcard, range or abbreviation), unab would return
 	// the words unchanged; the dataset round trip below costs O(number
@@ -64,7 +71,21 @@ program nwunab, rclass
 	if "`max'" == "max(.)" {
 		local max ""
 	}
-	unab unabnets : `netlist', `max' `min'
+	// unab speaks of variables: say which network is not there, and count networks
+	foreach w of local netlist {
+		capture unab __nwu_one : `w'
+		if _rc == 111 {
+			di as err "Network {bf:`w'} not found"
+			exit `errNWsNotFound'
+		}
+	}
+	capture unab unabnets : `netlist', `max' `min'
+	if _rc == 102 | _rc == 103 {
+		local __nwu_rc = _rc
+		di as err "too " cond(`__nwu_rc' == 102, "few", "many") " networks specified"
+		exit `__nwu_rc'
+	}
+	if _rc unab unabnets : `netlist', `max' `min'
 	// BUGFIX: was `word count "`unablist'"' - `unablist' is never
 	// populated by anything in this program (a typo for `unabnets',
 	// the local `unab' actually fills), so the quoted expression always

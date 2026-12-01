@@ -1,8 +1,9 @@
 {smcl}
-{* *! version 3.43.0  01dec2026}{...}
+{* *! version 3.43.1  01dec2026}{...}
 
 {phang}
 {help nwcommands:NW-1 intro} {hline 2} Introduction and concepts
+
 
 {title:Contents}
 
@@ -179,6 +180,7 @@ The web page {browse "https://nwcommands.org/nwcommands/size-limits/":How large 
 command, which commands are comfortable, workable or refused at 1,000 to 100,000 nodes. The help file of each command
 states its own limits.
 
+
 {marker limits_sparse}{...}
 {title:Commands that work on the ties}
 
@@ -187,6 +189,7 @@ Among others, {help nwfromedge}, {cmd:nwset, edgelist}, {help nwimport} type(edg
 {help nwcomponents}, {help nwclustering}, {help nwneighbor}, {help nwevcent}, {help nwpagerank}, {help nwrandomwalk},
 {help nwmaxflow}, {help nwmatching}, {help nwtriads}, {help nwburt}, {help nwsimmelian}, and {help nwtoedge} with
 {opt compress} do not build an {it:n}-by-{it:n} matrix.
+
 
 {marker limits_dense}{...}
 {title:Commands that need the full adjacency matrix}
@@ -216,6 +219,7 @@ r(484) on very large networks when the run would be long; their help files give 
 Where a command offers the option {opt force}, it runs in spite of such a guard. {help nwtostata} needs one Stata
 variable per node and is limited by the number of variables of your Stata flavor.
 
+
 {marker limits_combinatorial}{...}
 {title:Cohesion, factions, motifs, connectivity and exhaustive subgroup searches}
 
@@ -231,6 +235,7 @@ number of nodes, decides what is feasible: it can reach millions in a network of
 message (r(484)) when they find more than {opt maxplexes()} / {opt maxcliques()} sets (default 100,000), when the matrix
 would be too large, or after {opt maxtime()} seconds (default 60); {opt countonly} counts the sets without storing them
 and {opt nomatrix} keeps only the per-node variable and the counts.
+
 
 {marker limits_stata}{...}
 {title:Loading a network as Stata variables}
@@ -255,5 +260,11 @@ network's data into ordinary Stata commands.
 {pstd}
 These limits do not cover every shape of network; the help file of a command is the authority on it.
 
+
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
 {hline}
-{pstd}{it:nwcommands version 3.43.0, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.43.1, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

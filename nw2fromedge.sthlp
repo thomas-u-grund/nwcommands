@@ -3,6 +3,7 @@
 {marker topic}
 {helpb nwtopical##import:[NW-2.2] Import/Export}
 
+
 {title:Title}
 
 {p2colset 9 19 22 2}{...}
@@ -109,6 +110,7 @@ automatically; pass the {it:_nwmode} variable this command creates to {opt color
 {opt symbol()}) explicitly to tell the two node sets apart at a glance:
 
 	{cmd:. nwplot mynet, color(_nwmode)}
+
 
 {marker project_stat}{...}
 {marker project_level}{...}
@@ -217,9 +219,15 @@ Above 20,000 nodes in both modes together the command stops at once with r(484).
 A network of 20,000 nodes (13,333 + 6,667) needs about 3.4 GB.
 
 
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
+
 {title:Also see}
 	
 {p 4 4 2}{help nwfromedge} (whose own {opt twomode} option is an exact alias for this command), {help nw2project} ({help nwproject}), {help nw2set}{p_end}
 
 {hline}
-{pstd}{it:nwcommands version 3.43.0, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.43.1, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

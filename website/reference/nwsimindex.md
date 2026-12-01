@@ -85,10 +85,10 @@ Liben-Nowell, D., Kleinberg, J. (2007). The link-prediction problem for social n
 
 Adamic, L.A., Adar, E. (2003). Friends and neighbors on the Web. *Social Networks* 25(3), 211-230.
 
-## See also
+## Also see
 
 - [nwsimilar](nwsimilar), [nw2project](nw2project), [nwkcore](nwkcore), [nwburt](nwburt)
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

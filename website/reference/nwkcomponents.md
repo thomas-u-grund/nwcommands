@@ -88,10 +88,10 @@ Even, S. (1979). *Graph Algorithms*. Computer Science Press. (the vertex-splitti
 
 Wasserman, S., Faust, K. (1994). *Social Network Analysis: Methods and Applications*. Cambridge University Press. (k-components and structural cohesion)
 
-## See also
+## Also see
 
 - [nwcomponents](nwcomponents), [nwclique](nwclique), [nwkplex](nwkplex), [nwnclique](nwnclique), [nwnclan](nwnclan), [nwkcore](nwkcore)
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

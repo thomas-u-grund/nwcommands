@@ -53,4 +53,4 @@ Generate a variable indicating which dataset observations correspond to nodes in
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

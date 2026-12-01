@@ -3,6 +3,7 @@
 {marker topic}
 {helpb nwtopical##visualization:[NW-2.8] Visualization}
 
+
 {title:Title}
 
 {p2colset 9 15 22 2}{...}
@@ -35,29 +36,37 @@ given{p_end}
 {p2col:{opt ringopt}({help scatter##help connect_options:connect_options})} options for plotting the rings {p_end} 
 {p2col:{opt beamopt}({help scatter##help connect_options:connect_options})} options for plotting the beams {p_end} 
 
+
 {title:Description}
 {pstd}
 Displays results from hierarchical clustering (see {help nwhierarchy} or {help cluster}) as wheel dendrogram.
 The cluster levels must be nested in each other; when they are not, the command stops with error 459.
 An error of the graph itself (for example an option that {cmd:twoway} does not know) is shown and returned.{p_end}
-	
-		
+
 
 {title:Network types}
 
 {pstd}
 The command works the same for every network type (see {help nwnetworktypes}).{p_end}
 
-{title:Example}
+
+{title:Examples}
 
 	{cmd:. nwwebuse florentine, nwclear}
 	{cmd:. nwhierarchy flomarriage}
 	{cmd:. nwdendrogram _clus_1}
+
 
 {title:Stored results}
 
 {pstd}
 {cmd:nwdendrogram} stores no results of its own in {cmd:r()}.
 
+
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
 {hline}
-{pstd}{it:nwcommands version 3.43.0, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.43.1, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

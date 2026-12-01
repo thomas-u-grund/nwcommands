@@ -28,7 +28,7 @@ This can be useful, when you want to directly interact with the underlying adjac
 
 The command works the same for every network type (see [nwnetworktypes](nwnetworktypes)).
 
-## Example
+## Examples
 
 ```stata
 . nwrandom 5, density(.2) name(net)
@@ -41,10 +41,10 @@ The command works the same for every network type (see [nwnetworktypes](nwnetwor
 - **Macros**
 - **r(mata)** --- Mata expression that refers to the network's own adjacency matrix
 
-## See also
+## Also see
 
 - [nwtomata](nwtomata), [nwload](nwload), [nwsummarize](nwsummarize)
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

@@ -3,6 +3,7 @@
 {marker topic}
 {helpb nwtopical##analysis_centrality:[NW-2.6.1] Centrality}
 
+
 {title:Title}
 
 {p2colset 9 21 22 2}{...}
@@ -135,9 +136,15 @@ Everett, M.G., Borgatti, S.P. (2010). Induced, endogenous and exogenous centrali
 {it:Networks} 32(4), 339-344.
 
 
-{title:See also}
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
+
+{title:Also see}
 
 	{help nwdegree}, {help nwbetween}, {help nwcloseness}, {help nwevcent}, {help nwneighbor}
 
 {hline}
-{pstd}{it:nwcommands version 3.43.0, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.43.1, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

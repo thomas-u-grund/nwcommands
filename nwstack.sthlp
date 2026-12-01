@@ -3,6 +3,7 @@
 {marker topic}
 {helpb nwtopical##manipulation:[NW-2.5] Manipulation}
 
+
 {title:Title}
 
 {p2colset 9 18 20 2}{...}
@@ -43,20 +44,28 @@ network in {it:netlist}, for every node of the stacked network. If there are no 
 data, they must already have one observation per node, in the order of the stacked network.
 
 
-{title:Example}
+{title:Examples}
 
 {pstd}
 Two waves of three school classes are stacked into one network per wave, with a class variable:
 
-	{bf:. nwstack class1_w1 class2_w1 class3_w1, name(w1) group(class)}
-	{bf:. nwstack class1_w2 class2_w2 class3_w2, name(w2)}
-	{bf:. nwsaom, waves(w1 w2) groups(class) outdegree reciprocity}
+	{cmd:. nwwebuse czech, nwclear}
+	{cmd:. clear}
+	{cmd:. nwstack class1_w1 class2_w1 class3_w1, name(w1) group(class)}
+	{cmd:. nwstack class1_w2 class2_w2 class3_w2, name(w2)}
+	{cmd:. nwsaom, waves(w1 w2) groups(class) outdegree reciprocity}
 
 
 {title:Stored results}
 
 {pstd}
 {cmd:nwstack} stores in {cmd:r()}: {cmd:r(k)}, the number of networks stacked, and {cmd:r(N)}, the number of nodes of the stacked network.
+
+
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
 
 
 {title:Author}
@@ -66,4 +75,4 @@ Thomas U. Grund, RWTH Aachen University, thomas.u.grund@gmail.com
 {p_end}
 
 {hline}
-{pstd}{it:nwcommands version 3.43.0, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.43.1, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

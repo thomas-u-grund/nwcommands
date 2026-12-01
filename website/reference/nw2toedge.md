@@ -76,10 +76,10 @@ Build a small two-mode network (3 people x 2 events) and convert it to an edgeli
 . list
 ```
 
-## See also
+## Also see
 
 - [nw2fromedge](nw2fromedge), [nwtoedge](nwtoedge), [nwsave](nwsave)
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

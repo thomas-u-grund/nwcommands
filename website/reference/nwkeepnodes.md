@@ -98,10 +98,10 @@ Note the opposite default polarity between the two interfaces: [nwkeep](nwkeep) 
 
 `nwkeepnodes` works through [nwdropnodes](nwdropnodes): a network held as stored ties stays so.
 
-## See also
+## Also see
 
 - [nwdropnodes](nwdropnodes), [nwkeep](nwkeep), [nwdrop](nwdrop), [nwclear](nwclear)
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

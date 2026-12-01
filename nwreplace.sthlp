@@ -3,6 +3,7 @@
 {marker topic}
 {helpb nwtopical##manipulation:[NW-2.5] Manipulation}
 
+
 {title:Title}
 
 {p2colset 9 18 22 2}{...}
@@ -61,6 +62,7 @@ or the network becomes directed.
 Set all dyads x_ij of an existing network {it:mynet} to a constant: 
 
 {pmore}
+{bf:. nwrandom 5, prob(.3) name(mynet)}{break}
 {bf:. nwreplace mynet = 99}
 
 
@@ -143,6 +145,8 @@ one can use a network expression which performs element-by-element calculations:
 
 
 {marker conditions}	  
+
+
 {title: Network conditions}
 
 {pstd}
@@ -259,9 +263,15 @@ All network expressions, network subsetting and network conditions can be combin
 {synopt:{bf:r(valued)}}1 if the network is valued, 0 otherwise{p_end}
 
 
-{title:See also}
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
+
+{title:Also see}
 
 	{help nwreplacemat}, {help nwsync}, {help nwload}
 
 {hline}
-{pstd}{it:nwcommands version 3.43.0, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.43.1, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

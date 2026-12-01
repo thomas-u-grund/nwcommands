@@ -3,6 +3,7 @@
 {marker topic}
 {helpb nwtopical##generator:[NW-2.3] Generators}
 
+
 {title:Title}
 
 {p2colset 9 20 22 2}{...}
@@ -124,6 +125,7 @@ non-categorical variables. After generating a categorical variable {it:gender} a
 this would generate a homophily network where ties are less likely to exist between individuals with the same gender
 (effect size = -2) and more likely to exist between individuals who have similar (not the same) income (effect size = 0.5).
 
+	{cmd:. generate income = 10 * runiform()}
 	{cmd:. nwhomophily gender income, density(0.05) homophily(-2 0.5) mode(same absdistinv)}
 
 {pstd}
@@ -161,9 +163,15 @@ The tie probabilities are an {it:n}-by-{it:n} matrix and the ties are drawn with
 than 50,000,000 dyads), before any matrix is built.
 
 
-{title:See also}
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
+
+{title:Also see}
 
 	{help nwdyadprob}
 
 {hline}
-{pstd}{it:nwcommands version 3.43.0, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.43.1, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

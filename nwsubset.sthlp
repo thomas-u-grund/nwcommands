@@ -3,6 +3,7 @@
 {marker topic}
 {helpb nwtopical##manipulation:[NW-2.5] Manipulation}
 
+
 {title:Title}
 
 {p2colset 9 20 22 2}{...}
@@ -53,12 +54,12 @@ However, the last command does not copy the node labels of network {it:flomarria
 network expressions can be very complicated, no labels are copied. 
 
 
-
 {title:Network types}
 
 {pstd}
 {bf:Directed:}, {bf:Valued:}, {bf:Signed:} the ties and their values are kept. {bf:Two-mode:} yes - the flag, the
 modes and the level labels are kept for the remaining nodes. {bf:Temporal:} the events, times and intervals among the remaining nodes are kept. See {help nwnetworktypes}.{p_end}
+
 
 {title:Limits}
 
@@ -66,9 +67,16 @@ modes and the level labels are kept for the remaining nodes. {bf:Temporal:} the 
 A network held as stored ties keeps the ties between the remaining nodes without an {it:n}-by-{it:n} matrix. The same holds for {help nwdrop}, {help nwkeep},
 {help nwdropnodes} and {help nwkeepnodes}.
 
-{title:See also}
+
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
+
+{title:Also see}
 
 	{help nwgenerate}, {help nwduplicate}
 
 {hline}
-{pstd}{it:nwcommands version 3.43.0, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.43.1, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

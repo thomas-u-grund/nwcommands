@@ -3,6 +3,7 @@
 {marker topic}
 {helpb nwtopical##programming:[NW-2.9] Programming}
 
+
 {title:Title}
 
 {p2colset 9 20 22 2}{...}
@@ -57,9 +58,15 @@ One name per node goes into a Stata macro. When the {it:nodes} names do not fit 
 {synopt:{bf:r(validvars)}}list of valid Stata variables{p_end}
 
 
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
+
 {title:Also see}
 
    {help nwvalidate}, {help nwload}
 
 {hline}
-{pstd}{it:nwcommands version 3.43.0, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.43.1, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

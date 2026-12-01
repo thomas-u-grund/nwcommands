@@ -3,6 +3,7 @@
 {marker topic}
 {helpb nwtopical##visualization:[NW-2.8] Visualization}
 
+
 {title:Title}
 
 {p2colset 9 15 22 2}{...}
@@ -53,9 +54,15 @@ Animate two waves of a network (accepts exactly the same arguments as {help nwmo
 	{cmd:. nwmoviexy wave1 wave2, duration(400)}
 
 
-{title:See also}
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
+
+{title:Also see}
 
 	{help nwmovie}, {help nwplot}
 
 {hline}
-{pstd}{it:nwcommands version 3.43.0, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.43.1, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

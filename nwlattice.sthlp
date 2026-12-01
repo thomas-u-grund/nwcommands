@@ -3,6 +3,7 @@
 {marker topic}
 {helpb nwtopical##generator:[NW-2.3] Generators}
 
+
 {title:Title}
 
 {p2colset 8 18 22 2}{...}
@@ -44,12 +45,12 @@
 {synopt:{opth ntimes(int)}}number of networks to be generated; default = 1{p_end}
 {synopt:{opt noreplace}}reserved; has no effect (a network named in {opt name()} is only overwritten with {opt replace}){p_end}
 
+
 {title:Description}
 
 {pstd}
 {cmd:nwlattice} generates a lattice network. Each node is connected to maximally four other nodes. With options {it:xwrap} and {it:ywrap} 
 each node is connected to exactly four other nodes.
-
 
 
 {title:Network types}
@@ -58,6 +59,7 @@ each node is connected to exactly four other nodes.
 {bf:Directed:} the default; {opt undirected} makes an undirected lattice. {bf:Valued:} not applicable (the lattice is
 binary). {bf:Two-mode:} not applicable (the network is one-mode). {bf:Signed:} not applicable. See
 {help nwnetworktypes}.{p_end}
+
 
 {title:Examples}
 	
@@ -69,6 +71,7 @@ binary). {bf:Two-mode:} not applicable (the network is one-mode). {bf:Signed:} n
 	{cmd:. nwlattice 4 4, xwrap ywrap}
 	{cmd:. nwplot, layout(grid) label(_nwnode)}
 
+
 {title:Stored results}
 
 	{bf:nwlattice} stores the following in {bf:r()}:
@@ -77,9 +80,16 @@ binary). {bf:Two-mode:} not applicable (the network is one-mode). {bf:Signed:} n
 {p2col 5 20 24 2: Macros}{p_end}
 {synopt:{bf:r(netlist)}}list of new networks{p_end}
 
-{title:See also}
+
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
+
+{title:Also see}
 
 	{help nwpref}, {help nwrandom}, {help nwring}, {help nwsmall}
 
 {hline}
-{pstd}{it:nwcommands version 3.43.0, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.43.1, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

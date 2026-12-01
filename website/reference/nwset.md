@@ -141,9 +141,16 @@ stores information about three *ties* (1=>2), (2=>3) and (4=>2) among four uniqu
 ```
 Here, there are also three relationships: (Peter => Thomas), (Tim => Peter) and (Mathilde => Thomas).
 
-The following command declares such data as network data and gives the new network the name *mynet*:
+The following commands enter these data, declare them as network data and give the new network the name *mynet*:
 
 ```stata
+. nwclear
+. clear
+. input str8 fromid str6 toid value
+Peter    Thomas 1
+Tim      Peter  3
+Mathilde Thomas 2
+. end
 . nwset fromid toid value, name(mynet) edgelist
 ```
 To keep a node without ties (an isolate), give it a row of its own with the other identifier missing (`""` for string identifiers, `.` for numeric ones): the node is created, the row adds no tie. A row with both identifiers missing is ignored. For example, the rows `Anna Sophie` and `Fion ""` make a network of three nodes with one tie, *Fion* an isolate.
@@ -241,6 +248,14 @@ Time belongs to edges/ties, not to a separate network copy per timepoint. An edg
 For example, this declares a snapshot network from three waves of ties:
 
 ```stata
+. nwclear
+. clear
+. input ego alter wave
+1 2 1
+2 3 1
+1 3 2
+3 1 3
+. end
 . nwset ego alter, time(wave) name(mynet)
 ```
 A temporal network is otherwise a completely ordinary **nwset**-declared network - [nwsummarize](nwsummarize) shows its temporal metadata, and [nwattime](nwattime) produces an ordinary static network containing only the ties active at a given timepoint, usable with any **nw*** command exactly like any other network.
@@ -248,6 +263,13 @@ A temporal network is otherwise a completely ordinary **nwset**-declared network
 **time()**/**interval()**/**eventtime()** CAN be combined with **twomode** in the same call - a two-mode temporal network, declared exactly like an ordinary **twomode** edgelist with a temporal option added:
 
 ```stata
+. nwclear
+. clear
+. input str5 person str6 organisation wave
+Anna  Choir  1
+Ben   Choir  1
+Anna  Chess  2
+. end
 . nwset person organisation, twomode time(wave) name(mynet)
 ```
 **Saving, loading, importing and exporting.** [nwsave](nwsave), [nwuse](nwuse) and [nwwebuse](nwwebuse) keep a temporal network with all its times, its type and the names of its time variables, exactly. [nwexport](nwexport) with `type(edgelist)` writes one row per event (observation, interval) with the times, and [nwimport](nwimport) with the type option `eventtime`, `time` or `interval` reads such a list back; the other export formats cannot hold times and refuse unless `aggregate` is given. [nwtoedge](nwtoedge) with `time` lists the events as a data set. [nwduplicate](nwduplicate), [nwdropnodes](nwdropnodes), [nwkeepnodes](nwkeepnodes) and [nwsubset](nwsubset) keep the times of the nodes that remain. [nwload](nwload) and [nwsync](nwsync) work on the aggregated ties. A command that derives a new network from the ties of a temporal network ([nwsym](nwsym), [nwtranspose](nwtranspose), [nwdichotomize](nwdichotomize) and the like) gives a network that is not temporal; [nwattime](nwattime) gives the static network at a time.
@@ -288,11 +310,11 @@ Options `time()` and `interval()` keep the times as a list with one entry per ro
 - **Macros**
 - **r(nets)** --- names of the networks in memory
 
-## See also
+## Also see
 
 - [nwattributes](nwattributes) (node attributes and the node order), [nodeid](nodeid), [nwname](nwname), [nwds](nwds), [nwload](nwload), [nwvalidate](nwvalidate), [nwsummarize](nwsummarize), [nw2fromedge](nw2fromedge), [nw2project](nw2project) ([nwproject](nwproject)),
 - [nwattime](nwattime), [feasible network sizes](nwintro)
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

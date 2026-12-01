@@ -101,10 +101,10 @@ Fiedler, M. (1973). Algebraic connectivity of graphs. *Czechoslovak Mathematical
 
 von Luxburg, U. (2007). A tutorial on spectral clustering. *Statistics and Computing* 17(4), 395-416.
 
-## See also
+## Also see
 
 - [nwevcent](nwevcent), [nwcommunity](nwcommunity), [nwcomponents](nwcomponents), [nwkcomponents](nwkcomponents)
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

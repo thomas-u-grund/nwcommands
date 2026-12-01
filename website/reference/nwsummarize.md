@@ -134,10 +134,10 @@ Counts, minimum, maximum and density of a network held as stored ties are read f
 
 With a *netlist*, the results are those of the last network. The other results of [nwname](nwname) (for example **r(title)**, **r(modes)**, **r(mode1desc)**) are also left in **r()**; see its **Stored results**.
 
-## See also
+## Also see
 
 - [nwname](nwname), [nwdyads](nwdyads), [nwtriads](nwtriads)
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

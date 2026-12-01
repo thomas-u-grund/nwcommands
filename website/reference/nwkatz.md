@@ -76,10 +76,10 @@ Without `walks` the time grows with the number of nodes times the number of ties
 
 Katz, L. (1953). A New Status Index Derived from Sociometric Index. *Psychometrika*, 39-43.
 
-## See also
+## Also see
 
 - [nwcloseness](nwcloseness), [nwbetween](nwbetween), [nwdegree](nwdegree), [nwcloseness](nwcloseness), [nwevcent](nwevcent)
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

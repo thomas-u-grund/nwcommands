@@ -3,12 +3,14 @@
 {marker topic}
 {helpb nwtopical##concept:[NW-2.1] Concepts}
 
+
 {title:Title}
 
 {p2colset 9 22 24 2}{...}
 {p2col :netexample {hline 2}}Example network data sets{p_end}
 {p2colreset}{...}
 {hline}
+
 
 {title:Example networks}
 
@@ -48,6 +50,7 @@
         {it:The networkdata collection (not shipped)}
 
 {hline}
+
 
 {marker czech}
 {title:Czech school classes (czech)}
@@ -98,6 +101,7 @@ recoded and renamed, {it:class}, {it:pupil} and {it:nact} were added, and the in
 included.
 
 {hline}
+
 
 {marker glasgow}
 {title:Glasgow data}
@@ -168,6 +172,7 @@ Pearson, M., and P. West. 2003. Drifting Smoke Rings: Social Network Analysis an
 {pmore}
 Pearson, Michael, Steglich, Christian, and Snijders, Tom. Homophily and assimilation among sport-active adolescent substance users. Connections 27(1), 47-63. 2006.
 
+
 {marker hpotter}
 {title:Harry Potter data}
 
@@ -187,6 +192,7 @@ Goele Bossaert and Nadine Meidert have coded the support ties between 64 charact
 Goele Bossaert and Nadine Meidert (2013). 'We are only as strong as we are united, as weak as we are divided'. A dynamic analysis of the peer support networks in the Harry Potter books. Open Journal
 of Applied Sciences, Vol. 3 No. 2, pp. 174-185.
 http://dx.doi.org/10.4236/ojapps.2013.32024
+
 
 {marker kapferer}
 {title:Kapferer tailor shop data}
@@ -216,6 +222,7 @@ Distributed with R's own {cmd:ergm} package as {cmd:data(kapferer)} (part of the
 
 
 {hline}
+
 
 {marker klas12b}
 {title:Klas12b data (downloaded, not part of nwcommands)}
@@ -278,6 +285,7 @@ http://dx.doi.org/10.1016/j.socnet.2009.02.004.
 Steglich, Christian, and Knecht, Andrea (2009), Die statistische Analyse dynamischer Netzwerkdaten. In: Christian Stegbauer and Roger Häußling (Eds.), Handbuch der Netzwerkforschung, Wiesbaden (Verlag
 für Sozialwissenschaften).
 
+
 {marker s50}
 {title:s50 data}
 
@@ -311,6 +319,7 @@ Pearson, M., and P. West. 2003. Drifting Smoke Rings: Social Network Analysis an
 {pmore}
 Distributed with the RSiena software/package (part of the Siena/RSiena project,
 https://www.stats.ox.ac.uk/~snijders/siena/).
+
 
 {marker florentine}
 {title:Florentine data}
@@ -354,6 +363,7 @@ Padgett, John F. 1994. Marriage and Elite Structure in Renaissance Florence, 128
 {pmore}
 Breiger R. and Pattison P. (1986). Cumulated social roles: The duality of persons and their algebras, Social Networks, 8, 215-256.
 
+
 {marker gang}
 {title:Gang data}
 
@@ -389,6 +399,7 @@ Grund, T. and Densley, J. (2014) Ethnic Homophily and Triad Closure: Mapping Int
 
 {pmore}
 Grund, T. and Densley, J. (2012) Ethnic Heterogeneity in the Activity and Structure of a Black Street Gang. European Journal of Criminology, Vol. 9, Issue 3, pp. 388-406.
+
 
 {marker lazega}
 {title:Lazega lawyers data}
@@ -438,6 +449,7 @@ Networks, 19, 375-397.
 Distributed with R's own {cmd:ergm.multi} package as {cmd:data(Lazega)} (part of the Statnet
 Project).
 
+
 {marker sampson}
 {title:Sampson monastery data}
 
@@ -470,6 +482,7 @@ Sampson, S.F. (1969). Crisis in a Cloister. Unpublished doctoral dissertation, C
 Distributed with R's own {cmd:ergm} package as {cmd:data(samplk)}/{cmd:data(sampson)} (part of the
 Statnet Project).
 
+
 {marker usstates}
 {title:US states data}
 
@@ -480,6 +493,7 @@ Statnet Project).
 
 {pstd}
 A tie between two US states means they share a land border. 50 states, 107 border ties.
+
 
 {marker zachary}
 {title:Zachary karate club data}
@@ -508,6 +522,7 @@ of Anthropological Research, 33, 452-473.
 {pmore}
 Distributed with R's own {cmd:igraphdata} package as {cmd:data(karate)}.
 
+
 {marker davis}
 {title:Southern women (two-mode)}
 
@@ -529,6 +544,7 @@ Davis, A., Gardner, B. B., and Gardner, M. R. (1941). Deep South: A Social Anthr
 Caste and Class. Chicago: University of Chicago Press.
 
 {hline}
+
 
 {marker ftdirectors_se}
 {title:Company directors in Sweden (two-mode)}
@@ -559,6 +575,7 @@ In Cherifi, H. et al. (eds.), Complex Networks and Their Applications VIII, vol.
 
 {hline}
 
+
 {marker gahuku}
 {title:Gahuku-Gama tribes (signed)}
 
@@ -584,6 +601,7 @@ allied and which are enemies, not covered by the GPL-3 of this package, and are 
 citation of the sources. The ties come from the version distributed with the R package signnet.
 
 {hline}
+
 
 {marker senate114}
 {title:US Senate, signed co-sponsorship (signed)}
@@ -627,6 +645,7 @@ code.
 
 {hline}
 
+
 {marker manufacturing}
 {title:Manufacturing company emails (events)}
 
@@ -648,7 +667,7 @@ hierarchy (0 = CEO) and {it:division} the branch of the CEO that the employee be
 {cmd:label}, merge, then rename back:{p_end}
 
 {phang2}{cmd:. rename _nwnode label}{p_end}
-{phang2}{cmd:. merge 1:1 label using manufacturing_nodes, keep(master match) nogen}{p_end}
+{phang2}{cmd:. merge 1:1 label using "$nwwebpath/manufacturing_nodes.dta", keep(master match) nogen}{p_end}
 {phang2}{cmd:. rename label _nwnode}{p_end}
 
 {pstd}
@@ -677,6 +696,7 @@ The original data are released under CC0 1.0 (public-domain dedication,
 http://creativecommons.org/publicdomain/zero/1.0). Attribution is not required but is given here.
 
 {hline}
+
 
 {marker chesapeake}
 {title:Chesapeake Bay food web data}
@@ -714,6 +734,7 @@ source repository rebuild the file.
 {pmore}
 Baird, D. and Ulanowicz, R.E. (1989). The seasonal dynamics of the Chesapeake Bay ecosystem. Ecological Monographs, 59, 329-364.
 
+
 {marker macaque}
 {title:Macaque cortical network data}
 
@@ -743,6 +764,7 @@ covered by the GPL-3 of nwcommands.
 Negyessy, L., Nepusz, T., Kocsis, L., and Bazso, F. (2006). Prediction of the main cortical areas and connections involved in the tactile function of the visual cortex by network analysis. European
 Journal of Neuroscience, 23(7), 1919-1930.
 
+
 {marker usair}
 {title:US airports data}
 
@@ -764,6 +786,7 @@ the airports on a map, are in {bf:usmap} (not a network): {cmd:nwplot usair, nod
 
 {pmore}
 US Bureau of Transportation Statistics, as for {help netexample##usair_full:usair_full}.
+
 
 {marker usair_full}
 {title:Full US airport network (usair_full)}
@@ -799,6 +822,7 @@ remain available; {cmd:nwwebuse usair} now loads {it:usair_bts.nwdta}.
 
 {hline}
 
+
 {marker usmap}
 {title:US state outlines (usmap, a map)}
 
@@ -810,6 +834,7 @@ The borders of the 50 US states and the District of Columbia as lines, for drawi
 {pstd}
 Source and licence: US Census Bureau, cartographic boundary file {it:cb_2018_us_state_20m} (2018, scale 1:20,000,000); a work of the US federal government and so
 in the public domain. Converted with {cmd:spshape2dta}; Puerto Rico left out.
+
 
 {marker networkdata}{...}
 {title:The networkdata collection}
@@ -855,5 +880,11 @@ the package itself. It documents no licence or permission for the individual dat
 Schoch, D. (2022), {it:networkdata: Repository of Network Datasets}, doi:10.5281/zenodo.7189928, and the original source of each data set as
 {cmd:nwnetworkdata describe} {it:name} and the page {browse "https://nwcommands.org/datasets/schoch/":nwcommands.org/datasets/schoch} give it. See {help nwnetworkdata}.
 
+
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
 {hline}
-{pstd}{it:nwcommands version 3.43.0, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.43.1, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

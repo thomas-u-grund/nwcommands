@@ -3,6 +3,7 @@
 {marker topic}
 {helpb nwtopical##analysis_statmodels:[NW-2.6.7] Statistical tests}
 
+
 {title:Title}
 
 {p2colset 9 18 22 2}{...}
@@ -100,5 +101,11 @@ option {opt force} runs it anyway.
 {pstd}
 Jackson, M. and Wolinsky, A. (1996) A Strategic Model of Social and Economic Networks. {it:Journal of Economic Theory}, 71, pp. 44-74.
 
+
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
 {hline}
-{pstd}{it:nwcommands version 3.43.0, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.43.1, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

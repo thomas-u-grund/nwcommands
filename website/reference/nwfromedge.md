@@ -81,9 +81,16 @@ Here, there are also three relationships: (Peter => Thomas), (Tim => Peter) and 
 
 If a pair (fromid, toid) is listed in more than one row, the last of these rows gives the tie value, for numeric and string identifiers alike.
 
-The following command declares such data as network data:
+The following commands enter these data and declare them as network data:
 
 ```stata
+. nwclear
+. clear
+. input str8 fromid str6 toid value
+Peter    Thomas 1
+Tim      Peter  3
+Mathilde Thomas 2
+. end
 . nwfromedge fromid toid value, name(mynet)
 ```
 To keep a node without ties (an isolate), give it a row of its own with the other identifier missing (`""` for string identifiers, `.` for numeric ones): the node is created, the row adds no tie. A row with both identifiers missing is ignored. For example, the rows `Anna Sophie` and `Fion ""` make a network of three nodes with one tie, *Fion* an isolate.
@@ -130,4 +137,4 @@ This loads a network dataset from the internet and transforms the network *glasg
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

@@ -3,6 +3,7 @@
 {marker topic}
 {helpb nwtopical##analysis_centrality:[NW-2.6.1] Centrality}
 
+
 {title:Title}
 
 {p2colset 9 17 22 2}{...}
@@ -95,9 +96,15 @@ Bonacich, P. (1972). Factoring and weighting approaches to status scores and cli
 {it:Journal of Mathematical Sociology} 2(1), 113-120.
 
 
-{title:See also}
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
+
+{title:Also see}
 
 	{help nwcloseness}, {help nwbetween}, {help nwdegree}, {help nwcloseness}
 
 {hline}
-{pstd}{it:nwcommands version 3.43.0, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.43.1, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

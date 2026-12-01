@@ -92,10 +92,10 @@ Above 2,000 nodes the ties are written as a list, with the same draws as the mat
 
 Barabasi, A-L., Albert, R. (1999). Emergence of scaling in random networks. *Science* 286(54439), 509-512.
 
-## See also
+## Also see
 
 - [nwsmall](nwsmall), [nwrandom](nwrandom), [nwlattice](nwlattice), [nwring](nwring)
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

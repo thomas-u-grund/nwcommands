@@ -12,6 +12,7 @@
 {viewerjumpto "Network types" "nw2motifs##types"}{...}
 {viewerjumpto "References" "nw2motifs##references"}{...}
 
+
 {title:Title}
 
 {p2colset 5 18 20 2}{...}
@@ -250,10 +251,16 @@ networks. {it:Methods in Ecology and Evolution} 10: 695-701.
 Stouffer, D. B., M. Sales-Pardo, M. I. Sirer, and J. Bascompte. 2012. Evolutionary conservation of species' roles in food webs. {it:Science} 335: 1489-1492.
 
 
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
+
 {title:Also see}
 
 {psee}
 {help nwmotifs}, {help nw2set}, {help nw2nested}, {help nw2clustering}, {help nw2degree}, {help nwnetworktypes}
 
 {hline}
-{pstd}{it:nwcommands version 3.43.0, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.43.1, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

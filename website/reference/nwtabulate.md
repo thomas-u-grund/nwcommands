@@ -44,7 +44,7 @@ For example, for a directed network with 5 nodes, the commands displays the dist
 
 The command makes use of the normal `tabulate` command, hence, all *`tabulate1_options`* can be applied. This can be useful to extract the distribution of tie values for further calculation.
 
-## Example
+## Examples
 
 ```stata
 . nwwebuse gang, nwclear
@@ -74,52 +74,6 @@ The table of one network counts the dyads of each value without listing them, so
 With `attribute()` the permutation test acts on the stored ties of a network that is held that way. The test of two networks works on the matrices.
 
 Frequency weights of Stata stop at 2,147,483,647: a directed network of more than about 46,000 nodes (an undirected one of 65,000) has more dyads than that. The table is then written by `nwtabulate` itself (value, frequency, percent, cumulative percent; the options of `tabulate` are ignored).
-
-## Example
-
-```stata
-. nwwebuse gang, nwclear
-. nwtabulate gang
-
-Network:  gang      Directed: false
-```
-- gang c | Freq. Percent Cum.
-
-```stata
-------------+-----------------------------------
-          0 |      1,116       77.99       77.99
-          1 |        182       12.72       90.71
-          2 |         92        6.43       97.13
-          3 |         25        1.75       98.88
-          4 |         16        1.12      100.00
-------------+-----------------------------------
-      Total |      1,431      100.00
-```
-- In the *gang* network, 1116 potential (undirected) co-offending ties are not realized, 182 ties have the value 1,
-- 92 ties have the value 2 and so on.
-
-## Example
-
-```stata
-. nwwebuse gang, nwclear
-. nwtabulate gang
-
-Network:  gang      Directed: false
-```
-- gang c | Freq. Percent Cum.
-
-```stata
-------------+-----------------------------------
-          0 |      1,116       77.99       77.99
-          1 |        182       12.72       90.71
-          2 |         92        6.43       97.13
-          3 |         25        1.75       98.88
-          4 |         16        1.12      100.00
-------------+-----------------------------------
-      Total |      1,431      100.00
-```
-- In the *gang* network, 1116 potential (undirected) co-offending ties are not realized, 182 ties have the value 1,
-- 92 ties have the value 2 and so on.
 
 ## Stored results
 
@@ -152,7 +106,7 @@ The `plot` option draws the table with a built-in bar plot (the same plot the us
 
 The `plot` option draws the table with a built-in bar plot (the same plot the user-written `tabplot` draws; `tabplot` itself is not needed, and is not used even if it is installed). Any further options in `plotoptions()` are passed to `twoway`. The built-in plot follows the idea and the look of Nick Cox's `tabplot` (SSC); thanks to N. J. Cox.
 
-## See also
+## Also see
 
 - [two-way nwtabulate](nwtab2), `tabulate`
 
@@ -160,4 +114,4 @@ The `plot` option draws the table with a built-in bar plot (the same plot the us
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

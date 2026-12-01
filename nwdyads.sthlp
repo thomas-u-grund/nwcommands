@@ -3,6 +3,7 @@
 {marker topic}
 {helpb nwtopical##information:[NW-2.4] Information}
 
+
 {title:Title}
 
 {p2colset 9 16 22 2}{...}
@@ -118,6 +119,7 @@ replace the defaults.
 {phang2}{cmd:. nwwebuse florentine, nwclear}{p_end}
 {phang2}{cmd:. nwdyads flomarriage, plot export(dyads.png, width(1200))}{p_end}
 
+
 {title:Stored results}
 
 {synoptset 20 tabbed}{...}
@@ -132,9 +134,15 @@ replace the defaults.
 {synopt:{bf:r(netname)}}name of network (same as {bf:r(name)}){p_end}
 
 
-{title:See also}
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
+
+{title:Also see}
 
 	{help nwtriads}
 
 {hline}
-{pstd}{it:nwcommands version 3.43.0, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.43.1, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

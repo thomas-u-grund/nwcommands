@@ -4,6 +4,7 @@
 {phang}
 {help nwcommands:NW-5 programming} {hline 2} Network programming
 
+
 {title:Contents}
 
 {col 14}Section{col 31}Description
@@ -228,10 +229,16 @@ For example, {cmd:A = nwapi_matrix("flomarriage")} is an adjacency matrix withou
 (pitfall 1).
 
 
-{title:See also}
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
+
+{title:Also see}
 
 {pstd}
 {help nwapi}, {help nwprogramming##syntax:_nwsyntax}, {help nwtomata}, {help nwset}, {help nwfromedge}, {help nwunab}, {help nwerrorcodes}, {help nwinternals}
 
 {hline}
-{pstd}{it:nwcommands version 3.43.0, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.43.1, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

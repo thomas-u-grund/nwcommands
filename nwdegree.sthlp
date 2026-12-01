@@ -3,6 +3,7 @@
 {marker topic}
 {helpb nwtopical##analysis_centrality:[NW-2.6.1] Centrality}
 
+
 {title:Title}
 
 {p2colset 9 17 22 2}{...}
@@ -116,34 +117,15 @@ the size of the other mode, {opt raw} the count. {bf:Signed:} not checked. See {
 
 {pstd}This is the example used in Opsahl et al. (2010, Table 1):
 
-	{com}. nwclear
-	{com}. nwset, mat((.,4,4,0,0,0\
-		4,.,2,1,1,0\
-		4,2,.,0,0,0\
-		0,1,0,.,0,0\
-		0,1,0,0,.,7\
-		0,0,0,0,7,.)) undirected labs(A, B, C, D, E, F)
-{res}
-	{com}. qui nwdegree, alpha(0) generate(deg0)
-	. qui nwdegree, alpha(.5) generate(deg0_5)
-	. qui nwdegree, alpha(1) generate(deg1)
-	. qui nwdegree, alpha(1.5) generate(deg1_5)
+	{cmd:. nwclear}
+	{cmd:. mata: M = (0,4,4,0,0,0 \ 4,0,2,1,1,0 \ 4,2,0,0,0,0 \ 0,1,0,0,0,0 \ 0,1,0,0,0,7 \ 0,0,0,0,7,0)}
+	{cmd:. nwset, mat(M) undirected labs(A, B, C, D, E, F) name(opsahl)}
+	{cmd:. nwdegree opsahl, alpha(0) generate(deg0)}
+	{cmd:. nwdegree opsahl, alpha(.5) generate(deg0_5)}
+	{cmd:. nwdegree opsahl, alpha(1) generate(deg1)}
+	{cmd:. nwdegree opsahl, alpha(1.5) generate(deg1_5)}
+	{cmd:. list _nwnode deg*}
 
-	. list deg*
-{txt}
-     {c TLC}{hline 6}{c -}{hline 11}{c -}{hline 6}{c -}{hline 11}{c TRC}
-     {c |} {res}deg0      deg0_5   deg1      deg1_5 {txt}{c |}
-     {c LT}{hline 6}{c -}{hline 11}{c -}{hline 6}{c -}{hline 11}{c RT}
-  1. {c |} {res}   2           4      8          16 {txt}{c |}
-  2. {c |} {res}   4   5.6568542      8   11.313708 {txt}{c |}
-  3. {c |} {res}   2   3.4641016      6   10.392304 {txt}{c |}
-  4. {c |} {res}   1           1      1           1 {txt}{c |}
-  5. {c |} {res}   2           4      8          16 {txt}{c |}
-     {c LT}{hline 6}{c -}{hline 11}{c -}{hline 6}{c -}{hline 11}{c RT}
-  6. {c |} {res}   1   2.6457512      7    18.52026 {txt}{c |}
-     {c BLC}{hline 6}{c -}{hline 11}{c -}{hline 6}{c -}{hline 11}{c BRC}
-
-	
 {pstd}
 In the following example, the degree distributions for in- and outdegree are saved in Stata matrices {it:matindeg} and {it:matoutdeg}:
 
@@ -171,6 +153,7 @@ table, as always, and {opt name()}, {opt saving()}, {opt export()} and {opt ccdf
 {phang2}{cmd:. nwdegree glasgow1, generate(myout myin) replace plot export(degree.png, width(1000))}{p_end}
 {phang2}{cmd:. nwdegree glasgow1, generate(myout myin) replace plot ccdf name(ccdf)}{p_end}
 
+
 {title:Stored results}
 
 {synoptset 22 tabbed}{...}
@@ -193,9 +176,15 @@ These results are those of a one-mode network; for a two-mode network see {help 
 Tore Opsahl, Filip Agneessens, John Skvoretz (2010). Node centrality in weighted networks: Generalizing degree and shortest paths. {it:Social Networks} 32 (3), 245-251.
 
 
-{title:See also}
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
+
+{title:Also see}
 
    {help nwbetween}, {help nwcloseness}, {help nwclustering}, {help nwevcent}, {help nwkatz}
 
 {hline}
-{pstd}{it:nwcommands version 3.43.0, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.43.1, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

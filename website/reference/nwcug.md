@@ -120,10 +120,10 @@ Strona, G., Nappo, D., Boccacci, F., Fattorini, S., San-Miguel-Ayanz, J. (2014).
 
 Anderson, B.S., Butts, C., Carley, K. (1999). The interaction of size and density with graph-level indices. *Social Networks* 21(3), 239-267.
 
-## See also
+## Also see
 
 - [nwrandom](nwrandom), [nwdyads](nwdyads), [nwpermute](nwpermute), [nwqap](nwqap)
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

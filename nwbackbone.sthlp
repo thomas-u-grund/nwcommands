@@ -3,11 +3,13 @@
 {marker topic}
 {helpb nwtopical##manipulation:[NW-2.5] Manipulation}
 
+
 {title:Title}
 
 {p2colset 9 22 24 2}{...}
 {p2col :nwbackbone {hline 2}}Backbone extraction for valued networks and two-mode projections{p_end}
 {p2colreset}{...}
+
 
 {title:Syntax}
 
@@ -33,6 +35,7 @@
 {synoptline}
 {p 4 6 2}* {opt method()} is required.{p_end}
 
+
 {title:Description}
 
 {pstd}
@@ -52,6 +55,7 @@ Two kinds of input are handled.
 shared affiliations of every pair of nodes; the methods {cmd:sdsm}, {cmd:fdsm}, {cmd:fixedrow},
 {cmd:fixedcol} and {cmd:fixedfill} test each count against a null model of random two-mode networks.
 The backbone is a one-mode network of the nodes of the mode chosen with {opt project()}.{p_end}
+
 
 {title:Methods}
 
@@ -73,6 +77,7 @@ same degrees (Monte Carlo with curveball trades, Strona et al. 2014; the number 
 {synopt:{cmd:fixedrow}}Fixed row model (Neal, Domagalski and Sagan 2021): the row degrees are fixed; the shared affiliations follow a hypergeometric distribution.{p_end}
 {synopt:{cmd:fixedcol}}Fixed column model: the column degrees are fixed; refined normal approximation.{p_end}
 {synopt:{cmd:fixedfill}}Fixed fill model: only the total number of ties is fixed; exact distribution.{p_end}
+
 
 {title:Options}
 
@@ -114,6 +119,7 @@ multiple-testing correction the default is much larger. For exploratory work set
 {phang}
 {opt name(newname)} and {opt replace}: name of the network created; an existing network is only overwritten with {opt replace}.
 
+
 {title:Remarks}
 
 {pstd}
@@ -144,23 +150,6 @@ keeps the smaller p-value, as in R.
 {bf:Input.} {cmd:disparity}, {cmd:lans} and {cmd:mlf} need a valued network with non-negative values; a network with only the values 0 and 1 is refused, as in R. For a
 binary one-mode network see {help nwdichotomize} for the opposite direction (valued to binary at a fixed cutoff).
 
-{title:Stored results}
-
-{pstd}
-{cmd:nwbackbone} stores the following in {cmd:r()}:
-
-{synoptset 18 tabbed}{...}
-{p2col 5 18 22 2: Scalars}{p_end}
-{synopt:{cmd:r(nodes)}}number of nodes of the backbone network{p_end}
-{synopt:{cmd:r(ties_in)}}number of ties tested (pairs for an undirected network){p_end}
-{synopt:{cmd:r(ties)}}number of ties in the backbone{p_end}
-{synopt:{cmd:r(removed)}}percentage of the ties removed{p_end}
-{synopt:{cmd:r(alpha)}}the level{p_end}
-{synopt:{cmd:r(trials)}}number of random networks ({cmd:fdsm}){p_end}
-{p2col 5 18 22 2: Macros}{p_end}
-{synopt:{cmd:r(network)}}name of the input network{p_end}
-{synopt:{cmd:r(backbone)}}name of the backbone network{p_end}
-{synopt:{cmd:r(method)}, {cmd:r(mtc)}}options as used{p_end}
 
 {title:Examples}
 
@@ -179,6 +168,26 @@ binary one-mode network see {help nwdichotomize} for the opposite direction (val
 
 {pstd}Fixed degree sequence model with 2,000 random networks{p_end}
 {phang2}{cmd:. nwbackbone davis, method(fdsm) trials(2000) seed(1) name(persons_fdsm)}{p_end}
+
+
+{title:Stored results}
+
+{pstd}
+{cmd:nwbackbone} stores the following in {cmd:r()}:
+
+{synoptset 18 tabbed}{...}
+{p2col 5 18 22 2: Scalars}{p_end}
+{synopt:{cmd:r(nodes)}}number of nodes of the backbone network{p_end}
+{synopt:{cmd:r(ties_in)}}number of ties tested (pairs for an undirected network){p_end}
+{synopt:{cmd:r(ties)}}number of ties in the backbone{p_end}
+{synopt:{cmd:r(removed)}}percentage of the ties removed{p_end}
+{synopt:{cmd:r(alpha)}}the level{p_end}
+{synopt:{cmd:r(trials)}}number of random networks ({cmd:fdsm}){p_end}
+{p2col 5 18 22 2: Macros}{p_end}
+{synopt:{cmd:r(network)}}name of the input network{p_end}
+{synopt:{cmd:r(backbone)}}name of the backbone network{p_end}
+{synopt:{cmd:r(method)}, {cmd:r(mtc)}}options as used{p_end}
+
 
 {title:References}
 
@@ -206,6 +215,13 @@ Strona, G., D. Nappo, F. Boccacci, S. Fattorini and J. San-Miguel-Ayanz. 2014. A
 {phang}
 Zweig, K. A. and M. Kaufmann. 2011. A systematic approach to the one-mode projection of bipartite graphs. {it:Social Network Analysis and Mining} 1: 187-218.
 
+
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
+
 {title:Also see}
 
 {psee}
@@ -213,4 +229,4 @@ Zweig, K. A. and M. Kaufmann. 2011. A systematic approach to the one-mode projec
 {p_end}
 
 {hline}
-{pstd}{it:nwcommands version 3.43.0, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.43.1, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

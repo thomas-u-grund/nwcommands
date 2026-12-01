@@ -47,7 +47,7 @@ Only the cells that you name change: in an undirected network, also replace the 
 
 Set all dyads x_ij of an existing network *mynet* to a constant:
 
-**. nwreplace mynet = 99**
+**. nwrandom 5, prob(.3) name(mynet)**break **. nwreplace mynet = 99**
 
 ## Network expressions
 
@@ -120,10 +120,10 @@ Again, one can limit such a nwreplace command by using network subsetting. Furth
 - **r(symmetric)** --- 1 if the network's updated adjacency matrix is symmetric, 0 otherwise
 - **r(valued)** --- 1 if the network is valued, 0 otherwise
 
-## See also
+## Also see
 
 - [nwreplacemat](nwreplacemat), [nwsync](nwsync), [nwload](nwload)
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

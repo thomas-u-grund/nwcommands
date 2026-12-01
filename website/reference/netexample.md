@@ -347,7 +347,7 @@ These files are a derived subset, adapted by Thomas U. Grund: only the Senates o
 
 ```stata
 . rename _nwnode label
-. merge 1:1 label using manufacturing_nodes, keep(master match) nogen
+. merge 1:1 label using "$nwwebpath/manufacturing_nodes.dta", keep(master match) nogen
 . rename label _nwnode
 ```
 The emails were sent in a mid-sized manufacturing company between January and 30 September 2010 (*t* is the time in days since 1 January 2010, 00:00). Only the metadata are given (who wrote to whom and when), no content. This is a derived subset of the original data: only emails with exactly one recipient, and only the 154 employees whose supervisor is known, were kept; emails to oneself were removed and the employee identifiers were prefixed with *E*. The file is a large event history (144 actors); for a small subset, for example to try `nwrem` or `nwdynam`, keep the first two weeks with `keep if t < 14`: 2,738 emails among 129 employees.
@@ -459,4 +459,4 @@ The networks of Game of Thrones (`got`, one per season), 54 tennis networks (`at
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

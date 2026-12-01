@@ -3,11 +3,13 @@
 {marker topic}
 {helpb nwtopical##manipulation:[NW-2.5] Manipulation}
 
+
 {title:Title}
 
 {p2colset 9 20 22 2}{...}
 {p2col :nwdropnodes {hline 2}}Drop nodes from a network{p_end}
 {p2colreset}{...}
+
 
 {title:Syntax}
 
@@ -42,7 +44,8 @@ of a network (leaving zero) is not supported and errors clearly.
 
 {synoptline}
 {p2colreset}{...}
-	
+
+
 {title:Description}
 
 {pstd}
@@ -96,7 +99,6 @@ rows alone unless {bf:clean} is specified, while {cmd:nwdropnodes} rebuilds the 
 default unless {bf:netonly} is specified.
 
 
-
 {title:Network types}
 
 {pstd}
@@ -104,15 +106,23 @@ default unless {bf:netonly} is specified.
 {bf:Two-mode:} yes - the flag, the modes of the remaining nodes and the level labels are kept; if all nodes of one
 mode are dropped the network stays two-mode with an empty level. {bf:Temporal:} the events, times and intervals among the remaining nodes are kept (those of a dropped node are dropped with it). See {help nwnetworktypes}.{p_end}
 
+
 {title:Limits}
 
 {pstd}
 A network held as stored ties stays so: the ties between the remaining nodes are the new network. With 10 ties per node, 20,000 nodes need about 0.3 GB.
 The node labels of the remaining network are passed on in Mata.
 
-{title:See also}
+
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
+
+{title:Also see}
    
    {help nwkeepnodes}, {help nwdrop}, {help nwclear}, {help nwkeep}
 
 {hline}
-{pstd}{it:nwcommands version 3.43.0, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.43.1, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

@@ -107,10 +107,10 @@ A network held as stored ties is counted from its ties (each tie is matched with
 - **r(name)** --- name of network
 - **r(netname)** --- name of network (same as **r(name)**)
 
-## See also
+## Also see
 
 - [nwtriads](nwtriads)
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

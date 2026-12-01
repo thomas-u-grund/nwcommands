@@ -3,6 +3,7 @@
 {marker topic}
 {helpb nwtopical##analysis_positions:[NW-2.6.4] Positions, roles and similarity}
 
+
 {title:Title}
 
 {p2colset 9 17 23 2}{...}
@@ -51,15 +52,21 @@ The two-step paths i -> k -> j are listed from the stored ties (the sum over k o
 ties; no matrix is built.
 
 
-{title:Example}
+{title:Examples}
 
 		{cmd:. nwwebuse florentine, nwclear}
 		{cmd:. nwshared flomarriage, name(shared)}
 		{cmd:. nwplot flomarriage, edgecolor(shared) edgesize(shared) edgefactor(3)}
 
 
-{title:See also}
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
+
+{title:Also see}
 	{help nwsimmelian}
 
 {hline}
-{pstd}{it:nwcommands version 3.43.0, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.43.1, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

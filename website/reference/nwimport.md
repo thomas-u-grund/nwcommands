@@ -124,8 +124,19 @@ The list does not say whether a network is directed. A list with each tie of an 
 
 **Edge lists with times.** The options `eventtime`, `time` and `interval` read a list that holds times, as written by [nwexport](nwexport) for a temporal network: *ego alter* [*value*] *time*, or *ego alter* [*value*] *start end* for `interval`; the value column is there when the list has one column more. The columns must be numeric where they hold times and values. The network is declared as [nwset](nwset) declares it with `eventtime()`, `time()` or `interval()`, one row per event or observation, and keeps the direction given by `directed` or `undirected` (the direction is not detected for a list with times). A list with a value and a time has four columns and is refused without one of the options.
 
+The example first writes a small file with three events, *sender receiver time*, and then reads it.
+
 ```stata
-. nwimport calls.txt, type(edgelist, eventtime directed) name(calls)
+. nwclear
+. clear
+. input str5 ego str5 alter time
+Anna  Ben   1
+Ben   Carl  2
+Anna  Carl  5
+. end
+. export delimited using nwexample_calls.txt, delimiter(" ") novarnames replace
+. clear
+. nwimport nwexample_calls.txt, type(edgelist, eventtime directed) name(calls)
 ```
 
 ## Import compressed edgelist
@@ -142,4 +153,4 @@ This imports networks in compressed edgelist format. As delimiter "," is allowed
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

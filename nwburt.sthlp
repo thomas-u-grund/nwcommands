@@ -3,6 +3,7 @@
 {marker topic}
 {helpb nwtopical##analysis_positions:[NW-2.6.4] Positions, roles and similarity}
 
+
 {title:Title}
 
 {p2colset 9 17 23 2}{...}
@@ -149,6 +150,7 @@ advice that ego seeks (ego's own options), {opt direction(in)} those among the p
 On an {bf:undirected} network the option has no effect (all three values are accepted and give the same results; the line about directed networks is not printed).
 Any other value stops the command with error 198. The stored result {cmd:r(direction)} holds the value.
 
+
 {title:Network types}
 
 {pstd}
@@ -211,9 +213,15 @@ Burt, R. S. (1992). {it:Structural Holes: The Social Structure of Competition}. 
 University Press.
 
 
-{title:See also}
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
+
+{title:Also see}
 
 	{help nwconstraint}, {help nwbridges}
 
 {hline}
-{pstd}{it:nwcommands version 3.43.0, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.43.1, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

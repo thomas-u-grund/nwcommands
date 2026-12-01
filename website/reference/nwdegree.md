@@ -88,31 +88,13 @@ This is the example used in Opsahl et al. (2010, Table 1):
 
 ```stata
 . nwclear
-. nwset, mat((.,4,4,0,0,0\
-              4,.,2,1,1,0\
-              4,2,.,0,0,0\
-              0,1,0,.,0,0\
-              0,1,0,0,.,7\
-              0,0,0,0,7,.)) undirected labs(A, B, C, D, E, F)
-
-. qui nwdegree, alpha(0) generate(deg0)
-. qui nwdegree, alpha(.5) generate(deg0_5)
-. qui nwdegree, alpha(1) generate(deg1)
-. qui nwdegree, alpha(1.5) generate(deg1_5)
-
-. list deg*
-
-   +-------------------------------------+
-   | deg0      deg0_5   deg1      deg1_5 |
-   |-------------------------------------|
-1. |    2           4      8          16 |
-2. |    4   5.6568542      8   11.313708 |
-3. |    2   3.4641016      6   10.392304 |
-4. |    1           1      1           1 |
-5. |    2           4      8          16 |
-   |-------------------------------------|
-6. |    1   2.6457512      7    18.52026 |
-   +-------------------------------------+
+. mata: M = (0,4,4,0,0,0 \ 4,0,2,1,1,0 \ 4,2,0,0,0,0 \ 0,1,0,0,0,0 \ 0,1,0,0,0,7 \ 0,0,0,0,7,0)
+. nwset, mat(M) undirected labs(A, B, C, D, E, F) name(opsahl)
+. nwdegree opsahl, alpha(0) generate(deg0)
+. nwdegree opsahl, alpha(.5) generate(deg0_5)
+. nwdegree opsahl, alpha(1) generate(deg1)
+. nwdegree opsahl, alpha(1.5) generate(deg1_5)
+. list _nwnode deg*
 ```
 In the following example, the degree distributions for in- and outdegree are saved in Stata matrices *matindeg* and *matoutdeg*:
 
@@ -152,10 +134,10 @@ These results are those of a one-mode network; for a two-mode network see [nw2de
 
 Tore Opsahl, Filip Agneessens, John Skvoretz (2010). Node centrality in weighted networks: Generalizing degree and shortest paths. *Social Networks* 32 (3), 245-251.
 
-## See also
+## Also see
 
 - [nwbetween](nwbetween), [nwcloseness](nwcloseness), [nwclustering](nwclustering), [nwevcent](nwevcent), [nwkatz](nwkatz)
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

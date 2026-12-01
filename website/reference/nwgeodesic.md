@@ -102,7 +102,7 @@ The distances of all pairs of nodes are an *n*-by-*n* matrix; two matrices are h
 
 Weighted distances are computed at any size by the native plugin; on a platform without it a valued network of more than 100 nodes stops with an error unless `force` (slow Mata routine) or `binary` is given.
 
-## Example
+## Examples
 
 ```stata
 . nwwebuse florentine, nwclear
@@ -176,10 +176,10 @@ Opsahl, T., Agneessens, F. and Skvoretz, J. (2010). Node centrality in weighted 
 
 Newman, M. E.J. (2001). Scientific collaboration networks. II. Shortest paths, weighted networks, and centrality. *Physical Review E* 64, 016132.
 
-## See also
+## Also see
 
 - [nwcloseness](nwcloseness), [nwreach](nwreach), [nwpath](nwpath), [nwcomponents](nwcomponents)
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

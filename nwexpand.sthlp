@@ -3,6 +3,7 @@
 {marker topic}
 {helpb nwtopical##generator:[NW-2.3] Generators}
 
+
 {title:Title}
 
 {p2colset 9 18 22 2}{...}
@@ -160,7 +161,6 @@ of a friendship tie did sport at wave1.
 	{cmd:. nwwebuse glasgow, nwclear}
 	{cmd:. nwexpand sport1, mode(sender) network(glasgow1)}
 	{cmd:. nwplot glasgow1, edgecolor(sender_sport1)}
-	
 
 
 {marker missing}{...}
@@ -186,6 +186,7 @@ Builds a new one-mode network from a node attribute. {bf:Directed:} undirected f
 {bf:Two-mode:} not applicable. {bf:Signed:} {opt mode(dist)} and {opt mode(distinv)} can give negative values. See
 {help nwnetworktypes}.{p_end}
 
+
 {title:Limits}
 
 {pstd}
@@ -196,9 +197,16 @@ The expanded network is built row by row (one {it:n}-by-{it:n} matrix):
 The result is a network with a tie for every pair of nodes. Above about 27,000 nodes (12 GB) the command stops at once with r(484); expand a part of the nodes ({opt nodes()} or {opt if}), or use
 {opt force}.
 
-{title:See also}
+
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
+
+{title:Also see}
 
 	{help nwcorrelate}
 
 {hline}
-{pstd}{it:nwcommands version 3.43.0, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.43.1, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

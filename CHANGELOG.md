@@ -4,6 +4,22 @@ All notable changes to the nwcommands core package. The format follows [Keep a C
 versions follow [Semantic Versioning](https://semver.org/). The model families have their own packages and changelogs
 (`nwsaom`, `nwergm`, `nwdynam`, `nwrem`, `nwalaam`, `nwsbm`, `nwlsm`).
 
+## [3.43.1] - 2026-12-01
+
+**Summary.** Help files, and clearer messages for networks that are not there. No results change.
+
+### Fixed
+
+- The examples in the help files run on their own: each help file's examples work from top to bottom in a new session,
+  loading or creating the data they use. Lines that open a viewer window, make a movie or install something still need you.
+- The help files end with the same headings in the same order, and each points to the compiled plugin and Mata library,
+  the documentation and the installed version (see `help nwcommands`).
+- Clearer messages when a network is not there. With no network in memory, a list of networks (for example
+  `nwsaom, waves(c1 c2)`) stopped with a Mata error, "type mismatch", and `nwds` said "Network _all not found": both
+  now say "No network found". A misspelled name in a list was reported as "variable not found" (r(111)); the message now
+  names the network, with r(482), as other commands do. `nwunab` says "too few/many networks specified" instead of
+  speaking of variables.
+
 ## [3.43.0] - 2026-12-01
 
 **Summary.** `nwreplace` can select cells by node names. No results change.

@@ -78,10 +78,10 @@ This example generates a ring lattice first (*mynet*), but then replaces the adj
 - **Scalars**
 - **r(directed)** --- 1 if the new matrix is not symmetric (the network is then directed), 0 if it is symmetric (the network is then set to undirected)
 
-## See also
+## Also see
 
 - [nwreplace](nwreplace)
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

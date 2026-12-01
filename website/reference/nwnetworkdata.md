@@ -110,11 +110,10 @@ The tie list of that network, with the surface of each match
 ```stata
 . nwnetworkdata edges atp_1, clear
 ```
-Use a local clone of the repository (no download)
+Use a local clone of the repository (no download), with the path of its *data* folder on your computer:
 
-```stata
-. nwnetworkdata source set "C:/data/networkdata/data"
-```
+- `nwnetworkdata source set` `"`*path/to/networkdata/data*`"`
+
 Convert with R instead of the reader without R
 
 ```stata
@@ -123,9 +122,7 @@ Convert with R instead of the reader without R
 
 Name of Rscript, if it is not found
 
-```stata
-. global nwnd_rscript "C:/Program Files/R/R-4.3.0/bin/Rscript.exe"
-```
+- `global nwnd_rscript "`*path/to/Rscript*`"`
 
 ## Stored results
 
@@ -138,10 +135,10 @@ Name of Rscript, if it is not found
 
 `nwnetworkdata list` stores `r(n_objects)` and `r(n_networks)`.
 
-## See also
+## Also see
 
 - [nwwebuse](nwwebuse), [netexample](netexample), [nwfromedge](nwfromedge), [nwimport](nwimport), [nwset](nwset)
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

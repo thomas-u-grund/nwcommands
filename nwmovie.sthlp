@@ -3,6 +3,7 @@
 {marker topic}
 {helpb nwtopical##visualization:[NW-2.8] Visualization}
 
+
 {title:Title}
 
 {p2colset 9 15 22 2}{...}
@@ -169,6 +170,7 @@ text happens to be.
 followed by {bf:-sine}, {bf:-quad}, {bf:-cubic}, {bf:-quart}, {bf:-quint}, {bf:-expo} or {bf:-circ}. Also
 {bf:spring()} and {bf:cubic-bezier()}. {opt duration()}, {opt speed()} and {opt window()} must be positive.
 
+
 {marker export}{...}
 {title:Remarks}
 
@@ -281,11 +283,17 @@ The same movie written to a video file and to an animated GIF, two seconds per t
 	{cmd:. nwmovie chatlog, window(5) speed(2)}
 
 
-{title:See also}
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
+
+{title:Also see}
 
 	{help nwplot}
 	{help nwrem}
 	{help nwset}
 
 {hline}
-{pstd}{it:nwcommands version 3.43.0, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.43.1, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

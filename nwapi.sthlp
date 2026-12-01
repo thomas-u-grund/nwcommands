@@ -3,11 +3,13 @@
 {marker topic}
 {helpb nwtopical##utilities:[NW-2.7] Utilities}
 
+
 {title:Title}
 
 {p2colset 9 17 19 2}{...}
 {p2col :nwapi {hline 2}}Mata functions to read networks{p_end}
 {p2colreset}{...}
+
 
 {title:Syntax}
 
@@ -35,6 +37,7 @@
 {p 8 16 2}{cmd:nwapi_inneighbors(}{it:name}{cmd:,} {it:node}{cmd:)}{p_end}
 {p 8 16 2}{cmd:nwapi_nodeid(}{it:name}{cmd:,} {it:label}{cmd:)}{p_end}
 
+
 {title:Description}
 
 {pstd}
@@ -55,6 +58,7 @@ in the syntax diagram mean that {it:name} can be left out.
 For writing whole commands see {help nwprogramming}. {help nwtomata} is the command-line way to copy a network into a
 Mata matrix.
 
+
 {title:Stability}
 
 {pstd}
@@ -71,6 +75,7 @@ other functions can change in any release without notice. Do not use them in cod
 {pstd}
 {cmd:nwapi_version()} returns the generation of the interface as a whole number ({cmd:1} for nwcommands 3.x); test it in a
 program that needs the functions: {cmd:assert(nwapi_version() >= 1)}. {help nwversion} shows the version of the package.
+
 
 {title:Conventions}
 
@@ -96,6 +101,7 @@ dyads inside a mode, where no tie can exist, are 0.
 {phang}
 {bf:Orientation.} Vectors with one value per node or per network are column vectors; a matrix has the senders in its rows and
 the receivers in its columns.
+
 
 {title:The functions}
 
@@ -157,6 +163,7 @@ undirected network a tie is listed once, with the smaller node number first (so 
 upper triangle of the matrix); in a directed network every arc is listed. A network without ties gives a matrix of 0 rows and 3
 columns. It is the right way to read large networks.
 
+
 {title:Errors}
 
 {pstd}
@@ -172,6 +179,7 @@ The functions check their arguments and stop with the return codes of {help nwer
 {pstd}
 Use {cmd:capture} to catch them: {cmd:capture mata: nwapi_nodes("friends")} followed by {cmd:if _rc == 482 ...}. Mata itself stops
 with r(3200) or r(3250) if an argument has the wrong size or type (a vector for {it:name}, a number for {it:label}).
+
 
 {title:Examples}
 
@@ -208,10 +216,17 @@ with r(3200) or r(3250) if an argument has the wrong size or type (a vector for 
 	{cmd:. capture mata: nwapi_nodes("nonetwork")}
 	{cmd:. display _rc}
 
-{title:See also}
+
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
+
+{title:Also see}
 
 {pstd}
 {help nwprogramming}, {help nwtomata}, {help nwset}, {help nwerrorcodes}, {help nwversion}
 
 {hline}
-{pstd}{it:nwcommands version 3.43.0, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.43.1, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

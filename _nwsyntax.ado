@@ -98,7 +98,14 @@ program _nwsyntax
 				}
 			}
 		}
-		if "`anything'" == "" di "{err}No network found. Declare or load one first (see {help nwset}, {help nwuse})."
+		// "_all" with nothing in memory (nwds, nwsummarize _all, ...) is the same case as no name at all
+		local __nwsx_none 0
+		if "`anything'" == "_all" {
+			local __nwsx_names ""
+			capture mata: st_local("__nwsx_names", `nws'.get_names())
+			if _rc | `"`__nwsx_names'"' == "" local __nwsx_none 1
+		}
+		if "`anything'" == "" | `__nwsx_none' di "{err}No network found. Declare or load one first (see {help nwset}, {help nwuse})."
 		else di "{err}Network {bf:`anything'} not found"
 	    exit `errNWsNotFound'
 	}

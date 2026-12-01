@@ -78,10 +78,10 @@ The adjacency matrix with the nodes ordered by faction, the factions as blocks (
 
 Borgatti, S.P., Everett, M.G., Freeman, L.C. (2002). *UCINET for Windows: Software for Social Network Analysis*. Analytic Technologies. (Factions routine)
 
-## See also
+## Also see
 
 - [nwcoreperiphery](nwcoreperiphery), [nwcommunity](nwcommunity), [nwconcor](nwconcor), [nwlambda](nwlambda)
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

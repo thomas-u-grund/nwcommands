@@ -129,10 +129,10 @@ This example shows, e.g. that in the *glasgow3* network, there are 12 triads whe
 - **Macros**
 - **r(name)** --- name of the network (alias: **r(netname)**)
 
-## See also
+## Also see
 
 - [nwdyads](nwdyads)
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

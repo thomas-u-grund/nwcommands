@@ -5,6 +5,7 @@
 {cmd:help animate}
 {hline}
 
+
 {title:Title}
 
 {p2colset 5 20 22 2}{...}
@@ -54,5 +55,11 @@ computer.
 {cmd:  {c )-}}
 {cmd:. animate lifemovie, graphs(_all)}
 
+
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
 {hline}
-{pstd}{it:nwcommands version 3.43.0, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.43.1, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

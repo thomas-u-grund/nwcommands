@@ -91,7 +91,7 @@ The structure of the network remains exactly the same, however, the nodes have a
 
 A network held as stored ties is relabelled tie by tie, with the same permutation for the same seed.
 
-## Example
+## Examples
 
 ```stata
 . nwclear
@@ -101,10 +101,10 @@ A network held as stored ties is relabelled tie by tie, with the same permutatio
 . nwplot mynet, lab layout(circle)
 ```
 
-## See also
+## Also see
 
 - [nwqap](nwqap), [nwcorrelate](nwcorrelate)
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

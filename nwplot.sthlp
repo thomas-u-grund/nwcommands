@@ -3,6 +3,7 @@
 {marker topic}
 {helpb nwtopical##visualization:[NW-2.8] Visualization}
 
+
 {title:Title}
 
 {p2colset 9 15 22 2}{...}
@@ -317,9 +318,14 @@ browser tab. Two buttons in the browser save the edits as CSV files; feed them b
 with {opt importcoords()} (paired with {opt nodexy()}, same matched-pair idea as {opt generate()}/
 {opt nodexy()} above) and {opt edgeimport()}:
 
+	{cmd:. nwwebuse florentine, nwclear}
 	{cmd:. nwplot flomarriage, generate(x y) color(wealth) interactive}
-	{cmd:. * drag nodes / edit the legend in the browser, then save both CSVs, then:}
-	{cmd:. nwplot flomarriage, nodexy(x y) importcoords("nodes.csv") edgeimport("edges.csv") color(wealth)}
+
+{pstd}
+Drag nodes or edit the legend in the browser and save both CSV files. Then this command, with the names of your two
+files, draws the graph in Stata. It needs the saved files, so it does not run before that step:{p_end}
+
+	{cmd:nwplot flomarriage, nodexy(x y) importcoords("nodes.csv") edgeimport("edges.csv") color(wealth)}
 
 {pstd}
 {marker pictograms}{...}
@@ -613,8 +619,14 @@ For all commands at network sizes of 1,000 to 100,000 nodes see the web page {br
 {synopt:{bf:r(modesymbols)}}1 if the two modes of a two-mode network got their own symbols{p_end}
 
 
-{title:See also}
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
+
+{title:Also see}
 		{help nwplotmatrix}, {help nwegoplot}, {help nwmovie}, {help netexample}
 
 {hline}
-{pstd}{it:nwcommands version 3.43.0, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.43.1, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

@@ -3,11 +3,13 @@
 {marker topic}
 {helpb nwtopical##analysis_other:[NW-2.6.8] Other analysis tools}
 
+
 {title:Title}
 
 {p2colset 9 23 25 2}{...}
 {p2col :nwdiffuse {hline 2}}Diffusion and contagion on a network: exposure, thresholds, adoption curve, hazard data, simulation{p_end}
 {p2colreset}{...}
+
 
 {title:Syntax}
 
@@ -60,6 +62,7 @@ where {it:when} says who adopts when, either
 {synopt:{opt seed(#)}}random-number seed{p_end}
 {synopt:{opt valued}, {opt incoming}, {opt self}, {opt replace}}as above{p_end}
 {synoptline}
+
 
 {title:Description}
 
@@ -125,6 +128,7 @@ network. The simulation stops early when nobody can adopt any more (no new adopt
 single network). The default direction is that a node is influenced by the nodes it has ties to, as in
 {cmd:exposure}; {opt incoming} reverses it.
 
+
 {title:Graph of the curve}
 
 {pstd}
@@ -139,6 +143,7 @@ single network). The default direction is that a node is influenced by the nodes
 {phang2}{cmd:. nwwebuse glasgow, nwclear}{p_end}
 {phang2}{cmd:. generate toa = cond(smoke1 > 1, 1, cond(smoke2 > 1, 2, cond(smoke3 > 1, 3, .)))}{p_end}
 {phang2}{cmd:. nwdiffuse curve, toa(toa) plot export(curve.png, width(1200))}{p_end}
+
 
 {title:Remarks}
 
@@ -156,13 +161,6 @@ The simulations are not a port of {cmd:rdiffnet()}; they implement the textbook 
 one matrix for each period when the network changes). Exposure variables use one variable for each period. The time of adoption must be known
 exactly (no interval censoring); adoption cannot be undone (no recovery or forgetting); a node must not adopt before {opt t0()}.
 
-{title:Stored results}
-
-{pstd}
-All subcommands store the scalars {cmd:r(n)} (nodes) where applicable. {cmd:exposure}: {cmd:r(t0)}, {cmd:r(t1)}, {cmd:r(periods)},
-{cmd:r(lag)}. {cmd:threshold}: {cmd:r(N)} (adopters with a threshold), {cmd:r(mean)}, {cmd:r(lag)}. {cmd:curve}: {cmd:r(t0)}, {cmd:r(t1)}, {cmd:r(adopters)},
-matrix {cmd:r(curve)} (columns period, adopters, proportion, rate, new). {cmd:long}: {cmd:r(rows)}, {cmd:r(events)}, {cmd:r(lag)}.
-{cmd:simulate}: {cmd:r(adopters)}, {cmd:r(share)}, {cmd:r(lastperiod)}, {cmd:r(model)}.
 
 {title:Examples}
 
@@ -187,6 +185,16 @@ matrix {cmd:r(curve)} (columns period, adopters, proportion, rate, new). {cmd:lo
 {phang2}{cmd:. nwdiffuse simulate rnd, model(fraction) threshold(0.3) nseeds(20) seed(1) generate(t_fr) steps(30)}{p_end}
 {phang2}{cmd:. nwdiffuse curve rnd, toa(t_ic) graph}{p_end}
 
+
+{title:Stored results}
+
+{pstd}
+All subcommands store the scalars {cmd:r(n)} (nodes) where applicable. {cmd:exposure}: {cmd:r(t0)}, {cmd:r(t1)}, {cmd:r(periods)},
+{cmd:r(lag)}. {cmd:threshold}: {cmd:r(N)} (adopters with a threshold), {cmd:r(mean)}, {cmd:r(lag)}. {cmd:curve}: {cmd:r(t0)}, {cmd:r(t1)}, {cmd:r(adopters)},
+matrix {cmd:r(curve)} (columns period, adopters, proportion, rate, new). {cmd:long}: {cmd:r(rows)}, {cmd:r(events)}, {cmd:r(lag)}.
+{cmd:simulate}: {cmd:r(adopters)}, {cmd:r(share)}, {cmd:r(lastperiod)}, {cmd:r(model)}.
+
+
 {title:References}
 
 {phang}
@@ -203,6 +211,13 @@ Granovetter, M. 1978. Threshold models of collective behavior. {it:American Jour
 Kempe, D., J. Kleinberg, and E. Tardos. 2003. Maximizing the spread of influence through a social network.
 {it:Proceedings of the 9th ACM SIGKDD}: 137-146.
 
+
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
+
 {title:Also see}
 
 {psee}
@@ -210,4 +225,4 @@ Kempe, D., J. Kleinberg, and E. Tardos. 2003. Maximizing the spread of influence
 {p_end}
 
 {hline}
-{pstd}{it:nwcommands version 3.43.0, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.43.1, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

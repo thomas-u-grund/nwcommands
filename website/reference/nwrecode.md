@@ -39,9 +39,12 @@ nonmissing.
 
 `min` and `max` provide a convenient way to refer to the minimum and maximum for each dyad value in [netlist](netlist) and may be used in both the from-value and the to-value parts of the specification.
 
-**Common recipe: dichotomizing at a single cutoff.** A frequent special case is turning a valued network binary at one threshold - values at or above the cutoff become 1, everything else becomes 0:
+**Common recipe: dichotomizing at a single cutoff.** A frequent special case is turning a valued network binary at one threshold - values at or above the cutoff become 1, everything else becomes 0. The first lines make a small valued network *trade*:
 
 ```stata
+. nwclear
+. mata: M = (0,150,40 \ 90,0,220 \ 60,30,0)
+. nwset, mat(M) name(trade) directed labs(A,B,C)
 . nwrecode trade (100/max=1) (min/max=0)
 ```
 For exactly this case, [nwdichotomize](nwdichotomize) is a thin, more directly discoverable wrapper around the same rule shown above: `nwdichotomize trade, threshold(100)`. Reach for `nwrecode` directly whenever you need something [nwdichotomize](nwdichotomize) does not offer - multiple bands, an *otherwise* rule, or `missing`/`nonmissing` handling.
@@ -120,10 +123,10 @@ List the network adjacency matrices
 . nwsummarize glasgow1-glasgow3 newglasgow1-newglasgow3, mat
 ```
 
-## See also
+## Also see
 
 - [nwreplace](nwreplace), `recode`, [nwdichotomize](nwdichotomize) (a thin wrapper around this command for the common single-cutoff case)
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

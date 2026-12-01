@@ -86,10 +86,10 @@ The adjacency matrix with the core nodes first and the periphery last ([nwplotma
 
 Borgatti, S.P., Everett, M.G. (1999). Models of core/periphery structures. *Social Networks* 21(4), 375-395.
 
-## See also
+## Also see
 
 - [nwconcor](nwconcor), [nwcommunity](nwcommunity), [nwconstraint](nwconstraint)
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

@@ -3,6 +3,7 @@
 {marker topic}
 {helpb nwtopical##manipulation:[NW-2.5] Manipulation}
 
+
 {title:Title}
 
 {p2colset 9 18 22 2}{...}
@@ -37,8 +38,6 @@ valid name, the command stops with an error (r(198)) and the network is not chan
 
 {pstd}
 The command works the same for every network type (see {help nwnetworktypes}).{p_end}
-
-
 
 
 {title:Examples}
@@ -77,9 +76,15 @@ The command works the same for every network type (see {help nwnetworktypes}).{p
 {synopt:{bf:r(success)}}1 if the node was renamed, 0 if {it:old_nwnode} was not found or {it:new_nwnode} is not a valid name{p_end}
 
 
-{title:See also}
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
+
+{title:Also see}
 
 	{help nwrename}, {help nwname}
 
 {hline}
-{pstd}{it:nwcommands version 3.43.0, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.43.1, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

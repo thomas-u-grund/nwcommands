@@ -3,11 +3,13 @@
 {marker topic}
 {helpb nwtopical##utilities:[NW-2.7] Utilities}
 
+
 {title:Title}
 
 {p2colset 9 15 22 2}{...}
 {p2col :nwload {hline 2}}Load a network as Stata variables{p_end}
 {p2colreset}{...}
+
 
 {title:Syntax}
 
@@ -39,7 +41,8 @@ generators) offer{p_end}
 {synopt:{opt overwrite}}replace existing variables that have the names of the node variables (otherwise error 110); also forwarded to {help _nwdatasync}{p_end}
 {synopt:{opt keepuser}}Keep your variables that have the names of node variables and print a note, instead of stopping{p_end}
 {synopt:{opt force}}By default, matrix is not loaded for networks with more than 1000 nodes unless {bf:force} is specified{p_end}
-		
+
+
 {title:Description}
 
 {pstd}
@@ -138,16 +141,22 @@ created by a {help nwtopical##generator:network generator}, can be loaded as Sta
 same variable names; loading the second replaces the first, with a note.
 
 
-
 {title:Network types}
 
 {pstd}
 The command works the same for every network type (see {help nwnetworktypes}). {bf:Temporal:} the variables of a temporal network (event, snapshot or interval network, see {help nwset})
 hold its ties aggregated over all times, and the command says so in a note; the times are not part of the variables ({help nwtoedge} with {opt time} lists them).{p_end}
 
-{title:See also}
+
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
+
+{title:Also see}
    
    {help nwattributes}, {help nwcurrent}, {help nwsync}, {help nwuse}, {help nwimport}, {help nwintro##limits:feasible network sizes}
 
 {hline}
-{pstd}{it:nwcommands version 3.43.0, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.43.1, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

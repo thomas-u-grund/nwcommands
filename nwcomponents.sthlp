@@ -3,6 +3,7 @@
 {marker topic}
 {helpb nwtopical##analysis_cohesion:[NW-2.6.2] Cohesion, components and subgroups}
 
+
 {title:Title}
 
 {p2colset 9 21 22 2}{...}
@@ -112,5 +113,11 @@ present; the command prints a note). {bf:Two-mode:} same as for the bipartite gr
 {p2col 5 20 24 2: Matrices}{p_end}
 {synopt:{bf:r(comp_sizeid)}}distribution over components: one row per component with the columns size, compid (component id) and share{p_end}
 
+
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
 {hline}
-{pstd}{it:nwcommands version 3.43.0, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.43.1, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

@@ -32,6 +32,7 @@ This example loads network data and clears everything afterwards.
 Alternatively, one can also just drop networks. This does not delete the Stata variables that are not associated with networks. For more information see [nwdrop](nwdrop).
 
 ```stata
+. nwwebuse glasgow
 . nwdrop _all
 ```
 
@@ -39,10 +40,10 @@ Alternatively, one can also just drop networks. This does not delete the Stata v
 
 The command works the same for every network type (see [nwnetworktypes](nwnetworktypes)).
 
-## See also
+## Also see
 
 - [nwdrop](nwdrop), `clear`
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

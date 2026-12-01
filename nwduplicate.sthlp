@@ -3,6 +3,7 @@
 {marker topic}
 {helpb nwtopical##generator:[NW-2.3] Generators}
 
+
 {title:Title}
 
 {p2colset 9 20 22 2}{...}
@@ -40,8 +41,7 @@ For example:
 	{bf:. nwduplicate flomarriage}
 	{bf:. nwname flomarriage_copy}
 	{bf:. return list}
-	
-	
+
 
 {title:Network types}
 
@@ -49,9 +49,16 @@ For example:
 The command works the same for every network type (see {help nwnetworktypes}). {bf:Temporal:} the copy of a temporal network is temporal: events, times, intervals,
 the temporal type and the names of the time variables are copied.{p_end}
 
-{title:See also}
+
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
+
+{title:Also see}
 
 	{help nwgenerate}, {help nwsubset}
 
 {hline}
-{pstd}{it:nwcommands version 3.43.0, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.43.1, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

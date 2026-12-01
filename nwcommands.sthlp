@@ -1,5 +1,6 @@
 {smcl}
-{* *! version 3.43.0  01dec2026}{...}
+{* *! version 3.43.1  01dec2026}{...}
+
 
 {title:nwcommands {hline 2} Network analysis in Stata}
 
@@ -39,6 +40,7 @@ If you have installed only the package {cmd:nwcommands} so far, {stata "nwinstal
 downloads the commands, help files and dialog boxes; see {help nwinstall}. {help nwversion} shows the installed version.
 {p_end}
 
+
 {title:Statistical network models}
 
 {pstd}
@@ -55,6 +57,43 @@ The statistical models are separate packages that need this core. Install them w
 {p2col:{bf:{browse "https://nwcommands.org/nwlsm/":nwlsm}}}Latent space models for network ties and social influence, fitted by MCMC{p_end}
 {p2colreset}{...}
 
+
+{marker plugin}{...}
+{title:Compiled plugin and Mata library}
+
+{pstd}
+{cmd:net install} and {cmd:nwinstall} install the compiled plugins (macOS, Linux and Windows) and the compiled Mata library of nwcommands.
+
+{pstd}
+{bf:Plugin.} If the plugin of your platform is missing, older than the {cmd:.ado} files or does not work on your computer, compile it there with
+{cmd:nwinstall, buildplugin(nwcommands)}. It fetches the C source, compiles it with the C compiler of your computer (macOS, Linux and Windows) and installs the
+plugin. Restart Stata afterwards. {help nwinstall##buildplugin:nwinstall} says which compiler is needed. The C source is in the folder {cmd:native/} of the repository at
+{browse "https://github.com/thomas-u-grund/nwcommands"}.
+
+{pstd}
+{bf:Mata library.} If the Mata library of nwcommands (lnwcommands.mlib) does not load in your Stata, for example with r(3499) because a newer Stata built it,
+build it with your own Stata: {cmd:nwinstall, buildmata(core)}, or {cmd:nwinstall, buildmata(all)} when model packages are installed. Restart Stata
+afterwards. The build clears the data and the Mata objects in memory. See {help nwinstall##buildmata:nwinstall}.
+
+{pstd}
+The model packages have their own plugins and libraries; their help files say how to build them.
+
+
+{marker manual}{...}
+{title:Manual}
+
+{pstd}
+The core is documented by these help files and at {browse "https://nwcommands.org"}. Each model package has a user manual of its own, archived at Zenodo; its
+help file gives the address.
+
+
+{marker version}{...}
+{title:Version}
+
+{pstd}
+{help nwversion} shows the installed version of the core and of every installed model package. Quote it when reporting an analysis.
+
+
 {title:Author}
 
 {pstd}
@@ -68,5 +107,11 @@ Questions and bug reports: {browse "https://nwcommands.org/help/"}. How to cite:
 nwcommands is free software under the GNU General Public License, version 3, as are the model packages.
 {p_end}
 
+
+{title:Also see}
+
+{pstd}
+{help nwintro}, {help nwtopical}, {help nwinstall}, {help nwversion}
+
 {hline}
-{pstd}{it:nwcommands version 3.43.0, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.43.1, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

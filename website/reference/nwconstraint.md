@@ -68,10 +68,10 @@ The cells are computed in the compiled graph plugin (the native kernel of `nwcom
 
 Ronald S. Burt (1992). *Structural Holes: The Social Structure of Competition*. Harvard University Press.
 
-## See also
+## Also see
 
 - [nwburt](nwburt), [nwdegree](nwdegree), [nwbetween](nwbetween), [nwcloseness](nwcloseness), [nwevcent](nwevcent), [nwclustering](nwclustering)
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

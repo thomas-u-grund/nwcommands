@@ -80,7 +80,7 @@ When the native plugin of your platform has this kernel, the cells are formed fr
 
 The result is a dense *n*-by-*n* valued network. 5,000 nodes need about 1.9 GB, 10,000 nodes about 7 GB. About 9 matrices of that size are held at once: above about 12,900 nodes the command stops at once with r(484) and a message with the memory needed (28.8 GB at 20,000 nodes); option `force` runs it anyway. The node labels of the new network are the labels of the source network at any size.
 
-## Example
+## Examples
 
 ```stata
 . nwwebuse florentine, nwclear
@@ -89,10 +89,10 @@ The result is a dense *n*-by-*n* valued network. 5,000 nodes need about 1.9 GB, 
 . nwsimilar flomarriage, type(hamming) mode(outgoing)
 ```
 
-## See also
+## Also see
 
 - [nwdissimilar](nwdissimilar), [nwcorrelate](nwcorrelate), [nwhierarchy](nwhierarchy), [nwregular](nwregular)
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

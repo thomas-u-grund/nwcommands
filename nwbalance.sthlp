@@ -3,6 +3,7 @@
 {marker topic}
 {helpb nwtopical##analysis_clustering:[NW-2.6.5] Clustering, mixing and balance}
 
+
 {title:Title}
 
 {p2colset 9 19 22 2}{...}
@@ -54,6 +55,7 @@ For each node, {cmd:nwbalance} generates the number of closed triads it belongs 
 those that are balanced, and the ratio of the two. Network-level counts and the overall balance
 ratio are returned in {help return:r()}.
 
+
 {title:Random signs as a baseline}
 
 {pstd}
@@ -65,6 +67,7 @@ with the observed share of positive ties as probability, independently of the ot
 the balanced triads of each draw. It reports the observed share, the mean and standard deviation of
 the share over the draws, the share the formula gives, and the number of draws whose share is at least
 the observed one. With 500 draws, 0 of 500 means a p-value below about 0.002, not zero.
+
 
 {title:Network types}
 
@@ -82,6 +85,7 @@ network (no triangles: counts 0, balance missing). {bf:Signed:} the purpose of t
 Closed triads are found from the stored ties (for every tied pair, the common neighbours), not by probing every pair of
 nodes. The enumeration is a kernel of the native plugin; a platform whose plugin does not have it uses
 Mata code, with the same results.
+
 
 {title:Examples}
 
@@ -127,9 +131,15 @@ Cartwright, D., Harary, F. (1956). Structural balance: a generalization of Heide
 {it:Psychological Review} 63(5), 277-293.
 
 
-{title:See also}
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
+
+{title:Also see}
 
 	{help nwtriads}, {help nwvalue}
 
 {hline}
-{pstd}{it:nwcommands version 3.43.0, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.43.1, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

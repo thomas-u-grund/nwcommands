@@ -84,10 +84,10 @@ Borgatti, S.P., Everett, M.G. (1997). Network analysis of 2-mode data. *Social N
 
 Opsahl, T., Agneessens, F., Skvoretz, J. (2010). Node centrality in weighted networks: Generalizing degree and shortest paths. *Social Networks* 32(3), 245-251.
 
-## See also
+## Also see
 
 - [nwdegree](nwdegree), [nw2set](nw2set), [nw2project](nw2project), [nw2clustering](nw2clustering)
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

@@ -3,6 +3,7 @@
 {marker topic}
 {helpb nwtopical##analysis_positions:[NW-2.6.4] Positions, roles and similarity}
 
+
 {title:Title}
 
 {p2colset 9 18 22 2}{...}
@@ -144,7 +145,7 @@ about 12,900 nodes the command stops at once with r(484) and a message with the 
 {opt force} runs it anyway. The node labels of the new network are the labels of the source network at any size.
 
 
-{title:Example}
+{title:Examples}
 
 {cmd:. nwwebuse florentine, nwclear}
 {cmd:. nwsimilar flomarriage}
@@ -152,9 +153,15 @@ about 12,900 nodes the command stops at once with r(484) and a message with the 
 {cmd:. nwsimilar flomarriage, type(hamming) context(outgoing)}
 
 
-{title:See also}
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
+
+{title:Also see}
 
 	{help nwdissimilar}, {help nwcorrelate}, {help nwhierarchy}, {help nwregular}
 
 {hline}
-{pstd}{it:nwcommands version 3.43.0, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.43.1, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

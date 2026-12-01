@@ -3,6 +3,7 @@
 {marker topic}
 {helpb nwtopical##manipulation:[NW-2.5] Manipulation}
 
+
 {title:Title}
 
 {p2colset 9 17 22 2}{...}
@@ -68,8 +69,11 @@ and the to-value parts of the specification.
 {pstd}
 {bf:Common recipe: dichotomizing at a single cutoff.} A frequent special case is turning a
 valued network binary at one threshold - values at or above the cutoff become 1, everything
-else becomes 0:
+else becomes 0. The first lines make a small valued network {it:trade}:
 
+	{cmd:. nwclear}
+	{cmd:. mata: M = (0,150,40 \ 90,0,220 \ 60,30,0)}
+	{cmd:. nwset, mat(M) name(trade) directed labs(A,B,C)}
 	{cmd:. nwrecode trade (100/max=1) (min/max=0)}
 
 {pstd}
@@ -83,6 +87,7 @@ directly whenever you need something {help nwdichotomize} does not offer - multi
 
 
 {title:Options}
+
 
 {dlgtab:Options}
 
@@ -161,9 +166,15 @@ to 2, and store the results in {cmd:nx2}{p_end}
 {phang2}{cmd:. nwsummarize glasgow1-glasgow3 newglasgow1-newglasgow3, mat}
 
 
-{title:See also}
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
+
+{title:Also see}
 
 {p 4 4 2}{help nwreplace}, {help recode}, {help nwdichotomize} (a thin wrapper around this command for the common single-cutoff case){p_end}
 
 {hline}
-{pstd}{it:nwcommands version 3.43.0, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.43.1, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

@@ -32,9 +32,8 @@ threshold(#)
 
 `nwdichotomize` converts a valued (weighted) network into a binary one: any dyad whose value is greater than or equal to `threshold()` becomes 1, every other dyad becomes 0 (a missing tie value stays missing, as with Stata's `recode` rule *min/max*). It is a thin convenience wrapper around [nwrecode](nwrecode) - internally it is exactly equivalent to
 
-```stata
-. nwrecode netname (threshold/max=1) (min/max=0)
-```
+- `nwrecode` *netname* `(`*threshold*`/max=1) (min/max=0)`
+
 It has its own name so that the common "binarize at a cutoff" operation does not require knowing [nwrecode](nwrecode)'s own general recode-rule syntax. For anything beyond a single cutoff (multiple bands, missing-value handling, etc.), use [nwrecode](nwrecode) directly.
 
 As with [nwrecode](nwrecode) (and following the package's general convention for commands where in-place modification is the default), the network is dichotomized in place unless `name()` or `prefix()` is specified, in which case the original is left untouched and the result is saved under a new name instead.
@@ -65,4 +64,4 @@ Instead of the in-place call, keep the original valued network and save the bina
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

@@ -68,10 +68,10 @@ Modularity compares the fraction of ties that fall within the given groups to th
 
 Newman, M.E.J. (2006). Modularity and community structure in networks. *PNAS* 103(23), 8577-8582.
 
-## See also
+## Also see
 
 - [nwcommunity](nwcommunity), [nwcomponents](nwcomponents)
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

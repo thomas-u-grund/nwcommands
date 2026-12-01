@@ -86,10 +86,10 @@ Opsahl, T. (2013). Triadic closure in two-mode networks: Redefining the global a
 
 Robins, G., Alexander, M. (2004). Small worlds among interlocking directors: Network structure and distance in bipartite graphs. *Computational & Mathematical Organization Theory* 10(1), 69-94.
 
-## See also
+## Also see
 
 - [nwclustering](nwclustering), [nw2project](nw2project), [nw2degree](nw2degree)
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

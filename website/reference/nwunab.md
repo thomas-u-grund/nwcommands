@@ -47,10 +47,10 @@ glasgow1 glasgow2 glasgow3
 - **r(netlist)** --- the expanded list of networks
 - **r(networks)** --- number of networks in the list
 
-## See also
+## Also see
 
 - `unab`, [nwds](nwds), [_nwsyntax](nwprogramming)
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

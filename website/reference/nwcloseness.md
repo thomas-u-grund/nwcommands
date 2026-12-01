@@ -84,10 +84,10 @@ A network of 100,000 nodes with 10 ties per node needs about 0.6 GB. When the es
 . sum _closeness _farness _nearness
 ```
 
-## See also
+## Also see
 
 - [nwgeodesic](nwgeodesic), [nwpath](nwpath), [nwgeodesic](nwgeodesic), [nwbetween](nwbetween), [nwdegree](nwdegree), [nwevcent](nwevcent), [nwkatz](nwkatz)
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

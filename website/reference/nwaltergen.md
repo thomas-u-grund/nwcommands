@@ -79,10 +79,10 @@ Marsden, P.V., Friedkin, N.E. (1993). Network studies of social influence. *Soci
 
 Blau, P.M. (1977). *Inequality and Heterogeneity: A Primitive Theory of Social Structure*. Free Press. (**diversity()**'s own index of heterogeneity)
 
-## See also
+## Also see
 
 - [nwgen](nwgen), [nwneighbor](nwneighbor), [nwdegree](nwdegree), [nwegoplot](nwegoplot)
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

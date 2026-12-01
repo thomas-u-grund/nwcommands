@@ -3,6 +3,7 @@
 {marker topic}
 {helpb nwtopical##analysis_clustering:[NW-2.6.5] Clustering, mixing and balance}
 
+
 {title:Title}
 
 {p2colset 9 21 22 2}{...}
@@ -128,9 +129,15 @@ Robins, G., Alexander, M. (2004). Small worlds among interlocking directors: Net
 distance in bipartite graphs. {it:Computational & Mathematical Organization Theory} 10(1), 69-94.
 
 
-{title:See also}
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
+
+{title:Also see}
 
 	{help nwclustering}, {help nw2project}, {help nw2degree}
 
 {hline}
-{pstd}{it:nwcommands version 3.43.0, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.43.1, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

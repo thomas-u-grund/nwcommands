@@ -3,6 +3,7 @@
 {marker topic}
 {helpb nwtopical##manipulation:[NW-2.5] Manipulation}
 
+
 {title:Title}
 
 {p2colset 9 20 27 2}{...}
@@ -38,7 +39,7 @@ is greater than or equal to {opt threshold()} becomes 1, every other dyad become
 tie value stays missing, as with Stata's {help recode} rule {it:min/max}). It is a thin convenience wrapper around {help nwrecode} - internally it is
 exactly equivalent to
 
-	{cmd:. nwrecode} {it:netname} {cmd:(}{it:threshold}{cmd:/max=1) (min/max=0)}
+	{cmd:nwrecode} {it:netname} {cmd:(}{it:threshold}{cmd:/max=1) (min/max=0)}
 
 {pstd}
 It has its own name so that the common "binarize at a cutoff" operation does not require
@@ -82,5 +83,11 @@ Instead of the in-place call, keep the original valued network and save the bina
 
 	{cmd:. nwdichotomize trade, threshold(100) name(trade_binary)}
 
+
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
 {hline}
-{pstd}{it:nwcommands version 3.43.0, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.43.1, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

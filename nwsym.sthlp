@@ -3,11 +3,13 @@
 {marker topic}
 {helpb nwtopical##manipulation:[NW-2.5] Manipulation}
 
+
 {title:Title}
 
 {p2colset 9 14 22 2}{...}
 {p2col :nwsym  {hline 2}}Symmetrize a network{p_end}
 {p2colreset}{...}
+
 
 {title:Syntax}
 
@@ -45,7 +47,8 @@
 
 {synoptline}
 {p2colreset}{...}
-	
+
+
 {marker missing}{...}
 {title:Missing ties}
 
@@ -56,6 +59,7 @@ value, and a note gives the number of such pairs. With {cmd:min} the value of su
 A pair with both directions missing, or with one direction missing and the other 0, is missing. So {cmd:nwset, undirected}
 keeps a missing tie that an edge list declares in one row. Commands that count a missing tie as no tie then count a
 missing pair as no tie.
+
 
 {title:Description}
 
@@ -91,13 +95,13 @@ symmetric. In contrast, all undirected networks are by default also symmetric.
 The logic for valued networks works in exactly the same way. 
 
 
-
 {title:Network types}
 
 {pstd}
 {bf:Directed:} the command makes a directed network undirected ({opt check} only checks). {bf:Valued:} {opt mode()} sets
 how two different values of a pair are combined. {bf:Two-mode:} yes - the flag, the modes and the level labels are kept
 (a two-mode network is undirected already). {bf:Signed:} not checked. See {help nwnetworktypes}.{p_end}
+
 
 {title:Examples}
 
@@ -125,7 +129,7 @@ a complete network (produced with {opt prob(1))}, where everybody is connected w
 	{txt}   Directed: {res}true
 	{txt}   Symmetric: {res}true{txt}
 
-	
+
 {title:Stored results}
 
 {pstd}
@@ -137,9 +141,15 @@ With option {opt check}, {cmd:nwsym} stores the following in {bf:r()}:
 {synopt:{bf:r(name)}}name of the network{p_end}
 
 
-{title:See also}
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
+
+{title:Also see}
 
 	{help nwsymmetrize} (an exact alias for this command)
 
 {hline}
-{pstd}{it:nwcommands version 3.43.0, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.43.1, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

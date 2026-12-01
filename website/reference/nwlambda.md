@@ -90,10 +90,10 @@ Menger, K. (1927). Zur allgemeinen Kurventheorie. *Fundamenta Mathematicae* 10, 
 
 The result is an *n*-by-*n* network and two matrices are held at once: above about 27,000 nodes (12 GB) the command stops at once with r(484), and `force` runs it anyway.
 
-## See also
+## Also see
 
 - [nwkcomponents](nwkcomponents), [nwcohesion](nwcohesion), [nwhierarchy](nwhierarchy), [nwclique](nwclique), [nwkplex](nwkplex)
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

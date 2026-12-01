@@ -65,10 +65,10 @@ For a directed network, *a* ranges over *b*'s incoming ties and *c* over its out
 
 Gould, R.V., Fernandez, R.M. (1989). Structures of mediation: A formal approach to brokerage in transaction networks. *Sociological Methodology* 19, 89-126.
 
-## See also
+## Also see
 
 - [nwconcor](nwconcor), [nwcoreperiphery](nwcoreperiphery), [nwcommunity](nwcommunity), [nwmodularity](nwmodularity)
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

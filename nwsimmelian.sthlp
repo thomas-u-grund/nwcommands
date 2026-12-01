@@ -3,6 +3,7 @@
 {marker topic}
 {helpb nwtopical##analysis_cohesion:[NW-2.6.2] Cohesion, components and subgroups}
 
+
 {title:Title}
 
 {p2colset 9 17 23 2}{...}
@@ -76,8 +77,14 @@ For all commands at network sizes of 1,000 to 100,000 nodes see the web page {br
 Krackhardt, D. (1999). The ties that torture: Simmelian tie analysis in organizations. {it:Research in the Sociology of Organizations} (16), 183-210.
 
 
-{title:See also}
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
+
+{title:Also see}
 	{help nwshared}
 
 {hline}
-{pstd}{it:nwcommands version 3.43.0, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.43.1, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

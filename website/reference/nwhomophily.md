@@ -99,6 +99,7 @@ All three new networks can be displayed in comparison:
 Notice that when *nwhomophily* is used together with *z* variables in `varlist`, the option **homophily()** also needs to have *z* entries. The next example also shows how the command works with non-categorical variables. After generating a categorical variable *gender* and a metric variable *income*, this would generate a homophily network where ties are less likely to exist between individuals with the same gender (effect size = -2) and more likely to exist between individuals who have similar (not the same) income (effect size = 0.5).
 
 ```stata
+. generate income = 10 * runiform()
 . nwhomophily gender income, density(0.05) homophily(-2 0.5) mode(same absdistinv)
 ```
 **mode(absdistinv)**'s own weight scales with the raw magnitude of the underlying variable (unlike **mode(same)**'s bounded 0/1 indicator) - a large *homophily()* coefficient combined with a large-magnitude variable (e.g. income in the thousands) can produce weights skewed enough that the underlying sampler fails; scale the variable (e.g. to a 0-10 range) or use a smaller *homophily()* coefficient for **absdistinv**/**distinv** in that case.
@@ -115,10 +116,10 @@ Generates a one-mode network. **Directed:** directed by default, `undirected` fo
 
 The tie probabilities are an *n*-by-*n* matrix and the ties are drawn with these weights from the list of all dyads ([nwdyadprob](nwdyadprob)), so the time and the memory grow with the square of the number of nodes. At density 0.0001, 5,000 nodes need about 5.3 GB. Above 7,071 nodes the command stops at once with r(484) (more than 50,000,000 dyads), before any matrix is built.
 
-## See also
+## Also see
 
 - [nwdyadprob](nwdyadprob)
 
 ---
 
-*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

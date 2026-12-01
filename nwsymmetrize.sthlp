@@ -3,11 +3,13 @@
 {marker topic}
 {helpb nwtopical##manipulation:[NW-2.5] Manipulation}
 
+
 {title:Title}
 
 {p2colset 9 20 27 2}{...}
 {p2col :nwsymmetrize {hline 2}}Symmetrize a network (alias for nwsym){p_end}
 {p2colreset}{...}
+
 
 {title:Syntax}
 
@@ -20,6 +22,7 @@
 {opth generate(newnetname)}
 {opt replace}]
 
+
 {title:Description}
 
 {pstd}
@@ -30,10 +33,12 @@ elsewhere (e.g. {help nwcollapse}, {help nwexpand}, {help nwrecode}). {help nwsy
 fully supported - see its own help file for the complete option
 reference, mode() details, and worked examples.
 
+
 {title:Network types}
 
 {pstd}
 As {help nwsym}. See {help nwnetworktypes}.{p_end}
+
 
 {title:Examples}
 
@@ -44,10 +49,17 @@ This loads the Glasgow data and symmetrizes the network {it:glasgow1}, identical
 	{cmd:. nwwebuse glasgow, nwclear}
 	{cmd:. nwsymmetrize glasgow1}
 
+
 {title:Stored results}
 
 {pstd}
 See {help nwsym}.
 
+
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
 {hline}
-{pstd}{it:nwcommands version 3.43.0, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.43.1, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
