@@ -1,5 +1,5 @@
 {smcl}
-{* *!  14jul2016 Thomas Grund}{...}
+{* *!  01dec2026 Thomas Grund}{...}
 {marker topic}
 {helpb nwtopical##manipulation:[NW-2.5] Manipulation}
 
@@ -44,6 +44,18 @@ Only replace dyad (2,1) to a constant:
 
 	{bf:. nwset, mat((0,0,1\1,0,0\1,1,0)) name(mynet)}
 	{bf:. nwreplace mynet[2,1] = 55}
+
+{pstd}
+Instead of positions, you can give node names, in quotes. A name can be combined with a position, or with
+{bf:.} for a whole row or column:
+
+	{bf:. nwwebuse lazega, nwclear}
+	{bf:. nwreplace lazega_adv["n12","n13"] = 0}
+	{bf:. nwreplace lazega_adv["n12",.] = 0}
+
+{pstd}
+Only the cells that you name change: in an undirected network, also replace the cell in the other direction,
+or the network becomes directed.
 
 {pstd}
 Set all dyads x_ij of an existing network {it:mynet} to a constant: 
@@ -252,4 +264,4 @@ All network expressions, network subsetting and network conditions can be combin
 	{help nwreplacemat}, {help nwsync}, {help nwload}
 
 {hline}
-{pstd}{it:nwcommands version 3.42.0, 30 November 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.43.0, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

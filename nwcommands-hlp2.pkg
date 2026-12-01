@@ -2,8 +2,8 @@ v 3
 d nwcommands-hlp. Social Network Analysis Using Stata - Help Files (part 2)
 d Thomas U. Grund, RWTH Aachen University, www.grund.co.uk
 d email: thomas.u.grund@gmail.com
-d Distribution-Date: 30nov2026
-d Version: 3.42.0
+d Distribution-Date: 01dec2026
+d Version: 3.43.0
 f nwgenerate.sthlp
 f nwgenvar.sthlp
 f nwgeodesic.sthlp

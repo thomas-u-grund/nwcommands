@@ -80,3 +80,44 @@ assert _rc == 482
 
 capture noisily nwreplace replnet[99,1] = 5
 assert _rc == 198
+
+* --- a selection by node names, in quotes
+nwclear
+nwset, mat((0,1,0,1\1,0,1,0\0,1,0,1\1,0,1,0)) directed name(lab) labs(Sophie, Gwen, Leh, Anna)
+nwreplace lab["Sophie","Gwen"] = 7
+nwvalue lab, ego(Sophie) alter(Gwen)
+assert r(value) == 7
+nwvalue lab, ego(Gwen) alter(Sophie)
+assert r(value) == 1
+* spaces, compound quotes and no space around =
+nwreplace lab [ `"Leh"' , "Anna" ]=5
+nwvalue lab, ego(Leh) alter(Anna)
+assert r(value) == 5
+* one name and one position, one name and "." (a whole row or column)
+nwreplace lab["Anna",1] = 3
+nwvalue lab[4,1]
+assert r(value) == 3
+nwreplace lab["Gwen",.] = .
+nwtomata lab, mat(M)
+mata: assert(missing(M[2, (1,3,4)]) == 3)
+nwreplace lab[.,"Leh"] = 0
+nwtomata lab, mat(M)
+mata: assert(sum(M[(1,4), 3]) == 0)
+* a condition after the value still applies
+nwreplace lab["Sophie","Gwen"] = 9 if _n < 0
+nwvalue lab[1,2]
+assert r(value) == 7
+* the positions work as before
+nwreplace lab[1,2] = 2
+nwvalue lab[1,2]
+assert r(value) == 2
+* an unknown name stops, and nothing changes
+nwtomata lab, mat(B)
+capture noisily nwreplace lab["Sophie","Nobody"] = 0
+assert _rc == 111
+nwtomata lab, mat(M)
+mata: assert(M == B)
+* a name without quotes is not a name
+capture noisily nwreplace lab[Sophie,Gwen] = 0
+assert _rc == 198
+di "=== nwreplace by node names VERIFIED ==="

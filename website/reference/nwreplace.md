@@ -37,6 +37,14 @@ Only replace dyad (2,1) to a constant:
 - **. nwset, mat((0,0,1\1,0,0\1,1,0)) name(mynet)**
 - **. nwreplace mynet[2,1] = 55**
 
+Instead of positions, you can give node names, in quotes. A name can be combined with a position, or with **.** for a whole row or column:
+
+- **. nwwebuse lazega, nwclear**
+- **. nwreplace lazega_adv["n12","n13"] = 0**
+- **. nwreplace lazega_adv["n12",.] = 0**
+
+Only the cells that you name change: in an undirected network, also replace the cell in the other direction, or the network becomes directed.
+
 Set all dyads x_ij of an existing network *mynet* to a constant:
 
 **. nwreplace mynet = 99**
@@ -118,4 +126,4 @@ Again, one can limit such a nwreplace command by using network subsetting. Furth
 
 ---
 
-*nwcommands version 3.42.0, 30 November 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))

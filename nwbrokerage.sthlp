@@ -99,4 +99,4 @@ transaction networks. {it:Sociological Methodology} 19, 89-126.
 	{help nwconcor}, {help nwcoreperiphery}, {help nwcommunity}, {help nwmodularity}
 
 {hline}
-{pstd}{it:nwcommands version 3.42.0, 30 November 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.43.0, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

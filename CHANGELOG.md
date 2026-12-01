@@ -4,6 +4,19 @@ All notable changes to the nwcommands core package. The format follows [Keep a C
 versions follow [Semantic Versioning](https://semver.org/). The model families have their own packages and changelogs
 (`nwsaom`, `nwergm`, `nwdynam`, `nwrem`, `nwalaam`, `nwsbm`, `nwlsm`).
 
+## [3.43.0] - 2026-12-01
+
+**Summary.** `nwreplace` can select cells by node names. No results change.
+
+### Added
+
+- `nwreplace` also selects cells by node names, in quotes: `nwreplace net["n12","n13"] = 0`. A name can be combined
+  with a position or with `.`. Positions work as before.
+
+### Fixed
+
+- The message of `nwreplace` for an invalid selection no longer names `nwsubset`.
+
 ## [3.42.0] - 2026-11-30
 
 **Summary.** One rule for naming results: `name()` names a new network (or graph), `generate()` names new Stata

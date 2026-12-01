@@ -289,4 +289,4 @@ and the rows of the data are listed with
 	{help nwset}, {help nwsync}, {help nwname}, {help nwnoderename}, {help nwkeepnodes}, {help nwdropnodes}, {help nwsubset}
 
 {hline}
-{pstd}{it:nwcommands version 3.42.0, 30 November 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.43.0, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
