@@ -7,9 +7,9 @@
 *     net install nwcommands, from(https://nwcommands.org/net/)
 *     nwinstall, everything
 * ). The data sets are loaded from the internet with nwwebuse.
-* The do-file runs from top to bottom. It was checked against nwcommands 3.39.0,
-* nwergm 1.16.1, nwsaom 1.9.2, nwrem 1.7.2, nwdynam 1.11.2, nwalaam 1.4.0,
-* nwlsm 1.0.6 and nwsbm 1.1.0, the versions the book was printed with.
+* The do-file runs from top to bottom. It was checked against nwcommands 3.43.0,
+* nwergm 1.17.0, nwsaom 1.10.1, nwrem 1.7.2, nwdynam 1.11.2, nwalaam 1.4.1,
+* nwlsm 1.0.7 and nwsbm 1.1.1, the versions the book was printed with.
 * Lines marked "setup" are not printed in the book but are needed to run it; lines marked "run" are fits that the text summarizes.
 * Commands that the book shows failing on purpose are run with capture noisily.
 * Do-files for all chapters: https://nwcommands.org/book/dofiles/
@@ -77,31 +77,30 @@ nwsaom bayes, nmain(250) seed(1)
 * ============================================================
 * Pool the groups or not?
 * ============================================================
-nwwebuse baerveldt19, nwclear
+nwwebuse czech, nwclear
 clear
-nwstack school*_w1, name(w1) group(school)
-nwstack school*_w2, name(w2)
-nwstack school*_ethn, name(ethn)
-bysort school: generate pupil = _n
-merge 1:1 school pupil using "$nwwebpath/baerveldt19_pupils.dta", nogenerate
-nwtomata ethn, mat(E)
-mata: st_matrix("Eth", E)
+nwstack class*_w1, name(w1) group(class)
+nwstack class*_w2, name(w2)
+generate row = _n
+bysort class (row): generate pupil = _n
+merge 1:1 class pupil using "$nwwebpath/czech_pupils.dta", nogenerate
 nwsaom describe, waves(w1 w2)
 
-quietly nwsaom, waves(w1 w2) groups(school) outdegree reciprocity ///
-    transtrip seed(1)
+quietly nwsaom, waves(w1 w2) groups(class) outdegree reciprocity transtrip ///
+    seed(1)
 nwsaom refit, seed(2)
 estimates store joint
-matrix C = J(19, 3, .)
+matrix C = J(12, 3, .)
 local fits ""
-forvalues s = 1/19 {
-    quietly nwsaom, waves(school`s'_w1 school`s'_w2) outdegree reciprocity ///
+forvalues c = 1/12 {
+    quietly nwsaom, waves(class`c'_w1 class`c'_w2) outdegree reciprocity ///
         transtrip seed(1)
-    quietly nwsaom refit, seed(2)
-    estimates store school`s'
+    quietly nwsaom refit, maxruns(3) seed(2)
+    assert e(refit_converged) == 1
+    estimates store class`c'
     matrix b = e(b)
-    matrix C[`s', 1] = b[1, 1], b[1, 2], b[1, 3]
-    local fits `fits' school`s'
+    matrix C[`c', 1] = b[1, 1], b[1, 2], b[1, 3]
+    local fits `fits' class`c'
 }
 matrix colnames C = outdegree reciprocity transtrip
 matrix list C, format(%7.3f)
@@ -118,9 +117,43 @@ matrix rownames cmp = joint meta
 matrix colnames cmp = outdegree reciprocity transtrip
 matrix list cmp, format(%7.3f)
 * run, not printed in the book:
-quietly nwsaom, waves(w1 w2) groups(school) behavior(delinq1 delinq2) ///
-        outdegree reciprocity gwesp(.69) outactivity inpop inact reciact ///
-        interact(reciprocity#gwesp) egox(gender nact) uncentered(nact) ///
-        netbeh(egoxaltx) behegox behaltx dyadcov(Eth) linear quadratic ///
-        beheff(totalt outdeg) behfrom(gender) seed(1235)
-nwsaom refit, k3(3000)
+* co-evolution of friendship and reading literacy (three categories)
+_pctile lit1, percentiles(33.333333 66.666667)
+local c1 = r(r1)
+local c2 = r(r2)
+forvalues w = 1/2 {
+    generate byte read`w' = 1 + (lit`w' > `c1') + (lit`w' > `c2') if ///
+        !missing(lit`w')
+}
+nwsaom, waves(w1 w2) groups(class) behavior(read1 read2) ///
+    outdegree reciprocity transtrip samex(female) ///
+    linear quadratic avalt behfrom(female) ///
+    seed(1)
+nwsaom refit, maxruns(3) k3(3000) seed(2)
+* the same model without the eighth classroom, same cut points
+nwwebuse czech, nwclear
+clear
+local w1list
+local w2list
+foreach c of numlist 1/7 9/12 {
+    local w1list `w1list' class`c'_w1
+    local w2list `w2list' class`c'_w2
+}
+nwstack `w1list', name(w1) group(class)
+nwstack `w2list', name(w2)
+generate row = _n
+bysort class (row): generate pupil = _n
+* nwstack numbers the groups 1 to 11: give them back the classroom numbers
+replace class = class + 1 if class >= 8
+merge 1:1 class pupil using "$nwwebpath/czech_pupils.dta", ///
+    assert(match using) keep(match) nogenerate
+sort row
+forvalues w = 1/2 {
+    generate byte read`w' = 1 + (lit`w' > `c1') + (lit`w' > `c2') if ///
+        !missing(lit`w')
+}
+nwsaom, waves(w1 w2) groups(class) behavior(read1 read2) ///
+    outdegree reciprocity transtrip samex(female) ///
+    linear quadratic avalt behfrom(female) ///
+    seed(1)
+nwsaom refit, maxruns(3) k3(3000) seed(2)

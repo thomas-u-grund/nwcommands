@@ -7,9 +7,9 @@
 *     net install nwcommands, from(https://nwcommands.org/net/)
 *     nwinstall, everything
 * ). The data sets are loaded from the internet with nwwebuse.
-* The do-file runs from top to bottom. It was checked against nwcommands 3.39.0,
-* nwergm 1.16.1, nwsaom 1.9.2, nwrem 1.7.2, nwdynam 1.11.2, nwalaam 1.4.0,
-* nwlsm 1.0.6 and nwsbm 1.1.0, the versions the book was printed with.
+* The do-file runs from top to bottom. It was checked against nwcommands 3.43.0,
+* nwergm 1.17.0, nwsaom 1.10.1, nwrem 1.7.2, nwdynam 1.11.2, nwalaam 1.4.1,
+* nwlsm 1.0.7 and nwsbm 1.1.1, the versions the book was printed with.
 * Lines marked "setup" are not printed in the book but are needed to run it; lines marked "run" are fits that the text summarizes.
 * Commands that the book shows failing on purpose are run with capture noisily.
 * Do-files for all chapters: https://nwcommands.org/book/dofiles/
@@ -68,7 +68,7 @@ tab block status
 * ============================================================
 * From blocks to a blockmodel image
 * ============================================================
-quietly nwcollapse (mean) lazega_adv, by(block) generate(blockimg)
+quietly nwcollapse (mean) lazega_adv, by(block) name(blockimg)
 preserve
 quietly nwtoedge lazega_adv, egovars(block) altervars(block)
 drop if _ego == _alter
