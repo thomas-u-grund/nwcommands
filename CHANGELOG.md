@@ -6,7 +6,7 @@ versions follow [Semantic Versioning](https://semver.org/). The model families h
 
 ## [3.43.1] - 2026-12-01
 
-**Summary.** Help files only. No command and no result changes.
+**Summary.** Help files, and clearer messages for networks that are not there. No results change.
 
 ### Fixed
 
@@ -14,6 +14,11 @@ versions follow [Semantic Versioning](https://semver.org/). The model families h
   loading or creating the data they use. Lines that open a viewer window, make a movie or install something still need you.
 - The help files end with the same headings in the same order, and each points to the compiled plugin and Mata library,
   the documentation and the installed version (see `help nwcommands`).
+- Clearer messages when a network is not there. With no network in memory, a list of networks (for example
+  `nwsaom, waves(c1 c2)`) stopped with a Mata error, "type mismatch", and `nwds` said "Network _all not found": both
+  now say "No network found". A misspelled name in a list was reported as "variable not found" (r(111)); the message now
+  names the network, with r(482), as other commands do. `nwunab` says "too few/many networks specified" instead of
+  speaking of variables.
 
 ## [3.43.0] - 2026-12-01
 
