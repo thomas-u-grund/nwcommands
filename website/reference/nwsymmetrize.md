@@ -46,4 +46,4 @@ See [nwsym](nwsym).
 
 ---
 
-*nwcommands version 3.42.0, 30 November 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))

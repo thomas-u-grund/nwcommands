@@ -201,4 +201,4 @@ The result is a network with a tie for every pair of nodes. Above about 27,000 n
 	{help nwcorrelate}
 
 {hline}
-{pstd}{it:nwcommands version 3.42.0, 30 November 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.43.0, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

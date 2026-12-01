@@ -76,4 +76,4 @@ In this example, there is basically one isolate node (node 8) who is unconnected
 
 ---
 
-*nwcommands version 3.42.0, 30 November 2026* ([check your installed version](nwversion))
+*nwcommands version 3.43.0, 1 December 2026* ([check your installed version](nwversion))

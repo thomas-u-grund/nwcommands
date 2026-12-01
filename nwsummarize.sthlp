@@ -163,4 +163,4 @@ With a {it:netlist}, the results are those of the last network. The other result
 	{help nwname}, {help nwdyads}, {help nwtriads}
 
 {hline}
-{pstd}{it:nwcommands version 3.42.0, 30 November 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.43.0, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

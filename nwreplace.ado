@@ -1,6 +1,37 @@
 
 capture program drop nwreplace
 program nwreplace, rclass
+	// A selection by node names, net["a","b"], is turned into one by
+	// positions, net[#,#], before the command line is parsed. A name has to
+	// be in quotes; the other side may also be a position or a "." (all).
+	local __arg `"`0'"'
+	local __lb = strpos(`"`__arg'"', "[")
+	local __eq = strpos(`"`__arg'"', "=")
+	if `__lb' > 0 & (`__eq' == 0 | `__lb' < `__eq') {
+		gettoken __net __rest : __arg, parse(" [")
+		gettoken __open __rest : __rest, parse(" [")
+		gettoken __ego __rest : __rest, parse(" ,]") qed(__q1)
+		gettoken __comma __rest : __rest, parse(" ,]")
+		gettoken __alter __rest : __rest, parse(" ,]") qed(__q2)
+		gettoken __close __rest : __rest, parse(" ,]")
+		if (`__q1' | `__q2') & `"`__open'"' == "[" & `"`__comma'"' == "," & `"`__close'"' == "]" {
+			_nwsyntax `__net', max(1)
+			local __side1 `"`__ego'"'
+			local __side2 `"`__alter'"'
+			forvalues __s = 1/2 {
+				if `__q`__s'' {
+					mata: st_local("__pos", invtokens(strofreal(select(1..`nodes', `netobj'->get_nodenames() :== st_local("__side`__s'")))))
+					if "`__pos'" == "" {
+						di as err `"{p 0 0 2}{bf:nwreplace}: node {bf:`__side`__s''} does not exist in network {bf:`netname'}{p_end}"'
+						exit 111
+					}
+					local __side`__s' `__pos'
+				}
+			}
+			local 0 `"`__net'[`__side1',`__side2']`__rest'"'
+		}
+	}
+
 	local arg =`"`0'"'
 	gettoken netname nonet: arg, parse("=")
 	local netname = trim("`netname'")
@@ -30,7 +61,7 @@ program nwreplace, rclass
 	
 	capture mata: `newcmd'
 	if _rc != 0 {
-		di "{err}{it:nwsubset} {bf:`subset'} invalid"
+		di as err `"{p 0 0 2}{bf:nwreplace}: the selection {bf:`subset'} is not valid; give two node positions, or node names in quotes, for example [4,5] or ["a","b"]{p_end}"'
 		exit 198
 	}
 	
