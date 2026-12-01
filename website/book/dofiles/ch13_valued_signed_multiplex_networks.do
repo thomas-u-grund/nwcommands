@@ -7,9 +7,9 @@
 *     net install nwcommands, from(https://nwcommands.org/net/)
 *     nwinstall, everything
 * ). The data sets are loaded from the internet with nwwebuse.
-* The do-file runs from top to bottom. It was checked against nwcommands 3.39.0,
-* nwergm 1.16.1, nwsaom 1.9.2, nwrem 1.7.2, nwdynam 1.11.2, nwalaam 1.4.0,
-* nwlsm 1.0.6 and nwsbm 1.1.0, the versions the book was printed with.
+* The do-file runs from top to bottom. It was checked against nwcommands 3.43.0,
+* nwergm 1.17.0, nwsaom 1.10.1, nwrem 1.7.2, nwdynam 1.11.2, nwalaam 1.4.1,
+* nwlsm 1.0.7 and nwsbm 1.1.1, the versions the book was printed with.
 * Lines marked "setup" are not printed in the book but are needed to run it; lines marked "run" are fits that the text summarizes.
 * Commands that the book shows failing on purpose are run with capture noisily.
 * Do-files for all chapters: https://nwcommands.org/book/dofiles/
@@ -37,7 +37,7 @@ nwwebuse gang, nwclear
 nwsummarize gang_valued
 nwtabulate gang_valued
 
-nwrecode gang_valued (1 2 = 1) (3/4 = 2), generate(intensity)
+nwrecode gang_valued (1 2 = 1) (3/4 = 2), name(intensity)
 nwsummarize intensity
 nwtabulate intensity
 
@@ -59,8 +59,8 @@ nwwebuse gahuku, nwclear
 nwsummarize gahuku
 nwbalance gahuku
 
-nwrecode gahuku (-1 = 0) (1 = 1), generate(gpos)
-nwrecode gahuku (1 = 0) (-1 = 1), generate(gneg)
+nwrecode gahuku (-1 = 0) (1 = 1), name(gpos)
+nwrecode gahuku (1 = 0) (-1 = 1), name(gneg)
 nwbalance gneg
 
 nwdegree gpos, generate(pos) silent
@@ -76,8 +76,8 @@ nwplot gahuku, label(_nwnode) scheme(s1network) edgefactor(1.6) ///
 nwwebuse senate114, nwclear
 nwbalance senate114
 generate byte republican = (party == "R")
-nwrecode senate114 (-1 = 0) (1 = 1), generate(spos)
-nwrecode senate114 (1 = 0) (-1 = 1), generate(sneg)
+nwrecode senate114 (-1 = 0) (1 = 1), name(spos)
+nwrecode senate114 (1 = 0) (-1 = 1), name(sneg)
 nwtabulate spos, attribute(republican)
 nwtabulate sneg, attribute(republican)
 nwbalance sneg
@@ -85,8 +85,8 @@ nwbalance sneg
 nwwebuse senate93, nwclear
 nwbalance senate93
 generate byte republican = (party == "R")
-nwrecode senate93 (-1 = 0) (1 = 1), generate(spos)
-nwrecode senate93 (1 = 0) (-1 = 1), generate(sneg)
+nwrecode senate93 (-1 = 0) (1 = 1), name(spos)
+nwrecode senate93 (1 = 0) (-1 = 1), name(sneg)
 nwtabulate spos, attribute(republican)
 nwtabulate sneg, attribute(republican)
 nwbalance sneg
