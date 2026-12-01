@@ -110,6 +110,9 @@ Download the packages as zip files on a computer that has internet access, carry
 | nwergm | [nwergm.zip](https://github.com/thomas-u-grund/nwergm/archive/refs/heads/main.zip) |
 | nwdynam | [nwdynam.zip](https://github.com/thomas-u-grund/nwdynam/archive/refs/heads/main.zip) |
 | nwrem | [nwrem.zip](https://github.com/thomas-u-grund/nwrem/archive/refs/heads/main.zip) |
+| nwalaam | [nwalaam.zip](https://github.com/thomas-u-grund/nwalaam/archive/refs/heads/main.zip) |
+| nwsbm | [nwsbm.zip](https://github.com/thomas-u-grund/nwsbm/archive/refs/heads/main.zip) |
+| nwlsm | [nwlsm.zip](https://github.com/thomas-u-grund/nwlsm/archive/refs/heads/main.zip) |
 
 A particular release has its own zip, for example `https://github.com/thomas-u-grund/nwsaom/archive/refs/tags/v1.5.9.zip`. Take the model packages you need; each needs the core. The core zip is about 10 MB.
 
