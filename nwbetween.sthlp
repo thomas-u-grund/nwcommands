@@ -3,6 +3,7 @@
 {marker topic}
 {helpb nwtopical##analysis_centrality:[NW-2.6.1] Centrality}
 
+
 {title:Title}
 
 {p2colset 9 18 22 2}{...}
@@ -155,7 +156,13 @@ Opsahl, T., Agneessens, F. and Skvoretz, J. (2010). Node centrality in weighted 
 Generalizing degree and shortest paths. {it:Social Networks} 32 (3), 245-251.
 
 
-{title:See also}
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
+
+{title:Also see}
 
 {p 4 4 2}{help nwpath}, {help nwgeodesic}, {help nwcloseness}, {help nwkatz}, {help nwdegree}, {help nwcloseness}, {help nwevcent}{p_end}
 

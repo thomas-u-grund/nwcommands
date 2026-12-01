@@ -3,6 +3,7 @@
 {marker topic}
 {helpb nwtopical##manipulation:[NW-2.5] Manipulation}
 
+
 {title:Title}
 
 {p2colset 9 22 22 2}{...}
@@ -96,7 +97,13 @@ network with a new Mata matrix {bf:J(5,5,99)}.
 {synopt:{bf:r(directed)}}1 if the new matrix is not symmetric (the network is then directed), 0 if it is symmetric (the network is then set to undirected){p_end}
 
 
-{title:See also}
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
+
+{title:Also see}
 
 	{help nwreplace}
 

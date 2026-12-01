@@ -3,6 +3,7 @@
 {marker topic}
 {helpb nwtopical##analysis_paths:[NW-2.6.6] Paths, flows and ego networks}
 
+
 {title:Title}
 
 {p2colset 9 17 22 2}{...}
@@ -84,7 +85,13 @@ anyway. For connectedness use {help nwcomponents}, for one pair {help nwpath}.
 In this example, there is basically one isolate node (node 8) who is unconnected from everybody else.
 
 
-{title:See also}
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
+
+{title:Also see}
 
 	{help nwgeodesic}, {help nwpath}
 

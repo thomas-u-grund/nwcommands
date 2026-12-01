@@ -3,6 +3,7 @@
 {marker topic}
 {helpb nwtopical##information:[NW-2.4] Information}
 
+
 {title:Title}
 
 {p2colset 9 20 22 2}{...}
@@ -92,6 +93,8 @@ because every count is published as an ordinary {cmd:r()} scalar, {help nwcug}'s
 To test whether a shape is over- or under-represented relative to a random graph of the same
 size and density:
 
+{phang2}{cmd:. nwclear}{p_end}
+{phang2}{cmd:. nwrandom 20, prob(.2) undirected name(mynet)}{p_end}
 {phang2}{cmd:. nwcug mynet, stat(nwmotifs ##net##, silent) rname(cycle) condition(density)}{p_end}
 
 {pstd}
@@ -144,6 +147,7 @@ replace the defaults.
 
 {phang2}{cmd:. nwmotifs flomarriage, plot export(motifs.png, width(1200))}{p_end}
 
+
 {title:Stored results}
 
     Scalars
@@ -182,7 +186,13 @@ Milo, R., Shen-Orr, S., Itzkovitz, S., Kashtan, N., Chklovskii, D., Alon, U. (20
 Motifs: Simple Building Blocks of Complex Networks. {it:Science} 298(5594), 824-827.
 
 
-{title:See also}
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
+
+{title:Also see}
 
     {help nw2motifs} (the bipartite motifs of a two-mode network, the two-mode counterpart), {help nwtriads}, {help nwcug}, {help nwclustering}
 

@@ -3,11 +3,13 @@
 {marker topic}
 {helpb nwtopical##manipulation:[NW-2.5] Manipulation}
 
+
 {title:Title}
 
 {p2colset 9 20 22 2}{...}
 {p2col :nwkeepnodes {hline 2}}Keep nodes of a network{p_end}
 {p2colreset}{...}
+
 
 {title:Syntax}
 
@@ -52,7 +54,8 @@ default the way "drop nothing" does).
 
 {synoptline}
 {p2colreset}{...}
-	
+
+
 {title:Description}
 
 {pstd}
@@ -110,7 +113,6 @@ rows alone unless {bf:clean} is specified, while {cmd:nwkeepnodes} rebuilds the 
 default unless {bf:netonly} is specified.
 
 
-
 {title:Network types}
 
 {pstd}
@@ -118,12 +120,20 @@ default unless {bf:netonly} is specified.
 - the flag, the modes of the remaining nodes and the level labels are kept. {bf:Signed:} yes, as valued. {bf:Temporal:} the events, times and intervals among the remaining nodes are kept. See
 {help nwnetworktypes}.{p_end}
 
+
 {title:Limits}
 
 {pstd}
 {cmd:nwkeepnodes} works through {help nwdropnodes}: a network held as stored ties stays so.
 
-{title:See also}
+
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
+
+{title:Also see}
    
    {help nwdropnodes}, {help nwkeep}, {help nwdrop}, {help nwclear}
 

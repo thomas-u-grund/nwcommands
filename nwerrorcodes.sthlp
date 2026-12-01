@@ -3,6 +3,7 @@
 {marker topic}
 {helpb nwtopical##utilities:[NW-2.7] Utilities}
 
+
 {title:Title}
 
 {p2colset 9 20 22 2}{...}
@@ -100,7 +101,13 @@ Catch a package-specific error code programmatically:
 	{cmd:. {c )-}}
 
 
-{title:See also}
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
+
+{title:Also see}
 
 {help nwcommands}, {help nwtopical}
 

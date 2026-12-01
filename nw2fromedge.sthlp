@@ -3,6 +3,7 @@
 {marker topic}
 {helpb nwtopical##import:[NW-2.2] Import/Export}
 
+
 {title:Title}
 
 {p2colset 9 19 22 2}{...}
@@ -110,6 +111,7 @@ automatically; pass the {it:_nwmode} variable this command creates to {opt color
 
 	{cmd:. nwplot mynet, color(_nwmode)}
 
+
 {marker project_stat}{...}
 {marker project_level}{...}
 
@@ -215,6 +217,12 @@ with value 0 declares a node without a tie. {bf:Signed:} not checked. See {help 
 {pstd}
 Above 20,000 nodes in both modes together the command stops at once with r(484).
 A network of 20,000 nodes (13,333 + 6,667) needs about 3.4 GB.
+
+
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
 
 
 {title:Also see}

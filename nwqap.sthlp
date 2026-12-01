@@ -3,6 +3,7 @@
 {marker topic}
 {helpb nwtopical##analysis_statmodels:[NW-2.6.7] Statistical tests}
 
+
 {title:Title}
 
 {p2colset 9 15 22 2}{...}
@@ -263,6 +264,7 @@ replace the defaults.
 {phang2}{cmd:. nwwebuse glasgow, nwclear}{p_end}
 {phang2}{cmd:. nwqap glasgow2 glasgow1 smoke1 sport1, plot export(qap.png, width(1200))}{p_end}
 
+
 {title:Stored results}
 
 {pstd}
@@ -301,7 +303,13 @@ of that name).
 {synopt:{bf:e(dsp_t)}}with {opt qapspp}: the observed t statistics of the independent variables{p_end}
 
 
-{title:See also}
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
+
+{title:Also see}
 
 	{help nwergm}, {help nwpermute}
 

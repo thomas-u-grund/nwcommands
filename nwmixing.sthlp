@@ -3,6 +3,7 @@
 {marker topic}
 {helpb nwtopical##analysis_clustering:[NW-2.6.5] Clustering, mixing and balance}
 
+
 {title:Title}
 
 {p2colset 9 21 22 2}{...}
@@ -85,6 +86,7 @@ way to pass options to the two graphs ({opt twoway_options} cannot be used here:
 {phang2}{cmd:. nwwebuse florentine, nwclear}{p_end}
 {phang2}{cmd:. nwmixing flomarriage, attribute(priorates) plot eiplot name(mix) export(mix.png, width(1200))}{p_end}
 
+
 {title:Remarks on plot}
 
 {pstd}
@@ -151,7 +153,13 @@ Krackhardt, D., Stern, R.N. (1988). Informal networks and organizational crises:
 simulation. {it:Social Psychology Quarterly} 51(2), 123-140.
 
 
-{title:See also}
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
+
+{title:Also see}
 
 	{help nwassortativity}, {help nwqap}, {help nwcorrelate}
 

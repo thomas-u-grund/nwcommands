@@ -3,6 +3,7 @@
 {marker topic}
 {helpb nwtopical##manipulation:[NW-2.5] Manipulation}
 
+
 {title:Title}
 
 {p2colset 9 15 22 2}{...}
@@ -48,6 +49,12 @@ Preserve a network, drop it, then restore it:
 	{cmd:. nwset}
 	{cmd:. nwrestore}
 	{cmd:. nwset}
+
+
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
 
 
 {title:Also see}

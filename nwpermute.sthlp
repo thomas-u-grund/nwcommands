@@ -3,6 +3,7 @@
 {marker topic}
 {helpb nwtopical##generator:[NW-2.3] Generators}
 
+
 {title:Title}
 
 {p2colset 9 18 22 2}{...}
@@ -113,7 +114,7 @@ keeps both degree sequences ({cmd:bipartite::swap.web}). See {help nwnetworktype
 A network held as stored ties is relabelled tie by tie, with the same permutation for the same seed.
 
 
-{title:Example}
+{title:Examples}
 
 {pstd}
 	
@@ -124,7 +125,13 @@ A network held as stored ties is relabelled tie by tie, with the same permutatio
 	{cmd:. nwplot mynet, lab layout(circle)}
 
 
-{title:See also}
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
+
+{title:Also see}
 
 	{help nwqap}, {help nwcorrelate}
 

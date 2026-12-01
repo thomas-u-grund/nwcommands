@@ -3,11 +3,13 @@
 {marker topic}
 {helpb nwtopical##analysis_positions:[NW-2.6.4] Positions, roles and similarity}
 
+
 {title:Title}
 
 {p2colset 9 22 24 2}{...}
 {p2col :nwregular {hline 2}}Classes of regularly equivalent nodes{p_end}
 {p2colreset}{...}
+
 
 {title:Syntax}
 
@@ -21,6 +23,7 @@
 {synopt:{opt replace}}overwrite an existing variable{p_end}
 {synopt:{opt silent}}do not show the table of classes{p_end}
 {synoptline}
+
 
 {title:Description}
 
@@ -46,16 +49,6 @@ all nodes are in one class; a few nodes without sent or without received ties ca
 into classes of single nodes. Exact regular equivalence suits networks whose ties follow levels or
 kinds, such as formal hierarchies or food webs.
 
-{title:Stored results}
-
-{pstd}
-{cmd:nwregular} stores the following in {cmd:r()}:
-
-{synoptset 15 tabbed}{...}
-{p2col 5 15 19 2: Scalars}{p_end}
-{synopt:{cmd:r(classes)}}number of classes{p_end}
-{p2col 5 15 19 2: Matrices}{p_end}
-{synopt:{cmd:r(image)}}classes x classes; 1 if members of the row class send ties to members of the column class{p_end}
 
 {title:Examples}
 
@@ -74,6 +67,19 @@ kinds, such as formal hierarchies or food webs.
 {phang2}{cmd:. nwregular firm, generate(regular)}{p_end}
 {phang2}{cmd:. matrix list r(image)}{p_end}
 
+
+{title:Stored results}
+
+{pstd}
+{cmd:nwregular} stores the following in {cmd:r()}:
+
+{synoptset 15 tabbed}{...}
+{p2col 5 15 19 2: Scalars}{p_end}
+{synopt:{cmd:r(classes)}}number of classes{p_end}
+{p2col 5 15 19 2: Matrices}{p_end}
+{synopt:{cmd:r(image)}}classes x classes; 1 if members of the row class send ties to members of the column class{p_end}
+
+
 {title:References}
 
 {phang}
@@ -83,6 +89,13 @@ Borgatti, S. P., and M. G. Everett. 1993. Two algorithms for computing regular e
 {phang}
 White, D. R., and K. P. Reitz. 1983. Graph and semigroup homomorphisms on networks of relations.
 {it:Social Networks} 5: 193-234.
+
+
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
 
 {title:Also see}
 

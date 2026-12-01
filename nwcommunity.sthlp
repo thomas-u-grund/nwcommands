@@ -3,6 +3,7 @@
 {marker topic}
 {helpb nwtopical##analysis_community:[NW-2.6.3] Communities}
 
+
 {title:Title}
 
 {p2colset 9 21 22 2}{...}
@@ -110,6 +111,7 @@ network without clear structure gives one community. {opt resolution()} does not
 {bf:r(codelength)}. It differs from the code length of {cmd:igraph::cluster_infomap}, which lets the walker teleport also on an
 undirected network; the partitions agree where the structure is clear.
 
+
 {title:Algorithm}
 
 {pstd}
@@ -214,7 +216,13 @@ Raghavan, U.N., Albert, R., Kumar, S. (2007). Near linear time algorithm to dete
 structures in large-scale networks. {it:Physical Review E} 76(3), 036106.
 
 
-{title:See also}
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
+
+{title:Also see}
 
 	{help nwmodularity}, {help nwcomponents}, {help nwclustering}
 

@@ -4,6 +4,17 @@ All notable changes to the nwcommands core package. The format follows [Keep a C
 versions follow [Semantic Versioning](https://semver.org/). The model families have their own packages and changelogs
 (`nwsaom`, `nwergm`, `nwdynam`, `nwrem`, `nwalaam`, `nwsbm`, `nwlsm`).
 
+## [3.43.1] - 2026-12-01
+
+**Summary.** Help files only. No command and no result changes.
+
+### Fixed
+
+- The examples in the help files run on their own: each help file's examples work from top to bottom in a new session,
+  loading or creating the data they use. Lines that open a viewer window, make a movie or install something still need you.
+- The help files end with the same headings in the same order, and each points to the compiled plugin and Mata library,
+  the documentation and the installed version (see `help nwcommands`).
+
 ## [3.43.0] - 2026-12-01
 
 **Summary.** `nwreplace` can select cells by node names. No results change.

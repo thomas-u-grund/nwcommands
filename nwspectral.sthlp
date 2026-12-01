@@ -3,6 +3,7 @@
 {marker topic}
 {helpb nwtopical##analysis_community:[NW-2.6.3] Communities}
 
+
 {title:Title}
 
 {p2colset 9 21 22 2}{...}
@@ -129,6 +130,7 @@ well separated groups, and the number of eigenvalues at 0 is the number of compo
 
 {phang2}{cmd:. nwspectral flomarriage, generate(_fiedler) replace plot embedding export(spectrum.png, width(1100))}{p_end}
 
+
 {title:Stored results}
 
 {synoptset 27 tabbed}{...}
@@ -151,7 +153,13 @@ von Luxburg, U. (2007). A tutorial on spectral clustering. {it:Statistics and Co
 395-416.
 
 
-{title:See also}
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
+
+{title:Also see}
 
 	{help nwevcent}, {help nwcommunity}, {help nwcomponents}, {help nwkcomponents}
 

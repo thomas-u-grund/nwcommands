@@ -3,6 +3,7 @@
 {marker topic}
 {helpb nwtopical##information:[NW-2.4] Information}
 
+
 {title:Title}
 
 {p2colset 9 15 22 2}{...}
@@ -49,11 +50,11 @@
 {synoptline}
 {p2colreset}{...}
 
+
 {title:Description}
 
 {pstd}
 {cmd:nwname} obtains and changes the meta-information of a network.
-
 
 
 {title:Network types}
@@ -62,6 +63,7 @@
 {bf:Two-mode:} {opt new2mode(true)} declares a two-mode network only if both modes hold nodes and no tie joins two
 nodes of the same mode (error 459); {opt newmodes()} gives the mode of every node. The command otherwise works the
 same for every network type. See {help nwnetworktypes}.{p_end}
+
 
 {title:Examples}
 
@@ -77,6 +79,7 @@ This changes the name of the network {it:flobusiness} into {it:flob}. This could
 	
 	{cmd:. nwname flobusiness, newname(flob)}
 	{cmd:. return list}
+
 
 {title:Stored results}
 
@@ -113,6 +116,12 @@ This changes the name of the network {it:flobusiness} into {it:flob}. This could
  {title:See also}
  
 	{help nwsummarize}, {help nwset}, {help nwload}
+
+
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
 
 {hline}
 {pstd}{it:nwcommands version 3.43.0, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

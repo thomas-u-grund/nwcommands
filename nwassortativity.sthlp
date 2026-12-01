@@ -3,6 +3,7 @@
 {marker topic}
 {helpb nwtopical##analysis_clustering:[NW-2.6.5] Clustering, mixing and balance}
 
+
 {title:Title}
 
 {p2colset 9 24 26 2}{...}
@@ -155,7 +156,13 @@ Leung, C.C., Chau, H.F. (2007). Weighted assortative and disassortative networks
 {it:A} 378(2), 591-602. ({opt weighted}'s own extension)
 
 
-{title:See also}
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
+
+{title:Also see}
 
 	{help nwdegree}, {help nwclustering}, {help nwmixing}, {help nwcorrelate}
 

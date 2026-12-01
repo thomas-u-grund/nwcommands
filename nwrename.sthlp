@@ -3,6 +3,7 @@
 {marker topic}
 {helpb nwtopical##manipulation:[NW-2.5] Manipulation}
 
+
 {title:Title}
 
 {p2colset 9 18 22 2}{...}
@@ -41,6 +42,7 @@ Rename multiple networks
 {pstd}
 The command works the same for every network type (see {help nwnetworktypes}).{p_end}
 
+
 {title:Examples}
 
 	{com}. nwwebuse florentine, nwclear
@@ -60,7 +62,13 @@ The command works the same for every network type (see {help nwnetworktypes}).{p
 	{res}{txt}{col 1}business{col 21}marriage
 
 
-{title:See also}
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
+
+{title:Also see}
 
 	{help nwname}, {help rename}
 

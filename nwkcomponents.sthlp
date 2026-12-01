@@ -3,6 +3,7 @@
 {marker topic}
 {helpb nwtopical##analysis_cohesion:[NW-2.6.2] Cohesion, components and subgroups}
 
+
 {title:Title}
 
 {p2colset 9 21 22 2}{...}
@@ -158,7 +159,13 @@ Wasserman, S., Faust, K. (1994). {it:Social Network Analysis: Methods and Applic
 University Press. (k-components and structural cohesion)
 
 
-{title:See also}
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
+
+{title:Also see}
 
 	{help nwcomponents}, {help nwclique}, {help nwkplex}, {help nwnclique}, {help nwnclan}, {help nwkcore}
 

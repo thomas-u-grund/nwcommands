@@ -3,11 +3,13 @@
 {marker topic}
 {helpb nwtopical##visualization:[NW-2.8] Visualization}
 
+
 {title:Title}
 
 {p2colset 9 22 24 2}{...}
 {p2col :nwegoplot {hline 2}}Draw the ego network of one node, ego in the center{p_end}
 {p2colreset}{...}
+
 
 {title:Syntax}
 
@@ -28,6 +30,7 @@
 {synopt:{opt aspect:ratio(#)}}as in {help nwplot}; by default the proportions of the coordinates, so that the circles stay round{p_end}
 {synopt:{it:nwplot_options}}any other option of {help nwplot}, such as {opt label()}, {opt color()}, {opt symbol()}, {opt size()}, {opt scheme()}, {opt lineopt()}, {opt arrowfactor()}{p_end}
 {synoptline}
+
 
 {title:Description}
 
@@ -53,6 +56,17 @@ The plot is drawn by {help nwplot} with {opt nodexy()} and {cmd:if}, so all opti
 apply; {cmd:nwegoplot} itself changes no network and no variable (except those of {opt generate()}).
 {help nwego} computes the size and density of every ego network, {help nwaltergen} the composition.
 
+
+{title:Examples}
+
+{phang2}{cmd:. nwwebuse lazega, nwclear}{p_end}
+{phang2}{cmd:. nwegoplot lazega_adv, ego(n41) label(_nwnode) color(officenum) symbol(partner)}{p_end}
+{phang2}{cmd:. nwegoplot lazega_adv, ego(n41) sortby(officenum) color(officenum) arrowfactor(0)}{p_end}
+
+{phang2}{cmd:. nwwebuse glasgow, nwclear}{p_end}
+{phang2}{cmd:. nwegoplot glasgow1, ego(n2) hop(2)}{p_end}
+
+
 {title:Stored results}
 
 {pstd}
@@ -64,14 +78,12 @@ apply; {cmd:nwegoplot} itself changes no network and no variable (except those o
 {p2col 5 15 19 2: Macros}{p_end}
 {synopt:{cmd:r(ego)}}name of ego{p_end}
 
-{title:Examples}
 
-{phang2}{cmd:. nwwebuse lazega, nwclear}{p_end}
-{phang2}{cmd:. nwegoplot lazega_adv, ego(n41) label(_nwnode) color(officenum) symbol(partner)}{p_end}
-{phang2}{cmd:. nwegoplot lazega_adv, ego(n41) sortby(officenum) color(officenum) arrowfactor(0)}{p_end}
+{title:Compiled plugin, manual and version}
 
-{phang2}{cmd:. nwwebuse glasgow, nwclear}{p_end}
-{phang2}{cmd:. nwegoplot glasgow1, ego(n2) hop(2)}{p_end}
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
 
 {title:Also see}
 

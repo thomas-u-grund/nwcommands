@@ -3,6 +3,7 @@
 {marker topic}
 {helpb nwtopical##analysis_paths:[NW-2.6.6] Paths, flows and ego networks}
 
+
 {title:Title}
 
 {p2colset 9 20 22 2}{...}
@@ -105,7 +106,13 @@ Edmonds, J., Karp, R.M. (1972). Theoretical improvements in algorithmic efficien
 problems. {it:Journal of the ACM} 19(2), 248-264.
 
 
-{title:See also}
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
+
+{title:Also see}
 
 	{help nwmatching}, {help nwlambda}, {help nwkcomponents}, {help nwbridges}
 

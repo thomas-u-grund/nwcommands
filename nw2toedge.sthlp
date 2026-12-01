@@ -3,6 +3,7 @@
 {marker topic}
 {helpb nwtopical##import:[NW-2.2] Import/Export}
 
+
 {title:Title}
 
 {p2colset 9 18 22 2}{...}
@@ -104,7 +105,13 @@ Build a small two-mode network (3 people x 2 events) and convert it to an edgeli
 	{cmd:. list}
 
 
-{title:See also}
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
+
+{title:Also see}
 
 	{help nw2fromedge}, {help nwtoedge}, {help nwsave}
 

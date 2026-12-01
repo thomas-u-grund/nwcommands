@@ -3,6 +3,7 @@
 {marker topic}
 {helpb nwtopical##import:[NW-2.2] Import/Export}
 
+
 {title:Title}
 
 {p2colset 9 18 22 2}{...}
@@ -314,7 +315,20 @@ The columns must be numeric where they hold times and values. The network is dec
 {cmd:time()} or {cmd:interval()}, one row per event or observation, and keeps the direction given by {cmd:directed} or {cmd:undirected} (the
 direction is not detected for a list with times). A list with a value and a time has four columns and is refused without one of the options.{p_end}
 
-	{cmd:. nwimport calls.txt, type(edgelist, eventtime directed) name(calls)}
+{pstd}
+The example first writes a small file with three events, {it:sender receiver time}, and then reads it.{p_end}
+
+	{cmd:. nwclear}
+	{cmd:. clear}
+	{cmd:. input str5 ego str5 alter time}
+	{txt}Anna  Ben   1
+	Ben   Carl  2
+	Anna  Carl  5
+	{cmd:. end}
+	{cmd:. export delimited using nwexample_calls.txt, delimiter(" ") novarnames replace}
+	{cmd:. clear}
+	{cmd:. nwimport nwexample_calls.txt, type(edgelist, eventtime directed) name(calls)}
+
 
 {marker compressed}{...}
 {title:Import compressed edgelist}
@@ -345,6 +359,12 @@ This imports networks in compressed edgelist format. As delimiter "," is allowed
 values are read where the format has them. {bf:Two-mode:} yes - the formats written by {help nwexport} come back as
 two-mode networks with level labels (not UCINET); a tie inside a mode is refused (error 459). {bf:Signed:} yes. {bf:Temporal:} edge lists with times
 (see {help nwimport##edgelist_time:edge lists with times}). See {help nwnetworktypes}.{p_end}
+
+
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
 
 {hline}
 {pstd}{it:nwcommands version 3.43.0, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

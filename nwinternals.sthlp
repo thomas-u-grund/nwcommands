@@ -3,6 +3,7 @@
 {phang}
 {help nwcommands:NW-7 internals} {hline 2} Internal helper files
 
+
 {title:Contents}
 
 {col 14}Section{col 31}Description
@@ -112,6 +113,12 @@ belongs on this page for the same reason: it is called by nearly every documente
 populate a shared table of this package's own error-code local macros (see
 {help nwerrorcodes} for the user-facing meaning of each code) and a handful of other
 commonly-needed locals, rather than each command redefining the same table itself.
+
+
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
 
 {hline}
 {pstd}{it:nwcommands version 3.43.0, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

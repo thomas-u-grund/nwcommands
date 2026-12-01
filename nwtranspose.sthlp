@@ -3,6 +3,7 @@
 {marker topic}
 {helpb nwtopical##manipulation:[NW-2.5] Manipulation}
 
+
 {title:Title}
 
 {p2colset 9 20 22 2}{...}
@@ -77,6 +78,12 @@ A network held as stored ties is transposed tie by tie.
 	4 {c |}  {res}0   0   1   0   0{txt}  {c |}
 	5 {c |}  {res}0   0   0   1   0{txt}  {c |}
           {c BLC}{hline 21}{c BRC}
+
+
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
 
 {hline}
 {pstd}{it:nwcommands version 3.43.0, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

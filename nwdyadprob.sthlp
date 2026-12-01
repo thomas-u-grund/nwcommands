@@ -3,6 +3,7 @@
 {marker topic}
 {helpb nwtopical##generator:[NW-2.3] Generators}
 
+
 {title:Title}
 
 {p2colset 9 20 22 2}{...}
@@ -90,7 +91,7 @@ always creates a one-mode network. {bf:Signed:} not checked. See {help nwnetwork
 With {opt mat()} the probabilities are an {it:n}-by-{it:n} matrix held by you plus three copies in the command. {opt density()} weights all dyads and is refused above 7,071 nodes.
 
 
-{title:Example}
+{title:Examples}
 
 {pstd} 
 The following example generates a network where ties are more likely to exist between nodes 
@@ -171,7 +172,13 @@ The result can be nicely plotted in the following way:
 	{cmd:. graph combine g4.gph g5.gph }
 
 
-{title:See also}
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
+
+{title:Also see}
 
 	{help nwhomophily}, {help nwgen}, {help nwexpand}
 

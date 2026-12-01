@@ -1,6 +1,7 @@
 {smcl}
 {* *! 12jul2016: Thomas Grund}{...}
 
+
 {title:Title}
 
 {p2colset 9 20 23 2}{...}
@@ -16,6 +17,7 @@
 [{cmd:,}
 {it:{help tabulate_oneway##tabulate1_options:tabulate1_options}}]
 
+
 {title:Description}
 
 {pstd}
@@ -30,7 +32,8 @@ with 5 nodes, the commands displays the distribution of a total of (5 * 4)/2 = 1
 The command makes use of the normal {help tabulate} command, hence, all 
 {it:{help tabulate_oneway##tabulate1_options:tabulate1_options}} can be applied. This can be useful to extract the distribution of tie values for further calculation.
 
-{title:Example}
+
+{title:Examples}
 	
    {cmd:. nwwebuse gang, nwclear}
    {cmd:. nwtabulate gang}
@@ -52,7 +55,13 @@ In the {it:gang} network, 1116 potential (undirected) co-offending ties are not 
 92 ties have the value 2 and so on.
 
 
-{title:See also}
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
+
+{title:Also see}
 
     {help nwtab2:two-way nwtabulate}, {help tabulate}
 

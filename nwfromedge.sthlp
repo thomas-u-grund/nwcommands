@@ -3,6 +3,7 @@
 {marker topic}
 {helpb nwtopical##import:[NW-2.2] Import/Export}
 
+
 {title:Title}
 
 {p2colset 9 19 22 2}{...}
@@ -54,6 +55,7 @@ about the {it:network}, not Stata variables{p_end}
 
 {p2colreset}{...}
 
+
 {title:Description}
 
 {pstd}
@@ -96,8 +98,15 @@ If a pair (fromid, toid) is listed in more than one row, the last of these rows 
 string identifiers alike.
 
 {pstd}
-The following command declares such data as network data:
+The following commands enter these data and declare them as network data:
 
+	{cmd:. nwclear}
+	{cmd:. clear}
+	{cmd:. input str8 fromid str6 toid value}
+	{txt}Peter    Thomas 1
+	Tim      Peter  3
+	Mathilde Thomas 2
+	{cmd:. end}
 	{cmd:. nwfromedge fromid toid value, name(mynet)}
 
 {pstd}
@@ -133,13 +142,13 @@ with different values, the larger value is kept.
 One can also transfrom any network that exists in memory into such an edgelist with {help nwtoedge}.
 
 
-
 {title:Network types}
 
 {pstd}
 {bf:Directed:} options {opt directed}, {opt undirected}, {opt forcedirected} and {opt forceundirected}. {bf:Valued:} a
 third column supplies the tie values. {bf:Two-mode:} yes - with {opt twomode}, an alias for {help nw2fromedge}.
 {bf:Signed:} with {opt undirected} a tie listed once keeps its sign. See {help nwnetworktypes}.{p_end}
+
 
 {title:Examples}
 
@@ -165,6 +174,11 @@ with no extra step needed. This
 only works because {cmd:nwtoedge} itself produced this particular edgelist; in an edgelist typed in by
 hand or imported from an external source, give each isolate a row with a missing other identifier.
 
+
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
 
 
 {title:Also see}

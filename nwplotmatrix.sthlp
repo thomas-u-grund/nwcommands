@@ -3,6 +3,7 @@
 {marker topic}
 {helpb nwtopical##visualization:[NW-2.8] Visualization}
 
+
 {title:Title}
 
 {p2colset 9 15 22 2}{...}
@@ -60,7 +61,6 @@
 {p2col:{opt exp:ort(filename[, options])}}write the graph with {helpb graph export}; the file extension sets the format{p_end}
 
 
-		
 {title:Description}
 
 {pstd}
@@ -129,7 +129,7 @@ The lines between the groups are drawn medium thick.
 All normal {help connect_options:options for lines} can be applied as well.
 
 	{cmd:. nwplotmatrix flomarriage, group(seat, lcolor(green))}	
-	
+
 
 {title:Network types}
 
@@ -139,6 +139,7 @@ tie' and 'tie' on a binary network); {opt tievalue} prints the values. {bf:Two-m
 placed together (unless {opt sortby()} or {opt group()}) and a line separates the modes. {bf:Signed:} negative values
 are not treated specially. See {help nwnetworktypes}.{p_end}
 
+
 {title:Limits}
 
 {pstd}
@@ -146,12 +147,20 @@ One box (five points) is drawn for every pair of nodes, so memory and time grow 
 1,000 nodes need about 0.8 GB, 2,000 nodes 2.6 GB. Networks of more than 2,500 nodes
 are refused; plot a part of the network or use {help nwplot}.
 
+
 {title:Stored results}
 
 {pstd}
 {cmd:nwplotmatrix} stores no results of its own in {cmd:r()}.
 
-{title:See also}
+
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
+
+{title:Also see}
 
 	{help nwplot}
 

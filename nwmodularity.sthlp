@@ -3,6 +3,7 @@
 {marker topic}
 {helpb nwtopical##analysis_community:[NW-2.6.3] Communities}
 
+
 {title:Title}
 
 {p2colset 9 21 22 2}{...}
@@ -90,7 +91,13 @@ valued network, {opt measure(binary)} ignores the values. {bf:Two-mode:} yes - B
 Newman, M.E.J. (2006). Modularity and community structure in networks. {it:PNAS} 103(23), 8577-8582.
 
 
-{title:See also}
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
+
+{title:Also see}
 
 	{help nwcommunity}, {help nwcomponents}
 

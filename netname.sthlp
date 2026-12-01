@@ -3,11 +3,13 @@
 {marker topic}
 {helpb nwtopical##concept:[NW-2.1] Concepts}
 
+
 {title:Title}
 
 {p2colset 9 22 24 2}{...}
 {p2col :netname {hline 2}}Name of an existing network{p_end}
 {p2colreset}{...}
+
 
 {title:Description}
 
@@ -63,6 +65,7 @@ to change the current network use {it: {help nwcurrent}}.
 {pstd}
 On how commands name their results ({opt name()}, {opt generate()}, {opt replace}) and on loading data, see {help nwoptions}.
 
+
 {marker examples}{...}
 {title:Examples}
 
@@ -70,6 +73,12 @@ On how commands name their results ({opt name()}, {opt generate()}, {opt replace
 {phang}{cmd:. nwset}{p_end}
 {phang}{cmd:. nwdegree flobusiness, generate(deg)}{p_end}
 {phang}{cmd:. nwcomponents *marriage, generate(comp)}{p_end}
+
+
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
 
 {hline}
 {pstd}{it:nwcommands version 3.43.0, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

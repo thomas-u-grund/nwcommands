@@ -3,6 +3,7 @@
 {marker topic}
 {helpb nwtopical##programming:[NW-2.9] Programming}
 
+
 {title:Title}
 
 {p2colset 9 18 22 2}{...}
@@ -78,7 +79,13 @@ a message instead of failing half way; use the Mata matrix ({help nwtomata}) for
 {synopt:{bf:r(cols)}}number of columns of {it:matamatrix} (with {opt stub()}){p_end}
 
 
-{title:See also}
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
+
+{title:Also see}
 
 	{help nwtomata}, {help nwload}
 

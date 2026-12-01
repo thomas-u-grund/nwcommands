@@ -3,6 +3,7 @@
 {marker topic}
 {helpb nwtopical##analysis_paths:[NW-2.6.6] Paths, flows and ego networks}
 
+
 {title:Title}
 
 {p2colset 9 22 24 2}{...}
@@ -135,6 +136,7 @@ pairs). {bf:avgpath}, {bf:diameter} and {bf:radius} are missing for a network in
 {phang2}{cmd:. nwgeodesic draw_*, save(draws)}{p_end}
 {phang2}{cmd:. use draws, clear}{p_end}
 
+
 {title:Network types}
 
 {pstd}
@@ -160,7 +162,7 @@ Weighted distances are computed at any size by the native plugin; on a platform 
 100 nodes stops with an error unless {opt force} (slow Mata routine) or {opt binary} is given.
 
 
-{title:Example}
+{title:Examples}
 	
     {com}. nwwebuse florentine, nwclear
     {com}. nwgeodesic flomarriage
@@ -218,6 +220,7 @@ network each ordered pair. Pairs without a path are not distances: their number 
 
 {phang2}{cmd:. nwgeodesic flomarriage, plot average export(distances.png, width(1000))}{p_end}
 
+
 {title:Stored results}
 
 {synoptset 23 tabbed}{...}
@@ -252,7 +255,13 @@ Newman, M. E.J. (2001). Scientific collaboration networks. II. Shortest paths, w
 networks, and centrality. {it:Physical Review E} 64, 016132.
 
 
-{title:See also}
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
+
+{title:Also see}
 
 	{help nwcloseness}, {help nwreach}, {help nwpath}, {help nwcomponents}
 

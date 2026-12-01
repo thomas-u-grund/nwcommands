@@ -3,6 +3,7 @@
 {marker topic}
 {helpb nwtopical##import:[NW-2.2] Import/Export}
 
+
 {title:Title}
 
 {p2colset 9 17 23 2}{...}
@@ -121,6 +122,13 @@ relations. Nodes are identified by entries in the cells.  For example, imagine t
 {pstd}			
 We can declare this data as a two-mode network like this:
 	
+	{cmd:. nwclear}
+	{cmd:. clear}
+	{cmd:. input str7 fromid str3 toid}
+	{txt}Peter   LiU
+	Andreas UCD
+	Thomas  UCD
+	{cmd:. end}
 	{cmd:. nw2set fromid toid, edgelist}
 	
 {pstd}	
@@ -192,7 +200,13 @@ are missing), so the memory grows with the square of the total number of nodes. 
 {help nw2toedge} without {opt compress} lists every pair of nodes of the two modes and is refused above 50,000,000 rows.
 
 
-{title:See also}
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
+
+{title:Also see}
 
 {p 4 4 2}{help nwset} (whose own {opt twomode}/{opt bipartite} options can also declare a two-mode network directly), {help nw2fromedge}, {help nwload}, {help nw2project} ({help nwproject}){p_end}
 

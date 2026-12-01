@@ -10,6 +10,7 @@
 {p2col :nwcurrent {hline 2}}Report and set current network{p_end}
 {p2colreset}{...}
 
+
 {title:Syntax}
 
 {p 8 17 2}
@@ -23,8 +24,8 @@
 {synoptline}
 {synopt:{opth id(int)}}Original network ID of the network that should be made the current network{p_end}
 {synoptline}
-	
-		
+
+
 {title:Description}
 
 {pstd}
@@ -43,11 +44,11 @@ The command also returns some information about the {it:current network}
 in the r() vector. 
 
 
-
 {title:Network types}
 
 {pstd}
 The command works the same for every network type (see {help nwnetworktypes}).{p_end}
+
 
 {title:Examples}
 
@@ -64,6 +65,7 @@ The command works the same for every network type (see {help nwnetworktypes}).{p
 	{txt}   Number of nodes: {res} 16
 	{hline 40}
 
+
 {title:Stored results}
 
 {synoptset 20 tabbed}{...}
@@ -73,7 +75,13 @@ The command works the same for every network type (see {help nwnetworktypes}).{p
 	
 {p2col 5 20 24 2: Macros}{p_end}
 {synopt:{bf:r(current)}}name of current network{p_end}
-	  
+
+
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
 
 {title:Also see}
 

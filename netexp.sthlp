@@ -3,6 +3,7 @@
 {marker topic}
 {helpb nwtopical##concept:[NW-2.1] Concepts}
 
+
 {title:Title}
 
 {p2colset 9 20 22 2}{...}
@@ -17,7 +18,7 @@
 	{bf:Conditional expression}
 		
 		{it:netexp}
-	
+
 
 {title:Assigment expression}
 
@@ -84,6 +85,12 @@ command is:
 {pstd}
 This evaluates whatever is in {it:netexp} and generates a new mata matrix {it:matatrix} with the
 result of the network expression.
+
+
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
 
 {hline}
 {pstd}{it:nwcommands version 3.43.0, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

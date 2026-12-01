@@ -3,6 +3,7 @@
 {marker topic}
 {helpb nwtopical##import:[NW-2.2] Import/Export}
 
+
 {title:Title}
 
 {p2colset 9 14 22 2}{...}
@@ -37,6 +38,7 @@ This command appends a Stata-format network dataset ({it:using dataset}) to the
 currently loaded network data ({it:master dataset}). If a {it:{help filename}} is specified without an
 extension, {cmd:.nwdta} is assumed.
 
+
 {marker description}{...}
 
 
@@ -59,7 +61,13 @@ with the same node attribute, the node attribute of the {it:using dataset} is us
 The command works the same for every network type (see {help nwnetworktypes}).{p_end}
 
 
-{title:See also}
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
+
+{title:Also see}
 
         {help nwuse}, {help nwwebuse}, {help nwsave}, {help append}
 

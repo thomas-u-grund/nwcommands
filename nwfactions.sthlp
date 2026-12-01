@@ -3,6 +3,7 @@
 {marker topic}
 {helpb nwtopical##analysis_positions:[NW-2.6.4] Positions, roles and similarity}
 
+
 {title:Title}
 
 {p2colset 9 20 22 2}{...}
@@ -110,7 +111,13 @@ The memory needed is proportional to the number of ties; no N-by-N matrix is bui
 Borgatti, S.P., Everett, M.G., Freeman, L.C. (2002). {it:UCINET for Windows: Software for Social Network Analysis}. Analytic Technologies. (Factions routine)
 
 
-{title:See also}
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
+
+{title:Also see}
 
 	{help nwcoreperiphery}, {help nwcommunity}, {help nwconcor}, {help nwlambda}
 

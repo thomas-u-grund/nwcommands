@@ -3,6 +3,7 @@
 {marker topic}
 {helpb nwtopical##analysis_statmodels:[NW-2.6.7] Statistical tests}
 
+
 {title:Title}
 
 {p2colset 9 20 23 2}{...}
@@ -94,6 +95,7 @@ generates a distribution of correlation coefficients under the null-hypothesis t
 no correlation. In practice, rows and columns of {help netname} are reshuffled and the correlation 
 coefficient is calculated again and again. Based on this distribution a {it:p-value} and a confidence
 interval is calculated. A plot is displayed and additional information is returned in the return vector. 
+
 
 {marker nodes}{...}
 
@@ -264,6 +266,7 @@ two networks), {opt saving()} and {opt export()} need the plot.
 {phang2}{cmd:. nwwebuse florentine, nwclear}{p_end}
 {phang2}{cmd:. nwcorrelate flomarriage flobusiness, permutations(500) export(corr.png, width(1200))}{p_end}
 
+
 {title:Network types}
 
 {pstd}
@@ -335,7 +338,13 @@ Granovetter, M. (1973). The strength of weak ties. {it:American Journal of Socio
 Zachary, W. (1977). An information flow model for conflict and fission in small groups. {it:Journal of Anthropological Research} 33, 452-473.
 
 
-{title:See also}
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
+
+{title:Also see}
 
 	{help nwtabulate}, {help nwexpand}
 

@@ -3,6 +3,7 @@
 {marker topic}
 {helpb nwtopical##import:[NW-2.2] Import/Export}
 
+
 {title:Title}
 
 {p2colset 9 23 29 2}{...}
@@ -190,18 +191,6 @@ https://doi.org/10.5281/zenodo.7189928. The tennis networks ({cmd:atp}, {cmd:wta
 (https://github.com/JeffSackmann), whom the author asks users to credit.
 
 
-{title:Stored results}
-
-{pstd}{cmd:nwnetworkdata load} stores in {cmd:r()}:{p_end}
-{synoptset 18 tabbed}{...}
-{synopt:{cmd:r(n_loaded)}}number of networks loaded{p_end}
-{synopt:{cmd:r(net)}}name of the last network loaded (the current network){p_end}
-{synopt:{cmd:r(nets)}}names of all networks loaded{p_end}
-{synopt:{cmd:r(obj)}}name of the data set{p_end}
-
-{pstd}{cmd:nwnetworkdata list} stores {cmd:r(n_objects)} and {cmd:r(n_networks)}.{p_end}
-
-
 {marker examples}{...}
 {title:Examples}
 
@@ -236,9 +225,9 @@ The tie list of that network, with the surface of each match
 	{cmd:. nwnetworkdata edges atp_1, clear}
 
 {pstd}
-Use a local clone of the repository (no download)
+Use a local clone of the repository (no download), with the path of its {it:data} folder on your computer:
 
-	{cmd:. nwnetworkdata source set "C:/data/networkdata/data"}
+	{cmd:nwnetworkdata source set} {cmd:"}{it:path/to/networkdata/data}{cmd:"}
 
 {pstd}
 Convert with R instead of the reader without R
@@ -248,10 +237,28 @@ Convert with R instead of the reader without R
 {pstd}
 Name of Rscript, if it is not found
 
-	{cmd:. global nwnd_rscript "C:/Program Files/R/R-4.3.0/bin/Rscript.exe"}
+	{cmd:global nwnd_rscript "}{it:path/to/Rscript}{cmd:"}
 
 
-{title:See also}
+{title:Stored results}
+
+{pstd}{cmd:nwnetworkdata load} stores in {cmd:r()}:{p_end}
+{synoptset 18 tabbed}{...}
+{synopt:{cmd:r(n_loaded)}}number of networks loaded{p_end}
+{synopt:{cmd:r(net)}}name of the last network loaded (the current network){p_end}
+{synopt:{cmd:r(nets)}}names of all networks loaded{p_end}
+{synopt:{cmd:r(obj)}}name of the data set{p_end}
+
+{pstd}{cmd:nwnetworkdata list} stores {cmd:r(n_objects)} and {cmd:r(n_networks)}.{p_end}
+
+
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
+
+{title:Also see}
 
 	{help nwwebuse}, {help netexample}, {help nwfromedge}, {help nwimport}, {help nwset}
 

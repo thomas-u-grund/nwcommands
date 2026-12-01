@@ -10,6 +10,7 @@
 {viewerjumpto "Network types" "nw2nested##types"}{...}
 {viewerjumpto "References" "nw2nested##references"}{...}
 
+
 {title:Title}
 
 {p2colset 5 18 20 2}{...}
@@ -91,6 +92,12 @@ Almeida-Neto, M., P. Guimaraes, P. R. Guimaraes, R. D. Loyola, and W. Ulrich. 20
 
 {phang}
 Stone, L., and A. Roberts. 1990. The checkerboard score and species distributions. {it:Oecologia} 85: 74-79.
+
+
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
 
 
 {title:Also see}

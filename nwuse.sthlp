@@ -3,6 +3,7 @@
 {marker topic}
 {helpb nwtopical##import:[NW-2.2] Import/Export}
 
+
 {title:Title}
 
 {p2colset 9 14 22 2}{...}
@@ -102,7 +103,13 @@ This load the Florentine dataset from the internet and appends it to the existin
         {cmd:. nwwebuse florentine, nwappend}       
 
 
-{title:See also}
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
+
+{title:Also see}
 
         {help nwwebuse}, {help nwsave}, {help use}, {help nwappend}
 

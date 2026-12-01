@@ -3,6 +3,7 @@
 {marker topic}
 {helpb nwtopical##information:[NW-2.4] Information}
 
+
 {title:Title}
 
 {p2colset 9 20 22 2}{...}
@@ -158,7 +159,13 @@ With a {it:netlist}, the results are those of the last network. The other result
 (for example {bf:r(title)}, {bf:r(modes)}, {bf:r(mode1desc)}) are also left in {bf:r()}; see its {bf:Stored results}.
 
 
-{title:See also}
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
+
+{title:Also see}
 
 	{help nwname}, {help nwdyads}, {help nwtriads}
 

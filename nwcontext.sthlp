@@ -3,6 +3,7 @@
 {marker topic}
 {helpb nwtopical##analysis_other:[NW-2.6.8] Other analysis tools}
 
+
 {title:Title}
 
 {p2colset 9 19 22 2}{...}
@@ -202,7 +203,13 @@ You can plot the florentine marriage network with {it:wealth} as node label to b
 	{cmd:. nwplot flomarriage, label(wealth)}
 
 
-{title:See also}
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
+
+{title:Also see}
 
    {help nwneighbor}, {help nwegoplot}
 

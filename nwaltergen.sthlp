@@ -3,11 +3,13 @@
 {marker topic}
 {helpb nwtopical##analysis_paths:[NW-2.6.6] Paths, flows and ego networks}
 
+
 {title:Title}
 
 {p2colset 9 21 22 2}{...}
 {p2col :nwaltergen {hline 2}}Generate a variable from alter/neighbor attributes{p_end}
 {p2colreset}{...}
+
 
 {title:Syntax}
 
@@ -41,6 +43,7 @@
 {synopt:{opth hop(int)}}Aggregate over nodes exactly this many (unweighted) steps away, instead of direct neighbors; default = 1{p_end}
 
 {p2colreset}{...}
+
 
 {title:Description}
 
@@ -131,6 +134,7 @@ one-hop convention above; {opth hop(int)} works with {bf:proportion()} too.
 dispatches to {cmd:nwaltergen} automatically - {cmd:nwgen exposure = mean(alter.smoking)} and
 {cmd:nwaltergen exposure = mean(alter.smoking)} are equivalent.
 
+
 {title:Network types}
 
 {pstd}
@@ -138,6 +142,7 @@ dispatches to {cmd:nwaltergen} automatically - {cmd:nwgen exposure = mean(alter.
 them; all other statistics use the ties only. {bf:Two-mode:} same as for the bipartite graph read as a one-mode
 network. {bf:Signed:} {bf:wmean} uses the values with their signs and prints a note (the weights can sum to near
 zero). See {help nwnetworktypes}.{p_end}
+
 
 {title:Examples}
 
@@ -164,7 +169,14 @@ Marsden, P.V., Friedkin, N.E. (1993). Network studies of social influence. {it:S
 Blau, P.M. (1977). {it:Inequality and Heterogeneity: A Primitive Theory of Social Structure}. Free
 Press. ({bf:diversity()}'s own index of heterogeneity)
 
-{title:See also}
+
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
+
+{title:Also see}
 
 	{help nwgen}, {help nwneighbor}, {help nwdegree}, {help nwegoplot}
 

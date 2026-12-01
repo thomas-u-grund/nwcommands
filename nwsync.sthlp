@@ -3,6 +3,7 @@
 {marker topic}
 {helpb nwtopical##programming:[NW-2.9] Programming}
 
+
 {title:Title}
 
 {p2colset 9 15 22 2}{...}
@@ -99,7 +100,13 @@ The command works the same for every network type (see {help nwnetworktypes}). {
 {cmd:fromstata} changes these ties only; the times (events, snapshots, intervals) stay as they were and the command warns that they may no longer match the ties.{p_end}
 
 
-{title:See also}
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
+
+{title:Also see}
 
 	{help nwattributes}, {help nwload}, {help nwreplace}, {help nwname}
 

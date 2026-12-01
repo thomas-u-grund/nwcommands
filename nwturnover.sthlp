@@ -3,6 +3,7 @@
 {marker topic}
 {helpb nwtopical##analysis_other:[NW-2.6.8] Other analysis tools}
 
+
 {title:Title}
 
 {p2colset 9 21 22 2}{...}
@@ -77,6 +78,7 @@ transitivity effects of an actor-oriented model. For an undirected pair of netwo
 shown, and the pairs are counted once. Two-mode networks are not allowed with {opt formation}. The option
 builds the adjacency matrices of both networks, so its memory use grows with the square of the number of nodes.
 
+
 {title:Network types}
 
 {pstd}
@@ -128,7 +130,13 @@ models for network dynamics. {it:Social Networks} 32(1), 44-60. (the Jaccard ind
 change, used as a standard diagnostic for whether panel-wave data is suitable for dynamic modeling)
 
 
-{title:See also}
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
+
+{title:Also see}
 
 	{help nwcorrelate}, {help nwcomponents}, {help nwqap}
 

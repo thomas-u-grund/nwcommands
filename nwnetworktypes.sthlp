@@ -3,11 +3,13 @@
 {marker topic}
 {helpb nwtopical##utilities:[NW-2.7] Utilities}
 
+
 {title:Title}
 
 {p2colset 9 22 24 2}{...}
 {p2col :nwnetworktypes {hline 2}}How commands classify binary/directed/weighted/signed/two-mode networks{p_end}
 {p2colreset}{...}
+
 
 {title:Description}
 
@@ -30,6 +32,7 @@ per-command section is always the authoritative answer for a specific command; t
 the vocabulary those sections use and points to the small set of commands that have been read
 closely enough to also carry a fuller, source-verified classification.
 
+
 {title:Valued networks}
 
 {pstd}
@@ -47,6 +50,7 @@ Measures that have a weighted form in R use the tie values of a valued network b
 {opt walks}); the option {opt binary} ignores the values. Measures without a weighted form in R are binary by
 definition and print the line "(note: tie values are ignored; this measure is binary)" on a valued network. The
 website page on valued networks lists all commands.
+
 
 {title:Two-mode networks and the nw2* names}
 
@@ -100,6 +104,7 @@ Robins and Alexander 2004), {help nwmotifs} (the bipartite motifs of Simmons et 
 {help nw2clustering} and {help nw2motifs} are aliases of the main commands; their help files list their options.
 {help nw2project} and {help nw2nested} have no one-mode counterpart and keep their own names. The website page on
 two-mode networks and the table of network types list all commands.
+
 
 {title:Weighted (valued) networks}
 
@@ -161,6 +166,7 @@ ties is worth doing explicitly - do not assume support carries over from a comma
 	{cmd:. nwwebuse florentine, nwclear}
 	{cmd:. nwsummarize flomarriage}
 
+
 {title:Reading the "Network types" section of a command}
 
 {pstd}
@@ -171,6 +177,7 @@ result means, or that the command does not apply) and {bf:signed} networks (how 
 command works on binary (0/1) networks unless the section says otherwise. A command whose behaviour does not depend
 on the network type says so in one sentence.{p_end}
 
+
 {title:Examples}
 
 {pstd}
@@ -178,6 +185,7 @@ on the network type says so in one sentence.{p_end}
 
 	{cmd:. nwwebuse florentine, nwclear}
 	{cmd:. nwsummarize flomarriage}
+
 
 {title:Source-verified classifications}
 
@@ -188,7 +196,14 @@ source code (not just summarized from their own help text), each backed by a quo
 using a classification key
 of {bf:W1}-{bf:W5} for weighted support and {bf:T1}-{bf:T5} for two-mode support.
 
-{title:See also}
+
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
+
+{title:Also see}
 
 {help nwintro}, {help nwtopical}, {help nw2set:introduction to two-mode networks}
 

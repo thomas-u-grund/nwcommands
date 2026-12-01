@@ -3,6 +3,7 @@
 {marker topic}
 {helpb nwtopical##analysis_positions:[NW-2.6.4] Positions, roles and similarity}
 
+
 {title:Title}
 
 {p2colset 9 18 22 2}{...}
@@ -145,7 +146,7 @@ The result is a dense {it:n}-by-{it:n} valued network. About 8 matrices of that 
 nodes); option {opt force} runs it anyway. The node labels of the new network are the labels of the source network at any size.
 
 
-{title:Example}
+{title:Examples}
 
 {cmd:. nwwebuse florentine, nwclear}
 {cmd:. nwdissimilar flomarriage}
@@ -153,7 +154,13 @@ nodes); option {opt force} runs it anyway. The node labels of the new network ar
 {cmd:. nwdissimilar flomarriage, type(hamming) context(outgoing)}
 
 
-{title:See also}
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
+
+{title:Also see}
 
 	{help nwsimilar}, {help nwcorrelate}, {help nwhierarchy}
 

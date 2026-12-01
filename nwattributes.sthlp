@@ -3,6 +3,7 @@
 {marker topic}
 {helpb nwtopical##manipulation:[NW-2.5] Manipulation}
 
+
 {title:Title}
 
 {p2colset 9 22 26 2}{...}
@@ -112,12 +113,27 @@ Without {cmd:_nwnode}, nothing shows which node a row belongs to; see {help nwat
 {title:Adding attributes by node name}
 
 {pstd}
-Declare the network first, then merge the attributes by name. Suppose the file {cmd:ages.dta} has the
-variables {cmd:name} and {cmd:age}, with one row per person:
+Declare the network first, then merge the attributes by name. The example first saves the ages, one row per
+person with the variables {cmd:name} and {cmd:age}, in a temporary file. With your own data, use your file instead.
 
+{p 8 8 2}{cmd:. nwclear}{p_end}
+{p 8 8 2}{cmd:. clear}{p_end}
+{p 8 8 2}{cmd:. input str4 name age}{p_end}
+{p 8 8 2}{txt}Anna 21{p_end}
+{p 8 8 2}Ben 24{p_end}
+{p 8 8 2}Carl 19{p_end}
+{p 8 8 2}{cmd:. end}{p_end}
+{p 8 8 2}{cmd:. tempfile ages}{p_end}
+{p 8 8 2}{cmd:. save `ages'}{p_end}
+{p 8 8 2}{cmd:. clear}{p_end}
+{p 8 8 2}{cmd:. input str4 ego str4 alter}{p_end}
+{p 8 8 2}{txt}Carl Anna{p_end}
+{p 8 8 2}Anna Ben{p_end}
+{p 8 8 2}Ben  Anna{p_end}
+{p 8 8 2}{cmd:. end}{p_end}
 {p 8 8 2}{cmd:. nwset ego alter, edgelist directed name(club)}{p_end}
 {p 8 8 2}{cmd:. generate name = _nwnode}{p_end}
-{p 8 8 2}{cmd:. merge 1:1 name using ages, nogenerate}{p_end}
+{p 8 8 2}{cmd:. merge 1:1 name using `ages', nogenerate}{p_end}
 {p 8 8 2}{cmd:. nwsync club, label}{p_end}
 
 {pstd}
@@ -284,7 +300,13 @@ and the rows of the data are listed with
 {p 8 8 2}{cmd:. list _nwnode age}{p_end}
 
 
-{title:See also}
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
+
+{title:Also see}
 
 	{help nwset}, {help nwsync}, {help nwname}, {help nwnoderename}, {help nwkeepnodes}, {help nwdropnodes}, {help nwsubset}
 

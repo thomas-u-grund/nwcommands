@@ -3,6 +3,7 @@
 {marker topic}
 {helpb nwtopical##information:[NW-2.4] Information}
 
+
 {title:Title}
 
 {p2colset 5 18 22 2}{...}
@@ -33,6 +34,7 @@
 {synopt:{opt exp:ort(filename[, options])}}Write the graph with {helpb graph export}; the file extension sets the format{p_end}
 {synopt:{it:twoway_options}}Other options of {helpb twoway}, applied last; without {opt plot}, {opt saving()}, {opt export()} and these options give an error{p_end}
 {p2colreset}{...}
+
 
 {title:Description}
 
@@ -90,6 +92,7 @@ enumerated from the neighbours of each node, the empty triads {bf:_003} are obta
 {pstd}
 For all commands at network sizes of 1,000 to 100,000 nodes see the web page {browse "https://nwcommands.org/nwcommands/size-limits/":How large a network can I analyze?}
 
+
 {title:Examples}
 	
 {com}. nwwebuse glasgow, nwclear
@@ -130,6 +133,7 @@ replace the defaults.
 {phang2}{cmd:. nwwebuse florentine, nwclear}{p_end}
 {phang2}{cmd:. nwtriads flomarriage, plot export(triads.png, width(1200))}{p_end}
 
+
 {title:Expected counts}
 
 {pstd}
@@ -145,6 +149,7 @@ A two-mode and a valued network stop with error 198 ({helpb nwdichotomize} first
 {phang2}{cmd:. nwwebuse florentine, nwclear}{p_end}
 {phang2}{cmd:. nwtriads flomarriage, plot expected export(triads_expected.png, width(1100))}{p_end}
 
+
 {title:Stored results}
 
 {synoptset 20 tabbed}{...}
@@ -157,9 +162,15 @@ A two-mode and a valued network stop with error 198 ({helpb nwdichotomize} first
 		
 {p2col 5 20 24 2: Macros}{p_end}
 {synopt:{bf:r(name)}}name of the network (alias: {bf:r(netname)}){p_end}
-		
-		
-{title:See also}
+
+
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
+
+{title:Also see}
 
 	{help nwdyads}
 

@@ -3,6 +3,7 @@
 {marker topic}
 {helpb nwtopical##programming:[NW-2.9] Programming}
 
+
 {title:Title}
 
 {p2colset 9 20 22 2}{...}
@@ -55,6 +56,12 @@ One name per node goes into a Stata macro. When the {it:nodes} names do not fit 
 {synopt:{bf:r(stub)}}stub used to generate Stata variable names{p_end}
 {synopt:{bf:r(valid)}}"true" when Stata variables do not already exist, "false" otherwise{p_end}
 {synopt:{bf:r(validvars)}}list of valid Stata variables{p_end}
+
+
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
 
 
 {title:Also see}

@@ -3,11 +3,13 @@
 {marker topic}
 {helpb nwtopical##analysis_statmodels:[NW-2.6.7] Statistical tests}
 
+
 {title:Title}
 
 {p2colset 9 23 25 2}{...}
 {p2col :nwcoefplot {hline 2}}Coefficient plot of network model results{p_end}
 {p2colreset}{...}
+
 
 {title:Syntax}
 
@@ -38,6 +40,7 @@
 {opt ysize()}, {opt aspectratio()} and {opt scale()} replace the default size (with {opt byeq} or {opt mixeq} across several panels they apply to the combined graph){p_end}
 {synoptline}
 
+
 {title:Description}
 
 {pstd}
@@ -65,8 +68,10 @@ With a list of models the coefficients of different models are drawn in one row 
 For a black-and-white print give each model its own marker with {opt msymbol()}, for example {cmd:msymbol(O D T)} for three models (circle, diamond, triangle; hollow
 forms are {cmd:Oh Dh Th Sh}); at most one symbol per model is allowed, and a symbol that is not a Stata marker symbol name stops the command with r(198).
 
+
 {title:Examples}
 
+{phang2}{cmd:. nwwebuse florentine, nwclear}{p_end}
 {phang2}{cmd:. nwergm flomarriage, edges gwesp(.5)}{p_end}
 {phang2}{cmd:. nwcoefplot, eform title("ERGM of the marriage network")}{p_end}
 
@@ -78,8 +83,9 @@ forms are {cmd:Oh Dh Th Sh}); at most one symbol per model is allowed, and a sym
 
 {phang2}{cmd:. nwcoefplot m0 m1, msymbol(O D) export(coefs_gray.png, width(1200))}{p_end}
 
-{phang2}{cmd:. nwlsm advice, dim(2) influence(belief2 belief1 tenure) neighbors(10)}{p_end}
+{phang2}{cmd:. nwlsm flomarriage, dim(2) absdiff(wealth) seed(1)}{p_end}
 {phang2}{cmd:. nwcoefplot, noconstant}{p_end}
+
 
 {title:Stored results}
 
@@ -92,6 +98,13 @@ forms are {cmd:Oh Dh Th Sh}); at most one symbol per model is allowed, and a sym
 {synopt:{cmd:r(n_panels)}}number of panels{p_end}
 {synopt:{cmd:r(n_models)}}number of models{p_end}
 {synopt:{cmd:r(models)}}names of the models{p_end}
+
+
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
 
 {title:Also see}
 

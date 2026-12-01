@@ -3,6 +3,7 @@
 {marker topic}
 {helpb nwtopical##analysis_clustering:[NW-2.6.5] Clustering, mixing and balance}
 
+
 {title:Title}
 
 {p2colset 9 21 22 2}{...}
@@ -145,7 +146,13 @@ Watts, D.J., Strogatz, S.H. (1998). Collective dynamics of 'small-world' network
 393, 440-442.
 
 
-{title:See also}
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
+
+{title:Also see}
 
 	{help nw2clustering}, {help nwtriads}, {help nwbrokerage}
 

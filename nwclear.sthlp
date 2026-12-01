@@ -3,6 +3,7 @@
 {marker topic}
 {helpb nwtopical##utilities:[NW-2.7] Utilities}
 
+
 {title:Title}
 
 {p2colset 9 15 22 2}{...}
@@ -35,8 +36,8 @@ This example loads network data and clears everything afterwards.
 Alternatively, one can also just drop networks. This does not delete the Stata variables that are not associated 
 with networks. For more information see {help nwdrop}. 
 
+	{cmd:. nwwebuse glasgow}
 	{cmd:. nwdrop _all}
-	
 
 
 {title:Network types}
@@ -44,7 +45,14 @@ with networks. For more information see {help nwdrop}.
 {pstd}
 The command works the same for every network type (see {help nwnetworktypes}).{p_end}
 
-{title:See also}
+
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
+
+{title:Also see}
 
   {help nwdrop}, {help clear}
 

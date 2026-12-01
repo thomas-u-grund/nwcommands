@@ -3,6 +3,7 @@
 {marker topic}
 {helpb nwtopical##programming:[NW-2.9] Programming}
 
+
 {title:Title}
 
 {p2colset 9 18 22 2}{...}
@@ -44,6 +45,7 @@ network. To make changes to this network use  {help nwreplace} or {help nwreplac
 {pstd}
 The adjacency matrix of a network can also be displayed with:
 
+	{cmd:. nwwebuse florentine, nwclear}
 	{cmd:. nwsummarize, mat}
 	
 {pstd}
@@ -51,13 +53,13 @@ Advanced programmers who might want to directly interact with the adjacency matr
 and not with a copy of it, see {help nwprogramming##internaldesign:advanced network programming}. 
 
 
-
 {title:Network types}
 
 {pstd}
 The command works the same for every network type (see {help nwnetworktypes}).{p_end}
 
-{title:Example}
+
+{title:Examples}
 
 	{cmd:. nwrandom 5, density(.2) name(net)}
 	{cmd:. nwtomata net, mat(mymat)}
@@ -72,7 +74,7 @@ The command works the same for every network type (see {help nwnetworktypes}).{p
 	5 {c |}  {res}1   0   0   0   0{txt}  {c |}
 	  {c BLC}{hline 21}{c BRC}
 
-	  
+
 {title:Stored results}
 
 {synoptset 20 tabbed}{...}
@@ -82,7 +84,14 @@ The command works the same for every network type (see {help nwnetworktypes}).{p
 {synopt:{bf:r(adj)}}Mata expression for the network's own matrix (see {help nwtomatafast}){p_end}
 {synopt:{bf:r(netobj)}}name of the Mata network object{p_end}
 
-{title:See also}
+
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
+
+{title:Also see}
 
 	{help nwtomatafast}, {help nwload}, {help nwsummarize}
 

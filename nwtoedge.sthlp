@@ -3,6 +3,7 @@
 {marker topic}
 {helpb nwtopical##import:[NW-2.2] Import/Export}
 
+
 {title:Title}
 
 {p2colset 9 18 22 2}{...}
@@ -198,6 +199,7 @@ directions, so the signed comparison is preserved correctly for both.
 the modes ({opt allpairs}: every pair) with the modes of both nodes. {bf:Signed:} not checked. The node list is stored
 with the data, so {help nwfromedge} restores isolates. See {help nwnetworktypes}.{p_end}
 
+
 {title:Limits}
 
 {pstd}
@@ -209,7 +211,14 @@ For a two-mode network {opt compress} lists only the ties between the two modes 
 {pstd}
 For all commands at network sizes of 1,000 to 100,000 nodes see the web page {browse "https://nwcommands.org/nwcommands/size-limits/":How large a network can I analyze?}
 
-{title:See also}
+
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
+
+{title:Also see}
 	
 	{help nwfromedge}, {help nw2toedge}, {help nwsave}, {help nwexpand}
 

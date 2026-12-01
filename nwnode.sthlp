@@ -3,6 +3,7 @@
 {marker topic}
 {helpb nwtopical##analysis_other:[NW-2.6.8] Other analysis tools}
 
+
 {title:Title}
 
 {p2colset 9 18 22 2}{...}
@@ -54,7 +55,13 @@ The command works the same for every network type (see {help nwnetworktypes}).{p
 	{cmd:. nwnode flobusiness, ego(medici)}
 
 
-{title:See also}
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
+
+{title:Also see}
    
    {help nwvalue}
 

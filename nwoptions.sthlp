@@ -3,6 +3,7 @@
 {marker topic}
 {helpb nwtopical##manipulation:[NW-2.5] Manipulation}
 
+
 {title:Title}
 
 {p2colset 9 20 22 2}{...}
@@ -48,6 +49,12 @@ changes a variable. With {opt name()} the result is a new network, and the origi
 {p 8 8 2}{help nwaddnodes}, {help nwcollapse}, {help nwdichotomize}, {help nwdropnodes}, {help nwkeepnodes}, {help nwrecode},
 {help nwsym} ({help nwsymmetrize}), {help nwtranspose}{p_end}
 
+For example, with a network {it:friends} whose ties have the values 0 to 5:{p_end}
+
+{phang2}{cmd:. nwclear}{p_end}
+{phang2}{cmd:. mata: M = floor(6 :* runiform(8, 8))}{p_end}
+{phang2}{cmd:. mata: _diag(M, 0)}{p_end}
+{phang2}{cmd:. nwset, mat(M) name(friends) directed}{p_end}
 {phang2}{cmd:. nwrecode friends (2/5 = 1)}{space 14}{it:changes friends}{p_end}
 {phang2}{cmd:. nwrecode friends (2/5 = 1), name(any)}{space 4}{it:leaves friends, makes any}{p_end}
 
@@ -126,7 +133,13 @@ Many commands that create or change networks take {opt xvars}, which also writes
 (see {help nwload}).
 
 
-{title:See also}
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
+
+{title:Also see}
 
 {pstd}
 {help netname}, {help netlist}, {help nwdrop}, {help nwrename}, {help nwduplicate}, {help nwsubset}

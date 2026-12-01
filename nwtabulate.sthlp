@@ -3,6 +3,7 @@
 {marker topic}
 {helpb nwtopical##information:[NW-2.4] Information}
 
+
 {title:Tables of networks}
 
     See
@@ -16,6 +17,7 @@
 {p 8 32 2}
 {helpb nwtab3:nwtabulate twoway}{space 7}for two-way table of network and node attribute
 
+
 {title:Network types}
 
 {pstd}
@@ -26,6 +28,7 @@
 
 {smcl}
 {* *! 12jul2016: Thomas Grund}{...}
+
 
 {title:Title}
 
@@ -42,6 +45,7 @@
 [{cmd:,}
 {it:{help tabulate_oneway##tabulate1_options:tabulate1_options}}]
 
+
 {title:Description}
 
 {pstd}
@@ -56,7 +60,8 @@ with 5 nodes, the commands displays the distribution of a total of (5 * 4)/2 = 1
 The command makes use of the normal {help tabulate} command, hence, all 
 {it:{help tabulate_oneway##tabulate1_options:tabulate1_options}} can be applied. This can be useful to extract the distribution of tie values for further calculation.
 
-{title:Example}
+
+{title:Examples}
 	
    {cmd:. nwwebuse gang, nwclear}
    {cmd:. nwtabulate gang}
@@ -102,12 +107,14 @@ With {opt attribute()} the permutation test acts on the stored ties of a network
 Frequency weights of Stata stop at 2,147,483,647: a directed network of more than about 46,000 nodes (an undirected one of 65,000) has more dyads than that. The table is then written by
 {cmd:nwtabulate} itself (value, frequency, percent, cumulative percent; the options of {help tabulate} are ignored).
 
-{title:See also}
+
+{title:Also see}
 
     {help nwtab2:two-way nwtabulate}, {help tabulate}
 
 {smcl}
 {* *! 12jul2016: Thomas Grund}{...}
+
 
 {title:Title}
 
@@ -148,6 +155,7 @@ Frequency weights of Stata stop at 2,147,483,647: a directed network of more tha
 {synopt:{opt unvalued}}count every tie as 1, whatever its value, in the table and in the E-I index{p_end}
 {synopt:{opth save(filename)}}save the E-I indices of the permutations (variables {bf:EI_simulated}, {bf:EI_observed}) as a Stata data set{p_end}
 
+
 {title:Description}
 
 {pstd}
@@ -184,7 +192,7 @@ E-I-index is calculated again to obtain a distribution for the E-I-index
 under the condition that the network and the attribute are unrelated.
 
 
-{title:Example}
+{title:Examples}
 
 {pstd}
 This loads the Florentine {help netexample:data} and shows the overlap between
@@ -243,6 +251,7 @@ way to pass options to the two graphs ({opt twoway_options} cannot be used here:
 
 {phang2}{cmd:. nwtabulate flomarriage flobusiness, plot export(tab.png, width(1200))}{p_end}
 
+
 {title:Remarks on plot}
 
 {pstd}
@@ -250,12 +259,13 @@ The {opt plot} option draws the table with a built-in bar plot (the same plot th
 further options in {opt plotoptions()} are passed to {help twoway}. The built-in plot follows the idea and the look of Nick Cox's {cmd:tabplot} (SSC); thanks to N. J. Cox.
 
 
-{title:See also}
+{title:Also see}
 
 {p 4 4 2}{help nwtab1:one-way nwtabulate}, {help nwtab3:two-way nwtabulate attribute}, {help nwcorrelate}, {help nwqap}, {help tabulate}{p_end}
 
 {smcl}
 {* *! 12jul2016: Thomas Grund}{...}
+
 
 {title:Title}
 
@@ -297,6 +307,7 @@ further options in {opt plotoptions()} are passed to {help twoway}. The built-in
 {synopt:{opt unvalued}}accepted; the table counts ties already, whatever their values{p_end}
 {synopt:{opth save(filename)}}save the E-I indices of the permutations (variables {bf:EI_simulated}, {bf:EI_observed}) as a Stata data set{p_end}
 
+
 {title:Description}
 
 {pstd}
@@ -328,7 +339,7 @@ E-I-index is calculated again to obtain a distribution for the E-I-index
 under the condition that the network and the attribute are unrelated.
 
 
-{title:Example}
+{title:Examples}
 
 {pstd}
 This loads the Florentine {help netexample:data} and shows the attributes of the sending and receiving nodes for those pairs (i,j) who are connected
@@ -354,7 +365,6 @@ has a seat in the civic council and the other one does not.
 
      {txt}   E-I Index: {res}-.2{txt}   p-value: {res}.84
 
-	
 
 {title:Stored results}
 
@@ -380,7 +390,13 @@ The {opt plot} option draws the table with a built-in bar plot (the same plot th
 further options in {opt plotoptions()} are passed to {help twoway}. The built-in plot follows the idea and the look of Nick Cox's {cmd:tabplot} (SSC); thanks to N. J. Cox.
 
 
-{title:See also}
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
+
+{title:Also see}
 
 {p 4 4 2}{help nwtab1:one-way nwtabulate}, {help nwtab2:two-way nwtabulate network}, {help nwcorrelate}, {help nwqap}, {help tabulate}{p_end}
 

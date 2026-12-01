@@ -7,6 +7,7 @@
 {p2col :{cmd:nwunab} {hline 2}}Unabbreviate network list{p_end}
 {p2colreset}{...}
 
+
 {marker syntax}{...}
 {title:Syntax}
 
@@ -66,7 +67,13 @@ The command works the same for every network type (see {help nwnetworktypes}).{p
 {synopt:{bf:r(networks)}}number of networks in the list{p_end}
 
 
-{title:See also}
+{title:Compiled plugin, manual and version}
+
+{pstd}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
+
+
+{title:Also see}
 
 	{help unab}, {help nwds}, {help nwprogramming##syntax:_nwsyntax}
 

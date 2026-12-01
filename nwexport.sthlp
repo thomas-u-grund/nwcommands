@@ -3,6 +3,7 @@
 {marker topic}
 {helpb nwtopical##import:[NW-2.2] Import/Export}
 
+
 {title:Title}
 
 {p2colset 9 18 22 2}{...}
@@ -70,6 +71,7 @@ of a two-mode network in UCINET DL holds 0). A UCINET DL file and an edge list d
 Double quotes in node names are written as apostrophes. Node names read back by {help nwimport} cannot hold commas (they become blanks).
 {help nwsave} keeps the network as it is.{p_end}
 
+
 {marker temporal}{...}
 {title:Temporal networks}
 
@@ -93,6 +95,17 @@ with {cmd:type(edgelist)}, {opt aggregate} writes the aggregated tie list instea
 Every format is written from the ties only and in blocks. Within a Pajek, UCINET or GML file the ties are
 ordered by the label of the alter, then of the ego.
 
+
+{title:Examples}
+
+{pstd}
+This example loads the {help netexample:Florentine marriage data} and exports to both .DL and .NET format. 
+
+	{cmd:. nwwebuse florentine, nwclear}
+	{cmd:. nwexport flomarriage, type(ucinet)}
+	{cmd:. nwexport flobusiness, type(pajek)}
+
+
 {title:Stored results}
 
 {pstd}
@@ -103,14 +116,10 @@ ordered by the label of the alter, then of the ego.
 	{help nwimport}, {help nwuse}, {help nwsave}
 
 
-{title:Examples}
+{title:Compiled plugin, manual and version}
 
 {pstd}
-This example loads the {help netexample:Florentine marriage data} and exports to both .DL and .NET format. 
-
-	{cmd:. nwwebuse florentine, nwclear}
-	{cmd:. nwexport flomarriage, type(ucinet)}
-	{cmd:. nwexport flobusiness, type(pajek)}
+See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
 
 {hline}
 {pstd}{it:nwcommands version 3.43.0, 1 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
