@@ -68,7 +68,8 @@ More of these parallels with Stata are in {help nwintro##nwconcepts:[NW-1.3]} an
 
 {pstd}
 Node attributes are ordinary variables in the same dataset, one observation per node. The tutorial
-{browse "https://nwcommands.org/tutorials/04-reproducible-workflow/":A reproducible workflow} shows a complete do-file,
+{browse "https://nwcommands.org/tutorials/04-node-attributes/":Node attributes} shows how the rows of your data belong to the
+nodes, and {browse "https://nwcommands.org/tutorials/05-reproducible-workflow/":A reproducible workflow} a complete do-file,
 from CSV files of ties and people to saved results.
 
 
@@ -76,7 +77,7 @@ from CSV files of ties and people to saved results.
 {title:Tutorials}
 
 {pstd}
-Nineteen worked tutorials, each with real Stata output, are at {browse "https://nwcommands.org/tutorials/"}. They build
+Twenty worked tutorials, each with real Stata output, are at {browse "https://nwcommands.org/tutorials/"}. They build
 on each other, but each one also stands alone.
 
 {p2colset 8 12 14 2}{...}
@@ -84,26 +85,27 @@ on each other, but each one also stands alone.
 {p2col: 1}{browse "https://nwcommands.org/tutorials/01-installation-setup/":Installation and setup}{p_end}
 {p2col: 2}{browse "https://nwcommands.org/tutorials/02-core-concepts/":Core concepts}{p_end}
 {p2col: 3}{browse "https://nwcommands.org/tutorials/03-importing-exporting/":Importing and exporting}{p_end}
-{p2col: 4}{browse "https://nwcommands.org/tutorials/04-reproducible-workflow/":A reproducible workflow}{p_end}
+{p2col: 4}{browse "https://nwcommands.org/tutorials/04-node-attributes/":Node attributes}{p_end}
+{p2col: 5}{browse "https://nwcommands.org/tutorials/05-reproducible-workflow/":A reproducible workflow}{p_end}
 {p2col:{bf:Working with networks}}{p_end}
-{p2col: 5}{browse "https://nwcommands.org/tutorials/05-visualization/":Visualization}{p_end}
-{p2col: 6}{browse "https://nwcommands.org/tutorials/06-generating-networks/":Generating networks}{p_end}
-{p2col: 7}{browse "https://nwcommands.org/tutorials/07-manipulating-networks/":Manipulating networks}{p_end}
+{p2col: 6}{browse "https://nwcommands.org/tutorials/06-visualization/":Visualization}{p_end}
+{p2col: 7}{browse "https://nwcommands.org/tutorials/07-generating-networks/":Generating networks}{p_end}
+{p2col: 8}{browse "https://nwcommands.org/tutorials/08-manipulating-networks/":Manipulating networks}{p_end}
 {p2col:{bf:Describing networks}}{p_end}
-{p2col: 8}{browse "https://nwcommands.org/tutorials/08-centrality/":Centrality}{p_end}
-{p2col: 9}{browse "https://nwcommands.org/tutorials/09-paths-ego-networks/":Paths and ego networks}{p_end}
-{p2col:10}{browse "https://nwcommands.org/tutorials/10-cohesion-subgroups/":Cohesion and subgroups}{p_end}
-{p2col:11}{browse "https://nwcommands.org/tutorials/11-brokerage/":Brokerage and structural holes}{p_end}
-{p2col:12}{browse "https://nwcommands.org/tutorials/12-triads-motifs/":Triads, dyads and motifs}{p_end}
-{p2col:13}{browse "https://nwcommands.org/tutorials/13-positions-equivalence/":Positions and equivalence}{p_end}
-{p2col:14}{browse "https://nwcommands.org/tutorials/14-homophily-mixing/":Homophily, assortativity and mixing}{p_end}
+{p2col: 9}{browse "https://nwcommands.org/tutorials/09-centrality/":Centrality}{p_end}
+{p2col:10}{browse "https://nwcommands.org/tutorials/10-paths-ego-networks/":Paths and ego networks}{p_end}
+{p2col:11}{browse "https://nwcommands.org/tutorials/11-cohesion-subgroups/":Cohesion and subgroups}{p_end}
+{p2col:12}{browse "https://nwcommands.org/tutorials/12-brokerage/":Brokerage and structural holes}{p_end}
+{p2col:13}{browse "https://nwcommands.org/tutorials/13-triads-motifs/":Triads, dyads and motifs}{p_end}
+{p2col:14}{browse "https://nwcommands.org/tutorials/14-positions-equivalence/":Positions and equivalence}{p_end}
+{p2col:15}{browse "https://nwcommands.org/tutorials/15-homophily-mixing/":Homophily, assortativity and mixing}{p_end}
 {p2col:{bf:Other kinds of networks}}{p_end}
-{p2col:15}{browse "https://nwcommands.org/tutorials/15-two-mode-networks/":Two-mode networks}{p_end}
-{p2col:16}{browse "https://nwcommands.org/tutorials/16-valued-networks/":Valued networks}{p_end}
-{p2col:17}{browse "https://nwcommands.org/tutorials/17-networks-over-time/":Networks over time}{p_end}
+{p2col:16}{browse "https://nwcommands.org/tutorials/16-two-mode-networks/":Two-mode networks}{p_end}
+{p2col:17}{browse "https://nwcommands.org/tutorials/17-valued-networks/":Valued networks}{p_end}
+{p2col:18}{browse "https://nwcommands.org/tutorials/18-networks-over-time/":Networks over time}{p_end}
 {p2col:{bf:Testing and models}}{p_end}
-{p2col:18}{browse "https://nwcommands.org/tutorials/18-testing/":Testing hypotheses about networks}{p_end}
-{p2col:19}{browse "https://nwcommands.org/tutorials/19-intro-longitudinal-models/":Longitudinal models: an overview}{p_end}
+{p2col:19}{browse "https://nwcommands.org/tutorials/19-testing/":Testing hypotheses about networks}{p_end}
+{p2col:20}{browse "https://nwcommands.org/tutorials/20-intro-longitudinal-models/":Longitudinal models: an overview}{p_end}
 {p2colreset}{...}
 
 {pstd}
