@@ -377,7 +377,7 @@ program nwinstall_classify, rclass
 	//   legacy   "run nwinstall_dlg.do", the line nwcommands 1.1.x wrote (that do-file no longer exists)
 	//   foreign  a menu line of another origin: "window menu ... Network Analysis", nwcommands menu, nw_menu, nwmenu
 	//   other    anything else (including comments)
-	syntax , line(string)
+	syntax , [line(string)]
 	local t = strtrim(`"`line'"')
 	local k "other"
 	if substr(`"`t'"', 1, 1) != "*" & substr(`"`t'"', 1, 2) != "//" {
