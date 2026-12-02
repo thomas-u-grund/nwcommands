@@ -49,36 +49,37 @@ More of these parallels with Stata are in [[NW-1.3]](nwintro) and [[NW-1.4]](nwi
 - **[nwuse](nwuse)** --- from a network file saved with [nwsave](nwsave)
 - **[nwwebuse](nwwebuse)** --- the example data sets ([netexample](netexample))
 
-Node attributes are ordinary variables in the same dataset, one observation per node. The tutorial [A reproducible workflow](https://nwcommands.org/tutorials/04-reproducible-workflow/) shows a complete do-file, from CSV files of ties and people to saved results.
+Node attributes are ordinary variables in the same dataset, one observation per node. The tutorial [A reproducible workflow](https://nwcommands.org/tutorials/05-reproducible-workflow/) shows a complete do-file, from CSV files of ties and people to saved results.
 
 ## Tutorials
 
-Nineteen worked tutorials, each with real Stata output, are at browse "https://nwcommands.org/tutorials/". They build on each other, but each one also stands alone.
+Twenty worked tutorials, each with real Stata output, are at browse "https://nwcommands.org/tutorials/". They build on each other, but each one also stands alone.
 
 - **Getting started**
 - **1** --- [Installation and setup](https://nwcommands.org/tutorials/01-installation-setup/)
 - **2** --- [Core concepts](https://nwcommands.org/tutorials/02-core-concepts/)
 - **3** --- [Importing and exporting](https://nwcommands.org/tutorials/03-importing-exporting/)
-- **4** --- [A reproducible workflow](https://nwcommands.org/tutorials/04-reproducible-workflow/)
+- **4** --- [Node attributes](https://nwcommands.org/tutorials/04-node-attributes/)
+- **5** --- [A reproducible workflow](https://nwcommands.org/tutorials/05-reproducible-workflow/)
 - **Working with networks**
-- **5** --- [Visualization](https://nwcommands.org/tutorials/05-visualization/)
-- **6** --- [Generating networks](https://nwcommands.org/tutorials/06-generating-networks/)
-- **7** --- [Manipulating networks](https://nwcommands.org/tutorials/07-manipulating-networks/)
+- **6** --- [Visualization](https://nwcommands.org/tutorials/06-visualization/)
+- **7** --- [Generating networks](https://nwcommands.org/tutorials/07-generating-networks/)
+- **8** --- [Manipulating networks](https://nwcommands.org/tutorials/08-manipulating-networks/)
 - **Describing networks**
-- **8** --- [Centrality](https://nwcommands.org/tutorials/08-centrality/)
-- **9** --- [Paths and ego networks](https://nwcommands.org/tutorials/09-paths-ego-networks/)
-- **10** --- [Cohesion and subgroups](https://nwcommands.org/tutorials/10-cohesion-subgroups/)
-- **11** --- [Brokerage and structural holes](https://nwcommands.org/tutorials/11-brokerage/)
-- **12** --- [Triads, dyads and motifs](https://nwcommands.org/tutorials/12-triads-motifs/)
-- **13** --- [Positions and equivalence](https://nwcommands.org/tutorials/13-positions-equivalence/)
-- **14** --- [Homophily, assortativity and mixing](https://nwcommands.org/tutorials/14-homophily-mixing/)
+- **9** --- [Centrality](https://nwcommands.org/tutorials/09-centrality/)
+- **10** --- [Paths and ego networks](https://nwcommands.org/tutorials/10-paths-ego-networks/)
+- **11** --- [Cohesion and subgroups](https://nwcommands.org/tutorials/11-cohesion-subgroups/)
+- **12** --- [Brokerage and structural holes](https://nwcommands.org/tutorials/12-brokerage/)
+- **13** --- [Triads, dyads and motifs](https://nwcommands.org/tutorials/13-triads-motifs/)
+- **14** --- [Positions and equivalence](https://nwcommands.org/tutorials/14-positions-equivalence/)
+- **15** --- [Homophily, assortativity and mixing](https://nwcommands.org/tutorials/15-homophily-mixing/)
 - **Other kinds of networks**
-- **15** --- [Two-mode networks](https://nwcommands.org/tutorials/15-two-mode-networks/)
-- **16** --- [Valued networks](https://nwcommands.org/tutorials/16-valued-networks/)
-- **17** --- [Networks over time](https://nwcommands.org/tutorials/17-networks-over-time/)
+- **16** --- [Two-mode networks](https://nwcommands.org/tutorials/16-two-mode-networks/)
+- **17** --- [Valued networks](https://nwcommands.org/tutorials/17-valued-networks/)
+- **18** --- [Networks over time](https://nwcommands.org/tutorials/18-networks-over-time/)
 - **Testing and models**
-- **18** --- [Testing hypotheses about networks](https://nwcommands.org/tutorials/18-testing/)
-- **19** --- [Longitudinal models: an overview](https://nwcommands.org/tutorials/19-intro-longitudinal-models/)
+- **19** --- [Testing hypotheses about networks](https://nwcommands.org/tutorials/19-testing/)
+- **20** --- [Longitudinal models: an overview](https://nwcommands.org/tutorials/20-intro-longitudinal-models/)
 
 The statistical model packages have their own tutorials: [nwsaom](https://nwcommands.org/nwsaom/), [nwergm](https://nwcommands.org/nwergm/), [nwdynam](https://nwcommands.org/nwdynam/), [nwrem](https://nwcommands.org/nwrem/) and [nwalaam](https://nwcommands.org/nwalaam/).
 

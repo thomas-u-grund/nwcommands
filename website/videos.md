@@ -37,43 +37,43 @@ Written tutorial: [Tutorial 3: Importing & Exporting](../tutorials/03-importing-
 
 {% include video.html key="plot" %}
 
-Written tutorial: [Tutorial 5: Visualization](../tutorials/05-visualization/).
+Written tutorial: [Tutorial 6: Visualization](../tutorials/06-visualization/).
 
 ### Who matters? Centrality
 
 {% include video.html key="centrality" %}
 
-Written tutorial: [Tutorial 8: Centrality](../tutorials/08-centrality/).
+Written tutorial: [Tutorial 9: Centrality](../tutorials/09-centrality/).
 
 ### Reaching others
 
 {% include video.html key="reaching" %}
 
-Written tutorials: [Tutorial 9: Paths & Ego Networks](../tutorials/09-paths-ego-networks/), [Tutorial 11: Brokerage & Structural Holes](../tutorials/11-brokerage/).
+Written tutorials: [Tutorial 10: Paths & Ego Networks](../tutorials/10-paths-ego-networks/), [Tutorial 12: Brokerage & Structural Holes](../tutorials/12-brokerage/).
 
 ### Groups and positions
 
 {% include video.html key="groups" %}
 
-Written tutorials: [Tutorial 10: Cohesion & Subgroups](../tutorials/10-cohesion-subgroups/), [Tutorial 13: Positions & Equivalence](../tutorials/13-positions-equivalence/).
+Written tutorials: [Tutorial 11: Cohesion & Subgroups](../tutorials/11-cohesion-subgroups/), [Tutorial 14: Positions & Equivalence](../tutorials/14-positions-equivalence/).
 
 ### Like with like
 
 {% include video.html key="likewithlike" %}
 
-Written tutorials: [Tutorial 14: Homophily, Assortativity & Mixing](../tutorials/14-homophily-mixing/), [Tutorial 12: Triads, Dyads & Motifs](../tutorials/12-triads-motifs/).
+Written tutorials: [Tutorial 15: Homophily, Assortativity & Mixing](../tutorials/15-homophily-mixing/), [Tutorial 13: Triads, Dyads & Motifs](../tutorials/13-triads-motifs/).
 
 ### Values, two-mode and changing networks
 
 {% include video.html key="morethanties" %}
 
-Written tutorials: [Tutorial 15: Two-Mode Networks](../tutorials/15-two-mode-networks/), [Tutorial 16: Valued Networks](../tutorials/16-valued-networks/), [Tutorial 17: Networks over Time](../tutorials/17-networks-over-time/).
+Written tutorials: [Tutorial 16: Two-Mode Networks](../tutorials/16-two-mode-networks/), [Tutorial 17: Valued Networks](../tutorials/17-valued-networks/), [Tutorial 18: Networks over Time](../tutorials/18-networks-over-time/).
 
 ### Is it more than chance?
 
 {% include video.html key="testing" %}
 
-Written tutorial: [Tutorial 18: Testing Hypotheses about Networks](../tutorials/18-testing/).
+Written tutorial: [Tutorial 19: Testing Hypotheses about Networks](../tutorials/19-testing/).
 
 ## Statistical models
 

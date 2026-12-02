@@ -22,7 +22,7 @@ sent on 4 and 5 January 2010 (`keep if t < 5`), among 154 employees. The data ar
 the `nwdynam` package (see [Install](../install/)); the commands were run with `nwdynam` 1.4.0 and the core
 3.25.1. The complete script and log are in [example.do](example.do) and [example.log](example.log).
 For a short, general introduction to event models, see
-[Intro to Longitudinal Network Models](../../tutorials/19-intro-longitudinal-models/).
+[Intro to Longitudinal Network Models](../../tutorials/20-intro-longitudinal-models/).
 
 {% include video.html key="dynam" %}
 

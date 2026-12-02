@@ -82,4 +82,4 @@ The operator terms (`operators()`), the term `balance`, the curved two-mode term
   or the [`nwergm` reference page](../reference/nwergm)
 
 The core `nwcommands` is introduced in the [tutorials](../tutorials/); the other model
-packages are described in [Intro to Longitudinal Network Models](../tutorials/19-intro-longitudinal-models/).
+packages are described in [Intro to Longitudinal Network Models](../tutorials/20-intro-longitudinal-models/).

@@ -24,7 +24,7 @@ network models, from the Stata command line or from dialog boxes.
     <figcaption>Marriage ties among Florentine families, drawn with <code>nwplot</code></figcaption>
   </figure>
   <figure>
-    <a href="{{ '/tutorials/05-visualization/' | relative_url }}"><img src="{{ '/tutorials/05-visualization/interactive_pictograms.png' | relative_url }}" alt="Interactive plot of an advice network with pictograms for men and women"></a>
+    <a href="{{ '/tutorials/06-visualization/' | relative_url }}"><img src="{{ '/tutorials/06-visualization/interactive_pictograms.png' | relative_url }}" alt="Interactive plot of an advice network with pictograms for men and women"></a>
     <figcaption>An interactive plot with pictograms (<code>nwplot, interactive</code>)</figcaption>
   </figure>
 </div>

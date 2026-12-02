@@ -21,7 +21,7 @@ Sciences* 10(5), 1699. The data are loaded from the website with `nwwebuse manuf
 file and its description. To keep the fits quick we use the e-mails of the first five days only: 631 e-mails. You need the core `nwcommands`
 and the `nwrem` package (see [Install](../install/)); the commands were run with `nwrem` 1.1.2 and the core 3.25.1. The complete
 script and log are in [example.do](example.do) and [example.log](example.log). For a general introduction to event models, see
-[Intro to Longitudinal Network Models](../../tutorials/19-intro-longitudinal-models/).
+[Intro to Longitudinal Network Models](../../tutorials/20-intro-longitudinal-models/).
 
 {% include video.html key="rem" %}
 
