@@ -469,9 +469,9 @@ with strict inequalities and with the observed coefficient counted as one more d
 
 ## E.13 Statistical models for networks
 
-### Statistical models for networks: one frame, four families
+### Statistical models for networks: the families and their frame
 
-The four families of models in Chapters 21 to 28 answer different questions but share one notation. Each explains the network by *statistics*: numbers computed from the network (or from the history of events) that stand for a mechanism, such as the number of mutual ties for reciprocity or of closed triangles for triadic closure. A statistic is written $$s$$, with arguments that say what it is computed from, and each has one *coefficient* $$\theta$$ with the same subscript: positive if the mechanism makes the outcome more likely, negative if less likely, zero if it plays no role, given the other statistics. The families differ in the outcome.
+The models of Chapters 21 to 28 answer different questions. Five of them, the ERGM, the ALAAM, the SAOM, the REM and the DyNAM, share one notation. Each explains the network by *statistics*: numbers computed from the network (or from the history of events) that stand for a mechanism, such as the number of mutual ties for reciprocity or of closed triangles for triadic closure. A statistic is written $$s$$, with arguments that say what it is computed from, and each has one *coefficient* $$\theta$$ with the same subscript: positive if the mechanism makes the outcome more likely, negative if less likely, zero if it plays no role, given the other statistics. The families differ in the outcome. The block model and the latent space model of Chapter 23 take another route, described after the table: they leave statistics out and explain ties by hidden groups or positions.
 
 | Family | Outcome that is modeled | Statistics | Coefficients |
 |---|---|---|---|
@@ -479,10 +479,13 @@ The four families of models in Chapters 21 to 28 answer different questions but 
 | SAOM | the choice of one actor $$i$$ who may change one tie, between panel waves | $$s_{ik}(x)$$ | $$\theta_k$$ (objective function), $$\rho_m$$ (rate) |
 | REM | which ordered pair $$ij$$ produces the next event | $$s_{ij}(t)$$ | $$\theta$$ |
 | DyNAM | which actor $$i$$ acts next (rate), and whom $$j$$ they choose (choice) | $$s_i(t)$$, $$s_{ij}(t)$$ | $$\theta_R$$, $$\theta_C$$ |
+| ALAAM | the binary outcome $$a$$ of the actors of a fixed network $$x$$, observed once | $$z_k(a, x)$$ | $$\theta$$ |
+| SBM | a whole network $$y$$ observed once | none: the block $$z_i$$ of each actor | block probabilities $$\pi_{qr}$$ |
+| LSM | a whole network $$y$$ observed once | none: the position $$z_i$$ of each actor | intercept $$\beta_0$$ |
 
 Here $$y$$ is a network seen once (the ERGM) and $$x$$ a network that changes between panel waves (the SAOM); $$Y$$ and $$X$$ are the corresponding random networks. $$y_{ij}$$ or $$x_{ij}$$ is 1 if there is a tie from $$i$$ to $$j$$ and 0 otherwise, as $$A_{ij}$$ above, and $$s_{ij}(t)$$ always means “the statistics of the pair $$ij$$, computed from everything that happened strictly before time $$t$$.”
 
-All four models use the *multinomial logit* (or conditional logit): when something has to be chosen from a list of alternatives, the alternative $$a$$ is chosen with probability
+The ERGM, SAOM, REM and DyNAM use the *multinomial logit* (or conditional logit): when something has to be chosen from a list of alternatives, the alternative $$a$$ is chosen with probability
 
 $$
 P(a) = \frac{\exp\{\theta^\top s(a)\}}{\sum_{a'} \exp\{\theta^\top s(a')\}},
@@ -507,6 +510,54 @@ $$
 where $$y_{ij}^+$$ and $$y_{ij}^-$$ are $$y$$ with the tie $$(i,j)$$ set to present and to absent, all else unchanged, so that the *change statistic* $$\delta(y)_{ij}$$ is how much each counted feature changes when that one tie is switched on: $$\theta_k$$ is the change in the log-odds of a tie for each unit of the $$k$$th change statistic, given all other ties.
 
 Because $$\kappa(\theta)$$ is out of reach, two strategies are used. *Maximum pseudolikelihood* (MPLE) (Strauss and Ikeda 1990) multiplies the conditional probabilities above as if the dyads were independent, which amounts to a logistic regression of every tie indicator on its change statistics; it is exact when no statistic involves more than one dyad and otherwise approximate, with standard errors that tend to be too small. *Monte Carlo maximum likelihood* (MCMLE) (Hunter and Handcock 2006) works with the true likelihood. The log-likelihood relative to a reference value $$\theta_0$$ is $$(\theta - \theta_0)^\top s(y_{\text{obs}}) - \log E_{\theta_0}\bigl[\exp\{(\theta - \theta_0)^\top s(Y)\}\bigr]$$, and the expectation is estimated from networks simulated at $$\theta_0$$ by a Markov chain that toggles one tie at a time; the simulation is repeated at the updated estimate until the estimating equations are close enough to the observed statistics, and, as in R's `ergm`, each sample is extended until its effective sample size reaches a target (64 by default). The maximum is reached where the expected statistics equal the observed ones, $$E_{\hat\theta}[s(Y)] = s(y_{\text{obs}})$$. This holds for terms with a fixed decay parameter; a term whose decay is estimated as well (such as `gwespfree()`) makes the model a curved exponential family, in which the equation holds in a weighted form (Hunter and Handcock 2006). With triangle-type counts the model can become *degenerate*, with almost all probability on nearly empty or nearly complete networks (Schweinberger 2011); weighted terms such as `gwesp` avoid it (Snijders et al. 2006; Hunter 2007).
+
+### Stochastic block models (SBM)
+
+A block model explains a network by hidden groups. Every actor $$i$$ belongs to one of $$Q$$ *blocks*, $$z_i \in \{1, \dots, Q\}$$, drawn with probabilities $$\alpha_1, \dots, \alpha_Q$$ that add to 1, and a tie from $$i$$ to $$j$$ occurs with a probability that depends only on the two blocks:
+
+$$
+P(Y_{ij} = 1 \mid z) = \pi_{z_i z_j},
+$$
+
+with the $$Q \times Q$$ matrix $$\pi$$ of *block probabilities* (Holland et al. 1983; Nowicki and Snijders 2001) (Chapter 23). Given the blocks the ties are independent, so for known $$z$$ the log-likelihood is
+
+$$
+\log L(y \mid z, \alpha, \pi) = \sum_i \log \alpha_{z_i} + \sum_{i \neq j} \bigl[ y_{ij} \log \pi_{z_i z_j} + (1 - y_{ij}) \log (1 - \pi_{z_i z_j}) \bigr],
+$$
+
+where the second sum runs over ordered pairs in a directed network and over pairs $$i < j$$ in an undirected one. The blocks are not observed. The likelihood of the data alone is the sum of $$L$$ over all $$Q^n$$ ways of assigning $$n$$ actors to blocks, which cannot be computed, so `nwsbm` maximizes a lower bound of it by *variational EM*: it keeps for every actor a probability $$\tau_{iq}$$ of being in block $$q$$, and alternates between updating the $$\tau_{iq}$$ for fixed $$\alpha$$ and $$\pi$$ and updating $$\alpha$$ and $$\pi$$ for fixed $$\tau$$ until the bound stops growing. The estimate is therefore an approximate maximum likelihood, not an exact one. Each actor is then assigned to the block with the largest $$\tau_{iq}$$.
+
+More blocks always fit better, so $$Q$$ has to be chosen. `nwsbm` fits the models for $$Q = 1, 2, \dots$$ up to a maximum and keeps the one with the largest *integrated classification likelihood* (ICL), the log-likelihood of the data together with the assignments, evaluated at the estimates and reduced by a penalty that grows with the number of parameters. The ICL favors blocks that are well separated; the margin between the best and the next number of blocks is worth reporting, as it can be small. The numbering of the blocks is arbitrary (relabeling the blocks changes nothing), so only which actors share a block and the values of $$\pi$$ mean anything. The model has no term for reciprocity or closure: it reproduces these only to the extent that the blocks do.
+
+### Latent space models (LSM)
+
+A latent space model explains a network by hidden positions. Every actor $$i$$ has a position $$z_i$$ in a Euclidean space of $$d$$ dimensions (usually 2), and the log odds of a tie falls with the distance between the two actors:
+
+$$
+\text{logit}\, P(Y_{ij} = 1 \mid z) = \beta_0 - \lVert z_i - z_j \rVert,
+$$
+
+(Hoff et al. 2002) (Chapter 23). Here $$\lVert z_i - z_j \rVert$$ is the distance between $$i$$ and $$j$$ and $$\beta_0$$ sets the overall density: it is the log odds of a tie between two actors at the same place. As in the block model the ties are independent given the hidden attribute, here the positions, so the likelihood is a product over dyads of Bernoulli probabilities, $$L(y \mid z, \beta_0) = \prod_{i \neq j} p_{ij}^{y_{ij}} (1 - p_{ij})^{1 - y_{ij}}$$ with $$p_{ij}$$ from the equation above. If $$i$$ and $$j$$ are both close to $$k$$, they are not far from each other (the triangle inequality), so ties between them are likely: the model produces some transitivity without a transitivity term.
+
+The positions are parameters of the model, so there are $$nd$$ of them, and `nwlsm` estimates them as a Bayesian model: it draws from the posterior distribution of $$(z, \beta_0)$$ given the network by Markov chain Monte Carlo, in one or several chains, after a burn-in. The output reports the posterior mean, standard deviation and credible interval of each parameter, and the draws must be checked for convergence, as for the ERGM. Only the distances enter the likelihood, so a set of positions can be rotated, reflected or shifted without changing the fit: the coordinates have no meaning of their own, and one reads which actors are close and how far apart groups are, never an axis. More dimensions always raise the log-likelihood, so $$d$$ is chosen by the fit of the distances and by the question; a plot of the estimated positions shows the arrangement.
+
+### Autologistic actor attribute models (ALAAM)
+
+An ALAAM turns the ERGM around: the network $$x$$ is fixed, and the random object is a binary attribute of its actors, the vector $$a = (a_1, \dots, a_n)$$ with $$a_i = 1$$ if actor $$i$$ has the outcome (smokes, adopts, is promoted) and 0 otherwise. The probability of an outcome vector is
+
+$$
+P(A = a \mid x) = \frac{\exp\{\theta^\top z(a, x)\}}{\kappa(\theta)}, \qquad \kappa(\theta) = \sum_{a'} \exp\{\theta^\top z(a', x)\},
+$$
+
+(Robins et al. 2001; Daraganova and Robins 2013) (Chapter 24). Each statistic $$z_k(a, x)$$ counts a configuration of the outcome on the network: the number of actors with the outcome (`density`, which plays the part of the intercept), the number of ties between two actors who both have it (`contagion`), the number of ties sent or received by actors with it (`sender`, `receiver`), or the sum of a covariate over the actors with it (`ego()`). The normalizing constant $$\kappa(\theta)$$ sums over all $$2^n$$ outcome vectors and cannot be computed directly for more than a few actors, which is the same problem as in the ERGM. The conditional form is again how coefficients are read: given the outcomes of all other actors, the log odds that actor $$i$$ has the outcome is
+
+$$
+\text{logit}\bigl(P(A_i = 1 \mid a_{-i}, x)\bigr) = \theta^\top \delta_i(a, x), \qquad \delta_i(a, x) = z(a_i^+, x) - z(a_i^-, x),
+$$
+
+where $$a_i^+$$ and $$a_i^-$$ are $$a$$ with $$a_i$$ set to 1 and to 0, so that $$\delta_i$$ is the *change statistic* of actor $$i$$: for `contagion` the number of $$i$$'s ties to actors who have the outcome (a tie in each direction counted, so a mutual tie counts twice). Then $$\exp(\theta_k)$$ is the odds ratio for one unit of that change statistic, given all other actors' outcomes. This is how the model separates clustering of the outcome in the network from the other terms: a positive contagion coefficient says that actors with many neighbors who have the outcome are more likely to have it themselves, net of how many ties they send and receive and of their covariates. It does not say why: influence and selection cannot be told apart in one observation.
+
+As for the ERGM there are two strategies. *Maximum pseudolikelihood* multiplies the conditional probabilities above as if the actors were independent, which is a logistic regression of the outcome on the change statistics; its standard errors are too small, and it does not exist when the outcome is perfectly separated by them. The maximum likelihood estimate (`nwalaam` default) solves $$E_{\hat\theta}[z(A, x)] = z(a_{\text{obs}}, x)$$, the expected statistics equal the observed ones, by stochastic approximation (Snijders 2002): outcome vectors are simulated by a Markov chain that toggles one actor's outcome at a time, and the estimate is updated until the simulated statistics match the observed ones. The alternative `method(ee)` is the equilibrium-expectation estimator of ALAAMEE (Stivala et al. 2024), which runs several independent chains. As in the ERGM, convergence is checked on the chains and fit by simulating outcome vectors from the fitted model and comparing statistics that are not in the model with their observed values.
 
 ### Stochastic actor-oriented models (SAOM)
 
@@ -560,6 +611,6 @@ $$
 
 It is a product of two multinomial logits and, unlike the choice and rate sub-models, need not be concave in $$\theta_C$$, so `nwdynam` fits it from several starting values and keeps the best converged one. Events with identical time stamps are treated as *simultaneous*, as the R package `goldfish` does: the statistics of all events at one time stamp are computed from the network as it stood before that time, so the order of the rows in the group does not matter (the option `sequential` restores the older row-by-row treatment). `nwrem` and `nwdynam` thus differ on this point on purpose, because each follows its reference program.
 
-When ties are observed only at a few moments, the SAOM is the model of change; when every event is recorded with its time, the REM and the DyNAM use that information directly. For a single snapshot, the ERGM is the standard model of tie dependence.
+When ties are observed only at a few moments, the SAOM is the model of change; when every event is recorded with its time, the REM and the DyNAM use that information directly. For a single snapshot, the ERGM is the standard model of tie dependence, the ALAAM is its counterpart for a binary outcome of the actors on a network that is taken as given, and the block model and the latent space model are the models of hidden structure: they ask which groups or which arrangement would make the observed network likely, where the ERGM asks how much named configurations of ties add to the odds of a tie.
 
 {% endraw %}
