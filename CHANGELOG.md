@@ -4,6 +4,16 @@ All notable changes to the nwcommands core package. The format follows [Keep a C
 versions follow [Semantic Versioning](https://semver.org/). The model families have their own packages and changelogs
 (`nwsaom`, `nwergm`, `nwdynam`, `nwrem`, `nwalaam`, `nwsbm`, `nwlsm`).
 
+## [3.43.2] - 2026-12-02
+
+**Summary.** The installer no longer stops when your profile.do has empty lines. No results change.
+
+### Fixed
+
+- `nwinstall` edits your profile.do to add the line that starts the Network Analysis menu. When the file had an empty line, the
+  edit stopped with "editing profile.do failed (rc = 198)" and the file was left unchanged; the scan of other profile.do files for an
+  existing menu line stopped the same way. Empty lines are now read like any other line.
+
 ## [3.43.1] - 2026-12-01
 
 **Summary.** Help files, and clearer messages for networks that are not there. No results change.
