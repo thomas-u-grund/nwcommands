@@ -19,12 +19,12 @@ Start here if you are new. Install the software, learn what a network is in nwco
    model, working alongside ordinary Stata variables
 - [Tutorial 3: Importing & Exporting](../03-importing-exporting/) — edgelists, UCINET/Pajek formats, and
    built-in example datasets
-- [Tutorial: Node attributes](../node-attributes/) — how the rows of your data belong to the nodes: merging by name, sorting,
+- [Tutorial 4: Node attributes](../04-node-attributes/) — how the rows of your data belong to the nodes: merging by name, sorting,
    several networks, getting the node names back
-- [Tutorial 4: Reproducible Workflow](../04-reproducible-workflow/) — a complete do-file: ties and people from CSV
+- [Tutorial 5: Reproducible Workflow](../05-reproducible-workflow/) — a complete do-file: ties and people from CSV
    files, node attributes, results as variables, saving the project, handing the ties to other programs
-- [Tutorial 5: Visualization](../05-visualization/) — plot styling, interactive views and the bring-back of a layout, network movies
-- [Tutorial 6: Generating Networks](../06-generating-networks/) — random, small-world,
+- [Tutorial 6: Visualization](../06-visualization/) — plot styling, interactive views and the bring-back of a layout, network movies
+- [Tutorial 7: Generating Networks](../07-generating-networks/) — random, small-world,
    preferential-attachment, and lattice networks, useful for teaching and simulation
-- [Tutorial 7: Manipulating Networks](../07-manipulating-networks/) — subsetting, collapsing, symmetrizing,
+- [Tutorial 8: Manipulating Networks](../08-manipulating-networks/) — subsetting, collapsing, symmetrizing,
    recoding, dichotomizing

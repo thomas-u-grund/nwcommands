@@ -37,7 +37,7 @@ second, default, estimator (see below). `nwalaam` is not affiliated with or endo
 A cross-sectional ALAAM describes how an outcome is distributed over a given network. It does not by itself say that friends influence each other:
 the same pattern arises when actors choose friends who are like them, or share a setting. To separate influence and selection over time, use a
 longitudinal model such as [nwsaom](../nwsaom/). For how the models of the nwcommands family differ, see
-[Intro to Longitudinal Network Models](../tutorials/19-intro-longitudinal-models/).
+[Intro to Longitudinal Network Models](../tutorials/20-intro-longitudinal-models/).
 
 ## Two estimators
 

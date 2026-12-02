@@ -193,7 +193,7 @@ Save both in Stata's working folder (or type your own files' names), then:
 
 `nwfromedge` builds the network from the list of ties, with one row per person afterwards. `merge` then adds the
 information about each person, matched by name. Check that Stata reports every row as matched. The details, and what
-to do with other file formats, are in [Reproducible workflow](../tutorials/04-reproducible-workflow/) and
+to do with other file formats, are in [Reproducible workflow](../tutorials/05-reproducible-workflow/) and
 [Importing and exporting](../tutorials/03-importing-exporting/).
 
 ## 6. Choose your path
