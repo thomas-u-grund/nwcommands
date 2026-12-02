@@ -426,23 +426,15 @@ Source and licence: US Census Bureau, cartographic boundary file *cb_2018_us_sta
 
 ## The networkdata collection
 
-David Schoch's R package *networkdata* (https://github.com/schochastics/networkdata) is a collection of 989 network data sets (2,274 networks: a data set can be a list of networks, for example the waves of a longitudinal study). `nwwebuse networkdata` loads them. **No data of this collection are part of nwcommands**: the original file of a data set is downloaded from Schoch's repository the first time you ask for it, kept in a cache in your PLUS directory and read on your computer with Stata alone (**no R is needed**; the option `withr` of `nwnetworkdata` uses R with the package igraph instead). Every load prints which network was loaded and where the data came from.
+David Schoch's R package *networkdata* (https://github.com/schochastics/networkdata) is a collection of 989 network data sets (2,274 networks: a data set can be a list of networks, for example the waves of a longitudinal study). `nwwebuse` loads them by name. **No data of this collection are part of nwcommands**: the original file of a data set is downloaded from Schoch's repository the first time you ask for it, kept in a cache in your PLUS directory and read on your computer with Stata alone (**no R is needed**; the option `withr` of `nwnetworkdata` uses R with the package igraph instead). Every load prints which network was loaded and where the data came from.
 
-Look at the collection (overview, list of all data sets, one data set) and load a network:
-
-```stata
-. nwwebuse networkdata, nwclear
-. nwwebuse networkdata list
-. nwwebuse networkdata describe karate
-. nwwebuse networkdata karate, nwclear
-```
-Zachary's karate club (34 nodes, 78 ties, undirected) and the Southern women (two-mode: 32 nodes, 18 women and 14 events, 89 ties):
+Load a network by its name. Zachary's karate club (34 nodes, 78 ties, undirected) and the Southern women (two-mode: 32 nodes, 18 women and 14 events, 89 ties):
 
 ```stata
-. nwwebuse networkdata karate, nwclear
-. nwwebuse networkdata southern_women, nwclear
+. nwwebuse karate, nwclear
+. nwwebuse southern_women, nwclear
 ```
-The ten directed networks of the Sampson monks (`sampson_1` to `sampson_10`), or only the third:
+The ten directed networks of the Sampson monks (`sampson_1` to `sampson_10`), or only the third. `sampson` is also a data set of nwcommands, so here the word `networkdata` says that you want the collection's (this holds for `macaque` and `s50`, too):
 
 ```stata
 . nwwebuse networkdata sampson, nwclear
@@ -451,10 +443,17 @@ The ten directed networks of the Sampson monks (`sampson_1` to `sampson_10`), or
 The networks of Game of Thrones (`got`, one per season), 54 tennis networks (`atp`) and a valued network of dolphins (`dolphins_1`):
 
 ```stata
-. nwwebuse networkdata got, nwclear
-. nwwebuse networkdata atp, nwclear
-. nwwebuse networkdata dolphins_1, nwclear
+. nwwebuse got, nwclear
+. nwwebuse atp, nwclear
+. nwwebuse dolphins_1, nwclear
 ```
+To see what the collection holds, list all data sets, or describe one:
+
+```stata
+. nwwebuse networkdata list
+. nwwebuse networkdata describe karate
+```
+
 **Source, licence and citation.** The R package networkdata is distributed under the MIT licence (Copyright (c) 2019 David Schoch), which covers the package itself. It documents no licence or permission for the individual data sets, which come from many original sources and may have their own terms; please check the original sources. Cite the collection: Schoch, D. (2022), *networkdata: Repository of Network Datasets*, doi:10.5281/zenodo.7189928, and the original source of each data set as `nwnetworkdata describe` *name* and the page [nwcommands.org/datasets/schoch](https://nwcommands.org/datasets/schoch/) give it. See [nwnetworkdata](nwnetworkdata).
 
 ---
