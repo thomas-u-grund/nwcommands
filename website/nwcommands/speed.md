@@ -85,7 +85,7 @@ The tables, the cases and their limits are on the speed page of each package:
   StataNow 19.5 MP. Up to three benchmarks ran at once, each on its own physical core.
 - **Versions.** `nwcommands` 3.39.0, `nwergm` 1.16.1, `nwsaom` 1.9.2, `nwdynam` 1.11.2, `nwlsm` 1.0.6, `nwsbm` 1.1.0; R 4.6.0 with its reference BLAS, `ergm` 4.12.0, RSiena 1.6.14, goldfish 1.6.12, `latentnet` 2.12.0, `sbm` 1.0.0, `blockmodels` 1.2.1.
   For the comparisons of 2 December: `nwcommands` 3.43.1, `nwrem` 1.7.3, `nwalaam` 1.4.2, relevent 1.2.1, ALAAMEE (Python 3.11.4, commit 23b80aa), on
-  the same computer. Every fit was pinned to one core; for `nwrem` the number of Stata processors was not also set to one. The fits of ALAAMEE ran
+  the same computer. Every fit was pinned to one core; for `nwrem` the number of Stata processors was not also set to one. A rerun of all `nwrem` fits on 3 December with that setting gave identical estimates, standard errors and log likelihoods, and median times 0.91 to 1.05 times those shown (within 1% in the large cells). The fits of ALAAMEE ran
   eight at a time on separate cores, those of `nwalaam` alone. A second computer did not repeat them.
 - **What is timed.** Each fit ran in its own process after an untimed warm-up fit in the same process, which loads
   the code and the compiled library. The timer covers the estimation call only, not loading the data.
