@@ -36,7 +36,8 @@ For EE the times are those of 10 runs; ALAAMEE needs one process per run and the
 gives `nwalaam` with its default of 30 runs.
 
 With SA, ALAAMEE needed 9 to 153 seconds and `nwalaam` 0.3 to 2.3 seconds: 12 to 186 times as long (median 45). With EE,
-10 runs of ALAAMEE needed 2,380 to 3,230 seconds of processor time and 10 runs of `nwalaam` 14 to 39 seconds (81 to 175
+10 runs of ALAAMEE needed 2,380 to 3,230 seconds (summed over the elapsed times of its 10 processes, which ran eight at a
+time) and 10 runs of `nwalaam` 14 to 39 seconds (81 to 175
 times as long); with 30 runs `nwalaam` needed 41 to 118 seconds.
 
 ## Agreement
