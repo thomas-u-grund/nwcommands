@@ -75,7 +75,7 @@ two programs differ by at most 0.0064 standard errors of relevent.
 - **Log likelihoods are not compared**: the two programs report them on scales that differ by a factor of about two.
 - **One computer.** One Linux computer (Intel Core i7-12700K, StataNow 19.5 MP, R 4.6.0 with the reference BLAS). Every
   fit was pinned to one processor core with single-threaded libraries; for `nwrem` the number of Stata processors was not
-  also set to one. Peak memory was not recorded. A second computer did not repeat this comparison.
+  also set to one. A rerun of all `nwrem` fits on 3 December with that setting gave identical estimates, standard errors and log likelihoods, and median times 0.91 to 1.05 times those shown (within 1% in the large cells). Peak memory was not recorded. A second computer did not repeat this comparison.
 - **Later releases than the other packages.** `nwrem` 1.7.3 with `nwcommands` 3.43.1 and relevent 1.2.1, measured on 2
   December 2026.
 - A ratio of times is not a ratio for the same piece of work: the programs do not always do the same amount of it.
