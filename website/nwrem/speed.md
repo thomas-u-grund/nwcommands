@@ -72,7 +72,8 @@ two programs differ by at most 0.0064 standard errors of relevent.
 
 - **Where relevent did not finish, nothing is known** beyond the limit of 600 seconds, so the largest cells are not in the
   median.
-- **Log likelihoods are not compared**: the two programs report them on scales that differ by a factor of about two.
+- **Log likelihoods** are reported on two scales: relevent gives -2 times the log likelihood. After this transformation the
+  values of all 225 finished fits of relevent agree with those of `nwrem` to a relative difference of at most 3e-8.
 - **One computer.** One Linux computer (Intel Core i7-12700K, StataNow 19.5 MP, R 4.6.0 with the reference BLAS). Every
   fit was pinned to one processor core with single-threaded libraries; for `nwrem` the number of Stata processors was not
   also set to one. A rerun of all `nwrem` fits on 3 December with that setting gave identical estimates, standard errors and log likelihoods, and median times 0.91 to 1.05 times those shown (within 1% in the large cells). Peak memory was not recorded. A second computer did not repeat this comparison.
