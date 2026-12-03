@@ -64,10 +64,12 @@ network models, from the Stata command line or from dialog boxes.
   <a class="pkg-card" href="{{ '/nwrem/' | relative_url }}">
     <span class="pkg-card-logo"><img src="{{ '/assets/images/packages/nwrem.png' | relative_url }}" alt="nwrem" width="129" height="50"></span>
     <span class="pkg-card-text">Relational event models (REM)</span>
+    <span class="pkg-card-speed">382&times; as fast as relevent*&Dagger;</span>
   </a>
   <a class="pkg-card" href="{{ '/nwalaam/' | relative_url }}">
     <span class="pkg-card-logo"><img src="{{ '/assets/images/packages/nwalaam.png' | relative_url }}" alt="nwalaam" width="168" height="50"></span>
     <span class="pkg-card-text">Autologistic actor attribute models (ALAAM)</span>
+    <span class="pkg-card-speed">45&times; as fast as ALAAMEE*&Dagger;</span>
   </a>
   <a class="pkg-card" href="{{ '/nwlsm/' | relative_url }}">
     <span class="pkg-card-logo"><img src="{{ '/assets/images/packages/nwlsm.png' | relative_url }}" alt="nwlsm" width="127" height="50"></span>
@@ -83,6 +85,7 @@ network models, from the Stata command line or from dialog boxes.
 
 \* Median over the models of our benchmark: one Linux computer, one thread, default settings, 26 November 2026. For goldfish, its compiled engine, the faster one.
 &dagger; With R's reference linear algebra library; with Intel's MKL, tried on one network, R was faster.
+&Dagger; Measured on 2 December 2026, with later releases: for REM, the median over the cells in which relevent finished (24 of 30; it timed out or was not run in the rest); for ALAAM, stochastic approximation against ALAAMEE, a Python program.
 The programs do not always do the same amount of work: [method, all results and limits](nwcommands/speed/).
 {: .fs-2 }
 

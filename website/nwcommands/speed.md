@@ -2,7 +2,7 @@
 title: "Speed compared with R"
 parent: "Packages and reference"
 nav_order: 3
-description: "Run times of the Stata model packages against ergm, RSiena, goldfish, latentnet, sbm and blockmodels, with the cases where R is faster and what the ratios do not show."
+description: "Run times of the Stata model packages against ergm, RSiena, goldfish, latentnet, sbm, blockmodels, relevent and ALAAMEE, with the cases where R is faster and what the ratios do not show."
 permalink: /nwcommands/speed/
 ---
 
@@ -19,8 +19,9 @@ data and the machine. Treat the tables as examples, not as promises.
 ## Summary
 
 The table gives the time of the R program divided by the time of the Stata command: above 1 means that Stata was
-faster. A *case* is one model on one data set. All were measured on 26 November 2026 on one Linux computer with one thread,
-except the R times of the MKL row, which were not timed in the same run.
+faster. A *case* is one model on one data set. All were measured on one Linux computer with one thread, the first eight rows on 26 November 2026 (except the R times of
+the MKL row, which were not timed in the same run), the last three on 2 December 2026 with later releases. In the last two rows the other program is ALAAMEE, a Python program. For `nwrem`, only cells in which relevent finished enter the
+median (6 of 30 did not); for `nwalaam` the cases are seven models with five seeds each.
 
 | Comparison | Cases | Median | Range | Agreement of the results |
 |---|---:|---:|---:|---|
@@ -32,10 +33,15 @@ except the R times of the MKL row, which were not timed in the same run.
 | [nwsbm 1.1.0 and sbm 1.0.0](../../nwsbm/speed/), reference BLAS | 4 | 3.3 | 2.7 to 4.2 | same partition and ICL |
 | nwsbm and blockmodels 1.2.1, reference BLAS | 4 | 3.2 | 2.8 to 4.2 | same partition and ICL |
 | nwsbm and sbm, R with the MKL library | 1 | **0.8: R faster** | | same partition and ICL |
+| [nwrem 1.7.3 and relevent 1.2.1](../../nwrem/speed/), with the Hessian (2 December) | 24 of 30 | 382 | 24 to 4,090 | within 0.01 standard errors |
+| [nwalaam 1.4.2 and ALAAMEE](../../nwalaam/speed/), stochastic approximation (2 December) | 7 | 45 | 12 to 186 | within 0.13 standard errors |
+| nwalaam and ALAAMEE, equilibrium expectation, 10 runs (2 December) | 7 | 114 | 81 to 175 | within 0.28 standard errors, but see the page |
 
 In the cases in which every fit converged, the medians are about the same (3.8 for nwsaom; 108 and 391 for the two
 engines of goldfish). The largest ratio against goldfish's default engine, 1,991, belongs to a case in which goldfish
-did not converge; without it the largest is 765. The page has no comparison for `nwalaam` or `nwrem`.
+did not converge; without it the largest is 765. In the `nwrem` rows, relevent timed out or was not run in 6 of the 30 cells, so
+the ratios there are larger than the ones in the table. With ALAAMEE, stochastic approximation and equilibrium expectation give different estimates, so they
+are compared separately; ALAAMEE ran 10 runs of equilibrium expectation, not its usual 30.
 
 ### What a ratio does not show
 
@@ -66,6 +72,8 @@ The tables, the cases and their limits are on the speed page of each package:
 - [nwdynam and goldfish](../../nwdynam/speed/)
 - [nwlsm and latentnet](../../nwlsm/speed/)
 - [nwsbm, sbm and blockmodels](../../nwsbm/speed/)
+- [nwrem and relevent](../../nwrem/speed/)
+- [nwalaam and ALAAMEE](../../nwalaam/speed/)
 
 ---
 
@@ -76,6 +84,9 @@ The tables, the cases and their limits are on the speed page of each package:
 - **One thread.** Every fit was pinned to one core, and every program was limited to one thread. Stata was
   StataNow 19.5 MP. Up to three benchmarks ran at once, each on its own physical core.
 - **Versions.** `nwcommands` 3.39.0, `nwergm` 1.16.1, `nwsaom` 1.9.2, `nwdynam` 1.11.2, `nwlsm` 1.0.6, `nwsbm` 1.1.0; R 4.6.0 with its reference BLAS, `ergm` 4.12.0, RSiena 1.6.14, goldfish 1.6.12, `latentnet` 2.12.0, `sbm` 1.0.0, `blockmodels` 1.2.1.
+  For the comparisons of 2 December: `nwcommands` 3.43.1, `nwrem` 1.7.3, `nwalaam` 1.4.2, relevent 1.2.1, ALAAMEE (Python 3.11.4, commit 23b80aa), on
+  the same computer. Every fit was pinned to one core; for `nwrem` the number of Stata processors was not also set to one. The fits of ALAAMEE ran
+  eight at a time on separate cores, those of `nwalaam` alone. A second computer did not repeat them.
 - **What is timed.** Each fit ran in its own process after an untimed warm-up fit in the same process, which loads
   the code and the compiled library. The timer covers the estimation call only, not loading the data.
 - **Repeats.** The two programs ran in turn. The tables show medians over up to five fits per case, seven for the ERGMs (fewer for fits over 60 seconds), with different seeds. A fit had a
@@ -83,4 +94,4 @@ The tables, the cases and their limits are on the speed page of each package:
 - **Same data and model.** Both programs read the same data and fit the same model with their default control settings.
 - **Scripts and raw timings** of this run are not yet in the public repository.
 
-Last updated 30 November 2026.
+Last updated 3 December 2026.
