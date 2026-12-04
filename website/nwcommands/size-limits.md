@@ -284,4 +284,5 @@ network size.
 
 The model packages have their own limits, which depend on the number of nodes, waves and effects and not only
 on size. They are not covered here; see [nwsaom](../../nwsaom/), [nwergm](../../nwergm/),
-[nwdynam](../../nwdynam/) and [nwrem](../../nwrem/) for what each says about size.
+[nwdynam](../../nwdynam/), [nwrem](../../nwrem/), [nwalaam](../../nwalaam/), [nwsbm](../../nwsbm/) and
+[nwlsm](../../nwlsm/) for what each says about size.
