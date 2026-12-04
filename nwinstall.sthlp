@@ -74,7 +74,7 @@ configured for the default case){p_end}
 versions at the end{p_end}
 {synopt:{opt nogui}}with {opt all} or {opt everything}: do not set up the menu and do not touch {bf:profile.do}{p_end}
 {synopt:{opt dup:check}}report dialog files (.dlg) that exist in more than one folder of the ado path; changes nothing{p_end}
-{synopt:{opth modelp:kg(namelist)}}install only these model packages (any of nwsaom, nwergm, nwdynam, nwrem, nwalaam); can be used alone{p_end}
+{synopt:{opth modelp:kg(namelist)}}install only these model packages (any of nwsaom, nwergm, nwdynam, nwrem, nwalaam, nwsbm, nwlsm); can be used alone{p_end}
 {synopt:{opth buildp:lugin(namelist)}}compile the native plugins of these packages on this computer (any of nwcommands, nwsaom, nwergm, nwdynam, nwrem, nwalaam, nwsbm, nwlsm; {cmd:all} for all eight) and install them; macOS and
 Linux; used alone{p_end}
 {synopt:{opth buildm:ata(namelist)}}rebuild the Mata libraries of these packages with the Stata that is running (any of nwcommands, nwsaom, nwergm, nwdynam, nwrem, nwalaam, nwsbm, nwlsm; {cmd:all} for the core and every

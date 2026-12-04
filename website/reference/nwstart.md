@@ -81,7 +81,7 @@ Twenty worked tutorials, each with real Stata output, are at browse "https://nwc
 - **19** --- [Testing hypotheses about networks](https://nwcommands.org/tutorials/19-testing/)
 - **20** --- [Longitudinal models: an overview](https://nwcommands.org/tutorials/20-intro-longitudinal-models/)
 
-The statistical model packages have their own tutorials: [nwsaom](https://nwcommands.org/nwsaom/), [nwergm](https://nwcommands.org/nwergm/), [nwdynam](https://nwcommands.org/nwdynam/), [nwrem](https://nwcommands.org/nwrem/) and [nwalaam](https://nwcommands.org/nwalaam/).
+The statistical model packages have their own tutorials: [nwsaom](https://nwcommands.org/nwsaom/), [nwergm](https://nwcommands.org/nwergm/), [nwdynam](https://nwcommands.org/nwdynam/), [nwrem](https://nwcommands.org/nwrem/), [nwalaam](https://nwcommands.org/nwalaam/), [nwsbm](https://nwcommands.org/nwsbm/) and [nwlsm](https://nwcommands.org/nwlsm/).
 
 ## Where to look next
 

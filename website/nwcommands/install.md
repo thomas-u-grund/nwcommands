@@ -68,7 +68,7 @@ or pick one on its own page. `nwinstall, everything` does both steps at once.
 
 ## Compiling the plugins on your own computer
 
-The core and the model packages `nwsaom`, `nwergm`, `nwdynam`, `nwrem` and `nwalaam` ship compiled plugins for macOS, Linux and Windows. The current releases of the model packages have been tested on macOS (Stata 17, 18 and 19), on Linux (Ubuntu 22.04, StataNow 19.5 MP) and on Windows 11 (StataNow 19.5 MP); the [news](../../news/) entries give the details for each release.
+The core and all seven model packages (`nwsaom`, `nwergm`, `nwdynam`, `nwrem`, `nwalaam`, `nwsbm` and `nwlsm`) ship compiled plugins for macOS, Linux and Windows. The current releases of the model packages have been tested on macOS (Stata 17, 18 and 19), on Linux (Ubuntu 22.04, StataNow 19.5 MP) and on Windows 11 (StataNow 19.5 MP); the [news](../../news/) entries give the details for each release.
 If the plugin of your platform is
 missing, is older than the `.ado` files or does not work on your system, compile it there:
 
@@ -76,7 +76,7 @@ missing, is older than the `.ado` files or does not work on your system, compile
 . nwinstall, buildplugin(all)
 ```
 
-`buildplugin()` takes `nwcommands`, `nwsaom`, `nwergm`, `nwdynam` or `all`. The command fetches the C source from the GitHub repositories, compiles it with
+`buildplugin()` takes `nwcommands`, `nwsaom`, `nwergm`, `nwdynam`, `nwrem`, `nwalaam`, `nwsbm`, `nwlsm` or `all`. The command fetches the C source from the GitHub repositories, compiles it with
 the compiler of your computer (a C compiler is needed, installed once: on a Mac the command line tools of Xcode, `xcode-select --install`; on
 Linux `gcc` and `make`; on Windows Microsoft's free [Build Tools for Visual Studio](https://visualstudio.microsoft.com/visual-cpp-build-tools/) with the workload *Desktop development with C++*, which the command finds by itself; if the compiler is missing, the command says what to install) and installs the plugins where `net install` puts them. Restart Stata afterwards. A plugin depends on the operating system and the
 processor, not on the version or the flavour of Stata, so one built on your computer works in every Stata installed there. The build was tested on macOS; on Windows the search for the compiler and the message were tested.
@@ -93,7 +93,7 @@ r(3499)). If that happens, build the libraries with your own Stata:
 ```
 
 The command fetches the Mata source from the GitHub repositories, compiles it with the Stata that is running and installs the libraries where Stata finds the current
-ones, keeping an existing file as a `.prev` copy. `buildmata()` takes `nwcommands`, `nwsaom`, `nwergm`, `nwdynam`, `nwrem` or `all` (the core and every installed package).
+ones, keeping an existing file as a `.prev` copy. `buildmata()` takes `nwcommands`, `nwsaom`, `nwergm`, `nwdynam`, `nwrem`, `nwalaam`, `nwsbm`, `nwlsm` or `all` (the core and every installed package).
 Three things to know: the build **clears the data and the Mata objects in memory** (it stops with error 4 if data is loaded, so save first); the libraries of nwsaom and
 nwergm are compiled against the core library, so rebuilding the core rebuilds the installed nwsaom and nwergm libraries as well; and a build takes a few minutes.
 Update the packages first (`nwinstall, all` and `nwinstall, models`), because the source of the current release is used. Restart Stata afterwards. The shipped

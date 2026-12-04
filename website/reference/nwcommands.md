@@ -25,6 +25,8 @@ The statistical models are separate packages that need this core. Install them w
 - **[nwdynam](https://nwcommands.org/nwdynam/)** --- Dynamic network actor models (DyNAM): choice and rate models for event sequences
 - **[nwrem](https://nwcommands.org/nwrem/)** --- Relational event models (REM) for timed interaction events
 - **[nwalaam](https://nwcommands.org/nwalaam/)** --- Autologistic actor attribute models (ALAAM): explaining actor outcomes from the network
+- **[nwsbm](https://nwcommands.org/nwsbm/)** --- Stochastic block models (SBM) for network ties, fitted by variational EM
+- **[nwlsm](https://nwcommands.org/nwlsm/)** --- Latent space models for network ties and social influence, fitted by MCMC
 
 ## Manual
 
