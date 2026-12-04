@@ -102,6 +102,6 @@ Current versions, as PDF files. All four are under review; the text may change b
 
 We would like to list work that used nwcommands, nwsaom, nwergm, nwdynam, nwrem, nwalaam, nwlsm or nwsbm. To add yours, open a post in **Show and tell** under Discussions of the package you used, or open an issue if you prefer:
 
-- [nwcommands](https://github.com/thomas-u-grund/nwcommands/discussions), [nwsaom](https://github.com/thomas-u-grund/nwsaom/discussions), [nwergm](https://github.com/thomas-u-grund/nwergm/discussions), [nwdynam](https://github.com/thomas-u-grund/nwdynam/discussions), [nwrem](https://github.com/thomas-u-grund/nwrem/discussions) [nwalaam](https://github.com/thomas-u-grund/nwalaam/issues), [nwlsm](https://github.com/thomas-u-grund/nwlsm/issues) and [nwsbm](https://github.com/thomas-u-grund/nwsbm/issues) (issues).
+- [nwcommands](https://github.com/thomas-u-grund/nwcommands/discussions), [nwsaom](https://github.com/thomas-u-grund/nwsaom/discussions), [nwergm](https://github.com/thomas-u-grund/nwergm/discussions), [nwdynam](https://github.com/thomas-u-grund/nwdynam/discussions), [nwrem](https://github.com/thomas-u-grund/nwrem/discussions), [nwalaam](https://github.com/thomas-u-grund/nwalaam/discussions), [nwlsm](https://github.com/thomas-u-grund/nwlsm/discussions) and [nwsbm](https://github.com/thomas-u-grund/nwsbm/discussions).
 
 Please give the full reference, a link (DOI or preprint), the package and version, and one sentence on what you modeled. The list will be added to as submissions arrive; there are no entries yet.

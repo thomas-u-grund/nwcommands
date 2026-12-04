@@ -26,8 +26,8 @@ Use **GitHub Discussions** of the package your question is about. You need a fre
 | nwdynam | [Discussions](https://github.com/thomas-u-grund/nwdynam/discussions) | [Issues](https://github.com/thomas-u-grund/nwdynam/issues) |
 | nwrem | [Discussions](https://github.com/thomas-u-grund/nwrem/discussions) | [Issues](https://github.com/thomas-u-grund/nwrem/issues) |
 | nwalaam | [Discussions](https://github.com/thomas-u-grund/nwalaam/discussions) | [Issues](https://github.com/thomas-u-grund/nwalaam/issues) |
-| nwlsm | [Issues](https://github.com/thomas-u-grund/nwlsm/issues) | [Issues](https://github.com/thomas-u-grund/nwlsm/issues) |
-| nwsbm | [Issues](https://github.com/thomas-u-grund/nwsbm/issues) | [Issues](https://github.com/thomas-u-grund/nwsbm/issues) |
+| nwlsm | [Discussions](https://github.com/thomas-u-grund/nwlsm/discussions) | [Issues](https://github.com/thomas-u-grund/nwlsm/issues) |
+| nwsbm | [Discussions](https://github.com/thomas-u-grund/nwsbm/discussions) | [Issues](https://github.com/thomas-u-grund/nwsbm/issues) |
 
 Use a *question* (Discussions) for "how do I...?" and "how should I read this output?". Use an *issue* when something gives an error or a wrong result, or when you want a feature. If you are not sure which package you need, see [Which package do I need?](../which-package/).
 
