@@ -241,4 +241,4 @@ See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands
 {help nwapi}, {help nwprogramming##syntax:_nwsyntax}, {help nwtomata}, {help nwset}, {help nwfromedge}, {help nwunab}, {help nwerrorcodes}, {help nwinternals}
 
 {hline}
-{pstd}{it:nwcommands version 3.44.0, 5 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.45.0, 5 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

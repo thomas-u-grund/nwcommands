@@ -714,6 +714,7 @@ program nwinstall_menu
 	window menu append item "Paths and Ego Networks" "Ego-alter similarity (homophily of each node)" "db nwegosim"
 	window menu append item "Paths and Ego Networks" "Ego-network tie composition" "db nwegotie"
 	window menu append item "Paths and Ego Networks" "Reciprocity of the ties of each node" "db nwegorecip"
+	window menu append item "Paths and Ego Networks" "Census of paths and cycles up to a length" "db nwkcensus"
 	window menu append item "Paths and Ego Networks" "Calculate shortest paths between nodes" "db nwgeodesic"
 	window menu append item "Paths and Ego Networks" "Extract the network neighbors of a node" "db nwneighbor"
 	window menu append item "Paths and Ego Networks" "Calculate paths between nodes" "db nwpath"
@@ -729,6 +730,8 @@ program nwinstall_menu
 	window menu append item "Centrality" "Calculate a Katz-inspired distance-decay centrality" "db nwkatz"
 	window menu append item "Centrality" "PageRank centrality" "db nwpagerank"
 	window menu append item "Centrality" "PN centrality of a signed network" "db nwpncent"
+	window menu append item "Centrality" "Harmonic, stress, load, information, subgraph, alpha and Bonacich power centrality" "db nwcentral"
+	window menu append item "Centrality" "Prestige (influence domain, proximity)" "db nwprestige"
 
 	window menu append submenu "Network Analysis" "Cohesion and Subgroups"
 	window menu append item "Cohesion and Subgroups" "Bipartite motifs of a two-mode network" "db nw2motifs"
@@ -742,6 +745,7 @@ program nwinstall_menu
 	window menu append item "Cohesion and Subgroups" "Maximal n-clan enumeration" "db nwnclan"
 	window menu append item "Cohesion and Subgroups" "Maximal n-clique enumeration" "db nwnclique"
 	window menu append item "Cohesion and Subgroups" "Calculate Simmelian ties" "db nwsimmelian"
+	window menu append item "Cohesion and Subgroups" "Krackhardt hierarchy measures" "db nwkrackhardt"
 
 	window menu append submenu "Network Analysis" "Community and Spectral"
 	window menu append item "Community and Spectral" "Detect communities (Louvain, Leiden, Infomap...)" "db nwcommunity"
@@ -764,6 +768,7 @@ program nwinstall_menu
 	window menu append item "Positions and Equivalence" "Hierarchical clustering of nodes (role/position analysis)" "db nwhierarchy"
 	window menu append item "Positions and Equivalence" "Classical multidimensional scaling of a network's matrix" "db nwmds"
 	window menu append item "Positions and Equivalence" "E-I index and mixing table for a categorical node attribute" "db nwmixing"
+	window menu append item "Positions and Equivalence" "Segregation and homophily indices by group" "db nwsegregation"
 	window menu append item "Positions and Equivalence" "Number of shared neighbors between nodes" "db nwshared"
 	window menu append item "Positions and Equivalence" "Classes of regularly equivalent nodes" "db nwregular"
 	window menu append item "Positions and Equivalence" "Generate node similarities" "db nwsimilar"

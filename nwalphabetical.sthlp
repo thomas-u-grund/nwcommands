@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 3.44.0  05dec2026}{...}
+{* *! version 3.45.0  05dec2026}{...}
 {phang}
 {help nwcommands:NW-3 alphabetical} {hline 2} Alphabetical list of network commands
 
@@ -27,6 +27,7 @@
 {p2col:{bf:{help nwbrokerage }}}Gould-Fernandez brokerage roles{p_end}
 {p2col:{bf:{help nwburt }}}Burt's structural-hole measures{p_end}
 {p2col:{bf:{help nwca }}}Correspondence analysis of the matrix of a network{p_end}
+{p2col:{bf:{help nwcentral }}}Harmonic, stress, load, information, subgraph, alpha and Bonacich power centrality{p_end}
 {p2col:{bf:{help nwclear }}}Clear all networks and variables from memory{p_end}
 {p2col:{bf:{help nwclique }}}Maximal clique enumeration{p_end}
 {p2col:{bf:{help nwcloseness }}}Closeness centrality{p_end}
@@ -66,7 +67,7 @@
 {p2col:{bf:{browse "https://nwcommands.org/nwergm/":nwergm}}}Exponential random graph models (ERGM) for cross-sectional networks (separate package){p_end}
 {p2col:{bf:{help nwevcent }}}Eigenvector centrality{p_end}
 {p2col:{bf:{help nwexpand }}}Expand a variable to a network{p_end}
-{p2col:{bf:{help nwexport }}}Export a network as a Pajek, UCINET, GML or edge list file{p_end}
+{p2col:{bf:{help nwexport }}}Export a network as a Pajek, UCINET, GML, GraphML, GEXF, DOT, VNA or edge list file{p_end}
 {p2col:{bf:{help nwfactions }}}Partition nodes into a specified number of cohesive factions{p_end}
 {p2col:{bf:{help nwfromedge }}}Import network data from an edge list{p_end}
 {p2col:{bf:{help nwgen }}}Generate variables or networks with network functions (like egen){p_end}
@@ -76,16 +77,18 @@
 {p2col:{bf:{help nwhierarchy }}}Hierarchical clustering of nodes (role/position analysis){p_end}
 {p2col:{bf:{help nwhits }}}Hubs and authorities{p_end}
 {p2col:{bf:{help nwhomophily }}}Generate a homophily network{p_end}
-{p2col:{bf:{help nwimport }}}Import a network from a Pajek, UCINET, GML or edge list file{p_end}
+{p2col:{bf:{help nwimport }}}Import a network from a Pajek, UCINET, GML, GraphML, GEXF, VNA or edge list file{p_end}
 {p2col:{bf:{help nwinduced }}}Induced, endogenous and exogenous centrality{p_end}
 {p2col:{bf:{help nwinstall }}}Install the dialogs, menus and the model packages{p_end}
 {p2col:{bf:{help nwissymmetric }}}Check whether a network is symmetric{p_end}
 {p2col:{bf:{help nwkatz }}}Katz-style distance-decay centrality{p_end}
+{p2col:{bf:{help nwkcensus }}}Census of the paths and cycles up to a length{p_end}
 {p2col:{bf:{help nwkcomponents }}}Maximal k-component enumeration{p_end}
 {p2col:{bf:{help nwkcore }}}k-core decomposition{p_end}
 {p2col:{bf:{help nwkeep }}}Keep networks or nodes{p_end}
 {p2col:{bf:{help nwkeepnodes }}}Keep nodes of a network{p_end}
 {p2col:{bf:{help nwkplex }}}Maximal k-plex enumeration{p_end}
+{p2col:{bf:{help nwkrackhardt }}}Krackhardt's measures of hierarchy{p_end}
 {p2col:{bf:{help nwlambda }}}Edge (line) connectivity matrix between all node pairs{p_end}
 {p2col:{bf:{help nwlattice }}}Generate a lattice network{p_end}
 {p2col:{bf:{help nwload }}}Load a network as Stata variables{p_end}
@@ -114,6 +117,7 @@
 {p2col:{bf:{help nwpncent }}}PN centrality of signed networks{p_end}
 {p2col:{bf:{help nwpref }}}Generate a preferential-attachment network{p_end}
 {p2col:{bf:{help nwpreserve }}}Preserve and restore network data{p_end}
+{p2col:{bf:{help nwprestige }}}Prestige: influence domain and proximity prestige{p_end}
 {p2col:{bf:{help nwproject }}}One-mode projection of a two-mode network (alias for nw2project){p_end}
 {p2col:{bf:{help nwqap }}}Multivariate QAP regression{p_end}
 {p2col:{bf:{help nwrandom }}}Generate a random network{p_end}
@@ -130,6 +134,7 @@
 {p2col:{bf:{browse "https://nwcommands.org/nwsaom/":nwsaom}}}Stochastic actor-oriented models (SAOM): network and behavior dynamics between observed waves (separate package){p_end}
 {p2col:{bf:{help nwsave }}}Save network data in a file{p_end}
 {p2col:{bf:{browse "https://nwcommands.org/nwsbm/":nwsbm}}}Stochastic block models (SBM, latent block models) for one-mode and two-mode networks (separate package){p_end}
+{p2col:{bf:{help nwsegregation }}}Segregation and homophily indices by group{p_end}
 {p2col:{bf:{help nwset }}}Declare data to be network data{p_end}
 {p2col:{bf:{help nwshared }}}Number of shared neighbors of all pairs of nodes, as a network{p_end}
 {p2col:{bf:{help nwsimilar }}}Generate node similarities{p_end}
@@ -169,4 +174,4 @@ Which package do you need? See {browse "https://nwcommands.org/which-package/"}.
 {p_end}
 
 {hline}
-{pstd}{it:nwcommands version 3.44.0, 5 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.45.0, 5 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

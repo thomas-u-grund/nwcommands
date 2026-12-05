@@ -45,11 +45,11 @@ More of these parallels with Stata are in [[NW-1.3]](nwintro) and [[NW-1.4]](nwi
 
 - **[nwfromedge](nwfromedge)** --- from an edge list (one row per tie) in the dataset
 - **[nwset](nwset)** --- from an adjacency matrix stored as variables, or from an edge list
-- **[nwimport](nwimport)** --- from a Pajek, UCINET, GML or edge list file
+- **[nwimport](nwimport)** --- from a Pajek, UCINET, GML, GraphML, GEXF, VNA or edge list file
 - **[nwuse](nwuse)** --- from a network file saved with [nwsave](nwsave)
 - **[nwwebuse](nwwebuse)** --- the example data sets ([netexample](netexample))
 
-Node attributes are ordinary variables in the same dataset, one observation per node. The tutorial [A reproducible workflow](https://nwcommands.org/tutorials/05-reproducible-workflow/) shows a complete do-file, from CSV files of ties and people to saved results.
+Node attributes are ordinary variables in the same dataset, one observation per node. The tutorial [Node attributes](https://nwcommands.org/tutorials/04-node-attributes/) shows how the rows of your data belong to the nodes, and [A reproducible workflow](https://nwcommands.org/tutorials/05-reproducible-workflow/) a complete do-file, from CSV files of ties and people to saved results.
 
 ## Tutorials
 
@@ -96,4 +96,4 @@ Most commands also have a dialog box: after `nwinstall, all`, the **Network Anal
 
 ---
 
-*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.45.0, 5 December 2026* ([check your installed version](nwversion))

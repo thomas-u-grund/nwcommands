@@ -4,6 +4,22 @@ All notable changes to the nwcommands core package. The format follows [Keep a C
 versions follow [Semantic Versioning](https://semver.org/). The model families have their own packages and changelogs
 (`nwsaom`, `nwergm`, `nwdynam`, `nwrem`, `nwalaam`, `nwsbm`, `nwlsm`).
 
+## [3.45.0] - 2026-12-05
+
+**Summary.** Five new commands for centrality, hierarchy, prestige, path and cycle counts and segregation, and four more file formats for `nwimport` and `nwexport`. The numbers of the new commands agree with the R packages igraph, sna and netseg (largest difference 1e-13). No result of an existing command changes.
+
+### Added
+
+- `nwcentral` gives the harmonic, stress, load, information (Stephenson-Zelen), subgraph, alpha and Bonacich power centrality of each node (`measure()`; negative beta is allowed for Bonacich power), for directed, valued and disconnected networks. The numbers follow igraph (`harmonic_centrality`, `subgraph_centrality`, `alpha_centrality`) and sna (`stresscent`, `loadcent`, `infocent`, `bonpow`). `nwkatz, walks` gives the same numbers as alpha centrality.
+- `nwkrackhardt` gives Krackhardt's measures of hierarchy (connectedness, hierarchy, efficiency, LUBness); `nwprestige` gives the influence domain, proximity prestige and the row-normalised in-degree and eigenvector prestige; `nwkcensus` counts the paths and cycles of each length, in total and through each node.
+- `nwsegregation` gives the segregation and homophily indices of the R package netseg (Freeman, Gupta-Ash, the odds ratio of within-group ties, the segregation matrix index, Coleman) and the spectral segregation index of each node.
+- `nwexport` writes GraphML, GEXF, Graphviz DOT and VNA files; the new option `attributes()` chooses the node variables that are written. `nwimport` reads GraphML, GEXF and VNA files (namespaces, character entities, attribute types and defaults, edge weights, the directed flag); node variables become data variables. The files agree with igraph, rgexf and xucinet in both directions.
+- Every new command has a dialog box and a menu entry.
+
+### Fixed
+
+- The dialog of `nwegotie` has a label without the stray "=" at its end.
+
 ## [3.44.0] - 2026-12-05
 
 **Summary.** Eight new commands for ego networks, signed and directed centrality, and scaling. Their results agree with the R package xucinet (Borgatti, Agneessens and Everett) to 1e-12 or better, on directed, undirected, valued, signed and incomplete networks. No result of an existing command changes.

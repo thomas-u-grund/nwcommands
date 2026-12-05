@@ -28,9 +28,9 @@ complete syntax is in each package's own Stata help (`help nwsaom` etc.).
 - [`nw2set`](nw2set) --- Declare data to be two-mode network data
 - [`nw2toedge`](nw2toedge) --- Convert a two-mode network to an edge list
 - [`nwappend`](nwappend) --- Append a network dataset
-- [`nwexport`](nwexport) --- Export a network as a Pajek, UCINET, GML or edge list file
+- [`nwexport`](nwexport) --- Export a network as a Pajek, UCINET, GML, GraphML, GEXF, DOT, VNA or edge list file
 - [`nwfromedge`](nwfromedge) --- Import network data from an edge list
-- [`nwimport`](nwimport) --- Import a network from a Pajek, UCINET, GML or edge list file
+- [`nwimport`](nwimport) --- Import a network from a Pajek, UCINET, GML, GraphML, GEXF, VNA or edge list file
 - [`nwsave`](nwsave) --- Save network data in a file
 - [`nwset`](nwset) --- Declare data to be network data
 - [`nwtoedge`](nwtoedge) --- Convert a network to an edge list
@@ -96,6 +96,7 @@ complete syntax is in each package's own Stata help (`help nwsaom` etc.).
 
 - [`nw2degree`](nw2degree) --- Two-mode (bipartite) degree centrality
 - [`nwbetween`](nwbetween) --- Betweenness centrality
+- [`nwcentral`](nwcentral) --- Harmonic, stress, load, information, subgraph, alpha and Bonacich power centrality
 - [`nwcentrality`](nwcentrality) --- Node centrality measures
 - [`nwcloseness`](nwcloseness) --- Closeness centrality
 - [`nwdegree`](nwdegree) --- Degree centrality and distribution
@@ -105,6 +106,7 @@ complete syntax is in each package's own Stata help (`help nwsaom` etc.).
 - [`nwkatz`](nwkatz) --- Katz-style distance-decay centrality
 - [`nwpagerank`](nwpagerank) --- PageRank centrality
 - [`nwpncent`](nwpncent) --- PN centrality of signed networks
+- [`nwprestige`](nwprestige) --- Prestige: influence domain and proximity prestige
 
 ### Cohesion, components and subgroups
 
@@ -115,6 +117,7 @@ complete syntax is in each package's own Stata help (`help nwsaom` etc.).
 - [`nwkcomponents`](nwkcomponents) --- Maximal k-component enumeration
 - [`nwkcore`](nwkcore) --- k-core decomposition
 - [`nwkplex`](nwkplex) --- Maximal k-plex enumeration
+- [`nwkrackhardt`](nwkrackhardt) --- Krackhardt's measures of hierarchy
 - [`nwnclan`](nwnclan) --- Maximal n-clan enumeration
 - [`nwnclique`](nwnclique) --- Maximal n-clique enumeration
 - [`nwsimmelian`](nwsimmelian) --- Simmelian ties
@@ -151,6 +154,7 @@ complete syntax is in each package's own Stata help (`help nwsaom` etc.).
 - [`nwbalance`](nwbalance) --- Structural balance of a signed network
 - [`nwclustering`](nwclustering) --- Clustering coefficient (transitivity) of a network
 - [`nwmixing`](nwmixing) --- E-I index and mixing table for a categorical node attribute
+- [`nwsegregation`](nwsegregation) --- Segregation and homophily indices by group
 
 ### Paths, flows and ego networks
 
@@ -240,6 +244,7 @@ complete syntax is in each package's own Stata help (`help nwsaom` etc.).
 - [`nwcommands`](nwcommands)
 - [`nwinternals`](nwinternals)
 - [`nwintro`](nwintro)
+- [`nwkcensus`](nwkcensus)
 - [`nwoptions`](nwoptions) --- Options that many commands share
 - [`nwprogramming`](nwprogramming)
 - [`nwstart`](nwstart)
