@@ -133,6 +133,8 @@ real matrix nwx_hits(pointer(class nw_def scalar) scalar p, real scalar binary, 
 		for (s = 2; s <= cols(L); s++) if (L[s] > L[k]) k = s
 		v = X[., k]
 		if (sum(v) < 0) v = -v
+		// components that are zero in exact arithmetic come out as rounding noise of either sign
+		v = v :* (abs(v) :>= 1e-12)
 		if (maxone) {
 			mx = max(v)
 			if (mx > 0) v = v / mx

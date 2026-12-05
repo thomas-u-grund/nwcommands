@@ -165,7 +165,7 @@ program nwegotie, rclass
 		else {
 			di "{txt}    Egonet valued tie composition"
 		}
-		di "{txt}{p 3 3 2}(ties counted: {res}`ties'{txt}; a tie is a value that is not 0 and satisfies {res}x `op' `cutoff'{txt}; " cond(`__diag', "ties to self included", "ties to self left out") ")"
+		di "{txt}{p 3 3 2}(ties counted: {res}`ties'{txt}; a tie is a value that is not 0 and satisfies {res}x `op' `cutoff'{txt}; " cond(`__diag', "ties to self included", "ties to self left out") "){p_end}"
 		if "`values'" == "" & `__R' == 1 {
 			di "{txt}{p 3 3 2}(one network: the number of ties is the degree, every share is 1 and the Blau index is 0){p_end}"
 		}
