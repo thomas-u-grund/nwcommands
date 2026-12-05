@@ -20,6 +20,7 @@
 {opt gen:erate}({it:{help varname}})
 [{opt alpha(real)}
 {opt walks}
+{opt bonp:ow}
 {opt replace}
 {opt sym}
 {opt nosym}
@@ -34,6 +35,7 @@
 {synopt:{opt alpha(real)}}penalization factor for calculation of weights; default = 1 (distance-decay mode) or {bf:0.9/rho} (walk-counting mode, {opt walks}){p_end}
 {synopt:{opt walks}}switch to the literature's own genuine walk-counting Katz/Bonacich centrality, {it:(I - alpha*A)^-1 * 1}, instead of this command's own default distance-decay formula (see
 Description){p_end}
+{synopt:{opt bonp:ow}}Bonacich power centrality, {it:(I - alpha*A)^-1 * A * 1} scaled as {cmd:sna::bonpow}; {opt alpha()} may be negative; implies {opt walks}{p_end}
 {synopt:{opt gen:erate}({it:{help varname}})}{bf:Required.} Variable name for Katz centrality scores; for a directed network
 the variables {it:varname}{bf:_out} and {it:varname}{bf:_in} are generated{p_end}
 {synopt:{opt replace}}Replace existing variable{p_end}
@@ -86,12 +88,29 @@ valid range if violated. Default {opt alpha()} in this mode is {bf:0.9/rho}, a c
 is finite and every {opt alpha()} is valid) the default is 1. Directed networks get separate in/out-walk variants,
 the same convention the default distance-decay formula already uses.
 
+{pstd}
+{bf:Alpha centrality.} With {opt walks} the variable {it:varname}{bf:_in} of a directed network (and {it:varname} of an undirected one) is the alpha centrality of Bonacich and Lloyd (2001): {opt alpha()} is the attenuation factor {it:beta} of
+{cmd:igraph::alpha_centrality}, every node has the exogenous source 1, and the numbers are those of {cmd:igraph::alpha_centrality(graph, alpha = beta)}.
+
+{pstd}
+{bf:Bonacich power centrality.} Option {opt bonpow} gives the power centrality of Bonacich (1987), {cmd:sna::bonpow} (without rescaling) and {cmd:igraph::power_centrality} with {it:rescale = FALSE}:
+{it:c = (I - alpha*A)^-1 * A * 1}, scaled so that the squares of the scores add
+up to the number of nodes. {opt alpha()} can be negative: with a negative {opt alpha()} a node gains from the ties to nodes that have few ties of their own (a position of power in exchange networks), with a positive one from ties to
+well-connected nodes. {it:varname}{bf:_out} is built from the ties a node sends (the {cmd:sna::bonpow} default), {it:varname}{bf:_in} from the ties it receives (the transposed network); an undirected
+network has one variable. The walk sum converges for
+|{opt alpha()}| smaller than 1 over the largest absolute eigenvalue; as in {cmd:sna} and {cmd:igraph} other values are not refused, they give what the matrix expression gives, and the command stops
+with error 498 only when {it:I - alpha*A} is singular. The default
+{opt alpha()} is the {opt walks} default. The unscaled {opt walks} score {it:(I - alpha*A)^-1 * 1} is 1 + {it:alpha} times the unscaled power score: the same ranking for a positive {opt alpha()}, the
+reverse ranking for a negative one, but not the numbers of {cmd:sna}
+or {cmd:igraph}. Tie values are used as weights unless {opt binary} is given.
+
 
 {title:Network types}
 
 {pstd}
 {bf:Directed:} {it:_in} and {it:_out} variables; a directed network is analysed as it is in both forms ({it:_out}: distances from a node to the nodes it reaches, or walks that start at it; {it:_in}: those that arrive at it; {opt walks}
-{it:_in} equals {cmd:igraph::alpha_centrality}); {opt sym} symmetrizes first, and the output says which was done. Missing ties count as no tie and the output says how many there are. {bf:Valued:} {opt walks} weights the walks by the tie
+{it:_in} equals {cmd:igraph::alpha_centrality}); {opt sym} symmetrizes first, and the output says which was done. Missing ties count as no tie and the output says how many there are. {bf:Valued:}
+{opt walks} and {opt bonpow} weight the walks by the tie
 values ({opt binary} counts a
 tie once); the distance-decay form counts steps (the output says so). {bf:Two-mode:} same as for the bipartite graph read as a one-mode
 network. {bf:Signed:} not checked. See {help nwnetworktypes}.{p_end}
@@ -114,12 +133,21 @@ nodes is refused.
 	{cmd:. nwwebuse florentine, nwclear}
 	{cmd:. nwkatz flomarriage, generate(_katz)}
 	{cmd:. sum _katz}
+	{cmd:. nwkatz flomarriage, generate(_alpha) walks alpha(0.1)}
+	{cmd:. nwkatz flomarriage, generate(_bonpow) bonpow alpha(-0.1)}
 
 
 {title:References}
 
 {pstd}
 Katz, L. (1953). A New Status Index Derived from Sociometric Index. {it:Psychometrika}, 39-43.
+
+
+{pstd}
+Bonacich, P. (1987). Power and centrality: a family of measures. {it:American Journal of Sociology} 92(5), 1170-1182.
+
+{pstd}
+Bonacich, P. and Lloyd, P. (2001). Eigenvector-like measures of centrality for asymmetric relations. {it:Social Networks} 23(3), 191-201.
 
 
 {title:Compiled plugin, manual and version}
@@ -130,7 +158,7 @@ See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands
 
 {title:Also see}
 
-	{help nwcloseness}, {help nwbetween}, {help nwdegree}, {help nwcloseness}, {help nwevcent}
+	{help nwcloseness}, {help nwbetween}, {help nwdegree}, {help nwevcent}, {help nwcentral}, {help nwprestige}
 
 {hline}
 {pstd}{it:nwcommands version 3.45.0, 5 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

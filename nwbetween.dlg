@@ -6,7 +6,7 @@ OK ok1, label("OK")
 CANCEL can1, label("Cancel")
 SUBMIT sub1, label("Submit")
 RESET res1
-POSITION 10 10 550 422
+POSITION 10 10 550 450
 
 SCRIPT PREINIT
 BEGIN
@@ -17,7 +17,7 @@ DIALOG main, title("nwbetween - Calculate betweenness centrality")
 BEGIN
   TEXT tx_net 20 20 260 ., label("Network(s):")
   COMBOBOX cb_net 290 20 190 ., dropdown contents(netlist) nomem
-  GROUPBOX gb_opt 10 44 520 328, label("Options")
+  GROUPBOX gb_opt 10 44 520 356, label("Options")
   TEXT tx_cx_replace 20 54 260 ., label("Allow overwriting an existing variable")
   CHECKBOX cx_replace 290 54 190 ., label("replace") option(replace)
   TEXT tx_ed_generate 20 82 260 ., label("Required. Variable for betweenness centrality")
@@ -40,11 +40,20 @@ BEGIN
   CHECKBOX cx_twomode 290 306 190 ., label("twomode") option(twomode)
   TEXT tx_cx_onemode 20 334 260 ., label("Two-mode: betweenness of one-mode graph")
   CHECKBOX cx_onemode 290 334 190 ., label("onemode") option(onemode)
+  TEXT tx_cb_type 20 362 260 ., label("Centrality: betweenness, stress or load")
+  COMBOBOX cb_type 290 362 190 ., dropdownlist contents(list_type) nomem option(type)
 END
 
 LIST netlist
 BEGIN
 	// populated at runtime by _nwdialog.ado
+END
+
+LIST list_type
+BEGIN
+	betweenness
+	stress
+	load
 END
 
 PROGRAM initialize
@@ -73,6 +82,7 @@ BEGIN
 		option main.cx_binary
 		option main.cx_twomode
 		option main.cx_onemode
+		optionarg main.cb_type
 	endoptions
 	stata
 END

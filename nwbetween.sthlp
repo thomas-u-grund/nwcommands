@@ -28,7 +28,8 @@
 {opt force}
 {opt binary}
 {opt twomode}
-{opt onemode}]
+{opt onemode}
+{opt type(type)}]
 
 {synoptset 25 tabbed}{...}
 {synopthdr}
@@ -47,6 +48,7 @@
 {opt standardize} is this standardisation on a two-mode network){p_end}
 {synopt:{opt onemode}}Two-mode network: the betweenness of the bipartite graph read as a one-mode graph, not divided by the largest possible value ({opt standardize} then divides as for any
 graph){p_end}
+{synopt:{opt type(type)}}{bf:betweenness} (the default), {bf:stress} or {bf:load}: the path-counting centrality to calculate{p_end}
 
 
 {title:Description}
@@ -103,6 +105,27 @@ generates one variable per network, named {it:varname_netname} (e.g. {it:bw_glas
 {it:bw_glasgow2}).
 
 
+{title:Stress and load centrality}
+
+{pstd}
+{opt type(stress)} and {opt type(load)} calculate two other centralities of the shortest paths, with the options and the variable naming of betweenness.
+
+{phang}
+{bf:stress}. The number of shortest paths between other pairs of nodes that run through the node (Shimbel 1953; {cmd:sna::stresscent}). Every shortest path counts once, so a pair of nodes with
+several shortest paths adds each of them; the ends of a path do not count. A directed network counts ordered pairs, an undirected network unordered pairs.
+
+{phang}
+{bf:load}. The load of Goh, Kahng and Kim (2001) as in {cmd:sna::loadcent}: every node sends one packet to every node it can reach; at each node on the way the packets split in equal shares
+among the predecessors on shortest paths, so that load, unlike stress, shares a pair of nodes with several shortest paths out in fractions. As {cmd:sna::loadcent} counts it, the packets sent and
+received by the node itself are included, and every node holds one packet of its own: a node without ties has load 1, and in an undirected network every pair is counted in both directions.
+
+{pstd}
+Both use the shortest paths of the network without tie values (as {cmd:sna} does; a valued network is read as binary and the output says so), follow the direction of the ties on a directed network ({opt sym} symmetrizes
+first), and read missing ties as 0. The options {opt standardize}, {opt weighted}, {opt twomode} and {opt onemode} belong to betweenness and are refused with {opt type(stress)} and {opt type(load)}; a two-mode network is
+refused with error 6088 (project it with {help nw2project} first); {cmd:r(bw_central)} is stored for betweenness only. The searches run in Mata (about 3 million tie visits per second for stress and 2 million for load):
+a network with 2,000 nodes and 10 ties per node takes about 13 and 17 seconds, and the time guard stops a longer run unless {opt force} is given.
+
+
 {title:Performance}
 
 {pstd}
@@ -136,6 +159,8 @@ command stops at once with r(484) and a message; option {opt force} runs it anyw
 	{cmd:. nwwebuse gang, nwclear}
 	{cmd:. nwbetween gang, generate(_between)}
 	{cmd:. sum _between}
+	{cmd:. nwbetween gang, type(stress) generate(_stress)}
+	{cmd:. nwbetween gang, type(load) generate(_load)}
 
 
 {title:Stored results}
@@ -152,6 +177,12 @@ command stops at once with r(484) and a message; option {opt force} runs it anyw
 Brandes, U. (2001). A faster algorithm for betweenness centrality. {it:Journal of Mathematical Sociology} 25, 163-177.
 
 {pstd}
+Goh, K.-I., Kahng, B. and Kim, D. (2001). Universal behavior of load distribution in scale-free networks. {it:Physical Review Letters} 87, 278701.
+
+{pstd}
+Shimbel, A. (1953). Structural parameters of communication networks. {it:Bulletin of Mathematical Biophysics} 15, 501-507.
+
+{pstd}
 Opsahl, T., Agneessens, F. and Skvoretz, J. (2010). Node centrality in weighted networks:
 Generalizing degree and shortest paths. {it:Social Networks} 32 (3), 245-251.
 
@@ -164,7 +195,7 @@ See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands
 
 {title:Also see}
 
-{p 4 4 2}{help nwpath}, {help nwgeodesic}, {help nwcloseness}, {help nwkatz}, {help nwdegree}, {help nwcloseness}, {help nwevcent}{p_end}
+{p 4 4 2}{help nwpath}, {help nwgeodesic}, {help nwcloseness}, {help nwkatz}, {help nwdegree}, {help nwevcent}, {help nwcentral}, {help nwprestige}{p_end}
 
 {hline}
 {pstd}{it:nwcommands version 3.45.0, 5 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

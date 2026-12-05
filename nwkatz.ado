@@ -23,7 +23,9 @@ program nwkatz
 	// applies", since the two modes need genuinely different defaults
 	// (1 for the pre-existing distance-decay formula, 0.9/rho for the
 	// walk-counting one - see below).
-	syntax [anything(name=netname)] , [ alpha(real -999999) walks BINary GENerate(string) replace SYMmetrize nosym force *]
+	syntax [anything(name=netname)] , [ alpha(real -999999) walks BONPow BINary GENerate(string) replace SYMmetrize nosym force *]
+	// bonpow (Bonacich power centrality) is a form of the walk-counting centrality
+	if "`bonpow'" != "" local walks "walks"
 	// nosym (accepted for old scripts) is the default: a directed network is analysed as it is; sym symmetrizes first
 	// (the larger of the two directions of a tie). Declaring both: `nosym' fills the local `sym', `symmetrize' its own.
 	if "`sym'" != "" & "`symmetrize'" != "" {
@@ -122,13 +124,37 @@ program nwkatz
 		else if `alpha' == -999999 {
 			local alpha = 0.9 / `rho'
 		}
-		if abs(`alpha') * `rho' >= 1 {
+		if abs(`alpha') * `rho' >= 1 & "`bonpow'" == "" {
 			local __nwkatz_bound = 1 / `rho'
 			di as error "{p 0 0 2}alpha(`alpha') is not valid with walks: |alpha| * rho must be < 1 (rho = `rho', this network's own spectral radius) or the implied infinite walk sum diverges. Try alpha() strictly between -`__nwkatz_bound' and `__nwkatz_bound'.{p_end}"
 			mata: mata drop `__nwkatz_M'
 			error 198
 		}
-		if "`origdirected'" == "true" {
+		if "`bonpow'" != "" {
+			// Bonacich power centrality as sna::bonpow: (I - alpha A)^-1 A 1 scaled to a sum of squares equal to the number of
+			// nodes (_in: the same with the ties turned around)
+			mata: _diag(`__nwkatz_M', 0)
+			mata: `__nw_out' = nwx_bonpow(`__nwkatz_M', `alpha')
+			if "`origdirected'" == "true" {
+				mata: `__nw_in' = nwx_bonpow(`__nwkatz_M'', `alpha')
+			}
+			else {
+				mata: `__nw_all' = `__nw_out'
+			}
+			mata: st_local("__nwkatz_sing", strofreal(hasmissing(`__nw_out')))
+			if "`origdirected'" == "true" {
+				mata: st_local("__nwkatz_sing", strofreal(hasmissing(`__nw_out') | hasmissing(`__nw_in')))
+			}
+			if `__nwkatz_sing' {
+				mata: mata drop `__nwkatz_M' `__nw_out'
+				capture mata: mata drop `__nw_in'
+				capture mata: mata drop `__nw_all'
+				di "{err}The matrix I - alpha*A is singular for alpha(`alpha'); choose another value."
+				exit 498
+			}
+			if "`origdirected'" != "true" mata: mata drop `__nw_out'
+		}
+		else if "`origdirected'" == "true" {
 			mata: `__nw_out' = lusolve(I(`nodes') - `alpha' * `__nwkatz_M', J(`nodes', 1, 1))
 			mata: `__nw_in' = lusolve(I(`nodes') - `alpha' * `__nwkatz_M'', J(`nodes', 1, 1))
 		}
@@ -311,7 +337,10 @@ program nwkatz
 	capture confirm variable `generate_all'
 	mata: st_rclear()
 	di "{hline 40}"
-	if "`walks'" != "" {
+	if "`bonpow'" != "" {
+		di "{txt}  Bonacich power centrality (Bonacich 1987; scaled as sna::bonpow)"
+	}
+	else if "`walks'" != "" {
 		di "{txt}  Katz centrality (walk-counting, Katz 1953/Bonacich)"
 	}
 	else {
@@ -321,6 +350,9 @@ program nwkatz
 	di "{hline 40}"
 	if "`symopt'" != "" {
 		di "{txt}{p 4 4 2}(directed network symmetrized: the larger of the two directions of a tie; the _out and _in variables are equal){p_end}"
+	}
+	else if "`origdirected'" == "true" & "`bonpow'" != "" {
+		di "{txt}{p 4 4 2}(directed network: _out is built from the ties a node sends, _in from the ties it receives){p_end}"
 	}
 	else if "`origdirected'" == "true" & "`walks'" != "" {
 		di "{txt}{p 4 4 2}(directed network: _out counts the walks that start at a node, _in the walks that end at it){p_end}"
@@ -349,4 +381,22 @@ program nwkatz
 	}
 
 	sum `generate_all'
+end
+
+capture mata: mata drop nwx_bonpow()
+mata:
+// Bonacich power centrality as sna::bonpow: (I - beta A)^-1 A 1 scaled so that the squares add up to the number of nodes;
+// a matrix with missing values when I - beta A is singular
+real colvector nwx_bonpow(real matrix A, real scalar beta)
+{
+	real colvector c
+	real scalar n, ev
+
+	n = rows(A)
+	c = lusolve(I(n) - beta * A, rowsum(A))
+	if (hasmissing(c)) return(J(n, 1, .))
+	ev = sum(c :^ 2)
+	if (ev > 0) c = c :* sqrt(n / ev)
+	return(c)
+}
 end

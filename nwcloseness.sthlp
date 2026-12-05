@@ -27,7 +27,10 @@
 {opt binary}
 {opt twomode}
 {opt onemode}
-{opt legacy}]
+{opt legacy}
+{opt harm:onic}
+{opt rev:erse}
+{opt stand:ardize}]
 
 
 {synoptset 30 tabbed}{...}
@@ -35,7 +38,7 @@
 {synoptline}
 {synopt:{opt unconnected(#|max)}}defines the length of the (non-existent) path between two unconnected nodes{p_end}
 {synopt:{opt legacy}}on an unconnected network, use (nodes - 1) / farness instead of the number of reachable nodes / farness{p_end}
-{synopt:{opt generate}({it:{help varname:var1 var2 var3}})}{bf:Required.} Exactly 3 variable names to save closeness, farness and nearness scores, in that order{p_end}
+{synopt:{opt generate}({it:{help varname:var1 var2 var3}})}{bf:Required.} Exactly 3 variable names to save closeness, farness and nearness scores, in that order; with {opt harmonic} exactly 1 name{p_end}
 {synopt:{opt sym}}on a directed network, symmetrize first: a tie counts in both directions with the larger of its two values{p_end}
 {synopt:{opt nosym}}the default and accepted for backward compatibility: distances follow the direction of the ties{p_end}
 {synopt:{opt replace}}overwrite existing {it:var1, var2, var3}; required if they already exist{p_end}
@@ -45,6 +48,9 @@
 {synopt:{opt twomode}}Two-mode network: the default; accepted as a synonym of the default (closeness is the smallest possible farness of a node of its mode divided by its farness, Borgatti and Everett
 1997){p_end}
 {synopt:{opt onemode}}Two-mode network: the closeness of the bipartite graph read as a one-mode graph, without the normalisation of Borgatti and Everett{p_end}
+{synopt:{opt harm:onic}}calculate harmonic centrality, the sum of 1 / distance to the other nodes, instead of closeness; {opt generate()} takes one name{p_end}
+{synopt:{opt rev:erse}}{opt harmonic}, directed network: the distances to the node instead of the distances from it{p_end}
+{synopt:{opt stand:ardize}}{opt harmonic}: divide by the number of nodes minus 1{p_end}
 
 
 {title:Description}
@@ -80,6 +86,23 @@ farness and nearness respectively). Existing Stata variables {it:var1, var2, var
 for {it:z} networks at the same time (e.g. {bf: nwcloseness glasgow1 glasgow2, generate(clo far near)}), the command appends the number
 of the network to each name: {it:var11, var21, var31} for the first network, {it:var12, var22, var32} for the second, and so on
 (e.g. {it:clo1, far1, near1, clo2, far2, near2}).
+
+
+{title:Harmonic centrality}
+
+{pstd}
+Option {opt harmonic} replaces closeness, farness and nearness by one score, the harmonic centrality of Marchiori and Latora (2000) and Boldi and Vigna (2014):
+
+	{it:harmonic_i = sum(1 / dist_ik), over all k other than i}
+
+{pstd}
+with 1 / infinity = 0 for a node that {it:i} cannot reach, so that the score is defined on a network that is not connected, where closeness needs a rule for the missing paths. The numbers equal
+{cmd:igraph::harmonic_centrality}. {opt standardize} divides by the number of nodes minus 1
+({it:normalized = TRUE}); a directed network follows the direction of the ties, {opt reverse} turns them around (igraph {it:mode = "in"}) and {opt sym} symmetrizes first. On a valued network the distance of a step is
+1 / value^alpha, with {opt alpha(#)} as for closeness (the only {it:geodesic_option} that {opt harmonic} takes; {opt binary} counts steps); this equals igraph with the weights 1 / value^alpha. A node without ties scores 0.
+{opt generate()} takes one name; for {it:z} networks the number of the network is appended as for closeness. The options {opt twomode}, {opt onemode}, {opt legacy} and {opt unconnected()} do not apply, and a
+two-mode network is refused with error 6088 (project it with {help nw2project} first). The search runs in Mata from every node (about 5 million tie visits per second; a valued network uses a plain distance scan
+and is refused above 5,000 nodes unless {opt force} or {opt binary} is given).
 
 
 {title:Valued networks of any size}
@@ -118,6 +141,16 @@ node) the command stops at once with r(484) and a message; option {opt force} ru
 	{cmd:. nwwebuse gang, nwclear}
 	{cmd:. nwcloseness gang, generate(_closeness _farness _nearness)}
 	{cmd:. sum _closeness _farness _nearness}
+	{cmd:. nwcloseness gang, harmonic generate(_harmonic) standardize}
+
+
+{title:References}
+
+{pstd}
+Boldi, P. and Vigna, S. (2014). Axioms for centrality. {it:Internet Mathematics} 10(3-4), 222-262.
+
+{pstd}
+Marchiori, M. and Latora, V. (2000). Harmony in the small-world. {it:Physica A} 285, 539-546.
 
 
 {title:Compiled plugin, manual and version}
@@ -128,7 +161,7 @@ See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands
 
 {title:Also see}
 
-	{help nwgeodesic}, {help nwpath}, {help nwgeodesic}, {help nwbetween}, {help nwdegree}, {help nwevcent}, {help nwkatz}
+	{help nwgeodesic}, {help nwpath}, {help nwbetween}, {help nwdegree}, {help nwevcent}, {help nwkatz}, {help nwcentral}, {help nwprestige}
 
 {hline}
 {pstd}{it:nwcommands version 3.45.0, 5 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

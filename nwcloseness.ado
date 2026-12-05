@@ -31,7 +31,7 @@ program nwcloseness
 	// `nosym' itself, always empty, before catching the error and
 	// fixing it to check `sym' instead, matching nwbetween's own
 	// working pattern exactly).
-	syntax [anything(name=netname)] [, GENerate(string) SYMmetrize nosym replace force silent BINary TWOmode ONEmode legacy *]
+	syntax [anything(name=netname)] [, GENerate(string) SYMmetrize nosym replace force silent BINary TWOmode ONEmode legacy HARMonic REVerse STANdardize *]
 	// `nosym' (accepted so that old scripts run; it is the default) stores "nosym" in the local `sym'
 	if "`sym'" != "" & "`symmetrize'" != "" {
 		di "{err}Options {bf:sym} and {bf:nosym} cannot be combined."
@@ -59,11 +59,34 @@ program nwcloseness
 	// these variables, so - matching Stata's own egen/predict convention
 	// - there is no default name to silently fall back to.
 	local gencount : word count `generate'
-	if (`gencount' == 0) {
+	if "`harmonic'" != "" {
+		// harmonic centrality: one score per node, one name
+		if (`gencount' == 0) {
+			di "{err}{p 0 0 2}option {bf:generate()} required - needs one name with {bf:harmonic}.{p_end}"
+			exit 198
+		}
+		if (`gencount' != 1) {
+			di "{err}{p 0 0 2}Option {bf:generate()} needs exactly 1 name with {bf:harmonic}; got `gencount'.{p_end}"
+			exit 198
+		}
+		if "`twomode'`onemode'`legacy'" != "" {
+			di "{err}{p 0 0 2}Options {bf:twomode}, {bf:onemode} and {bf:legacy} do not apply to {bf:harmonic}.{p_end}"
+			exit 198
+		}
+		if `"`options'"' != "" & !regexm(`"`options'"', "^alpha\(([^)]*)\)$") {
+			di "{err}{p 0 0 2}With {bf:harmonic} the only geodesic option is {bf:alpha(#)} (step cost 1 / value^alpha on a valued network).{p_end}"
+			exit 198
+		}
+	}
+	else if "`reverse'`standardize'" != "" {
+		di "{err}{p 0 0 2}Options {bf:reverse} and {bf:standardize} belong to {bf:harmonic}.{p_end}"
+		exit 198
+	}
+	if "`harmonic'" == "" & (`gencount' == 0) {
 		di "{err}{p 0 0 2}option {bf:generate()} required - needs exactly 3 names (closeness, farness, nearness).{p_end}"
 		exit 198
 	}
-	if (`gencount' != 3) {
+	if "`harmonic'" == "" & (`gencount' != 3) {
 		di "{err}{p 0 0 2}Option {bf:generate()} needs exactly 3 names (closeness, farness, nearness); got `gencount'.{p_end}"
 		exit 198
 	}
@@ -99,6 +122,51 @@ program nwcloseness
 		}
 		if `__nmiss' > 0 {
 			local __notes `"`__notes' "`__lab'`__nmiss' missing ties treated as 0""'
+		}
+		if "`harmonic'" != "" {
+			// harmonic centrality: the sum of 1 / distance to the nodes a node can reach (igraph::harmonic_centrality)
+			_nw2guard `netname_temp', cmd(nwcloseness)
+			_nwsyntax `netname_temp'
+			local __ha 1
+			if regexm(`"`options'"', "^alpha\(([^)]*)\)$") local __ha = real(strtrim(regexs(1)))
+			if `__ha' >= . {
+				noi di "{err}alpha() must be a number."
+				exit 198
+			}
+			if "`valued'" == "true" local __anyvalued 1
+			local __hval = ("`valued'" == "true" & "`binary'" == "" & `__ha' != 0)
+			if "`reverse'" != "" & "`directed'" == "true" & "`symopt'" == "" {
+				local __notes `"`__notes' "`__lab'reverse: distances to the node, from the nodes that reach it""'
+			}
+			local __hrate = 5e6
+			if `__hval' local __hrate = 4e5
+			_nwtimeguard, command(nwcloseness) nodes(`nodes') model(bfs) netobj(`netobj') rate(`__hrate') alternative(Compute it for a part of the network (nwsubset), or use nwdegree, nwpagerank or nwevcent, which scale to millions of ties.) `force'
+			if `__hval' & `nodes' > 5000 & "`force'" == "" {
+				noi di "{err}Harmonic centrality of a valued network on `nodes' nodes needs a weighted search from every node and is refused above 5000 nodes; option {bf:force} runs it anyway, {bf:binary} ignores the tie values."
+				exit 484
+			}
+			local _harm : word 1 of `generate'
+			_nwsetobs `netname_temp'
+			tempvar included
+			_nwdatasync `netname_temp', generate(`included')
+			_nwsyntax `netname_temp'
+			capture confirm variable `_harm'`k', exact
+			if _rc == 0 & "`replace'" == "" {
+				noi di "{err}Variable {bf:`_harm'`k'} already exists; use {bf:replace}"
+				exit 110
+			}
+			capture drop `_harm'`k'
+			qui gen double `_harm'`k' = .
+			local __hdir = ("`directed'" == "true")
+			mata: __nwcloseness_h = nwx_harmonic(`netobj', `__hdir', `__hval', ("`symopt'" != ""), ("`reverse'" != ""), `__ha')
+			if "`standardize'" != "" mata: __nwcloseness_h = __nwcloseness_h :/ (`nodes' - 1)
+			mata: st_store((1::`nodes'), "`_harm'`k'", __nwcloseness_h)
+			mata: mata drop __nwcloseness_h
+			label variable `_harm'`k' "Harmonic centrality (`netname_temp')"
+			local generate_all "`generate_all' `_harm'`k'"
+			capture drop `included'
+			local k = `k' + 1
+			continue
 		}
 		if "`twomode'" != "" & "`is2mode'" != "true" {
 			noi di "{err}Option {bf:twomode} needs a two-mode network; `netname_temp' is one-mode."
@@ -265,10 +333,16 @@ program nwcloseness
 		di "{hline 40}"
 		di "{txt}  Network name: {res}`netname'"
 		di "{hline 40}"
-		di "{txt}    Closeness centrality"
+		if "`harmonic'" != "" {
+			di "{txt}    Harmonic centrality"
+		}
+		else {
+			di "{txt}    Closeness centrality"
+		}
 		foreach __n of local __notes {
 			di "{txt}{p 4 4 2}(`__n'){p_end}"
 		}
+		if "`standardize'" != "" di "{txt}{p 4 4 2}(divided by nodes - 1){p_end}"
 		if "`__anyvalued'" == "1" {
 			local __wa 1
 			if regexm(`"`options'"', "alpha\(([^)]*)\)") local __wa = strtrim(regexs(1))
@@ -300,5 +374,92 @@ real matrix nw2_wsums(pointer(class nw_def scalar) scalar p, real scalar alpha)
 	r = nwg_comb(48, p->get_nodes(), p->edgelist(), J(0, 1, .), (alpha), aux, st)
 	if (st != 0 | rows(r) != p->get_nodes() | cols(r) != 2) nwg_fail(st, "nwcloseness")
 	return(r)
+}
+end
+
+capture mata: mata drop nwx_harmonic()
+mata:
+// Harmonic centrality, igraph::harmonic_centrality: the sum over the other nodes of 1 / distance (0 for a node that cannot be
+// reached). Breadth-first search from every node; a valued network gets least-cost distances with step cost 1 / value^alpha
+// (Dijkstra with a plain scan, for networks of up to a few thousand nodes). rev turns the ties around, sym takes the
+// larger of the two directions of a tie.
+real colvector nwx_harmonic(pointer(class nw_def scalar) scalar p, real scalar directed, real scalar valued,
+	real scalar sym, real scalar rev, real scalar alpha)
+{
+	real matrix el, tmp
+	real colvector eu, ev, ew, keep, rp, res, dist, qu, done
+	real scalar n, m, s, h, tl, u, k, v, e, dn, best, bi
+
+	n = p->get_nodes()
+	el = p->edgelist()
+	if (rows(el) == 0) return(J(n, 1, 0))
+	eu = el[., 1]; ev = el[., 2]; ew = el[., 3]
+	keep = selectindex((eu :!= ev) :& (ew :!= 0) :& (ew :< .))
+	if (rows(keep) == 0) return(J(n, 1, 0))
+	eu = eu[keep]; ev = ev[keep]; ew = ew[keep]
+	if (!directed | sym) {
+		tmp = (eu, ev, ew) \ (ev, eu, ew)
+		tmp = sort(tmp, (1, 2, -3))
+		keep = J(rows(tmp), 1, 1)
+		if (rows(tmp) > 1) keep[|2 \ rows(tmp)|] = (tmp[|2, 1 \ rows(tmp), 1|] :!= tmp[|1, 1 \ rows(tmp) - 1, 1|]) :| (tmp[|2, 2 \ rows(tmp), 2|] :!= tmp[|1, 2 \ rows(tmp) - 1, 2|])
+		tmp = tmp[selectindex(keep), .]
+		eu = tmp[., 1]; ev = tmp[., 2]; ew = tmp[., 3]
+	}
+	if (rev) {
+		tmp = eu
+		eu = ev
+		ev = tmp
+	}
+	if (valued) ew = 1 :/ abs(ew) :^ alpha
+	else ew = J(rows(eu), 1, 1)
+	m = rows(eu)
+	tmp = sort((eu, ev, ew), (1, 2))
+	eu = tmp[., 1]; ev = tmp[., 2]; ew = tmp[., 3]
+	rp = J(n + 1, 1, 0)
+	for (k = 1; k <= m; k++) rp[eu[k] + 1] = rp[eu[k] + 1] + 1
+	for (k = 1; k <= n; k++) rp[k + 1] = rp[k + 1] + rp[k]
+	res = J(n, 1, 0)
+	dist = J(n, 1, .)
+	qu = J(n, 1, 0)
+	for (s = 1; s <= n; s++) {
+		dist[.] = J(n, 1, .)
+		dist[s] = 0
+		if (valued) {
+			done = J(n, 1, 0)
+			while (1) {
+				best = .; bi = 0
+				for (k = 1; k <= n; k++) {
+					if (!done[k] & dist[k] < best) {
+						best = dist[k]
+						bi = k
+					}
+				}
+				if (bi == 0) break
+				done[bi] = 1
+				if (bi != s) res[s] = res[s] + 1 / best
+				for (e = rp[bi] + 1; e <= rp[bi + 1]; e++) {
+					v = ev[e]
+					if (!done[v]) {
+						dn = best + ew[e]
+						if (dist[v] >= . | dn < dist[v]) dist[v] = dn
+					}
+				}
+			}
+			continue
+		}
+		h = 1; tl = 1; qu[1] = s
+		while (h <= tl) {
+			u = qu[h]; h++
+			for (e = rp[u] + 1; e <= rp[u + 1]; e++) {
+				v = ev[e]
+				if (dist[v] >= .) {
+					dist[v] = dist[u] + 1
+					qu[++tl] = v
+				}
+			}
+		}
+		for (k = 2; k <= tl; k++) res[s] = res[s] + 1 / dist[qu[k]]
+	}
+	return(res)
 }
 end

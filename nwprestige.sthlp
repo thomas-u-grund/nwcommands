@@ -44,6 +44,12 @@ command adds the other measures of {cmd:sna::prestige}. A node {it:i} reaches no
 from {it:i} to {it:j}; the nodes that reach {it:j} are its influence domain. Ties from a node to itself are
 ignored, and a tie is present when its value is not 0.
 
+{pstd}
+Prestige is the family of measures of the nodes that are reached, where centrality measures what a node reaches, so that {cmd:nwprestige} does not repeat a command that exists. {help nwcloseness} takes the distances
+from the node to the nodes it reaches, over all of them; the proximity prestige takes the distances from the nodes that reach it, and counts the size of that influence domain, which closeness does not give.
+{help nwpagerank} needs a damping factor strictly below 1 (a random jump to any node); {bf:eigrow} is the stationary distribution of the undamped walk and is refused where that
+is not unique. {bf:indrow} and {bf:eigrow} divide every row of the matrix by its sum first, which {help nwdegree} and {help nwevcent} do not do.
+
 {synoptset 12 tabbed}{...}
 {synopt:{bf:domain}}the size of the influence domain: the number of other nodes that reach the node ({cmd:cmode = "domain"}){p_end}
 {synopt:{bf:proximity}}proximity prestige as {cmd:sna::prestige} calculates it ({cmd:cmode = "domain.proximity"}): the
