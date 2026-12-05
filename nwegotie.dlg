@@ -22,7 +22,7 @@ BEGIN
   EDIT ed_generate 290 54 190 ., nomem option(generate)
   TEXT tx_cb_ties 20 82 260 ., label("Which ties count; default = any (with values: out)")
   COMBOBOX cb_ties 290 82 190 ., dropdownlist contents(list_ties) nomem option(ties)
-  TEXT tx_cb_op 20 110 260 ., label("What counts as a tie; default = !=")
+  TEXT tx_cb_op 20 110 260 ., label("What counts as a tie (operator; the default is not equal)")
   COMBOBOX cb_op 290 110 190 ., dropdownlist contents(list_op) nomem option(op)
   TEXT tx_ed_cutoff 20 138 260 ., label("Value compared with the operator; default = 0")
   EDIT ed_cutoff 290 138 100 ., numonly nomem option(cutoff)

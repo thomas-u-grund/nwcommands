@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- a comment before the graph, with a < sign -->
+<graphml xmlns="http://graphml.graphdrawing.org/xmlns" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:y="http://www.yworks.com/xml/graphml">
+  <key attr.name="label" attr.type="string" for="node" id="d1"/>
+  <key attr.name="size" attr.type="int" for="node" id="d2"><default>7</default></key>
+  <key attr.name="weight" attr.type="double" for="edge" id="d3"><default>1</default></key>
+  <key attr.name="note" attr.type="string" for="all" id="d4"/>
+  <graph edgedefault="undirected" id="G">
+    <node id="a"><data key="d1">Alpha</data><data key="d2">3</data></node>
+    <node id="b"><data key="d1"><![CDATA[Beta <1> & more]]></data></node>
+    <node id="c"><data key="d1">Gamma</data><data key="d4">hello</data></node>
+    <node id="d"/>
+    <edge id="e1" source="a" target="b"><data key="d3">2.5</data></edge>
+    <edge id="e2" source="b" target="c"/>
+    <!-- <edge id="x" source="a" target="d"/> -->
+    <edge id="e3" source="c" target="a" directed="false"><data key="d3">4</data></edge>
+  </graph>
+</graphml>
+

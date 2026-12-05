@@ -91,8 +91,8 @@ Blau, P.M. (1977). *Inequality and Heterogeneity*. Free Press.
 
 ## Also see
 
-- [nwego](nwego), [nwegorecip](nwegorecip), [nwdegree](nwdegree), [nwaltergen](nwaltergen), [nwsummarize](nwsummarize)
+- [nwego](nwego), [nwegocomp](nwegocomp), [nwegosim](nwegosim), [nwegorecip](nwegorecip), [nwdegree](nwdegree), [nwaltergen](nwaltergen), [nwsummarize](nwsummarize)
 
 ---
 
-*nwcommands version 3.44.0, 5 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.45.0, 5 December 2026* ([check your installed version](nwversion))

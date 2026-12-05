@@ -1,7 +1,7 @@
 
 capture program drop nwbetween
 program nwbetween
-	syntax [anything(name=netname)], [replace GENerate(string) SYMmetrize nosym standardize silent weighted BINary alpha(real 1) force TWOmode ONEmode]
+	syntax [anything(name=netname)], [replace GENerate(string) SYMmetrize nosym standardize silent weighted BINary alpha(real 1) force TWOmode ONEmode Type(string)]
 
 	// This command's own doc has always described netlist (multi-network)
 	// behavior ("In case, betweenness centrality is calculated for z
@@ -54,11 +54,29 @@ program nwbetween
 		di "{err}Options {bf:twomode} and {bf:onemode} cannot be combined."
 		exit 198
 	}
+	// type(): betweenness (the default), or the other two path-counting centralities, stress and load
+	if "`type'" == "" local type "betweenness"
+	local type = lower("`type'")
+	local __kind = 1
+	if "`type'" == "stress" local __kind = 2
+	if "`type'" == "load" local __kind = 3
+	if !inlist("`type'", "betweenness", "stress", "load") {
+		di "{err}type() must be {bf:betweenness}, {bf:stress} or {bf:load}."
+		exit 198
+	}
+	if `__kind' > 1 & "`standardize'`weighted'`twomode'`onemode'" != "" {
+		di "{err}With type(`type') the options {bf:standardize}, {bf:weighted}, {bf:twomode} and {bf:onemode} do not apply."
+		exit 198
+	}
 
 	qui foreach netname_temp in `netname' {
 		_nwsyntax `netname_temp'
 		_nwmissnote `netname_temp', quiet
 		local __nmiss = r(nmissing)
+		if `__kind' > 1 {
+			_nw2guard `netname_temp', cmd(nwbetween)
+			_nwsyntax `netname_temp'
+		}
 		if "`twomode'" != "" & "`is2mode'" != "true" {
 			noi di "{err}Option {bf:twomode} needs a two-mode network; `netname_temp' is one-mode."
 			exit 198
@@ -66,7 +84,14 @@ program nwbetween
 		// tie values: shortest paths with step cost 1/value^alpha on a valued network (weighted is redundant there);
 		// binary ignores the values
 		local __wtd = ("`weighted'" != "" | ("`valued'" == "true" & "`binary'" == ""))
-		_nwtimeguard, command(nwbetween) nodes(`nodes') model(bfs) netobj(`netobj') rate(2.2e8) alternative(Betweenness needs one shortest-path search from every node. Compute it for a part of the network (nwsubset), or use nwdegree, nwpagerank or nwevcent, which scale to millions of ties.) `force'
+		if `__kind' == 1 {
+			_nwtimeguard, command(nwbetween) nodes(`nodes') model(bfs) netobj(`netobj') rate(2.2e8) alternative(Betweenness needs one shortest-path search from every node. Compute it for a part of the network (nwsubset), or use nwdegree, nwpagerank or nwevcent, which scale to millions of ties.) `force'
+		}
+		else {
+			// stress and load run in Mata (about 3 and 2 million tie visits per second)
+			local __srate = cond(`__kind' == 2, 3e6, 2e6)
+			_nwtimeguard, command(nwbetween) nodes(`nodes') model(bfs) netobj(`netobj') rate(`__srate') alternative(Stress and load need one shortest-path search from every node. Compute it for a part of the network (nwsubset), or use nwdegree, nwpagerank or nwevcent, which scale to millions of ties.) `force'
+		}
 		local oldnetname `netname_temp'
 
 		local netgenerate "`generate'"
@@ -97,6 +122,42 @@ program nwbetween
 		capture confirm new variable `netgenerate'
 		if _rc capture drop `netgenerate'
 		generate double `netgenerate' = .
+
+		if `__kind' > 1 {
+			// stress (sna::stresscent) and load (sna::loadcent): shortest paths without tie values; a directed network follows
+			// the direction of the ties unless sym is given
+			local __wasdir = ("`directed'" == "true")
+			local __symdo = (`__sym' & `__wasdir')
+			mata: __nw_sl = nwx_stressload(`netobj', `__kind', `__wasdir', `__symdo')
+			mata: st_store((1::`nodes'), "`netgenerate'", __nw_sl)
+			mata: mata drop __nw_sl
+			label variable `netgenerate' "`=proper("`type'")' centrality (`netname_temp')"
+			nwcurrent `oldnetname'
+			mata: st_rclear()
+			noi di "{hline 40}"
+			noi di "{txt}  Network name: {res}`netname_temp'"
+			noi di "{hline 40}"
+			noi di "{txt}    `=proper("`type'")' centrality"
+			if `__symdo' {
+				noi di "{txt}{p 4 4 2}(directed network symmetrized: the larger of the two directions of a tie){p_end}"
+			}
+			else if `__wasdir' {
+				noi di "{txt}{p 4 4 2}(directed network: shortest paths follow the direction of the ties){p_end}"
+			}
+			else {
+				noi di "{txt}{p 4 4 2}(undirected network){p_end}"
+			}
+			if "`valued'" == "true" {
+				noi di "{txt}{p 4 4 2}(valued network: shortest paths are numbers of steps, tie values ignored){p_end}"
+			}
+			if `__nmiss' > 0 {
+				noi di "{txt}{p 4 4 2}(`__nmiss' missing ties treated as 0){p_end}"
+			}
+			if "`silent'" == "" {
+				noi sum `netgenerate'
+			}
+			continue
+		}
 
 		// a directed network is analysed as it is (shortest paths follow the direction of the ties); sym asks for the
 		// larger of the two directions of each tie first. An undirected network needs no copy.
@@ -220,5 +281,108 @@ real colvector nw2_fastbtw(pointer(class nw_def scalar) scalar p, real scalar al
 	r = nwg_comb(47, p->get_nodes(), p->edgelist(), J(0, 1, .), (alpha, p->isdirect), aux, st)
 	if (st != 0 | rows(r) != p->get_nodes() | cols(r) != 1) return(J(0, 1, .))
 	return(r)
+}
+end
+
+capture mata: mata drop nwx_stressload()
+mata:
+// Stress (kind 2, sna::stresscent: the number of shortest paths through the node as an intermediate; ordered pairs for a
+// directed network, unordered pairs for an undirected one) and load (kind 3, sna::loadcent: Goh et al. 2001 packet load,
+// counting all ordered pairs and the endpoints, every reached node holding one packet of its own). Breadth-first search
+// from every node; tie values are ignored. sym takes the larger of the two directions of a tie.
+real colvector nwx_stressload(pointer(class nw_def scalar) scalar p, real scalar kind, real scalar directed, real scalar sym)
+{
+	real matrix el, tmp
+	real colvector eu, ev, ew, keep, rp, rrp, rci, res, dist, sig, qu, cc, o
+	real scalar n, m, s, h, tl, u, k, v, w, e, npred, q
+
+	n = p->get_nodes()
+	el = p->edgelist()
+	if (rows(el) == 0) return(J(n, 1, 0) :+ (kind == 3))
+	eu = el[., 1]; ev = el[., 2]; ew = el[., 3]
+	keep = selectindex((eu :!= ev) :& (ew :!= 0) :& (ew :< .))
+	if (rows(keep) == 0) return(J(n, 1, 0) :+ (kind == 3))
+	eu = eu[keep]; ev = ev[keep]; ew = ew[keep]
+	if (!directed | sym) {
+		tmp = (eu, ev, ew) \ (ev, eu, ew)
+		tmp = sort(tmp, (1, 2, -3))
+		keep = J(rows(tmp), 1, 1)
+		if (rows(tmp) > 1) keep[|2 \ rows(tmp)|] = (tmp[|2, 1 \ rows(tmp), 1|] :!= tmp[|1, 1 \ rows(tmp) - 1, 1|]) :| (tmp[|2, 2 \ rows(tmp), 2|] :!= tmp[|1, 2 \ rows(tmp) - 1, 2|])
+		tmp = tmp[selectindex(keep), .]
+		eu = tmp[., 1]; ev = tmp[., 2]
+	}
+	m = rows(eu)
+	tmp = sort((eu, ev), (1, 2))
+	eu = tmp[., 1]; ev = tmp[., 2]
+	rp = J(n + 1, 1, 0)
+	for (k = 1; k <= m; k++) rp[eu[k] + 1] = rp[eu[k] + 1] + 1
+	for (k = 1; k <= n; k++) rp[k + 1] = rp[k + 1] + rp[k]
+	// reverse CSR (tails of arcs into each node), needed by load
+	rrp = J(n + 1, 1, 0)
+	rci = J(m, 1, 0)
+	if (kind == 3) {
+		for (k = 1; k <= m; k++) rrp[ev[k] + 1] = rrp[ev[k] + 1] + 1
+		for (k = 1; k <= n; k++) rrp[k + 1] = rrp[k + 1] + rrp[k]
+		o = rrp[|1 \ n|]
+		for (k = 1; k <= m; k++) {
+			o[ev[k]] = o[ev[k]] + 1
+			rci[o[ev[k]]] = eu[k]
+		}
+	}
+	res = J(n, 1, 0)
+	dist = J(n, 1, .)
+	sig = J(n, 1, 0)
+	qu = J(n, 1, 0)
+	cc = J(n, 1, 0)
+	for (s = 1; s <= n; s++) {
+		dist[.] = J(n, 1, .)
+		dist[s] = 0
+		sig[.] = J(n, 1, 0)
+		sig[s] = 1
+		h = 1; tl = 1; qu[1] = s
+		while (h <= tl) {
+			u = qu[h]; h++
+			for (e = rp[u] + 1; e <= rp[u + 1]; e++) {
+				v = ev[e]
+				if (dist[v] >= .) {
+					dist[v] = dist[u] + 1
+					sig[v] = sig[u]
+					qu[++tl] = v
+				}
+				else if (dist[v] == dist[u] + 1) sig[v] = sig[v] + sig[u]
+			}
+		}
+		cc[.] = J(n, 1, 0)
+		if (kind == 2) {
+			// c(u): number of shortest-path continuations from u to nodes beyond it; the paths from s through u: sig(u) c(u)
+			for (k = tl; k >= 1; k--) {
+				u = qu[k]
+				for (e = rp[u] + 1; e <= rp[u + 1]; e++) {
+					w = ev[e]
+					if (dist[w] == dist[u] + 1) cc[u] = cc[u] + 1 + cc[w]
+				}
+				if (u != s) res[u] = res[u] + sig[u] * cc[u]
+			}
+		}
+		else {
+			for (k = tl; k >= 1; k--) {
+				v = qu[k]
+				cc[v] = cc[v] + 1
+				res[v] = res[v] + cc[v]
+				if (v == s) continue
+				npred = 0
+				for (e = rrp[v] + 1; e <= rrp[v + 1]; e++) {
+					if (dist[rci[e]] == dist[v] - 1) npred++
+				}
+				for (e = rrp[v] + 1; e <= rrp[v + 1]; e++) {
+					q = rci[e]
+					if (dist[q] == dist[v] - 1) cc[q] = cc[q] + cc[v] / npred
+				}
+			}
+		}
+	}
+	// an undirected network counts every pair twice in the ordered-pair sums of stress
+	if (kind == 2 & (!directed | sym)) res = res :/ 2
+	return(res)
 }
 end

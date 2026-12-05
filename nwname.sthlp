@@ -124,4 +124,4 @@ This changes the name of the network {it:flobusiness} into {it:flob}. This could
 See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
 
 {hline}
-{pstd}{it:nwcommands version 3.44.0, 5 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.45.0, 5 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

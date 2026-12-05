@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 3.44.0  05dec2026}{...}
+{* *! version 3.45.0  05dec2026}{...}
 {phang}
 {help nwcommands:NW-2 topical} {hline 2} Topical list of network commands
 
@@ -16,6 +16,7 @@
 {help nwtopical##analysis_centrality:{col 16}[NW-2.6.1]{col 35}Centrality}
 {help nwtopical##analysis_cohesion:{col 16}[NW-2.6.2]{col 35}Cohesion, components and subgroups}
 {help nwtopical##analysis_community:{col 16}[NW-2.6.3]{col 35}Communities}
+{help nwtopical##analysis_paths:{col 16}[NW-2.6.3]{col 35}Paths, flows and ego networks}
 {help nwtopical##analysis_positions:{col 16}[NW-2.6.4]{col 35}Positions, roles and similarity}
 {help nwtopical##analysis_clustering:{col 16}[NW-2.6.5]{col 35}Clustering, mixing and balance}
 {help nwtopical##analysis_paths:{col 16}[NW-2.6.6]{col 35}Paths, flows and ego networks}
@@ -48,9 +49,9 @@
 {p2col:    {bf:{help nw2set }}}Declare data to be two-mode network data{p_end}
 {p2col:    {bf:{help nw2toedge }}}Convert a two-mode network to an edge list{p_end}
 {p2col:    {bf:{help nwappend }}}Append a network dataset{p_end}
-{p2col:    {bf:{help nwexport }}}Export a network as a Pajek, UCINET, GML or edge list file{p_end}
+{p2col:    {bf:{help nwexport }}}Export a network as a Pajek, UCINET, GML, GraphML, GEXF, DOT, VNA or edge list file{p_end}
 {p2col:    {bf:{help nwfromedge }}}Import network data from an edge list{p_end}
-{p2col:    {bf:{help nwimport }}}Import a network from a Pajek, UCINET, GML or edge list file{p_end}
+{p2col:    {bf:{help nwimport }}}Import a network from a Pajek, UCINET, GML, GraphML, GEXF, VNA or edge list file{p_end}
 {p2col:    {bf:{help nwnetworkdata }}}Import the networks of the networkdata collection (R package by David Schoch) from GitHub{p_end}
 {p2col:    {bf:{help nwsave }}}Save network data in a file{p_end}
 {p2col:    {bf:{help nwset }}}Declare data to be network data{p_end}
@@ -131,16 +132,18 @@
 {p 11 11 2}{bf:{it:Centrality}}{p_end}
 {p2colset 12 35 36 2}
 {p2col:    {bf:{help nw2degree }}}Two-mode (bipartite) degree centrality{p_end}
-{p2col:    {bf:{help nwbetween }}}Betweenness centrality{p_end}
+{p2col:    {bf:{help nwbetween }}}Betweenness, stress and load centrality{p_end}
+{p2col:    {bf:{help nwcentral }}}Information and subgraph centrality{p_end}
 {p2col:    {bf:{help nwcentrality }}}Node centrality measures{p_end}
-{p2col:    {bf:{help nwcloseness }}}Closeness centrality{p_end}
+{p2col:    {bf:{help nwcloseness }}}Closeness and harmonic centrality{p_end}
 {p2col:    {bf:{help nwdegree }}}Degree centrality and distribution{p_end}
 {p2col:    {bf:{help nwevcent }}}Eigenvector centrality{p_end}
 {p2col:    {bf:{help nwhits }}}Hubs and authorities{p_end}
 {p2col:    {bf:{help nwinduced }}}Induced, endogenous and exogenous centrality{p_end}
-{p2col:    {bf:{help nwkatz }}}Katz-style distance-decay centrality{p_end}
+{p2col:    {bf:{help nwkatz }}}Katz and Bonacich power centrality{p_end}
 {p2col:    {bf:{help nwpagerank }}}PageRank centrality{p_end}
 {p2col:    {bf:{help nwpncent }}}PN centrality of signed networks{p_end}
+{p2col:    {bf:{help nwprestige }}}Prestige: influence domain and proximity prestige{p_end}
 
 {marker analysis_cohesion}{...}
 {p 11 11 2}{bf:{it:Cohesion, components and subgroups}}{p_end}
@@ -162,6 +165,11 @@
 {p2col:    {bf:{help nwcommunity }}}Detect communities: Louvain, Leiden, Infomap, label propagation{p_end}
 {p2col:    {bf:{help nwmodularity }}}Score an existing node partition using Newman's modularity{p_end}
 {p2col:    {bf:{help nwspectral }}}Graph Laplacian spectral analysis{p_end}
+
+{marker analysis_paths}{...}
+{p 11 11 2}{bf:{it:Paths, flows and ego networks}}{p_end}
+{p2colset 12 35 36 2}
+{p2col:    {bf:{help nwkcensus }}}Census of the paths and cycles up to a length{p_end}
 
 {marker analysis_positions}{...}
 {p 11 11 2}{bf:{it:Positions, roles and similarity}}{p_end}
@@ -294,4 +302,4 @@ Which package do you need? See {browse "https://nwcommands.org/which-package/"}.
 {p2colreset}{...}
 
 {hline}
-{pstd}{it:nwcommands version 3.44.0, 5 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.45.0, 5 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

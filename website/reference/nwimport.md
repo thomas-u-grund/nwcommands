@@ -4,12 +4,12 @@ parent: "Core command reference"
 grand_parent: "Packages and reference"
 nav_exclude: true
 search_exclude: false
-description: "Import a network from a Pajek, UCINET, GML or edge list file"
+description: "Import a network from a Pajek, UCINET, GML, GraphML, GEXF, VNA or edge list file"
 ---
 
 # `nwimport`
 
-Import a network from a Pajek, UCINET, GML or edge list file
+Import a network from a Pajek, UCINET, GML, GraphML, GEXF, VNA or edge list file
 
 ## Syntax
 
@@ -43,9 +43,9 @@ Imports networks from popular network file formats. A Pajek file with ties in an
 
 **Data in memory.** A failed import changes nothing: data, networks and the current network stay as they are, also with `nwclear` or `clear`. With networks in memory, `nwappend` or `nwclear` is required. A successful import leaves the data in memory unchanged, with two exceptions. With `nwclear` or `clear` the data and the networks are replaced. If there are no data (no variables and no observations), the data set holds what the file gives: the node names (`_nwnode`) of an edge list, or the matrix columns and node attributes of a matrix. `xvars` adds the variables of the network to the data.
 
-**Node names** cannot hold commas or double quotes. In names read from a file, commas become blanks and double quotes apostrophes, with a suffix _2, _3, ... where two names become equal; a note says so. Text files in UTF-8 are read as they are. For **type(edgelist)**, a byte-order mark is skipped, UTF-16 files with a byte-order mark are converted, and a text that is not valid UTF-8 is read as Windows-1252 (which covers Latin-1). Check accented letters in the node names of other imports, and convert a file in another encoding first (see `unicode translate`).
+**Node names** cannot hold commas or double quotes. In names read from a file, commas become blanks and double quotes apostrophes, with a suffix _2, _3, ... where two names become equal; a note says so. Text files in UTF-8 are read as they are. For **type(edgelist)**, **type(pajek)** and **type(ucinet)**, a byte-order mark is skipped, UTF-16 files with a byte-order mark are converted, and a text that is not valid UTF-8 is read as Windows-1252 (which covers Latin-1). Check accented letters in the node names of other imports, and convert a file in another encoding first (see `unicode translate`). In an edge list separated by semicolons or tabs, tie values may be written with a decimal comma (1,5); a note says so. A comma that separates thousands must be removed from such a file first.
 
-**Self-loops** (ties of a node with itself) in Pajek, GML, UCINET and edge list files are imported, and the network allows self-loops. The diagonal of a file read with `type(matrix)` is ignored, and so is a node listed with itself in a compressed edge list.
+**Self-loops** (ties of a node with itself) in Pajek, GML, GraphML, GEXF, VNA, UCINET and edge list files are imported, and the network allows self-loops. The diagonal of a file read with `type(matrix)` is ignored, and so is a node listed with itself in a compressed edge list.
 
 The following network formats are supported:
 
@@ -55,6 +55,7 @@ The following network formats are supported:
 - [Raw edgelist](nwimport)
 - [Compressed edgelist](nwimport)
 - [GML](nwimport)
+- [GraphML, GEXF and VNA](nwimport)
 
 *`filename`* can also be a URL, so networks can be imported directly from the internet without downloading a local copy first, e.g.:
 
@@ -147,10 +148,28 @@ This imports networks in compressed edgelist format. As delimiter "," is allowed
 
 **Example 2:** peter,thomas,mathilde,tim thomas,susan susan geoff,john,michael
 
+## Import GraphML, GEXF and VNA
+
+**GraphML** (`type(graphml)`) and **GEXF** (`type(gexf)`) files are read as XML, in one pass and in blocks, so that large files can be read; the files written by [nwexport](nwexport), igraph, Gephi, yEd, Cytoscape and the R package rgexf come back as they were written (XML namespaces, comments, CDATA sections and character entities such as `&amp;` and `&#233;` are understood). The first graph of the file is read; graphs nested in nodes, hyperedges and ports are ignored.
+
+*Direction.* `edgedefault` (GraphML) and `defaultedgetype` (GEXF) give the direction of the network; an edge with `directed` (GraphML) or `type` (GEXF) of its own can differ. A network with any directed edge is directed, and its undirected edges, and the edges of type `mutual`, become ties in both directions. A file that declares the network directed gives a directed network also when every tie is reciprocated. *Tie values.* The key `weight` (or, if there is none, `value`) of the edges (GraphML), the attribute `weight` of an edge (GEXF), is the tie value, 1 where an edge has none; a network whose values are all 1 is binary, and a tie of value 0 is no tie. If the same pair of nodes is given more than once, the last tie counts. *Node names* are the labels of the nodes: the key `label` (or `name`) in GraphML, the attribute `label` in GEXF, and the node `id` where there is no label. *Node variables.* Every other key of the nodes (GraphML) and every node attribute (GEXF) becomes a variable of the data set, under the name of the key; the types `int`, `long`, `float`, `double` (GEXF: `integer`, `long`, `float`, `double`) give numbers, `boolean` gives 1 and 0, anything else text. Default values of keys and attributes fill the nodes that have no value. Edge variables other than the tie value, nested graphs, the times of dynamic GEXF graphs and visual attributes (colours, sizes, positions) are not read. The variables follow the rules of [data in memory](nwimport). A node variable `nwmode` (written by [nwexport](nwexport) for two-mode networks) declares the modes, and the graph keys `nwmodelabel1` and `nwmodelabel2` (GraphML) the level labels.
+
+**VNA** (`type(vna)`) is the text format of UCINET and NetDraw: a block `*Node data` (first line the variable names, the first column the node name, one line per node), possibly `*Node properties` (not read), and a block `*Tie data` with *from to strength*. Fields are separated by blanks; a field with blanks is written in double quotes. The columns of `*Node data` become variables (a column with any non-numeric entry is text; `NA` and a dot are missing numbers). A tie of strength 0 is no tie; a tie without a strength has value 1. Nodes that only occur in the tie data are added. If the tie block holds several relations, the first is read and a note says so. A VNA file does not say whether the network is directed: the rule for UCINET DL files applies (a symmetric network is undirected; specify `forcedirected` otherwise). A file of E-Net (`*ego data`) is refused.
+
+**Example:**
+
+```stata
+. nwimport karate.graphml, type(graphml) nwclear
+```
+```stata
+. nwimport network.gexf, type(gexf) nwclear name(gephi)
+. nwimport network.vna, type(vna) nwclear
+```
+
 ## Network types
 
-**Directed:** as the file declares it, otherwise detected from the ties; `forcedirected` / `forceundirected` override it. **Valued:** tie values are read where the format has them. **Two-mode:** yes - the formats written by [nwexport](nwexport) come back as two-mode networks with level labels (not UCINET); a tie inside a mode is refused (error 459). **Signed:** yes. **Temporal:** edge lists with times (see [edge lists with times](nwimport)). See [nwnetworktypes](nwnetworktypes).
+**Directed:** as the file declares it, otherwise detected from the ties; `forcedirected` / `forceundirected` override it. **Valued:** tie values are read where the format has them. **Two-mode:** yes - the formats written by [nwexport](nwexport) come back as two-mode networks with level labels (not UCINET, GEXF or VNA); a tie inside a mode is refused (error 459). **Signed:** yes. **Temporal:** edge lists with times (see [edge lists with times](nwimport)). See [nwnetworktypes](nwnetworktypes).
 
 ---
 
-*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.45.0, 5 December 2026* ([check your installed version](nwversion))

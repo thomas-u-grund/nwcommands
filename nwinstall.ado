@@ -714,6 +714,7 @@ program nwinstall_menu
 	window menu append item "Paths and Ego Networks" "Ego-alter similarity (homophily of each node)" "db nwegosim"
 	window menu append item "Paths and Ego Networks" "Ego-network tie composition" "db nwegotie"
 	window menu append item "Paths and Ego Networks" "Reciprocity of the ties of each node" "db nwegorecip"
+	window menu append item "Paths and Ego Networks" "Census of paths and cycles up to a length" "db nwkcensus"
 	window menu append item "Paths and Ego Networks" "Calculate shortest paths between nodes" "db nwgeodesic"
 	window menu append item "Paths and Ego Networks" "Extract the network neighbors of a node" "db nwneighbor"
 	window menu append item "Paths and Ego Networks" "Calculate paths between nodes" "db nwpath"
@@ -729,6 +730,8 @@ program nwinstall_menu
 	window menu append item "Centrality" "Calculate a Katz-inspired distance-decay centrality" "db nwkatz"
 	window menu append item "Centrality" "PageRank centrality" "db nwpagerank"
 	window menu append item "Centrality" "PN centrality of a signed network" "db nwpncent"
+	window menu append item "Centrality" "Information and subgraph centrality" "db nwcentral"
+	window menu append item "Centrality" "Prestige (influence domain, proximity)" "db nwprestige"
 
 	window menu append submenu "Network Analysis" "Cohesion and Subgroups"
 	window menu append item "Cohesion and Subgroups" "Bipartite motifs of a two-mode network" "db nw2motifs"

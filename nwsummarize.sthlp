@@ -20,6 +20,7 @@
 {opt mat}
 {opt matonly}
 {opt detail}
+{opt krack:hardt}
 {cmd:save(}{it:filename}[{cmd:, replace}]{cmd:)}
 {opt silent}
 ]
@@ -31,6 +32,7 @@
 {synopt:{opt matonly}}Only display adjacency matrix of the network{p_end}
 {synopt:{opt detail}}Calculate additional network measures: reciprocity, transitivity and the centralization measures (their {cmd:r()} results are only filled with {opt detail}); reciprocity is
 displayed as n/a for an undirected network (the stored {cmd:r(reciprocity)} is unchanged){p_end}
+{synopt:{opt krack:hardt}}Calculate Krackhardt's measures of hierarchy: connectedness, hierarchy, efficiency and LUBness (directed network; see below){p_end}
 {synopt:{cmd:save(}{it:filename}[{cmd:, replace}]{cmd:)}}Save the network measures in a Stata data set, one observation per network; an existing file is replaced (with or without {cmd:replace}){p_end}
 {synopt:{opt silent}}Compute and return results without displaying anything{p_end}
 {synoptline}
@@ -49,19 +51,62 @@ displayed as n/a for an undirected network (the stored {cmd:r(reciprocity)} is u
 number of nodes for a network without any missing tie. Use {bf:r(missing_edges)} - {bf:r(nodes)} > 0 for a one-mode network without self-loops (see the stored results).
 
 
+{title:Krackhardt's measures of hierarchy}
+
+{pstd}
+With {opt krackhardt}, {cmd:nwsummarize} also calculates the four measures with which Krackhardt (1994) describes how far the ties of a directed
+network form a hierarchy. Each measure runs from 0 to 1.
+
+{phang2}
+{bf:Connectedness} is the share of the pairs of nodes that are joined by a path when the direction of the ties is
+ignored: the sum over the weak components of {it:c}({it:c} - 1)/2, divided by {it:n}({it:n} - 1)/2. It is 1 when the
+network is in one piece.
+
+{phang2}
+{bf:Hierarchy} is 1 minus the share of mutual pairs among the pairs of nodes of which at least one can reach the other
+along a directed path. It is 1 when whoever can reach another node cannot be reached by it, as in a tree of command
+that points away from the top. The result is not defined (shown as .) when no node can reach another.
+
+{phang2}
+{bf:Efficiency} is 1 minus the surplus of ties over the minimum that keeps every component in one piece:
+1 - (number of ties - sum of ({it:c} - 1)) / sum of ({it:c} - 1)^2. It is 1 when the network has no more ties than a
+tree needs. Ties from a node to itself are ignored.
+
+{phang2}
+{bf:LUBness} (least upper bound) is 1 minus the share of the pairs of nodes in a weak component of at least three nodes
+that have no least upper bound: of all the nodes from which both can be reached, one that can reach every other. It is 1
+when every two nodes have a common superior that stands under all other common superiors.
+
+{pstd}
+It also stores a second measure of hierarchy that {cmd:sna::hierarchy} gives by default,
+{cmd:r(hierarchy_recip)}: 1 minus the share of the pairs of nodes in which the two nodes are tied in both
+directions or not at all, that is, the share of the pairs with exactly one tie.
+
+{pstd}
+A tie counts as present when its value is not 0, so the values of a valued network are ignored; missing ties are treated
+as 0 and their number is shown. The measures need the reachability of every pair of nodes, which is why they are only calculated when asked for. They are defined for directed networks. On an undirected network every tie is read
+as a tie in both directions, which is also what {cmd:sna} does with a symmetric matrix: hierarchy is then 0.
+
+
 {title:Network types}
 
 {pstd}
 {bf:Directed:}, {bf:Valued:} the summaries reflect direction and tie values. {bf:Two-mode:} yes - shows the two levels
 with sizes and labels; the density is the ties over the pairs from different modes. {bf:Signed:} negative values are
 not treated specially. The output says that edges and density count every tie with a non-zero value on a valued network, and how many missing ties there are: they are not counted as ties and not as pairs in the density (the measures of {opt detail}
-treat them as 0). See {help nwnetworktypes}.{p_end}
+treat them as 0). With {opt krackhardt}: the network must be one-mode (a two-mode network is refused with error 6088), a tie is present or absent, and a negative value is a tie. See {help nwnetworktypes}.{p_end}
 
 
 {title:Limits}
 
 {pstd}
 Counts, minimum, maximum and density of a network held as stored ties are read from the ties: 20,000 nodes need about 0.2 GB.
+
+{pstd}
+{opt krackhardt} uses the dense matrix of the network and its reachability matrix (about five {it:n} x {it:n} matrices), and the search for least
+upper bounds takes time of the order of {it:n}^4 in the worst case. A network whose dense matrices would need more memory than the limit of the suite
+(12 GB, about 19,000 nodes) is refused with error 484. For all commands at network sizes of 1,000 to 100,000 nodes see the web page
+{browse "https://nwcommands.org/nwcommands/size-limits/":How large a network can I analyze?}
 
 
 {title:Examples}
@@ -110,6 +155,11 @@ Counts, minimum, maximum and density of a network held as stored ties are read f
           {c BLC}{hline 21}{c BRC}
 
 
+	{com}. nwwebuse sampson, nwclear
+	. nwsummarize samplike, krackhardt silent
+	. display r(efficiency)
+
+
 {title:Stored results}
 
 	{bf:nwsummarize} stores the following in {bf:r()}:
@@ -129,6 +179,11 @@ Counts, minimum, maximum and density of a network held as stored ties are read f
 networks{p_end}
 {synopt:{bf:r(reciprocity)}}network reciprocity{p_end}
 {synopt:{bf:r(transitivity)}}network transitivity{p_end}
+{synopt:{bf:r(connectedness)}}Krackhardt connectedness (with {opt krackhardt}){p_end}
+{synopt:{bf:r(hierarchy)}}Krackhardt hierarchy, by reachability; missing if not defined (with {opt krackhardt}){p_end}
+{synopt:{bf:r(hierarchy_recip)}}1 minus the dyadic reciprocity (with {opt krackhardt}){p_end}
+{synopt:{bf:r(efficiency)}}Krackhardt efficiency; missing if not defined (with {opt krackhardt}){p_end}
+{synopt:{bf:r(lubness)}}LUBness; missing if no component has three nodes (with {opt krackhardt}){p_end}
 {synopt:{bf:r(dg_central)}}degree centralization (undirected network, with {opt detail}){p_end}
 {synopt:{bf:r(indg_central)}}indegree centralization (directed network, with {opt detail}){p_end}
 {synopt:{bf:r(outdg_central)}}outdegree centralization (directed network, with {opt detail}){p_end}
@@ -159,6 +214,17 @@ With a {it:netlist}, the results are those of the last network. The other result
 (for example {bf:r(title)}, {bf:r(modes)}, {bf:r(mode1desc)}) are also left in {bf:r()}; see its {bf:Stored results}.
 
 
+{title:References}
+
+{pstd}
+Krackhardt, D. (1994). Graph theoretical dimensions of informal organizations. In K.M. Carley and M.J. Prietula (eds.),
+{it:Computational Organization Theory}, 89-111. Hillsdale, NJ: Lawrence Erlbaum.
+
+{pstd}
+The numbers of {opt krackhardt} follow {cmd:sna::connectedness}, {cmd:sna::hierarchy}, {cmd:sna::efficiency} and {cmd:sna::lubness} in R
+(Butts, 2008, {it:Journal of Statistical Software} 24(6)).
+
+
 {title:Compiled plugin, manual and version}
 
 {pstd}
@@ -167,7 +233,7 @@ See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands
 
 {title:Also see}
 
-	{help nwname}, {help nwdyads}, {help nwtriads}
+	{help nwname}, {help nwdyads}, {help nwtriads}, {help nwkcensus}, {help nwcohesion}
 
 {hline}
-{pstd}{it:nwcommands version 3.44.0, 5 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.45.0, 5 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

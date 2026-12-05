@@ -172,3 +172,6 @@ f nwpncent.sthlp
 f nwhits.sthlp
 f nwmds.sthlp
 f nwca.sthlp
+f nwcentral.sthlp
+f nwprestige.sthlp
+f nwkcensus.sthlp

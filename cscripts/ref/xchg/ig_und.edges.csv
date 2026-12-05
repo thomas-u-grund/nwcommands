@@ -1,0 +1,8 @@
+"from","to","weight"
+"Ann","Bo & Cy",2
+"Bo & Cy","x<y>z",1.5
+"x<y>z","Zoë",3
+"Zoë","Dee",0.25
+"Ann","Dee",4
+"Bo & Cy","Eve",1
+"Eve","Eve",5

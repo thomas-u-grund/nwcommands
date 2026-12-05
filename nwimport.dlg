@@ -49,6 +49,9 @@ BEGIN
 	edgelist
 	compressed
 	gml
+	graphml
+	gexf
+	vna
 END
 
 PROGRAM initialize

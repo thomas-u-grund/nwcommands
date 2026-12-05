@@ -6,6 +6,7 @@ nav_exclude: true
 search_exclude: false
 ---
 
+- **[nwkcensus](nwkcensus)** --- Census of the paths and cycles up to a length
 # `nwtopical`
 
 ## Contents
@@ -51,9 +52,9 @@ search_exclude: false
 - **[nw2set](nw2set)** --- Declare data to be two-mode network data
 - **[nw2toedge](nw2toedge)** --- Convert a two-mode network to an edge list
 - **[nwappend](nwappend)** --- Append a network dataset
-- **[nwexport](nwexport)** --- Export a network as a Pajek, UCINET, GML or edge list file
+- **[nwexport](nwexport)** --- Export a network as a Pajek, UCINET, GML, GraphML, GEXF, DOT, VNA or edge list file
 - **[nwfromedge](nwfromedge)** --- Import network data from an edge list
-- **[nwimport](nwimport)** --- Import a network from a Pajek, UCINET, GML or edge list file
+- **[nwimport](nwimport)** --- Import a network from a Pajek, UCINET, GML, GraphML, GEXF, VNA or edge list file
 - **[nwnetworkdata](nwnetworkdata)** --- Import the networks of the R package networkdata (Schoch) from GitHub
 - **[nwsave](nwsave)** --- Save network data in a file
 - **[nwset](nwset)** --- Declare data to be network data
@@ -128,16 +129,18 @@ search_exclude: false
 - ***Centrality***
 
 - **[nw2degree](nw2degree)** --- Two-mode (bipartite) degree centrality
-- **[nwbetween](nwbetween)** --- Betweenness centrality
+- **[nwbetween](nwbetween)** --- Betweenness, stress and load centrality
+- **[nwcentral](nwcentral)** --- Information and subgraph centrality
 - **[nwcentrality](nwcentrality)** --- Node centrality measures
-- **[nwcloseness](nwcloseness)** --- Closeness centrality
+- **[nwcloseness](nwcloseness)** --- Closeness and harmonic centrality
 - **[nwdegree](nwdegree)** --- Degree centrality and distribution
 - **[nwevcent](nwevcent)** --- Eigenvector centrality
 - **[nwhits](nwhits)** --- Hubs and authorities
 - **[nwinduced](nwinduced)** --- Induced, endogenous and exogenous centrality
-- **[nwkatz](nwkatz)** --- Katz-style distance-decay centrality
+- **[nwkatz](nwkatz)** --- Katz and Bonacich power centrality
 - **[nwpagerank](nwpagerank)** --- PageRank centrality
 - **[nwpncent](nwpncent)** --- PN centrality of signed networks
+- **[nwprestige](nwprestige)** --- Prestige: influence domain and proximity prestige
 
 - ***Cohesion, components and subgroups***
 

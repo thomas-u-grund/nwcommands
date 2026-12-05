@@ -82,8 +82,9 @@ Two things are worth knowing. The density of a two-mode network is the number of
 | UCINET | a rectangular matrix (`nr`, `nc`) with row and column labels |
 | edge list | five columns: ego, alter, value, mode of the ego, mode of the alter; an isolated node has no row |
 | GML | the node attribute `nwmode` (1 or 2); in R, `V(g)$type <- V(g)$nwmode == 2` |
+| GraphML, GEXF | the node attribute `nwmode` (1 or 2), as in GML |
 
-Pajek, the edge list and GML do not carry the names of the two levels; they come back as `mode 1` and `mode 2`. `nwsave` and `nwuse` keep them.
+Pajek, the edge list, GML and GEXF do not carry the names of the two levels; they come back as `mode 1` and `mode 2`. `nwsave` and `nwuse` keep them.
 
 ## Not done yet
 

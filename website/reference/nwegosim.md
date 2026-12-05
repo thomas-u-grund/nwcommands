@@ -122,8 +122,8 @@ Zegers, F.E. and ten Berge, J.M.F. (1985). A family of association coefficients 
 
 ## Also see
 
-- [nwegocomp](nwegocomp), [nwhomophily](nwhomophily), [nwmixing](nwmixing), [nwassortativity](nwassortativity), [nwego](nwego)
+- [nwegocomp](nwegocomp), [nwegotie](nwegotie), [nwegorecip](nwegorecip), [nwhomophily](nwhomophily), [nwmixing](nwmixing), [nwassortativity](nwassortativity), [nwego](nwego)
 
 ---
 
-*nwcommands version 3.44.0, 5 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.45.0, 5 December 2026* ([check your installed version](nwversion))

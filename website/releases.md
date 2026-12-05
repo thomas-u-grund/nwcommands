@@ -13,7 +13,7 @@ The current version of each package and every release, newest first. Each entry 
 
 | Package | Current version | Released | Release notes | Package page |
 |---|---|---|---|---|
-| **nwcommands** | 3.44.0 | 5 December 2026 | [all releases of nwcommands](https://github.com/thomas-u-grund/nwcommands/releases) | [nwcommands](../nwcommands/) |
+| **nwcommands** | 3.45.0 | 5 December 2026 | [all releases of nwcommands](https://github.com/thomas-u-grund/nwcommands/releases) | [nwcommands](../nwcommands/) |
 | **nwsaom** | 1.10.2 | 1 December 2026 | [all releases of nwsaom](https://github.com/thomas-u-grund/nwsaom/releases) | [nwsaom](../nwsaom/) |
 | **nwergm** | 1.17.1 | 1 December 2026 | [all releases of nwergm](https://github.com/thomas-u-grund/nwergm/releases) | [nwergm](../nwergm/) |
 | **nwdynam** | 1.11.3 | 1 December 2026 | [all releases of nwdynam](https://github.com/thomas-u-grund/nwdynam/releases) | [nwdynam](../nwdynam/) |
@@ -23,6 +23,14 @@ The current version of each package and every release, newest first. Each entry 
 | **nwsbm** | 1.1.2 | 1 December 2026 | [all releases of nwsbm](https://github.com/thomas-u-grund/nwsbm/releases) | [nwsbm](../nwsbm/) |
 
 ## All releases
+
+<a id="nwcommands-3-45-0"></a>
+
+### 5 December 2026: nwcommands 3.45.0
+
+**nwcommands 3.45.0** ([release notes](https://github.com/thomas-u-grund/nwcommands/releases/tag/v3.45.0)): new centrality, hierarchy, prestige, path-count and segregation measures, and four more file formats. `nwcloseness` has the option `harmonic`, `nwbetween` has `type(stress|load)`, and `nwkatz` has `bonpow` (Bonacich power centrality). `nwsummarize` has the option `krackhardt` (Krackhardt's measures of hierarchy), and `nwmixing` has `index()` and `generate()` (segregation and homophily indices by group). New commands: `nwcentral` (information and subgraph centrality), `nwprestige` (influence-domain and proximity prestige) and `nwkcensus` (counts of paths and cycles of each length). `nwexport` writes GraphML, GEXF, DOT and VNA files and `nwimport` reads GraphML, GEXF and VNA. The numbers agree with igraph, sna and netseg, and the files with igraph, rgexf and xucinet.
+
+The core Mata library and all plugins are unchanged, and no results of existing commands change. The model packages are unchanged.
 
 <a id="nwcommands-3-44-0"></a>
 

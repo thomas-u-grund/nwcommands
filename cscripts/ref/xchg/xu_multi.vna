@@ -1,0 +1,12 @@
+*Node data
+ID
+"A"
+"B"
+"C"
+*Tie data
+from to friend work
+"A" "B" 1 0
+"A" "C" 0 1
+"B" "A" 1 0
+"C" "A" 0 1
+"C" "B" 1 0

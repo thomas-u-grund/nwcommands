@@ -6,7 +6,7 @@ OK ok1, label("OK")
 CANCEL can1, label("Cancel")
 SUBMIT sub1, label("Submit")
 RESET res1
-POSITION 10 10 550 310
+POSITION 10 10 550 338
 
 SCRIPT PREINIT
 BEGIN
@@ -17,7 +17,7 @@ DIALOG main, title("nwkatz - Calculate a Katz-inspired distance-decay centrality
 BEGIN
   TEXT tx_net 20 20 260 ., label("Network(s):")
   COMBOBOX cb_net 290 20 190 ., dropdown contents(netlist) nomem
-  GROUPBOX gb_opt 10 44 520 216, label("Options")
+  GROUPBOX gb_opt 10 44 520 244, label("Options")
   TEXT tx_ed_alpha 20 54 260 ., label("Weight penalty alpha; default 1 (walks: 0.9/rho)")
   EDIT ed_alpha 290 54 100 ., numonly nomem option(alpha)
   TEXT tx_cx_walks 20 82 260 ., label("Walk-counting Katz/Bonacich centrality")
@@ -32,6 +32,8 @@ BEGIN
   CHECKBOX cx_force 290 194 190 ., label("force") option(force)
   TEXT tx_cx_binary 20 222 260 ., label("Ignore tie values (default: use them)")
   CHECKBOX cx_binary 290 222 190 ., label("binary") option(binary)
+  TEXT tx_cx_bonpow 20 250 260 ., label("Bonacich power centrality (alpha may be negative)")
+  CHECKBOX cx_bonpow 290 250 190 ., label("bonpow") option(bonpow)
 END
 
 LIST netlist
@@ -61,6 +63,7 @@ BEGIN
 		option main.cx_nosym
 		option main.cx_force
 		option main.cx_binary
+		option main.cx_bonpow
 	endoptions
 	stata
 END
