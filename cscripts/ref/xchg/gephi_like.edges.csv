@@ -1,0 +1,6 @@
+"from","to","weight"
+"Hub","Left",2
+"Hub","Right",3
+"Left","Right",1
+"Left","Hub",2
+"Right","Left",1

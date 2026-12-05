@@ -2,10 +2,10 @@
 capture program drop nwexport
 program nwexport, rclass
 	version 9
-	syntax [anything(name=netname)], type(string) [FName(string asis) replace AGGregate]	
+	syntax [anything(name=netname)], type(string) [FName(string asis) replace AGGregate ATTRibutes(varlist)]	
 	
 	_nwsyntax `netname', max(1)
-	_opts_oneof "pajek ucinet gml edgelist" "type" "`type'" 6556
+	_opts_oneof "pajek ucinet gml edgelist graphml gexf dot vna" "type" "`type'" 6556
 
 	// a temporal network: only the edge list can hold the times; the other formats refuse unless the aggregation over
 	// all times is asked for
@@ -27,7 +27,7 @@ program nwexport, rclass
 	// fname() may be given in quotes, and with the ending of the format (which is added in any case)
 	if substr(`"`fname'"', 1, 2) == char(96) + char(34) local fname = substr(`"`fname'"', 3, length(`"`fname'"') - 4)
 	else if substr(`"`fname'"', 1, 1) == char(34) local fname = substr(`"`fname'"', 2, length(`"`fname'"') - 2)
-	local __nwx_end = cond("`type'" == "pajek", ".net", cond("`type'" == "ucinet", ".dl", cond("`type'" == "gml", ".gml", cond("`type'" == "edgelist", ".txt", ""))))
+	local __nwx_end = cond("`type'" == "pajek", ".net", cond("`type'" == "ucinet", ".dl", cond("`type'" == "gml", ".gml", cond("`type'" == "edgelist", ".txt", cond("`type'" == "graphml", ".graphml", cond("`type'" == "gexf", ".gexf", cond("`type'" == "dot", ".dot", cond("`type'" == "vna", ".vna", ""))))))))
 	if "`__nwx_end'" != "" & lower(substr(`"`fname'"', -length("`__nwx_end'"), .)) == "`__nwx_end'" {
 		local fname = substr(`"`fname'"', 1, length(`"`fname'"') - length("`__nwx_end'"))
 	}
@@ -57,6 +57,11 @@ program nwexport, rclass
 		 capture noisily qui _nwexport_edgelist `netname', fname(`fname') `replace' `aggregate'
 		 local __nwx_rc = _rc
 		 local ending ".txt"
+	}
+	if inlist("`type'", "graphml", "gexf", "dot", "vna") {
+		 capture noisily qui _nwexport_xchg `type' `netname', fname(`fname') `replace' attributes(`attributes')
+		 local __nwx_rc = _rc
+		 local ending ".`type'"
 	}
 	if "`__nwx_order'" != "" capture order `__nwx_order'
 	if `__nwx_rc' exit `__nwx_rc'
@@ -581,5 +586,400 @@ void nwx_insert_lines(string scalar fname, string scalar tmp, string scalar kind
 	}
 	fclose(fh)
 	fclose(fo)
+}
+end
+
+
+capture program drop _nwexport_xchg
+program _nwexport_xchg
+	// GraphML, GEXF, Graphviz DOT and VNA writers of nwexport. The nodes (labels, mode of a two-mode network, node
+	// variables given in attributes()) are written first, the ties after them, in blocks by Mata.
+	version 14
+	syntax anything(name=args), fname(string) [replace ATTRibutes(varlist)]
+	gettoken kind netname : args
+
+	unw_defs
+	_nwsyntax `netname'
+	_nwdatasync `netname'
+
+	local ext = cond("`kind'" == "graphml", ".graphml", cond("`kind'" == "gexf", ".gexf", cond("`kind'" == "dot", ".dot", ".vna")))
+	tempname expfile
+	file open `expfile' using `"`fname'`ext'"', write `replace'
+	file close `expfile'
+
+	// node variables: not the node names themselves, and only as many rows as there are nodes
+	local attrs ""
+	foreach v of local attributes {
+		if "`v'" != "`nw_nodename'" & "`v'" != "`nw_mode'" & "`v'" != "`nw_included'" {
+			local attrs "`attrs' `v'"
+		}
+	}
+	local attrs = strtrim("`attrs'")
+
+	tempvar __md
+	local md ""
+	if "`is2mode'" == "true" {
+		_nwexport_modevar `nw_mode', generate(`__md')
+		local md "`__md'"
+	}
+	local d1 ""
+	local d2 ""
+	if "`is2mode'" == "true" {
+		_nwexport_levels `netname'
+		if "`r(has)'" == "1" {
+			local d1 `"`r(d1)'"'
+			local d2 `"`r(d2)'"'
+		}
+	}
+
+	mata: nwxc_head("`kind'", st_local("fname") + st_local("ext"), ("`directed'" == "true"), ("`valued'" == "true"), "`nw_nodename'", `nodes', "`md'", "`attrs'", st_local("d1"), st_local("d2"))
+
+	// the ties: nwtoedge gives node labels; they are replaced by the positions 1..nodes
+	tempvar _running
+	tempfile f
+	preserve
+	keep if _n <= `nodes'
+	gen `_running' = _n
+	keep `nw_nodename' `_running'
+	save `f', replace
+
+	qui nwtoedge `netname', compress aggregate
+	qui keep if `netname' != 0 & `netname' != .
+	tempvar _rk
+	sort `nw_alter' `nw_ego'
+	gen long `_rk' = _n
+	gen `nw_nodename' = `nw_ego'
+	merge m:1 `nw_nodename' using `f'
+	drop if _merge != 3
+	drop _merge `nw_ego' `nw_nodename'
+	rename `_running' `nw_ego'
+
+	gen `nw_nodename' = `nw_alter'
+	merge m:1 `nw_nodename' using `f'
+	drop if _merge != 3
+	drop _merge `nw_alter' `nw_nodename'
+	rename `_running' `nw_alter'
+	sort `_rk'
+
+	mata: nwxc_ties("`kind'", st_local("fname") + st_local("ext"), "`nw_ego'", "`nw_alter'", "`netname'", ("`directed'" == "true"), ("`valued'" == "true"), `nodes', "`attrs'")
+	restore
+end
+
+
+capture mata: mata drop nwxc_xml()
+capture mata: mata drop nwxc_dotq()
+capture mata: mata drop nwxc_num()
+capture mata: mata drop nwxc_head()
+capture mata: mata drop nwxc_ties()
+capture mata: mata drop nwxc_attrtype()
+capture mata: mata drop nwxc_keep()
+mata:
+// text for an XML attribute value or element: the five predefined entities, line breaks and tabs as character
+// references, other control characters removed
+string colvector nwxc_xml(string colvector s)
+{
+	string colvector t
+	real scalar i
+
+	t = subinstr(s, "&", "&amp;")
+	t = subinstr(t, "<", "&lt;")
+	t = subinstr(t, ">", "&gt;")
+	t = subinstr(t, char(34), "&quot;")
+	t = subinstr(t, "'", "&apos;")
+	t = subinstr(t, char(10), "&#10;")
+	t = subinstr(t, char(13), "&#13;")
+	t = subinstr(t, char(9), "&#9;")
+	for (i = 1; i <= 31; i++) {
+		if (i == 9 | i == 10 | i == 13) continue
+		t = subinstr(t, char(i), "")
+	}
+	return(t)
+}
+
+// a name or value of a DOT file: always in double quotes
+string colvector nwxc_dotq(string colvector s)
+{
+	string colvector t
+	real scalar i
+
+	t = subinstr(s, char(92), char(92) + char(92))
+	t = subinstr(t, char(34), char(92) + char(34))
+	t = subinstr(t, char(10), char(92) + "n")
+	t = subinstr(t, char(13), "")
+	for (i = 1; i <= 31; i++) {
+		if (i == 10 | i == 13) continue
+		t = subinstr(t, char(i), "")
+	}
+	return(char(34) :+ t :+ char(34))
+}
+
+// numbers as text, with 15 digits (a missing value as "")
+string colvector nwxc_num(real colvector x)
+{
+	string colvector s
+
+	s = strofreal(x, "%21.15g")
+	s = strtrim(s)
+	s = subinstr(s, "e+0", "e+")
+	s = subinstr(s, "e-0", "e-")
+	s = subinstr(s, "e+0", "e+")
+	s = subinstr(s, "e-0", "e-")
+	if (any(x :>= .)) s[selectindex(x :>= .)] = J(sum(x :>= .), 1, "")
+	return(s)
+}
+
+// the text where the condition holds, otherwise empty
+string colvector nwxc_keep(real colvector c, string colvector a)
+{
+	string colvector t
+
+	t = a
+	if (any(c :== 0)) t[selectindex(c :== 0)] = J(sum(c :== 0), 1, "")
+	return(t)
+}
+
+// 0 string, 1 integer, 2 double (by the storage type of the variable)
+real scalar nwxc_attrtype(string scalar v)
+{
+	string scalar t
+
+	t = st_vartype(v)
+	if (st_isstrvar(v)) return(0)
+	if (t == "byte" | t == "int" | t == "long") return(1)
+	return(2)
+}
+
+// everything before the ties
+void nwxc_head(string scalar kind, string scalar fname, real scalar directed, real scalar valued, string scalar vlab, real scalar n, string scalar vmode, string scalar attrs, string scalar d1, string scalar d2)
+{
+	real scalar fh, j, k, na, i, a, b, chunk
+	string scalar nl, q, t, dir
+	string colvector lab, s, v
+	real colvector md, x
+	string rowvector an
+	real rowvector at
+
+	external string colvector nwxc_lab
+	nl = char(10)
+	q = char(34)
+	lab = st_sdata((1::n), vlab)
+	nwxc_lab = lab
+	md = J(0, 1, .)
+	if (vmode != "") md = st_data((1::n), vmode)
+	an = tokens(attrs)
+	na = cols(an)
+	at = J(1, na, 0)
+	for (j = 1; j <= na; j++) at[j] = nwxc_attrtype(an[j])
+	fh = fopen(fname, "a")
+	chunk = 100000
+
+	if (kind == "graphml") {
+		dir = (directed ? "directed" : "undirected")
+		fput(fh, "<?xml version=" + q + "1.0" + q + " encoding=" + q + "UTF-8" + q + "?>")
+		fput(fh, "<graphml xmlns=" + q + "http://graphml.graphdrawing.org/xmlns" + q + " xmlns:xsi=" + q + "http://www.w3.org/2001/XMLSchema-instance" + q + " xsi:schemaLocation=" + q + "http://graphml.graphdrawing.org/xmlns http://graphml.graphdrawing.org/xmlns/1.0/graphml.xsd" + q + ">")
+		fput(fh, "  <key id=" + q + "v_label" + q + " for=" + q + "node" + q + " attr.name=" + q + "label" + q + " attr.type=" + q + "string" + q + "/>")
+		if (vmode != "") fput(fh, "  <key id=" + q + "v_nwmode" + q + " for=" + q + "node" + q + " attr.name=" + q + "nwmode" + q + " attr.type=" + q + "int" + q + "/>")
+		for (j = 1; j <= na; j++) {
+			t = (at[j] == 0 ? "string" : (at[j] == 1 ? "int" : "double"))
+			fput(fh, "  <key id=" + q + "v_" + an[j] + q + " for=" + q + "node" + q + " attr.name=" + q + an[j] + q + " attr.type=" + q + t + q + "/>")
+		}
+		if (valued) fput(fh, "  <key id=" + q + "e_weight" + q + " for=" + q + "edge" + q + " attr.name=" + q + "weight" + q + " attr.type=" + q + "double" + q + "/>")
+		if (d1 != "") {
+			fput(fh, "  <key id=" + q + "g_nwmodelabel1" + q + " for=" + q + "graph" + q + " attr.name=" + q + "nwmodelabel1" + q + " attr.type=" + q + "string" + q + "/>")
+			fput(fh, "  <key id=" + q + "g_nwmodelabel2" + q + " for=" + q + "graph" + q + " attr.name=" + q + "nwmodelabel2" + q + " attr.type=" + q + "string" + q + "/>")
+		}
+		fput(fh, "  <graph id=" + q + "G" + q + " edgedefault=" + q + dir + q + ">")
+		if (d1 != "") {
+			fput(fh, "    <data key=" + q + "g_nwmodelabel1" + q + ">" + nwxc_xml(d1) + "</data>")
+			fput(fh, "    <data key=" + q + "g_nwmodelabel2" + q + ">" + nwxc_xml(d2) + "</data>")
+		}
+		for (a = 1; a <= n; a = a + chunk) {
+			b = min((a + chunk - 1, n))
+			s = ("    <node id=" + q + "n") :+ strofreal((a - 1)::(b - 1), "%18.0g") :+ (q + ">" + nl + "      <data key=" + q + "v_label" + q + ">") :+ nwxc_xml(lab[a::b]) :+ "</data>" :+ nl
+			if (vmode != "") s = s :+ ("      <data key=" + q + "v_nwmode" + q + ">") :+ strofreal(md[a::b], "%18.0g") :+ "</data>" :+ nl
+			for (j = 1; j <= na; j++) {
+				if (at[j] == 0) {
+					v = st_sdata((a::b), an[j])
+					s = s :+ nwxc_keep(v :!= "", ("      <data key=" + q + "v_" + an[j] + q + ">") :+ nwxc_xml(v) :+ "</data>" :+ nl)
+				}
+				else {
+					x = st_data((a::b), an[j])
+					v = nwxc_num(x)
+					s = s :+ nwxc_keep(x :< ., ("      <data key=" + q + "v_" + an[j] + q + ">") :+ v :+ "</data>" :+ nl)
+				}
+			}
+			s = s :+ "    </node>" :+ nl
+			fwrite(fh, invtokens(s', ""))
+		}
+	}
+	else if (kind == "gexf") {
+		dir = (directed ? "directed" : "undirected")
+		fput(fh, "<?xml version=" + q + "1.0" + q + " encoding=" + q + "UTF-8" + q + "?>")
+		fput(fh, "<gexf xmlns=" + q + "http://gexf.net/1.3" + q + " version=" + q + "1.3" + q + ">")
+		fput(fh, "  <meta>")
+		fput(fh, "    <creator>nwcommands</creator>")
+		fput(fh, "  </meta>")
+		fput(fh, "  <graph mode=" + q + "static" + q + " defaultedgetype=" + q + dir + q + ">")
+		k = na + (vmode != "")
+		if (k > 0) {
+			fput(fh, "    <attributes class=" + q + "node" + q + " mode=" + q + "static" + q + ">")
+			i = 0
+			if (vmode != "") {
+				fput(fh, "      <attribute id=" + q + "0" + q + " title=" + q + "nwmode" + q + " type=" + q + "integer" + q + "/>")
+				i = 1
+			}
+			for (j = 1; j <= na; j++) {
+				t = (at[j] == 0 ? "string" : (at[j] == 1 ? "integer" : "double"))
+				fput(fh, "      <attribute id=" + q + strofreal(i + j - 1, "%18.0g") + q + " title=" + q + an[j] + q + " type=" + q + t + q + "/>")
+			}
+			fput(fh, "    </attributes>")
+		}
+		fput(fh, "    <nodes>")
+		for (a = 1; a <= n; a = a + chunk) {
+			b = min((a + chunk - 1, n))
+			s = ("      <node id=" + q) :+ strofreal((a - 1)::(b - 1), "%18.0g") :+ (q + " label=" + q) :+ nwxc_xml(lab[a::b]) :+ q
+			if (k > 0) {
+				s = s :+ ">" :+ nl :+ "        <attvalues>" :+ nl
+				if (vmode != "") s = s :+ ("          <attvalue for=" + q + "0" + q + " value=" + q) :+ strofreal(md[a::b], "%18.0g") :+ q :+ "/>" :+ nl
+				for (j = 1; j <= na; j++) {
+					if (at[j] == 0) {
+						v = st_sdata((a::b), an[j])
+						s = s :+ nwxc_keep(v :!= "", ("          <attvalue for=" + q + strofreal(i + j - 1, "%18.0g") + q + " value=" + q) :+ nwxc_xml(v) :+ q :+ "/>" :+ nl)
+					}
+					else {
+						x = st_data((a::b), an[j])
+						v = nwxc_num(x)
+						s = s :+ nwxc_keep(x :< ., ("          <attvalue for=" + q + strofreal(i + j - 1, "%18.0g") + q + " value=" + q) :+ v :+ q :+ "/>" :+ nl)
+					}
+				}
+				s = s :+ "        </attvalues>" :+ nl :+ "      </node>" :+ nl
+			}
+			else {
+				s = s :+ "/>" :+ nl
+			}
+			fwrite(fh, invtokens(s', ""))
+		}
+		fput(fh, "    </nodes>")
+		fput(fh, "    <edges>")
+	}
+	else if (kind == "dot") {
+		dir = (directed ? "digraph" : "graph")
+		fput(fh, dir + " nw {")
+		for (a = 1; a <= n; a = a + chunk) {
+			b = min((a + chunk - 1, n))
+			s = ("  ") :+ nwxc_dotq(lab[a::b])
+			if (vmode != "" | na > 0) {
+				s = s :+ " ["
+				t = ""
+				if (vmode != "") s = s :+ "nwmode=" :+ strofreal(md[a::b], "%18.0g") :+ ", "
+				for (j = 1; j <= na; j++) {
+					if (at[j] == 0) {
+						v = st_sdata((a::b), an[j])
+						s = s :+ nwxc_keep(v :!= "", an[j] + "=" :+ nwxc_dotq(v) :+ ", ")
+					}
+					else {
+						x = st_data((a::b), an[j])
+						v = nwxc_num(x)
+						s = s :+ nwxc_keep(x :< ., an[j] + "=" :+ v :+ ", ")
+					}
+				}
+				s = s :+ "]"
+				s = subinstr(s, ", ]", "]")
+				s = subinstr(s, " []", "")
+			}
+			s = s :+ ";" :+ nl
+			fwrite(fh, invtokens(s', ""))
+		}
+	}
+	else {
+		// VNA
+		t = "ID"
+		if (vmode != "") t = t + " nwmode"
+		for (j = 1; j <= na; j++) t = t + " " + an[j]
+		fput(fh, "*Node data")
+		fput(fh, t)
+		for (a = 1; a <= n; a = a + chunk) {
+			b = min((a + chunk - 1, n))
+			s = q :+ subinstr(lab[a::b], q, "'") :+ q
+			if (vmode != "") s = s :+ " " :+ strofreal(md[a::b], "%18.0g")
+			for (j = 1; j <= na; j++) {
+				if (at[j] == 0) {
+					v = st_sdata((a::b), an[j])
+					v = subinstr(v, q, "'")
+					v = subinstr(v, char(10), " ")
+					v = subinstr(v, char(13), " ")
+					v = subinstr(v, char(9), " ")
+					s = s :+ " " :+ q :+ v :+ q
+				}
+				else {
+					x = st_data((a::b), an[j])
+					v = nwxc_num(x)
+					if (any(x :>= .)) v[selectindex(x :>= .)] = J(sum(x :>= .), 1, "NA")
+					s = s :+ " " :+ v
+				}
+			}
+			s = s :+ nl
+			fwrite(fh, invtokens(s', ""))
+		}
+	}
+	fclose(fh)
+}
+
+// the ties (positions 1..n in vk and vl, the value in vv) and the end of the file
+void nwxc_ties(string scalar kind, string scalar fname, string scalar vk, string scalar vl, string scalar vv, real scalar directed, real scalar valued, real scalar n, string scalar attrs)
+{
+	real scalar fh, m, a, b, chunk, e0
+	string scalar nl, q, arrow
+	string colvector s, ks, ls, w, lab
+	real colvector kk, ll, x
+
+	external string colvector nwxc_lab
+	nl = char(10)
+	q = char(34)
+	fh = fopen(fname, "a")
+	m = st_nobs()
+	chunk = 100000
+	if (kind == "dot") lab = nwxc_dotq(nwxc_lab)
+	if (kind == "vna") lab = q :+ subinstr(nwxc_lab, q, "'") :+ q
+	if (kind == "vna") {
+		fput(fh, "*Tie data")
+		fput(fh, "from to strength")
+	}
+	for (a = 1; a <= m; a = a + chunk) {
+		b = min((a + chunk - 1, m))
+		kk = st_data((a::b), vk)
+		ll = st_data((a::b), vl)
+		x = st_data((a::b), vv)
+		ks = strofreal(kk :- 1, "%18.0g")
+		ls = strofreal(ll :- 1, "%18.0g")
+		w = nwxc_num(x)
+		e0 = a - 1
+		if (kind == "graphml") {
+			s = ("    <edge id=" + q + "e") :+ strofreal((e0 :+ (1::(b - a + 1))) :- 1, "%18.0g") :+ (q + " source=" + q + "n") :+ ks :+ (q + " target=" + q + "n") :+ ls :+ q
+			if (valued) s = s :+ ">" :+ nl :+ ("      <data key=" + q + "e_weight" + q + ">") :+ w :+ "</data>" :+ nl :+ "    </edge>" :+ nl
+			else s = s :+ "/>" :+ nl
+		}
+		else if (kind == "gexf") {
+			s = ("      <edge id=" + q) :+ strofreal((e0 :+ (1::(b - a + 1))) :- 1, "%18.0g") :+ (q + " source=" + q) :+ ks :+ (q + " target=" + q) :+ ls :+ q
+			if (valued) s = s :+ (" weight=" + q) :+ w :+ q
+			s = s :+ "/>" :+ nl
+		}
+		else if (kind == "dot") {
+			arrow = (directed ? " -> " : " -- ")
+			s = "  " :+ lab[kk] :+ arrow :+ lab[ll]
+			if (valued) s = s :+ " [weight=" :+ w :+ "]"
+			s = s :+ ";" :+ nl
+		}
+		else {
+			s = lab[kk] :+ " " :+ lab[ll] :+ " " :+ w :+ nl
+			if (!directed) s = s :+ nwxc_keep(kk :!= ll, lab[ll] :+ " " :+ lab[kk] :+ " " :+ w :+ nl)
+		}
+		fwrite(fh, invtokens(s', ""))
+	}
+	if (kind == "graphml") fput(fh, "  </graph>" + nl + "</graphml>")
+	if (kind == "gexf") fput(fh, "    </edges>" + nl + "  </graph>" + nl + "</gexf>")
+	if (kind == "dot") fput(fh, "}")
+	fclose(fh)
+	rmexternal("nwxc_lab")
 }
 end

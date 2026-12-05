@@ -1,0 +1,12 @@
+*Node data
+ID age grp
+"Ann Lee" 23 a
+"Bo" 31 b
+"Cy" 45 a
+"Dee" 52 c
+*Tie data
+from to vm
+"Ann Lee" "Bo" 2
+"Bo" "Ann Lee" 2
+"Bo" "Cy" 1
+"Cy" "Bo" 1
