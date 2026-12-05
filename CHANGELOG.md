@@ -4,6 +4,16 @@ All notable changes to the nwcommands core package. The format follows [Keep a C
 versions follow [Semantic Versioning](https://semver.org/). The model families have their own packages and changelogs
 (`nwsaom`, `nwergm`, `nwdynam`, `nwrem`, `nwalaam`, `nwsbm`, `nwlsm`).
 
+## [3.43.3] - 2026-12-05
+
+**Summary.** `nwinstall, buildplugin()` builds the nwergm plugin again. No results change.
+
+### Fixed
+
+- `nwinstall, buildplugin(nwergm)` and `buildplugin(all)` stopped at nwergm with "'ergm_bayes.h' file not found": the list of source
+  files that the command copies lacked this header. The test of the command now builds the plugin of every model package of which a
+  checkout is present.
+
 ## [3.43.2] - 2026-12-02
 
 **Summary.** The installer no longer stops when your profile.do has empty lines. No results change.

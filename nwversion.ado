@@ -1,9 +1,9 @@
-*! version 3.43.2  02dec2026  nwversion: version of the nwcommands core and of the installed model packages
+*! version 3.43.3  05dec2026  nwversion: version of the nwcommands core and of the installed model packages
 capture program drop nwversion
 program define nwversion, rclass
 	version 14
-	local nwv "3.43.2"
-	local nwd "02dec2026"
+	local nwv "3.43.3"
+	local nwd "05dec2026"
 	di as text _n "nwcommands " as res "`nwv'" as text " (`nwd'), core package; Stata " as res c(stata_version) as text ", " as res c(os)
 	if c(stata_version) < 17 {
 		di as text "nwcommands is tested with Stata 17 and 18; your Stata is version " c(stata_version)
