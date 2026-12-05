@@ -7,7 +7,7 @@
 {title:Title}
 
 {p2colset 9 18 22 2}{...}
-{p2col :nwbetween  {hline 2}}Betweenness centrality{p_end}
+{p2col :nwbetween  {hline 2}}Betweenness, stress and load centrality{p_end}
 {p2colreset}{...}
 
 

@@ -4,12 +4,12 @@ parent: "Core command reference"
 grand_parent: "Packages and reference"
 nav_exclude: true
 search_exclude: false
-description: "Katz-style distance-decay centrality"
+description: "Katz and Bonacich power centrality"
 ---
 
 # `nwkatz`
 
-Katz-style distance-decay centrality
+Katz and Bonacich power centrality
 
 ## Syntax
 
@@ -20,6 +20,7 @@ nwkatz
 gen:erate(varname)
 [alpha(real)
 walks
+bonp:ow
 replace
 sym
 nosym
@@ -32,6 +33,7 @@ bin:ary]
 |---|---|
 | `alpha(real)` | penalization factor for calculation of weights; default = 1 (distance-decay mode) or **0.9/rho** (walk-counting mode, `walks`) |
 | `walks` | switch to the literature's own genuine walk-counting Katz/Bonacich centrality, *(I - alpha*A)^-1 * 1*, instead of this command's own default distance-decay formula (see Description) |
+| `bonp:ow` | Bonacich power centrality, *(I - alpha*A)^-1 * A * 1* scaled as `sna::bonpow`; `alpha()` may be negative; implies `walks` |
 | `gen:erate`(*`varname`*) | **Required.** Variable name for Katz centrality scores; for a directed network the variables *varname***_out** and *varname***_in** are generated |
 | `replace` | Replace existing variable |
 | `sym` | On a directed network, symmetrize first (the larger of the two directions of a tie); the *_in* and *_out* variables are then equal |
@@ -54,9 +56,13 @@ where *dist(i,j)* is the [geodesic (shortest-path) distance](nwgeodesic) between
 
 `walks` switches to the genuine, literature-standard walk-counting Katz/Bonacich formula instead: *x = (I - alpha*A)^-1 * 1*, solved via a linear solve (not an explicit matrix inverse). `alpha()` must then satisfy *|alpha| * rho < 1* (rho = the network's own spectral radius) or the implied infinite walk sum diverges - `nwkatz` checks this and errors with the valid range if violated. Default `alpha()` in this mode is **0.9/rho**, a conventional "safely inside the convergent range" choice; on a network with rho = 0 (no cycles, so every walk is finite and every `alpha()` is valid) the default is 1. Directed networks get separate in/out-walk variants, the same convention the default distance-decay formula already uses.
 
+**Alpha centrality.** With `walks` the variable *varname***_in** of a directed network (and *varname* of an undirected one) is the alpha centrality of Bonacich and Lloyd (2001): `alpha()` is the attenuation factor *beta* of `igraph::alpha_centrality`, every node has the exogenous source 1, and the numbers are those of `igraph::alpha_centrality(graph, alpha = beta)`.
+
+**Bonacich power centrality.** Option `bonpow` gives the power centrality of Bonacich (1987), `sna::bonpow` (without rescaling) and `igraph::power_centrality` with *rescale = FALSE*: *c = (I - alpha*A)^-1 * A * 1*, scaled so that the squares of the scores add up to the number of nodes. `alpha()` can be negative: with a negative `alpha()` a node gains from the ties to nodes that have few ties of their own (a position of power in exchange networks), with a positive one from ties to well-connected nodes. *varname***_out** is built from the ties a node sends (the `sna::bonpow` default), *varname***_in** from the ties it receives (the transposed network); an undirected network has one variable. The walk sum converges for |`alpha()`| smaller than 1 over the largest absolute eigenvalue; as in `sna` and `igraph` other values are not refused, they give what the matrix expression gives, and the command stops with error 498 only when *I - alpha*A* is singular. The default `alpha()` is the `walks` default. The unscaled `walks` score *(I - alpha*A)^-1 * 1* is 1 + *alpha* times the unscaled power score: the same ranking for a positive `alpha()`, the reverse ranking for a negative one, but not the numbers of `sna` or `igraph`. Tie values are used as weights unless `binary` is given.
+
 ## Network types
 
-**Directed:** *_in* and *_out* variables; a directed network is analysed as it is in both forms (*_out*: distances from a node to the nodes it reaches, or walks that start at it; *_in*: those that arrive at it; `walks` *_in* equals `igraph::alpha_centrality`); `sym` symmetrizes first, and the output says which was done. Missing ties count as no tie and the output says how many there are. **Valued:** `walks` weights the walks by the tie values (`binary` counts a tie once); the distance-decay form counts steps (the output says so). **Two-mode:** same as for the bipartite graph read as a one-mode network. **Signed:** not checked. See [nwnetworktypes](nwnetworktypes).
+**Directed:** *_in* and *_out* variables; a directed network is analysed as it is in both forms (*_out*: distances from a node to the nodes it reaches, or walks that start at it; *_in*: those that arrive at it; `walks` *_in* equals `igraph::alpha_centrality`); `sym` symmetrizes first, and the output says which was done. Missing ties count as no tie and the output says how many there are. **Valued:** `walks` and `bonpow` weight the walks by the tie values (`binary` counts a tie once); the distance-decay form counts steps (the output says so). **Two-mode:** same as for the bipartite graph read as a one-mode network. **Signed:** not checked. See [nwnetworktypes](nwnetworktypes).
 
 ## Limits
 
@@ -70,16 +76,22 @@ Without `walks` the time grows with the number of nodes times the number of ties
 . nwwebuse florentine, nwclear
 . nwkatz flomarriage, generate(_katz)
 . sum _katz
+. nwkatz flomarriage, generate(_alpha) walks alpha(0.1)
+. nwkatz flomarriage, generate(_bonpow) bonpow alpha(-0.1)
 ```
 
 ## References
 
 Katz, L. (1953). A New Status Index Derived from Sociometric Index. *Psychometrika*, 39-43.
 
+Bonacich, P. (1987). Power and centrality: a family of measures. *American Journal of Sociology* 92(5), 1170-1182.
+
+Bonacich, P. and Lloyd, P. (2001). Eigenvector-like measures of centrality for asymmetric relations. *Social Networks* 23(3), 191-201.
+
 ## Also see
 
-- [nwcloseness](nwcloseness), [nwbetween](nwbetween), [nwdegree](nwdegree), [nwcloseness](nwcloseness), [nwevcent](nwevcent)
+- [nwcloseness](nwcloseness), [nwbetween](nwbetween), [nwdegree](nwdegree), [nwevcent](nwevcent), [nwcentral](nwcentral), [nwprestige](nwprestige)
 
 ---
 
-*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.45.0, 5 December 2026* ([check your installed version](nwversion))

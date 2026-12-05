@@ -22,15 +22,15 @@
 {p2col:{bf:{help nwattime }}}Static graph view of a temporal network at a given time{p_end}
 {p2col:{bf:{help nwbackbone }}}Backbone extraction for valued networks and two-mode projections{p_end}
 {p2col:{bf:{help nwbalance }}}Structural balance of a signed network{p_end}
-{p2col:{bf:{help nwbetween }}}Betweenness centrality{p_end}
+{p2col:{bf:{help nwbetween }}}Betweenness, stress and load centrality{p_end}
 {p2col:{bf:{help nwbridges }}}Find bridges (ties whose removal disconnects the network){p_end}
 {p2col:{bf:{help nwbrokerage }}}Gould-Fernandez brokerage roles{p_end}
 {p2col:{bf:{help nwburt }}}Burt's structural-hole measures{p_end}
 {p2col:{bf:{help nwca }}}Correspondence analysis of the matrix of a network{p_end}
-{p2col:{bf:{help nwcentral }}}Harmonic, stress, load, information, subgraph, alpha and Bonacich power centrality{p_end}
+{p2col:{bf:{help nwcentral }}}Information and subgraph centrality{p_end}
 {p2col:{bf:{help nwclear }}}Clear all networks and variables from memory{p_end}
 {p2col:{bf:{help nwclique }}}Maximal clique enumeration{p_end}
-{p2col:{bf:{help nwcloseness }}}Closeness centrality{p_end}
+{p2col:{bf:{help nwcloseness }}}Closeness and harmonic centrality{p_end}
 {p2col:{bf:{help nwclustering }}}Clustering coefficient (transitivity) of a network{p_end}
 {p2col:{bf:{help nwcoefplot }}}Coefficient plot of network model results{p_end}
 {p2col:{bf:{help nwcohesion }}}Moody-White structural cohesion hierarchy{p_end}
@@ -81,14 +81,13 @@
 {p2col:{bf:{help nwinduced }}}Induced, endogenous and exogenous centrality{p_end}
 {p2col:{bf:{help nwinstall }}}Install the dialogs, menus and the model packages{p_end}
 {p2col:{bf:{help nwissymmetric }}}Check whether a network is symmetric{p_end}
-{p2col:{bf:{help nwkatz }}}Katz-style distance-decay centrality{p_end}
+{p2col:{bf:{help nwkatz }}}Katz and Bonacich power centrality{p_end}
 {p2col:{bf:{help nwkcensus }}}Census of the paths and cycles up to a length{p_end}
 {p2col:{bf:{help nwkcomponents }}}Maximal k-component enumeration{p_end}
 {p2col:{bf:{help nwkcore }}}k-core decomposition{p_end}
 {p2col:{bf:{help nwkeep }}}Keep networks or nodes{p_end}
 {p2col:{bf:{help nwkeepnodes }}}Keep nodes of a network{p_end}
 {p2col:{bf:{help nwkplex }}}Maximal k-plex enumeration{p_end}
-{p2col:{bf:{help nwkrackhardt }}}Krackhardt's measures of hierarchy{p_end}
 {p2col:{bf:{help nwlambda }}}Edge (line) connectivity matrix between all node pairs{p_end}
 {p2col:{bf:{help nwlattice }}}Generate a lattice network{p_end}
 {p2col:{bf:{help nwload }}}Load a network as Stata variables{p_end}
@@ -134,7 +133,6 @@
 {p2col:{bf:{browse "https://nwcommands.org/nwsaom/":nwsaom}}}Stochastic actor-oriented models (SAOM): network and behavior dynamics between observed waves (separate package){p_end}
 {p2col:{bf:{help nwsave }}}Save network data in a file{p_end}
 {p2col:{bf:{browse "https://nwcommands.org/nwsbm/":nwsbm}}}Stochastic block models (SBM, latent block models) for one-mode and two-mode networks (separate package){p_end}
-{p2col:{bf:{help nwsegregation }}}Segregation and homophily indices by group{p_end}
 {p2col:{bf:{help nwset }}}Declare data to be network data{p_end}
 {p2col:{bf:{help nwshared }}}Number of shared neighbors of all pairs of nodes, as a network{p_end}
 {p2col:{bf:{help nwsimilar }}}Generate node similarities{p_end}

@@ -132,15 +132,15 @@
 {p 11 11 2}{bf:{it:Centrality}}{p_end}
 {p2colset 12 35 36 2}
 {p2col:    {bf:{help nw2degree }}}Two-mode (bipartite) degree centrality{p_end}
-{p2col:    {bf:{help nwbetween }}}Betweenness centrality{p_end}
-{p2col:    {bf:{help nwcentral }}}Harmonic, stress, load, information, subgraph, alpha and Bonacich power centrality{p_end}
+{p2col:    {bf:{help nwbetween }}}Betweenness, stress and load centrality{p_end}
+{p2col:    {bf:{help nwcentral }}}Information and subgraph centrality{p_end}
 {p2col:    {bf:{help nwcentrality }}}Node centrality measures{p_end}
-{p2col:    {bf:{help nwcloseness }}}Closeness centrality{p_end}
+{p2col:    {bf:{help nwcloseness }}}Closeness and harmonic centrality{p_end}
 {p2col:    {bf:{help nwdegree }}}Degree centrality and distribution{p_end}
 {p2col:    {bf:{help nwevcent }}}Eigenvector centrality{p_end}
 {p2col:    {bf:{help nwhits }}}Hubs and authorities{p_end}
 {p2col:    {bf:{help nwinduced }}}Induced, endogenous and exogenous centrality{p_end}
-{p2col:    {bf:{help nwkatz }}}Katz-style distance-decay centrality{p_end}
+{p2col:    {bf:{help nwkatz }}}Katz and Bonacich power centrality{p_end}
 {p2col:    {bf:{help nwpagerank }}}PageRank centrality{p_end}
 {p2col:    {bf:{help nwpncent }}}PN centrality of signed networks{p_end}
 {p2col:    {bf:{help nwprestige }}}Prestige: influence domain and proximity prestige{p_end}
@@ -155,7 +155,6 @@
 {p2col:    {bf:{help nwkcomponents }}}Maximal k-component enumeration{p_end}
 {p2col:    {bf:{help nwkcore }}}k-core decomposition{p_end}
 {p2col:    {bf:{help nwkplex }}}Maximal k-plex enumeration{p_end}
-{p2col:    {bf:{help nwkrackhardt }}}Krackhardt's measures of hierarchy{p_end}
 {p2col:    {bf:{help nwnclan }}}Maximal n-clan enumeration{p_end}
 {p2col:    {bf:{help nwnclique }}}Maximal n-clique enumeration{p_end}
 {p2col:    {bf:{help nwsimmelian }}}Simmelian ties{p_end}
@@ -200,7 +199,6 @@
 {p2col:    {bf:{help nwbalance }}}Structural balance of a signed network{p_end}
 {p2col:    {bf:{help nwclustering }}}Clustering coefficient (transitivity) of a network{p_end}
 {p2col:    {bf:{help nwmixing }}}E-I index and mixing table for a categorical node attribute{p_end}
-{p2col:    {bf:{help nwsegregation }}}Segregation and homophily indices by group{p_end}
 
 {marker analysis_paths}{...}
 {p 11 11 2}{bf:{it:Paths, flows and ego networks}}{p_end}

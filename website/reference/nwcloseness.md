@@ -4,12 +4,12 @@ parent: "Core command reference"
 grand_parent: "Packages and reference"
 nav_exclude: true
 search_exclude: false
-description: "Closeness centrality"
+description: "Closeness and harmonic centrality"
 ---
 
 # `nwcloseness`
 
-Closeness centrality
+Closeness and harmonic centrality
 
 ## Syntax
 
@@ -27,14 +27,17 @@ force
 binary
 twomode
 onemode
-legacy]
+legacy
+harm:onic
+rev:erse
+stand:ardize]
 ```
 
 | | |
 |---|---|
 | `unconnected(#\|max)` | defines the length of the (non-existent) path between two unconnected nodes |
 | `legacy` | on an unconnected network, use (nodes - 1) / farness instead of the number of reachable nodes / farness |
-| `generate`(*`var1 var2 var3`*) | **Required.** Exactly 3 variable names to save closeness, farness and nearness scores, in that order |
+| `generate`(*`var1 var2 var3`*) | **Required.** Exactly 3 variable names to save closeness, farness and nearness scores, in that order; with `harmonic` exactly 1 name |
 | `sym` | on a directed network, symmetrize first: a tie counts in both directions with the larger of its two values |
 | `nosym` | the default and accepted for backward compatibility: distances follow the direction of the ties |
 | `replace` | overwrite existing *var1, var2, var3*; required if they already exist |
@@ -43,6 +46,9 @@ legacy]
 | `binary` | Ignore the tie values of a valued network (by default they are used) |
 | `twomode` | Two-mode network: the default; accepted as a synonym of the default (closeness is the smallest possible farness of a node of its mode divided by its farness, Borgatti and Everett 1997) |
 | `onemode` | Two-mode network: the closeness of the bipartite graph read as a one-mode graph, without the normalisation of Borgatti and Everett |
+| `harm:onic` | calculate harmonic centrality, the sum of 1 / distance to the other nodes, instead of closeness; `generate()` takes one name |
+| `rev:erse` | `harmonic`, directed network: the distances to the node instead of the distances from it |
+| `stand:ardize` | `harmonic`: divide by the number of nodes minus 1 |
 
 ## Description
 
@@ -61,6 +67,14 @@ with: *dist_ik* being the length of the shortest path from node *i* to node *k* 
 Closeness as defined above ((nodes - 1) / farness) is only defined for a connected network. When the network is unconnected (or, for a directed network, not strongly connected) the command prints a warning and, as in R's igraph, takes the sum of the distances over the nodes that *i* can reach and divides the *number of those nodes* by it: *closeness_i = reach_i / farness_i*. This equals the formula above for a connected network and never exceeds 1. Farness and nearness are the plain sum of finite distances and its inverse. A node that reaches no other node gets a missing closeness. Option **legacy** returns (nodes - 1) / farness, which can exceed 1 on an unconnected network. Scores based on all (nodes - 1) other nodes can also be obtained when option **unconnected()** is specified. Any integer value can be choosen; **unconnected(max)** assigns non-existent paths a length based on the longest shortest path length observed in the network (plus one) (see [nwgeodesic](nwgeodesic)).
 
 `generate()` is required and must always give exactly 3 names (*var1 var2 var3*, for closeness, farness and nearness respectively). Existing Stata variables *var1, var2, var3* require option **replace** to be overwritten. In case, closeness centrality is calculated for *z* networks at the same time (e.g. ** nwcloseness glasgow1 glasgow2, generate(clo far near)**), the command appends the number of the network to each name: *var11, var21, var31* for the first network, *var12, var22, var32* for the second, and so on (e.g. *clo1, far1, near1, clo2, far2, near2*).
+
+## Harmonic centrality
+
+Option `harmonic` replaces closeness, farness and nearness by one score, the harmonic centrality of Marchiori and Latora (2000) and Boldi and Vigna (2014):
+
+- *harmonic_i = sum(1 / dist_ik), over all k other than i*
+
+with 1 / infinity = 0 for a node that *i* cannot reach, so that the score is defined on a network that is not connected, where closeness needs a rule for the missing paths. The numbers equal `igraph::harmonic_centrality`. `standardize` divides by the number of nodes minus 1 (*normalized = TRUE*); a directed network follows the direction of the ties, `reverse` turns them around (igraph *mode = "in"*) and `sym` symmetrizes first. On a valued network the distance of a step is 1 / value^alpha, with `alpha(#)` as for closeness (the only *geodesic_option* that `harmonic` takes; `binary` counts steps); this equals igraph with the weights 1 / value^alpha. A node without ties scores 0. `generate()` takes one name; for *z* networks the number of the network is appended as for closeness. The options `twomode`, `onemode`, `legacy` and `unconnected()` do not apply, and a two-mode network is refused with error 6088 (project it with [nw2project](nw2project) first). The search runs in Mata from every node (about 5 million tie visits per second; a valued network uses a plain distance scan and is refused above 5,000 nodes unless `force` or `binary` is given).
 
 ## Valued networks of any size
 
@@ -82,12 +96,19 @@ A network of 100,000 nodes with 10 ties per node needs about 0.6 GB. When the es
 . nwwebuse gang, nwclear
 . nwcloseness gang, generate(_closeness _farness _nearness)
 . sum _closeness _farness _nearness
+. nwcloseness gang, harmonic generate(_harmonic) standardize
 ```
+
+## References
+
+Boldi, P. and Vigna, S. (2014). Axioms for centrality. *Internet Mathematics* 10(3-4), 222-262.
+
+Marchiori, M. and Latora, V. (2000). Harmony in the small-world. *Physica A* 285, 539-546.
 
 ## Also see
 
-- [nwgeodesic](nwgeodesic), [nwpath](nwpath), [nwgeodesic](nwgeodesic), [nwbetween](nwbetween), [nwdegree](nwdegree), [nwevcent](nwevcent), [nwkatz](nwkatz)
+- [nwgeodesic](nwgeodesic), [nwpath](nwpath), [nwbetween](nwbetween), [nwdegree](nwdegree), [nwevcent](nwevcent), [nwkatz](nwkatz), [nwcentral](nwcentral), [nwprestige](nwprestige)
 
 ---
 
-*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.45.0, 5 December 2026* ([check your installed version](nwversion))

@@ -76,7 +76,7 @@ The numbers follow `sna::kpath.census` and `sna::kcycle.census` in R (Butts, 200
 
 ## Also see
 
-- [nwtriads](nwtriads), [nwdyads](nwdyads), [nwpath](nwpath), [nwkcore](nwkcore), [nwkrackhardt](nwkrackhardt)
+- [nwtriads](nwtriads), [nwdyads](nwdyads), [nwpath](nwpath), [nwkcore](nwkcore), [nwsummarize](nwsummarize)
 
 ---
 

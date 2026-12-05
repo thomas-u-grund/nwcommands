@@ -173,7 +173,5 @@ f nwhits.sthlp
 f nwmds.sthlp
 f nwca.sthlp
 f nwcentral.sthlp
-f nwkrackhardt.sthlp
 f nwprestige.sthlp
 f nwkcensus.sthlp
-f nwsegregation.sthlp

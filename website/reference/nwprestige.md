@@ -35,6 +35,8 @@ silent]
 
 `nwprestige` calculates measures of the prestige of the nodes of a directed network: how many nodes can reach a node, and how closely. The in-degree is the `indegree` prestige of `sna::prestige` and is given by [nwdegree](nwdegree); the eigenvector prestige is the eigenvector centrality of the reversed ties ([nwevcent](nwevcent)). This command adds the other measures of `sna::prestige`. A node *i* reaches node *j* if there is a directed path from *i* to *j*; the nodes that reach *j* are its influence domain. Ties from a node to itself are ignored, and a tie is present when its value is not 0.
 
+Prestige is the family of measures of the nodes that are reached, where centrality measures what a node reaches, so that `nwprestige` does not repeat a command that exists. [nwcloseness](nwcloseness) takes the distances from the node to the nodes it reaches, over all of them; the proximity prestige takes the distances from the nodes that reach it, and counts the size of that influence domain, which closeness does not give. [nwpagerank](nwpagerank) needs a damping factor strictly below 1 (a random jump to any node); **eigrow** is the stationary distribution of the undamped walk and is refused where that is not unique. **indrow** and **eigrow** divide every row of the matrix by its sum first, which [nwdegree](nwdegree) and [nwevcent](nwevcent) do not do.
+
 - **domain** --- the size of the influence domain: the number of other nodes that reach the node (`cmode = "domain"`)
 - **proximity** --- proximity prestige as `sna::prestige` calculates it (`cmode = "domain.proximity"`): the squared size of the influence domain over the sum of the distances from the nodes of the domain to the node times *n* - 1. In `sna` a node that some other node cannot reach has the score 0; the score is positive only for a node that all other nodes can reach, and then equals (*n* - 1) over the sum of the distances to it
 - **lin** --- proximity prestige of Lin (1976) as the textbook gives it: the same formula but over the influence domain only, so that a node reached by some of the nodes has a positive score and a node that nobody reaches has 0
@@ -81,7 +83,7 @@ The numbers follow `sna::prestige` in R (Butts, 2008, *Journal of Statistical So
 
 ## Also see
 
-- [nwdegree](nwdegree), [nwevcent](nwevcent), [nwpagerank](nwpagerank), [nwhits](nwhits), [nwcloseness](nwcloseness), [nwkrackhardt](nwkrackhardt)
+- [nwdegree](nwdegree), [nwevcent](nwevcent), [nwpagerank](nwpagerank), [nwhits](nwhits), [nwcloseness](nwcloseness), [nwsummarize](nwsummarize)
 
 ---
 

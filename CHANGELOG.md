@@ -6,19 +6,20 @@ versions follow [Semantic Versioning](https://semver.org/). The model families h
 
 ## [3.45.0] - 2026-12-05
 
-**Summary.** Five new commands for centrality, hierarchy, prestige, path and cycle counts and segregation, and four more file formats for `nwimport` and `nwexport`. The numbers of the new commands agree with the R packages igraph, sna and netseg (largest difference 1e-13). No result of an existing command changes.
+**Summary.** New centrality, hierarchy, prestige, path and cycle-count and segregation measures (three new commands, the rest options of existing ones), and four more file formats for `nwimport` and `nwexport`. The numbers of the new commands agree with the R packages igraph, sna and netseg (largest difference 1e-13). No result of an existing command changes.
 
 ### Added
 
-- `nwcentral` gives the harmonic, stress, load, information (Stephenson-Zelen), subgraph, alpha and Bonacich power centrality of each node (`measure()`; negative beta is allowed for Bonacich power), for directed, valued and disconnected networks. The numbers follow igraph (`harmonic_centrality`, `subgraph_centrality`, `alpha_centrality`) and sna (`stresscent`, `loadcent`, `infocent`, `bonpow`). `nwkatz, walks` gives the same numbers as alpha centrality.
-- `nwkrackhardt` gives Krackhardt's measures of hierarchy (connectedness, hierarchy, efficiency, LUBness); `nwprestige` gives the influence domain, proximity prestige and the row-normalised in-degree and eigenvector prestige; `nwkcensus` counts the paths and cycles of each length, in total and through each node.
-- `nwsegregation` gives the segregation and homophily indices of the R package netseg (Freeman, Gupta-Ash, the odds ratio of within-group ties, the segregation matrix index, Coleman) and the spectral segregation index of each node.
+- `nwcloseness` has the option `harmonic` (harmonic centrality, as `igraph::harmonic_centrality`; also `reverse` and `standardize`). `nwbetween` has the option `type(stress|load)` (stress and load centrality, as `sna::stresscent` and `sna::loadcent`). `nwkatz` has the option `bonpow` (Bonacich power centrality, negative alpha allowed, as `sna::bonpow`); `nwkatz, walks` gives alpha centrality, as `igraph::alpha_centrality`.
+- New command `nwcentral`: information (Stephenson-Zelen, as `sna::infocent`) and subgraph centrality (as `igraph::subgraph_centrality`).
+- New command `nwprestige`: influence-domain, proximity and row-normalised prestige (as `sna::prestige`). New command `nwkcensus`: counts of the paths and cycles of each length, in total and through each node (as `sna::kpath.census` and `kcycle.census`).
+- `nwsummarize` has the option `krackhardt`: Krackhardt's connectedness, hierarchy, efficiency and LUBness (as sna). `nwmixing` has the options `index()` (Freeman, Gupta-Ash, odds ratio of within-group ties, segregation matrix index, Coleman; as the R package netseg) and `generate()` (the spectral segregation index of each node).
 - `nwexport` writes GraphML, GEXF, Graphviz DOT and VNA files; the new option `attributes()` chooses the node variables that are written. `nwimport` reads GraphML, GEXF and VNA files (namespaces, character entities, attribute types and defaults, edge weights, the directed flag); node variables become data variables. The files agree with igraph, rgexf and xucinet in both directions.
 - Every new command has a dialog box and a menu entry.
 
 ### Fixed
 
-- The dialog of `nwegotie` has a label without the stray "=" at its end.
+- The dialog of `nwegotie` has a label without the stray "=" at its end. The name-option test lists the commands of 3.44.0.
 
 ## [3.44.0] - 2026-12-05
 

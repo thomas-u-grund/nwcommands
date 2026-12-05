@@ -4,12 +4,12 @@ parent: "Core command reference"
 grand_parent: "Packages and reference"
 nav_exclude: true
 search_exclude: false
-description: "Betweenness centrality"
+description: "Betweenness, stress and load centrality"
 ---
 
 # `nwbetween`
 
-Betweenness centrality
+Betweenness, stress and load centrality
 
 ## Syntax
 
@@ -28,7 +28,8 @@ alpha(real)
 force
 binary
 twomode
-onemode]
+onemode
+type(type)]
 ```
 
 | | |
@@ -45,6 +46,7 @@ onemode]
 | `binary` | Ignore the tie values of a valued network (by default they are used) |
 | `twomode` | Two-mode network: the default; accepted as a synonym of the default (betweenness divided by the largest value a node of its mode can reach, Borgatti and Everett 1997; `standardize` is this standardisation on a two-mode network) |
 | `onemode` | Two-mode network: the betweenness of the bipartite graph read as a one-mode graph, not divided by the largest possible value (`standardize` then divides as for any graph) |
+| `type(type)` | **betweenness** (the default), **stress** or **load**: the path-counting centrality to calculate |
 
 ## Description
 
@@ -70,12 +72,24 @@ The stored result **r(bw_central)** is Freeman's betweenness centralization, com
 
 `generate()` is required and names the Stata variable to hold the result (pass `replace` to allow overwriting an existing variable of that name). When betweenness centrality is calculated for more than one network at the same time (e.g. **nwbetween glasgow1 glasgow2, generate(bw)**), the command generates one variable per network, named *varname_netname* (e.g. *bw_glasgow1*, *bw_glasgow2*).
 
+## Stress and load centrality
+
+`type(stress)` and `type(load)` calculate two other centralities of the shortest paths, with the options and the variable naming of betweenness.
+
+**stress**. The number of shortest paths between other pairs of nodes that run through the node (Shimbel 1953; `sna::stresscent`). Every shortest path counts once, so a pair of nodes with several shortest paths adds each of them; the ends of a path do not count. A directed network counts ordered pairs, an undirected network unordered pairs.
+
+**load**. The load of Goh, Kahng and Kim (2001) as in `sna::loadcent`: every node sends one packet to every node it can reach; at each node on the way the packets split in equal shares among the predecessors on shortest paths, so that load, unlike stress, shares a pair of nodes with several shortest paths out in fractions. As `sna::loadcent` counts it, the packets sent and received by the node itself are included, and every node holds one packet of its own: a node without ties has load 1, and in an undirected network every pair is counted in both directions.
+
+Both use the shortest paths of the network without tie values (as `sna` does; a valued network is read as binary and the output says so), follow the direction of the ties on a directed network (`sym` symmetrizes first), and read missing ties as 0. The options `standardize`, `weighted`, `twomode` and `onemode` belong to betweenness and are refused with `type(stress)` and `type(load)`; a two-mode network is refused with error 6088 (project it with [nw2project](nw2project) first); `r(bw_central)` is stored for betweenness only. The searches run in Mata (about 3 million tie visits per second for stress and 2 million for load): a network with 2,000 nodes and 10 ties per node takes about 13 and 17 seconds, and the time guard stops a longer run unless `force` is given.
+
 ## Examples
 
 ```stata
 . nwwebuse gang, nwclear
 . nwbetween gang, generate(_between)
 . sum _between
+. nwbetween gang, type(stress) generate(_stress)
+. nwbetween gang, type(load) generate(_load)
 ```
 
 ## Performance
@@ -99,12 +113,16 @@ Betweenness needs one shortest-path search from every node, so the time grows wi
 
 Brandes, U. (2001). A faster algorithm for betweenness centrality. *Journal of Mathematical Sociology* 25, 163-177.
 
+Goh, K.-I., Kahng, B. and Kim, D. (2001). Universal behavior of load distribution in scale-free networks. *Physical Review Letters* 87, 278701.
+
+Shimbel, A. (1953). Structural parameters of communication networks. *Bulletin of Mathematical Biophysics* 15, 501-507.
+
 Opsahl, T., Agneessens, F. and Skvoretz, J. (2010). Node centrality in weighted networks: Generalizing degree and shortest paths. *Social Networks* 32 (3), 245-251.
 
 ## Also see
 
-- [nwpath](nwpath), [nwgeodesic](nwgeodesic), [nwcloseness](nwcloseness), [nwkatz](nwkatz), [nwdegree](nwdegree), [nwcloseness](nwcloseness), [nwevcent](nwevcent)
+- [nwpath](nwpath), [nwgeodesic](nwgeodesic), [nwcloseness](nwcloseness), [nwkatz](nwkatz), [nwdegree](nwdegree), [nwevcent](nwevcent), [nwcentral](nwcentral), [nwprestige](nwprestige)
 
 ---
 
-*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.45.0, 5 December 2026* ([check your installed version](nwversion))

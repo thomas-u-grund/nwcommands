@@ -133,7 +133,7 @@ See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands
 
 {title:Also see}
 
-	{help nwdegree}, {help nwevcent}, {help nwpagerank}, {help nwhits}, {help nwcloseness}, {help nwkrackhardt}
+	{help nwdegree}, {help nwevcent}, {help nwpagerank}, {help nwhits}, {help nwcloseness}, {help nwsummarize}
 
 {hline}
 {pstd}{it:nwcommands version 3.45.0, 5 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
