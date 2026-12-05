@@ -54,6 +54,7 @@ search_exclude: false
 - **[nwappend](nwappend)** --- Append a network dataset
 - **[nwexport](nwexport)** --- Export a network as a Pajek, UCINET, GML, GraphML, GEXF, DOT, VNA or edge list file
 - **[nwfromedge](nwfromedge)** --- Import network data from an edge list
+- **[nwfromego](nwfromego)** --- Network of egocentric survey data: ego, alter and alter-alter tables
 - **[nwimport](nwimport)** --- Import a network from a Pajek, UCINET, GML, GraphML, GEXF, VNA or edge list file
 - **[nwnetworkdata](nwnetworkdata)** --- Import the networks of the R package networkdata (Schoch) from GitHub
 - **[nwsave](nwsave)** --- Save network data in a file
@@ -218,7 +219,7 @@ search_exclude: false
 - ***Other analysis tools***
 
 - **[nwcontext](nwcontext)** --- Create a context variable
-- **[nwdiffuse](nwdiffuse)** --- Diffusion and contagion on a network: exposure, thresholds, adoption curve, hazard data, simulation
+- **[nwdiffuse](nwdiffuse)** --- Diffusion and contagion on a network: exposure, thresholds, adoption curve, hazard data, simulation of diffusion and SIR/SIS epidemics
 - **[nwnode](nwnode)** --- Check whether a node exists in a network
 - **[nwturnover](nwturnover)** --- Tie turnover/stability between two waves of the same network
 - **[nwvalue](nwvalue)** --- Return a tie value

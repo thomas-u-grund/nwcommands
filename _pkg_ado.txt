@@ -222,3 +222,4 @@ f nwca.ado
 f nwcentral.ado
 f nwprestige.ado
 f nwkcensus.ado
+f nwfromego.ado

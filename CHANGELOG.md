@@ -4,6 +4,15 @@ All notable changes to the nwcommands core package. The format follows [Keep a C
 versions follow [Semantic Versioning](https://semver.org/). The model families have their own packages and changelogs
 (`nwsaom`, `nwergm`, `nwdynam`, `nwrem`, `nwalaam`, `nwsbm`, `nwlsm`).
 
+## [3.46.0] - 2026-12-05
+
+**Summary.** SIR and SIS epidemics on networks, and networks from egocentric survey data. Purely additive: nothing that existed changes, and the results of the existing models of `nwdiffuse` are identical.
+
+### Added
+
+- `nwdiffuse simulate` has the new models `sir` and `sis` (epidemics with recovery on a network: `beta()`, `gamma()`, `recovery()`, `state()`), the option `reps()` (mean curve and 10th to 90th percentile band over replications) and the option `plot` with `name()`, `saving()` and `export()` for the epidemic curve. The mean curves agree with the exact expectations of the discrete-time model, and final size and peak with `igraph::sir`.
+- New command `nwfromego` makes one network from the tables of an egocentric survey (egos, alters and alter-alter ties, in the layout of the R package egor), with a node for each alter and, with `includeego`, for each ego. The commands for ego networks (`nwego`, `nwegocomp`, `nwegosim`, `nwburt`) then give the statistics of egor's `ego_density`, `composition`, `comp_ei`, `alts_diversity_count`, `alts_diversity_entropy` and `ego_constraint` on the rows of the egos; the numbers agree with egor to 1e-6 or better.
+
 ## [3.45.1] - 2026-12-05
 
 **Summary.** Patch: `nwcentral` without a network name.

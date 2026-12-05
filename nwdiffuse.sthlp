@@ -7,7 +7,7 @@
 {title:Title}
 
 {p2colset 9 23 25 2}{...}
-{p2col :nwdiffuse {hline 2}}Diffusion and contagion on a network: exposure, thresholds, adoption curve, hazard data, simulation{p_end}
+{p2col :nwdiffuse {hline 2}}Diffusion and contagion on a network: exposure, thresholds, adoption curve, hazard data, simulation of diffusion and SIR/SIS epidemics{p_end}
 {p2colreset}{...}
 
 
@@ -284,4 +284,4 @@ See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands
 {p_end}
 
 {hline}
-{pstd}{it:nwcommands version 3.45.1, 5 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.46.0, 5 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

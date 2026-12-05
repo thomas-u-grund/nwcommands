@@ -30,6 +30,7 @@ complete syntax is in each package's own Stata help (`help nwsaom` etc.).
 - [`nwappend`](nwappend) --- Append a network dataset
 - [`nwexport`](nwexport) --- Export a network as a Pajek, UCINET, GML, GraphML, GEXF, DOT, VNA or edge list file
 - [`nwfromedge`](nwfromedge) --- Import network data from an edge list
+- [`nwfromego`](nwfromego) --- Network of egocentric survey data: ego, alter and alter-alter tables
 - [`nwimport`](nwimport) --- Import a network from a Pajek, UCINET, GML, GraphML, GEXF, VNA or edge list file
 - [`nwsave`](nwsave) --- Save network data in a file
 - [`nwset`](nwset) --- Declare data to be network data
@@ -184,7 +185,7 @@ complete syntax is in each package's own Stata help (`help nwsaom` etc.).
 ### Other analysis tools
 
 - [`nwcontext`](nwcontext) --- Create a context variable
-- [`nwdiffuse`](nwdiffuse) --- Diffusion and contagion: exposure, thresholds, adoption curve, hazard data, simulation
+- [`nwdiffuse`](nwdiffuse) --- Diffusion and contagion on a network: exposure, thresholds, adoption curve, hazard data, simulation of diffusion and SIR/SIS epidemics
 - [`nwnode`](nwnode) --- Check whether a node exists in a network
 - [`nwturnover`](nwturnover) --- Tie turnover/stability between two waves of the same network
 - [`nwvalue`](nwvalue) --- Return a tie value

@@ -820,6 +820,7 @@ program nwinstall_menu
 	window menu append item "Import and Export" "Append network dataset" "db nwappend"
 	window menu append item "Import and Export" "Export network as Pajek or Ucinet file" "db nwexport"
 	window menu append item "Import and Export" "Import network data from an edge list" "db nwfromedge"
+	window menu append item "Import and Export" "Network of egocentric survey data" "db nwfromego"
 	window menu append item "Import and Export" "Import network" "db nwimport"
 	window menu append item "Import and Export" "Save network data in file" "db nwsave"
 	window menu append item "Import and Export" "Declare data to be network data" "db nwset"
