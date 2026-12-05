@@ -4,12 +4,12 @@ parent: "Core command reference"
 grand_parent: "Packages and reference"
 nav_exclude: true
 search_exclude: false
-description: "Diffusion and contagion on a network: exposure, thresholds, adoption curve, hazard data, simulation"
+description: "Diffusion and contagion on a network: exposure, thresholds, adoption curve, hazard data, simulation of diffusion and SIR/SIS epidemics"
 ---
 
 # `nwdiffuse`
 
-Diffusion and contagion on a network: exposure, thresholds, adoption curve, hazard data, simulation
+Diffusion and contagion on a network: exposure, thresholds, adoption curve, hazard data, simulation of diffusion and SIR/SIS epidemics
 
 ## Syntax
 
@@ -18,7 +18,7 @@ nwdiffuse exposure [netlist], when gen:erate(stub) | cou:nt(stub) [options]
 nwdiffuse threshold [netlist], when gen:erate(newvar) | cou:nt(newvar) [options]
 nwdiffuse curve [netname], when [graph plot[(cumulative|new|both)] mat:rix(name) silent name(string) saving(filename) export(filename[, options]) twoway_options]
 nwdiffuse long [netlist], when clear [keep(varlist) lag(#) options]
-nwdiffuse simulate [netlist], model(cascade|threshold|fraction) gen:erate(newvar) [simulation options]
+nwdiffuse simulate [netlist], model(cascade|threshold|fraction|sir|sis) gen:erate(newvar) [simulation options]
 where when says who adopts when, either
 toa(varname) the period of adoption of each node, a whole number; missing if the node never adopts, or
 adopt(varlist) one 0/1 variable for each period (in the order of the periods): 1 once the node has adopted.
@@ -36,15 +36,24 @@ adopt(varlist) one 0/1 variable for each period (in the order of the periods): 1
 | `model(cascade)` | independent cascade; needs `prob(#)` |
 | `model(threshold)` | adopt when at least `threshold(#)` neighbours have adopted (or at least the value of `thresholdvar()`) |
 | `model(fraction)` | adopt when the share of adopting neighbours is at least `threshold(#)`, a number in (0,1] (or `thresholdvar()`) |
+| `model(sir)` | epidemic with recovery (susceptible, infectious, recovered); needs `beta()` and `gamma()` |
+| `model(sis)` | epidemic in which a recovered node is susceptible again; needs `beta()` and `gamma()` |
 | `prob(#)` | probability that an adopter passes the behaviour on along one tie, per step |
 | `thr:eshold(#)` | threshold of all nodes |
 | `thresholdv:ar(varname)` | threshold of each node |
 | `ns:eeds(#)` | number of initial adopters, drawn at random |
 | `seedv:ar(varname)` | 0/1 variable that marks the initial adopters |
+| `beta(#)` | `sir`, `sis`: probability that one infectious neighbour infects a susceptible node in a step; in (0,1] |
+| `gamma(#)` | `sir`, `sis`: probability that an infectious node recovers in a step; in [0,1] |
+| `rec:overy(newvar)` | `sir`, `sis`: period of recovery (of the last recovery with `sis`) |
+| `reps(#)` | `sir`, `sis`: number of replications; default 1 |
+| `plot`[`(counts\|proportion)`] | `sir`, `sis`: draw the epidemic curve |
+| `name(string)`, `sav:ing(filename)`, `exp:ort(filename[, options])` | name, save or export the graph; need `plot` |
+| `state(newvar)` | `sir`, `sis`: state at the end: 0 susceptible, 1 infectious, 2 recovered |
 | `sp:ont(#)` | probability that a node adopts spontaneously in a step, independent of the network; default 0 |
 | `steps(#)` | number of steps; default 20 |
 | `seed(#)` | random-number seed |
-| `valued`, `incoming`, `self`, `replace` | as above |
+| `valued`, `incoming`, `self`, `replace` | as above; `valued` has no effect with `sir` and `sis` |
 
 ## Description
 
@@ -63,8 +72,11 @@ adopt(varlist) one 0/1 variable for each period (in the order of the periods): 1
 - `cascade`: independent cascade. A node that adopted in the previous period passes the behaviour on to each of its (not yet adopted) neighbours with probability `prob()`, once; it never tries again. A node influenced by *c* such neighbours adopts with probability 1-(1-`prob()`)^*c*. Tie values are ignored.
 - `threshold`: a node adopts when the number of its adopting neighbours (the sum of tie values with `valued`) reaches its threshold.
 - `fraction`: a node adopts when the share of its adopting neighbours reaches its threshold. A node without neighbours never adopts this way.
+- `sir`, `sis`: epidemic. The nodes marked as initial adopters are infectious in period 1. In each step every susceptible node is infected by each infectious neighbour independently with probability `beta()`, so by *c* infectious neighbours with probability 1-(1-`beta()`)^*c*, and every node that was infectious in the previous period recovers with probability `gamma()`. The two happen at the same time, so a node infected in a step cannot recover in it and a node that recovers in a step infects nobody in it. With `sir` a recovered node is immune; with `sis` it is susceptible again and can be infected again from the next step on. Tie values are ignored. `generate()` holds the period of the (first) infection, seeds 1; `recovery()` the period of recovery (with `sis` of the last one; missing if the node never recovered) and `state()` the state after the last step. The counts of susceptible, infectious and recovered nodes in every period are in `r(curve)`; after the epidemic has died out the last row is repeated up to `steps()`. An epidemic of `sir` ends when nobody is infectious; set `steps()` large enough. With the default direction a node is infected by the nodes it has ties to; give `incoming` for infection along the direction of the ties, from the sender of a tie to its receiver, as `igraph::sir()` does for a directed graph.
 
-With `spont()`, every node that has not adopted also adopts with that probability in each step, apart from the network. The simulation stops early when nobody can adopt any more (no new adopters and `spont()` = 0 on a single network). The default direction is that a node is influenced by the nodes it has ties to, as in `exposure`; `incoming` reverses it.
+`reps(#)` (with `sir` and `sis`) runs the epidemic *#* times, with new random seed nodes in every run when `nseeds()` is given; the variables and the single-run results (`r(adopters)`, `r(peak)` and so on) are those of the last run, `r(curve)` is the *mean* of the counts over the runs and `r(curve_lo)` and `r(curve_hi)` are their 10th and 90th percentiles (nearest rank) in every period; `r(mean_adopters)` and `r(mean_peak)` are the means of the final size and of the peak.
+
+With `spont()`, every node that has not adopted also adopts with that probability in each step, apart from the network (with `sir` and `sis` every susceptible node becomes infected). The simulation stops early when nobody can adopt any more (no new adopters and `spont()` = 0 on a single network). The default direction is that a node is influenced by the nodes it has ties to, as in `exposure`; `incoming` reverses it.
 
 ## Graph of the curve
 
@@ -77,12 +89,15 @@ With `spont()`, every node that has not adopted also adopts with that probabilit
 . generate toa = cond(smoke1 > 1, 1, cond(smoke2 > 1, 2, cond(smoke3 > 1, 3, .)))
 . nwdiffuse curve, toa(toa) plot export(curve.png, width(1200))
 ```
+`nwdiffuse simulate` with `model(sir)` or `model(sis)` and `plot` draws the epidemic curve: the numbers of susceptible, infectious and recovered nodes (with `sis` susceptible and infectious nodes) in every period as lines, with `plot(proportion)` their shares of all nodes; the infectious share of a `sis` epidemic is its prevalence. With `reps()` larger than 1 the lines are the means over the runs and each line has a band from the 10th to the 90th percentile. `name()`, `saving()`, `export()` and the other graph options work as for `curve`: the graph stays unnamed when `name()`, `saving()` and `export()` are all absent, a graph of the same name is replaced, other `twoway` options come last, and they all need `plot`. Plotting changes no result, variable or stored value.
 
 ## Remarks
 
 **Agreement with netdiffuseR.** Exposure (share and count, binary and valued, outgoing and incoming, with and without self, static and changing networks, with lags) and thresholds equal the results of `exposure()` and `threshold()` of netdiffuseR 1.25.1 to 9 digits on the test networks. Deviations: netdiffuseR takes the adoption times from a `diffnet` object and can weight exposure by node attributes, use structural-equivalence weights or group-wise exposure; `nwdiffuse` does not. With a lag, netdiffuseR (and so `nwdiffuse`) uses the network of the lagged period as well. The simulations are not a port of `rdiffnet()`; they implement the textbook models stated above.
 
-**Limits.** The network is held as a dense matrix, so the commands are meant for networks up to a few thousand nodes (memory grows with the square of the number of nodes, and with one matrix for each period when the network changes). Exposure variables use one variable for each period. The time of adoption must be known exactly (no interval censoring); adoption cannot be undone (no recovery or forgetting); a node must not adopt before `t0()`.
+**Agreement with R for `sir` and `sis`.** The mean numbers of susceptible, infectious and recovered nodes in every period equal the exact expectations of the discrete-time model on a small network (computed over all states of the chain) within Monte Carlo error. Final size and peak of an `sir` epidemic equal those of `sir()` of the R package igraph (continuous time, rates *b* and *g*) on the same 30-node network within Monte Carlo error when the step is small: `beta()` = 1-exp(-*b*h) and `gamma()` = 1-exp(-*g*h) with h = 0.02. The model is in discrete time, so a step is not a unit of time; for larger probabilities final size and peak differ from the continuous-time model, and the infection and recovery of one node in the same step are independent.
+
+**Limits.** The network is held as a dense matrix, so the commands are meant for networks up to a few thousand nodes (memory grows with the square of the number of nodes, and with one matrix for each period when the network changes). Exposure variables use one variable for each period. The time of adoption must be known exactly (no interval censoring); adoption cannot be undone except in `model(sir)` and `model(sis)`; a node must not adopt before `t0()`.
 
 ## Examples
 
@@ -105,6 +120,15 @@ Hazard model of adoption with lagged exposure
 . logit adopt exposure i.period
 . restore
 ```
+Simulate an epidemic with recovery
+
+```stata
+. nwrandom 200, prob(0.03) name(rnd) undirected
+. nwdiffuse simulate rnd, model(sir) beta(0.2) gamma(0.1) nseeds(3) seed(1) steps(200) generate(t_inf) recovery(t_rec) state(st)
+. matrix list r(curve)
+. nwdiffuse simulate rnd, model(sir) beta(0.2) gamma(0.1) nseeds(3) seed(1) steps(150) reps(100) generate(t_inf) replace plot export(sir.png, width(1000))
+. nwdiffuse simulate rnd, model(sis) beta(0.2) gamma(0.4) nseeds(5) seed(1) steps(100) generate(t_inf) replace plot(proportion) title(SIS epidemic)
+```
 Simulate an independent cascade and a threshold model on a random network
 
 ```stata
@@ -116,7 +140,7 @@ Simulate an independent cascade and a threshold model on a random network
 
 ## Stored results
 
-All subcommands store the scalars `r(n)` (nodes) where applicable. `exposure`: `r(t0)`, `r(t1)`, `r(periods)`, `r(lag)`. `threshold`: `r(N)` (adopters with a threshold), `r(mean)`, `r(lag)`. `curve`: `r(t0)`, `r(t1)`, `r(adopters)`, matrix `r(curve)` (columns period, adopters, proportion, rate, new). `long`: `r(rows)`, `r(events)`, `r(lag)`. `simulate`: `r(adopters)`, `r(share)`, `r(lastperiod)`, `r(model)`.
+All subcommands store the scalars `r(n)` (nodes) where applicable. `exposure`: `r(t0)`, `r(t1)`, `r(periods)`, `r(lag)`. `threshold`: `r(N)` (adopters with a threshold), `r(mean)`, `r(lag)`. `curve`: `r(t0)`, `r(t1)`, `r(adopters)`, matrix `r(curve)` (columns period, adopters, proportion, rate, new). `long`: `r(rows)`, `r(events)`, `r(lag)`. `simulate`: `r(adopters)`, `r(share)`, `r(lastperiod)`, `r(model)`; with `sir` and `sis` also `r(beta)`, `r(gamma)`, `r(peak)` (largest number of infectious nodes), `r(peakperiod)` (the first period with it) and the matrix `r(curve)` (columns period, S, I, R; one row for each period up to `steps()`+1). `r(adopters)` is the number of nodes ever infected. With `reps()` larger than 1: `r(reps)`, `r(mean_adopters)`, `r(mean_peak)`, and the matrices `r(curve_lo)` and `r(curve_hi)` (same layout); `r(curve)` is then the mean over the runs and the single-run scalars are those of the last run.
 
 ## References
 
@@ -125,6 +149,10 @@ Valente, T. W. 1995. *Network Models of the Diffusion of Innovations*. Cresskill
 Vega Yon, G. G., and T. W. Valente. 2021. netdiffuseR: Analysis of diffusion and contagion processes on networks. R package. browse "https://CRAN.R-project.org/package=netdiffuseR"
 
 Granovetter, M. 1978. Threshold models of collective behavior. *American Journal of Sociology* 83: 1420-1443.
+
+Csardi, G., and T. Nepusz. 2006. The igraph software package for complex network research. *InterJournal Complex Systems* 1695.
+
+Keeling, M. J., and P. Rohani. 2008. *Modeling Infectious Diseases in Humans and Animals*. Princeton, NJ: Princeton University Press.
 
 Kempe, D., J. Kleinberg, and E. Tardos. 2003. Maximizing the spread of influence through a social network. *Proceedings of the 9th ACM SIGKDD*: 137-146.
 
@@ -135,4 +163,4 @@ Kempe, D., J. Kleinberg, and E. Tardos. 2003. Maximizing the spread of influence
 
 ---
 
-*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.46.0, 5 December 2026* ([check your installed version](nwversion))

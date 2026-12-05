@@ -10,7 +10,7 @@ program nwdiffuse, rclass
 	capture noisily nwdiffuse_`sub' `0'
 	local rc = _rc
 	return add
-	foreach m in __nwdif_toa __nwdif_G __nwdif_C __nwdif_share __nwdif_count __nwdif_x {
+	foreach m in __nwdif_toa __nwdif_G __nwdif_C __nwdif_share __nwdif_count __nwdif_x __nwdif_ep __nwdif_curve __nwdif_RS __nwdif_RI __nwdif_RR __nwdif_RF __nwdif_lo __nwdif_hi {
 		capture mata: mata drop `m'
 	}
 	if `rc' exit `rc'
@@ -519,12 +519,84 @@ end
 // ---------------------------------------------------------------------------------------------
 capture program drop nwdiffuse_simulate
 program nwdiffuse_simulate, rclass
+	// plot is for model(sir) and model(sis); plot(counts|proportion) chooses the scale; name(), saving() and export()
+	// need it (as in nwdiffuse curve); the graph stays unnamed unless name(), saving() or export() is given
+	local __ptype "counts"
+	if regexm(`"`0'"', "(^|[ ,])[Pp][Ll][Oo][Tt][ ]*\(([^)]*)\)") {
+		local __ptype = lower(trim(regexs(2)))
+		local __pm = regexs(0)
+		local __pg = regexs(1)
+		local 0 : subinstr local 0 `"`__pm'"' `"`__pg'plot"', count(local __pc)
+		if !inlist("`__ptype'", "counts", "proportion") {
+			di as err "{p 0 0 2}nwdiffuse simulate: plot(`__ptype') is not allowed; use {bf:plot(counts)} or {bf:plot(proportion)}.{p_end}"
+			exit 198
+		}
+	}
 	syntax [anything(name=netlist)] , Model(string) GENerate(string) [PRob(real -1) THReshold(real -1) ///
 		THRESHOLDVar(varname numeric) NSeeds(integer 0) SEEDVar(varname numeric) SPont(real 0) STEPs(integer 20) ///
-		SEED(integer -1) valued incoming self replace]
-	if !inlist("`model'", "cascade", "threshold", "fraction") {
-		di "{err}model() must be {bf:cascade}, {bf:threshold} or {bf:fraction}."
+		SEED(integer -1) valued incoming self replace ///
+		BEta(real -1) GAmma(real -1) RECovery(string) STATE(string) REPs(integer 1) ///
+		PLOT NAME(string) SAVing(string asis) EXPort(string asis) *]
+	if !inlist("`model'", "cascade", "threshold", "fraction", "sir", "sis") {
+		di "{err}model() must be {bf:cascade}, {bf:threshold}, {bf:fraction}, {bf:sir} or {bf:sis}."
 		exit 198
+	}
+	local epi = inlist("`model'", "sir", "sis")
+	if "`plot'" == "" & `"`options'"' != "" {
+		gettoken __o1 : options, parse(" (")
+		di as err "option `__o1' not allowed"
+		exit 198
+	}
+	if !`epi' & ("`plot'" != "" | `reps' != 1) {
+		di as err "plot and reps() apply to model(sir) and model(sis) only."
+		exit 198
+	}
+	if `reps' < 1 {
+		di as err "reps() must be at least 1."
+		exit 198
+	}
+	local __uname `"`name'"'
+	_nw_gfinish check, plot(`plot') name(`name') saving(`saving') export(`export') default(diffuse) cmd(nwdiffuse simulate)
+	local __gn `"`r(name)'"'
+	local __sv `"`r(saving)'"'
+	local __ex `"`r(export)'"'
+	local __nopt ""
+	if `"`__uname'`__sv'`__ex'"' != "" & "`plot'" != "" local __nopt `"name(`__gn', replace)"'
+	if !`epi' & (`beta' >= 0 | `gamma' >= 0 | "`recovery'" != "" | "`state'" != "") {
+		di "{err}beta(), gamma(), recovery() and state() apply to model(sir) and model(sis) only."
+		exit 198
+	}
+	if `epi' {
+		if `beta' <= 0 | `beta' > 1 {
+			di "{err}model(`model') needs beta() between 0 (exclusive) and 1: the probability that an infectious neighbour infects the node in one step."
+			exit 198
+		}
+		if `gamma' < 0 | `gamma' > 1 {
+			di "{err}model(`model') needs gamma() between 0 and 1: the probability that an infectious node recovers in one step."
+			exit 198
+		}
+		if `prob' >= 0 {
+			di "{err}prob() does not apply to model(`model'); use beta()."
+			exit 198
+		}
+		if `threshold' >= 0 | "`thresholdvar'" != "" {
+			di "{err}threshold() does not apply to model(`model')."
+			exit 198
+		}
+		foreach o in recovery state {
+			if "``o''" != "" {
+				capture confirm name ``o''
+				if _rc {
+					di "{err}`o'() must be a valid variable name."
+					exit 198
+				}
+			}
+		}
+		if "`recovery'" != "" & "`recovery'" == "`generate'" | "`state'" != "" & "`state'" == "`generate'" | ///
+			"`state'" != "" & "`state'" == "`recovery'" {
+			di "{err}generate(), recovery() and state() need different names."
+			exit 198
+		}
 	}
 	if `spont' < 0 | `spont' > 1 {
 		di "{err}spont() must be a probability between 0 and 1."
@@ -544,7 +616,7 @@ program nwdiffuse_simulate, rclass
 			exit 198
 		}
 	}
-	else {
+	else if !`epi' {
 		if `prob' >= 0 {
 			di "{err}prob() applies to model(cascade) only."
 			exit 198
@@ -570,6 +642,15 @@ program nwdiffuse_simulate, rclass
 	if _rc == 0 & "`replace'" == "" {
 		di "{err}Variable {bf:`generate'} already exists; specify {bf:replace}"
 		exit 110
+	}
+	foreach o in recovery state {
+		if "``o''" != "" {
+			capture confirm variable ``o'', exact
+			if _rc == 0 & "`replace'" == "" {
+				di "{err}Variable {bf:``o''} already exists; specify {bf:replace}"
+				exit 110
+			}
+		}
 	}
 	local vflag = ("`valued'" != "")
 	local oflag = ("`incoming'" == "")
@@ -642,27 +723,160 @@ program nwdiffuse_simulate, rclass
 	}
 	if `seed' >= 0 set seed `seed'
 	if `nseeds' > 0 mata: `S'[order((runiform(`n', 1), (1::`n')), (1, 2))[1::`nseeds']] = J(`nseeds', 1, 1)
-	mata: __nwdif_toa = nw_dif_simulate(__nwdif_G, `n', "`model'", `=cond(`prob' > 0, `prob', 0)', __nwdif_x, `S', `spont', `steps')
-	mata: mata drop `S'
+	if `epi' {
+		mata: __nwdif_RS = J(`reps', `steps' + 1, .); __nwdif_RI = __nwdif_RS; __nwdif_RR = __nwdif_RS; __nwdif_RF = J(`reps', 2, .)
+		forvalues __rr = 1/`reps' {
+			if `__rr' > 1 & `nseeds' > 0 {
+				mata: `S' = J(`n', 1, 0)
+				mata: `S'[order((runiform(`n', 1), (1::`n')), (1, 2))[1::`nseeds']] = J(`nseeds', 1, 1)
+			}
+			mata: __nwdif_ep = nw_dif_epidemic(__nwdif_G, `n', "`model'", `beta', `gamma', `S', `spont', `steps')
+			mata: nw_dif_epistore(__nwdif_ep, `__rr')
+		}
+		mata: mata drop `S'
+		mata: __nwdif_toa = __nwdif_ep[., 1]
+	}
+	else {
+		mata: __nwdif_toa = nw_dif_simulate(__nwdif_G, `n', "`model'", `=cond(`prob' > 0, `prob', 0)', __nwdif_x, `S', `spont', `steps')
+		mata: mata drop `S'
+	}
 	capture drop `generate'
 	quietly generate double `generate' = .
 	mata: st_store((1::`n'), "`generate'", __nwdif_toa)
-	label variable `generate' "Simulated period of adoption (seeds: 1)"
+	if `epi' {
+		label variable `generate' "Simulated period of infection (seeds: 1)"
+		if "`recovery'" != "" {
+			capture drop `recovery'
+			quietly generate double `recovery' = .
+			mata: st_store((1::`n'), "`recovery'", __nwdif_ep[., 2])
+			label variable `recovery' "Simulated period of recovery"
+		}
+		if "`state'" != "" {
+			capture drop `state'
+			quietly generate double `state' = .
+			mata: st_store((1::`n'), "`state'", __nwdif_ep[., 3])
+			label variable `state' "State at the end (0 susceptible, 1 infectious, 2 recovered)"
+		}
+		// the last run: peak and its period
+		mata: st_local("peak", strofreal(max(__nwdif_curve[., 3])))
+		mata: st_local("peakt", strofreal(__nwdif_curve[selectindex(__nwdif_curve[., 3] :== max(__nwdif_curve[., 3]))[1], 1]))
+		if `reps' > 1 {
+			mata: st_local("mfs", strofreal(mean(__nwdif_RF[., 1]))); st_local("mpk", strofreal(mean(__nwdif_RF[., 2])))
+			mata: nw_dif_epiband()
+		}
+		tempname CV CLO CHI
+		mata: st_matrix("`CV'", __nwdif_curve)
+		matrix colnames `CV' = period S I R
+		if `reps' > 1 {
+			mata: st_matrix("`CLO'", __nwdif_lo); st_matrix("`CHI'", __nwdif_hi)
+			matrix colnames `CLO' = period S I R
+			matrix colnames `CHI' = period S I R
+		}
+		if "`plot'" != "" {
+			preserve
+			quietly {
+				drop _all
+				svmat double `CV', names(col)
+				local __k 0
+				if `reps' > 1 {
+					svmat double `CLO', names(lo)
+					svmat double `CHI', names(hi)
+				}
+				local __sc "Number of nodes"
+				if "`__ptype'" == "proportion" {
+					local __sc "Proportion of nodes"
+					local __sv2 "S I R"
+					if `reps' > 1 local __sv2 "S I R lo2 lo3 lo4 hi2 hi3 hi4"
+					foreach v of local __sv2 {
+						replace `v' = `v' / `n'
+					}
+				}
+				local __go `"`options'"'
+				_nw_gfinish blk "Period", kind(xtitle) gopts(`"`__go'"')
+				local __xt `"`r(t)'"'
+				_nw_gfinish blk "`__sc'", kind(ytitle) gopts(`"`__go'"')
+				local __yt `"`r(t)'"'
+				local mu = upper("`model'")
+				if `reps' > 1 _nw_gfinish title "`mu' epidemic: mean of `reps' runs and 10th to 90th percentile", gopts(`"`__go'"')
+				else _nw_gfinish title "`mu' epidemic", gopts(`"`__go'"')
+				local __tt `"`r(t)'"'
+				local __bands ""
+				local __lines ""
+				local __leg ""
+				local __np 0
+				local __cols "navy cranberry forest_green"
+				local __lab `""Susceptible" "Infectious" "Recovered""'
+				local __vars "S I R"
+				local __ix 2 3 4
+				if "`model'" == "sis" {
+					local __vars "S I"
+					local __ix 2 3
+				}
+				local __m 0
+				foreach v of local __vars {
+					local ++__m
+					local c : word `__m' of `__cols'
+					local j : word `__m' of `__ix'
+					if `reps' > 1 {
+						local __bands `"`__bands' (rarea lo`j' hi`j' period, color(`c'%20) lwidth(vthin))"'
+						local ++__np
+					}
+				}
+				local __m 0
+				foreach v of local __vars {
+					local ++__m
+					local c : word `__m' of `__cols'
+					local lb : word `__m' of `__lab'
+					local __lines `"`__lines' (line `v' period, lcolor(`c') lwidth(medthick))"'
+					local ++__np
+					local __leg `"`__leg' `__np' "`lb'""'
+				}
+				twoway `__bands' `__lines', legend(order(`__leg') rows(1)) `__xt' `__yt' `__tt' ///
+					graphregion(color(white)) `__nopt' `options'
+			}
+			restore
+			if `"`__nopt'"' != "" _nw_gfinish save, name(`__gn') saving(`"`__sv'"') export(`"`__ex'"')
+		}
+	}
+	else label variable `generate' "Simulated period of adoption (seeds: 1)"
 	_nwdiffuse_notes `netlist', v(`vflag') out(`oflag') s(`sflag')
 	quietly summarize `generate'
 	local nad = r(N)
 	local last = r(max)
 	local pct : display %5.1f 100*`nad'/`n'
-	di "{txt}Simulated `model' diffusion on `n' nodes: {res}`nad'{txt} adopters (`pct'%), last adoption in period {res}`last'"
+	if `epi' {
+		local mu = upper("`model'")
+		if `reps' > 1 {
+			local mfsd : display %7.2f `mfs'
+			local mpkd : display %7.2f `mpk'
+			di "{txt}Simulated `mu' epidemic on `n' nodes, `reps' runs: mean of {res}`=trim("`mfsd'")'{txt} nodes ever infected and mean peak of {res}`=trim("`mpkd'")'{txt} infectious (the variables and the other results are those of the last run)"
+		}
+		else di "{txt}Simulated `mu' epidemic on `n' nodes: {res}`nad'{txt} infected (`pct'%), peak of {res}`peak'{txt} infectious in period {res}`peakt'{txt}, last infection in period {res}`last'"
+	}
+	else di "{txt}Simulated `model' diffusion on `n' nodes: {res}`nad'{txt} adopters (`pct'%), last adoption in period {res}`last'"
 	return scalar n = `n'
 	return scalar adopters = `nad'
 	return scalar share = `nad' / `n'
 	return scalar lastperiod = `last'
 	return local model "`model'"
+	if `epi' {
+		return scalar beta = `beta'
+		return scalar gamma = `gamma'
+		return scalar peak = `peak'
+		return scalar peakperiod = `peakt'
+		if `reps' > 1 {
+			return scalar reps = `reps'
+			return scalar mean_adopters = `mfs'
+			return scalar mean_peak = `mpk'
+			return matrix curve_lo = `CLO'
+			return matrix curve_hi = `CHI'
+		}
+		return matrix curve = `CV'
+	}
 end
 
 capture mata: mata drop nw_dif_clean() nw_dif_toafromcum() nw_dif_cum() nw_dif_expo() nw_dif_atadoption()
-capture mata: mata drop nw_dif_curve() nw_dif_long() nw_dif_simulate() nw_dif_slice()
+capture mata: mata drop nw_dif_curve() nw_dif_long() nw_dif_simulate() nw_dif_slice() nw_dif_epidemic() nw_dif_epistore() nw_dif_epiband()
 mata:
 // influence matrix B: B[i,j] is the weight with which the behaviour of j reaches i (outgoing: the ties of i)
 real matrix nw_dif_clean(real matrix A0, real scalar n, real scalar valued, real scalar outgoing, real scalar self)
@@ -821,5 +1035,79 @@ real colvector nw_dif_simulate(real matrix G, real scalar n, string scalar model
 		if (sum(add) == 0 & spont == 0 & (model == "cascade" | cols(G) == n)) break
 	}
 	return(toa)
+}
+
+// synchronous SIR or SIS epidemic; returns (period of first infection, period of recovery, final state), seeds infected
+// in period 1; the curve (period, S, I, R) is left in the external __nwdif_curve
+real matrix nw_dif_epidemic(real matrix G, real scalar n, string scalar model, real scalar beta, real scalar gamma,
+	real colvector seeds, real scalar spont, real scalar steps)
+{
+	real colvector toa, trec, st, inf, cnt, add, rec
+	real matrix B
+	real scalar t, sir
+	external real matrix __nwdif_curve
+	sir = (model == "sir")
+	toa = J(n, 1, .)
+	trec = J(n, 1, .)
+	st = J(n, 1, 0)
+	st[selectindex(seeds :== 1)] = J(sum(seeds :== 1), 1, 1)
+	toa[selectindex(st :== 1)] = J(sum(st :== 1), 1, 1)
+	__nwdif_curve = J(steps + 1, 4, .)
+	__nwdif_curve[1, .] = (1, sum(st :== 0), sum(st :== 1), sum(st :== 2))
+	for (t = 2; t <= steps + 1; t++) {
+		inf = (st :== 1)
+		if (sum(inf) > 0 | spont > 0) {
+			B = nw_dif_slice(G, n, t - 1)
+			cnt = (B :!= 0) * inf
+			add = (st :== 0) :& (runiform(n, 1) :< (1 :- (1 - beta) :^ cnt))
+			if (spont > 0) add = add :| ((st :== 0) :& (runiform(n, 1) :< spont))
+			rec = inf :& (runiform(n, 1) :< gamma)
+			if (any(add)) {
+				toa[selectindex(add :& (toa :>= .))] = J(sum(add :& (toa :>= .)), 1, t)
+				st[selectindex(add)] = J(sum(add), 1, 1)
+			}
+			if (any(rec)) {
+				trec[selectindex(rec)] = J(sum(rec), 1, t)
+				st[selectindex(rec)] = J(sum(rec), 1, (sir ? 2 : 0))
+			}
+		}
+		__nwdif_curve[t, .] = (t, sum(st :== 0), sum(st :== 1), sum(st :== 2))
+	}
+	return((toa, trec, st))
+}
+
+// keep the curve of replication r (S, I, R by period) and its final size and peak
+void nw_dif_epistore(real matrix ep, real scalar r)
+{
+	external real matrix __nwdif_curve, __nwdif_RS, __nwdif_RI, __nwdif_RR, __nwdif_RF
+	__nwdif_RS[r, .] = __nwdif_curve[., 2]'
+	__nwdif_RI[r, .] = __nwdif_curve[., 3]'
+	__nwdif_RR[r, .] = __nwdif_curve[., 4]'
+	__nwdif_RF[r, .] = (sum(ep[., 1] :< .), max(__nwdif_curve[., 3]))
+}
+
+// mean curve over the replications in __nwdif_curve; nearest-rank 10th and 90th percentile in __nwdif_lo and __nwdif_hi
+void nw_dif_epiband()
+{
+	external real matrix __nwdif_curve, __nwdif_RS, __nwdif_RI, __nwdif_RR, __nwdif_lo, __nwdif_hi
+	real scalar k, j, m, nr, lo, hi
+	real matrix R
+	real colvector v
+	nr = rows(__nwdif_RS)
+	m = cols(__nwdif_RS)
+	lo = max((1, ceil(0.1 * nr)))
+	hi = min((nr, ceil(0.9 * nr)))
+	__nwdif_curve = (1::m), mean(__nwdif_RS)', mean(__nwdif_RI)', mean(__nwdif_RR)'
+	__nwdif_lo = __nwdif_hi = __nwdif_curve
+	for (k = 1; k <= 3; k++) {
+		if (k == 1) R = __nwdif_RS
+		else if (k == 2) R = __nwdif_RI
+		else R = __nwdif_RR
+		for (j = 1; j <= m; j++) {
+			v = sort(R[., j], 1)
+			__nwdif_lo[j, k + 1] = v[lo]
+			__nwdif_hi[j, k + 1] = v[hi]
+		}
+	}
 }
 end

@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 3.45.1  05dec2026}{...}
+{* *! version 3.46.0  05dec2026}{...}
 {phang}
 {help nwcommands:NW-3 alphabetical} {hline 2} Alphabetical list of network commands
 
@@ -49,7 +49,7 @@
 {p2col:{bf:{help nwdegree }}}Degree centrality and distribution{p_end}
 {p2col:{bf:{help nwdendrogram }}}Plot a wheel dendrogram{p_end}
 {p2col:{bf:{help nwdichotomize }}}Dichotomize a network at a threshold{p_end}
-{p2col:{bf:{help nwdiffuse }}}Diffusion and contagion on a network: exposure, thresholds, adoption curve, hazard data, simulation{p_end}
+{p2col:{bf:{help nwdiffuse }}}Diffusion and contagion on a network: exposure, thresholds, adoption curve, hazard data, simulation of diffusion and SIR/SIS epidemics{p_end}
 {p2col:{bf:{help nwdissimilar }}}Generate node dissimilarities{p_end}
 {p2col:{bf:{help nwdrop }}}Drop networks or nodes{p_end}
 {p2col:{bf:{help nwdropnodes }}}Drop nodes from a network{p_end}
@@ -70,6 +70,7 @@
 {p2col:{bf:{help nwexport }}}Export a network as a Pajek, UCINET, GML, GraphML, GEXF, DOT, VNA or edge list file{p_end}
 {p2col:{bf:{help nwfactions }}}Partition nodes into a specified number of cohesive factions{p_end}
 {p2col:{bf:{help nwfromedge }}}Import network data from an edge list{p_end}
+{p2col:{bf:{help nwfromego }}}Network of egocentric survey data: ego, alter and alter-alter tables{p_end}
 {p2col:{bf:{help nwgen }}}Generate variables or networks with network functions (like egen){p_end}
 {p2col:{bf:{help nwgenerate }}}Generate a network from a function or a network expression{p_end}
 {p2col:{bf:{help nwgenvar }}}Generate variables or networks with network functions (like egen){p_end}
@@ -172,4 +173,4 @@ Which package do you need? See {browse "https://nwcommands.org/which-package/"}.
 {p_end}
 
 {hline}
-{pstd}{it:nwcommands version 3.45.1, 5 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.46.0, 5 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

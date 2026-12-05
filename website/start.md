@@ -43,7 +43,7 @@ numbers may be newer.
 ```stata
 . nwversion
 
-nwcommands 3.45.1 (05dec2026), core package; Stata 17, MacOSX
+nwcommands 3.46.0 (05dec2026), core package; Stata 17, MacOSX
 Model packages (separate, GPL-3; install with nwinstall, models):
   nwsaom  1.10.2  (01dec2026)
   nwergm  1.17.1  (01dec2026)

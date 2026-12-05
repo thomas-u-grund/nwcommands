@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 3.45.1  05dec2026}{...}
+{* *! version 3.46.0  05dec2026}{...}
 {phang}
 {help nwcommands:NW-2 topical} {hline 2} Topical list of network commands
 
@@ -51,6 +51,7 @@
 {p2col:    {bf:{help nwappend }}}Append a network dataset{p_end}
 {p2col:    {bf:{help nwexport }}}Export a network as a Pajek, UCINET, GML, GraphML, GEXF, DOT, VNA or edge list file{p_end}
 {p2col:    {bf:{help nwfromedge }}}Import network data from an edge list{p_end}
+{p2col:    {bf:{help nwfromego }}}Network of egocentric survey data: ego, alter and alter-alter tables{p_end}
 {p2col:    {bf:{help nwimport }}}Import a network from a Pajek, UCINET, GML, GraphML, GEXF, VNA or edge list file{p_end}
 {p2col:    {bf:{help nwnetworkdata }}}Import the networks of the networkdata collection (R package by David Schoch) from GitHub{p_end}
 {p2col:    {bf:{help nwsave }}}Save network data in a file{p_end}
@@ -233,7 +234,7 @@
 {p 11 11 2}{bf:{it:Other analysis tools}}{p_end}
 {p2colset 12 35 36 2}
 {p2col:    {bf:{help nwcontext }}}Create a context variable{p_end}
-{p2col:    {bf:{help nwdiffuse }}}Diffusion and contagion on a network: exposure, thresholds, adoption curve, hazard data, simulation{p_end}
+{p2col:    {bf:{help nwdiffuse }}}Diffusion and contagion on a network: exposure, thresholds, adoption curve, hazard data, simulation of diffusion and SIR/SIS epidemics{p_end}
 {p2col:    {bf:{help nwnode }}}Check whether a node exists in a network{p_end}
 {p2col:    {bf:{help nwturnover }}}Tie turnover/stability between two waves of the same network{p_end}
 {p2col:    {bf:{help nwvalue }}}Return a tie value{p_end}
@@ -302,4 +303,4 @@ Which package do you need? See {browse "https://nwcommands.org/which-package/"}.
 {p2colreset}{...}
 
 {hline}
-{pstd}{it:nwcommands version 3.45.1, 5 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.46.0, 5 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

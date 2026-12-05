@@ -6,7 +6,7 @@ OK ok1, label("OK")
 CANCEL can1, label("Cancel")
 SUBMIT sub1, label("Submit")
 RESET res1
-POSITION 10 10 560 700
+POSITION 10 10 560 782
 
 SCRIPT PREINIT
 BEGIN
@@ -51,7 +51,7 @@ BEGIN
   CHECKBOX cx_clear 180 380 150 ., label("clear (long)") option(clear) default(1)
   CHECKBOX cx_graph 20 404 150 ., label("graph (curve)") option(graph)
   CHECKBOX cx_silent 180 404 150 ., label("silent (curve)") option(silent)
-  GROUPBOX gb_sim 10 428 540 122, label("Options of simulate (generate() above names the new variable)")
+  GROUPBOX gb_sim 10 428 540 204, label("Options of simulate (generate() above names the new variable)")
   TEXT tx_model 20 446 110 ., label("model():")
   COMBOBOX cb_model 130 446 130 ., dropdownlist contents(list_model) nomem option(model)
   TEXT tx_prob 290 446 120 ., label("prob():")
@@ -70,15 +70,27 @@ BEGIN
   EDIT ed_steps 245 524 40 ., nomem option(steps)
   TEXT tx_seed 290 524 120 ., label("seed():")
   EDIT ed_seed 415 524 90 ., nomem option(seed)
-  GROUPBOX gb_gr 10 556 540 130, label("Graph of curve (the options need a plot type)")
-  TEXT tx_plot 20 574 110 ., label("plot():")
-  COMBOBOX cb_plot 130 574 130 ., dropdown contents(list_plot) nomem option(plot)
-  TEXT tx_gname 290 574 120 ., label("name():")
-  EDIT ed_gname 415 574 100 ., nomem option(name)
-  TEXT tx_gsaving 20 604 110 ., label("saving():")
-  FILE fi_gsaving 130 604 130 ., save nomem option(saving)
-  TEXT tx_gexport 290 604 120 ., label("export():")
-  FILE fi_gexport 415 604 100 ., save nomem option(export)
+  TEXT tx_beta 20 550 110 ., label("beta() (sir, sis):")
+  EDIT ed_beta 130 550 130 ., nomem option(beta)
+  TEXT tx_gamma 290 550 120 ., label("gamma() (sir, sis):")
+  EDIT ed_gamma 415 550 90 ., nomem option(gamma)
+  TEXT tx_recovery 20 576 110 ., label("recovery() (sir, sis):")
+  EDIT ed_recovery 130 576 130 ., nomem option(recovery)
+  TEXT tx_state 290 576 120 ., label("state() (sir, sis):")
+  EDIT ed_state 415 576 90 ., nomem option(state)
+  TEXT tx_reps 20 602 110 ., label("reps() (sir, sis):")
+  EDIT ed_reps 130 602 130 ., nomem option(reps)
+  TEXT tx_splot 290 602 120 ., label("plot() (sir, sis):")
+  COMBOBOX cb_splot 415 602 120 ., dropdownlist contents(list_splot) nomem option(plot)
+  GROUPBOX gb_gr 10 638 540 130, label("Graph of curve (the options need a plot type)")
+  TEXT tx_plot 20 656 110 ., label("plot():")
+  COMBOBOX cb_plot 130 656 130 ., dropdown contents(list_plot) nomem option(plot)
+  TEXT tx_gname 290 656 120 ., label("name():")
+  EDIT ed_gname 415 656 100 ., nomem option(name)
+  TEXT tx_gsaving 20 686 110 ., label("saving():")
+  FILE fi_gsaving 130 686 130 ., save nomem option(saving)
+  TEXT tx_gexport 290 686 120 ., label("export():")
+  FILE fi_gexport 415 686 100 ., save nomem option(export)
 END
 
 LIST list_plot
@@ -102,11 +114,19 @@ BEGIN
 	simulate
 END
 
+LIST list_splot
+BEGIN
+	counts
+	proportion
+END
+
 LIST list_model
 BEGIN
 	cascade
 	threshold
 	fraction
+	sir
+	sis
 END
 
 // which controls belong to which subcommand
@@ -161,6 +181,12 @@ BEGIN
 	main.ed_spont.disable
 	main.ed_steps.disable
 	main.ed_seed.disable
+	main.ed_beta.disable
+	main.ed_gamma.disable
+	main.ed_recovery.disable
+	main.ed_state.disable
+	main.ed_reps.disable
+	main.cb_splot.disable
 END
 
 SCRIPT when_on
@@ -219,6 +245,15 @@ BEGIN
 	main.ed_spont.enable
 	main.ed_steps.enable
 	main.ed_seed.enable
+	main.ed_beta.enable
+	main.ed_gamma.enable
+	main.ed_recovery.enable
+	main.ed_state.enable
+	main.ed_reps.enable
+	main.cb_splot.enable
+	main.ed_gname.enable
+	main.fi_gsaving.enable
+	main.fi_gexport.enable
 END
 
 PROGRAM initialize
@@ -291,6 +326,15 @@ BEGIN
 			optionarg main.ed_spont
 			optionarg main.ed_steps
 			optionarg main.ed_seed
+			optionarg main.ed_beta
+			optionarg main.ed_gamma
+			optionarg main.ed_recovery
+			optionarg main.ed_state
+			optionarg main.ed_reps
+			optionarg main.cb_splot
+			optionarg main.ed_gname
+			optionarg main.fi_gsaving
+			optionarg main.fi_gexport
 			option main.cx_valued
 			option main.cx_incoming
 			option main.cx_self
