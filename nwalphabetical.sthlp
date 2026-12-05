@@ -26,6 +26,7 @@
 {p2col:{bf:{help nwbridges }}}Find bridges (ties whose removal disconnects the network){p_end}
 {p2col:{bf:{help nwbrokerage }}}Gould-Fernandez brokerage roles{p_end}
 {p2col:{bf:{help nwburt }}}Burt's structural-hole measures{p_end}
+{p2col:{bf:{help nwca }}}Correspondence analysis of the matrix of a network{p_end}
 {p2col:{bf:{help nwclear }}}Clear all networks and variables from memory{p_end}
 {p2col:{bf:{help nwclique }}}Maximal clique enumeration{p_end}
 {p2col:{bf:{help nwcloseness }}}Closeness centrality{p_end}
@@ -57,7 +58,11 @@
 {p2col:{bf:{help nwdyads }}}Dyad census{p_end}
 {p2col:{bf:{browse "https://nwcommands.org/nwdynam/":nwdynam}}}Dynamic network actor models (DyNAM): choice and rate models for event sequences (separate package){p_end}
 {p2col:{bf:{help nwego }}}Ego-network size and density{p_end}
+{p2col:{bf:{help nwegocomp }}}Composition of the ego networks by a node attribute{p_end}
 {p2col:{bf:{help nwegoplot }}}Draw the ego network of one node, ego in the center{p_end}
+{p2col:{bf:{help nwegorecip }}}Reciprocity of the ties of each node{p_end}
+{p2col:{bf:{help nwegosim }}}Similarity of ego and alters on a node attribute (homophily of each node){p_end}
+{p2col:{bf:{help nwegotie }}}Egonet tie composition and valued tie composition{p_end}
 {p2col:{bf:{browse "https://nwcommands.org/nwergm/":nwergm}}}Exponential random graph models (ERGM) for cross-sectional networks (separate package){p_end}
 {p2col:{bf:{help nwevcent }}}Eigenvector centrality{p_end}
 {p2col:{bf:{help nwexpand }}}Expand a variable to a network{p_end}
@@ -69,6 +74,7 @@
 {p2col:{bf:{help nwgenvar }}}Generate variables or networks with network functions (like egen){p_end}
 {p2col:{bf:{help nwgeodesic }}}Calculate shortest paths between nodes{p_end}
 {p2col:{bf:{help nwhierarchy }}}Hierarchical clustering of nodes (role/position analysis){p_end}
+{p2col:{bf:{help nwhits }}}Hubs and authorities{p_end}
 {p2col:{bf:{help nwhomophily }}}Generate a homophily network{p_end}
 {p2col:{bf:{help nwimport }}}Import a network from a Pajek, UCINET, GML or edge list file{p_end}
 {p2col:{bf:{help nwinduced }}}Induced, endogenous and exogenous centrality{p_end}
@@ -86,6 +92,7 @@
 {p2col:{bf:{browse "https://nwcommands.org/nwlsm/":nwlsm}}}Latent space models for networks (Hoff, Raftery and Handcock) (separate package){p_end}
 {p2col:{bf:{help nwmatching }}}Maximum-cardinality bipartite matching{p_end}
 {p2col:{bf:{help nwmaxflow }}}Maximum flow and minimum cut between two nodes{p_end}
+{p2col:{bf:{help nwmds }}}Classical multidimensional scaling of the matrix of a network{p_end}
 {p2col:{bf:{help nwmixing }}}E-I index and mixing table for a categorical node attribute{p_end}
 {p2col:{bf:{help nwmodularity }}}Score an existing node partition using Newman's modularity{p_end}
 {p2col:{bf:{help nwmotifs }}}4-node undirected motif/graphlet census{p_end}
@@ -104,6 +111,7 @@
 {p2col:{bf:{help nwpermute }}}Generate a permutation of a network{p_end}
 {p2col:{bf:{help nwplot }}}Plot a network{p_end}
 {p2col:{bf:{help nwplotmatrix }}}Plot a network as sociomatrix{p_end}
+{p2col:{bf:{help nwpncent }}}PN centrality of signed networks{p_end}
 {p2col:{bf:{help nwpref }}}Generate a preferential-attachment network{p_end}
 {p2col:{bf:{help nwpreserve }}}Preserve and restore network data{p_end}
 {p2col:{bf:{help nwproject }}}One-mode projection of a two-mode network (alias for nw2project){p_end}
@@ -159,6 +167,3 @@ The statistical network models are separate packages that need the core. Install
 {stata "nwinstall, models":nwinstall, models} (see {help nwinstall}; {help nwversion} shows which are installed).
 Which package do you need? See {browse "https://nwcommands.org/which-package/"}.
 {p_end}
-
-{hline}
-{pstd}{it:nwcommands version 3.43.3, 5 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

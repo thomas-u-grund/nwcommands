@@ -57,3 +57,11 @@ f lib/plugins/windows/nwgraph_windows.plugin
 f lib/plugins/windows/nwedit_viewer_windows.exe
 f lib/plugins/unix/nwgraph_unix.plugin
 f lib/plugins/unix/nwedit_viewer_unix
+f nwegocomp.ado
+f nwegosim.ado
+f nwegotie.ado
+f nwegorecip.ado
+f nwpncent.ado
+f nwhits.ado
+f nwmds.ado
+f nwca.ado

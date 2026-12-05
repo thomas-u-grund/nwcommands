@@ -136,9 +136,11 @@
 {p2col:    {bf:{help nwcloseness }}}Closeness centrality{p_end}
 {p2col:    {bf:{help nwdegree }}}Degree centrality and distribution{p_end}
 {p2col:    {bf:{help nwevcent }}}Eigenvector centrality{p_end}
+{p2col:    {bf:{help nwhits }}}Hubs and authorities{p_end}
 {p2col:    {bf:{help nwinduced }}}Induced, endogenous and exogenous centrality{p_end}
 {p2col:    {bf:{help nwkatz }}}Katz-style distance-decay centrality{p_end}
 {p2col:    {bf:{help nwpagerank }}}PageRank centrality{p_end}
+{p2col:    {bf:{help nwpncent }}}PN centrality of signed networks{p_end}
 
 {marker analysis_cohesion}{...}
 {p 11 11 2}{bf:{it:Cohesion, components and subgroups}}{p_end}
@@ -166,12 +168,14 @@
 {p2colset 12 35 36 2}
 {p2col:    {bf:{help nwbrokerage }}}Gould-Fernandez brokerage roles{p_end}
 {p2col:    {bf:{help nwburt }}}Burt's structural-hole measures{p_end}
+{p2col:    {bf:{help nwca }}}Correspondence analysis of the matrix of a network{p_end}
 {p2col:    {bf:{help nwconcor }}}CONCOR structural-equivalence blockmodel{p_end}
 {p2col:    {bf:{help nwconstraint }}}Burt's constraint{p_end}
 {p2col:    {bf:{help nwcoreperiphery }}}Discrete core-periphery detection{p_end}
 {p2col:    {bf:{help nwdissimilar }}}Generate node dissimilarities{p_end}
 {p2col:    {bf:{help nwfactions }}}Partition nodes into a specified number of cohesive factions{p_end}
 {p2col:    {bf:{help nwhierarchy }}}Hierarchical clustering of nodes (role/position analysis){p_end}
+{p2col:    {bf:{help nwmds }}}Classical multidimensional scaling of the matrix of a network{p_end}
 {p2col:    {bf:{help nwregular }}}Classes of regularly equivalent nodes{p_end}
 {p2col:    {bf:{help nwshared }}}Number of shared neighbors of all pairs of nodes, as a network{p_end}
 {p2col:    {bf:{help nwsimilar }}}Generate node similarities{p_end}
@@ -193,6 +197,10 @@
 {p2colset 12 35 36 2}
 {p2col:    {bf:{help nwaltergen }}}Generate a variable from alter/neighbor attributes{p_end}
 {p2col:    {bf:{help nwego }}}Ego-network size and density{p_end}
+{p2col:    {bf:{help nwegocomp }}}Composition of the ego networks by a node attribute{p_end}
+{p2col:    {bf:{help nwegorecip }}}Reciprocity of the ties of each node{p_end}
+{p2col:    {bf:{help nwegosim }}}Similarity of ego and alters on a node attribute (homophily of each node){p_end}
+{p2col:    {bf:{help nwegotie }}}Egonet tie composition and valued tie composition{p_end}
 {p2col:    {bf:{help nwgeodesic }}}Calculate shortest paths between nodes{p_end}
 {p2col:    {bf:{help nwlambda }}}Edge (line) connectivity matrix between all node pairs{p_end}
 {p2col:    {bf:{help nwmatching }}}Maximum-cardinality bipartite matching{p_end}
@@ -284,6 +292,3 @@ Which package do you need? See {browse "https://nwcommands.org/which-package/"}.
 {p2col:    {bf:{browse "https://nwcommands.org/nwsbm/":nwsbm}}}Stochastic block models (SBM, latent block models) for one-mode and two-mode networks{p_end}
 {p2col:    {bf:{browse "https://nwcommands.org/nwlsm/":nwlsm}}}Latent space models for networks (Hoff, Raftery and Handcock){p_end}
 {p2colreset}{...}
-
-{hline}
-{pstd}{it:nwcommands version 3.43.3, 5 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
