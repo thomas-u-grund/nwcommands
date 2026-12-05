@@ -1,0 +1,178 @@
+capture program drop nwprestige
+program nwprestige, rclass
+	version 12
+	syntax [anything(name=netname)] , GENerate(string) [Type(string) RESCale replace silent]
+
+	// generate() is required (suite-wide style: a command whose whole purpose is producing a variable has no default name)
+	if "`generate'" == "" {
+		di "{err}option {bf:generate()} required."
+		exit 198
+	}
+	capture confirm name `generate'
+	if _rc {
+		di "{err}generate() must be a valid variable name."
+		exit 198
+	}
+	if "`type'" == "" local type "proximity"
+	local type = lower("`type'")
+	local __code = 0
+	if "`type'" == "domain" local __code = 1
+	if "`type'" == "proximity" local __code = 2
+	if "`type'" == "lin" local __code = 3
+	if "`type'" == "indrow" local __code = 4
+	if "`type'" == "eigrow" local __code = 5
+	if `__code' == 0 {
+		di "{err}type() must be {bf:domain}, {bf:proximity}, {bf:lin}, {bf:indrow} or {bf:eigrow}."
+		exit 198
+	}
+
+	_nwsyntax `netname', max(1)
+	_nw2guard `netname', cmd(nwprestige)
+	_nwsyntax `netname', max(1)
+	local __net "`netname'"
+	local __isdir = ("`directed'" == "true")
+	_nwmissnote `__net', quiet
+	local __nmiss = r(nmissing)
+	// the dense matrix, the reachability or distance matrix and working copies: about five matrices
+	_nwdenseguard, command(nwprestige) nodes(`nodes') copies(5)
+
+	capture confirm variable `generate', exact
+	if _rc == 0 & "`replace'" == "" {
+		di "{err}Variable {bf:`generate'} already exists; specify {bf:replace}"
+		exit 110
+	}
+
+	_nwsetobs `__net'
+	_nwsyncrows `__net'
+	_nwsyntax `__net', max(1)
+
+	tempname __nw_pr
+	local __resc = ("`rescale'" != "")
+	mata: `__nw_pr' = nwx_prestige(`netobj', `__code', `__resc')
+	// the eigenvector of a row-normalised matrix is defined when the eigenvalue 1 is the only one of largest modulus
+	if "`__nwx_pr_undef'" == "1" {
+		mata: mata drop `__nw_pr'
+		di "{err}type(eigrow) is not defined for this network: the leading eigenvalue of the row-normalised matrix is not 1 or is not unique (sinks, several components or periodic structure)."
+		exit 459
+	}
+	capture drop `generate'
+	qui gen double `generate' = .
+	mata: st_store((1::`nodes'), "`generate'", `__nw_pr')
+	mata: mata drop `__nw_pr'
+	local __lab "`type'"
+	if `__code' == 1 local __lab "influence domain"
+	if `__code' == 2 local __lab "proximity prestige (sna)"
+	if `__code' == 3 local __lab "proximity prestige (Lin)"
+	if `__code' == 4 local __lab "in-degree of the row-normalised matrix"
+	if `__code' == 5 local __lab "eigenvector of the row-normalised matrix"
+	label variable `generate' "Prestige, `__lab' (`__net')"
+
+	return scalar N = `nodes'
+	return local network "`__net'"
+	return local type "`type'"
+	return local generate "`generate'"
+
+	if "`silent'" == "" {
+		di "{hline 40}"
+		di "{txt}  Network name: {res}`__net'"
+		di "{hline 40}"
+		di "{txt}    Prestige: `__lab'"
+		if !`__isdir' {
+			di "{txt}{p 3 3 2}(undirected network: every tie counts in both directions){p_end}"
+		}
+		if `__nmiss' > 0 {
+			di "{txt}{p 3 3 2}(`__nmiss' missing ties treated as 0){p_end}"
+		}
+		if `__code' == 2 {
+			di "{txt}{p 3 3 2}(as in sna, a node that some other node cannot reach has the score 0; {bf:type(lin)} counts only the nodes that reach it){p_end}"
+		}
+		if "`rescale'" != "" {
+			di "{txt}{p 3 3 2}(scores rescaled to sum to 1){p_end}"
+		}
+		summarize `generate'
+	}
+end
+
+capture mata: mata drop nwx_prestige()
+mata:
+// Prestige scores (sna::prestige). code 1 domain, 2 proximity (sna), 3 proximity (Lin), 4 indegree.rownorm,
+// 5 eigenvector.rownorm. Returns an n x 1 vector. The local __nwx_pr_undef is set to 1 when code 5 is not defined.
+real colvector nwx_prestige(pointer(class nw_def scalar) scalar p, real scalar code, real scalar rescale)
+{
+	real matrix A, B, D, P, X, R
+	real colvector s, res, v
+	real rowvector L
+	real scalar n, i, j, k, d, nr, sd, mx, m2, nu
+	complex rowvector LC
+	complex matrix XC
+
+	A = editmissing(*(p->get_matrix()), 0)
+	n = rows(A)
+	for (i = 1; i <= n; i++) A[i, i] = 0
+	st_local("__nwx_pr_undef", "0")
+	res = J(n, 1, 0)
+	if (code <= 3) {
+		B = (A :!= 0)
+		// geodesic distances by breadth-first search from every node (missing = unreachable)
+		D = J(n, n, .)
+		for (i = 1; i <= n; i++) {
+			D[i, i] = 0
+			real colvector fr, nf
+			fr = i
+			d = 0
+			while (rows(fr) > 0) {
+				d++
+				nf = J(0, 1, .)
+				for (k = 1; k <= rows(fr); k++) for (j = 1; j <= n; j++) if (B[fr[k], j] & missing(D[i, j])) {
+					D[i, j] = d
+					nf = nf \ j
+				}
+				fr = nf
+			}
+		}
+		for (j = 1; j <= n; j++) {
+			nr = 0; sd = 0
+			for (i = 1; i <= n; i++) if (i != j & !missing(D[i, j])) {
+				nr++
+				sd = sd + D[i, j]
+			}
+			if (code == 1) res[j] = nr
+			else if (code == 2) {
+				// sna: 0 * Inf is NaN, set to 0, for every node that some other node cannot reach
+				if (nr == n - 1 & sd > 0) res[j] = nr^2 / (sd * (n - 1))
+			}
+			else {
+				if (nr > 0) res[j] = nr^2 / (sd * (n - 1))
+			}
+		}
+	}
+	else {
+		s = rowsum(A)
+		P = A
+		for (i = 1; i <= n; i++) if (s[i] != 0) P[i, .] = A[i, .] / s[i]
+		for (i = 1; i <= n; i++) if (s[i] == 0) P[i, .] = J(1, n, 0)
+		if (code == 4) res = colsum(P)'
+		else {
+			eigensystem(P', XC, LC)
+			// the eigenvalue of the largest modulus, which must be 1 and the only one of modulus 1
+			mx = 0; k = 1
+			for (i = 1; i <= cols(LC); i++) if (abs(LC[i]) > mx) {
+				mx = abs(LC[i])
+				k = i
+			}
+			nu = 0
+			for (i = 1; i <= cols(LC); i++) if (abs(LC[i]) > mx - 1e-9) nu++
+			if (abs(mx - 1) > 1e-9 | nu != 1) {
+				st_local("__nwx_pr_undef", "1")
+				return(J(n, 1, .))
+			}
+			v = Re(XC[., k])
+			if (sum(v) < 0) v = -v
+			v = v :* (abs(v) :>= 1e-14)
+			res = v / sqrt(sum(v:^2))
+		}
+	}
+	if (rescale) res = res / sum(res)
+	return(res)
+}
+end
