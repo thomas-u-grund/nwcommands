@@ -18,3 +18,9 @@ software under the GNU General Public License, version 3.
 
 The model packages follow established programs (the R packages RSiena, ergm, goldfish, relevent, latentnet, sbm, blockmodels and greed, and the Python program ALAAMEE) and are not affiliated
 with or endorsed by their authors; see the pages of each package for what they build on.
+
+## Visitor statistics
+
+This website counts page views with [GoatCounter](https://www.goatcounter.com), a service that sets no cookies and stores no
+personal data (no IP addresses, no user profiles). It records which pages are read, from which referring site, and a rough
+browser, system and country, so that the pages that help most can be improved.
