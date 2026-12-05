@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<graphml xmlns="http://graphml.graphdrawing.org/xmlns"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://graphml.graphdrawing.org/xmlns
+         http://graphml.graphdrawing.org/xmlns/1.0/graphml.xsd">
+<!-- Created by igraph -->
+  <key id="v_name" for="node" attr.name="name" attr.type="string"/>
+  <key id="v_age" for="node" attr.name="age" attr.type="double"/>
+  <key id="v_grp" for="node" attr.name="grp" attr.type="string"/>
+  <key id="v_active" for="node" attr.name="active" attr.type="boolean"/>
+  <key id="e_weight" for="edge" attr.name="weight" attr.type="double"/>
+  <graph id="G" edgedefault="undirected">
+    <node id="n0">
+      <data key="v_name">Ann</data>
+      <data key="v_age">23</data>
+      <data key="v_grp">a</data>
+      <data key="v_active">true</data>
+    </node>
+    <node id="n1">
+      <data key="v_name">Bo &amp; Cy</data>
+      <data key="v_age">31</data>
+      <data key="v_grp">b</data>
+      <data key="v_active">false</data>
+    </node>
+    <node id="n2">
+      <data key="v_name">x&lt;y&gt;z</data>
+      <data key="v_age">45</data>
+      <data key="v_grp">a</data>
+      <data key="v_active">true</data>
+    </node>
+    <node id="n3">
+      <data key="v_name">Zoë</data>
+      <data key="v_age">52</data>
+      <data key="v_grp">c</data>
+      <data key="v_active">true</data>
+    </node>
+    <node id="n4">
+      <data key="v_name">Dee</data>
+      <data key="v_age">38</data>
+      <data key="v_grp">b</data>
+      <data key="v_active">false</data>
+    </node>
+    <node id="n5">
+      <data key="v_name">Eve</data>
+      <data key="v_age">29</data>
+      <data key="v_grp">a</data>
+      <data key="v_active">true</data>
+    </node>
+    <node id="n6">
+      <data key="v_name">Isolde</data>
+      <data key="v_grp">c</data>
+      <data key="v_active">false</data>
+    </node>
+    <edge source="n0" target="n1">
+      <data key="e_weight">2</data>
+    </edge>
+    <edge source="n1" target="n2">
+      <data key="e_weight">1.5</data>
+    </edge>
+    <edge source="n2" target="n3">
+      <data key="e_weight">3</data>
+    </edge>
+    <edge source="n3" target="n4">
+      <data key="e_weight">0.25</data>
+    </edge>
+    <edge source="n0" target="n4">
+      <data key="e_weight">4</data>
+    </edge>
+    <edge source="n1" target="n5">
+      <data key="e_weight">1</data>
+    </edge>
+    <edge source="n5" target="n5">
+      <data key="e_weight">5</data>
+    </edge>
+  </graph>
+</graphml>

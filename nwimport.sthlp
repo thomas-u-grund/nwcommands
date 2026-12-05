@@ -7,7 +7,7 @@
 {title:Title}
 
 {p2colset 9 18 22 2}{...}
-{p2col :nwimport  {hline 2}}Import a network from a Pajek, UCINET, GML or edge list file{p_end}
+{p2col :nwimport  {hline 2}}Import a network from a Pajek, UCINET, GML, GraphML, GEXF, VNA or edge list file{p_end}
 {p2colreset}{...}
 
 
@@ -55,6 +55,12 @@
 {p2col:{cmd: gml}}network is given in {browse "https://docs.gephi.org/desktop/User_Manual/Import/GML_File_Format/":GML file format}
 	{p_end}
 {p2col:}The tie value is read from the {cmd:value} or {cmd:weight} key of an edge (1 if absent) and the direction from the {cmd:directed} key of the graph.{p_end}
+{p2col:{cmd: graphml}}network is given in {browse "http://graphml.graphdrawing.org/":GraphML} (XML; {help nwimport##graphml:GraphML, GEXF and VNA})
+	{p_end}
+{p2col:{cmd: gexf}}network is given in {browse "https://gexf.net/":GEXF} (XML; Gephi)
+	{p_end}
+{p2col:{cmd: vna}}network is given in the VNA format of UCINET and NetDraw
+	{p_end}
 
 
 {synoptset 20 tabbed}{...}
@@ -85,6 +91,7 @@ undirected one. UCINET DL files, matrices, edge lists, Pajek {it:*Matrix} and GM
 matrix is then undirected, any other directed. For matrices and edge lists, option {bf:directed} (on its own or inside {opt type()}) declares the
 network directed. {bf:forcedirected} and {bf:forceundirected} override this.
 
+{marker data}{...}
 {pstd}
 {bf:Data in memory.} A failed import changes nothing: data, networks and the current network stay as they are, also with {opt nwclear} or
 {opt clear}. With networks in memory, {opt nwappend} or {opt nwclear} is required. A successful import leaves the data in memory unchanged, with two
@@ -102,7 +109,7 @@ accented letters in the node names of other imports, and convert a file in anoth
 comma (1,5); a note says so. A comma that separates thousands must be removed from such a file first.
 
 {pstd}
-{bf:Self-loops} (ties of a node with itself) in Pajek, GML, UCINET and edge list files are imported, and the network allows self-loops. The diagonal of a
+{bf:Self-loops} (ties of a node with itself) in Pajek, GML, GraphML, GEXF, VNA, UCINET and edge list files are imported, and the network allows self-loops. The diagonal of a
 file read with {cmd:type(matrix)} is ignored, and so is a node listed with itself in a compressed edge list.
 
 {pstd}
@@ -114,6 +121,7 @@ The following network formats are supported:
 {pmore}{help nwimport##edgelist:- Raw edgelist}{p_end}
 {pmore}{help nwimport##compressed:- Compressed edgelist}{p_end}
 {pmore}{help nwimport##import_type:- GML}{p_end}
+{pmore}{help nwimport##graphml:- GraphML, GEXF and VNA}{p_end}
 
 {pstd}
 {it:{help filename}} can also be a URL, so networks can be imported directly from the internet
@@ -351,13 +359,51 @@ This imports networks in compressed edgelist format. As delimiter "," is allowed
 	geoff,john,michael
 
 
+{marker graphml}{...}
+{title:Import GraphML, GEXF and VNA}
+
+{pstd}
+{bf:GraphML} ({cmd:type(graphml)}) and {bf:GEXF} ({cmd:type(gexf)}) files are read as XML, in one pass and in blocks, so that large files can be read; the
+files written by {help nwexport}, igraph, Gephi, yEd, Cytoscape and the R package rgexf come back as they were written (XML namespaces, comments, CDATA
+sections and character entities such as {cmd:&amp;} and {cmd:&#233;} are understood). The first graph of the file is read; graphs nested in
+nodes, hyperedges and ports are ignored.
+
+{pstd}
+{it:Direction.} {cmd:edgedefault} (GraphML) and {cmd:defaultedgetype} (GEXF) give the direction of the network; an edge with {cmd:directed} (GraphML) or
+{cmd:type} (GEXF) of its own can differ. A network with any directed edge is directed, and its undirected edges, and the edges of type {cmd:mutual},
+become ties in both directions. A file that declares the network directed gives a directed network also when every tie is reciprocated.
+{it:Tie values.} The key {cmd:weight} (or, if there is none, {cmd:value}) of the edges (GraphML), the attribute {cmd:weight} of an edge (GEXF), is the tie
+value, 1 where an edge has none; a network whose values are all 1 is binary, and a tie of value 0 is no tie. If the same pair of nodes is given more than once, the last tie counts.
+{it:Node names} are the labels of the nodes: the key {cmd:label} (or {cmd:name}) in GraphML, the attribute {cmd:label} in GEXF, and the node {cmd:id} where there is no label.
+{it:Node variables.} Every other key of the nodes (GraphML) and every node attribute (GEXF) becomes a variable of the data set, under the name of the key; the types
+{cmd:int}, {cmd:long}, {cmd:float}, {cmd:double} (GEXF: {cmd:integer}, {cmd:long}, {cmd:float}, {cmd:double}) give numbers, {cmd:boolean} gives 1 and 0, anything else text. Default values
+of keys and attributes fill the nodes that have no value. Edge variables other than the tie value, nested graphs, the
+times of dynamic GEXF graphs and visual attributes (colours, sizes, positions) are not read. The variables follow the rules of
+{help nwimport##data:data in memory}. A node variable {cmd:nwmode} (written by {help nwexport} for two-mode networks) declares the modes, and the graph
+keys {cmd:nwmodelabel1} and {cmd:nwmodelabel2} (GraphML) the level labels.
+
+{pstd}
+{bf:VNA} ({cmd:type(vna)}) is the text format of UCINET and NetDraw: a block {cmd:*Node data} (first line the variable names, the first
+column the node name, one line per node), possibly {cmd:*Node properties} (not read), and a block {cmd:*Tie data} with {it:from to strength}. Fields are
+separated by blanks; a field with blanks is written in double quotes. The columns of {cmd:*Node data} become variables (a column with any
+non-numeric entry is text; {cmd:NA} and a dot are missing numbers). A tie of strength 0 is no tie; a tie without a strength has value 1. Nodes that only occur in the tie data are added. If the
+tie block holds several relations, the first is read and a note says so. A VNA file does not say whether the network is directed: the rule for UCINET DL files
+applies (a symmetric network is undirected; specify {opt forcedirected} otherwise). A file of E-Net ({cmd:*ego data}) is refused.
+
+{phang}
+{bf:Example:}{p_end}
+	{cmd:. nwimport karate.graphml, type(graphml) nwclear}
+	{cmd:. nwimport network.gexf, type(gexf) nwclear name(gephi)}
+	{cmd:. nwimport network.vna, type(vna) nwclear}
+
+
 {marker twomode}{...}
 {title:Network types}
 
 {pstd}
 {bf:Directed:} as the file declares it, otherwise detected from the ties; {opt forcedirected} / {opt forceundirected} override it. {bf:Valued:} tie
 values are read where the format has them. {bf:Two-mode:} yes - the formats written by {help nwexport} come back as
-two-mode networks with level labels (not UCINET); a tie inside a mode is refused (error 459). {bf:Signed:} yes. {bf:Temporal:} edge lists with times
+two-mode networks with level labels (not UCINET, GEXF or VNA); a tie inside a mode is refused (error 459). {bf:Signed:} yes. {bf:Temporal:} edge lists with times
 (see {help nwimport##edgelist_time:edge lists with times}). See {help nwnetworktypes}.{p_end}
 
 

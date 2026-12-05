@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gexf xmlns="http://www.gexf.net/1.3" xmlns:viz="http://www.gexf.net/1.3/viz" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.gexf.net/1.3 http://www.gexf.net/1.3/gexf.xsd" version="1.3">
+  <meta lastmodifieddate="2026-12-05">
+    <creator>NodosChile</creator>
+    <description>A GEXF file written in R with "rgexf"</description>
+    <keywords>GEXF, NodosChile, R, rgexf, Gephi</keywords>
+  </meta>
+  <graph mode="static" defaultedgetype="undirected">
+    <attributes class="node" mode="static">
+      <attribute id="att1" title="age" type="float"/>
+      <attribute id="att2" title="grp" type="string"/>
+    </attributes>
+    <nodes>
+      <node id="1" label="Ann">
+        <attvalues>
+          <attvalue for="att1" value="23"/>
+          <attvalue for="att2" value="a"/>
+        </attvalues>
+        <viz:color r="255" g="99" b="71" a="1"/>
+        <viz:position x="-146.559894519013" y="250" z="0"/>
+        <viz:size value="100"/>
+      </node>
+      <node id="2" label="Bo Cy">
+        <attvalues>
+          <attvalue for="att1" value="31"/>
+          <attvalue for="att2" value="b"/>
+        </attvalues>
+        <viz:color r="255" g="99" b="71" a="1"/>
+        <viz:position x="-3.67480965555984" y="-20.1212976363341" z="0"/>
+        <viz:size value="100"/>
+      </node>
+      <node id="3" label="Cy">
+        <attvalues>
+          <attvalue for="att1" value="45"/>
+          <attvalue for="att2" value="a"/>
+        </attvalues>
+        <viz:color r="255" g="99" b="71" a="1"/>
+        <viz:position x="233.259797074068" y="-250" z="0"/>
+        <viz:size value="100"/>
+      </node>
+      <node id="4" label="Dee">
+        <attvalues>
+          <attvalue for="att1" value="52"/>
+          <attvalue for="att2" value="c"/>
+        </attvalues>
+        <viz:color r="255" g="99" b="71" a="1"/>
+        <viz:position x="-250" y="67.7757167479278" z="0"/>
+        <viz:size value="100"/>
+      </node>
+      <node id="5" label="Eve">
+        <attvalues>
+          <attvalue for="att1" value="38"/>
+          <attvalue for="att2" value="b"/>
+        </attvalues>
+        <viz:color r="255" g="99" b="71" a="1"/>
+        <viz:position x="250" y="-99.3559056424279" z="0"/>
+        <viz:size value="100"/>
+      </node>
+    </nodes>
+    <edges>
+      <edge id="0" source="1" target="2" weight="2"/>
+      <edge id="1" source="2" target="3" weight="1.5"/>
+      <edge id="2" source="3" target="4" weight="3"/>
+      <edge id="3" source="4" target="5" weight="0.25"/>
+      <edge id="4" source="1" target="5" weight="4"/>
+    </edges>
+  </graph>
+</gexf>
+

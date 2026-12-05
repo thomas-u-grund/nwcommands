@@ -1,0 +1,6 @@
+"from","to","weight"
+"Ann","Bo Cy",2
+"Bo Cy","Cy",1.5
+"Cy","Dee",3
+"Dee","Eve",0.25
+"Ann","Eve",4

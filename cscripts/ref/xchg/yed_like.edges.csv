@@ -1,0 +1,4 @@
+"from","to","weight"
+"Alpha","Beta <1> & more",2.5
+"Beta <1> & more","Gamma",1
+"Alpha","Gamma",4
