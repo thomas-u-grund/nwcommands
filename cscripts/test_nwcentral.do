@@ -77,6 +77,11 @@ assert r(N) == 7
 assert "`r(measure)'" == "subgraph"
 assert "`r(generate)'" == "rv"
 assert "`r(network)'" == "dirbin"
+* the current network is used when no network name is given
+quietly nwcurrent dirbin
+quietly nwcentral, measure(subgraph) generate(rvcur) silent
+assert reldif(rvcur[1], rv[1]) < 1e-12
+drop rvcur
 
 * ---- a node without ties: information 0, subgraph 1
 assert x_information[7] == 0

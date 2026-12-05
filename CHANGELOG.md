@@ -4,6 +4,14 @@ All notable changes to the nwcommands core package. The format follows [Keep a C
 versions follow [Semantic Versioning](https://semver.org/). The model families have their own packages and changelogs
 (`nwsaom`, `nwergm`, `nwdynam`, `nwrem`, `nwalaam`, `nwsbm`, `nwlsm`).
 
+## [3.45.1] - 2026-12-05
+
+**Summary.** Patch: `nwcentral` without a network name.
+
+### Fixed
+
+- `nwcentral` stopped with "something required" when no network name was given; it now uses the current network, as every other command does.
+
 ## [3.45.0] - 2026-12-05
 
 **Summary.** New centrality, hierarchy, prestige, path and cycle-count and segregation measures (three new commands, the rest options of existing ones), and four more file formats for `nwimport` and `nwexport`. The numbers of the new commands agree with the R packages igraph, sna and netseg (largest difference 1e-13). No result of an existing command changes.

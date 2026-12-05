@@ -22,6 +22,7 @@ program nwcentral, rclass
 		exit 198
 	}
 
+	_nwsyntax `netname', max(1)
 	_nw2guard `netname', cmd(nwcentral)
 	local netname "`r(net)'"
 	_nwsyntax `netname', max(1)
