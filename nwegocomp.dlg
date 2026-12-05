@@ -1,0 +1,84 @@
+VERSION 10
+INCLUDE _std_small
+SYNCHRONOUS_ONLY
+HELP hlp1, view("help nwegocomp")
+OK ok1, label("OK")
+CANCEL can1, label("Cancel")
+SUBMIT sub1, label("Submit")
+RESET res1
+POSITION 10 10 550 312
+
+SCRIPT PREINIT
+BEGIN
+	program initialize
+END
+
+DIALOG main, title("nwegocomp - Alter composition of ego networks by an attribute")
+BEGIN
+  TEXT tx_net 20 20 260 ., label("Network(s):")
+  COMBOBOX cb_net 290 20 190 ., dropdown contents(netlist) nomem
+  GROUPBOX gb_opt 10 44 520 210, label("Options")
+  TEXT tx_vr_attribute 20 54 260 ., label("Required. Node attribute (variable)")
+  VARNAME vr_attribute 290 54 190 ., nomem option(attribute)
+  TEXT tx_ed_generate 20 82 260 ., label("Required. Prefix of the new variables")
+  EDIT ed_generate 290 82 190 ., nomem option(generate)
+  TEXT tx_cb_type 20 110 260 ., label("Attribute type (default: from the variable)")
+  COMBOBOX cb_type 290 110 190 ., dropdownlist contents(list_type) nomem option(type)
+  TEXT tx_cb_ties 20 138 260 ., label("Which ties define the alters; default = any")
+  COMBOBOX cb_ties 290 138 190 ., dropdownlist contents(list_ties) nomem option(ties)
+  TEXT tx_cx_ignoreown 20 166 260 ., label("Categorical: leave out alters of ego's own category")
+  CHECKBOX cx_ignoreown 290 166 190 ., label("ignoreown") option(ignoreown)
+  TEXT tx_cb_weighting 20 194 260 ., label("Continuous: tie values as weights; default = analytic")
+  COMBOBOX cb_weighting 290 194 190 ., dropdownlist contents(list_weighting) nomem option(weighting)
+  TEXT tx_cx_replace 20 222 260 ., label("Replace existing variables")
+  CHECKBOX cx_replace 290 222 190 ., label("replace") option(replace)
+END
+
+LIST netlist
+BEGIN
+	// populated at runtime by _nwdialog.ado
+END
+
+LIST list_type
+BEGIN
+	categorical
+	continuous
+END
+
+LIST list_ties
+BEGIN
+	any
+	out
+	in
+	reciprocated
+END
+
+LIST list_weighting
+BEGIN
+	analytic
+	none
+	multiply
+END
+
+PROGRAM initialize
+BEGIN
+	put "_nwdialog nwegocomp"
+	stata hidden immediate
+END
+
+PROGRAM command
+BEGIN
+	require main.vr_attribute
+	require main.ed_generate
+	put "nwegocomp " main.cb_net
+	beginoptions
+		optionarg main.vr_attribute
+		optionarg main.ed_generate
+		optionarg main.cb_type
+		optionarg main.cb_ties
+		option main.cx_ignoreown
+		optionarg main.cb_weighting
+		option main.cx_replace
+	endoptions
+	stata
+END

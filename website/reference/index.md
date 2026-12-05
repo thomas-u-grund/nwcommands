@@ -100,9 +100,11 @@ complete syntax is in each package's own Stata help (`help nwsaom` etc.).
 - [`nwcloseness`](nwcloseness) --- Closeness centrality
 - [`nwdegree`](nwdegree) --- Degree centrality and distribution
 - [`nwevcent`](nwevcent) --- Eigenvector centrality
+- [`nwhits`](nwhits) --- Hubs and authorities
 - [`nwinduced`](nwinduced) --- Induced, endogenous and exogenous centrality
 - [`nwkatz`](nwkatz) --- Katz-style distance-decay centrality
 - [`nwpagerank`](nwpagerank) --- PageRank centrality
+- [`nwpncent`](nwpncent) --- PN centrality of signed networks
 
 ### Cohesion, components and subgroups
 
@@ -127,12 +129,14 @@ complete syntax is in each package's own Stata help (`help nwsaom` etc.).
 
 - [`nwbrokerage`](nwbrokerage) --- Gould-Fernandez brokerage roles
 - [`nwburt`](nwburt) --- Burt's structural-hole measures
+- [`nwca`](nwca) --- Correspondence analysis of the matrix of a network
 - [`nwconcor`](nwconcor) --- CONCOR structural-equivalence blockmodel
 - [`nwconstraint`](nwconstraint) --- Burt's constraint
 - [`nwcoreperiphery`](nwcoreperiphery) --- Discrete core-periphery detection
 - [`nwdissimilar`](nwdissimilar) --- Generate node dissimilarities
 - [`nwfactions`](nwfactions) --- Partition nodes into a specified number of cohesive factions
 - [`nwhierarchy`](nwhierarchy) --- Hierarchical clustering of nodes (role/position analysis)
+- [`nwmds`](nwmds) --- Classical multidimensional scaling of the matrix of a network
 - [`nwshared`](nwshared) --- Number of shared neighbors of all pairs of nodes, as a network
 - [`nwsimilar`](nwsimilar) --- Generate node similarities
 - [`nwregular`](nwregular) --- Classes of regularly equivalent nodes
@@ -152,6 +156,10 @@ complete syntax is in each package's own Stata help (`help nwsaom` etc.).
 
 - [`nwaltergen`](nwaltergen) --- Generate a variable from alter/neighbor attributes
 - [`nwego`](nwego) --- Ego-network size and density
+- [`nwegocomp`](nwegocomp) --- Composition of the ego networks by a node attribute
+- [`nwegorecip`](nwegorecip) --- Reciprocity of the ties of each node
+- [`nwegosim`](nwegosim) --- Similarity of ego and alters on a node attribute (homophily of each node)
+- [`nwegotie`](nwegotie) --- Egonet tie composition and valued tie composition
 - [`nwgeodesic`](nwgeodesic) --- Calculate shortest paths between nodes
 - [`nwlambda`](nwlambda) --- Edge (line) connectivity matrix between all node pairs
 - [`nwmatching`](nwmatching) --- Maximum-cardinality bipartite matching

@@ -4,6 +4,19 @@ All notable changes to the nwcommands core package. The format follows [Keep a C
 versions follow [Semantic Versioning](https://semver.org/). The model families have their own packages and changelogs
 (`nwsaom`, `nwergm`, `nwdynam`, `nwrem`, `nwalaam`, `nwsbm`, `nwlsm`).
 
+## [3.44.0] - 2026-12-05
+
+**Summary.** Eight new commands for ego networks, signed and directed centrality, and scaling. Their results agree with the R package xucinet (Borgatti, Agneessens and Everett) to 1e-12 or better, on directed, undirected, valued, signed and incomplete networks. No result of an existing command changes.
+
+### Added
+
+- `nwegocomp` describes the alters of each node by an attribute. For a categorical attribute it gives the number and share of the alters in each category, the Blau index and the IQV; for a continuous one the mean, sum, minimum, maximum, standard deviation, coefficient of variation and the number of alters, with the tie values as weights if you wish. `ties()` chooses any, outgoing, incoming or reciprocated ties.
+- `nwegosim` measures how much each node resembles its alters (homophily of each node). For a categorical attribute: H, H*, Coleman's index, the E-I index, Jaccard, Yule's Q, kappa, phi, Bona's measure, the odds ratio and log odds, and the numbers of ties inside and outside the category, with an optional correction for empty cells. For a continuous attribute: the correlation of the tie values with six similarity measures (Zegers, min over max, absolute and squared difference, product, negative absolute difference), with `normalize()`.
+- `nwegotie` gives the tie composition of each node over a list of networks (count and share in each network, Blau index, IQV); with `values` it gives the valued tie composition of one network (number, sum, mean, standard deviation, minimum, maximum, range). `nwegorecip` gives the reciprocity of the ties of each node.
+- `nwpncent` is the PN centrality of Everett and Borgatti for signed networks. `nwhits` gives the hub and authority scores of Kleinberg for directed networks, scaled to unit length or, with `maxone`, to a largest score of 1.
+- `nwmds` is classical (Torgerson) multidimensional scaling of the matrix of a network read as similarities or dissimilarities, with the stress and the two fit measures; non-metric scaling is not offered. `nwca` is correspondence analysis of the table of a two-mode network, or of the senders against the receivers of a one-mode network, with coordinates, inertia, chi-square and the contributions of each dimension.
+- Every new command has a dialog box and an entry in the Network Analysis menu.
+
 ## [3.43.3] - 2026-12-05
 
 **Summary.** `nwinstall, buildplugin()` builds the nwergm plugin again. No results change.

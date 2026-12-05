@@ -3,7 +3,7 @@ d nwcommands-ado. Social Network Analysis Using Stata (part 3)
 d Thomas U. Grund, RWTH Aachen University, www.grund.co.uk
 d email: thomas.u.grund@gmail.com
 d Distribution-Date: 05dec2026
-d Version: 3.43.3
+d Version: 3.44.0
 f nwrename.ado
 f nwreplace.ado
 f nwreplacemat.ado
@@ -57,3 +57,11 @@ f lib/plugins/windows/nwgraph_windows.plugin
 f lib/plugins/windows/nwedit_viewer_windows.exe
 f lib/plugins/unix/nwgraph_unix.plugin
 f lib/plugins/unix/nwedit_viewer_unix
+f nwegocomp.ado
+f nwegosim.ado
+f nwegotie.ado
+f nwegorecip.ado
+f nwpncent.ado
+f nwhits.ado
+f nwmds.ado
+f nwca.ado
