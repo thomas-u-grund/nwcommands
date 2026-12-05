@@ -81,8 +81,8 @@ Blau, P.M. (1977). *Inequality and Heterogeneity: A Primitive Theory of Social S
 
 ## Also see
 
-- [nwgen](nwgen), [nwneighbor](nwneighbor), [nwdegree](nwdegree), [nwegoplot](nwegoplot)
+- [nwgen](nwgen), [nwneighbor](nwneighbor), [nwdegree](nwdegree), [nwego](nwego), [nwegocomp](nwegocomp), [nwegoplot](nwegoplot)
 
 ---
 
-*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.45.0, 5 December 2026* ([check your installed version](nwversion))

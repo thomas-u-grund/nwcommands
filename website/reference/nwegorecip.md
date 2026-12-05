@@ -68,8 +68,8 @@ The measures follow Network | Ego Networks | Egonet Reciprocity of UCINET (Borga
 
 ## Also see
 
-- [nwego](nwego), [nwdegree](nwdegree), [nwegotie](nwegotie), [nwsymmetrize](nwsymmetrize)
+- [nwego](nwego), [nwegocomp](nwegocomp), [nwegosim](nwegosim), [nwegotie](nwegotie), [nwdegree](nwdegree), [nwsymmetrize](nwsymmetrize)
 
 ---
 
-*nwcommands version 3.44.0, 5 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.45.0, 5 December 2026* ([check your installed version](nwversion))

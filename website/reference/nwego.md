@@ -56,8 +56,8 @@ Burt, R.S. (1992). *Structural Holes: The Social Structure of Competition*. Harv
 
 ## Also see
 
-- [nwdegree](nwdegree), [nwaltergen](nwaltergen), [nwconstraint](nwconstraint), [nwburt](nwburt), [nwegoplot](nwegoplot)
+- [nwegocomp](nwegocomp), [nwegosim](nwegosim), [nwegotie](nwegotie), [nwegorecip](nwegorecip), [nwdegree](nwdegree), [nwaltergen](nwaltergen), [nwconstraint](nwconstraint), [nwburt](nwburt), [nwegoplot](nwegoplot)
 
 ---
 
-*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.45.0, 5 December 2026* ([check your installed version](nwversion))

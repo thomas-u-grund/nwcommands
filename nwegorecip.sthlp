@@ -104,7 +104,7 @@ See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands
 
 {title:Also see}
 
-	{help nwego}, {help nwdegree}, {help nwegotie}, {help nwsymmetrize}
+	{help nwego}, {help nwegocomp}, {help nwegosim}, {help nwegotie}, {help nwdegree}, {help nwsymmetrize}
 
 {hline}
 {pstd}{it:nwcommands version 3.45.0, 5 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

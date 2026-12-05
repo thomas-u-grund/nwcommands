@@ -111,8 +111,8 @@ Borgatti, S.P., Everett, M.G. and Johnson, J.C. (2018). *Analyzing Social Networ
 
 ## Also see
 
-- [nwegosim](nwegosim), [nwaltergen](nwaltergen), [nwego](nwego), [nwegoplot](nwegoplot), [nwhomophily](nwhomophily)
+- [nwegosim](nwegosim), [nwegotie](nwegotie), [nwegorecip](nwegorecip), [nwaltergen](nwaltergen), [nwego](nwego), [nwegoplot](nwegoplot), [nwhomophily](nwhomophily)
 
 ---
 
-*nwcommands version 3.44.0, 5 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.45.0, 5 December 2026* ([check your installed version](nwversion))
