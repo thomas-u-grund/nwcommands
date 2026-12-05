@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 3.43.2  02dec2026}{...}
+{* *! version 3.43.3  05dec2026}{...}
 {phang}
 {help nwcommands:NW-3 alphabetical} {hline 2} Alphabetical list of network commands
 
@@ -161,4 +161,4 @@ Which package do you need? See {browse "https://nwcommands.org/which-package/"}.
 {p_end}
 
 {hline}
-{pstd}{it:nwcommands version 3.43.2, 2 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.43.3, 5 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

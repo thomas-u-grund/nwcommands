@@ -32,6 +32,15 @@ confirm file "`scratch'/dest/nwgraph_`plat'.plugin.prev"
 * the nwrem plugin from a checkout of nwrem (NWMODELS, default: the parent folder), when it is there
 local models : env NWMODELS
 if `"`models'"' == "" local models "`here'/.."
+* every model package of which a checkout is there is built, so that a source file missing from the list of the command is seen
+foreach p in nwsaom nwergm nwdynam nwsbm nwlsm {
+	capture confirm file "`models'/`p'/native/Makefile"
+	if _rc continue
+	if `win' quietly shell mklink /J "`=subinstr("`scratch'/from/`p'", "/", char(92), .)'" "`=subinstr("`models'/`p'", "/", char(92), .)'"
+	else quietly shell ln -s "`models'/`p'" "`scratch'/from/`p'"
+	nwinstall, buildplugin(`p') buildfrom("`scratch'/from") dest("`scratch'/dest")
+	if `win' quietly shell rmdir "`=subinstr("`scratch'/from/`p'", "/", char(92), .)'"
+}
 capture confirm file "`models'/nwrem/native/rem_sim.c"
 if _rc == 0 {
 	if `win' quietly shell mklink /J "`=subinstr("`scratch'/from/nwrem", "/", char(92), .)'" "`=subinstr("`models'/nwrem", "/", char(92), .)'"

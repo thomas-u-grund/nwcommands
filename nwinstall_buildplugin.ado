@@ -1,4 +1,5 @@
-*! version 1.1.0  09nov2026  nwinstall_buildplugin: compile the native plugins of nwcommands, nwsaom, nwergm, nwdynam, nwrem, nwalaam, nwsbm and nwlsm on this computer
+*! version 1.1.1  05dec2026  nwinstall_buildplugin: compile the native plugins of nwcommands, nwsaom, nwergm, nwdynam, nwrem, nwalaam, nwsbm and nwlsm on this computer
+*! 1.1.1: the list of source files of nwergm includes ergm_bayes.h
 *! 1.1.0: builds on Windows too, with Microsoft's free C compiler (Build Tools for Visual Studio), found with vswhere
 capture program drop nwinstall_buildplugin
 program define nwinstall_buildplugin, rclass
@@ -24,7 +25,7 @@ program define nwinstall_buildplugin, rclass
 	local plug_nwlsm      "lsm_sim"
 	local files_nwcommands "nwgraph.c nwtypes.h nwcomb.h nwcomb2.h nwfast.h nwfast2.h nwburtw.h nwbrokerage.h nwbmotif_dict.h nwnative370.h nwnative380.h nwnative390.h"
 	local files_nwsaom     "saom_sim.c saom_ml.c saom_bayes.c saom_struct.c"
-	local files_nwergm     "ergm_mcmc.c ergm_mcmc_e6.h ergm_struct.h"
+	local files_nwergm     "ergm_mcmc.c ergm_mcmc_e6.h ergm_bayes.h ergm_struct.h"
 	local files_nwdynam    "dynam_sim.c"
 	local files_nwrem      "rem_sim.c"
 	local files_nwalaam    "alaam_sim.c"
