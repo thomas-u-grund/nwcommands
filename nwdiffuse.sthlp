@@ -26,7 +26,7 @@
 {cmd:nwdiffuse long} [{it:{help netlist}}]{cmd:,} {it:when} {opt clear} [{opth keep(varlist)} {opt lag(#)} {it:options}]
 
 {p 8 17 2}
-{cmd:nwdiffuse simulate} [{it:{help netlist}}]{cmd:,} {opt model(cascade|threshold|fraction)} {opth gen:erate(newvar)} [{it:simulation options}]
+{cmd:nwdiffuse simulate} [{it:{help netlist}}]{cmd:,} {opt model(cascade|threshold|fraction|sir|sis)} {opth gen:erate(newvar)} [{it:simulation options}]
 
 {pstd}
 where {it:when} says who adopts when, either
@@ -52,15 +52,24 @@ where {it:when} says who adopts when, either
 {synopt:{opt model(cascade)}}independent cascade; needs {opt prob(#)}{p_end}
 {synopt:{opt model(threshold)}}adopt when at least {opt threshold(#)} neighbours have adopted (or at least the value of {opt thresholdvar()}){p_end}
 {synopt:{opt model(fraction)}}adopt when the share of adopting neighbours is at least {opt threshold(#)}, a number in (0,1] (or {opt thresholdvar()}){p_end}
+{synopt:{opt model(sir)}}epidemic with recovery (susceptible, infectious, recovered); needs {opt beta()} and {opt gamma()}{p_end}
+{synopt:{opt model(sis)}}epidemic in which a recovered node is susceptible again; needs {opt beta()} and {opt gamma()}{p_end}
 {synopt:{opt prob(#)}}probability that an adopter passes the behaviour on along one tie, per step{p_end}
 {synopt:{opt thr:eshold(#)}}threshold of all nodes{p_end}
 {synopt:{opth thresholdv:ar(varname)}}threshold of each node{p_end}
 {synopt:{opt ns:eeds(#)}}number of initial adopters, drawn at random{p_end}
 {synopt:{opth seedv:ar(varname)}}0/1 variable that marks the initial adopters{p_end}
+{synopt:{opt beta(#)}}{cmd:sir}, {cmd:sis}: probability that one infectious neighbour infects a susceptible node in a step; in (0,1]{p_end}
+{synopt:{opt gamma(#)}}{cmd:sir}, {cmd:sis}: probability that an infectious node recovers in a step; in [0,1]{p_end}
+{synopt:{opth rec:overy(newvar)}}{cmd:sir}, {cmd:sis}: period of recovery (of the last recovery with {cmd:sis}){p_end}
+{synopt:{opt reps(#)}}{cmd:sir}, {cmd:sis}: number of replications; default 1{p_end}
+{synopt:{opt plot}[{opt (counts|proportion)}]}{cmd:sir}, {cmd:sis}: draw the epidemic curve{p_end}
+{synopt:{opt name(string)}, {opt sav:ing(filename)}, {opt exp:ort(filename[, options])}}name, save or export the graph; need {opt plot}{p_end}
+{synopt:{opth state(newvar)}}{cmd:sir}, {cmd:sis}: state at the end: 0 susceptible, 1 infectious, 2 recovered{p_end}
 {synopt:{opt sp:ont(#)}}probability that a node adopts spontaneously in a step, independent of the network; default 0{p_end}
 {synopt:{opt steps(#)}}number of steps; default 20{p_end}
 {synopt:{opt seed(#)}}random-number seed{p_end}
-{synopt:{opt valued}, {opt incoming}, {opt self}, {opt replace}}as above{p_end}
+{synopt:{opt valued}, {opt incoming}, {opt self}, {opt replace}}as above; {opt valued} has no effect with {cmd:sir} and {cmd:sis}{p_end}
 {synoptline}
 
 
@@ -122,9 +131,27 @@ neighbours adopts with probability 1-(1-{opt prob()})^{it:c}. Tie values are ign
 {phang2}{cmd:threshold}: a node adopts when the number of its adopting neighbours (the sum of tie values with {opt valued}) reaches its threshold.{p_end}
 {phang2}{cmd:fraction}: a node adopts when the share of its adopting neighbours reaches its threshold. A node without neighbours never adopts this way.{p_end}
 
+{phang2}{cmd:sir}, {cmd:sis}: epidemic. The nodes marked as initial adopters are infectious in period 1. In each step every
+susceptible node is infected by each infectious neighbour independently with probability {opt beta()}, so by {it:c} infectious neighbours
+with probability 1-(1-{opt beta()})^{it:c}, and every node that was infectious in the previous period recovers with probability
+{opt gamma()}. The two happen at the same time, so a node infected in a step cannot recover in it and a node that recovers in a step
+infects nobody in it. With {cmd:sir} a recovered node is immune; with {cmd:sis} it is susceptible again and can be infected again
+from the next step on. Tie values are ignored. {opt generate()} holds the period of the (first) infection, seeds 1;
+{opt recovery()} the period of recovery (with {cmd:sis} of the last one; missing if the node never recovered) and {opt state()} the state
+after the last step. The counts of susceptible, infectious and recovered nodes in every period are in {cmd:r(curve)}; after the epidemic has
+died out the last row is repeated up to {opt steps()}. An epidemic of {cmd:sir} ends when nobody is infectious; set {opt steps()} large enough.
+With the default direction a node is infected by the nodes it has ties to; give {opt incoming} for infection along the direction of the ties,
+from the sender of a tie to its receiver, as {cmd:igraph::sir()} does for a directed graph.{p_end}
+
+{pstd}
+{opt reps(#)} (with {cmd:sir} and {cmd:sis}) runs the epidemic {it:#} times, with new random seed nodes in every run when {opt nseeds()} is given; the
+variables and the single-run results ({cmd:r(adopters)}, {cmd:r(peak)} and so on) are those of the last run, {cmd:r(curve)} is the {it:mean} of the counts over the runs
+and {cmd:r(curve_lo)} and {cmd:r(curve_hi)} are their 10th and 90th percentiles (nearest rank) in every period; {cmd:r(mean_adopters)} and {cmd:r(mean_peak)}
+are the means of the final size and of the peak.
+
 {pstd}
 With {opt spont()}, every node that has not adopted also adopts with that probability in each step, apart from the
-network. The simulation stops early when nobody can adopt any more (no new adopters and {opt spont()} = 0 on a
+network (with {cmd:sir} and {cmd:sis} every susceptible node becomes infected). The simulation stops early when nobody can adopt any more (no new adopters and {opt spont()} = 0 on a
 single network). The default direction is that a node is influenced by the nodes it has ties to, as in
 {cmd:exposure}; {opt incoming} reverses it.
 
@@ -144,6 +171,14 @@ single network). The default direction is that a node is influenced by the nodes
 {phang2}{cmd:. generate toa = cond(smoke1 > 1, 1, cond(smoke2 > 1, 2, cond(smoke3 > 1, 3, .)))}{p_end}
 {phang2}{cmd:. nwdiffuse curve, toa(toa) plot export(curve.png, width(1200))}{p_end}
 
+{pstd}
+{cmd:nwdiffuse simulate} with {cmd:model(sir)} or {cmd:model(sis)} and {opt plot} draws the epidemic curve: the numbers of susceptible, infectious and
+recovered nodes (with {cmd:sis} susceptible and infectious nodes) in every period as lines, with {opt plot(proportion)} their shares of all nodes; the infectious share of a
+{cmd:sis} epidemic is its prevalence. With {opt reps()} larger than 1 the lines are the means over the runs and each line has a band from the 10th to the 90th percentile.
+{opt name()}, {opt saving()}, {opt export()} and the other graph options work as for {cmd:curve}: the graph stays unnamed when {opt name()}, {opt saving()} and {opt export()} are all absent,
+a graph of the same name is replaced, other {helpb twoway} options come last, and they all need {opt plot}.
+Plotting changes no result, variable or stored value.
+
 
 {title:Remarks}
 
@@ -156,10 +191,17 @@ With a lag, netdiffuseR (and so {cmd:nwdiffuse}) uses the network of the lagged 
 The simulations are not a port of {cmd:rdiffnet()}; they implement the textbook models stated above.
 
 {pstd}
+{bf:Agreement with R for {cmd:sir} and {cmd:sis}.} The mean numbers of susceptible, infectious and recovered nodes in every period equal the exact expectations of the
+discrete-time model on a small network (computed over all states of the chain) within Monte Carlo error. Final size and peak of an {cmd:sir} epidemic equal those of
+{cmd:sir()} of the R package igraph (continuous time, rates {it:b} and {it:g}) on the same 30-node network within Monte Carlo error when the step is small:
+{opt beta()} = 1-exp(-{it:b}h) and {opt gamma()} = 1-exp(-{it:g}h) with h = 0.02. The model is in discrete time, so a step is not a unit of time; for larger probabilities final size and peak differ from the
+continuous-time model, and the infection and recovery of one node in the same step are independent.
+
+{pstd}
 {bf:Limits.} The network is held as a dense matrix, so the commands are meant for networks up to a few thousand nodes
 (memory grows with the square of the number of nodes, and with
 one matrix for each period when the network changes). Exposure variables use one variable for each period. The time of adoption must be known
-exactly (no interval censoring); adoption cannot be undone (no recovery or forgetting); a node must not adopt before {opt t0()}.
+exactly (no interval censoring); adoption cannot be undone except in {cmd:model(sir)} and {cmd:model(sis)}; a node must not adopt before {opt t0()}.
 
 
 {title:Examples}
@@ -179,6 +221,13 @@ exactly (no interval censoring); adoption cannot be undone (no recovery or forge
 {phang2}{cmd:. logit adopt exposure i.period}{p_end}
 {phang2}{cmd:. restore}{p_end}
 
+{pstd}Simulate an epidemic with recovery{p_end}
+{phang2}{cmd:. nwrandom 200, prob(0.03) name(rnd) undirected}{p_end}
+{phang2}{cmd:. nwdiffuse simulate rnd, model(sir) beta(0.2) gamma(0.1) nseeds(3) seed(1) steps(200) generate(t_inf) recovery(t_rec) state(st)}{p_end}
+{phang2}{cmd:. matrix list r(curve)}{p_end}
+{phang2}{cmd:. nwdiffuse simulate rnd, model(sir) beta(0.2) gamma(0.1) nseeds(3) seed(1) steps(150) reps(100) generate(t_inf) replace plot export(sir.png, width(1000))}{p_end}
+{phang2}{cmd:. nwdiffuse simulate rnd, model(sis) beta(0.2) gamma(0.4) nseeds(5) seed(1) steps(100) generate(t_inf) replace plot(proportion) title(SIS epidemic)}{p_end}
+
 {pstd}Simulate an independent cascade and a threshold model on a random network{p_end}
 {phang2}{cmd:. nwrandom 200, prob(0.03) name(rnd) directed}{p_end}
 {phang2}{cmd:. nwdiffuse simulate rnd, model(cascade) prob(0.2) nseeds(5) seed(1) generate(t_ic) steps(30)}{p_end}
@@ -192,7 +241,11 @@ exactly (no interval censoring); adoption cannot be undone (no recovery or forge
 All subcommands store the scalars {cmd:r(n)} (nodes) where applicable. {cmd:exposure}: {cmd:r(t0)}, {cmd:r(t1)}, {cmd:r(periods)},
 {cmd:r(lag)}. {cmd:threshold}: {cmd:r(N)} (adopters with a threshold), {cmd:r(mean)}, {cmd:r(lag)}. {cmd:curve}: {cmd:r(t0)}, {cmd:r(t1)}, {cmd:r(adopters)},
 matrix {cmd:r(curve)} (columns period, adopters, proportion, rate, new). {cmd:long}: {cmd:r(rows)}, {cmd:r(events)}, {cmd:r(lag)}.
-{cmd:simulate}: {cmd:r(adopters)}, {cmd:r(share)}, {cmd:r(lastperiod)}, {cmd:r(model)}.
+{cmd:simulate}: {cmd:r(adopters)}, {cmd:r(share)}, {cmd:r(lastperiod)}, {cmd:r(model)}; with {cmd:sir} and {cmd:sis} also {cmd:r(beta)}, {cmd:r(gamma)}, {cmd:r(peak)} (largest number of infectious nodes),
+{cmd:r(peakperiod)} (the first period with it) and the matrix {cmd:r(curve)} (columns period, S, I, R; one row for each period up to {opt steps()}+1). {cmd:r(adopters)} is the number of nodes ever infected.
+With {opt reps()} larger than 1: {cmd:r(reps)}, {cmd:r(mean_adopters)}, {cmd:r(mean_peak)}, and the matrices
+{cmd:r(curve_lo)} and {cmd:r(curve_hi)} (same layout); {cmd:r(curve)} is then the mean over the runs and the single-run scalars
+are those of the last run.
 
 
 {title:References}
@@ -206,6 +259,12 @@ R package. {browse "https://CRAN.R-project.org/package=netdiffuseR"}
 
 {phang}
 Granovetter, M. 1978. Threshold models of collective behavior. {it:American Journal of Sociology} 83: 1420-1443.
+
+{phang}
+Csardi, G., and T. Nepusz. 2006. The igraph software package for complex network research. {it:InterJournal Complex Systems} 1695.
+
+{phang}
+Keeling, M. J., and P. Rohani. 2008. {it:Modeling Infectious Diseases in Humans and Animals}. Princeton, NJ: Princeton University Press.
 
 {phang}
 Kempe, D., J. Kleinberg, and E. Tardos. 2003. Maximizing the spread of influence through a social network.
