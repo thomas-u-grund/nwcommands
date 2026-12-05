@@ -83,6 +83,19 @@ Release commit message: `Release X.Y.Z` (optionally followed by a short summary)
 - A worktree cannot check out a branch that is checked out elsewhere. `main` is checked out in the clones, so a worktree needs a temporary local branch name (see C1 step 11).
 - Docs under `docs/` are gitignored and describe `develop`; if they name something your checkout lacks, you are on the wrong branch.
 
+### B.3a Working rules since 2026-12-05 (the software is in use; the book is submitted)
+- **One long-lived working branch.** Core: `develop`; models: `main` with the release commit last. All other branches are short-lived: one feature or fix per branch, merged into `develop` (fast-forward or merge) and **deleted the same day** (`git branch -d`, remove the worktree). No branch survives a release unless it holds unreleased work that is named in a note.
+- **`main` only moves for a release.** `promote.sh` is the only thing that touches `main` (and `master` follows). Work reaches `develop` only when its own tests pass (targeted tests on Stata 17 and 18, R cross-checks where there are any). Website-only fixes that must be live the same day are the one exception; the owner is told.
+- **Changes are additive by default.** An existing command's syntax, defaults, printed output, results, variable names and random-number streams do not change in a minor release, because the book and users' scripts depend on them. A change of results is announced under "Results that change" and needs the owner's decision first.
+- **Before adding a command, look for a home.** Read the help of the commands that do a similar job; a new measure that is a variant of an existing one becomes an option of it. A new command only when nothing fits; the package keeps one command per measure family with options for variants. Subcommands are for tasks (`nwdiffuse simulate`), not for measures.
+- **Release rhythm.** MINOR releases come in batches, about every two to four weeks, not one per feature. PATCH releases only for real bugs. Before a minor release: whole core suite on 17 and 18, the book harness (C7, set up as in B.3b), one fresh install (C8). The announcement on the mailing list is the owner's and covers the batch.
+- **Clones.** One clone per repository, kept on its main working branch and fast-forwarded after every release (`git fetch` first). Scratch worktrees live under the session's scratch folder, not beside the clones, and are removed when the work is merged.
+
+### B.3b Book harness setup (a run done wrongly gives false failures)
+- Use fresh worktrees of `origin/main` of the model repositories (`git worktree add --detach <scratch>/models/<pkg> origin/main`) and pass them with `--models`. Stale local clones broke chapters 22 and 26 on 2026-12-05.
+- Run with `BK_WEBPATH=https://nwcommands.org/examples`; with the default (the core's `data/` folder) `nwwebuse usair` and `usair_full` skip the BTS redirect and load the old OpenFlights files (chapter 5, Appendix H).
+- Compare a candidate's report with a run of the released version of the same chapters before blaming a change. After the run restore `tools/book_code_report.md` and `tools/book_code_results.csv` in the book repository (`git checkout`) and clean `tools/book_code_build`. `nwmovie` fails with r(498) when the screen is locked; that is expected.
+
 ### B.4 Versioning
 - Semantic versioning MAJOR.MINOR.PATCH. MAJOR: incompatible syntax or results. MINOR: new commands, options, terms or features that keep old do-files working
   (the owner has also used MINOR for releases that fix wrong results, e.g. core 3.4.0 and 3.5.0; the CHANGELOG block "Results that change" then comes first).
