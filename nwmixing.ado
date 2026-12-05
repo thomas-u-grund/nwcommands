@@ -11,7 +11,7 @@ program nwmixing
 	// need its own new formula (e.g. sum of tie weights in place of
 	// tie counts) - a real feature addition, not a bug fix, and out of
 	// scope for this pass.
-	syntax [anything(name=netname)] , attribute(varname) [eiplot eiplotoptions(string) plot plotoptions(string) permutations(integer 100) save(string) NAME(string) SAVing(string asis) EXPort(string asis) * ]
+	syntax [anything(name=netname)] , attribute(varname) [eiplot eiplotoptions(string) plot plotoptions(string) permutations(integer 100) save(string) NAME(string) SAVing(string asis) EXPort(string asis) INDex(string) GENerate(name) replace * ]
 	// name(), saving() and export() of the two pictures (plot: name_plot, eiplot: name_eiplot); the pictures stay unnamed when none of the three is given
 	local __uname `"`name'"'
 	_nw_gfinish check, plot(`plot'`eiplot') name(`name') saving(`saving') export(`export') default(mixing) cmd(nwmixing)
@@ -56,6 +56,14 @@ program nwmixing
 	local __nwmix_nmiss = r(nmissing)
 	_nwdatasync `netname'
 	
+	// index(), generate(): the segregation indices and the spectral segregation index of each node (computed here, before
+	// the data are preserved; shown and returned at the end)
+	local __nwmix_ix = ("`index'`generate'" != "")
+	if `__nwmix_ix' {
+		tempname __nwmix_pfx
+		_nwmixing_index `netname' `attribute' `__nwmix_pfx' "`index'" "`generate'" "`replace'"
+	}
+
 	tempvar att
 	tempname attmat
 	capture encode `attribute', generate(`att')
@@ -238,6 +246,53 @@ program nwmixing
 		di "{txt}   E-I Index: {res}`=strtrim(string(round((`r(EI_index)')*1000)/1000,"%9.0g"))'{txt}   p-value: {res}`=strtrim(string(round((`r(EI_pvalue)')*1000)/1000,"%9.0g"))'"
 	}
 
+	if `__nwmix_ix' {
+		if "`__nwmix_want'" != "" {
+			di
+			di "{txt}{p 3 3 2}Segregation indices (`__nwmix_ng' groups; `__nwmix_nvalid' nodes" cond(`__nwmix_isdir', "; directed network", "; undirected network") "; ties are read as present or absent){p_end}"
+			if `__nwmix_nna' > 0 {
+				di "{txt}{p 3 3 2}(`__nwmix_nna' nodes with a missing `attribute' left out of the groups; their ties count for no index){p_end}"
+			}
+			foreach i of local __nwmix_want {
+				if "`i'" == "freeman" di "{txt}    Freeman's segregation index {col 40}{res}" %10.6f scalar(`__nwmix_pfx'_free)
+				if "`i'" == "gamix" di "{txt}    Gupta-Ash mixing index {col 40}{res}" %10.6f scalar(`__nwmix_pfx'_gam)
+				if "`i'" == "orwg" di "{txt}    Odds ratio of within-group ties {col 40}{res}" %10.6f scalar(`__nwmix_pfx'_orw)
+				if "`i'" == "smi" {
+					di "{txt}    Segregation matrix index, group 1 {col 40}{res}" %10.6f el(`__nwmix_pfx'_smi, 1, 1)
+					di "{txt}    Segregation matrix index, group 2 {col 40}{res}" %10.6f el(`__nwmix_pfx'_smi, 1, 2)
+				}
+				if "`i'" == "coleman" {
+					forvalues j = 1/`__nwmix_ng' {
+						di "{txt}    Coleman's homophily index, group `j' {col 40}{res}" %10.6f el(`__nwmix_pfx'_col, 1, `j')
+					}
+				}
+			}
+			di "{txt}{p 3 3 2}(a value shown as . is not defined for this network){p_end}"
+		}
+		if "`__nwmix_gen'" != "" {
+			di "{txt}    Spectral segregation index of each node in {bf:`__nwmix_gen'}"
+		}
+		if `__nwmix_nmiss' > 0 & "`__nwmix_want'" != "" {
+			di "{txt}{p 3 3 2}(`__nwmix_nmiss' missing ties treated as 0; tie values are ignored by the indices){p_end}"
+		}
+		// the results of the indices join the results of the E-I index
+		mata: st_numscalar("r(groups)", `__nwmix_ng')
+		mata: st_numscalar("r(N_index)", `__nwmix_nvalid')
+		mata: st_matrix("r(size)", st_matrix("`__nwmix_pfx'_size"))
+		mata: st_global("r(levels)", st_local("__nwmix_levels"))
+		foreach i of local __nwmix_want {
+			if "`i'" == "freeman" mata: st_numscalar("r(freeman)", st_numscalar("`__nwmix_pfx'_free"))
+			if "`i'" == "gamix" mata: st_numscalar("r(gamix)", st_numscalar("`__nwmix_pfx'_gam"))
+			if "`i'" == "orwg" mata: st_numscalar("r(orwg)", st_numscalar("`__nwmix_pfx'_orw"))
+			if "`i'" == "coleman" mata: st_matrix("r(coleman)", st_matrix("`__nwmix_pfx'_col"))
+			if "`i'" == "smi" {
+				mata: st_matrix("r(smi_ratio)", st_matrix("`__nwmix_pfx'_smir"))
+				mata: st_matrix("r(smi)", st_matrix("`__nwmix_pfx'_smi"))
+			}
+		}
+		if "`__nwmix_gen'" != "" mata: st_global("r(generate)", "`__nwmix_gen'")
+	}
+
 	restore
 end	
 
@@ -320,6 +375,146 @@ real matrix rep_EIvar(real scalar reps, real matrix net0, real matrix attr){
 }
 end
 
+capture program drop _nwmixing_index
+program _nwmixing_index
+	// the segregation indices of nwmixing (index(), generate()): _nwmixing_index net attribute prefix "index" "generate" "replace".
+	// The results are left in the scalars and matrices <prefix>_free, _gam, _orw, _size, _col, _smir, _smi and in the locals
+	// __nwmix_want, __nwmix_ng, __nwmix_nvalid, __nwmix_nna, __nwmix_levels, __nwmix_gen, __nwmix_isdir of nwmixing
+	args netname attribute pfx index generate replace
+	confirm variable `attribute'
+	if "`generate'" != "" {
+		capture confirm name `generate'
+		if _rc {
+			di "{err}generate() must be a valid variable name."
+			exit 198
+		}
+	}
+
+	local __all "freeman gamix orwg smi coleman"
+	local __want ""
+	local __all_req 0
+	foreach i of local index {
+		local i = lower("`i'")
+		if "`i'" == "all" {
+			local __all_req 1
+			continue
+		}
+		if !`:list i in __all' {
+			di "{err}index() takes {bf:freeman}, {bf:gamix}, {bf:orwg}, {bf:smi}, {bf:coleman} or {bf:all}; {bf:`i'} is not one of them."
+			exit 198
+		}
+		local __want "`__want' `i'"
+	}
+
+	_nwsyntax `netname', max(1)
+	_nw2guard `netname', cmd(nwmixing)
+	_nwsyntax `netname', max(1)
+	local __net "`netname'"
+	local __isdir = ("`directed'" == "true")
+	// the dense matrix, a copy and the group indicator matrix
+	_nwdenseguard, command(nwmixing) nodes(`nodes') copies(4)
+
+	if "`generate'" != "" {
+		if `__isdir' {
+			di "{err}generate() holds the spectral segregation index of each node, which is defined for an undirected network."
+			exit 198
+		}
+		capture confirm variable `generate', exact
+		if _rc == 0 & "`replace'" == "" {
+			di "{err}Variable {bf:`generate'} already exists; specify {bf:replace}"
+			exit 110
+		}
+	}
+
+	_nwsetobs `__net'
+	_nwsyncrows `__net'
+	_nwsyntax `__net', max(1)
+
+	// the groups: the sorted values of the attribute; missing values are left out
+	tempvar __g
+	qui egen long `__g' = group(`attribute') in 1/`nodes'
+	qui levelsof `attribute' in 1/`nodes', local(__lev)
+	qui count if `__g' < . in 1/`nodes'
+	local __nvalid = r(N)
+	local __ng : word count `__lev'
+	local __nna = `nodes' - `__nvalid'
+	if `__ng' < 2 {
+		di "{err}The attribute {bf:`attribute'} has `__ng' group(s) among the nodes; at least two groups are needed."
+		exit 198
+	}
+
+	// index(all): every index that is defined for this network
+	if `__all_req' {
+		local __want "gamix orwg"
+		if `__isdir' local __want "`__want' coleman"
+		else local __want "freeman `__want'"
+		if `__isdir' & `__ng' == 2 local __want "`__want' smi"
+	}
+	else {
+		foreach i of local __want {
+			if "`i'" == "freeman" & `__isdir' {
+				di "{err}index(freeman) is defined for an undirected network."
+				exit 198
+			}
+			if "`i'" == "coleman" & !`__isdir' {
+				di "{err}index(coleman) is defined for a directed network."
+				exit 198
+			}
+			if "`i'" == "smi" & (!`__isdir' | `__ng' != 2) {
+				di "{err}index(smi) is defined for a directed network and two groups."
+				exit 198
+			}
+		}
+	}
+	local __want : list uniq __want
+
+	tempname __m_sc __m_smi __m_col __m_gs __m_ssi
+	mata: nwx_seg(`netobj', st_data((1::`nodes'), "`__g'"), `__ng', "`__m_sc'", "`__m_smi'", "`__m_col'", "`__m_gs'", "`__m_ssi'")
+
+	if "`generate'" != "" {
+		capture drop `generate'
+		qui gen double `generate' = .
+		mata: st_store((1::`nodes'), "`generate'", st_matrix("`__m_ssi'"))
+		label variable `generate' "Spectral segregation index (`attribute', `__net')"
+	}
+
+	local __lv ""
+	forvalues j = 1/`__ng' {
+		local __lv "`__lv' g`j'"
+	}
+	matrix colnames `__m_gs' = `__lv'
+	matrix colnames `__m_col' = `__lv'
+	matrix rownames `__m_gs' = size
+	matrix rownames `__m_col' = coleman
+	scalar `pfx'_free = `__m_sc'[1, 1]
+	scalar `pfx'_gam = `__m_sc'[1, 2]
+	scalar `pfx'_orw = `__m_sc'[1, 3]
+	matrix `pfx'_size = `__m_gs'
+	matrix `pfx'_col = `__m_col'
+	matrix `pfx'_smir = (.,.)
+	matrix `pfx'_smi = (.,.)
+	if `__ng' == 2 {
+		matrix colnames `__m_smi' = `__lv'
+		matrix rownames `__m_smi' = smi_ratio
+		matrix `pfx'_smir = `__m_smi'
+		// the normalised index (r - 1) / (r + 1) of the ratio r of the density within a group to that from group 1 to group 2
+		matrix `pfx'_smi = `__m_smi'
+		forvalues j = 1/2 {
+			matrix `pfx'_smi[1, `j'] = cond(missing(`__m_smi'[1, `j']), ., (`__m_smi'[1, `j'] - 1) / (`__m_smi'[1, `j'] + 1))
+		}
+		matrix rownames `pfx'_smi = smi
+	}
+
+	c_local __nwmix_want "`__want'"
+	c_local __nwmix_ng "`__ng'"
+	c_local __nwmix_nvalid "`__nvalid'"
+	c_local __nwmix_nna "`__nna'"
+	c_local __nwmix_levels `"`__lev'"'
+	c_local __nwmix_gen "`generate'"
+	c_local __nwmix_isdir "`__isdir'"
+end
+
+
 capture program drop _nwmixing_print
 program _nwmixing_print
 	syntax , cell(name) col(name) row(name) egovar(string) altervar(string)
@@ -384,4 +579,140 @@ program _nwmixing_print
 	local ln "`ln'{ralign `=`w2'+1':`gt'}"
 	di "`ln'"
 	di
+end
+
+capture mata: mata drop nwx_seg()
+mata:
+// Segregation indices of netseg (freeman, gamix, orwg, smi, coleman, ssi). g holds the group code 1..G of each node
+// (missing: left out). Writes Stata matrices: sc = (freeman, gamix, orwg), smi = the two ratios (G = 2 and a directed
+// network), col = Coleman's index by group, gs = group sizes, ssi = the node column (undirected network).
+// A value that is not defined (0/0, x/0) is missing.
+void nwx_seg(pointer(class nw_def scalar) scalar p, real colvector g, real scalar G, string scalar nsc, string scalar nsmi,
+	string scalar ncol, string scalar ngs, string scalar nssi)
+{
+	real matrix B, Z, C, E, M, S, X, Tab, sub
+	real colvector gs, rs, ssi, deg, idx, comp, memb, queue, d, v
+	real rowvector L
+	real scalar n, i, j, h, k, nv, undir, Wi, Bt, PW, PB, T, mm, ecct, freeman, gamix, orwg, den, d12, r, c, nc, q, lam, kk, cnt
+	real rowvector sc, smi, col, dd
+
+	B = editmissing(*(p->get_matrix()), 0)
+	n = rows(B)
+	B = (B :!= 0)
+	for (i = 1; i <= n; i++) B[i, i] = 0
+	undir = (st_local("directed") == "false")
+	if (undir) B = (B :| B')
+	Z = J(n, G, 0)
+	for (i = 1; i <= n; i++) if (!missing(g[i])) Z[i, g[i]] = 1
+	gs = colsum(Z)'
+	nv = sum(gs)
+	C = Z' * B * Z
+	freeman = .; gamix = .; orwg = .
+	if (undir) {
+		E = C
+		for (h = 1; h <= G; h++) E[h, h] = C[h, h] / 2
+		Wi = trace(E)
+		Bt = 0
+		for (h = 1; h < G; h++) for (k = h + 1; k <= G; k++) Bt = Bt + E[h, k]
+		PW = sum(gs :* (gs :- 1)) / 2
+		PB = nv * (nv - 1) / 2 - PW
+		Tab = E
+	}
+	else {
+		Wi = trace(C)
+		Bt = sum(C) - Wi
+		PW = sum(gs :* (gs :- 1))
+		PB = nv * (nv - 1) - PW
+		Tab = C
+	}
+	T = Wi + Bt
+	// odds ratio of ties within groups, between groups
+	den = Bt * (PW - Wi)
+	if (den != 0) orwg = (Wi * (PB - Bt)) / den
+	// Freeman (undirected)
+	if (undir) {
+		mm = nv
+		if (mm > 1) {
+			ecct = (T * (nv^2 - sum(gs:^2))) / (mm * (mm - 1))
+			if (ecct != 0) freeman = (ecct - Bt) / ecct
+		}
+	}
+	// Gupta-Ash mixing index: the upper triangle of the mixing table mirrored
+	M = Tab
+	for (h = 1; h <= G; h++) for (k = 1; k < h; k++) M[h, k] = Tab[k, h]
+	rs = rowsum(M)
+	if (G > 1 & min(rs) > 0) {
+		gamix = 0
+		for (h = 1; h <= G; h++) gamix = gamix + M[h, h] / rs[h]
+		gamix = (gamix - 1) / (G - 1)
+	}
+	sc = (freeman, gamix, orwg)
+	st_matrix(nsc, sc)
+	st_matrix(ngs, gs')
+	// Segregation matrix index (directed, two groups): density within a group over the density from group 1 to group 2
+	smi = (., .)
+	if (!undir & G == 2) {
+		d12 = (gs[1] * gs[2] > 0 ? C[1, 2] / (gs[1] * gs[2]) : .)
+		for (h = 1; h <= 2; h++) {
+			if (gs[h] * (gs[h] - 1) > 0 & !missing(d12)) if (d12 != 0) smi[h] = (C[h, h] / (gs[h] * (gs[h] - 1))) / d12
+		}
+	}
+	st_matrix(nsmi, smi)
+	// Coleman's homophily index (directed)
+	col = J(1, G, .)
+	if (!undir & nv > 1) {
+		for (h = 1; h <= G; h++) {
+			d = rowsum(C)
+			r = (d[h] * (gs[h] - 1)) / (nv - 1)
+			if (C[h, h] <= r) {
+				if (r != 0) col[h] = (C[h, h] - r) / r
+			}
+			else if (d[h] - r != 0) col[h] = (C[h, h] - r) / (d[h] - r)
+		}
+	}
+	st_matrix(ncol, col)
+	// spectral segregation index (undirected): by group, by component of the group's subgraph
+	ssi = J(n, 1, .)
+	if (undir) {
+		deg = rowsum(B)
+		for (h = 1; h <= G; h++) {
+			idx = select((1::n), Z[., h] :== 1)
+			k = rows(idx)
+			if (k == 0) continue
+			sub = B[idx, idx]
+			memb = J(k, 1, 0)
+			nc = 0
+			for (i = 1; i <= k; i++) {
+				if (memb[i] != 0) continue
+				nc++
+				memb[i] = nc
+				queue = i
+				while (rows(queue) > 0) {
+					j = queue[1]
+					queue = (rows(queue) > 1 ? queue[|2 \ .|] : J(0, 1, .))
+					for (q = 1; q <= k; q++) if (sub[j, q] & memb[q] == 0) {
+						memb[q] = nc
+						queue = queue \ q
+					}
+				}
+			}
+			for (c = 1; c <= nc; c++) {
+				comp = select((1::k), memb :== c)
+				if (rows(comp) == 1) {
+					ssi[idx[comp]] = 0
+					continue
+				}
+				d = deg[idx[comp]]
+				S = sub[comp, comp] :/ sqrt(d * d')
+				symeigensystem(S, X, L)
+				kk = 1
+				for (q = 2; q <= cols(L); q++) if (L[q] > L[kk]) kk = q
+				lam = L[kk]
+				v = X[., kk] :/ sqrt(d)
+				ssi[idx[comp]] = lam * v / (sum(v) / rows(v))
+			}
+		}
+	}
+	st_matrix(nssi, ssi)
+}
 end

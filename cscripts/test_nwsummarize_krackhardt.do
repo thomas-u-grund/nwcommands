@@ -1,6 +1,6 @@
 cscript
 
-* nwkrackhardt: Krackhardt's measures of hierarchy: connectedness, hierarchy, efficiency, LUBness. The reference values
+* nwsummarize, krackhardt: Krackhardt's measures of hierarchy: connectedness, hierarchy, efficiency, LUBness. The reference values
 * below were produced by cscripts/ref/xuci2_krackhardt.R with sna (connectedness, hierarchy, efficiency, lubness) on the
 * 0/1 matrix of the ties (missing ties read as 0); hierarchy_recip is hierarchy(measure = "reciprocity"). A measure that
 * sna returns as NaN is returned as a missing value.
@@ -49,27 +49,27 @@ real scalar nwx_t_maxdiff(real rowvector a, real rowvector b)
 end
 
 foreach n in tree tree2 cyc disc rd1 rd2 rd3 valn missn und1 und2 {
-	nwkrackhardt `n', silent
-	assert r(N) == 8
-	assert "`r(network)'" == "`n'"
+	nwsummarize `n', krackhardt silent
+	assert r(nodes) == 8
+	assert "`r(name)'" == "`n'"
 	mata: st_numscalar("__d", nwx_t_maxdiff((st_numscalar("r(connectedness)"), st_numscalar("r(hierarchy)"), st_numscalar("r(hierarchy_recip)"), st_numscalar("r(efficiency)"), st_numscalar("r(lubness)")), ref_krack_`n'))
-	di "nwkrackhardt `n': max abs difference to sna = " %9.2e scalar(__d)
+	di "nwsummarize `n': max abs difference to sna = " %9.2e scalar(__d)
 	assert scalar(__d) < 1e-6
 }
 
 * --- the printed table runs and the default network is the current one
 nwcurrent tree
-nwkrackhardt
+nwsummarize, krackhardt
 assert reldif(r(connectedness), 1) < 1e-12
-nwkrackhardt tree2
+nwsummarize tree2, krackhardt
 
 * --- known values: an out-tree is fully hierarchical, connected, efficient and has a LUB for every pair
-nwkrackhardt tree, silent
+nwsummarize tree, krackhardt silent
 assert r(hierarchy) == 1 & r(efficiency) == 1 & r(lubness) == 1 & r(connectedness) == 1
 
 * --- no ties: efficiency and hierarchy are not defined
 nwset, mat((0,0,0\0,0,0\0,0,0)) name(empty3) directed labs(P,Q,R)
-nwkrackhardt empty3, silent
+nwsummarize empty3, krackhardt silent
 assert r(connectedness) == 0
 assert missing(r(hierarchy)) & missing(r(efficiency)) & missing(r(lubness))
 
@@ -81,7 +81,27 @@ input str6 person str6 org
 "p3" "o2"
 end
 nwset person org, twomode name(twom)
-capture nwkrackhardt twom
+capture nwsummarize twom, krackhardt
 assert _rc == 6088
 
-di "=== nwkrackhardt: sna cross-check VERIFIED ==="
+* --- without the option nothing of Krackhardt is returned; the other results do not change
+nwsummarize tree, silent
+assert missing(r(connectedness)) & missing(r(lubness))
+assert r(nodes) == 8
+nwsummarize tree, detail silent
+local rec = r(reciprocity)
+nwsummarize tree, detail krackhardt silent
+assert r(reciprocity) == `rec'
+assert r(hierarchy) == 1
+
+* --- a list of networks and save()
+tempfile sv
+nwsummarize tree cyc, krackhardt silent save(`sv', replace)
+preserve
+use `sv', clear
+assert _N == 2
+assert reldif(connectedness[2], 0.464285714285714) < 1e-6
+assert reldif(efficiency[2], 0.9) < 1e-6
+restore
+
+di "=== nwsummarize, krackhardt: sna cross-check VERIFIED ==="

@@ -6,7 +6,7 @@ OK ok1, label("OK")
 CANCEL can1, label("Cancel")
 SUBMIT sub1, label("Submit")
 RESET res1
-POSITION 10 10 550 254
+POSITION 10 10 550 282
 
 SCRIPT PREINIT
 BEGIN
@@ -17,7 +17,7 @@ DIALOG main, title("nwsummarize - Summarize a network")
 BEGIN
   TEXT tx_net 20 20 260 ., label("Network(s):")
   COMBOBOX cb_net 290 20 190 ., dropdown contents(netlist) nomem
-  GROUPBOX gb_opt 10 44 520 160, label("Options")
+  GROUPBOX gb_opt 10 44 520 188, label("Options")
   TEXT tx_cx_mat 20 54 260 ., label("Display adjacency matrix of the network")
   CHECKBOX cx_mat 290 54 190 ., label("mat") option(mat)
   TEXT tx_cx_matonly 20 82 260 ., label("Only display adjacency matrix of the network")
@@ -28,6 +28,8 @@ BEGIN
   EDIT ed_save 290 138 190 ., nomem option(save)
   TEXT tx_cx_silent 20 166 260 ., label("Compute and return results without display")
   CHECKBOX cx_silent 290 166 190 ., label("silent") option(silent)
+  TEXT tx_cx_krackhardt 20 194 260 ., label("Krackhardt measures of hierarchy (directed network)")
+  CHECKBOX cx_krackhardt 290 194 190 ., label("krackhardt") option(krackhardt)
 END
 
 LIST netlist
@@ -48,6 +50,7 @@ BEGIN
 		option main.cx_mat
 		option main.cx_matonly
 		option main.cx_detail
+		option main.cx_krackhardt
 		optionarg main.ed_save
 		option main.cx_silent
 	endoptions
