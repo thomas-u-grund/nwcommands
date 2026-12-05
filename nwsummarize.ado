@@ -2,7 +2,7 @@
 capture program drop nwsummarize
 program nwsummarize
 	version 9
-	syntax [anything(name=netname)][, mat matonly detail save(string) silent ]
+	syntax [anything(name=netname)][, mat matonly detail KRACKhardt save(string) silent ]
 	set more off
 	_nwsyntax `netname', max(100000)
 
@@ -10,6 +10,9 @@ program nwsummarize
 	if "`detail'" != "" {
 		local add "indg_central outdg_central dg_central transitivity reciprocity"
 	}
+	// krackhardt: Krackhardt's measures of hierarchy, opt-in because they need the reachability of every pair
+	local kv ""
+	if "`krackhardt'" != "" local kv "connectedness hierarchy hierarchy_recip efficiency lubness"
 	tempname memhold
 	// save(filename [, replace]): the file name alone goes to postfile. The whole string used to, so that
 	// save(x, replace) wrote a file named "x, replace.dta" and no x.dta, without a message. The file is
@@ -26,25 +29,27 @@ program nwsummarize
 		local 0 `"`__nws_0'"'
 	}
 	if `"`save'"' != "" {
-		postfile `memhold' str20 name str10 directed id nodes minval maxval edges arcs density `add' using `"`save'"', replace
+		postfile `memhold' str20 name str10 directed id nodes minval maxval edges arcs density `add' `kv' using `"`save'"', replace
 	}
 	foreach onenet in `netname' {
-		nwinf `onenet', `mat' `matonly' `detail' `silent'
+		nwinf `onenet', `mat' `matonly' `detail' `krackhardt' `silent'
+		local kp ""
+		if "`krackhardt'" != "" local kp "(`r(connectedness)') (`r(hierarchy)') (`r(hierarchy_recip)') (`r(efficiency)') (`r(lubness)')"
 		if `"`save'"' != "" {
 			if "`r(directed)'" == "false" {
 				if "`detail'" == "" {
-					post `memhold' ("`r(name)'") ("`r(directed)'") (`r(id)') (`r(nodes)') (`r(minval)') (`r(maxval)') (`r(edges)') (.) (`r(density)')
+					post `memhold' ("`r(name)'") ("`r(directed)'") (`r(id)') (`r(nodes)') (`r(minval)') (`r(maxval)') (`r(edges)') (.) (`r(density)') `kp'
 				}
 				else {
-					post `memhold' ("`r(name)'") ("`r(directed)'") (`r(id)') (`r(nodes)') (`r(minval)') (`r(maxval)') (`r(edges)') (.) (`r(density)') (.) (.) (`r(dg_central)') (`r(transitivity)') (`r(reciprocity)')
+					post `memhold' ("`r(name)'") ("`r(directed)'") (`r(id)') (`r(nodes)') (`r(minval)') (`r(maxval)') (`r(edges)') (.) (`r(density)') (.) (.) (`r(dg_central)') (`r(transitivity)') (`r(reciprocity)') `kp'
 				}
 			}
 			else {
 				if "`detail'" == "" {
-					post `memhold' ("`r(name)'") ("`r(directed)'") (`r(id)') (`r(nodes)') (`r(minval)') (`r(maxval)') (.) (`r(arcs)') (`r(density)')
+					post `memhold' ("`r(name)'") ("`r(directed)'") (`r(id)') (`r(nodes)') (`r(minval)') (`r(maxval)') (.) (`r(arcs)') (`r(density)') `kp'
 				}
 				else {
-					post `memhold' ("`r(name)'") ("`r(directed)'") (`r(id)') (`r(nodes)') (`r(minval)') (`r(maxval)') (.) (`r(arcs)') (`r(density)') (`r(indg_central)') (`r(outdg_central)') (.) (`r(transitivity)') (`r(reciprocity)')
+					post `memhold' ("`r(name)'") ("`r(directed)'") (`r(id)') (`r(nodes)') (`r(minval)') (`r(maxval)') (.) (`r(arcs)') (`r(density)') (`r(indg_central)') (`r(outdg_central)') (.) (`r(transitivity)') (`r(reciprocity)') `kp'
 				}
 			}
 		}
@@ -59,7 +64,7 @@ end
 capture program drop nwinf
 program nwinf
 	version 9
-	syntax [anything(name=netname)], [id(string) mat matonly detail silent]
+	syntax [anything(name=netname)], [id(string) mat matonly detail KRACKhardt silent]
 	_nwsyntax `netname', max(1)
 	local localdirected `directed'
 	_nwmissnote `netname', quiet
@@ -75,6 +80,15 @@ program nwinf
 	// the target's) whenever the target wasn't already current. Basic
 	// stats (nodes/arcs/density) were unaffected, since those don't go
 	// through this block.
+	if "`krackhardt'" != "" {
+		// the measures are defined for one-mode networks; reachability needs about five n x n matrices
+		_nw2guard `netname', cmd(nwsummarize, krackhardt)
+		_nwsyntax `netname', max(1)
+		_nwdenseguard, command(nwsummarize) nodes(`nodes') copies(5)
+		tempname __kr
+		mata: st_matrix("`__kr'", nwx_krack(`netobj'))
+		local localdirected `directed'
+	}
 	if "`detail'" != "" {
 		qui nwdyads `netname'
 		local reciprocity = `r(reciprocity)'
@@ -129,6 +143,13 @@ program nwinf
 		}
 	}
 	mata: st_numscalar("r(density)", `netobj'->get_density())
+	if "`krackhardt'" != "" {
+		mata: st_numscalar("r(connectedness)", st_matrix("`__kr'")[1, 1])
+		mata: st_numscalar("r(hierarchy)", st_matrix("`__kr'")[1, 2])
+		mata: st_numscalar("r(hierarchy_recip)", st_matrix("`__kr'")[1, 3])
+		mata: st_numscalar("r(efficiency)", st_matrix("`__kr'")[1, 4])
+		mata: st_numscalar("r(lubness)", st_matrix("`__kr'")[1, 5])
+	}
 	// the measures of detail are stored only with detail
 	if "`detail'" != "" {
 		mata: st_numscalar("r(transitivity)", `transitivity')
@@ -217,6 +238,14 @@ program nwinf
 				di "{txt}   Outdegree centralization: {res}`=strtrim(string(round((`r(outdg_central)')*1000)/1000,"%9.0g"))'"
 			}
 		}
+		if "`krackhardt'" != "" {
+			di "{txt}   Krackhardt connectedness: {res}`=strtrim(string(r(connectedness),"%9.4f"))'"
+			di "{txt}   Krackhardt hierarchy (reachability): {res}`=strtrim(string(r(hierarchy),"%9.4f"))'"
+			di "{txt}   Krackhardt hierarchy (1 - reciprocity): {res}`=strtrim(string(r(hierarchy_recip),"%9.4f"))'"
+			di "{txt}   Krackhardt efficiency: {res}`=strtrim(string(r(efficiency),"%9.4f"))'"
+			di "{txt}   Krackhardt LUBness: {res}`=strtrim(string(r(lubness),"%9.4f"))'"
+			di "{txt}{p 3 3 2}(Krackhardt measures: ties are read as present or absent, missing ties as 0; a measure shown as . is not defined for this network){p_end}"
+		}
 		if "`r(valued)'" == "true" {
 			di "{txt}{p 3 3 2}(valued network: edges and density count every tie with a non-zero value; minimum and maximum are tie values){p_end}"
 		}
@@ -229,4 +258,99 @@ program nwinf
 	if "`mat'`matonly'" !=""{
 		mata: *`netobj'->get_matrix()
 	}
+end
+
+capture mata: mata drop nwx_krack()
+mata:
+// Krackhardt's measures (sna::connectedness, hierarchy, efficiency, lubness). Returns a 1 x 5 vector:
+// connectedness, hierarchy (reachability), hierarchy (1 - dyadic reciprocity), efficiency, LUBness. Not defined: missing.
+real rowvector nwx_krack(pointer(class nw_def scalar) scalar p)
+{
+	real matrix A, S, R
+	real colvector memb, csz, u, cnt
+	real rowvector res
+	real scalar n, i, j, k, nc, q, ncomp, mut, asy, nul, con, reqedge, maxv, edgec, viol, maxviol, c, found
+	real colvector queue, mem
+
+	A = editmissing(*(p->get_matrix()), 0)
+	n = rows(A)
+	A = (A :!= 0)
+	for (i = 1; i <= n; i++) A[i, i] = 0
+	res = J(1, 5, .)
+	// weak components
+	S = (A :| A')
+	memb = J(n, 1, 0)
+	nc = 0
+	for (i = 1; i <= n; i++) {
+		if (memb[i] != 0) continue
+		nc++
+		memb[i] = nc
+		queue = i
+		while (rows(queue) > 0) {
+			j = queue[1]
+			queue = (rows(queue) > 1 ? queue[|2 \ .|] : J(0, 1, .))
+			for (k = 1; k <= n; k++) if (S[j, k] & memb[k] == 0) {
+				memb[k] = nc
+				queue = queue \ k
+			}
+		}
+	}
+	csz = J(nc, 1, 0)
+	for (i = 1; i <= n; i++) csz[memb[i]] = csz[memb[i]] + 1
+	// connectedness
+	if (n <= 1) res[1] = 1
+	else {
+		con = 0
+		for (q = 1; q <= nc; q++) con = con + csz[q] * (csz[q] - 1) / 2
+		res[1] = con / (n * (n - 1) / 2)
+	}
+	// hierarchy as 1 - reciprocity of the dyads (sna: measure "reciprocity", dyadic)
+	mut = 0; asy = 0
+	for (i = 1; i < n; i++) for (j = i + 1; j <= n; j++) {
+		if (A[i, j] & A[j, i]) mut++
+		else if (A[i, j] | A[j, i]) asy++
+	}
+	nul = n * (n - 1) / 2 - mut - asy
+	if (n > 1) res[3] = 1 - (mut + nul) / (n * (n - 1) / 2)
+	// reachability (Warshall), the diagonal is 1
+	R = A
+	for (i = 1; i <= n; i++) R[i, i] = 1
+	for (k = 1; k <= n; k++) R = R :| (R[., k] * R[k, .])
+	// hierarchy of the reachability matrix, dyads with a reachability tie only (sna: measure "krackhardt")
+	mut = 0; asy = 0
+	for (i = 1; i < n; i++) for (j = i + 1; j <= n; j++) {
+		if (R[i, j] & R[j, i]) mut++
+		else if (R[i, j] | R[j, i]) asy++
+	}
+	if (mut + asy > 0) res[2] = 1 - mut / (mut + asy)
+	// efficiency
+	reqedge = 0; maxv = 0
+	for (q = 1; q <= nc; q++) {
+		reqedge = reqedge + csz[q] - 1
+		maxv = maxv + (csz[q] - 1)^2
+	}
+	edgec = sum(A)
+	if (maxv > 0) res[4] = 1 - (edgec - reqedge) / maxv
+	// LUBness
+	viol = 0; maxviol = 0
+	R = (R :!= 0)
+	for (q = 1; q <= nc; q++) {
+		c = csz[q]
+		if (c <= 2) continue
+		mem = select((1::n), memb :== q)
+		maxviol = maxviol + (c - 1) * (c - 2) / 2
+		for (i = 1; i < c; i++) for (j = i + 1; j <= c; j++) {
+			// upper bounds of the pair: the nodes that reach both; a least upper bound reaches every upper bound
+			u = R[mem, mem[i]] :& R[mem, mem[j]]
+			found = 0
+			if (sum(u) > 0) {
+				cnt = R[mem, mem] * u
+				found = any((cnt :== sum(u)) :& u)
+			}
+			if (!found) viol++
+		}
+	}
+	if (maxviol > 0) res[5] = 1 - viol / maxviol
+	return(res)
+}
 end

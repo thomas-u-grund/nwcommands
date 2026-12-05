@@ -1,6 +1,6 @@
 cscript
 
-* nwsegregation: segregation and homophily indices of netseg: Freeman's segregation index, the Gupta-Ash mixing index
+* nwmixing, index() and generate(): segregation and homophily indices of netseg: Freeman's segregation index, the Gupta-Ash mixing index
 * (gamix), the odds ratio of within-group ties (orwg), the segregation matrix index (smi) and Coleman's homophily index
 * by group, and the spectral segregation index (ssi) of each node. Reference values from cscripts/ref/xuci2_segregation.R
 * (netseg 1.0.3, igraph). The attribute is a numeric group variable, one row per node; ties are present or absent.
@@ -87,31 +87,31 @@ end
 
 * ---- undirected: freeman, gamix, orwg and the spectral segregation index of every node
 foreach n in u1 u2 u3 u4 u5 {
-	nwsegregation `n', attribute(grp_`n') generate(ssi_`n') silent
+	nwmixing `n', index(all) attribute(grp_`n') generate(ssi_`n') permutations(0)
 	foreach ix in freeman gamix orwg {
 		local __r = r(`ix')
 		mata: st_numscalar("__d", nwx_t_dd(`__r', ref_`ix'_`n'))
-		di "nwsegregation `n' `ix': relative difference to netseg = " %9.2e scalar(__d)
+		di "nwmixing `n' `ix': relative difference to netseg = " %9.2e scalar(__d)
 		assert scalar(__d) < 1e-6
 	}
 	mata: st_numscalar("__d", nwx_t_dd(st_data((1::12), "ssi_`n'"), ref_ssi_`n'))
-	di "nwsegregation `n' ssi: relative difference to netseg = " %9.2e scalar(__d)
+	di "nwmixing `n' ssi: relative difference to netseg = " %9.2e scalar(__d)
 	assert scalar(__d) < 1e-6
-	assert r(N) == 12 - (`=cond("`n'" == "u4", 2, 0)')
+	assert r(N_index) == 12 - (`=cond("`n'" == "u4", 2, 0)')
 }
 
 * ---- directed: gamix, orwg, coleman (every network), smi (two groups)
 foreach n in d1 d2 d3 d4 {
-	nwsegregation `n', attribute(grp_`n') silent
+	nwmixing `n', index(all) attribute(grp_`n') permutations(0)
 	foreach ix in gamix orwg {
 		local __r = r(`ix')
 		mata: st_numscalar("__d", nwx_t_dd(`__r', ref_`ix'_`n'))
-		di "nwsegregation `n' `ix': relative difference to netseg = " %9.2e scalar(__d)
+		di "nwmixing `n' `ix': relative difference to netseg = " %9.2e scalar(__d)
 		assert scalar(__d) < 1e-6
 	}
 	matrix __c = r(coleman)
 	mata: st_numscalar("__d", nwx_t_dd(st_matrix("__c"), ref_coleman_`n'))
-	di "nwsegregation `n' coleman: relative difference to netseg = " %9.2e scalar(__d)
+	di "nwmixing `n' coleman: relative difference to netseg = " %9.2e scalar(__d)
 	assert scalar(__d) < 1e-6
 	if r(groups) == 2 {
 		matrix __s = r(smi)
@@ -119,49 +119,49 @@ foreach n in d1 d2 d3 d4 {
 		assert scalar(__d) < 1e-6
 		matrix __s = r(smi_ratio)
 		mata: st_numscalar("__d", nwx_t_dd(st_matrix("__s"), ref_smiraw_`n'))
-		di "nwsegregation `n' smi: relative difference to netseg = " %9.2e scalar(__d)
+		di "nwmixing `n' smi: relative difference to netseg = " %9.2e scalar(__d)
 		assert scalar(__d) < 1e-6
 	}
 }
 
 * ---- group sizes, the groups, a text attribute gives the same numbers as the numeric one
-nwsegregation u1, attribute(grp_u1) silent
+nwmixing u1, index(all) attribute(grp_u1) permutations(0)
 matrix __g = r(size)
 assert __g[1, 1] == 5 & __g[1, 2] == 4 & __g[1, 3] == 3
 assert r(groups) == 3 & "`r(levels)'" == "1 2 3"
 local __f = r(freeman)
 gen str1 sgrp = char(96 + grp_u1) in 1/12
-nwsegregation u1, attribute(sgrp) silent
+nwmixing u1, index(all) attribute(sgrp) permutations(0)
 assert reldif(r(freeman), `__f') < 1e-12
 
 * ---- index(): only the indices asked for are returned
-nwsegregation u1, attribute(grp_u1) index(orwg) silent
+nwmixing u1, attribute(grp_u1) index(orwg) permutations(0)
 assert !missing(r(orwg))
 assert missing(r(freeman)) & missing(r(gamix))
-capture nwsegregation u1, attribute(grp_u1) index(coleman) silent
+capture nwmixing u1, attribute(grp_u1) index(coleman) permutations(0)
 assert _rc == 198
-capture nwsegregation d1, attribute(grp_d1) index(freeman) silent
+capture nwmixing d1, attribute(grp_d1) index(freeman) permutations(0)
 assert _rc == 198
-capture nwsegregation d1, attribute(grp_d1) index(smi) silent
+capture nwmixing d1, attribute(grp_d1) index(smi) permutations(0)
 assert _rc == 198
-capture nwsegregation u1, attribute(grp_u1) index(bogus) silent
+capture nwmixing u1, attribute(grp_u1) index(bogus) permutations(0)
 assert _rc == 198
 
 * ---- errors: generate() on a directed network, existing variable without replace, one group only
-capture nwsegregation d1, attribute(grp_d1) generate(zz) silent
+capture nwmixing d1, index(all) attribute(grp_d1) generate(zz) permutations(0)
 assert _rc == 198
-capture nwsegregation u1, attribute(grp_u1) generate(ssi_u1) silent
+capture nwmixing u1, index(all) attribute(grp_u1) generate(ssi_u1) permutations(0)
 assert _rc == 110
-nwsegregation u1, attribute(grp_u1) generate(ssi_u1) replace silent
+nwmixing u1, index(all) attribute(grp_u1) generate(ssi_u1) replace permutations(0)
 gen one = 1 in 1/12
-capture nwsegregation u1, attribute(one) silent
+capture nwmixing u1, index(all) attribute(one) permutations(0)
 assert _rc == 198
 
 * ---- the printed table runs and the default network is the current one
 nwcurrent d2
-nwsegregation, attribute(grp_d2)
+nwmixing, index(all) attribute(grp_d2) permutations(0)
 nwcurrent u4
-nwsegregation, attribute(grp_u4) generate(ssi_print) replace
+nwmixing, index(all) attribute(grp_u4) generate(ssi_print) replace permutations(0)
 
 * ---- a two-mode network is refused with 6088
 clear
@@ -172,7 +172,7 @@ input str6 person str6 org
 end
 nwset person org, twomode name(twom)
 gen grp = 1 + (_n > 1)
-capture nwsegregation twom, attribute(grp)
+capture nwmixing twom, index(all) attribute(grp) permutations(0)
 assert _rc == 6088
 
-di "=== nwsegregation: netseg cross-check VERIFIED ==="
+di "=== nwmixing: netseg cross-check VERIFIED ==="
