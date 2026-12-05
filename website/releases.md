@@ -13,7 +13,7 @@ The current version of each package and every release, newest first. Each entry 
 
 | Package | Current version | Released | Release notes | Package page |
 |---|---|---|---|---|
-| **nwcommands** | 3.43.3 | 5 December 2026 | [all releases of nwcommands](https://github.com/thomas-u-grund/nwcommands/releases) | [nwcommands](../nwcommands/) |
+| **nwcommands** | 3.44.0 | 5 December 2026 | [all releases of nwcommands](https://github.com/thomas-u-grund/nwcommands/releases) | [nwcommands](../nwcommands/) |
 | **nwsaom** | 1.10.2 | 1 December 2026 | [all releases of nwsaom](https://github.com/thomas-u-grund/nwsaom/releases) | [nwsaom](../nwsaom/) |
 | **nwergm** | 1.17.1 | 1 December 2026 | [all releases of nwergm](https://github.com/thomas-u-grund/nwergm/releases) | [nwergm](../nwergm/) |
 | **nwdynam** | 1.11.3 | 1 December 2026 | [all releases of nwdynam](https://github.com/thomas-u-grund/nwdynam/releases) | [nwdynam](../nwdynam/) |
@@ -23,6 +23,14 @@ The current version of each package and every release, newest first. Each entry 
 | **nwsbm** | 1.1.2 | 1 December 2026 | [all releases of nwsbm](https://github.com/thomas-u-grund/nwsbm/releases) | [nwsbm](../nwsbm/) |
 
 ## All releases
+
+<a id="nwcommands-3-44-0"></a>
+
+### 5 December 2026: nwcommands 3.44.0
+
+**nwcommands 3.44.0** ([release notes](https://github.com/thomas-u-grund/nwcommands/releases/tag/v3.44.0)): eight new commands, each with a dialog box and a menu entry. `nwegocomp` and `nwegosim` describe the alters of each node by an attribute and measure how much a node resembles its alters (homophily); `nwegotie` and `nwegorecip` give the tie composition and the reciprocity of each node; `nwpncent` is the PN centrality of signed networks and `nwhits` gives hubs and authorities; `nwmds` is classical multidimensional scaling and `nwca` correspondence analysis of the matrix of a network. The results agree with the R package xucinet to 1e-12 or better.
+
+The core Mata library and all plugins are unchanged, and no results of existing commands change. The model packages are unchanged.
 
 <a id="nwcommands-3-43-3"></a>
 
