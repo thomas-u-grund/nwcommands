@@ -36,6 +36,8 @@ nwnetworkdata cache [clear]
 
 `nwnetworkdata` imports the networks of David Schoch's R package *networkdata* (https://github.com/schochastics/networkdata) into nwcommands: 990 R objects, which are 2,274 networks (917 single *igraph* objects and 72 lists holding 1,357 further networks, for example the waves of a longitudinal study, the seasons of a series or the groups of an animal study) plus one ego-centered (*egor*) object that is not a network. Every data set is documented (description, source, references) on [nwcommands.org/datasets/schoch](https://nwcommands.org/datasets/schoch/); `nwnetworkdata describe` *name* shows its size and attributes.
 
+The usual way to load one of these networks is [nwwebuse](nwwebuse) with the plain name, for example `nwwebuse karate`; it calls `nwnetworkdata`. Use `nwnetworkdata` directly for `list`, `describe`, the tables and the options below. For `macaque`, `s50` and `sampson`, which nwcommands also ships, `nwnetworkdata` (and `nwwebuse networkdata` *name*) loads the collection's version.
+
 **This package contains no network data.** When you ask for a network, `nwnetworkdata` downloads the original file (*dataname*`.rda`) from the GitHub repository of the R package and keeps it in a cache folder of yours. The file is an R data file (compressed, in R's serialization format); `nwnetworkdata` reads it, on your computer, with Stata alone (**no R is needed**): it decompresses the file, decodes the R data, takes the *igraph* objects in it and writes csv tables into the cache; the network is built from these with [nwfromedge](nwfromedge). The result is the same as when R and its package igraph do the conversion. If the reader meets something it does not handle (which does not happen in the 990 objects of the collection except the *egor* object, see below) it says so and uses R, if you have it (`Rscript` is looked for in the usual places of a Windows installation and in the path, on macOS and Linux also in /usr/local/bin, /opt/homebrew/bin and /usr/bin; choose another with `global nwnd_rscript "path/to/Rscript"`); otherwise it stops with an error and never guesses. A damaged or truncated file is refused (error 610), as is a file that is larger than the limits of the reader. The option `withr` converts with R and the R package igraph (`install.packages("igraph")`) instead; the small R script that does it comes with this command (`nwnetworkdata_convert.R`) and only reads the downloaded file and writes the csv tables. The only file shipped in addition to code and help is a catalogue of the names, type and size of the networks, which `list`, `describe` and the name checks use. Only names that are in the catalogue are downloaded, and only from the repository of the R package.
 
 *name* is either the name of a network or the name of a data set. A data set that is a list of networks (`sampson`, `atp`, `animal_12`, ...) loads all its networks, which are named *dataname*`_1`, *dataname*`_2`, ... in the order of the list; one of them can be loaded by that name (`nwnetworkdata sampson_3`) or by `element()`. Networks that are not part of a list have the name of the data set.
@@ -119,7 +121,6 @@ Convert with R instead of the reader without R
 ```stata
 . nwnetworkdata karate, nwclear withr
 ```
-
 Name of Rscript, if it is not found
 
 - `global nwnd_rscript "`*path/to/Rscript*`"`
@@ -141,4 +142,4 @@ Name of Rscript, if it is not found
 
 ---
 
-*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.46.0, 5 December 2026* ([check your installed version](nwversion))

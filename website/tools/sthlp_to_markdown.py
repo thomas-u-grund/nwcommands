@@ -322,6 +322,16 @@ _TOC_ROW = re.compile(
     re.M)
 
 
+_TOC_SUBROW = re.compile(
+    r"^\{help \w+##\w+:\{col \d+\}(\[NW-[^\]]+\])\{col \d+\}([^{}]+)\}[ \t]*$", re.M)
+
+
+def row_sub(m):
+    title = m.group(2).strip()
+    anchor = re.sub(r"[^a-z0-9_ -]", "", title.lower()).replace(" ", "-")
+    return f"{{phang2}}{m.group(1)} {{contentslink:{anchor}:{title}}}{{p_end}}"
+
+
 def contents_list(raw: str) -> str:
     raw = re.sub(r"(\{bf:\[[^\]]+\]\})\{\.\.\.\}", r"\1", raw)
     if not _TOC_ROW.search(raw):
@@ -334,10 +344,12 @@ def contents_list(raw: str) -> str:
         return f"{{phang}}{m.group(1)} {{contentslink:{anchor}:{title}}}{{p_end}}"
 
     raw = _TOC_ROW.sub(row, raw)
-    return re.sub(r"(\{contentslink:[^\n]*\n)\n+(?=\{phang\}\[)", r"\1", raw)
+    # sub-section rows (no {bf:}, one level deeper) link to the "####" headings below
+    raw = _TOC_SUBROW.sub(row_sub, raw)
+    return re.sub(r"(\{contentslink:[^\n]*\n)\n+(?=\{phang2?\}\[)", r"\1", raw)
 
 
-def paragraphs_to_md(raw: str) -> str:
+def _paragraphs_to_md(raw: str) -> str:
     """Convert a section's raw SMCL body into markdown paragraphs, pulling
     out {cmd:. ...}-style example lines into fenced code blocks.
 
@@ -628,6 +640,65 @@ def paragraphs_to_md(raw: str) -> str:
     md = re.sub(r"contentslink:([a-z0-9_-]*):([^\n]+)", r"[\2](#\1)", md)
     md = re.sub(r"\n{3,}", "\n\n", md)
     return md.strip()
+
+# Box tables drawn with {center:{c |} cell {c |} cell {c |}} lines (borders {c TLC}{hline}...) become
+# Markdown tables; the three-line section banners of nwtopical ({c TLC}{hline N}{c TRC} /
+# {hline 3}{c RT} {it:Title} {c LT}{hline} / {c BLC}{hline N}{c BRC}) become "###" headings.
+_BOX_LINE = re.compile(r"^\{center:(.*)\}[ \t]*$")
+_BANNER = re.compile(
+    r"^\{col \d+\}\s*\{c TLC\}\{hline \d+\}\{c TRC\}[ \t]*\n"
+    r"\{col \d+\}\{hline \d+\}\{c RT\}\s*\{it:([^{}]*)\}\{col \d+\}\{c LT\}\{hline\}[ \t]*\n"
+    r"\{col \d+\}\s*\{c BLC\}\{hline \d+\}\{c BRC\}[ \t]*\n", re.M)
+
+
+def _box_rows(lines):
+    rows = []
+    for ln in lines:
+        inner = _BOX_LINE.match(ln).group(1)
+        if inner.startswith("{c |}"):
+            cells = [c.strip() for c in inner.split("{c |}")[1:-1]]
+            rows.append([inline(c).replace("|", "\\|") for c in cells])
+    if not rows:
+        return ""
+    out = ["| " + " | ".join(rows[0]) + " |", "|" + "---|" * len(rows[0])]
+    out += ["| " + " | ".join(r) + " |" for r in rows[1:]]
+    return "\n".join(out)
+
+
+def paragraphs_to_md(raw: str) -> str:
+    raw = _BANNER.sub(lambda m: "@@H3:" + inline(m.group(1)).strip() + "@@\n", raw)
+    raw = re.sub(r"^\{p 11 11 2\}\{bf:\{it:([^{}]*)\}\}\{p_end\}[ \t]*$",
+                 lambda m: "@@H4:" + inline(m.group(1)).strip() + "@@", raw, flags=re.M)
+    if "@@H" not in raw and "{center:{c " not in raw:
+        return _paragraphs_to_md(raw)
+    # split into plain text, headings and box tables, convert each piece on its own
+    parts, buf, box = [], [], []
+
+    def flush_text():
+        if buf:
+            parts.append(_paragraphs_to_md("\n".join(buf)))
+            buf.clear()
+
+    def flush_box():
+        if box:
+            flush_text()
+            parts.append(_box_rows(box))
+            box.clear()
+
+    for ln in raw.split("\n"):
+        if _BOX_LINE.match(ln):
+            box.append(ln)
+            continue
+        flush_box()
+        h = re.fullmatch(r"@@H([34]):(.*)@@", ln.strip())
+        if h:
+            flush_text()
+            parts.append("#" * (int(h.group(1)) ) + " " + h.group(2))
+        else:
+            buf.append(ln)
+    flush_box()
+    flush_text()
+    return "\n\n".join(p for p in parts if p.strip())
 
 
 def parse_syntax_and_options(raw: str):

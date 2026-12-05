@@ -16,7 +16,6 @@
 {help nwtopical##analysis_centrality:{col 16}[NW-2.6.1]{col 35}Centrality}
 {help nwtopical##analysis_cohesion:{col 16}[NW-2.6.2]{col 35}Cohesion, components and subgroups}
 {help nwtopical##analysis_community:{col 16}[NW-2.6.3]{col 35}Communities}
-{help nwtopical##analysis_paths:{col 16}[NW-2.6.3]{col 35}Paths, flows and ego networks}
 {help nwtopical##analysis_positions:{col 16}[NW-2.6.4]{col 35}Positions, roles and similarity}
 {help nwtopical##analysis_clustering:{col 16}[NW-2.6.5]{col 35}Clustering, mixing and balance}
 {help nwtopical##analysis_paths:{col 16}[NW-2.6.6]{col 35}Paths, flows and ego networks}
@@ -167,11 +166,6 @@
 {p2col:    {bf:{help nwmodularity }}}Score an existing node partition using Newman's modularity{p_end}
 {p2col:    {bf:{help nwspectral }}}Graph Laplacian spectral analysis{p_end}
 
-{marker analysis_paths}{...}
-{p 11 11 2}{bf:{it:Paths, flows and ego networks}}{p_end}
-{p2colset 12 35 36 2}
-{p2col:    {bf:{help nwkcensus }}}Census of the paths and cycles up to a length{p_end}
-
 {marker analysis_positions}{...}
 {p 11 11 2}{bf:{it:Positions, roles and similarity}}{p_end}
 {p2colset 12 35 36 2}
@@ -211,6 +205,7 @@
 {p2col:    {bf:{help nwegosim }}}Similarity of ego and alters on a node attribute (homophily of each node){p_end}
 {p2col:    {bf:{help nwegotie }}}Egonet tie composition and valued tie composition{p_end}
 {p2col:    {bf:{help nwgeodesic }}}Calculate shortest paths between nodes{p_end}
+{p2col:    {bf:{help nwkcensus }}}Census of the paths and cycles up to a length{p_end}
 {p2col:    {bf:{help nwlambda }}}Edge (line) connectivity matrix between all node pairs{p_end}
 {p2col:    {bf:{help nwmatching }}}Maximum-cardinality bipartite matching{p_end}
 {p2col:    {bf:{help nwmaxflow }}}Maximum flow and minimum cut between two nodes{p_end}
