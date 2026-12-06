@@ -46,7 +46,7 @@ than R's `ergm` on every model with default settings: 3.3 to 5.6 times, 3.5 in t
 
 | | |
 |---|---|
-| Terms | 125 of the 139 terms of R's `ergm` 4.12.0 (89.9%), and 125 of the 126 that apply to binary networks (99%); the terms for valued networks and the operator `B` are in `nwergm valued`, see [nwergm and R's ergm](rergm/). |
+| Terms | 157 of the 171 documented terms of R's `ergm` 4.12.0, `ergm.multi` 0.3.0, `tergm` 4.2.2 and `ergm.count` 4.1.3 (91.8%): all 139 terms of `ergm` (125 on binary networks, the 14 valued-only terms and the operator `B` in `nwergm valued`) and both of `ergm.count`; the 14 missing are four bipartite layer terms of `ergm.multi` and ten edge-age terms of `tergm`; see [nwergm and R's ergm](rergm/). |
 | Agreement with ergm | for each term, the observed statistics, the maximum pseudolikelihood estimates and the Monte Carlo maximum likelihood estimates were compared with `ergm` 4.12.0 |
 | Estimators | maximum pseudolikelihood (also penalized and other variants), Monte Carlo maximum likelihood, contrastive divergence, stochastic approximation; Bayesian estimation by the exchange algorithm (`estimate(bayes)`, after R's `Bergm`; [Bayesian ERGM](bayesian/)) |
 | Egocentric data | `nwergm ego`: an ERGM fitted to a sample of egos and their alters, after R's `ergm.ego` ([Ego-network ERGM](ego/)) |

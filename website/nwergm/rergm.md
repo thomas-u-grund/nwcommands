@@ -20,8 +20,9 @@ direction; its correctness rests on numerical comparison with R's `ergm`.
 ## What is the same
 
 - **The model.** The terms are those of `ergm`, with the same definitions and the same coefficient names
-  (with `.` written as `_`). Version 1.1.0 implements 125 of the 139 terms of `ergm` 4.12.0
-  (89.9%), and 125 of the 126 that apply to binary networks; version 1.0.1 has about 110.
+  (with `.` written as `_`). Version 1.18.0 implements 157 of the 171 documented terms of `ergm` 4.12.0,
+  `ergm.multi` 0.3.0, `tergm` 4.2.2 and `ergm.count` 4.1.3 (91.8%), among them all 139 terms of `ergm` and both of `ergm.count`;
+  the 14 missing are four bipartite layer terms of `ergm.multi` and ten edge-age terms of `tergm`.
 - **The estimators.** Maximum pseudolikelihood and Monte Carlo maximum likelihood with the same
   defaults as R (the TNT proposal, bridge-sampling log-likelihood), plus the variants of the pseudolikelihood,
   contrastive divergence and the stochastic approximation.
