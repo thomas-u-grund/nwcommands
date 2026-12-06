@@ -39,14 +39,15 @@ the sister package that splits each event into the choice of the actor and the c
 
 | | |
 |---|---|
-| Likelihood | ordinal partial likelihood, maximum likelihood estimation (no intercept: it cannot be estimated in this likelihood) |
-| Effects | degree effects (6), inertia and reciprocity of receipt (2), recency (2), actor covariates (3), pair covariate (1): 14 in all |
+| Likelihood and estimation | ordinal partial likelihood (no intercept: it cannot be estimated in this likelihood) or, with `interval`, the waiting-time likelihood; maximum likelihood, and Bayesian estimation (`bayes(mcmc)` and `bayes(sir)`, with `draws()`, `burnin()` and `thin()`) |
+| Effects | the 27 effects of `relevent` (degrees, inertia, reciprocity of receipt, recency, covariates, two-paths, fixed effects, p* effects) and the statistics of the R package `remstats`: `inertia`, `reciprocity`, eight degree statistics, `otp`, `itp`, `osp` and `isp` (also with `unique`), five recency statistics and `baseline`; for undirected events `degreemin`, `degreemax`, `degreediff`, `totaldegreedyad` and `sp`; each with `memory()` (full, window, decay or interval) and `scaling()` (none, prop or std) |
+| Covariates and data | actor covariates (`covsnd()`, `covrec()`, `covint()`), network covariates (`covevent()`), pairwise covariates from actor variables (`same()`, `difference()`, `signeddifference()`, `average()`, `minimum()`, `maximum()`), time-varying covariates (`tvsend()`, `tvsame()` and others), tie covariates (`tiecov()`), user statistics (`userstat()`), interactions, event weights, case-control sampling of the risk set (`sampnum()`), typed events (`type()`, `considertype()`), undirected events, and the actor-oriented model (`actor(sender)` and `actor(receiver)`) |
 | Networks | directed one-mode event networks, declared with `nwset ..., eventtime()` |
-| Agreement with relevent | coefficients and log likelihoods compared with `rem.dyad()` of relevent 1.2-1 on identical simulated event sequences |
-| Postestimation | `estat rank`, `estat actors` and `estat time`: the rank of the observed event among all pairs of the risk set, observed against expected events by actor and over time, with graphs (from version 1.6.0; extensions, relevent has no such methods) |
-| Not implemented | MCMC and BSIR estimation, risk-set sampling, simulation, goodness-of-fit residuals, time-varying covariates |
+| Agreement with relevent and remstats | coefficients and log likelihoods compared with `rem.dyad()` of relevent 1.2-1 on identical simulated event sequences; the statistics, likelihoods and estimators of remstats 4.1.0 and remstimate 3.1.0 are checked against maximum likelihood on the same statistics |
+| Postestimation | `estat residuals` (Schoenfeld residuals, a correlation test over the events and a plot), `estat simulate` (event sequences from the fitted model) and `estat rank`, `estat actors` and `estat time`: the rank of the observed event among all pairs of the risk set, observed against expected events by actor and over time, with graphs (from version 1.6.0; extensions, relevent has no such methods) |
+| Not implemented | the HMC sampler of remstimate (`nwrem` uses random-walk Metropolis and SIR); typed events cannot be combined with the effects of `relevent` or with `actor()`, because remstats has no typed version |
 | Engine | a compiled plugin for the likelihood, gradient and Hessian (macOS, Linux, Windows); the optimization runs in Mata |
-| Version | 1.7.3 (1 December 2026) |
+| Version | 1.8.0 (6 December 2026) |
 | License | GNU General Public License, version 3 |
 
 ## Tutorials and reference

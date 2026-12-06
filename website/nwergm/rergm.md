@@ -42,16 +42,16 @@ version of `ergm` that was used.
 
 Not in `nwergm`:
 
-- the 13 terms for **valued** networks (`atleast`, `atmost`, `cdf`, `cyclicalweights`, `equalto`,
-  `greaterthan`, `ininterval`, `nodecovar`, `nodeicovar`, `nodeocovar`, `smallerthan`, `sum`, `transitiveweights`)
-  and the operator `B`. `nwergm` models binary ties; the values of a valued network are not used as an outcome;
+- the valued terms `cyclicalties` (R itself fails on valued networks) and `transitiveties` on undirected networks (R's value
+  depends on the order of the nodes). The other terms for **valued** networks and the operator `B` are in `nwergm valued`
+  (from version 1.18.0); `nwergm` models the values of ties only there;
 - `Curve()` (and `Parametrise()`) beyond **linear maps** of the coefficients: `map(rep)` and
   `map(matrix(name))` work, `minpar()`, `maxpar()` and `cov()` do not;
 - `altkstar` with an estimated decay by Monte Carlo maximum likelihood: it is available for
   `method(mple)` with starting values from `init()`. R cannot fit it by Monte Carlo maximum likelihood either;
 - in the operators, the two-sided form of `attrs` in `S()`, dyadic covariates inside `S()` and `Project()`, and curved terms inside
   an operator; the constraints `hamming`, `ChangeStats()`, `Dyads()` and `I()`;
-- the packages built on `ergm`: dynamic models (tergm), count data (ergm.count) and multiple networks (ergm.multi).
+- parts of the packages built on `ergm`: count data (ergm.count) are in `nwergm valued`, dynamic models (tergm) in `nwergm stergm`, and multiple networks (ergm.multi) in `nwergm multi`; not available are the bipartite layer terms of ergm.multi (`b1dspL`, `b2dspL` and their geometrically weighted forms), a free decay for the layer terms, and parallel chains on Windows (`parallel()` is ignored there; one chain runs).
 
 Differences in usage: attributes must be numeric variables in the current dataset; an option name cannot have
 a digit followed by a letter, so R's `b1degree` is `bdegree1()`; the operators and `structural()` take

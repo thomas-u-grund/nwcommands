@@ -88,4 +88,4 @@ Equivalent to above command
 
 ---
 
-*nwcommands version 3.46.0, 5 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.47.0, 6 December 2026* ([check your installed version](nwversion))
