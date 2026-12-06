@@ -18,5 +18,3 @@ Cite it as:
 > Grund, T. U. (2026). *nwlsm: Latent space models for networks in Stata. Manual.* Zenodo. [https://doi.org/10.5281/zenodo.24398243](https://doi.org/10.5281/zenodo.24398243)
 
 together with the exact package version printed by `nwlsm version`.
-
-The current release is nwlsm 1.1.1. The manual at this address describes the 1.0 series; the commands and options added in 1.1 (`nwame`, `nwlsmhier`, node-variable effects, the prior options, `mle`, `gof(amen)` and `cv()`) are documented in the help files (`help nwlsm`, `help nwame`, `help nwlsmhier`, `help nwlsmselect`).
