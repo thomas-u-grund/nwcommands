@@ -27,8 +27,8 @@ modelling them as terms: if *i* is close to *j* and *j* is close to *k*, then *i
 distribution for every coefficient, and the means to check the model. The posterior is sampled by Markov chain Monte Carlo in a compiled plugin. `nwlsm` is part of the nwcommands
 family of packages.
 
-A second model, added in version 0.6, is the latent space model for social influence of Sweet and Adhikari (2020): the same latent space for the ties, and, jointly with it, a linear model for an
-outcome of the actors in which the outcomes of the others, weighted by their distance in the latent space, enter as a regressor.
+A second model is the latent space model for social influence of Sweet and Adhikari (2020): the same latent space for the ties, and, jointly with it, a linear model for an
+outcome of the actors in which the outcomes of the others, weighted by their distance in the latent space, enter as a regressor. `nwlsmhier` fits it to several networks. A third command, `nwame`, fits the additive and multiplicative effects model of the R package `amen`.
 
 ## Who it is for
 
@@ -48,13 +48,14 @@ A latent space is a summary of the network, not a measurement of anything. The p
 |---|---|
 | Model | latent space model of the ties of a network: Euclidean distance or bilinear inner product, with edge covariates, in one to ten dimensions |
 | Networks | undirected and directed, one-mode and two-mode, binary; valued networks through `family(poisson)`, `family(binomial)` (with the number of trials) and `family(normal)`; missing ties are left out of the likelihood |
+| Covariates and priors | edge covariates; node-variable effects `nodecov()`, `nodeocov()`, `nodeicov()` and `nodematch()` (the ergm terms) and `absdiff()`; prior options `betavar()`, `zvar()`, `zdf()` as in latentnet |
 | Random effects | sender, receiver and sociality effects of every actor, with latentnet's priors |
 | Clusters | `clusters(#)`: latent clusters (a mixture of spherical normals for the positions), 2 to 6 groups, with memberships and cluster means |
 | Additive and multiplicative effects | `nwame`, after `ame` and `ame_rep` of the R package `amen`: sender and receiver effects, multiplicative effects and dyad correlation for normal, tobit, binary, ordinal, censored binary, fixed rank nomination and row rank likelihood networks, symmetric and replicated networks, and a Poisson family for counts (amen has none). Checked against amen 1.4.5 in 21 models (every family except tobit and Poisson); tobit by recovery of simulated parameters, Poisson by an exact grid posterior and recovery |
 | Social influence | `influence()`: tie model and outcome model fitted jointly, after Sweet and Adhikari (2020), with `estat influence`; `nwlsmhier` fits the influence model to several networks with partial pooling of the coefficients (no counterpart in R; checked against the exact posterior of a normal hierarchical model and by simulation) |
 | Estimation | maximum likelihood (`mle`) or MCMC in a compiled plugin (macOS, Linux, Windows); several chains in parallel threads (`chains()`, `threads()`) with the same results for any number of threads |
 | Positions | the minimum Kullback-Leibler positions of latentnet, with posterior mean distances and tie probabilities |
-| After the fit | `estat positions`, `estat mcmcdiag` (effective sample size, Geweke, Gelman-Rubin), `estat clusters`, `estat predict`, `estat gof`, `estat ppcheck`, `estat influence`, `estat bic`; `nwlsmplot`, `nwlsmselect` (BIC for several numbers of clusters); dialog boxes |
+| After the fit | `estat positions`, `estat mcmcdiag` (effective sample size, Geweke, Gelman-Rubin), `estat clusters`, `estat predict`, `estat gof` (also the statistics of amen's `gofstats()`, `gof(amen)`), `estat ppcheck`, `estat influence`, `estat bic`; `nwlsmplot`, `nwlsmselect` (BIC for several numbers of clusters, and with `cv()` k-fold cross-validation of held-out dyads); dialog boxes |
 | Agreement with latentnet | posterior means of the coefficients, log likelihoods, distance matrices and goodness-of-fit statistics agree with `latentnet` 2.12.0 within Monte Carlo error on the test networks (Sampson's monks, random networks, planted clusters, valued networks) |
 | Recovery | on simulated networks with planted positions and coefficients, the coefficients and the distances are recovered; for the influence model, 95% posterior intervals of the influence effect covered the true value in 90 to 100 percent of the replications in three simulation scenarios |
 | Engine | a compiled plugin for the sampler; there is no slower fallback |
@@ -64,10 +65,10 @@ A latent space is a summary of the network, not a measurement of anything. The p
 
 ## What is not implemented
 
-- Latent space models for several networks at once and hierarchical models (the influence model of Sweet and Adhikari for several networks with random coefficients), a susceptibility indicator, several outcome waves, and binary or count outcomes in the influence model.
+- A latent space (distance) model for several networks at once (`nwame` fits replicated networks with additive and multiplicative effects), a susceptibility indicator, several outcome waves, and binary or count outcomes in the influence model.
 - The influence model differs from the paper in a few places: the intercept of the tie model is estimated instead of being fixed, and the outcome coefficients and the error variance are updated by Gibbs steps rather than random-walk steps. The help file lists the deviations.
 - Goodness of fit for valued networks beyond the distribution of the values.
-- Bipartite (two-mode) and dynamic networks.
+- Dynamic networks. A two-mode network is fitted without sender and receiver effects, node-variable effects and the simulation-based checks.
 - A version below 1.0 is a young package: use it alongside `latentnet` where the result matters, and report what you find.
 
 ## Tutorials and reference

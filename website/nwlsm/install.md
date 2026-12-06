@@ -41,7 +41,7 @@ If you used `nwinstall, everything` above, the model packages are already instal
 Every release is tagged on GitHub and each tag has its own address. For version 1.1.1:
 
 ```stata
-. net install nwlsm, from(https://raw.githubusercontent.com/thomas-u-grund/nwlsm/v1.1.0/) replace
+. net install nwlsm, from(https://raw.githubusercontent.com/thomas-u-grund/nwlsm/v1.1.1/) replace
 ```
 
 Use a tagged release when you want an analysis to be reproducible: you can then say exactly which
