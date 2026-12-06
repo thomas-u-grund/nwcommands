@@ -32,8 +32,8 @@ where the {it:options} are also {it:fcn} dependent.
 {pstd}
 These are network extensions to {help generate}. The command is very similar to {help egen}
 and allows producing either variables or networks. There are basically three ways to use
-this commands: 1) produce Stata variables with some function {bf:{it:netfcn1}}, 2) produce 
-networks with some function {bf:{it:netfnc2}}, 3) produce networks with an expression {bf:{it:netexp}}. 
+this command: 1) produce Stata variables with some function {bf:{it:netfcn1}}, 2) produce 
+networks with some function {bf:{it:netfcn2}}, 3) produce networks with an expression {bf:{it:netexp}}. 
 A network expression is very similar to normal expressions in Stata. 
 
 
@@ -180,7 +180,7 @@ network per path found.
 
 {phang2}{opt pref}({help int:nodes}) [, {opth m0(int)} {opth m(int)} {opth prob(float)} {opt undirected} {opt xvars}] 
 {p_end}
-{pmore2}Generate a preferential attachment a network (see {help nwpref}).
+{pmore2}Generate a preferential attachment network (see {help nwpref}).
 
 {phang2}{opt random}({help int:nodes}) [, {opth prob(float)} {opth density(float)} {opt undirected} {opt xvars}] 
 {p_end}

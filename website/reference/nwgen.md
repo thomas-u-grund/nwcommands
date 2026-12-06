@@ -23,7 +23,7 @@ where the options are also fcn dependent.
 
 ## Description
 
-These are network extensions to `generate`. The command is very similar to `egen` and allows producing either variables or networks. There are basically three ways to use this commands: 1) produce Stata variables with some function ***netfcn1***, 2) produce networks with some function ***netfnc2***, 3) produce networks with an expression ***netexp***. A network expression is very similar to normal expressions in Stata.
+These are network extensions to `generate`. The command is very similar to `egen` and allows producing either variables or networks. There are basically three ways to use this command: 1) produce Stata variables with some function ***netfcn1***, 2) produce networks with some function ***netfcn2***, 3) produce networks with an expression ***netexp***. A network expression is very similar to normal expressions in Stata.
 
 ## Generating variables from networks
 
@@ -93,7 +93,7 @@ The command can also be used to generate networks. There are two ways to do this
 - `permute(netname)` [, `xvars`]<br>
   Random permutation of a network (see [nwpermute](nwpermute)).
 - `pref`(`nodes`) [, `m0(int)` `m(int)` `prob(float)` `undirected` `xvars`]<br>
-  Generate a preferential attachment a network (see [nwpref](nwpref)).
+  Generate a preferential attachment network (see [nwpref](nwpref)).
 - `random`(`nodes`) [, `prob(float)` `density(float)` `undirected` `xvars`]<br>
   Generate a random network (see [nwrandom](nwrandom)).
 - `reach(netname)` [, `sym` `xvars`]<br>
@@ -133,4 +133,4 @@ Generate a new network with a network expression:
 
 ---
 
-*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.46.0, 5 December 2026* ([check your installed version](nwversion))

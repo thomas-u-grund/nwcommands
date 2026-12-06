@@ -52,15 +52,13 @@ The core commands need nothing beyond Stata and the files of this package: no pa
 
 nwcommands mirrors many concepts of Stata. The most important ones and their Stata counterparts are:
 
-- hline 14c TThline 16c TThline 31
-- c | Stata c | nwcommands c | Description c |
-- hline 14c +hline 16c +hline 31
-- c | `varname` c | [netname](netname) c | Name of existing network c |
-- c | `newvarname` c | [newnetname](newnetname) c | Name of new network c |
-- c | `varlist` c | [netlist](netlist) c | List of networks c |
-- c | `exp` c | [netexp](netexp) c | Network expression c |
-- c | `dta_examples` c | [netexample](netexample) c | Example network data c |
-- hline 14c BThline 16c BThline 31
+| Stata | nwcommands | Description |
+|---|---|---|
+| `varname` | [netname](netname) | Name of existing network |
+| `newvarname` | [newnetname](newnetname) | Name of new network |
+| `varlist` | [netlist](netlist) | List of networks |
+| `exp` | [netexp](netexp) | Network expression |
+| `dta_examples` | [netexample](netexample) | Example network data |
 
 For example, many commands accept a [netname](netname) as an argument or option, just as Stata commands accept a `varname`. Network lists can be abbreviated like `variable lists`.
 
@@ -68,27 +66,25 @@ For example, many commands accept a [netname](netname) as an argument or option,
 
 Many commands work like the Stata commands they are named after. The full list of commands is in [the topical list](nwtopical).
 
-- hline 14c TThline 16c TThline 31
-- c | Stata c | nwcommands c | Description c |
-- hline 14c +hline 16c +hline 31
-- c | `clear` c | [nwclear](nwclear) c | Clear all network data c |
-- c | `drop` c | [nwdrop](nwdrop) c | Drop networks from memory c |
-- c | `keep` c | [nwkeep](nwkeep) c | Keep networks in memory c |
-- c | `use` c | [nwuse](nwuse) c | Use network data c |
-- c | `webuse` c | [nwwebuse](nwwebuse) c | Use network data from internetc |
-- c | `save` c | [nwsave](nwsave) c | Save network data c |
-- c | `generate` c | [nwgenerate](nwgenerate) c | Generate networks c |
-- c | `egen` c | [nwgen](nwgen) c | Advanced network generation c |
-- c | `replace` c | [nwreplace](nwreplace) c | Replace networks c |
-- c | `recode` c | [nwrecode](nwrecode) c | Recode networks c |
-- c | `summarize` c | [nwsummarize](nwsummarize) c | Summarize networks c |
-- c | `unab` c | [nwunab](nwunab) c | Unabbreviate network lists c |
-- c | `ds` c | [nwds](nwds) c | List networks c |
-- c | `tabulate` c | [nwtabulate](nwtabulate) c | Tabulate networks c |
-- c | `correlate` c | [nwcorrelate](nwcorrelate) c | Correlate networks c |
-- c | `expand` c | [nwexpand](nwexpand) c | Expand variable to network c |
-- c | `syntax` c | [_nwsyntax](nwprogramming) c | Parse network syntax c |
-- hline 14c BThline 16c BThline 31
+| Stata | nwcommands | Description |
+|---|---|---|
+| `clear` | [nwclear](nwclear) | Clear all network data |
+| `drop` | [nwdrop](nwdrop) | Drop networks from memory |
+| `keep` | [nwkeep](nwkeep) | Keep networks in memory |
+| `use` | [nwuse](nwuse) | Use network data |
+| `webuse` | [nwwebuse](nwwebuse) | Use network data from internet |
+| `save` | [nwsave](nwsave) | Save network data |
+| `generate` | [nwgenerate](nwgenerate) | Generate networks |
+| `egen` | [nwgen](nwgen) | Advanced network generation |
+| `replace` | [nwreplace](nwreplace) | Replace networks |
+| `recode` | [nwrecode](nwrecode) | Recode networks |
+| `summarize` | [nwsummarize](nwsummarize) | Summarize networks |
+| `unab` | [nwunab](nwunab) | Unabbreviate network lists |
+| `ds` | [nwds](nwds) | List networks |
+| `tabulate` | [nwtabulate](nwtabulate) | Tabulate networks |
+| `correlate` | [nwcorrelate](nwcorrelate) | Correlate networks |
+| `expand` | [nwexpand](nwexpand) | Expand variable to network |
+| `syntax` | [_nwsyntax](nwprogramming) | Parse network syntax |
 
 ## Statistical network models
 
@@ -126,11 +122,14 @@ The matrix is not built above 20,000 nodes; in practice these commands are comfo
 
 Further limits:
 
-- [nwspectral](nwspectral), [nwconcor](nwconcor), [nwhierarchy](nwhierarchy) and [nwdendrogram](nwdendrogram): running time grows steeply with the number of nodes; refused above 6,000 nodes unless `force` is given.
+- [nwspectral](nwspectral), [nwconcor](nwconcor), [nwhierarchy](nwhierarchy) and [nwdendrogram](nwdendrogram): running time grows steeply
+- with the number of nodes; refused above 6,000 nodes unless `force` is given.
 - [nwcorrelate](nwcorrelate) of the nodes of one network: refused above 7,000 nodes.
-- [nwhomophily](nwhomophily), [nwcollapse](nwcollapse), and [nwtoedge](nwtoedge) and [nw2toedge](nw2toedge) without `compress` (one row per dyad): refused above 50,000,000 dyads (7,071 nodes for a directed network).
+- [nwhomophily](nwhomophily), [nwcollapse](nwcollapse), and [nwtoedge](nwtoedge) and [nw2toedge](nw2toedge) without `compress` (one
+- row per dyad): refused above 50,000,000 dyads (7,071 nodes for a directed network).
 - [nwplotmatrix](nwplotmatrix): refused above 2,500 nodes.
-- [nwbetween](nwbetween), [nwcloseness](nwcloseness), [nwkatz](nwkatz), [nwkcomponents](nwkcomponents) and [nwcohesion](nwcohesion) stop with r(484) on very large networks when the run would be long; their help files give the rules.
+- [nwbetween](nwbetween), [nwcloseness](nwcloseness), [nwkatz](nwkatz), [nwkcomponents](nwkcomponents) and [nwcohesion](nwcohesion) stop with
+- r(484) on very large networks when the run would be long; their help files give the rules.
 - Commands that would need more than 12 GB for a dense result stop with r(484).
 - Two-mode networks are one matrix over both modes and are refused above 20,000 nodes in total.
 
@@ -152,4 +151,4 @@ These limits do not cover every shape of network; the help file of a command is 
 
 ---
 
-*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.46.0, 5 December 2026* ([check your installed version](nwversion))
