@@ -13,6 +13,7 @@ f nwimport.sthlp
 f nwinduced.sthlp
 f nwinstall.sthlp
 f nwversion.sthlp
+f nwupdate.sthlp
 f nwissymmetric.sthlp
 f nwkatz.sthlp
 f nwkcomponents.sthlp
@@ -83,4 +84,3 @@ f nwtostata.sthlp
 f nwtranspose.sthlp
 f nwtriads.sthlp
 f nwturnover.sthlp
-f nwunab.sthlp

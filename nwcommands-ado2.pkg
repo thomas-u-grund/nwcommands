@@ -41,6 +41,7 @@ f nwinduced.ado
 f nwinstall.ado
 f nwinstall_models.ado
 f nwversion.ado
+f nwupdate.ado
 f nwissymmetric.ado
 f nwkatz.ado
 f nwkcomponents.ado
@@ -83,4 +84,3 @@ f nwqap_p.ado
 f nwrandom.ado
 f nwrandomwalk.ado
 f nwreach.ado
-f nwrecode.ado

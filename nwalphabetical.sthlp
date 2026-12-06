@@ -157,6 +157,7 @@
 {p2col:{bf:{help nwtriads }}}Triad census of a network{p_end}
 {p2col:{bf:{help nwturnover }}}Tie turnover/stability between two waves of the same network{p_end}
 {p2col:{bf:{help nwunab }}}Unabbreviate network list{p_end}
+{p2col:{bf:{help nwupdate }}}What has been released since your installed version{p_end}
 {p2col:{bf:{help nwuse }}}Load a Stata network dataset{p_end}
 {p2col:{bf:{help nwutility }}}Utility scores of Jackson and Wolinsky (1996){p_end}
 {p2col:{bf:{help nwvalidate }}}Validate a network name{p_end}

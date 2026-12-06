@@ -87,6 +87,11 @@ def main():
         n = len([x for x in body.splitlines() if x.startswith("- ")])
         rec("PASS" if n else "FAIL", "CHANGELOG top entry", f"{ver} dated {iso}, {n} items" if n else "the entry is empty")
 
+    # website/releases.txt (read by nwupdate) must match website/releases.md
+    p = subprocess.run([sys.executable, os.path.join("tools", "make_releases_txt.py"), "--check"], capture_output=True, text=True)
+    out = (p.stdout + p.stderr).strip().splitlines()
+    rec("PASS" if p.returncode == 0 else "FAIL", "release list for nwupdate (tools/make_releases_txt.py --check)", out[-1] if out else "")
+
     # 3 version displays, 4 help index
     for name, script in (("version displays (tools/check_version.py)", "check_version.py"), ("help index (tools/check_help_index.py)", "check_help_index.py")):
         p = subprocess.run([sys.executable, os.path.join("tools", script)], capture_output=True, text=True)

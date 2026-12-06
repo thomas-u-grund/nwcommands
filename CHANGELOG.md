@@ -4,6 +4,12 @@ All notable changes to the nwcommands core package. The format follows [Keep a C
 versions follow [Semantic Versioning](https://semver.org/). The model families have their own packages and changelogs
 (`nwsaom`, `nwergm`, `nwdynam`, `nwrem`, `nwalaam`, `nwsbm`, `nwlsm`).
 
+## [Unreleased]
+
+### Added
+
+- New command `nwupdate` lists what has been released since your installed version: for the core and every installed model package it prints one short line (version, date, one sentence) for each newer release, from a small list that it reads from nwcommands.org (`package()`, `all`, `from()`; `install` runs `nwinstall` for the packages that are behind). It sends nothing about you and changes nothing without `install`.
+
 ## [3.46.0] - 2026-12-05
 
 **Summary.** SIR and SIS epidemics on networks, and networks from egocentric survey data. Purely additive: nothing that existed changes, and the results of the existing models of `nwdiffuse` are identical.

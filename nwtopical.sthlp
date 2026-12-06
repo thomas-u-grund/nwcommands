@@ -252,6 +252,7 @@
 {p2col:    {bf:{help nwload }}}Load a network as Stata variables{p_end}
 {p2col:    {bf:{help nwnetworktypes }}}How commands classify binary/directed/weighted/signed/two-mode networks{p_end}
 {p2col:    {bf:{help nworder }}}Reorder the networks in memory{p_end}
+{p2col:    {bf:{help nwupdate }}}What has been released since your installed version{p_end}
 {p2col:    {bf:{help nwversion }}}Version of nwcommands and of the installed model packages{p_end}
 
 {marker visualization}{...}

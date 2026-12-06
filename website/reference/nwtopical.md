@@ -237,6 +237,7 @@ search_exclude: false
 - **[nwnetworktypes](nwnetworktypes)** --- How commands classify binary/directed/weighted/signed/two-mode networks
 - **[nworder](nworder)** --- Reorder the networks in memory
 - **[nwversion](nwversion)** --- Version of nwcommands and of the installed model packages
+- **[nwupdate](nwupdate)** --- What has been released since your installed version
 
 - hline 27
 - hline 3 *Visualization*
