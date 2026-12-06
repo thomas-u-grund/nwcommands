@@ -17,14 +17,16 @@ When data come as a list of events (who sent what to whom, and when), a relation
 - Do people return to earlier partners (inertia)?
 - Is a message more likely to be answered by its receiver (reciprocity)?
 - Do covariates of the actors or the pair change who interacts with whom?
+- Do old events matter less than recent ones (memory), do effects differ between types of events, and does an effect change over time?
+- Who acts next, and whom do they choose (the actor-oriented model)?
 
 ## What you need
 
-A list of timestamped events (sender, receiver, time), the actors, and optional actor and pair variables.
+A list of timestamped events (sender, receiver, time), the actors, and optional actor and pair variables, covariates that change over time and a type for each event.
 
 ## What you get
 
-Coefficients with standard errors, likelihood and information criteria, and model comparison.
+Coefficients with standard errors (or posterior summaries with Bayesian estimation), likelihood and information criteria, model comparison, Schoenfeld residuals, rank and fit diagnostics with graphs, and simulated event sequences from the fitted model.
 
 ## Use it when
 
