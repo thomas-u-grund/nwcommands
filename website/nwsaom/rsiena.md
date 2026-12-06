@@ -38,6 +38,7 @@ Not implemented in `nwsaom`:
   non-directed model types other than the forcing model are refused, because RSiena's own maximum likelihood does not
   evaluate them;
 - with `groups()`, structural zeros and ones and time-varying dyadic covariates;
+- generalized method of moments statistics of changing covariates, and, for a non-directed network, statistics other than those of a covariate (RSiena offers none either);
 - inside `nwsaom multinet`: composition change and missing ties for some designs, and some `estat` commands after fits of a two-mode
   network (see the help for the exact list);
 - a behavior on the second node set of a two-mode network coupled to the networks (RSiena cannot do this either).
@@ -83,6 +84,11 @@ method are on the page [Speed compared with RSiena](../speed/).
 | `includeEffects(fix, test)`, `score.Test` | `fix()` and `estat score` |
 | `sienaAlgorithmCreate` (`n1`, `n3`, `seed`, `firstg`, `cond`, `maxlike`, cores) | `k0()`, `k3()`, `seed()`, `firstg()`, `unconditional`, `ml`, `cores()` |
 | `siena07` | `nwsaom` |
+| `siena07(gmm = TRUE)`, `includeGMoMStatistics` | `gmm()` (also with missing data, composition change, groups and, with covariate statistics, a non-directed network) |
+| `allowOnly` of `sienaDependent` | the default; `noallowonly` simulates both directions |
+| constraints between networks (`higher`, `disjoint`, `atLeastOne`) | detected in `nwsaom multinet`; `noconstraints` |
+| `MaxDegree`, `Offset`, `behModelType` of the algorithm and data | `maxdegree()`, `offset()`, `behmodeltype()` |
+| `createSettings`, `sienaDependent(type = "continuous")` | `settings`, `nwsaom continuous` |
 | `siena07` with `simOnly = TRUE` | `nwsaom simulate`, `estat simulate` |
 | `sienaGOF`, `plot.sienaGOF` | `estat gof` |
 | `sienaTimeTest` | `estat timetest` |
