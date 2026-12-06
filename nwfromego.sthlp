@@ -185,4 +185,4 @@ See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands
 	{help nwfromedge}, {help nwego}, {help nwegocomp}, {help nwegosim}, {help nwegotie}, {help nwegorecip}, {help nwaltergen}, {help nwburt}
 
 {hline}
-{pstd}{it:nwcommands version 3.47.0, 6 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.47.1, 6 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

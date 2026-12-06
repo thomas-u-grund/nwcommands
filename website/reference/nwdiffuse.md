@@ -163,4 +163,4 @@ Kempe, D., J. Kleinberg, and E. Tardos. 2003. Maximizing the spread of influence
 
 ---
 
-*nwcommands version 3.47.0, 6 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.47.1, 6 December 2026* ([check your installed version](nwversion))
