@@ -875,6 +875,7 @@ program nwinstall_menu
 	window menu append item "Utilities" "List loaded networks, in the style of Stata's own" "db nwds"
 	window menu append item "Utilities" "Install Stata menu/dialogs" "db nwinstall"
 	window menu append item "Utilities" "Load a network as Stata variables" "db nwload"
+	window menu append item "Utilities" "Check for new releases and update" "db nwupdate"
 	window menu append item "Utilities" "Reorder networks in dataset" "db nworder"
 	window menu append item "Utilities" "Sync network with Stata variables" "db nwsync"
 	window menu append item "Utilities" "Return adjacency matrix of network" "db nwtomata"

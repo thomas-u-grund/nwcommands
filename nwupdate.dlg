@@ -1,0 +1,34 @@
+VERSION 10
+INCLUDE _std_small
+SYNCHRONOUS_ONLY
+HELP hlp1, view("help nwupdate")
+OK ok1, label("OK")
+CANCEL can1, label("Cancel")
+SUBMIT sub1, label("Submit")
+RESET res1
+POSITION 10 10 520 190
+
+DIALOG main, title("nwupdate - Releases since your installed version")
+BEGIN
+  TEXT tx_text 20 14 480 ., label("Lists the releases newer than the version you have installed (nothing is installed unless you tick the last box).")
+  TEXT tx_ed_package 20 44 260 ., label("Only these packages (blank: core and installed models)")
+  EDIT ed_package 290 44 210 ., nomem option(package)
+  TEXT tx_cx_all 20 76 260 ., label("List all releases, not only the newer ones")
+  CHECKBOX cx_all 290 76 210 ., label("all") option(all)
+  TEXT tx_ed_from 20 108 260 ., label("Read the list of releases from this file (optional)")
+  EDIT ed_from 290 108 210 ., nomem option(from)
+  TEXT tx_cx_install 20 140 260 ., label("Install the packages that are behind now")
+  CHECKBOX cx_install 290 140 210 ., label("install") option(install)
+END
+
+PROGRAM command
+BEGIN
+	put "nwupdate"
+	beginoptions
+		optionarg main.ed_package
+		option main.cx_all
+		optionarg main.ed_from
+		option main.cx_install
+	endoptions
+	stata
+END

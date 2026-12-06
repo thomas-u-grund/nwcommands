@@ -8,7 +8,7 @@ versions follow [Semantic Versioning](https://semver.org/). The model families h
 
 ### Added
 
-- New command `nwupdate` lists what has been released since your installed version: for the core and every installed model package it prints one short line (version, date, one sentence) for each newer release, from a small list that it reads from nwcommands.org (`package()`, `all`, `from()`; `install` runs `nwinstall` for the packages that are behind). It sends nothing about you and changes nothing without `install`.
+- New command `nwupdate` lists what has been released since your installed version: for the core and every installed model package it prints one short line (version, date, one sentence) for each newer release, from a small list that it reads from nwcommands.org (`package()`, `all`, `from()`; `install` runs `nwinstall` for the packages that are behind). It sends nothing about you and changes nothing without `install`. It has a dialog box (Network Analysis > Utilities > Check for new releases and update).
 
 ## [3.46.0] - 2026-12-05
 

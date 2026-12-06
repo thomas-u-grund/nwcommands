@@ -39,6 +39,7 @@ f nwutility.dlg
 f nw_nodes_color.dlg
 f nwdiffuse.dlg
 f nwvalidvars.dlg
+f nwupdate.dlg
 f nwdegree.dlg
 f nwhierarchy.dlg
 f nwgenerate.dlg
@@ -83,4 +84,3 @@ f nwcentral.dlg
 f nw_edges_color.dlg
 f nwcoefplot.dlg
 f nwuse.dlg
-f nwspmatrix.dlg
