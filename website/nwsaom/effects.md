@@ -28,6 +28,12 @@ naming it as an option. This page is only a map; the complete list, with RSiena'
 | Network on behavior | `behsim`, `behegox`, `behaltx` | selection on the behavior |
 | Several networks | `nwsaom multinet` with `eff1()`, `cross1()`, ... | effects of one network on another |
 | Two-mode, undirected | detected from the data; `symmetric`, `symtype()` | affiliation and mutual ties |
+| Behavior interactions | `beheff(quadratic#avalt)` | does one behavior effect depend on another |
+| Generalized method of moments | `gmm(newrecip realtrans egox:var ...)` | extra statistics in the moment conditions |
+| Limits and fixed terms | `maxdegree()`, `offset()`, `behmodeltype()` | a degree limit, a fixed term, boundary-absorbing behavior |
+| Other models | `settings`, `nwsaom continuous` | the settings model; a continuous behavior |
+
+In RSiena's table of effects (version 1.6.6, 1,201 rows) `nwsaom` implements 1,107 and two more in part; 29 rows are not implemented and 63 are not planned (placeholders and effects that RSiena itself does not offer for these data). Effects that RSiena 1.6.7 to 1.6.14 added are implemented too but not counted. The accounting of every row is on the page [nwsaom and RSiena](../rsiena/).
 
 Used in the tutorials: [1](../tutorial-1-first-saom/) (baseline, closure, covariates),
 [3](../tutorial-3-goodness-of-fit/) (degree effects, `gwesp`), [4](../tutorial-4-selection-influence/)

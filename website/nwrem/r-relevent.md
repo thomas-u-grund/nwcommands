@@ -38,17 +38,15 @@ its correctness rests on numerical comparison with the R package.
 
 Not implemented in `nwrem`:
 
-- the simulation-based estimation methods (`fit.method = "MCMC"` and `"BSIR"`: their output is random and cannot be reproduced
-  from R's random numbers);
-- sampling of the risk set (`sample.size`), simulation and goodness-of-fit residuals and predictions;
-- time-varying covariates;
+- the random numbers of relevent's simulation-based fits (`fit.method = "MCMC"` and `"BSIR"`): `nwrem` has its own Bayesian estimation (`bayes(mcmc)`, `bayes(sir)`), but its draws cannot be compared draw by draw with R's;
+- predictions for new data;
 - the participation shifts that relevent defines with undefined targets: relevent's coefficients for them are always zero.
 
 One statistic differs on purpose: relevent 1.2-1 computes `OSPSnd` asymmetrically (a pair counts twice in one direction and not
 at all in the other); `ospsnd` in `nwrem` is the symmetric statistic that the definition describes, and it was checked against
 `rem()` of relevent fed with that statistic.
 
-There is no goodness-of-fit command and no intercept (an intercept cancels out of the ordinal likelihood, so it is not
+Beyond relevent, `nwrem` fits the statistics and models of the R package `remstats` (memory and scaling, time-varying covariates, tie covariates, user statistics, interactions, event weights, case-control sampling, typed and undirected events, the actor-oriented model), and offers `estat residuals`, `estat simulate`, `estat rank`, `estat actors` and `estat time`. There is no intercept (an intercept cancels out of the ordinal likelihood, so it is not
 estimable there). Every fit runs in a compiled plugin. Data preparation differs as well: instead of an
 R edgelist matrix you declare the events with `nwset ..., eventtime()`, add actors that never appear in the log with
 `nwaddnodes`, and read actor attributes from the dataset of the actors (`nwload ..., xvars`).

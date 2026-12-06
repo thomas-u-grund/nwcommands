@@ -9,7 +9,7 @@ description: "nwalaam: autologistic actor attribute models (ALAAM), in the separ
 
 # `nwalaam`
 
-`nwalaam` fits autologistic actor attribute models, a binary outcome on the nodes of a network, by stochastic approximation or by the equilibrium-expectation update of ALAAMEE.
+`nwalaam` fits autologistic actor attribute models, a binary outcome on the nodes of a network, by stochastic approximation, the equilibrium-expectation update of ALAAMEE, maximum pseudo-likelihood, exact maximum likelihood on small networks, or Bayesian estimation. This page describes version 1.5.0.
 
 `nwalaam` is not part of the core `nwcommands`. It is a package of its own, released under the
 GNU General Public License, version 3, and it needs the core installed first.
@@ -28,7 +28,11 @@ core never overwrites the package; to update the package, repeat the `nwinstall`
 What it offers:
 
 - effects for undirected, directed and two-mode networks, with covariates and setting and distance effects
-- stochastic approximation (maximum likelihood) and the equilibrium-expectation update of ALAAMEE
+- stochastic approximation (maximum likelihood, the default), the equilibrium-expectation update of ALAAMEE (`method(ee)`) and maximum pseudo-likelihood (`mple`)
+- exact maximum likelihood for networks of up to 24 actors (`method(exact)`: exact standard errors and log likelihood)
+- Bayesian estimation (`method(bayes)`: exchange algorithm, normal prior, posterior means, credible intervals)
+- `predict` (probability or log odds that an actor has the outcome), `estat ic` (AIC and BIC) and `cutoff(#)` to turn a valued network into ties
+- `nwalaam multi`: several binary outcomes of the same actors in one model (undirected networks)
 - simulation from a fitted model, goodness of fit and convergence diagnostics
 
 A first model:

@@ -20,11 +20,11 @@ A latent space model gives every actor a position on an invisible map and says t
 
 ## What you need
 
-One network observed once (directed or undirected, binary or with counts), plus optional actor and pair covariates. For the influence model, an outcome measured twice.
+One network observed once (directed or undirected, one-mode or two-mode, binary or with counts), plus optional actor and pair covariates. For the influence model, an outcome measured twice. `nwame` also takes several networks of the same actors.
 
 ## What you get
 
-Estimated positions, posterior distributions of the coefficients, chain diagnostics, goodness-of-fit checks, a BIC for choosing the number of clusters, and plots.
+Estimated positions, posterior distributions of the coefficients, chain diagnostics, goodness-of-fit checks, a BIC and a cross-validation for choosing the number of clusters, and plots. Two further commands: `nwame`, an additive and multiplicative effects model of the R package `amen` (sender and receiver effects, multiplicative effects and a dyad correlation), and `nwlsmhier`, the influence model for several networks.
 
 ## Use it when
 

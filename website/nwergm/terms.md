@@ -22,6 +22,8 @@ the options and the names that R uses, are in Stata's help files:
 | `help nwergm_constraints` | sampling and observation constraints, proposals |
 | `help nwergm_estimation` | estimation methods and controls, `nwergm simulate`, `estat gof`, `estat mcmcdiag` |
 | `help nwergm_fit` | missing data, fit statistics, `predict` |
+| `help nwergm_valued` | terms, reference measures, constraints, simulation and goodness of fit for valued networks |
+| `help nwergm_stergm`, `help nwergm_temporal`, `help nwergm_multi`, `help nwergm_ergmito` | models for networks over time, samples of networks and layers, and small networks |
 | `help nwergm_estat` | postestimation: `estat gof`, `estat mcmcdiag`, `estat ic` |
 
 | Family | Examples (options) | Question |
@@ -35,6 +37,8 @@ the options and the names that R uses, are in Stata's help files:
 | Dyadic covariates | `edgecov()`, `dyadcov()`, `hamming()` | does another network (kinship, distance) predict ties |
 | Two-mode | `bcov1()`, `bcov2()`, `bfactor1()`, `bdegree1()`, `bdegree2()`, `bstar1()`, `bnodematch1()`, `bgwdegree1()`, `bgwdegree2()`, `bconcurrent1()`, `bdsp1()`, `coincidence()`, `btwostar1()` | how people attach to groups, clubs or events |
 | Curved (estimated decay) | `gwespfree()`, `gwdegreefree()`, `gwodegreefree()`, `gwidegreefree()`, `gwdspfree()`, `gwnspfree()`; two-mode `bgwdegreefree1()`, `bgwdspfree1()`; `altkstar()` | the data choose the decay |
+| Valued networks (version 1.18.0) | `nwergm valued net, terms(sum nonzero mutual nodecov(x) transitiveweights ...)` with `reference(poisson)`, `geometric`, `binomial`, `discunif`, `stdnormal`, `unif` | the values of ties (counts) instead of their presence |
+| Several networks and time (version 1.18.0) | `nwergm multi`, `nwergm stergm form() persist() cross() change()`, `nwergm temporal`, `nwergm ergmito` | one model for a sample of networks, layers, or a series of networks |
 | Operators (version 1.1.0) | `operators(Sum() Prod() S() F() NodematchFilter() Symmetrize() Project() I() For() Label() Log() Exp() Offset() Curve())` | terms on a derived network, transformed or combined terms |
 
 ## How the terms are written
@@ -57,4 +61,4 @@ the options and the names that R uses, are in Stata's help files:
 - [Tutorial 2](../tutorial-2-terms/): `nodematch`, `nodematchdiff`, `nodefactor`, `nodemix`, `mutual`, `nodeicov`, `gwesp`, `gwidegree`.
 - [Tutorial 5](../tutorial-5-constraints-twomode-operators/): two-mode terms and operators.
 
-What `nwergm` does not have is listed in [nwergm and R's ergm](../rergm/).
+Version 1.18.0 covers 157 of the 171 documented terms of `ergm` 4.12.0, `ergm.multi` 0.3.0, `tergm` 4.2.2 and `ergm.count` 4.1.3 (91.8%). Not available: the bipartite layer terms of `ergm.multi` (`b1dspL`, `b2dspL` and their geometrically weighted forms) and the ten edge-age terms of `tergm`. What `nwergm` does not have is listed in [nwergm and R's ergm](../rergm/).

@@ -9,7 +9,7 @@ description: "nwlsm: latent space models for networks, in the separate nwlsm pac
 
 # `nwlsm`
 
-`nwlsm` fits latent space models for the ties of a network by MCMC, and a latent space model for social influence.
+`nwlsm` fits latent space models for the ties of a network by MCMC, a latent space model for social influence, and additive and multiplicative effects models.
 
 `nwlsm` is not part of the core `nwcommands`. It is a package of its own, released under the
 GNU General Public License, version 3, and it needs the core installed first.
@@ -29,7 +29,11 @@ What it offers:
 
 - Euclidean and bilinear latent space models for undirected and directed, binary and valued networks, with covariates, random sender, receiver and sociality effects and latent clusters
 - the social influence model of Sweet and Adhikari (2020)
-- minimum Kullback-Leibler positions, convergence diagnostics, goodness of fit and plots
+- node-variable effects (`nodecov()`, `nodeocov()`, `nodeicov()`, `nodematch()`), the priors `betavar()`, `zvar()` and `zdf()`, maximum likelihood fits (`mle`) and two-mode networks
+- minimum Kullback-Leibler positions, convergence diagnostics, goodness of fit (including the statistics of the R package `amen`, `estat gof, gof(amen)`) and plots
+- `nwlsmselect` with the BIC and, with `cv()`, k-fold cross-validation of held-out dyads
+- `nwame`: additive and multiplicative effects models (the R package `amen`), also for symmetric and replicated networks, with a Poisson family for counts
+- `nwlsmhier`: the influence model for several networks, with partial pooling of the coefficients
 
 A first model:
 
