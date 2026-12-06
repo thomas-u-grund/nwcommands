@@ -9,7 +9,7 @@ description: "nwrem: relational event models (REM), in the separate nwrem packag
 
 # `nwrem`
 
-`nwrem` fits relational event models to a timestamped sequence of events by maximizing the ordinal partial likelihood, after the R package `relevent`.
+`nwrem` fits relational event models to a timestamped sequence of events, by the ordinal partial likelihood or the waiting-time likelihood, after the R package `relevent`, with the statistics and models of `remstats`.
 
 `nwrem` is not part of the core `nwcommands`. It is a package of its own, released under the
 GNU General Public License, version 3, and it needs the core installed first.
@@ -27,9 +27,11 @@ core never overwrites the package; to update the package, repeat the `nwinstall`
 
 What it offers:
 
-- degree, inertia and other event-history statistics of senders and receivers
-- actor-attribute covariate effects
-- maximum likelihood estimation
+- the 27 effects of `relevent` and the statistics of `remstats` (inertia, reciprocity, degrees, two-paths, shared partners, recency, baseline) with memory and scaling
+- covariates of actors and pairs, also changing over time; user statistics, interactions, event weights, case-control sampling
+- typed events, undirected events and the actor-oriented model
+- maximum likelihood, posterior mode and Bayesian estimation (`bayes(mcmc)`, `bayes(sir)`)
+- `estat residuals`, `estat simulate`, `estat rank`, `estat actors` and `estat time`
 
 A first model:
 
