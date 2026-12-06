@@ -12,7 +12,7 @@ The manual is the reference for `nwdynam`. It covers the model (the choice, rate
 
 **[Download the manual (PDF, 74 pages)](../nwdynam_manual.pdf)**
 
-The manual describes `nwdynam` 1.11 (the current release is 1.11.0). It is archived at Zenodo under the DOI of all versions. Cite it as:
+The manual on this page describes `nwdynam` 1.11; the current release is 1.12.0, and the PDF does not yet cover its new commands and options (they are described in `help nwdynam` and the help files of the new commands). It is archived at Zenodo under the DOI of all versions. Cite it as:
 
 > Grund, T. U. (2026). *nwdynam: Dynamic network actor models in Stata. Manual.* Zenodo. [https://doi.org/10.5281/zenodo.24398099](https://doi.org/10.5281/zenodo.24398099)
 

@@ -26,6 +26,10 @@ A list of timestamped events (sender, receiver, time), the actors, and optional 
 
 Separate coefficients for the rate (who acts) and the choice (whom), standard errors, information criteria, and tools to compare models.
 
+## More than the basic model
+
+Besides the rate and choice models for events, the package fits the model for **interaction groups** (who joins or leaves a conversation group, `nwdynami`), pools several event sequences such as teams (`nwdynampool`), prepares event tables for a fit (`nwdynamprep`), and **simulates** event processes from a fitted model (`nwdynamsim`, `nwdynamisim`, `estat simulate`) or checks the fit against simulations (`estat gof`).
+
 ## Use it when
 
 You have a stream of timed events and want to model the actor's decision to act and the choice of a partner separately.

@@ -27,9 +27,12 @@ core never overwrites the package; to update the package, repeat the `nwinstall`
 
 What it offers:
 
-- structural effects such as inertia, reciprocity and degrees, with optional recency windows
+- structural effects such as inertia, reciprocity, degrees, total degree and closure, with recency windows, decayed counts and recency statistics
 - event values: a third variable in `nwset sender receiver value, eventtime()` gives each event a value, which the weighted effects sum (as goldfish's `increment`)
-- node and dyadic covariates
+- node and dyadic covariates, also covariates that change over time, effects through other networks and case-control sampling of the risk set (`controls()`)
+- goldfish's estimation options: `transform()`, `tertiusagg()`, `fix()`, `scorefrom()` and `scoreto()`
+- postestimation: `estat ic`, `eventlik`, `eventprob`, `outliers`, `changepoints`, `choiceplot`, `rateplot`, and `estat gof`, `estat simulate`, `estat residuals`
+- further commands: `nwdynamprep` (event, actor and covariate-change tables to a network ready for `nwdynam`), `nwdynampool` (pooled estimation over several event sequences), `nwdynamsim` (simulation of whole event processes), `nwdynami` (interaction groups, DyNAM-i) and `nwdynamisim` (simulation of interaction groups)
 - maximum likelihood estimation
 
 A first model:

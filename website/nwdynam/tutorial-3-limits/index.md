@@ -130,7 +130,8 @@ shape, and for combinations of options that are not supported (see `help nwdynam
   elapsed time between events as well; read `help nwdynam` before using it.
 - **Effects are computed from the past only.** At each event the statistics use the events before it, never after it.
 - **Covariates are fixed.** An attribute such as the `level` in the hierarchy does not change over the log.
-- **No goodness-of-fit or simulation command.** `nwdynam` reports estimates and the log likelihood. Compare models
+- **Goodness of fit is a check, not a test of the whole model.** `estat gof` simulates the receivers from the fitted model and compares
+  features such as reciprocity and repetition with the data; `nwdynamsim` simulates whole event processes. Compare models
   with `lrtest` or by the log likelihood, as in [Tutorial 2](../tutorial-2-effects/), and check the sensitivity of the
   conclusions to the window and the set of actors.
 - **The risk set is the network's actors.** Actors that never appear in the log must be added as isolates if they
