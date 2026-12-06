@@ -129,4 +129,4 @@ Krenz, T., Krivitsky, P., Vacca, R., Bojanowski, M. and Herz, A. (2025). *egor: 
 
 ---
 
-*nwcommands version 3.47.0, 6 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.47.1, 6 December 2026* ([check your installed version](nwversion))

@@ -13,16 +13,34 @@ The current version of each package and every release, newest first. Each entry 
 
 | Package | Current version | Released | Release notes | Package page |
 |---|---|---|---|---|
-| **nwcommands** | 3.47.0 | 6 December 2026 | [all releases of nwcommands](https://github.com/thomas-u-grund/nwcommands/releases) | [nwcommands](../nwcommands/) |
-| **nwsaom** | 1.11.0 | 6 December 2026 | [all releases of nwsaom](https://github.com/thomas-u-grund/nwsaom/releases) | [nwsaom](../nwsaom/) |
+| **nwcommands** | 3.47.1 | 6 December 2026 | [all releases of nwcommands](https://github.com/thomas-u-grund/nwcommands/releases) | [nwcommands](../nwcommands/) |
+| **nwsaom** | 1.11.1 | 6 December 2026 | [all releases of nwsaom](https://github.com/thomas-u-grund/nwsaom/releases) | [nwsaom](../nwsaom/) |
 | **nwergm** | 1.18.0 | 6 December 2026 | [all releases of nwergm](https://github.com/thomas-u-grund/nwergm/releases) | [nwergm](../nwergm/) |
 | **nwdynam** | 1.12.0 | 6 December 2026 | [all releases of nwdynam](https://github.com/thomas-u-grund/nwdynam/releases) | [nwdynam](../nwdynam/) |
 | **nwrem** | 1.8.0 | 6 December 2026 | [all releases of nwrem](https://github.com/thomas-u-grund/nwrem/releases) | [nwrem](../nwrem/) |
 | **nwalaam** | 1.5.0 | 6 December 2026 | [all releases of nwalaam](https://github.com/thomas-u-grund/nwalaam/releases) | [nwalaam](../nwalaam/) |
-| **nwlsm** | 1.1.0 | 6 December 2026 | [all releases of nwlsm](https://github.com/thomas-u-grund/nwlsm/releases) | [nwlsm](../nwlsm/) |
+| **nwlsm** | 1.1.1 | 6 December 2026 | [all releases of nwlsm](https://github.com/thomas-u-grund/nwlsm/releases) | [nwlsm](../nwlsm/) |
 | **nwsbm** | 1.2.0 | 6 December 2026 | [all releases of nwsbm](https://github.com/thomas-u-grund/nwsbm/releases) | [nwsbm](../nwsbm/) |
 
 ## All releases
+
+<a id="nwcommands-3-47-1"></a>
+
+### 6 December 2026: nwcommands 3.47.1
+
+**nwcommands 3.47.1** ([release notes](https://github.com/thomas-u-grund/nwcommands/releases/tag/v3.47.1)): patch release. `nwinstall, buildplugin(...)` fetched an incomplete list of source files for four model packages (nwsaom, nwergm, nwsbm and nwlsm) and stopped with "file not found"; the lists are complete now. Only users who build a plugin on their own computer were affected. No results change.
+
+<a id="nwsaom-1-11-1"></a>
+
+### 6 December 2026: nwsaom 1.11.1
+
+**nwsaom 1.11.1** ([release notes](https://github.com/thomas-u-grund/nwsaom/releases/tag/v1.11.1)): patch release. The package file lists all source files of the plugin, so that building the plugin on your own computer finds them (with nwcommands 3.47.1 or later). No results change.
+
+<a id="nwlsm-1-1-1"></a>
+
+### 6 December 2026: nwlsm 1.1.1
+
+**nwlsm 1.1.1** ([release notes](https://github.com/thomas-u-grund/nwlsm/releases/tag/v1.1.1)): patch release. `nwlsmselect, cv()` works with node variables, and converged `mle` fits no longer print a stray optimiser line. No results change.
 
 <a id="nwcommands-3-47-0"></a>
 <a id="nwsaom-1-11-0"></a>

@@ -4,6 +4,14 @@ All notable changes to the nwcommands core package. The format follows [Keep a C
 versions follow [Semantic Versioning](https://semver.org/). The model families have their own packages and changelogs
 (`nwsaom`, `nwergm`, `nwdynam`, `nwrem`, `nwalaam`, `nwsbm`, `nwlsm`).
 
+## [3.47.1] - 2026-12-06
+
+**Summary.** A patch for `nwinstall, buildplugin`. Nothing else changes, and no results change.
+
+### Fixed
+
+- `nwinstall, buildplugin(...)` fetched an incomplete list of source files for four model packages and stopped with "file not found": `saom_bayesh.c` for `nwsaom`, `ergm_layersp.h` and `ergm_valued.h` for `nwergm`, `sbm_dyn.inc` and `sbm_multi.inc` for `nwsbm`, and `ame.h` for `nwlsm`. The lists are complete now. Users who install the plugins with `nwinstall` were not affected, only those who build a plugin on their own computer.
+
 ## [3.47.0] - 2026-12-06
 
 **Summary.** A command that lists what has been released since your installed version, and text fixes in the help files. Purely additive: nothing that existed changes, and the results of the existing commands are identical. The Mata library is unchanged, so the model packages need no rebuild for this release.

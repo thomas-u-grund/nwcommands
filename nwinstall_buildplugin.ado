@@ -24,13 +24,13 @@ program define nwinstall_buildplugin, rclass
 	local plug_nwsbm      "sbm_vem"
 	local plug_nwlsm      "lsm_sim"
 	local files_nwcommands "nwgraph.c nwtypes.h nwcomb.h nwcomb2.h nwfast.h nwfast2.h nwburtw.h nwbrokerage.h nwbmotif_dict.h nwnative370.h nwnative380.h nwnative390.h"
-	local files_nwsaom     "saom_sim.c saom_ml.c saom_bayes.c saom_struct.c"
-	local files_nwergm     "ergm_mcmc.c ergm_mcmc_e6.h ergm_bayes.h ergm_struct.h"
+	local files_nwsaom     "saom_sim.c saom_ml.c saom_bayes.c saom_bayesh.c saom_struct.c"
+	local files_nwergm     "ergm_mcmc.c ergm_mcmc_e6.h ergm_bayes.h ergm_layersp.h ergm_valued.h ergm_struct.h"
 	local files_nwdynam    "dynam_sim.c"
 	local files_nwrem      "rem_sim.c"
 	local files_nwalaam    "alaam_sim.c"
-	local files_nwsbm      "sbm_vem.c"
-	local files_nwlsm      "lsm_sim.c"
+	local files_nwsbm      "sbm_vem.c sbm_dyn.inc sbm_multi.inc"
+	local files_nwlsm      "lsm_sim.c ame.h"
 
 	// this computer
 	local os "`c(os)'"
