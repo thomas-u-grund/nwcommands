@@ -46,8 +46,8 @@ Things that goldfish does and `nwdynam` does not do, as documented in `help nwdy
 
 Everything else that goldfish 1.6.12 offers for DyNAMs is supported, with estimates, standard errors and log likelihoods
 that agree with goldfish to 1e-6 on several hundred random event logs (for `choice_coordination` the standard errors are
-numerical in both programs and agree to 10%). goldfish has no goodness-of-fit or simulation function, and `nwdynam` adds
-none: the postestimation commands are those that goldfish has (see the table). Data preparation is also different: instead of goldfish's objects (`defineNodes`, `defineNetwork`,
+numerical in both programs and agree to 10%). The model for interaction groups (`DyNAMi`) is fitted by `nwdynami`. goldfish has no goodness-of-fit or simulation function; `nwdynam` adds
+`estat gof`, `estat simulate`, `estat residuals` and the simulation commands `nwdynamsim` and `nwdynamisim`, which are extensions. Data preparation is also different: instead of goldfish's objects (`defineNodes`, `defineNetwork`,
 `linkEvents`, `defineDependentEvents`) you declare an event list with `nwset ..., eventtime()` (with an optional third
 variable for the value of each event) and read attributes
 from the dataset of the actors (`nwload ..., xvars`). Changes of an attribute over time, and actors who join or leave, are further event lists (see the table). Absent actors are outside the risk sets; a join or leave at the time of an event counts for that event; an event or covariate change of an absent actor is an error; actors without any event of their own must be added with `nwaddnodes`. Before using `nwdynam` for an important result, run the same model in goldfish.
@@ -89,6 +89,13 @@ from the dataset of the actors (`nwload ..., xvars`). Changes of an attribute ov
 | `increment` of an event (`linkEvents()`) | a value variable: `nwset sender receiver value, directed eventtime(t)`; without it every event has the value 1 |
 | a leading `1 +` in the formula (intercept, rate model) | `intercept` with `submodel(rate)` |
 | `opportunitiesList` in `estimationInit` | `opportunities(evvar actvar)` |
+| `estimate(..., model = "DyNAMi")` with `defineGroups` | `nwdynami` (interaction groups) |
+| `estimate(..., fixedParameters = ...)` | `fix(effect=value ...)` |
+| `estimate(..., startTime = , endTime = )` | `scorefrom(#)`, `scoreto(#)` |
+| `transformFun` of a weighted effect | `transform(effect sqrt|log1p)` |
+| `aggregateFun` of `tertius` | `tertiusagg(mean|sum|max|min)` |
+| a dyadic covariate that changes over time (`replace`) | `netterms(tie(net, weighted)) replacenets(net)` |
+| `defineNodes()`, `linkEvents()` and `defineDependentEvents()` in one step | `nwdynamprep` |
 | `summary()` of the estimate | the table printed by `nwdynam`; `e(b)`, `e(V)`, `e(ll)`, `e(N)`, `e(nodes)` |
 
 Without any effect option `nwdynam` fits `inertia`, `recip` and `indeg` for the choice model and `indeg` and
