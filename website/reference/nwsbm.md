@@ -27,9 +27,10 @@ core never overwrites the package; to update the package, repeat the `nwinstall`
 
 What it offers:
 
-- Bernoulli, Poisson and Gaussian block models for undirected and directed networks, the degree-corrected Poisson model, and latent block models for two-mode networks
-- dyadic covariates, the exact ICL of `greed`, and parallel starts
-- `estat icl`, `estat blocks` and plots of the blocked adjacency matrix
+- Bernoulli, Poisson and Gaussian block models for undirected and directed networks, the degree-corrected Poisson model (also with covariates), and latent block models for two-mode networks
+- zero-inflated Poisson and Gaussian block models, a multiplex model for several networks on the same actors and a dynamic model for waves of a binary network
+- dyadic covariates, the exact ICL (Bernoulli, Poisson, degree-corrected Poisson, Gaussian, also Gaussian with covariates), and parallel starts
+- `estat icl` and `estat blocks`; `estat fitted`, `estat simulate`, `estat gof` (also the posterior predictive check `ppc`) and `estat bootstrap` after most fits; plots of the blocked adjacency matrix
 
 A first model:
 
