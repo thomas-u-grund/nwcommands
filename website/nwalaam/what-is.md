@@ -24,11 +24,11 @@ One network, observed once, and a yes-or-no outcome for every actor, plus option
 
 ## What you get
 
-Coefficients with standard errors, convergence statistics, goodness-of-fit checks and simulation.
+Coefficients with standard errors, convergence statistics, goodness-of-fit checks and simulation. You can also get predicted probabilities for every actor and AIC and BIC for comparing models, and fit the model by exact maximum likelihood on a small network or by Bayesian estimation. Two or more outcomes of the same actors can be modelled together.
 
 ## Use it when
 
-Your question is about an outcome of the actors, not about the ties between them.
+Your question is about an outcome of the actors, not about the ties between them. The outcome can be one binary variable or several binary variables of the same actors on an undirected network.
 
 ## Use something else when
 

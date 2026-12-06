@@ -61,7 +61,7 @@ close to it. [Tutorial 1](tutorial-1-first-alaam/) shows the numbers; `method(ee
 | Samplers | toggle sampler, zero-or-one sampler for rare outcomes, snowball-conditional sampler with zones |
 | After the fit | `predict` (probability or log odds that an actor has the outcome given all others), `estat ic` (AIC and BIC), `cutoff(#)` to turn a valued network into ties, `nwalaam simulate` (outcome vectors from the model), `estat gof` (goodness of fit, also as histograms with `distplot`), `estat mcmcdiag` (convergence) |
 | Agreement with ALAAMEE | every change statistic agrees with ALAAMEE's to rounding error on random undirected, directed and two-mode networks with missing values |
-| Agreement with exact maximum likelihood | karate club (2^34 outcome vectors) and a network of 16 actors (2^16): stochastic approximation reproduces the exact estimates; the exact estimate, the Bayesian posterior and the model for several outcomes are checked against independent enumeration and quadrature |
+| Agreement with exact maximum likelihood | karate club (2^34 outcome vectors) and a network of 16 actors (2^16): stochastic approximation reproduces the exact estimates |
 | Not available | continuous or categorical outcomes and multilevel networks (only MPNet has them); `nwalaam multi` offers no `predict`, `simulate`, `bootstrap` or `estat gof` afterwards; `method(exact)` needs at most 24 actors and no missing outcomes |
 | Engine | a compiled plugin for the sampler (macOS, Linux, Windows); there is no slower fallback |
 | Version | 1.5.0 (6 December 2026) |
