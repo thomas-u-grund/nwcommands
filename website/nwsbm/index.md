@@ -20,7 +20,7 @@ Stochastic block models for networks in Stata: which actors play the same role i
 
 ## What nwsbm is
 
-`nwsbm` fits the stochastic block model (Nowicki and Snijders 2001; Daudin, Picard and Robin 2008) to a network that is observed once. The actors are sorted into blocks, and the probability of a tie (or the
+`nwsbm` fits the stochastic block model (Nowicki and Snijders 2001; Daudin, Picard and Robin 2008) to a network that is observed once (and, as multiplex and dynamic models, to several networks on the same actors or to waves of one network). The actors are sorted into blocks, and the probability of a tie (or the
 mean of a tie value) depends only on the blocks of the two actors. The result is a partition of the actors into groups with the same pattern of ties, a small matrix that says how likely ties are within and between the blocks,
 and, for every actor, the probability of belonging to each block. The number of blocks is chosen by a criterion, the integrated classification likelihood (ICL), instead of being set by hand. `nwsbm` fits the models by variational EM
 in a compiled plugin and is part of the nwcommands family of packages.
@@ -60,9 +60,9 @@ fast as `sbm` and 2.8 to 4.2 times as fast as `blockmodels`, when R used its ref
 
 ## What is not implemented
 
-- Multiplex, dynamic and longitudinal block models, and models with several networks on the same actors.
-- The exact ICL for the Poisson and Gaussian models without degree correction, and the zero-inflated models of `blockmodels`.
-- Degree correction, `icl(exact)` and `blockvar` cannot be combined with covariates.
+- Degree correction with covariates for Bernoulli and Gaussian networks (degree correction exists for the Poisson model only), and `blockvar` with covariates.
+- The exact ICL for Bernoulli and Poisson models with covariates, and for multiplex, dynamic and zero-inflated fits.
+- Covariates, degree correction and the other single-network options in multiplex and dynamic fits.
 - `greed` searches by greedy merge and swap moves on the exact criterion and can find a partition a node or two better than the variational partition at which `icl(exact)` is evaluated.
 - Where R's covariate models differ from the true likelihood (missing ties treated as zeros, an approximate Bernoulli estimator by default, a wrong value for the two-mode Bernoulli case), `nwsbm` follows the exact model and says so in its help file.
 - A version below 1.0 is a young package: use it alongside the R packages where the result matters, and report what you find.

@@ -20,7 +20,7 @@ A stochastic block model sorts the actors into groups, called blocks, so that ac
 
 ## What you need
 
-One network observed once (directed, undirected or two-mode; binary, counts or real values), plus optional covariates of the pairs.
+One network observed once (directed, undirected or two-mode; binary, counts, real values or counts with many structural zeros), plus optional covariates of the pairs; or several networks on the same actors (layers), or waves of one binary network observed over time.
 
 ## What you get
 
