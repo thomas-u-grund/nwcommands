@@ -28,19 +28,16 @@ Load a network from the networkdata collection (R package by David Schoch; no R 
 {cmd:nwwebuse} {it:name} [{cmd:,} {it:options}]
 
 {p 8 16 2}
-{cmd:nwwebuse} {cmd:networkdata} {it:name} [{cmd:,} {it:options}]
-
-{p 8 16 2}
-{cmd:nwwebuse} {it:name}{cmd:, networkdata} [{it:options}]
-
-{p 8 16 2}
-{cmd:nwwebuse} {cmd:networkdata} [{cmd:, list}]
-
-{p 8 16 2}
 {cmd:nwwebuse} {cmd:networkdata} {cmd:list}
 
 {p 8 16 2}
 {cmd:nwwebuse} {cmd:networkdata} {cmd:describe} {it:name}
+
+{p 8 16 2}
+{cmd:nwwebuse} {cmd:networkdata} {it:name} [{cmd:,} {it:options}]{space 4}(for {cmd:macaque}, {cmd:s50}, {cmd:sampson})
+
+{p 8 16 2}
+{cmd:nwwebuse} {it:name}{cmd:, networkdata} [{it:options}]{space 4}(same)
 
 
 {phang}
@@ -78,20 +75,22 @@ the website cannot be reached, {cmd:nwwebuse} loads the same file from GitHub
 Several {help netexample:network datasets} are available from this source. If {it:filename} is specified without a suffix, {cmd:.dta} is assumed.
 
 {pstd}
-A name that nwcommands has no data set of, but the networkdata collection does, is loaded from the collection, for example
-{cmd:nwwebuse karate}. The data sets of nwcommands come first: {cmd:macaque}, {cmd:s50} and {cmd:sampson} are in both and load the
-files of nwcommands; add {cmd:networkdata} to load the collection's. After {cmd:nwwebuse set}, names are looked up at your
-address only.
-
-{pstd}
-{cmd:nwwebuse} {cmd:networkdata} {it:name} loads one of the networks of the R package {it:networkdata} by David Schoch
-({it:https://github.com/schochastics/networkdata}), for example {cmd:nwwebuse networkdata karate}. The data are not part of
+{cmd:nwwebuse} {it:name} also loads the network data sets of the R package {it:networkdata} by David Schoch
+({it:https://github.com/schochastics/networkdata}), for example {cmd:nwwebuse karate} or {cmd:nwwebuse southern_women}: a name that
+nwcommands has no data set of, but the collection does, is loaded from the collection. The data are not part of
 nwcommands: {cmd:nwnetworkdata} downloads them from the author's repository the first time you ask for a data set and keeps
 them in a cache, and reads them with Stata alone ({bf:no R is needed}; the option {opt withr} of {cmd:nwnetworkdata} converts with R
 and the package igraph instead). Every load prints which network was loaded and where the data come from. Cite the collection and the original
 source of each data set; see {help nwnetworkdata} and {browse "https://nwcommands.org/datasets/schoch/":nwcommands.org/datasets/schoch}.
-{cmd:nwwebuse networkdata} alone gives an overview; {cmd:nwwebuse networkdata list} lists all data sets and {cmd:nwwebuse networkdata describe} {it:name}
-shows one. Options (for example {cmd:name()}, {cmd:element()}) are passed to {cmd:nwnetworkdata}. ({cmd:schoch} is still accepted in place of {cmd:networkdata}.)
+Options (for example {cmd:name()}, {cmd:element()}) are passed to {cmd:nwnetworkdata}.
+
+{pstd}
+The data sets of nwcommands come first: {cmd:macaque}, {cmd:s50} and {cmd:sampson} are in both and {cmd:nwwebuse sampson} loads the
+file of nwcommands; {cmd:nwwebuse networkdata sampson} (or {cmd:nwwebuse sampson, networkdata}) loads the collection's. The word
+{cmd:networkdata} is needed only for these three names and for the overview: {cmd:nwwebuse networkdata list} lists all data sets and
+{cmd:nwwebuse networkdata describe} {it:name} shows one; {cmd:nwwebuse networkdata} alone gives a short overview. The earlier
+spelling {cmd:schoch} is still accepted in place of {cmd:networkdata}. After {cmd:nwwebuse set}, names are looked up at your
+address only.
 
 {pstd}
 {cmd:nwwebuse} {cmd:query} reports the URL from which network datasets will be obtained.
@@ -152,4 +151,4 @@ See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands
 	{help nwuse}, {help nwimport}, {help webuse}
 
 {hline}
-{pstd}{it:nwcommands version 3.46.0, 5 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.47.0, 6 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

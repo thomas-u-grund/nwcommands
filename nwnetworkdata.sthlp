@@ -76,6 +76,12 @@ Every data set is documented (description, source, references) on
 {browse "https://nwcommands.org/datasets/schoch/":nwcommands.org/datasets/schoch}; {cmd:nwnetworkdata describe} {it:name} shows its size and attributes.
 
 {pstd}
+The usual way to load one of these networks is {help nwwebuse} with the plain name, for example {cmd:nwwebuse karate}; it calls
+{cmd:nwnetworkdata}. Use {cmd:nwnetworkdata} directly for {cmd:list}, {cmd:describe}, the tables and the options below. For
+{cmd:macaque}, {cmd:s50} and {cmd:sampson}, which nwcommands also ships, {cmd:nwnetworkdata} (and {cmd:nwwebuse networkdata} {it:name}) loads the
+collection's version.
+
+{pstd}
 {bf:This package contains no network data.} When you ask for a network, {cmd:nwnetworkdata} downloads the original file
 ({it:dataname}{cmd:.rda}) from the GitHub repository of the R package and keeps it in a cache folder of yours. The file is an R
 data file (compressed, in R's serialization format); {cmd:nwnetworkdata} reads it, on your computer, with Stata alone
@@ -263,4 +269,4 @@ See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands
 	{help nwwebuse}, {help netexample}, {help nwfromedge}, {help nwimport}, {help nwset}
 
 {hline}
-{pstd}{it:nwcommands version 3.46.0, 5 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.47.0, 6 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

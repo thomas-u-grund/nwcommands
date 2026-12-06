@@ -6,36 +6,30 @@ nav_exclude: true
 search_exclude: false
 ---
 
-- **[nwkcensus](nwkcensus)** --- Census of the paths and cycles up to a length
 # `nwtopical`
 
 ## Contents
 
-**SectionDescription**
+- [NW-2.1] [Concepts](#concepts)
+- [NW-2.2] [Import/Export](#importexport)
+- [NW-2.3] [Generators](#generators)
+- [NW-2.4] [Information](#information)
+- [NW-2.5] [Manipulation](#manipulation)
+- [NW-2.6] [Analysis](#analysis)
+- [NW-2.6.1] [Centrality](#centrality)
+- [NW-2.6.2] [Cohesion, components and subgroups](#cohesion-components-and-subgroups)
+- [NW-2.6.3] [Communities](#communities)
+- [NW-2.6.4] [Positions, roles and similarity](#positions-roles-and-similarity)
+- [NW-2.6.5] [Clustering, mixing and balance](#clustering-mixing-and-balance)
+- [NW-2.6.6] [Paths, flows and ego networks](#paths-flows-and-ego-networks)
+- [NW-2.6.7] [Statistical tests](#statistical-tests)
+- [NW-2.6.8] [Other analysis tools](#other-analysis-tools)
+- [NW-2.7] [Utilities](#utilities)
+- [NW-2.8] [Visualization](#visualization)
+- [NW-2.9] [Programming](#programming)
+- [NW-2.10] [Statistical models (separate packages)](#statistical-models-separate-packages)
 
-- hline 50
-- [**[NW-2.1]****Concepts**](nwtopical)
-- [**[NW-2.2]****Import/Export**](nwtopical)
-- [**[NW-2.3]****Generators**](nwtopical)
-- [**[NW-2.4]****Information**](nwtopical)
-- [**[NW-2.5]****Manipulation**](nwtopical)
-- [**[NW-2.6]****Analysis**](nwtopical)
-- [[NW-2.6.1]Centrality](nwtopical)
-- [[NW-2.6.2]Cohesion, components and subgroups](nwtopical)
-- [[NW-2.6.3]Communities](nwtopical)
-- [[NW-2.6.4]Positions, roles and similarity](nwtopical)
-- [[NW-2.6.5]Clustering, mixing and balance](nwtopical)
-- [[NW-2.6.6]Paths, flows and ego networks](nwtopical)
-- [[NW-2.6.7]Statistical tests](nwtopical)
-- [[NW-2.6.8]Other analysis tools](nwtopical)
-- [**[NW-2.7]****Utilities**](nwtopical)
-- [**[NW-2.8]****Visualization**](nwtopical)
-- [**[NW-2.9]****Programming**](nwtopical)
-- [**[NW-2.10]****Statistical models (separate packages)**](nwtopical)
-
-- hline 24
-- hline 3 *Concepts*
-- hline 24
+### Concepts
 
 - **[netexample](netexample)** --- Example network data sets
 - **[netexp](netexp)** --- Network expression and function
@@ -44,9 +38,7 @@ search_exclude: false
 - **[newnetname](newnetname)** --- Name of a new network
 - **[nodeid](nodeid)** --- Identification of nodes
 
-- hline 27
-- hline 3 *Import/Export*
-- hline 27
+### Import/Export
 
 - **[nw2fromedge](nw2fromedge)** --- Import two-mode network data from an edge list
 - **[nw2set](nw2set)** --- Declare data to be two-mode network data
@@ -56,16 +48,14 @@ search_exclude: false
 - **[nwfromedge](nwfromedge)** --- Import network data from an edge list
 - **[nwfromego](nwfromego)** --- Network of egocentric survey data: ego, alter and alter-alter tables
 - **[nwimport](nwimport)** --- Import a network from a Pajek, UCINET, GML, GraphML, GEXF, VNA or edge list file
-- **[nwnetworkdata](nwnetworkdata)** --- Import the networks of the R package networkdata (Schoch) from GitHub
+- **[nwnetworkdata](nwnetworkdata)** --- Import the networks of the networkdata collection (R package by David Schoch) from GitHub
 - **[nwsave](nwsave)** --- Save network data in a file
 - **[nwset](nwset)** --- Declare data to be network data
 - **[nwtoedge](nwtoedge)** --- Convert a network to an edge list
 - **[nwuse](nwuse)** --- Load a Stata network dataset
 - **[nwwebuse](nwwebuse)** --- Load network data over the web
 
-- hline 24
-- hline 3 *Generators*
-- hline 24
+### Generators
 
 - **[nwduplicate](nwduplicate)** --- Duplicate a network
 - **[nwdyadprob](nwdyadprob)** --- Generate a network based on tie probabilities
@@ -81,9 +71,7 @@ search_exclude: false
 - **[nwring](nwring)** --- Generate a ring-lattice network
 - **[nwsmall](nwsmall)** --- Generate a small-world network
 
-- hline 25
-- hline 3 *Information*
-- hline 25
+### Information
 
 - **[nwds](nwds)** --- List the networks in memory (like ds)
 - **[nwdyads](nwdyads)** --- Dyad census
@@ -94,13 +82,12 @@ search_exclude: false
 - **[nwtabulate](nwtabulate)** --- One-way table of dyads
 - **[nwtriads](nwtriads)** --- Triad census of a network
 
-- hline 26
-- hline 3 *Manipulation*
-- hline 26
+### Manipulation
 
 - **[nw2project](nw2project)** --- One-mode projection of a two-mode network
 - **[nwaddnodes](nwaddnodes)** --- Add nodes to network
 - **[nwattime](nwattime)** --- Static graph view of a temporal network at a given time
+- **[nwattributes](nwattributes)** --- Node attributes: how the rows of the data belong to the nodes
 - **[nwbackbone](nwbackbone)** --- Backbone extraction for valued networks and two-mode projections
 - **[nwcollapse](nwcollapse)** --- Collapse a network
 - **[nwdichotomize](nwdichotomize)** --- Dichotomize a network at a threshold
@@ -123,11 +110,9 @@ search_exclude: false
 - **[nwsymmetrize](nwsymmetrize)** --- Symmetrize a network (alias for nwsym)
 - **[nwtranspose](nwtranspose)** --- Transpose a network
 
-- hline 24
-- hline 3 *Analysis*
-- hline 24
+### Analysis
 
-- ***Centrality***
+#### Centrality
 
 - **[nw2degree](nw2degree)** --- Two-mode (bipartite) degree centrality
 - **[nwbetween](nwbetween)** --- Betweenness, stress and load centrality
@@ -143,7 +128,7 @@ search_exclude: false
 - **[nwpncent](nwpncent)** --- PN centrality of signed networks
 - **[nwprestige](nwprestige)** --- Prestige: influence domain and proximity prestige
 
-- ***Cohesion, components and subgroups***
+#### Cohesion, components and subgroups
 
 - **[nwbridges](nwbridges)** --- Find bridges (ties whose removal disconnects the network)
 - **[nwclique](nwclique)** --- Maximal clique enumeration
@@ -156,13 +141,13 @@ search_exclude: false
 - **[nwnclique](nwnclique)** --- Maximal n-clique enumeration
 - **[nwsimmelian](nwsimmelian)** --- Simmelian ties
 
-- ***Communities***
+#### Communities
 
 - **[nwcommunity](nwcommunity)** --- Detect communities: Louvain, Leiden, Infomap, label propagation
 - **[nwmodularity](nwmodularity)** --- Score an existing node partition using Newman's modularity
 - **[nwspectral](nwspectral)** --- Graph Laplacian spectral analysis
 
-- ***Positions, roles and similarity***
+#### Positions, roles and similarity
 
 - **[nwbrokerage](nwbrokerage)** --- Gould-Fernandez brokerage roles
 - **[nwburt](nwburt)** --- Burt's structural-hole measures
@@ -179,7 +164,7 @@ search_exclude: false
 - **[nwsimilar](nwsimilar)** --- Generate node similarities
 - **[nwsimindex](nwsimindex)** --- Common-neighbor similarity indices between all node pairs
 
-- ***Clustering, mixing and balance***
+#### Clustering, mixing and balance
 
 - **[nw2clustering](nw2clustering)** --- Clustering coefficient (transitivity) of a two-mode network
 - **[nw2motifs](nw2motifs)** --- Bipartite motifs of a two-mode network
@@ -189,7 +174,7 @@ search_exclude: false
 - **[nwclustering](nwclustering)** --- Clustering coefficient (transitivity) of a network
 - **[nwmixing](nwmixing)** --- E-I index and mixing table for a categorical node attribute
 
-- ***Paths, flows and ego networks***
+#### Paths, flows and ego networks
 
 - **[nwaltergen](nwaltergen)** --- Generate a variable from alter/neighbor attributes
 - **[nwego](nwego)** --- Ego-network size and density
@@ -198,6 +183,7 @@ search_exclude: false
 - **[nwegosim](nwegosim)** --- Similarity of ego and alters on a node attribute (homophily of each node)
 - **[nwegotie](nwegotie)** --- Egonet tie composition and valued tie composition
 - **[nwgeodesic](nwgeodesic)** --- Calculate shortest paths between nodes
+- **[nwkcensus](nwkcensus)** --- Census of the paths and cycles up to a length
 - **[nwlambda](nwlambda)** --- Edge (line) connectivity matrix between all node pairs
 - **[nwmatching](nwmatching)** --- Maximum-cardinality bipartite matching
 - **[nwmaxflow](nwmaxflow)** --- Maximum flow and minimum cut between two nodes
@@ -206,7 +192,7 @@ search_exclude: false
 - **[nwrandomwalk](nwrandomwalk)** --- Mean random-walk hitting time to a target node
 - **[nwreach](nwreach)** --- Reachability network
 
-- ***Statistical tests***
+#### Statistical tests
 
 - **[nwcoefplot](nwcoefplot)** --- Coefficient plot of network model results
 - **[nwcompare](nwcompare)** --- Compare the fit statistics of stored network models
@@ -216,7 +202,7 @@ search_exclude: false
 - **[nwspmatrix](nwspmatrix)** --- Spatial weighting matrix from a network, for `spregress`
 - **[nwutility](nwutility)** --- Utility scores of Jackson and Wolinsky (1996)
 
-- ***Other analysis tools***
+#### Other analysis tools
 
 - **[nwcontext](nwcontext)** --- Create a context variable
 - **[nwdiffuse](nwdiffuse)** --- Diffusion and contagion on a network: exposure, thresholds, adoption curve, hazard data, simulation of diffusion and SIR/SIS epidemics
@@ -224,9 +210,7 @@ search_exclude: false
 - **[nwturnover](nwturnover)** --- Tie turnover/stability between two waves of the same network
 - **[nwvalue](nwvalue)** --- Return a tie value
 
-- hline 24
-- hline 3 *Utilities*
-- hline 24
+### Utilities
 
 - **[nwapi](nwapi)** --- Mata functions to read networks
 - **[nwclear](nwclear)** --- Clear all networks and variables from memory
@@ -237,10 +221,9 @@ search_exclude: false
 - **[nwnetworktypes](nwnetworktypes)** --- How commands classify binary/directed/weighted/signed/two-mode networks
 - **[nworder](nworder)** --- Reorder the networks in memory
 - **[nwversion](nwversion)** --- Version of nwcommands and of the installed model packages
+- **[nwupdate](nwupdate)** --- What has been released since your installed version
 
-- hline 27
-- hline 3 *Visualization*
-- hline 27
+### Visualization
 
 - **[animate](animate)** --- Animate graphs
 - **[nwdendrogram](nwdendrogram)** --- Plot a wheel dendrogram
@@ -250,13 +233,10 @@ search_exclude: false
 - **[nwplot](nwplot)** --- Plot a network
 - **[nwplotmatrix](nwplotmatrix)** --- Plot a network as sociomatrix
 
-- hline 25
-- hline 3 *Programming*
-- hline 25
+### Programming
 
 - **[nwcompressobs](nwcompressobs)** --- Drop observations that no network needs
 - **[nwsync](nwsync)** --- Synchronize a network with Stata variables
-- **[nwattributes](nwattributes)** --- Node attributes: how the rows of the data belong to the nodes
 - **[nwtomata](nwtomata)** --- Return the adjacency matrix of a network
 - **[nwtomatafast](nwtomatafast)** --- Return a link to the adjacency matrix of a network
 - **[nwtostata](nwtostata)** --- Copy a Mata matrix into Stata variables
@@ -264,9 +244,7 @@ search_exclude: false
 - **[nwvalidate](nwvalidate)** --- Validate a network name
 - **[nwvalidvars](nwvalidvars)** --- Validate Stata variables for a network
 
-- hline 52
-- hline 3 *Statistical models (separate packages)*
-- hline 52
+### Statistical models (separate packages)
 
 The statistical network models are separate packages that need the core. Install them with `nwinstall, models` (see [nwinstall](nwinstall); [nwversion](nwversion) shows which are installed). Which package do you need? See browse "https://nwcommands.org/which-package/".
 
@@ -280,4 +258,4 @@ The statistical network models are separate packages that need the core. Install
 
 ---
 
-*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.47.0, 6 December 2026* ([check your installed version](nwversion))

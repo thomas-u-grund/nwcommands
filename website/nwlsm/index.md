@@ -47,18 +47,19 @@ A latent space is a summary of the network, not a measurement of anything. The p
 | | |
 |---|---|
 | Model | latent space model of the ties of a network: Euclidean distance or bilinear inner product, with edge covariates, in one to ten dimensions |
-| Networks | undirected and directed, binary; valued networks through `family(poisson)`, `family(binomial)` (with the number of trials) and `family(normal)`; missing ties are left out of the likelihood |
+| Networks | undirected and directed, one-mode and two-mode, binary; valued networks through `family(poisson)`, `family(binomial)` (with the number of trials) and `family(normal)`; missing ties are left out of the likelihood |
 | Random effects | sender, receiver and sociality effects of every actor, with latentnet's priors |
 | Clusters | `clusters(#)`: latent clusters (a mixture of spherical normals for the positions), 2 to 6 groups, with memberships and cluster means |
-| Social influence | `influence()`: tie model and outcome model fitted jointly, after Sweet and Adhikari (2020), with `estat influence` |
-| Estimation | MCMC in a compiled plugin (macOS, Linux, Windows); several chains in parallel threads (`chains()`, `threads()`) with the same results for any number of threads |
+| Additive and multiplicative effects | `nwame`, after `ame` and `ame_rep` of the R package `amen`: sender and receiver effects, multiplicative effects and dyad correlation for normal, tobit, binary, ordinal, censored binary, fixed rank nomination and row rank likelihood networks, symmetric and replicated networks, and a Poisson family for counts (amen has none). Checked against amen 1.4.5 in 21 models (every family except tobit and Poisson); tobit by recovery of simulated parameters, Poisson by an exact grid posterior and recovery |
+| Social influence | `influence()`: tie model and outcome model fitted jointly, after Sweet and Adhikari (2020), with `estat influence`; `nwlsmhier` fits the influence model to several networks with partial pooling of the coefficients (no counterpart in R; checked against the exact posterior of a normal hierarchical model and by simulation) |
+| Estimation | maximum likelihood (`mle`) or MCMC in a compiled plugin (macOS, Linux, Windows); several chains in parallel threads (`chains()`, `threads()`) with the same results for any number of threads |
 | Positions | the minimum Kullback-Leibler positions of latentnet, with posterior mean distances and tie probabilities |
 | After the fit | `estat positions`, `estat mcmcdiag` (effective sample size, Geweke, Gelman-Rubin), `estat clusters`, `estat predict`, `estat gof`, `estat ppcheck`, `estat influence`, `estat bic`; `nwlsmplot`, `nwlsmselect` (BIC for several numbers of clusters); dialog boxes |
 | Agreement with latentnet | posterior means of the coefficients, log likelihoods, distance matrices and goodness-of-fit statistics agree with `latentnet` 2.12.0 within Monte Carlo error on the test networks (Sampson's monks, random networks, planted clusters, valued networks) |
 | Recovery | on simulated networks with planted positions and coefficients, the coefficients and the distances are recovered; for the influence model, 95% posterior intervals of the influence effect covered the true value in 90 to 100 percent of the replications in three simulation scenarios |
 | Engine | a compiled plugin for the sampler; there is no slower fallback |
 | Speed | See [Speed compared with latentnet](speed/) |
-| Version | 1.0.8 (1 December 2026) |
+| Version | 1.1.0 (6 December 2026) |
 | License | GNU General Public License, version 3 |
 
 ## What is not implemented

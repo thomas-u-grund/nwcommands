@@ -44,16 +44,18 @@ fast as `sbm` and 2.8 to 4.2 times as fast as `blockmodels`, when R used its ref
 |---|---|
 | Model | stochastic block model for one-mode networks (undirected, directed); latent block model for two-mode networks |
 | Edge models | Bernoulli (binary ties), Poisson (counts), Gaussian (real-valued ties, with one variance, estimated or fixed); missing ties are left out |
-| Degree correction | `degreecorrected` (Karrer and Newman 2011) with the Poisson model |
-| Selection of the number of blocks | ICL as in `blockmodels` and `sbm`, over `minblocks()` to `maxblocks()`; `icl(exact)`: the exact ICL of `greed` for the Bernoulli and the degree-corrected Poisson model |
+| More models | a multiplex block model for several networks on the same actors (shared blocks, one parameter matrix per layer, as `sbm` and `blockmodels`), a dynamic block model for waves of a binary network (Markov chain of memberships, as `dynsbm`), and zero-inflated Poisson and zero-inflated Gaussian block models for one-mode and two-mode networks (`model(zipoisson)`, `model(zigaussian)`) |
+| Degree correction | `degreecorrected` (Karrer and Newman 2011) with the Poisson model, also with covariates, one-mode and two-mode |
+| Selection of the number of blocks | ICL as in `blockmodels` and `sbm`, over `minblocks()` to `maxblocks()`; `icl(exact)`: the exact ICL of `greed` for the Bernoulli and the degree-corrected Poisson model, and for the Poisson and Gaussian models, also the Gaussian model with covariates |
 | Covariates | dyadic covariates (networks of the session, and absolute, equal or signed differences of node variables) for all three edge models, one-mode and two-mode, with standard errors (conditional on the estimated blocks) |
 | Estimation | variational EM in a compiled plugin (macOS, Linux, Windows); spectral, split, merge and random starts evaluated in parallel threads, with the same result for any number of threads |
-| After the fit | `estat icl`, `estat blocks`, memberships and posterior probabilities with `generate()`; `nwsbmplot` (blocked adjacency matrix, block graph); dialog boxes |
+| After the fit | `estat fitted`, `estat simulate`, `estat gof` (including `ppc`, a posterior predictive check) and `estat bootstrap` after degree-corrected, covariate and zero-inflated fits (`estat fitted`, `simulate` and `gof` after multiplex and dynamic fits), bootstrap standard errors of covariate coefficients, `estat icl`, `estat blocks`, memberships and posterior probabilities with `generate()`; `nwsbmplot` (blocked adjacency matrix, block graph); dialog boxes |
 | Agreement with R | the number of blocks, the memberships (adjusted Rand index 1) and the ICL agree with `sbm` 1.0.0 and `blockmodels` 1.2.1 on the test networks (Bernoulli, Poisson, Gaussian, two-mode, with and without covariates; the ICL to a relative difference of about 5e-8 with covariates), and with `greed` 0.6.2 for the degree-corrected model and the exact ICL |
-| Recovery | planted partitions and planted covariate coefficients are recovered on simulated networks |
+| Recovery | planted partitions and planted covariate coefficients are recovered on simulated networks; the zero-inflated models, degree correction with covariates and the posterior predictive check have no counterpart in R and are verified by independent maximum likelihood fits, exact enumeration on small networks and simulation |
+| Not available | degree correction with covariates for Bernoulli and Gaussian networks (degree correction is Poisson-only, as in R); exact ICL for Bernoulli and Poisson covariate models (no closed form); `estat gof, ppc` after dynamic fits; zero-inflated models together with `degreecorrected`, `blockvar`, covariates or `icl(exact)` |
 | Engine | a compiled plugin; there is no slower fallback |
 | Speed | See [Speed compared with sbm and blockmodels](speed/) |
-| Version | 1.1.2 (1 December 2026) |
+| Version | 1.2.0 (6 December 2026) |
 | License | GNU General Public License, version 3 |
 
 ## What is not implemented

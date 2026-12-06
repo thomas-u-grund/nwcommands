@@ -2,7 +2,7 @@
 
 nwcommands is Copyright (C) 2026 Thomas U. Grund and is distributed under the GNU General Public License, version 3 (file `LICENSE`). It comes with ABSOLUTELY NO WARRANTY.
 
-The statistical model packages nwsaom, nwergm, nwdynam and nwrem are separate packages, also under the GNU General Public License, version 3. They require the nwcommands core but contain none of its code.
+The statistical model packages nwsaom, nwergm, nwdynam, nwrem, nwalaam, nwlsm and nwsbm are separate packages, also under the GNU General Public License, version 3. They require the nwcommands core but contain none of its code.
 
 ## Data sets
 
@@ -42,6 +42,6 @@ Each file keeps its copyright and license notice; `lib/vendor/THIRD_PARTY_LICENS
 
 ## AI assistance
 
-The core of nwcommands was written by the author over more than 15 years. The 2026 rebuild of the package, including the native code and the model packages nwsaom, nwergm, nwdynam and nwrem, was developed with Claude Code (Anthropic), an AI coding assistant, working under the author's direction. The author specified the scope, reviewed the code, and is responsible for the packages. Correctness rests on validation, not on the assistant: the model packages are compared numerically with the R implementations they follow (RSiena, ergm, goldfish, relevent), and the test suites, which run under Stata 17 and 18, repeat these comparisons.
+The core of nwcommands was written by the author over more than 15 years. The 2026 rebuild of the package, including the native code and the model packages nwsaom, nwergm, nwdynam, nwrem, nwalaam, nwlsm and nwsbm, was developed with Claude Code (Anthropic), an AI coding assistant, working under the author's direction. The author specified the scope, reviewed the code, and is responsible for the packages. Correctness rests on validation, not on the assistant: the model packages are compared numerically with the R implementations they follow (RSiena, ergm, goldfish, relevent), and the test suites, which run under Stata 17 and 18, repeat these comparisons.
 
 Contact: thomas.u.grund@gmail.com

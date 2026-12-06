@@ -1,20 +1,10 @@
 capture program drop nwkatz
 program nwkatz
 	version 9
-	// BUGFIX: this .sthlp explicitly documents "the network is
-	// otherwise symmetrized for the underlying distance calculation
-	// unless geodesic_options specifies nosym" and unconditionally
-	// printed "Network has been symmetrized for calculation." on every
-	// call - but neither `nosym' nor `sym' was ever declared here, so
-	// `nosym' (forwarded via the trailing `*' catch-all) reached the
-	// internal nwgeodesic call as a no-op (nwgeodesic's own real
-	// toggle is opt-IN `sym', already off by default) and the sthlp's
-	// own claimed default behavior never actually happened - the
-	// printed message was simply false. Declaring `nosym' here makes
-	// Stata's own parser define a local named after the STEM - `sym',
-	// not `nosym' - set to "nosym" when passed, empty otherwise (the
-	// same convention nwbetween.ado's/nwcloseness.ado's own identical
-	// symmetrize-by-default toggle already uses).
+	// Symmetrization: a directed network is analysed as it is (the default). The option symmetrize makes the
+	// calculation use the larger of the two directions of each tie. nosym is accepted for old scripts and means the
+	// default. Because the option is declared as "nosym" in the syntax line below, Stata names its local after the stem
+	// (`sym'): it is "nosym" when passed and empty otherwise, so `sym' and `symmetrize' must not both be set.
 	// alpha(real -999999) - a sentinel, not a plain numeric default (a
 	// literal Stata missing value, `.', is not accepted here - Stata's
 	// own `syntax' parser rejects it as an option default, confirmed

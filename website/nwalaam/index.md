@@ -56,13 +56,15 @@ close to it. [Tutorial 1](tutorial-1-first-alaam/) shows the numbers; `method(ee
 |---|---|
 | Model | autologistic actor attribute model: a binary outcome on the nodes of a fixed network |
 | Effects | for undirected, directed and two-mode networks: density, activity, contagion (also as threshold, fraction and share of exposed neighbours, and the same for exposed actors without the outcome), two- and three-stars, triangles, geometrically weighted effects, four-cycles, covariate effects (binary, categorical, continuous), and setting, geographic and distance effects; the list is in `help nwalaam` |
-| Estimation | stochastic approximation (default, maximum likelihood) or the equilibrium-expectation update of ALAAMEE (`method(ee)`); maximum pseudo-likelihood (`mple`) for a first look |
+| Estimation | stochastic approximation (default, maximum likelihood) or the equilibrium-expectation update of ALAAMEE (`method(ee)`); maximum pseudo-likelihood (`mple`) for a first look; the exact maximum likelihood estimate for networks of up to 24 actors (`method(exact)`, with exact standard errors, log likelihood and likelihood-ratio tests); Bayesian estimation (`method(bayes)`: exchange algorithm, normal prior, posterior means, standard deviations, Monte Carlo standard errors and credible intervals) |
+| Several outcomes | `nwalaam multi y1 y2 netname`: two or more binary outcomes of the same actors in one model, with outcome-specific densities and effects, co-occurrence of outcomes within an actor and contagion across outcomes (undirected one-mode networks) |
 | Samplers | toggle sampler, zero-or-one sampler for rare outcomes, snowball-conditional sampler with zones |
-| After the fit | `nwalaam simulate` (outcome vectors from the model), `estat gof` (goodness of fit, also as histograms with `distplot`), `estat mcmcdiag` (convergence) |
+| After the fit | `predict` (probability or log odds that an actor has the outcome given all others), `estat ic` (AIC and BIC), `cutoff(#)` to turn a valued network into ties, `nwalaam simulate` (outcome vectors from the model), `estat gof` (goodness of fit, also as histograms with `distplot`), `estat mcmcdiag` (convergence) |
 | Agreement with ALAAMEE | every change statistic agrees with ALAAMEE's to rounding error on random undirected, directed and two-mode networks with missing values |
-| Agreement with exact maximum likelihood | karate club (2^34 outcome vectors) and a network of 16 actors (2^16): stochastic approximation reproduces the exact estimates |
+| Agreement with exact maximum likelihood | karate club (2^34 outcome vectors) and a network of 16 actors (2^16): stochastic approximation reproduces the exact estimates; the exact estimate, the Bayesian posterior and the model for several outcomes are checked against independent enumeration and quadrature |
+| Not available | continuous or categorical outcomes and multilevel networks (only MPNet has them); `nwalaam multi` offers no `predict`, `simulate`, `bootstrap` or `estat gof` afterwards; `method(exact)` needs at most 24 actors and no missing outcomes |
 | Engine | a compiled plugin for the sampler (macOS, Linux, Windows); there is no slower fallback |
-| Version | 1.4.2 (1 December 2026) |
+| Version | 1.5.0 (6 December 2026) |
 | License | GNU General Public License, version 3 |
 
 ## Tutorials and reference

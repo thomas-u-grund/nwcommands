@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 3.46.0  05dec2026}{...}
+{* *! version 3.47.0  06dec2026}{...}
 {phang}
 {help nwcommands:NW-3 alphabetical} {hline 2} Alphabetical list of network commands
 
@@ -157,6 +157,7 @@
 {p2col:{bf:{help nwtriads }}}Triad census of a network{p_end}
 {p2col:{bf:{help nwturnover }}}Tie turnover/stability between two waves of the same network{p_end}
 {p2col:{bf:{help nwunab }}}Unabbreviate network list{p_end}
+{p2col:{bf:{help nwupdate }}}What has been released since your installed version{p_end}
 {p2col:{bf:{help nwuse }}}Load a Stata network dataset{p_end}
 {p2col:{bf:{help nwutility }}}Utility scores of Jackson and Wolinsky (1996){p_end}
 {p2col:{bf:{help nwvalidate }}}Validate a network name{p_end}
@@ -173,4 +174,4 @@ Which package do you need? See {browse "https://nwcommands.org/which-package/"}.
 {p_end}
 
 {hline}
-{pstd}{it:nwcommands version 3.46.0, 5 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.47.0, 6 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
