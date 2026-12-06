@@ -1,4 +1,4 @@
-*! version 3.46.0  06dec2026  nwupdate: what has been released since the installed version, one short line per release
+*! version 3.47.0  06dec2026  nwupdate: what has been released since the installed version, one short line per release
 capture program drop nwupdate
 program define nwupdate, rclass
 	version 14
