@@ -2,7 +2,7 @@
 
 **Version 3.47.0** (6 December 2026)
 
-Network analysis for Stata — 155 commands for importing, generating, describing,
+Network analysis for Stata — 153 commands for importing, generating, describing,
 analyzing, and visualizing networks, alongside Stata's own regular
 data commands.
 

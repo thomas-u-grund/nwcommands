@@ -93,7 +93,7 @@ If the model packages are installed, there is one entry for each of them under "
 To install without the menu, add `nogui`: `nwinstall, everything nogui`. If a dialog file exists in two folders of
 the ado path, `nwinstall, dupcheck` shows which copy Stata uses; nothing is deleted.
 
-This is worth doing even if you are comfortable typing syntax. nwcommands has 120 dialog boxes
+This is worth doing even if you are comfortable typing syntax. nwcommands has 143 dialog boxes
 covering nearly every command, and they are a fast way to check an option name or its exact syntax
 without leaving Stata for `help`.
 
