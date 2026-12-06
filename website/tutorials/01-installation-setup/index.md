@@ -167,9 +167,20 @@ libraries are the better choice when they load; a build with your own Stata is t
 
 ## Updating vs. pinning a version
 
-Re-running `nwinstall, everything` (or `nwinstall, all` for the core only) at any time re-downloads and replaces everything with whatever is
-currently on the `master` branch — there's no separate "update" command, because installing
-*is* updating. The model packages update the same way: repeat `nwinstall, models` (or `nwinstall, everything`), or, for a single package, its `net install` line with
+To see what is new, type `nwupdate`. It compares the versions you have installed with the latest releases
+and prints one short line for every release that came after your version:
+
+```stata
+. nwupdate
+```
+
+It changes nothing and sends nothing about you or your computer. Add `install` to update the packages that are
+behind (`nwupdate, install`), or open the dialog box from the menu "Utilities > Check for new releases and update".
+Restart Stata, or type `discard`, afterwards. See [nwupdate](../../reference/nwupdate).
+
+You can also update by hand: re-running `nwinstall, everything` (or `nwinstall, all` for the core only) at any time
+re-downloads and replaces everything with whatever is currently on the `master` branch. The model packages update the
+same way: repeat `nwinstall, models` (or `nwinstall, everything`), or, for a single package, its `net install` line with
 `replace`, for example
 
 ```stata
