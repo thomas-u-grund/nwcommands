@@ -27,7 +27,9 @@ core never overwrites the package; to update the package, repeat the `nwinstall`
 
 What it offers:
 
-- a large set of terms: covariate, homophily and mixing terms, degree and star terms, geometrically weighted terms (fixed and curved), directed and two-mode (bipartite) terms
+- a large set of terms: 157 of the 171 documented terms of R's `ergm` 4.12.0, `ergm.multi` 0.3.0, `tergm` 4.2.2 and `ergm.count` 4.1.3 (91.8%), among them all 139 terms of `ergm`
+- ERGMs for networks with counts or other tie values (`nwergm valued`, after `ergm.count`), with a fast native sampler and parallel chains (`parallel()`)
+- networks over time (`nwergm stergm`, `nwergm temporal`), samples of networks and layers (`nwergm multi`), and exact likelihood for small networks (`nwergm ergmito`)
 - missing dyads are handled as in R, constraints, offsets, `predict`, and simulation from a fit
 - postestimation: `estat gof`, `estat mcmcdiag`, `estat ic`
 

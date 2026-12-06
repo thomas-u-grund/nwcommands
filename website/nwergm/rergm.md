@@ -83,6 +83,16 @@ R-style terms inside Stata options; a fit is stored in `e()` like any Stata esti
 | `logLik(fit)`, `AIC(fit)`, `BIC(fit)` | `estat ic`, `e(ll)`, `e(aic)`, `e(bic)`; `estimates stats` |
 | `anova(fit1, fit2)` | `lrtest` |
 | `predict(fit)` | `predict, frame(name) pr` or `predict, matrix(name) pr` |
+| `ergm(net ~ sum + nonzero + mutual, response="w", reference=~Poisson)` (ergm.count) | `nwergm valued net, terms(sum nonzero mutual) reference(poisson)` (version 1.18.0) |
+| `ergm(..., control = control.ergm(parallel = 4))` | `parallel(4)` (macOS and Linux) |
+| `control.ergm(MCMLE.metric = "Median.Likelihood")` | `mcmlemetric(median.likelihood)`, `mcmledampening` |
+| `ergm(..., target.stats = ts)`, `san(net ~ terms, target.stats = ts)` | `targetstats(numlist)`, `san(name)` |
+| `ergm.godfather(net ~ terms, changes = ch)` | `godfather(matrix)` |
+| `tergm(list ~ Form(~edges) + Persist(~edges) + Cross(~mutual) + Change(~edges), estimate = "CMLE")` | `nwergm stergm y1 y2 y3, form(edges) persist(edges) cross(mutual) change(edges)` |
+| `btergm(nets ~ edges + mutual + memory(type = "stability"))` | `nwergm temporal y1 y2 y3, edges mutual memory(stability)` |
+| `ergm(nets ~ Networks(~edges + nodematch("x")))` (ergm.multi), `Layer()`, `L()`, `twostarL()` | `nwergm multi g1 g2 g3, edges nodematch(x)`; `nwergm multi ..., layers lterms(...)` |
+| `ergmito(nets ~ edges + mutual)` | `nwergm ergmito y1 y2 y3, edges mutual` |
+| `simulate(ergm.ego fit, popsize = 1000)` | `nwergm ego ..., simpopsize(1000)` |
 | `packageVersion("ergm")` | `nwergm version` |
 
 ## Where next
