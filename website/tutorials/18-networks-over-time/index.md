@@ -213,148 +213,240 @@ the tie B-C is gone.
 
 The reachable set of a node is the set of nodes its paths lead to. The forward set (`_reach`) answers: how far can
 something that starts at this node get? The backward set (`_reachback`) answers: from how many nodes can something
-get to this node? Both are counted over the whole observation period and both include the node itself.
+get to this node? Both count the node itself.
 
-The example data are the three waves of the Glasgow study from above, read as one temporal network: a friendship named
-in wave *w* exists at time *w*. This is a **snapshot** network (`time()`), not a log of events: a path
-can use a tie of wave 1, then a tie of wave 2. The data are real, but the question is an illustration (we do not
-claim that anything really travelled along the friendships). The script builds the temporal network from the three
-wave networks and attaches the pupil attributes again (see [`example.do`](example.do)):
+The example data are real event data: 2,738 e-mails among 129 employees of a manufacturing company in the first
+two weeks of 2010 (time is measured in days since 1 January 2010). They are a subset of the
+data of Michalski (2020), "Manufacturing company email metadata and corporate hierarchy", Harvard Dataverse,
+[doi:10.7910/DVN/6Z3CGX](https://doi.org/10.7910/DVN/6Z3CGX) (CC0; see also Nurek and Michalski 2020, *Applied Sciences*
+10(5), 1699). Only sender, receiver and time are in the data, no content. The data set is described on the
+[data sets page](../../datasets/). Every e-mail is an event:
 
 ```stata
-. nwset from to, time(wave) name(gl) directed
-. merge 1:1 _nwnode using `nodes', nogenerate
-. nwsummarize gl
+. nwwebuse manufacturing, nwclear
+. keep if t < 14
+(47,495 observations deleted)
+
+. nwset sender receiver, directed eventtime(t) name(mail)
+. nwsummarize mail
 --------------------------------------------------
-   Network name:  gl
+   Network name:  mail
    Directed: true
-   Nodes: 50
-   Arcs: 214
-   Density:  .0873
-   Mean outdegree:  4.28
+   Nodes: 129
+   Arcs: 1162
+   Density:  .0704
+   Mean outdegree:  9.01
    Temporal: true
-      Temporal type: snapshot
+      Temporal type: event
 ```
 
-(`Arcs: 214` counts each pair that is a tie at some wave once; the 351 ties of the three waves, 113 + 116 + 122, are the observations that `nwtpath` uses.)
-First all ties of one wave follow each other freely (step time 0), then one tie per wave (step time 1):
+(`Arcs: 1162` counts every pair of employees with at least one e-mail once; the 2,738 e-mails are the events.) If you
+ignore the order of time, `nwreach` gives the static reachability network (who is connected to whom by a chain of
+ties). On average an employee reaches 104.4 of the other 128:
 
 ```stata
-. nwtpath gl, generate(free)
-  Mean forward reachable set:     26.68 of 50 nodes
-
-. nwtpath gl, generate(tp) steptime(1) betweenness
-  Mean forward reachable set:     12.38 of 50 nodes
-
-. summarize free_reach free_reachback tp_reach tp_reachback
+. nwreach mail
+. quietly nwdegree _reach, generate(sreach_out sreach_in)
+. summarize sreach_out
 
     Variable |        Obs        Mean    Std. dev.       Min        Max
 -------------+---------------------------------------------------------
-  free_reach |         50       26.68    16.87341          1         48
-free_reach~k |         50       26.68     9.36001          1         37
-    tp_reach |         50       12.38      6.8449          1         28
-tp_reachback |         50       12.38    6.137506          1         28
+  sreach_out |        129    104.3721    9.270307          0        107
 ```
 
-With step time 0 a pupil reaches on average 27 of the 50 pupils, because all friendships of one wave can be chained.
-With step time 1 only one friendship is passed per wave, so at most three steps are possible and the average falls to
-12. Forward and backward sets have the same mean (every path is counted from both ends), but they differ pupil by
-pupil: some pupils can send far and be reached from few, or the other way round.
-
-The start time matters as well. `start()` lets the paths begin later, so that you can ask how far something sent at
-time *t* gets:
+Now follow the order of time. `start(0)` lets the paths start at day 0 (the default is the first time of the network,
+day 3.2, the first e-mail):
 
 ```stata
-. forvalues s = 1/3 {
-.     quietly nwtpath gl, generate(s`s') start(`s') steptime(1)
-.     display "start at wave `s': mean reach = " %5.2f r(mean_reach)
-. }
-start at wave 1: mean reach = 12.38
-start at wave 2: mean reach =  6.76
-start at wave 3: mean reach =  3.44
+. nwtpath mail, generate(all) start(0)
+----------------------------------------
+  Temporal paths in mail (event, 2738 contacts)
+  Window: 0 to the end, step time 0
+  Mean forward reachable set:     98.77 of 129 nodes
+  Variables: all_*
+
+. summarize all_reach all_reachback
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+   all_reach |        129    98.76744    16.37047          1        106
+all_reachb~k |        129    98.76744    47.37508          1        128
 ```
 
-Whatever starts late has little time left: starting at wave 3, a pupil reaches 3.4 pupils on average (the pupil
-and the friends named in the last wave). The earliest path from one pupil shows the same:
+The forward reachable set is 98.8 employees including the sender, which is 97.8 others: a little less than the
+static 104.4, because some static chains need the e-mails in the wrong order. The forward and backward sets have the
+same mean (each path is counted from both ends), but the backward sets vary much more: 22 of the 129 employees
+receive no e-mail in these two weeks, so nobody can reach them.
+
+The averages over two weeks say little about speed. `start()` and `end()` give a window: no path leaves a node before
+`start()` or at `end()` or later. How far does an e-mail sent at the start of day 7 get within one day? And within a
+week, in the first week and in the second?
 
 ```stata
-. nwtpath gl, generate(fr) from(n1) steptime(1)
-. list _nwnode fr_tdist fr_steps if fr_tdist < ., noobs
+. nwtpath mail, generate(day) start(7) end(8)
+  Window: 7 to 8, step time 0
+  Mean forward reachable set:     5.217 of 129 nodes
 
-  |      n1          0          0 |
-  |     n10          2          1 |
-  |     n11          1          1 |
-  |     n12          3          2 |
-  |     n41          3          1 |   (first rows; 15 of the 50 pupils are reached)
+. nwtpath mail, generate(wk2) start(7) end(14)
+  Window: 7 to 14, step time 0
+  Mean forward reachable set:     86.98 of 129 nodes
+
+. nwtpath mail, generate(wk1) start(0) end(7)
+  Window: 0 to 7, step time 0
+
+. summarize day_reach wk1_reach wk2_reach
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+   day_reach |        129    5.217054    5.455733          1         20
+   wk1_reach |        129    61.32558    34.81854          1         93
+   wk2_reach |        129    86.9845    23.13006          1         98
 ```
 
-Pupil n41 is a friend named in wave 1 but is reached only at elapsed time 3: n1 names n41 in the third wave. Waiting
-for a tie is allowed, but it takes time.
+Within one day an e-mail reaches on average the sender and about 4 more employees (at most 19 more). Within a week it reaches 87
+employees if sent in the second week, but only 61 in the first week (the first e-mail is sent on day 3.2, so
+the first week is shorter). Whether something spreads depends on when it starts.
+
+`from()` adds the earliest path from one employee to every other. Take the first employee of the network, E101:
+
+```stata
+. local who = _nwnode[1]
+. nwtpath mail, generate(fr) start(0) from(`who')
+. summarize fr_tdist fr_steps
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+    fr_tdist |        102    7.811382    2.323728          0   13.54478
+    fr_steps |        102    4.137255    1.541757          0          8
+```
+
+E101 reaches 102 employees (itself included). The earliest paths take on average 7.8 days from day 0 (`fr_tdist`; the
+last one arrives after 13.5 days) and 4.1 steps on average, 8 at most (`fr_steps`).
 
 ## Temporal closeness and betweenness
 
 `generate()` also stores temporal **closeness**, `_close` for the node as the source of paths and `_closeback` for the
 node as the target. It is high for a node that reaches many nodes soon (the formula is in `help nwtpath`). `betweenness`
 adds temporal betweenness (`_betw`): the share of the earliest paths between all pairs on which a node lies between
-the ends. Betweenness needs a step time larger than 0 (a path can only go on after it has arrived). Compare the
-measures with the number of friends named in wave 1:
+the ends. Betweenness needs a step time larger than 0 (a path can only go on after it has arrived). Here reading and
+passing on an e-mail takes an hour, 0.04 days:
 
 ```stata
-. nwdegree glasgow1, generate(od1 id1)
-. correlate tp_reach tp_close od1 id1 tp_betw
-(obs=48)
+. nwtpath mail, generate(tp) start(0) steptime(0.04) betweenness
+  Window: 0 to the end, step time .04
+  Mean forward reachable set:     96.82 of 129 nodes
 
-             | tp_reach tp_close      od1      id1  tp_betw
--------------+---------------------------------------------
-    tp_reach |   1.0000
-    tp_close |   0.9922   1.0000
-         od1 |   0.7304   0.7976   1.0000
-         id1 |   0.4481   0.4611   0.4200   1.0000
-     tp_betw |   0.5196   0.5388   0.4282   0.6375   1.0000
+. summarize tp_reach tp_reachback tp_close tp_closeback tp_betw
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+    tp_reach |        129    96.82171    19.92582          1        106
+tp_reachback |        129    96.82171    46.86391          1        128
+    tp_close |        128     .1061601    .0349175   .0006219   .1551487
+tp_closeback |        107    .1245057    .0282329   .0008962   .1644602
+     tp_betw |        129    258.8062    401.4035          0   1917.263
 ```
 
-(48 pupils: closeness is missing for the two pupils who reach nobody.) Reach and closeness are almost the same
-here, because with three waves the times of arrival differ little. Both follow the number of friends a pupil names
-(correlation about .7 to .8). Betweenness follows the number of friends who name the pupil (.64), the in-degree: pupils
-named by many others tend to stand on the way of the paths of others.
+(Closeness is missing for the employee who reaches nobody, and closeness as the target for the 22 employees who
+receive no e-mail.) The company has a reporting hierarchy: `manufacturing_nodes` gives for each employee the
+`level`, the number of steps below the CEO (0 = CEO), and the `division`. The script merges it with the employees of
+the network (see [`example.do`](example.do)). Who is central, by level?
 
 ```stata
-. nwplot glasgow1, size(tp_reach) color(smoke1) scheme(s1network) export("plot_tpath_reach.svg") replace
-. twoway (scatter tp_reach od1, jitter(2) mcolor(navy%60)) (lfit tp_reach od1, lcolor(maroon)), ///
->     scheme(s1mono) xtitle("Friends named in wave 1 (outdegree)") ///
->     ytitle("Pupils reached (temporal path)") legend(off)
+. tabstat tp_reach tp_close tp_betw, by(level) statistics(n mean max)
+
+Summary statistics: N, Mean, Max
+Group variable: level (Steps to the CEO in the reporting hierarchy (0 = CEO))
+
+   level |  tp_reach  tp_close   tp_betw
+---------+------------------------------
+       0 |         1         1         1
+         |       105  .1295397   378.562
+         |       105  .1295397   378.562
+---------+------------------------------
+       1 |        11        11        11
+         |        95  .1067118  292.2166
+         |       106  .1411635  583.8583
+---------+------------------------------
+       2 |        50        50        50
+         |     99.04   .106781  363.5661
+         |       106  .1521983  1917.263
+---------+------------------------------
+       3 |        29        28        29
+         |  93.82759  .1119527  163.0813
+         |       106  .1551487  1175.111
+---------+------------------------------
+       4 |        37        37        37
+         |   96.2973  .0999106  184.6113
+         |       106  .1495263  1417.361
+---------+------------------------------
+       5 |         1         1         1
+         |       104   .114705  54.77372
+         |       104   .114705  54.77372
+---------+------------------------------
+   Total |       129       128       129
+         |  96.82171  .1061601  258.8062
+         |       106  .1551487  1917.263
+----------------------------------------
+```
+
+(Each block gives N, mean and maximum.) Reach and closeness differ little between levels. Betweenness does: the
+mean is highest for the levels 1 and 2 (292 and 364; the CEO has 379) and lower further down (163 for level 3, 185 for
+level 4). The middle of the hierarchy carries the most paths, but within each level there are large differences.
+Compare with the number of different colleagues an employee e-mailed (`od`, `nwdegree` of the aggregated network):
+
+```stata
+. correlate tp_reach tp_close tp_betw od id
+(obs=128)
+
+             | tp_reach tp_close  tp_betw       od       id
+-------------+---------------------------------------------
+    tp_reach |   1.0000
+    tp_close |   0.8196   1.0000
+     tp_betw |   0.2456   0.4235   1.0000
+          od |   0.4345   0.6647   0.7824   1.0000
+          id |   0.1942   0.2954   0.5690   0.4742   1.0000
+```
+
+Betweenness goes with the number of colleagues e-mailed (.78) and with the number of colleagues who e-mailed the
+employee (.57); closeness with the number e-mailed (.66). Reach is a weaker discriminator here because nearly everyone
+who sends e-mail reaches most of the company over two weeks.
+
+```stata
+. graph hbox tp_betw, over(level) scheme(s1mono) ///
+>     ytitle("Temporal betweenness") b1title("Level in the reporting hierarchy (0 = CEO)")
+. graph export "plot_tpath_betweenness.svg", replace
+. twoway (scatter tp_close od, mcolor(navy%60)) (lfit tp_close od, lcolor(maroon)), ///
+>     scheme(s1mono) xtitle("Number of different colleagues emailed") ///
+>     ytitle("Temporal closeness") legend(off)
 . graph export "plot_tpath_scatter.svg", replace
 ```
 
-![Wave 1 of the Glasgow study; node size is the number of pupils reached by time-respecting paths, colour is smoking](plot_tpath_reach.svg)
+![Temporal betweenness by level in the reporting hierarchy](plot_tpath_betweenness.svg)
 
-![Number of pupils reached against the number of friends named in wave 1](plot_tpath_scatter.svg)
+![Temporal closeness against the number of different colleagues e-mailed](plot_tpath_scatter.svg)
 
-The first picture shows wave 1 with the size of a pupil showing how many pupils it reaches over the three waves.
-Pupils in the large connected group reach the most; the small cliques and the isolated pupils on the right reach
-few, in the temporal network as in wave 1 (a pupil who has no tie in wave 1 can still reach others through later waves).
-The second picture plots reach against the number of friends named. Pupils with the same number of friends reach
-very different numbers of pupils: where the friends are matters, not only how many.
-
-The most between pupils are not the ones that reach the most:
+The first figure shows the spread of betweenness within each level: at levels 2 to 4 a few employees have very high
+values. The second shows closeness rising with the number of colleagues e-mailed, with a wide spread; several of the least close employees e-mailed only one colleague. The employees with the highest betweenness:
 
 ```stata
 . gsort -tp_betw
-. list _nwnode tp_betw tp_close tp_reach od1 id1 in 1/5, noobs
+. list _nwnode level division tp_betw tp_close tp_reach od id in 1/5, noobs
 
-  +--------------------------------------------------------+
-  | _nwnode     tp_betw    tp_close   tp_reach   od1   id1 |
-  |--------------------------------------------------------|
-  |     n11   46.583333    .1674397         20     3     8 |
-  |     n21        39.5   .11111111         15     1     5 |
-  |     n19        32.5   .22179438         25     4     3 |
-  |     n15   28.833333    .1594043         18     3     3 |
-  |     n30   28.333333    .1638322         18     4     4 |
-  +--------------------------------------------------------+
+  +-------------------------------------------------------------------------+
+  | _nwnode   level   division     tp_betw    tp_close   tp_reach   od   id |
+  |-------------------------------------------------------------------------|
+  |     E90       2        E69   1917.2631   .14186727        105   22   17 |
+  |    E136       2        E69   1845.4395   .13291822        105   22   22 |
+  |    E152       2        E69   1678.6853   .14992886        106   27   35 |
+  |     E17       2        E70    1565.222   .13410222        105   21   19 |
+  |     E45       4        E69   1417.3607   .13187158        105   21   96 |
+  +-------------------------------------------------------------------------+
 ```
 
-Pupil n11 is named by eight pupils and stands most often on the earliest paths. Pupil n21 names one friend only, but is
-named by five and lies between many pairs.
+Four of the five are on level 2, four are in the division of E69. All five e-mailed 21 or more different colleagues.
+Employee E45 is on level 4, far down the hierarchy, and still lies on the earliest paths between many pairs: the
+temporal network shows brokers the organisation chart does not.
 
 ## Tie duration and spells
 

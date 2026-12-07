@@ -66,46 +66,55 @@ nwtpath toy3, generate(t0) from(A)
 nwtpath toy3, generate(t1) from(A) steptime(1)
 list _nwnode t0_tdist t1_tdist in 1/3
 
-* 2. Reachable sets in the three waves of the Glasgow study
-nwwebuse glasgow, nwclear
-tempfile nodes all
-quietly save `nodes'
-quietly forvalues w = 1/3 {
-    nwtoedge glasgow`w', ego(from) alter(to) compress
-    keep if glasgow`w' == 1 & from != to
-    keep from to
-    gen wave = `w'
-    if `w' > 1 append using `all'
-    save `all', replace
-    use `nodes', clear
-}
-use `all', clear
-nwset from to, time(wave) name(gl) directed
-merge 1:1 _nwnode using `nodes', nogenerate
-nwsummarize gl
+* 2. Reachable sets in a real event network: emails in a company, first two weeks
+* (Nurek and Michalski 2020, CC0; time = days since 1 January 2010)
+nwwebuse manufacturing, nwclear
+keep if t < 14
+nwset sender receiver, directed eventtime(t) name(mail)
+nwsummarize mail
 
-nwtpath gl, generate(free)
-nwtpath gl, generate(tp) steptime(1) betweenness
-summarize free_reach free_reachback tp_reach tp_reachback
+* the static network: who can reach whom if the order of time is ignored
+nwreach mail
+quietly nwdegree _reach, generate(sreach_out sreach_in)
+summarize sreach_out
 
-forvalues s = 1/3 {
-    quietly nwtpath gl, generate(s`s') start(`s') steptime(1)
-    display "start at wave `s': mean reach = " %5.2f r(mean_reach)
-}
+* the reporting hierarchy of the company: level = steps below the CEO
+rename _nwnode label
+merge 1:1 label using "https://nwcommands.org/examples/manufacturing_nodes.dta", keep(master match) nogenerate
+rename label _nwnode
 
-nwtpath gl, generate(fr) from(n1) steptime(1)
-list _nwnode fr_tdist fr_steps if fr_tdist < ., noobs
+* paths that follow time, over the two weeks (start at day 0)
+nwtpath mail, generate(all) start(0)
+summarize all_reach all_reachback
+return list
 
-* 3. Closeness and betweenness
-quietly nwdegree glasgow1, generate(od1 id1)
-correlate tp_reach tp_close od1 id1 tp_betw
-nwplot glasgow1, size(tp_reach) color(smoke1) scheme(s1network) export("plot_tpath_reach.svg") replace
-twoway (scatter tp_reach od1, jitter(2) mcolor(navy%60)) (lfit tp_reach od1, lcolor(maroon)), ///
-    scheme(s1mono) xtitle("Friends named in wave 1 (outdegree)") ///
-    ytitle("Pupils reached (temporal path)") legend(off)
+* how far does an email sent at day 7 get within one day, and within a week?
+nwtpath mail, generate(day) start(7) end(8)
+nwtpath mail, generate(wk2) start(7) end(14)
+nwtpath mail, generate(wk1) start(0) end(7)
+summarize day_reach wk1_reach wk2_reach
+
+* the earliest path from one employee
+local who = _nwnode[1]
+nwtpath mail, generate(fr) start(0) from(`who')
+display "Earliest paths from employee `who'"
+summarize fr_tdist fr_steps
+
+* 3. Closeness and betweenness: reading and passing on an email takes an hour (0.04 days)
+nwtpath mail, generate(tp) start(0) steptime(0.04) betweenness
+summarize tp_reach tp_reachback tp_close tp_closeback tp_betw
+tabstat tp_reach tp_close tp_betw, by(level) statistics(n mean max)
+quietly nwdegree mail, generate(od id)
+correlate tp_reach tp_close tp_betw od id
+graph hbox tp_betw, over(level) scheme(s1mono) ///
+    ytitle("Temporal betweenness") b1title("Level in the reporting hierarchy (0 = CEO)")
+graph export "plot_tpath_betweenness.svg", replace
+twoway (scatter tp_close od, mcolor(navy%60)) (lfit tp_close od, lcolor(maroon)), ///
+    scheme(s1mono) xtitle("Number of different colleagues emailed") ///
+    ytitle("Temporal closeness") legend(off)
 graph export "plot_tpath_scatter.svg", replace
 gsort -tp_betw
-list _nwnode tp_betw tp_close tp_reach od1 id1 in 1/5, noobs
+list _nwnode level division tp_betw tp_close tp_reach od id in 1/5, noobs
 
 * 4. Tie duration and spells: a small made-up network with intervals
 clear
