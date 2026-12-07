@@ -9,7 +9,7 @@ permalink: /nwcommands/network-types/
 # Which network types each command supports
 {: .no_toc }
 
-Every network carries a *valued* flag, a *two-mode* flag and a *directed* flag, and the commands treat them differently. This page lists all 155 commands of the core with what each does on a binary, a valued, a two-mode and a directed network, and how it is computed (compiled plug-in or Mata). Each command's help file says the same in its section "Supported network types". The rules are explained on the pages on [valued networks](/nwcommands/valued-networks/) and [two-mode networks](/nwcommands/two-mode/).
+Every network carries a *valued* flag, a *two-mode* flag and a *directed* flag, and the commands treat them differently. This page lists all 156 commands of the core with what each does on a binary, a valued, a two-mode and a directed network, and how it is computed (compiled plug-in or Mata). Each command's help file says the same in its section "Supported network types". The rules are explained on the pages on [valued networks](/nwcommands/valued-networks/) and [two-mode networks](/nwcommands/two-mode/).
 
 1. TOC
 {:toc}
@@ -204,6 +204,7 @@ If a command is slow, update to the latest release (`nwinstall`) so that the plu
 | `nwshared` | + | N | G | P |  | ● | requires the option `undirected` on a directed network (error 198 otherwise) |
 | `nwclustering` | + | O | N | D | ● | ○ | measure(); weighted not for directed; two-mode form (Opsahl 2013; ra: Robins-Alexander 2004) by default, onemode forces the one-mode coefficient |
 | `nw2clustering` | + | O | Q | U | ● | ○ | alias of nwclustering on a two-mode network: Opsahl 2013; ra: Robins-Alexander 2004 |
+| `nw2level` | + | V | Q | U |  | ● | network-level and level-specific indices of R bipartite::networklevel (connectance, NODF, H2', C score, robustness, ...); tie values are interaction frequencies; binary weights the nodes of a level equally |
 | `nw2motifs` | + | N | Q | U | only |  | alias of nwmotifs on a two-mode network: bipartite motifs of Simmons et al. (bmotif): 17 motifs, 44 with sixnode, node positions; counts ties above zero; Bipartite motifs need the plug-in of core 3.9.0. |
 | `nw2nested` | + | I | Q | U |  | ● | NODF and C-score |
 | `nwbalance` | + | I | G | D | ● | ○ | signed networks; a bipartite graph has no triangle; only the sign of a tie value enters; a directed network: a pair is tied when there is a tie in either direction, a pair with opposite signs in the two directions is refused (error 198) |

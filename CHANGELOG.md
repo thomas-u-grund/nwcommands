@@ -12,6 +12,19 @@ versions follow [Semantic Versioning](https://semver.org/). The model families h
   stored as missing (networks made by `nwrandom`, `nw2project` and others). `compress` lists only ties, as its help says; the
   diagonal rows are gone. The rows of real ties are unchanged.
 
+### Added
+
+- `nw2level`: the indices of R's `bipartite::networklevel()` for a two-mode network read as a web (tie values are interaction
+  frequencies): connectance, web asymmetry, links per species, compartments, cluster coefficient, NODF and weighted NODF,
+  spectral radius, interaction strength and specialisation asymmetry, linkage density, weighted connectance, Fisher alpha,
+  Shannon diversity, interaction and Alatalo evenness, H2', and for the higher and the lower level separately the number of
+  species, mean number of shared partners, weighted cluster coefficient, niche overlap, togetherness, C score, V ratio,
+  discrepancy, extinction slope, robustness, functional complementarity, partner diversity and generality or vulnerability.
+  Equal to `bipartite` 2.24 to 6 digits on five webs (`cscripts/test_nw2level.do`), except Fisher alpha, extinction slope and
+  robustness, which R computes with solvers of 1e-4 to 1e-5 tolerance (agreement about 1e-5) or by simulation. Not included:
+  modularity Q, nestedness temperature, WINE and the fitted degree distributions. The Mata code is in `_nw2level_mata.do`
+  (not in the library), so no lockstep release is needed.
+
 ### Fixed
 
 - `nwcompare` counted no parameters for a model whose number of parameters it reads from `e(b)` when the calling do-file

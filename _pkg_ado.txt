@@ -22,6 +22,7 @@ f animate.ado
 f nw2clustering.ado
 f nw2degree.ado
 f nw2fromedge.ado
+f nw2level.ado
 f nw2motifs.ado
 f nw2nested.ado
 f nw2project.ado
@@ -58,6 +59,7 @@ f _nwdefaultname.ado
 f _nwtimesnames.ado
 f _nwlibcheck.ado
 f _nwtemporal.ado
+f _nw2level_mata.do
 f _nwtomata.ado
 f nwaddnodes.ado
 f nwaltergen.ado
