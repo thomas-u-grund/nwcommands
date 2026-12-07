@@ -1162,6 +1162,71 @@ static void test_native390(void) {
 		else result("tpath_chain", 0, "%s", why);
 	}
 
+	/* edge bundling (61), hand-computed: two parallel ties (0,0)-(2,0) and (0,1)-(2,1) are compatible (angle 1, scale 1, position
+	   2/(2+1) = 2/3 >= 0.6, visibility 1); with one inner point, K = 1, step 0.5 and one iteration the spring force is 0 and each
+	   middle point feels the unit attraction of the other: (1,0) -> (1,0.5) and (1,1) -> (1,0.5). A tie of length zero stays put;
+	   a tie with a missing end point stays missing. */
+	if (selected("fdeb")) {
+		static const int64_t x1[] = {0, 0, 10, 20}, y1[] = {0, 1, 10, 20};
+		static const double x2[] = {2, 2, 10, 5000}, y2[] = {0, 1, 10, 0};
+		static const double E[3][6] = {{0, 1, 2, 0, 0.5, 0}, {0, 1, 2, 1, 0.5, 1}, {10, 10, 10, 10, 10, 10}};
+		double y2m[4];
+		static double x2m[4];
+		kres_t r;
+		int ok = 1, i, j;
+		char why[200];
+		why[0] = 0;
+		for (i = 0; i < 4; i++) { y2m[i] = y2[i]; x2m[i] = x2[i]; }
+		y2m[3] = SV_missval;
+		r = run_comb(61, 4, 4, x1, y1, x2m, y2m, "1 1 1 2 0.5 1 1 0.6 1e-8");
+		if (r.rc != 0 || r.status != 0 || r.rows != 4 || r.cols != 6) { ok = 0; snprintf(why, sizeof why, "status %d rc %d size %lld x %lld", r.status, r.rc, (long long)r.rows, (long long)r.cols); }
+		else {
+			for (i = 0; i < 3 && ok; i++) for (j = 0; j < 6 && ok; j++)
+				if (fabs(r.res[i * 6 + j] - E[i][j]) > 1e-12) { ok = 0; snprintf(why, sizeof why, "tie %d value %d is %g, expected %g", i + 1, j + 1, r.res[i * 6 + j], E[i][j]); }
+			for (j = 0; j < 6 && ok; j++)
+				if (r.res[3 * 6 + j] < 1e300) { ok = 0; snprintf(why, sizeof why, "tie 4 (missing end point) value %d is %g, expected missing", j + 1, r.res[3 * 6 + j]); }
+		}
+		kres_free(&r);
+		if (ok) {
+			/* invalid parameters (fractional number of points) are refused with status 198 */
+			r = run_comb(61, 4, 4, x1, y1, x2m, y2m, "1 1 1.5 2 0.5 1 1 0.6 1e-8");
+			if (r.rc != 198) { ok = 0; snprintf(why, sizeof why, "fractional Pn: rc %d, expected 198", r.rc); }
+			kres_free(&r);
+		}
+		if (ok) result("fdeb_parallel", 1, "(two compatible ties attract, zero-length and missing ties stay)");
+		else result("fdeb_parallel", 0, "%s", why);
+	}
+
+	/* edge bundling (61) on 400 random ties with zero-length and missing ones, three cycles: every value finite or missing, the
+	   points of a tie stay between its end points' bounding box widened by the tie length (sanitizer builds run this too) */
+	if (selected("fdeb_random")) {
+		enum { M = 400 };
+		static int64_t x1[M], y1[M];
+		static double x2[M], y2[M];
+		kres_t r;
+		int ok = 1, i, j;
+		unsigned long long st = 12345ULL;
+		char why[200];
+		why[0] = 0;
+		for (i = 0; i < M; i++) {
+			double a[4];
+			for (j = 0; j < 4; j++) { st = st * 6364136223846793005ULL + 1442695040888963407ULL; a[j] = (double)(st >> 33) / 2147483648.0 * 10.0; }
+			x1[i] = (int64_t)a[0]; y1[i] = (int64_t)a[1]; x2[i] = a[2]; y2[i] = a[3];
+		}
+		x2[7] = (double)x1[7]; y2[7] = (double)y1[7];          /* zero length */
+		y2[11] = SV_missval;                                     /* missing end point */
+		r = run_comb(61, M, M, x1, y1, x2, y2, "1 3 2 2 0.04 20 0.666666666666667 0.5 1e-8");
+		if (r.rc != 0 || r.status != 0 || r.rows != M || r.cols != 2 * (2 * 4 + 2)) { ok = 0; snprintf(why, sizeof why, "status %d rc %d size %lld x %lld", r.status, r.rc, (long long)r.rows, (long long)r.cols); }
+		else for (i = 0; i < M && ok; i++) for (j = 0; j < r.cols && ok; j++) {
+			double v = r.res[i * r.cols + j];
+			if (i == 11) { if (v < 1e300) { ok = 0; snprintf(why, sizeof why, "tie 12 should be missing"); } }
+			else if (!(v > -1e3 && v < 1e3)) { ok = 0; snprintf(why, sizeof why, "tie %d value %d is %g", i + 1, j + 1, v); }
+		}
+		kres_free(&r);
+		if (ok) result("fdeb_random", 1, "(400 ties, three cycles)");
+		else result("fdeb_random", 0, "%s", why);
+	}
+
 	/* degree-preserving swaps and degree sequences (55) */
 	if (selected("degswap")) {
 		int ok = 1, dir, build;

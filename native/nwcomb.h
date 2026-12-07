@@ -19,7 +19,8 @@
 	Code 50 (nwnative380.h, NWCOMB_VERSION 11): node position counts of the bipartite motifs of nw2motifs.
 	Codes 51..60 (nwnative390.h, NWCOMB_VERSION 12): node-by-node similarities, DIRT_LPA+ communities, two-mode null-model draws.
 	Code 56 (nwtemporal.h, NWCOMB_VERSION 14): time-respecting paths of a temporal network (nwtpath).
-	Code 55 (NWCOMB_VERSION 13): degree-preserving tie swaps of a one-mode network and networks from a degree sequence.
+	Code 61 (nwfdeb.h, NWCOMB_VERSION 15): force-directed edge bundling of nwplot (layout(, bundle)).
+Code 55 (NWCOMB_VERSION 13): degree-preserving tie swaps of a one-mode network and networks from a degree sequence.
 	Codes 43..49 (nwnative370.h, NWCOMB_VERSION 10): bipartite Louvain (Barber) of nwcommunity, weighted pagerank of nwpagerank,
 	maximum-weight matching of nwmatching, tie swapping of nwpermute, weighted betweenness of nwbetween, weighted distances of nwcloseness and nwgeodesic.
 
@@ -54,7 +55,7 @@
 #endif
 #include "nwtypes.h"
 
-#define NWCOMB_VERSION 14
+#define NWCOMB_VERSION 15
 
 #define ALG_COHESION   3
 #define ALG_FACTIONS   4
@@ -1258,6 +1259,7 @@ static int comb_cluster2(nwint n, nwint nties, const nwint *ei, const nwint *ej,
 #include "nwnative380.h"
 #include "nwnative390.h"
 #include "nwtemporal.h"
+#include "nwfdeb.h"
 
 /* ------------------------------------------------------------------ */
 /* dispatcher                                                           */
@@ -1266,7 +1268,7 @@ static int comb_cluster2(nwint n, nwint nties, const nwint *ei, const nwint *ej,
 static int comb_handles(const char *s) {
 	nwint a = (nwint)atof(s);
 	/* codes 20 and 21 belong to the k-connectivity search and the Kamada-Kawai kernel in nwgraph.c */
-	return ((a >= 3 && a <= 9) || a == 22 || a == 23 || a == 24 || a == 25 || a == 26 || a == 27 || a == 28 || (a >= 29 && a <= 31) || (a >= 34 && a <= 39) || (a >= 40 && a <= 42) || (a >= 43 && a <= 49) || a == 50 || (a >= 51 && a <= 60) || a == 99 || a == 100);
+	return ((a >= 3 && a <= 9) || a == 22 || a == 23 || a == 24 || a == 25 || a == 26 || a == 27 || a == 28 || (a >= 29 && a <= 31) || (a >= 34 && a <= 39) || (a >= 40 && a <= 42) || (a >= 43 && a <= 49) || a == 50 || (a >= 51 && a <= 60) || a == 61 || a == 99 || a == 100);
 }
 
 static int comb_call(int argc, char *argv[]) {
@@ -1304,6 +1306,13 @@ static int comb_call(int argc, char *argv[]) {
 		return 0;
 	}
 
+	if (alg == ALG_FDEB) {
+		/* the end points of the ties are doubles in variables 1..4: no node numbers */
+		res_clear();
+		rc = comb_fdeb(nties, p);
+		if (rc == 2) pub_result(2, 0, 0);
+		return rc == 198 ? 198 : 0;
+	}
 	if (nties > 0) {
 		ei = (nwint *)malloc((size_t)nties * sizeof(nwint));
 		ej = (nwint *)malloc((size_t)nties * sizeof(nwint));

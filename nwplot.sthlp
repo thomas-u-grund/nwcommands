@@ -56,6 +56,8 @@
 {p2col:{opt color}({it:{help varname}} [,{it:{help nwplot##node_sub:node_sub}}])}color of the nodes{p_end}
 {p2col:{opt symbol}({it:{help varname}} [,{it:{help nwplot##node_sub:node_sub}}])}symbol of the nodes{p_end}
 {p2col:{opth nodefactor(float)}}multiply all node sizes by a factor{p_end}
+{p2col:{opt autosize}}shrink nodes, ties, arrows and labels when there are more than 50 nodes (the default for layouts stress, arc, chord and hive); see {help nwplot##autosize:Automatic sizes}{p_end}
+{p2col:{opt noautosize}}keep the sizes whatever the number of nodes (the default for the other layouts){p_end}
 
 
 {synoptset 35 tabbed}{...}
@@ -183,9 +185,11 @@ file with the outline coordinates in {bf:_X} and {bf:_Y} (the {bf:*_shp.dta} fil
 {p2col:{opt norescale}}only relevant for layout = nodexy; do not rescale coordinates{p_end}
 {p2col:{opth nodeclash(real)}}only relevant for layout = mdsclassical; separate overlapping nodes{p_end}
 {p2col:{opt vertical}}only relevant for layout = bipartite; arrange the two modes as two columns instead of the default two rows{p_end}
-{p2col:{opth axes(varname)}}only relevant for (and required by) layout = hive; the node variable that assigns each node to an axis, one axis per value{p_end}
-{p2col:{opth sort(varname)}}only relevant for layout = arc, chord and hive; order the nodes along the line, the circle or the axis by this node variable (ties by node number); default: the order of the nodes{p_end}
+{p2col:{opth axes(varname)}}only relevant for (and required by) layout = hive; takes one variable; the node variable that assigns each node to an axis, one axis per value{p_end}
+{p2col:{opth sort(varname)}}only relevant for layout = arc, chord and hive; takes one variable; order the nodes along the line, the circle or the axis by this node variable (ties by node number); default: the order of the nodes{p_end}
 {p2col:{opt tol(#)}}only relevant for layout = stress; the iterations stop when the relative change of the stress is below {it:#}; default 0.0001{p_end}
+{p2col:{opt packing(default|square)}}only for layout = stress; how the components of a network that is not connected are placed: {cmd:default} in rows of width 30 as {cmd:graphlayouts} (wide and low), {cmd:square} in rows of about the width of a square of the total area{p_end}
+{p2col:{opt alllabels}}only for layout = hive with {opt label()}; keep the label of every node (default: on a crowded axis only every second, third, ... node keeps its label){p_end}
 {p2col:{opt sameaxis}}only for layout = hive; draw ties between two nodes of one axis as straight lines (default: leave them out){p_end}
 
 
@@ -597,22 +601,25 @@ nodes at once, as in {cmd:graphlayouts}; the iterations stop when the relative c
 distance units, as {cmd:graphlayouts} does; a component of one node is a point and of two nodes two points one unit apart. The distances of the network are
 unweighted (as {cmd:layout_with_stress()} without {cmd:weights}): tie values are ignored. {cmd:r(stress)} is the stress of the layout in distance units (the sum of the
 components). Deviations: the jitter is a fixed sequence, not R's random numbers, so the layout is the same at every call and the random-number stream is not used (the
-result is the same layout as R's up to the jitter, a rotation or a reflection, and the stress agrees to about 0.01%); the start is the full classical solution also above
-100 nodes, where {cmd:graphlayouts} uses pivot MDS with random pivots; the result is scaled to the plotting box with the proportions kept. Time and memory grow with the
-square of the number of nodes (about 5 seconds for 1,000 nodes, 30 seconds for 2,000).
+result is the same layout as R's up to the jitter, a rotation or a reflection; the stress agrees to about 0.01% for small networks, but the minimum reached depends on the
+start, so for larger networks, or for the same network with its nodes in another order, the stress can differ by one or two per cent from R's and from run to run of a permuted network); above
+100 nodes the pivots of the pivot MDS start are a fixed pseudo-random sample, while {cmd:graphlayouts} draws them at random; the result is scaled to the plotting box with the proportions kept.
+A network with many components is laid out in rows of width 30, so it is wide and low and the nodes are small compared with the plot; {cmd:layout(stress, packing(square))} places the components in rows of about the width of a
+square that holds them all, which fills a plot better (the shape of every component is the same, only the packing differs; the default stays that of {cmd:graphlayouts}). Time and memory grow with the
+square of the number of nodes: about 8 seconds for 1,000 nodes and 30 seconds for 2,000 (a sparse random network), several minutes and over one gigabyte of memory for 5,000 nodes; above 2,500 nodes {cmd:nwplot} says so before it starts.
 
 {phang}
 {cmd:layout(arc)} puts the nodes on a line in the order of {opt sort()} (default: the order of the nodes) and draws each tie as an arc, as {cmd:ggraph} with
 layout {cmd:linear} and {cmd:geom_edge_arc()}: a cubic curve whose two control points stand at half the length of the tie, at a right angle to it. A tie of an undirected
 network is drawn once above the line; a tie of a directed network runs above the line when it points to the right and below it when it points to the left. The line is
 moved to the lower (upper) edge of the picture when every arc is above (below) it; the arcs are then stretched upwards (half ellipses) so that the picture is filled, unless {opt aspectratio()} is given.
-With {opt label()} the labels run downward from the nodes, each ending (right-aligned) just below its node ({cmd:mlabangle(90) mlabposition(7) mlabgap(1)}), which keeps neighbouring labels apart;
+With {opt label()} the labels run downward from the nodes, each ending (right-aligned) just below its node ({cmd:mlabangle(90) mlabposition(7) mlabgap(1)}), which keeps neighbouring labels apart, and the line is raised according to the length of the longest label (a label of more than 20 characters is cut at 20);
 {cmd:labelopt(mlabangle(0) mlabposition(12))} (or any other {cmd:mlabangle()} and {cmd:mlabposition()}) overrides this.
 
 {phang}
 {cmd:layout(chord)} puts the nodes on a circle, starting at the top and going clockwise, in the order of {opt sort()}, and draws each tie as a curve pulled towards the centre,
 as {cmd:ggraph} with layout {cmd:linear} and {cmd:circular = TRUE} and {cmd:geom_edge_arc()}. Ties are not bundled and the nodes have no widths, so this is the arc-style circular
-network that {cmd:ggraph} calls a chord diagram, not a ribbon diagram with sectors.
+network that {cmd:ggraph} calls a chord diagram, not a ribbon diagram with sectors. With {opt label()} the labels stand outside the circle, each on the side of its node (at the clock position of its angle, as {cmd:ggraph}'s radial labels without rotation), and the picture leaves room for the longest label (up to 20 characters); {opt labelopt(mlabposition())} overrides this.
 
 {phang}
 {cmd:layout(hive, axes(}{it:varname}{cmd:))} makes one axis per value of {it:varname}, in the order of the values, spread evenly over the circle; the first axis points up and
@@ -620,13 +627,27 @@ the others follow clockwise. A node lies on its axis at the distance 0.1 + (rank
 (default: the order of the nodes), ties by node number. Ties are cubic curves between the axes, whose control points stand at the distance of the two end points from the
 centre and a quarter and three quarters of the way round between the axes ({cmd:ggraph}: {cmd:layout "hive"} with {cmd:geom_edge_hive()}). The axes are drawn as grey lines.
 A tie between two nodes of the same axis is left out, as in {cmd:ggraph}; {cmd:layout(hive, axes(}{it:varname}{cmd:) sameaxis)} draws it as a straight line along the axis. The options {cmd:divide.by}, {cmd:split.axes},
-{cmd:normalize = FALSE} and {cmd:axis.pos} of {cmd:ggraph} do not exist. Use {opt color()} to colour the nodes by the same variable.
+{cmd:normalize = FALSE} and {cmd:axis.pos} of {cmd:ggraph} do not exist. Use {opt color()} to colour the nodes by the same variable. The name of every axis (the value label, else the value of {it:varname}) stands at its outer end.
+With {opt label()} on a crowded axis only every second, third, ... node keeps its label, so that the labels do not overlap ({cmd:alllabels} keeps all of them); the number depends on the number of nodes on the axis and the length of the labels.
+The picture is scaled to the drawing (axes, node labels and axis names), so a hive plot of few nodes fills its plot; this changes the range and the proportions of the plot only, never the coordinates ({opt generate()}).
 
 {pstd}
 All four layouts are computed on the symmetrised network, except that {cmd:arc} and {cmd:hive} keep the direction of the ties for the curves. {opt arcstyle(straight)} draws straight
 lines instead of curves. {opt generate()} stores the node coordinates, and {opt nodexy()} draws them again. In {help nwmovie} the layouts work with {opt fixedlayout}; the ties of a
 movie are straight lines.
 
+
+{marker autosize}{...}
+{title:Automatic sizes}
+
+{pstd}
+With many nodes the default sizes make nodes overlap and fill the plot with ink. For the layouts {cmd:stress}, {cmd:arc}, {cmd:chord} and {cmd:hive} {cmd:nwplot} therefore
+multiplies the sizes by a factor f that depends on the number of nodes n only: f = 1 for n up to 50 (nothing changes), and above 50
+f = max(f_min, (50/n)^p) with p = 1 and f_min = 0.05 for {cmd:arc} and {cmd:chord} (the nodes share a line or a circle), and p = 0.75 and f_min = 0.07 for {cmd:stress}
+and {cmd:hive}. f multiplies the node sizes and the size of the arrowheads; the width of the ties is multiplied by max(0.3, sqrt(f)) and the size of the labels by max(0.4, sqrt(f)).
+{cmd:r(autosize)} returns f. Whatever the user sets stays as set: with {opt size()} or {opt nodefactor()} the node sizes, with {opt edgesize()} or {opt edgefactor()} the width of the ties,
+with {opt arrowfactor()} the arrowheads, with {cmd:mlabsize()} in {opt labelopt()} the labels. {opt noautosize} switches the rescaling off for these layouts; {opt autosize} switches it on
+for the other layouts, which keep their sizes by default. The picture of a network of up to 50 nodes, and of any network with a layout other than these four without {opt autosize}, is the same as without the rescaling.
 
 {marker bundling}{...}
 {title:Edge bundling}
@@ -638,7 +659,9 @@ their names in R: {opt k()} (spring constant, 1), {opt c(#)} (number of cycles, 
 number of points per cycle, 2), {opt s()} (initial step size, 0.04), {opt i(#)} (initial iterations per cycle, 50), {opt i_rate()} (decay of the iterations, 2/3),
 {opt compatibility_threshold()} (0.6) and {opt eps()} (1e-8). {opt scale(#)} (default 10) is the factor by which the node coordinates, which are in the unit square, are
 multiplied before bundling; a larger factor weakens the attraction relative to the distances. {opt save(filename)} writes the bundled ties to a dataset with one row per
-point (tie, from, to, point, x, y).
+point (tie, from, to, point, x, y). A tie of length zero (both nodes at one position) and a tie of a node without coordinates take no part in the bundling (R computes NaN for them);
+with {cmd:layout(arc)} all ties lie on the line of the nodes, so bundling shows nothing and nwplot says so. The time grows with the square of the number of ties (the compatibility of
+every pair of ties is computed, and the attraction acts between all compatible pairs). The computation runs in the compiled plugin of the core (install it with {help nwinstall}; a plugin that is older than this version of nwcommands stops with a message that says so): on a circle layout about 2 seconds for 5,000 ties and 30 seconds for 21,000 ties. Without any plugin for the platform, the same computation runs in Mata and is much slower (about 50 seconds for 5,000 ties and 15 minutes for 21,000 ties). For networks with many thousand ties bundle a subset ({opt if}, {opt in}) or raise {cmd:compatibility_threshold()}.
 
 {pstd}
 With the same coordinates, parameters and tie order, the points equal those of {cmd:edge_bundle_force()} (differences below 1e-6). Differences from R: the coordinates are
