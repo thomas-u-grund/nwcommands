@@ -719,7 +719,7 @@ program _nwimport_apply2mode
 	mata: st_local("__ok", strofreal(cols(`lab') == cols(`md')))
 	if !`__ok' {
 		mata: mata drop `lab' `md'
-		di "{txt}{p 0 0 2}(note: the file does not give a mode for every node; {bf:`netname'} is not declared two-mode){p_end}"
+		noi di "{txt}{p 0 0 2}(note: the file does not give a mode for every node; {bf:`netname'} is not declared two-mode){p_end}"
 		exit
 	}
 	mata: `netobj'->set_2mode(1)
