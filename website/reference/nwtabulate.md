@@ -67,6 +67,10 @@ Network:  gang      Directed: false
 - In the *gang* network, 1116 potential (undirected) co-offending ties are not realized, 182 ties have the value 1,
 - 92 ties have the value 2 and so on.
 
+## Missing values
+
+In a table by `attribute()`, ties with a node whose attribute is missing are left out of the table, of the E-I index and, in each draw, of the permutations; a note says how many entries of the tie list that is. Two missing values do not count as the same group.
+
 ## Limits
 
 The table of one network counts the dyads of each value without listing them, so the time depends on the number of ties, not on the square of the number of nodes. The tabulation of a network by an attribute lists the ties only; the permutation test (`permutations()`, default 100) permutes the attribute on the dense matrix and takes most of the time (10,000 nodes: 4.8 GB). The tabulation of two networks uses the dyad list and the full matrix.
@@ -82,8 +86,10 @@ Frequency weights of Stata stop at 2,147,483,647: a directed network of more tha
 - **r(EI_pvalue)** --- p-value of the E-I index from the QAP permutations (with `permutations()` > 1)
 
 - **Macros**
-- **r(netname1)** --- name of the first network
-- **r(netname2)** --- name of the second network
+- **r(netname1)** --- name of the first network (two networks)
+- **r(netname2)** --- name of the second network (two networks)
+- **r(netname)** --- name of the network (with `attribute()`)
+- **r(attribute)** --- name of the attribute variable (with `attribute()`)
 
 - **Matrices**
 - **r(table)** --- the cell frequencies of the table
@@ -114,4 +120,4 @@ The `plot` option draws the table with a built-in bar plot (the same plot the us
 
 ---
 
-*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.48.0, 7 December 2026* ([check your installed version](nwversion))

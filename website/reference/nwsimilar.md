@@ -38,7 +38,7 @@ force]
 
 This command calculates the similarities between all nodes *i* and *j* and saves the result in a new network. The similarity between two nodes reflects how similar these nodes are regarding the ties they have to other nodes (tie vectors).
 
-By default, the similarity is calculated based on both incoming and outgoing ties (**mode(both)**). With **mode(incoming)** the similarity between two nodes *i* and *j* is calculated only based on the ties they receive (columns). Option **mode(outgoing)** only considers outgoing ties (rows) when calculating the similarity between nodes. Practially, option **mode(both)** stacks the vector of outgoing and incoming ties.
+By default, the similarity is calculated based on both incoming and outgoing ties (**context(both)**). With **context(incoming)** the similarity between two nodes *i* and *j* is calculated only based on the ties they receive (columns). Option **context(outgoing)** only considers outgoing ties (rows) when calculating the similarity between nodes. Practially, option **context(both)** stacks the vector of outgoing and incoming ties.
 
 **Pearson similarity:**
 
@@ -72,7 +72,7 @@ The similarity network has a non-missing diagonal (a node is maximally similar t
 
 ## Network types
 
-**Directed:** `mode()` restricts the comparison to incoming or outgoing ties. **Valued:** `pearson` and `crossproduct` use the tie values; `hamming`, `jaccard` and `matches` use only the presence of ties. **Two-mode:** yes - a node is compared with the nodes of its own mode over the other mode; pairs from different modes are missing. **Signed:** negative values are not treated specially. See [nwnetworktypes](nwnetworktypes).
+**Directed:** `context()` restricts the comparison to incoming or outgoing ties. **Valued:** `pearson` and `crossproduct` use the tie values; `hamming`, `jaccard` and `matches` use only the presence of ties. **Two-mode:** yes - a node is compared with the nodes of its own mode over the other mode; pairs from different modes are missing. **Signed:** negative values are not treated specially. See [nwnetworktypes](nwnetworktypes).
 
 ## Limits
 
@@ -86,7 +86,7 @@ The result is a dense *n*-by-*n* valued network. 5,000 nodes need about 1.9 GB, 
 . nwwebuse florentine, nwclear
 . nwsimilar flomarriage
 
-. nwsimilar flomarriage, type(hamming) mode(outgoing)
+. nwsimilar flomarriage, type(hamming) context(outgoing)
 ```
 
 ## Also see
@@ -95,4 +95,4 @@ The result is a dense *n*-by-*n* valued network. 5,000 nodes need about 1.9 GB, 
 
 ---
 
-*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.48.0, 7 December 2026* ([check your installed version](nwversion))

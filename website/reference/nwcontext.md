@@ -29,7 +29,7 @@ force]
 
 | | |
 |---|---|
-| `attribute(varname)` | Numeric attribute variable |
+| `attribute(varname)` | Node attribute: numeric; `stat(mode)` and `stat(modeego)` also take text |
 | `stat`(*[statistic](nwcontext)*) | Statistic that is used to calculate context variable for node i from attributes of network neighbors |
 | `mode`(*[context](nwcontext)*) | Define network neighbors of node i as either nodes j who receive ties from i, send ties to j or both |
 | `generate(newvarname)` | Name of the context variable to be generated; `generate()` or `mat()` is required |
@@ -54,6 +54,8 @@ Sometimes, however, one might want to calculate statistics including the attribu
 
 *newvarname*[i] = *stat*(*varname*[j]), for all *j* with *y_ij* > 0 or j == i
 
+**mode** and **modeego** give the most common value among the neighbors (with **modeego**, including the node itself). They also take a text variable, and the new variable is then text; a numeric variable keeps its value label. On a valued network each neighbor counts with the value of its tie (`noweight`: once). Where two or more values are equally common the result is missing, and a note says for how many nodes.
+
 ## Scope
 
 Directed and undirected, weighted and unweighted, one-mode and two-mode.
@@ -62,7 +64,7 @@ Directed and undirected, weighted and unweighted, one-mode and two-mode.
 
 In the case of undirected networks, no * mode* option needs to be specified.
 
-By default, nodes with missing attributes are excluded from the calculation.
+Neighbors with a missing value are left out of the calculation, and a note says how many ties point to them.
 
 ## Network types
 
@@ -121,4 +123,4 @@ You can plot the florentine marriage network with *wealth* as node label to bett
 
 ---
 
-*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.48.0, 7 December 2026* ([check your installed version](nwversion))

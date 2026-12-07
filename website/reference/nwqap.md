@@ -97,6 +97,10 @@ The observed *t* statistics are stored in `e(dsp_t)`. They are not to be compare
 
 Up to nwcommands 3.39.0, `qapspp` also residualized the dependent network and compared coefficients instead of *t* statistics. Its p-values differ from those of the present version.
 
+## Missing values
+
+A pair of nodes with a missing value in the dependent network or in any independent variable is left out of the regression. An attribute that is missing for a node makes every pair that needs it missing (in the default `mode(same)` too: two unknown values are not "different"). A note gives the number of nodes without a value and of pairs left out; **e(N)** counts the pairs used and **e(nmissing)** those left out. Each permutation moves the missing values of the permuted matrix with it and leaves out the pairs that are then missing, so the number of pairs differs a little between permutations. With `qapspp`, the observed *t* statistic is that of the linear regression on the pairs where everything is observed. Leaving pairs out is justified only if which values are missing does not depend on the unobserved values themselves; the command cannot tell.
+
 ## Network types
 
 **Directed:** (i,j) and (j,i) both enter, also when undirected. **Valued:** with `type(logit)` (default), `probit`, `cloglog`, `scobit` a nonzero value of the dependent network is a tie (a note says so); `type(regress)` uses the values; independent networks enter with values. **Two-mode:** not supported (error 6088; use [nwproject](nwproject) first). **Signed:** not checked. See [nwnetworktypes](nwnetworktypes).
@@ -149,6 +153,7 @@ This example shows that two individuals are more likely to be friends at time2 (
 - **Scalars**
 - **e(N)** --- number of dyad-level observations
 - **e(permutations)** --- number of QAP permutations
+- **e(nmissing)** --- pairs of nodes left out because of a missing value
 
 - **Macros**
 - **e(cmd)** --- **nwqap**
@@ -171,4 +176,4 @@ This example shows that two individuals are more likely to be friends at time2 (
 
 ---
 
-*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.48.0, 7 December 2026* ([check your installed version](nwversion))

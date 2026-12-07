@@ -71,8 +71,8 @@ Bonacich, P. (1972). Factoring and weighting approaches to status scores and cli
 
 ## Also see
 
-- [nwcloseness](nwcloseness), [nwbetween](nwbetween), [nwdegree](nwdegree), [nwcloseness](nwcloseness)
+- [nwcloseness](nwcloseness), [nwbetween](nwbetween), [nwdegree](nwdegree), [nwpagerank](nwpagerank), [nwkatz](nwkatz), [nwcentral](nwcentral), [nwprestige](nwprestige)
 
 ---
 
-*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.48.0, 7 December 2026* ([check your installed version](nwversion))
