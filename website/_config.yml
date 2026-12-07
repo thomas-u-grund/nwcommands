@@ -50,6 +50,12 @@ defaults:
     values:
       layout: "default"
 
+# reference pages of help files whose names start with "_" (Jekyll skips such files unless listed here)
+include:
+  - reference/_nwdatasync.md
+  - reference/_nwnodeid.md
+  - reference/_nwnodelab.md
+  - reference/_nwtomata.md
 exclude:
   - Gemfile
   - Gemfile.lock

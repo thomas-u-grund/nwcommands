@@ -144,6 +144,18 @@ which {opt stat()}) is recorded on the new network itself, not just printed - se
 See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
 
 
+{* try-it-first: begin}{...}
+{title:Try it first}
+
+{pstd}
+A short exercise in the browser introduces the idea before the command
+(about five minutes, no Stata needed). The last step of the exercise runs the same network in Stata:{p_end}
+{p 8 10 2}{browse "https://nwcommands.org/play/clubs/":Shared clubs}:
+Two students never met but share three clubs. Are they connected?
+Then read {browse "https://nwcommands.org/tutorials/16-two-mode-networks/":Tutorial 16: Two-Mode Networks}.{p_end}
+
+{* try-it-first: end}{...}
+
 {title:Also see}
 
 {p 4 4 2}{help nwproject} (an exact alias for this command), {help nw2set}, {help nw2fromedge}, {help nw2toedge}, {help nw2clustering}{p_end}

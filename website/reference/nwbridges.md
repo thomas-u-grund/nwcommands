@@ -64,6 +64,14 @@ The command saves all bridges as a new network *newnetname*.
 
 Burt, R. S. (1992). *Structural Holes: The Social Structure of Competition*. Cambridge: Harvard University Press.
 
+<!-- try-it-first: begin -->
+## Try it first
+
+A short exercise in the browser introduces the idea before the command (about five minutes, no Stata needed). The last step of the exercise runs the same network in Stata.
+
+- [The Missing Link](/play/missing-link/): Brief two students. Can the news reach all 13 by Friday? Then read [Tutorial 9: Centrality](/tutorials/09-centrality/).
+<!-- try-it-first: end -->
+
 ## Also see
 
 - [nwburt](nwburt), [nwpath](nwpath)

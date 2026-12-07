@@ -1,0 +1,21 @@
+/* The adjacency matrix of "Sort the matrix" (under the board). */
+.sbm-wrap { margin-top: .6rem; }
+.sbm-wrap h3 { margin-top: 0; }
+.sbm-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .4rem; margin: .2rem 0; font-size: .92rem; }
+.sbm-tools button { margin: 0; }
+.sbm-row button { margin: .1rem .1rem .1rem 0; }
+.sbm-scroll { overflow-x: auto; margin-top: .4rem; }
+.sbm-matrix { border-collapse: collapse; margin: 0; }
+.sbm-matrix th, .sbm-matrix td { padding: 0; }
+.sbm-matrix thead th, .sbm-matrix tr:first-child th { font-size: .72rem; font-weight: 600; width: 32px; text-align: center; vertical-align: bottom; padding-bottom: .2rem; color: var(--muted); }
+.sbm-matrix th[scope="row"] { text-align: right; padding-right: .3rem; white-space: nowrap; }
+.sbm-name { display: inline-flex; align-items: center; gap: .25rem; min-height: 30px; padding: .1rem .45rem; margin: 0; font-size: .85rem; }
+.sbm-name .icon { width: 1em; height: 1em; }
+span.sbm-name { font-weight: 600; }
+.sbm-matrix td { width: 32px; height: 32px; border: 1px solid #ddd3ea; background: rgba(106, 47, 208, calc(var(--d, 0) * .28)); position: relative; }
+.sbm-matrix td.on::after { content: ""; position: absolute; inset: 5px; background: var(--ink); border-radius: 3px; }
+.sbm-matrix td.diag { background: repeating-linear-gradient(45deg, #eee 0 3px, #fff 3px 6px); }
+.sbm-matrix tr.cut-t > td, .sbm-matrix tr.cut-t > th { border-top: 4px solid var(--stop); }
+.sbm-matrix .cut-l { border-left: 4px solid var(--stop); }
+.sbm-matrix tr.sel > th .sbm-name, .sbm-name[aria-pressed="true"] { background: var(--violet); color: #fff; border-color: var(--violet-dark); }
+.sbm-matrix tr.sel > td { box-shadow: inset 0 2px 0 var(--violet), inset 0 -2px 0 var(--violet); }

@@ -9,6 +9,9 @@ description: "Model friendship and drinking together with nwsaom: network-behavi
 
 > **Display of the tables.** The coefficient tables on this page were produced before `nwsaom` 1.8.0. From 1.8.0 on, a table prints the full term names and leaves out the confidence-interval columns when `linesize` is below 100; the option `ci` brings the intervals back (the names are then cut as before), and `noci` leaves them out. The numbers are the same.
 
+{: .note }
+> **Try it first.** [*Chose them, or became like them?*](/play/saom-steps/): Friends end up alike. Did they choose each other, or did they become alike? A short exercise in the browser, about five minutes, no Stata needed.
+
 
 **Goal.** Friends resemble each other. Is that because people **select** friends who are like
 them, or because friends **influence** each other so that they become alike? An SAOM can estimate

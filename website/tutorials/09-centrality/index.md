@@ -11,6 +11,11 @@ description: "Degree, betweenness, closeness, eigenvector, PageRank, and Katz ce
 commands captures a different notion of importance. This tutorial runs all six on the same
 network, the Florentine marriage network, so the different rankings can be compared directly.
 
+{: .note }
+> **Try it first.** Short exercises in the browser, about five minutes each, no Stata needed:
+> - [*The Missing Link*](/play/missing-link/): Brief two students. Can the news reach all 13 by Friday?
+> - [*Who is most important?*](/play/most-important/): Point at the most important person. Then see four measures disagree.
+
 {% include video.html key="centrality" %}
 
 ## Degree

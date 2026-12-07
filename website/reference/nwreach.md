@@ -70,6 +70,14 @@ Reachability of all pairs of nodes is an *n*-by-*n* matrix; two matrices are hel
 ```
 In this example, there is basically one isolate node (node 8) who is unconnected from everybody else.
 
+<!-- try-it-first: begin -->
+## Try it first
+
+A short exercise in the browser introduces the idea before the command (about five minutes, no Stata needed). The last step of the exercise runs the same network in Stata.
+
+- [How many handshakes?](/play/how-far/): How many steps from one person to another, and can you get back? Then read [Tutorial 10: Paths & Ego Networks](/tutorials/10-paths-ego-networks/).
+<!-- try-it-first: end -->
+
 ## Also see
 
 - [nwgeodesic](nwgeodesic), [nwpath](nwpath)

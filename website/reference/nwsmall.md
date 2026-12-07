@@ -105,6 +105,14 @@ In the second example, there are exactly three shortcuts.
 
 Watts, D. J., Strogatz, S. H. (1998). Collective dynamics of 'small-world' networks. *Nature* 393(6684), 440-442.
 
+<!-- try-it-first: begin -->
+## Try it first
+
+A short exercise in the browser introduces the idea before the command (about five minutes, no Stata needed). The last step of the exercise runs the same network in Stata.
+
+- [How did it grow?](/play/growing/): Three networks, three growth rules. Which rule made which? Then read [Tutorial 7: Generating Networks](/tutorials/07-generating-networks/).
+<!-- try-it-first: end -->
+
 ## Also see
 
 - [nwpref](nwpref), [nwrandom](nwrandom), [nwlattice](nwlattice), [nwring](nwring)

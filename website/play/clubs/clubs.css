@@ -1,0 +1,14 @@
+/* Local additions for "Shared clubs": membership lines, projected ties by value, the club buttons. */
+.edge.aff { stroke: #8f86a0; stroke-width: 2.5; }
+.edge.aff-done { stroke-dasharray: 4 7; opacity: .35; }
+.edge.proj { stroke: var(--violet); }
+.edge.proj.w1 { stroke-width: 3; }
+.edge.proj.w2 { stroke-width: 6.5; }
+.edge.proj.w3 { stroke-width: 10; }
+.club-buttons { display: flex; flex-wrap: wrap; gap: .35rem; margin: .4rem 0; }
+.club-buttons button[aria-pressed="true"] { background: var(--violet-soft); border-color: var(--violet); }
+.cl-lg { width: 2.2em; }
+.cl-lg .cl-aff { stroke: #8f86a0; stroke-width: 3; }
+.cl-lg .cl-proj { stroke: var(--violet); stroke-width: 4; }
+.cl-lg-num { border: 1.5px solid #b7abc9; background: var(--paper); color: var(--ink); border-radius: 999px; min-width: 1.8em; }
+.cl-lg-ok { background: var(--ok); color: #fff; }

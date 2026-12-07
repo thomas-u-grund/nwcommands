@@ -92,6 +92,14 @@ Above 2,000 nodes the ties are written as a list, with the same draws as the mat
 
 Barabasi, A-L., Albert, R. (1999). Emergence of scaling in random networks. *Science* 286(54439), 509-512.
 
+<!-- try-it-first: begin -->
+## Try it first
+
+A short exercise in the browser introduces the idea before the command (about five minutes, no Stata needed). The last step of the exercise runs the same network in Stata.
+
+- [How did it grow?](/play/growing/): Three networks, three growth rules. Which rule made which? Then read [Tutorial 7: Generating Networks](/tutorials/07-generating-networks/).
+<!-- try-it-first: end -->
+
 ## Also see
 
 - [nwsmall](nwsmall), [nwrandom](nwrandom), [nwlattice](nwlattice), [nwring](nwring)

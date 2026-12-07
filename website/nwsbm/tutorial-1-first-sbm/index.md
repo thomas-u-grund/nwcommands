@@ -9,6 +9,9 @@ description: "Fit stochastic block models with nwsbm to the karate club, choose 
 
 **Goal.** Fit stochastic block models with `nwsbm`, let the ICL choose the number of blocks, read the block sizes and the connectivity matrix, and see that blocks are not the same thing as factions.
 
+{: .note }
+> **Try it first.** [*Sort the matrix*](/play/sbm-sort/): Reorder the rows and columns of the matrix until a pattern appears. What kind of groups are they? A short exercise in the browser, about five minutes, no Stata needed.
+
 **Data.** Zachary's karate club: 34 members and 78 friendship ties (undirected). The club split in two after a conflict; the variable `group` records which side a member joined. Source: Zachary, W. W. (1977),
 *Journal of Anthropological Research* 33, 452-473; loaded from the website with `nwwebuse zachary` (see the [data sets page](../../datasets/)). You need the core `nwcommands` and the `nwsbm` package
 (see [Install](../install/)); the commands were run with `nwsbm` 1.0.0 under Stata 17. The complete script and log are in [example.do](example.do) and [example.log](example.log).

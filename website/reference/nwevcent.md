@@ -69,6 +69,14 @@ Newman, M.E.J. (2004). Analysis of weighted networks. *Physical Review E* 70, 05
 
 Bonacich, P. (1972). Factoring and weighting approaches to status scores and clique identification. *Journal of Mathematical Sociology* 2(1), 113-120.
 
+<!-- try-it-first: begin -->
+## Try it first
+
+A short exercise in the browser introduces the idea before the command (about five minutes, no Stata needed). The last step of the exercise runs the same network in Stata.
+
+- [Who is most important?](/play/most-important/): Point at the most important person. Then see four measures disagree. Then read [Tutorial 9: Centrality](/tutorials/09-centrality/).
+<!-- try-it-first: end -->
+
 ## Also see
 
 - [nwcloseness](nwcloseness), [nwbetween](nwbetween), [nwdegree](nwdegree), [nwpagerank](nwpagerank), [nwkatz](nwkatz), [nwcentral](nwcentral), [nwprestige](nwprestige)

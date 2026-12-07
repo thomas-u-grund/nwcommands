@@ -97,6 +97,14 @@ For all commands at network sizes of 1,000 to 100,000 nodes see the web page [Ho
 
 Watts, D.J., Strogatz, S.H. (1998). Collective dynamics of 'small-world' networks. *Nature* 393, 440-442.
 
+<!-- try-it-first: begin -->
+## Try it first
+
+A short exercise in the browser introduces the idea before the command (about five minutes, no Stata needed). The last step of the exercise runs the same network in Stata.
+
+- [Close the triangle](/play/triangles/): A friend of a friend: who becomes friends next? And can enemies be balanced? Then read [Tutorial 13: Triads, Dyads & Motifs](/tutorials/13-triads-motifs/).
+<!-- try-it-first: end -->
+
 ## Also see
 
 - [nw2clustering](nw2clustering), [nwtriads](nwtriads), [nwbrokerage](nwbrokerage)

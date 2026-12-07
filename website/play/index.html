@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Try it first · network exercises for nwcommands</title>
+  <meta name="description" content="Short browser exercises that introduce the ideas behind network analysis before the nwcommands tutorials: predict, try, see, then name the concept and run it in Stata.">
+  <link rel="stylesheet" href="src/styles.css">
+  <link rel="stylesheet" href="src/kit/kit.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="pin" aria-hidden="true"></span>
+      <h1>Try it first</h1>
+      <span class="sub">short network exercises for <a href="https://nwcommands.org/tutorials/">the nwcommands tutorials</a></span>
+    </div>
+  </header>
+  <main class="index-main">
+    <section class="index-intro" aria-labelledby="intro-h">
+      <h2 id="intro-h">See the idea before you meet the command</h2>
+      <p>Each exercise takes about five minutes and needs no Stata. It starts with a question, asks for your guess,
+        lets you try it on a small network, and only then gives the idea its name. The last step shows the same
+        network in Stata, with a do-file to download and a link to the tutorial that goes further.</p>
+    </section>
+    <h2 class="index-h">The core: nwcommands</h2>
+    <ul class="ex-grid" id="exercises"></ul>
+    <section aria-labelledby="pk-h">
+      <h2 class="index-h" id="pk-h">The statistical models</h2>
+      <p class="index-note">Each model package asks its own question of a network. These exercises show the idea of a model before its first tutorial.</p>
+      <ul class="ex-grid" id="package-exercises"></ul>
+    </section>
+    <section class="teacher" aria-labelledby="teach-h">
+      <h2 id="teach-h">For teachers</h2>
+      <p>Use an exercise to open a class: let students play it in pairs, collect their guesses before the reveal,
+        then discuss why the guesses were wrong. Move on to the tutorial and run the downloaded do-file together.
+        Each exercise works with a keyboard and on a phone, and every value it shows can be checked in Stata.</p>
+      <p>More material: <a href="https://nwcommands.org/teaching/">teaching and workshops</a> (slides, course outlines, assignments).</p>
+    </section>
+  </main>
+  <script type="module" src="src/kit/index.js"></script>
+</body>
+</html>

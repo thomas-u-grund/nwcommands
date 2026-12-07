@@ -157,6 +157,14 @@ Gupta, S., Anderson, R.M. and May, R.M. (1989). Networks of sexual contacts: imp
 
 The numbers of `index()` and `generate()` follow `freeman`, `gamix`, `orwg`, `smi`, `coleman` and `ssi` of the R package `netseg` (Bojanowski, 2019).
 
+<!-- try-it-first: begin -->
+## Try it first
+
+A short exercise in the browser introduces the idea before the command (about five minutes, no Stata needed). The last step of the exercise runs the same network in Stata.
+
+- [Like with like](/play/like-with-like/): Do people mostly stay inside their own group? Then read [Tutorial 15: Homophily, Assortativity & Mixing](/tutorials/15-homophily-mixing/).
+<!-- try-it-first: end -->
+
 ## Also see
 
 - [nwassortativity](nwassortativity), [nwqap](nwqap), [nwcorrelate](nwcorrelate), [nwegocomp](nwegocomp), [nwclustering](nwclustering), [nwcommunity](nwcommunity)

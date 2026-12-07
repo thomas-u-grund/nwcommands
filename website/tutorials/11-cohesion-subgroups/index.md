@@ -14,6 +14,9 @@ different question. This tutorial runs them on two networks that come with the c
 of a London youth gang) for components, and Sampson's monks (`sampson`, 18 monks observed in a monastery) for everything else,
 because the monks come with a known grouping (`faction`) to compare the results to.
 
+{: .note }
+> **Try it first.** [*Draw the groups*](/play/draw-the-groups/): Circle the groups you see. Does the algorithm agree? A short exercise in the browser, about five minutes, no Stata needed.
+
 The `mesa` data have their own licence terms; see [Data sets](../../datasets/#mesa-faux-mesa-high).
 
 The whole script is in [`example.do`](example.do), the complete output in [`example.log`](example.log). Every

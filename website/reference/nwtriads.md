@@ -129,6 +129,14 @@ This example shows, e.g. that in the *glasgow3* network, there are 12 triads whe
 - **Macros**
 - **r(name)** --- name of the network (alias: **r(netname)**)
 
+<!-- try-it-first: begin -->
+## Try it first
+
+A short exercise in the browser introduces the idea before the command (about five minutes, no Stata needed). The last step of the exercise runs the same network in Stata.
+
+- [Close the triangle](/play/triangles/): A friend of a friend: who becomes friends next? And can enemies be balanced? Then read [Tutorial 13: Triads, Dyads & Motifs](/tutorials/13-triads-motifs/).
+<!-- try-it-first: end -->
+
 ## Also see
 
 - [nwdyads](nwdyads)

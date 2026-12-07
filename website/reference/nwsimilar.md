@@ -89,6 +89,14 @@ The result is a dense *n*-by-*n* valued network. 5,000 nodes need about 1.9 GB, 
 . nwsimilar flomarriage, type(hamming) context(outgoing)
 ```
 
+<!-- try-it-first: begin -->
+## Try it first
+
+A short exercise in the browser introduces the idea before the command (about five minutes, no Stata needed). The last step of the exercise runs the same network in Stata.
+
+- [Who could replace whom?](/play/who-could-replace/): Find two people with the same position, even if they have never met. Then read [Tutorial 14: Positions & Equivalence](/tutorials/14-positions-equivalence/).
+<!-- try-it-first: end -->
+
 ## Also see
 
 - [nwdissimilar](nwdissimilar), [nwcorrelate](nwcorrelate), [nwhierarchy](nwhierarchy), [nwregular](nwregular)

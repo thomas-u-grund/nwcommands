@@ -222,6 +222,18 @@ structures in large-scale networks. {it:Physical Review E} 76(3), 036106.
 See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
 
 
+{* try-it-first: begin}{...}
+{title:Try it first}
+
+{pstd}
+A short exercise in the browser introduces the idea before the command
+(about five minutes, no Stata needed). The last step of the exercise runs the same network in Stata:{p_end}
+{p 8 10 2}{browse "https://nwcommands.org/play/draw-the-groups/":Draw the groups}:
+Circle the groups you see. Does the algorithm agree?
+Then read {browse "https://nwcommands.org/tutorials/11-cohesion-subgroups/":Tutorial 11: Cohesion & Subgroups}.{p_end}
+
+{* try-it-first: end}{...}
+
 {title:Also see}
 
 	{help nwmodularity}, {help nwcomponents}, {help nwclustering}

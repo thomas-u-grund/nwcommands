@@ -54,6 +54,14 @@ silent]
 
 Burt, R.S. (1992). *Structural Holes: The Social Structure of Competition*. Harvard University Press. (ego-network density as used in structural holes analysis - see also [nwconstraint](nwconstraint), [nwburt](nwburt))
 
+<!-- try-it-first: begin -->
+## Try it first
+
+A short exercise in the browser introduces the idea before the command (about five minutes, no Stata needed). The last step of the exercise runs the same network in Stata.
+
+- [How many handshakes?](/play/how-far/): How many steps from one person to another, and can you get back? Then read [Tutorial 10: Paths & Ego Networks](/tutorials/10-paths-ego-networks/).
+<!-- try-it-first: end -->
+
 ## Also see
 
 - [nwegocomp](nwegocomp), [nwegosim](nwegosim), [nwegotie](nwegotie), [nwegorecip](nwegorecip), [nwdegree](nwdegree), [nwaltergen](nwaltergen), [nwconstraint](nwconstraint), [nwburt](nwburt), [nwegoplot](nwegoplot)

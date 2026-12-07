@@ -112,6 +112,14 @@ The paths are enumerated from the stored ties and `name()` writes each path as a
 - **Matrices**
 - **r(paths_matrix)** --- one row per path found, node ids along the path; only set when **r(paths)** > 0
 
+<!-- try-it-first: begin -->
+## Try it first
+
+A short exercise in the browser introduces the idea before the command (about five minutes, no Stata needed). The last step of the exercise runs the same network in Stata.
+
+- [How many handshakes?](/play/how-far/): How many steps from one person to another, and can you get back? Then read [Tutorial 10: Paths & Ego Networks](/tutorials/10-paths-ego-networks/).
+<!-- try-it-first: end -->
+
 ## Also see
 
 - [nwgeodesic](nwgeodesic)

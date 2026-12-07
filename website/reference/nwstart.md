@@ -53,7 +53,7 @@ Node attributes are ordinary variables in the same dataset, one observation per 
 
 ## Tutorials
 
-Twenty worked tutorials, each with real Stata output, are at browse "https://nwcommands.org/tutorials/". They build on each other, but each one also stands alone.
+Twenty-three worked tutorials, each with real Stata output, are at browse "https://nwcommands.org/tutorials/". They build on each other, but each one also stands alone.
 
 - **Getting started**
 - **1** --- [Installation and setup](https://nwcommands.org/tutorials/01-installation-setup/)
@@ -80,8 +80,14 @@ Twenty worked tutorials, each with real Stata output, are at browse "https://nwc
 - **Testing and models**
 - **19** --- [Testing hypotheses about networks](https://nwcommands.org/tutorials/19-testing/)
 - **20** --- [Longitudinal models: an overview](https://nwcommands.org/tutorials/20-intro-longitudinal-models/)
+- **Programming and processes**
+- **21** --- [Programming with Mata](https://nwcommands.org/tutorials/21-programming-mata-bridge/)
+- **22** --- [Reading networks in Mata with the nwapi functions](https://nwcommands.org/tutorials/22-programming-mata-internals/)
+- **23** --- [Diffusion and contagion](https://nwcommands.org/tutorials/23-diffusion/)
 
 The statistical model packages have their own tutorials: [nwsaom](https://nwcommands.org/nwsaom/), [nwergm](https://nwcommands.org/nwergm/), [nwdynam](https://nwcommands.org/nwdynam/), [nwrem](https://nwcommands.org/nwrem/), [nwalaam](https://nwcommands.org/nwalaam/), [nwsbm](https://nwcommands.org/nwsbm/) and [nwlsm](https://nwcommands.org/nwlsm/).
+
+Before a tutorial, try its idea in the browser: [Try it first](https://nwcommands.org/try-it-first/) has short exercises (about five minutes each, no Stata needed) that end with the same network in Stata.
 
 ## Where to look next
 

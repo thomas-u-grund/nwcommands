@@ -13,6 +13,9 @@ analysis has several ways of making this precise. This tutorial uses four of the
 network (`flomarriage`, 16 families) and on Sampson's monks (`sampson`, 18 monks in three factions). The script is
 [`example.do`](example.do), the complete output [`example.log`](example.log).
 
+{: .note }
+> **Try it first.** [*The Missing Link*](/play/missing-link/): Brief two students. Can the news reach all 13 by Friday? A short exercise in the browser, about five minutes, no Stata needed.
+
 [Tutorial 9](../09-centrality/) already introduced betweenness, the number of shortest paths that run through a
 node. The measures below are related but ask more specific questions.
 

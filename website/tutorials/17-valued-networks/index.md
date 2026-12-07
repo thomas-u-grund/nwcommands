@@ -13,6 +13,9 @@ one, how the analysis commands use the values, and how to get back to a plain pr
 command by command, are on the reference page [valued networks](../../nwcommands/valued-networks/); the script of
 this tutorial is [`example.do`](example.do) and the complete output [`example.log`](example.log).
 
+{: .note }
+> **Try it first.** [*Where do you draw the line?*](/play/threshold/): How often must two people talk before it counts as a tie? A short exercise in the browser, about five minutes, no Stata needed.
+
 {% include video.html key="morethanties" %}
 
 ## Making a valued network

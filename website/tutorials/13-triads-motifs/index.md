@@ -13,6 +13,11 @@ Counting the patterns of two, three and four nodes gives a compact description o
 raw material of the model-based tutorials: reciprocity and transitivity are the first effects of an
 [nwsaom](../../nwsaom/) or [nwergm](../../nwergm/) model.
 
+{: .note }
+> **Try it first.** Short exercises in the browser, about five minutes each, no Stata needed:
+> - [*Close the triangle*](/play/triangles/): A friend of a friend: who becomes friends next? And can enemies be balanced?
+> - [*Two friends needed*](/play/contagion/): News spreads from one friend. Habits often need two. Does that change who should start?
+
 This tutorial uses the "likes" network of Sampson's monks (`samplike`, 18 monks, directed). The script is
 [`example.do`](example.do), the complete output [`example.log`](example.log).
 

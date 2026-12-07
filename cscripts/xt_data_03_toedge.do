@@ -113,6 +113,14 @@ quietly count if d3 < . & d3 != 0
 xt_chk `=(r(N) == 3)' "compress: the 3 ties are listed"
 quietly count if d3 == 0
 xt_chk `=(r(N) == 0)' "compress: no row with value 0"
+* a network whose diagonal is stored as missing (nwrandom, nw2project): compress lists no self-pairs
+preserve
+nwrandom 6, prob(.5) name(__xt_rnd) undirected
+nwtoedge __xt_rnd, compress
+quietly count if _ego == _alter
+xt_chk `=(r(N) == 0)' "compress: no diagonal rows when the diagonal is missing (got `r(N)')" // was: one row per node with value ."
+nwdrop __xt_rnd
+restore
 * two networks at once: one is directed, so full is forced for both
 nwset, mat((0,0,1\0,0,1\1,1,0)) name(u3) undirected
 nwtoedge d3 u3

@@ -11,6 +11,9 @@ description: "Plot styling and network movies."
 edge-list-to-coordinates plumbing required. This tutorial covers styling a static plot, exporting
 publication-quality vector graphics, and building interactive and animated views of a network.
 
+{: .note }
+> **Try it first.** [*Same network?*](/play/same-network/): Two drawings, two different “most central” people. Or are they? A short exercise in the browser, about five minutes, no Stata needed.
+
 {% include video.html key="plot" %}
 
 ## A basic plot

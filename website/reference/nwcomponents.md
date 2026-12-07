@@ -89,6 +89,15 @@ The components are found from the stored ties. A network with more than 1,000 co
 - **Matrices**
 - **r(comp_sizeid)** --- distribution over components: one row per component with the columns size, compid (component id) and share
 
+<!-- try-it-first: begin -->
+## Try it first
+
+Short exercises in the browser introduce the idea before the command (about five minutes, no Stata needed). The last step of each runs the same network in Stata.
+
+- [The Missing Link](/play/missing-link/): Brief two students. Can the news reach all 13 by Friday? Then read [Tutorial 9: Centrality](/tutorials/09-centrality/).
+- [Draw the groups](/play/draw-the-groups/): Circle the groups you see. Does the algorithm agree? Then read [Tutorial 11: Cohesion & Subgroups](/tutorials/11-cohesion-subgroups/).
+<!-- try-it-first: end -->
+
 ---
 
 *nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

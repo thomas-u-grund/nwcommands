@@ -11,6 +11,11 @@ Beyond a single shortest path between two named nodes (covered in
 [Visualization](../05-visualization) via `nwpath`), this tutorial covers three ways of
 characterizing a network's overall path structure and each node's own local neighborhood.
 
+{: .note }
+> **Try it first.** Short exercises in the browser, about five minutes each, no Stata needed:
+> - [*The Missing Link*](/play/missing-link/): Brief two students. Can the news reach all 13 by Friday?
+> - [*How many handshakes?*](/play/how-far/): How many steps from one person to another, and can you get back?
+
 {% include video.html key="reaching" %}
 
 ## Geodesics

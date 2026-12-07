@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Missing Link · a network game for nwcommands</title>
+  <meta name="description" content="Organise a campus festival through a network of students: degree, betweenness and articulation points, then reproduce it in Stata with nwcommands.">
+  <link rel="stylesheet" href="../src/styles.css">
+  <link rel="stylesheet" href="../src/kit/kit.css">
+</head>
+<body data-stage="1">
+  <a class="skip" href="#panel">Skip to the mission panel</a>
+  <header class="topbar">
+    <div class="brand">
+      <span class="pin" aria-hidden="true"></span>
+      <h1>The Missing Link</h1>
+      <span class="sub">a network case for <a href="https://nwcommands.org/" target="_blank" rel="noopener">nwcommands</a></span>
+    </div>
+    <nav aria-label="Stages"><ol id="progress" class="progress"></ol></nav>
+    <span class="restart"><a class="btnlink" href="../">All exercises</a> <button data-action="restart" data-key="restart">Restart case</button></span>
+  </header>
+  <main class="layout">
+    <section class="board" aria-label="Festival network board">
+      <svg id="graph" viewBox="0 0 1000 640" focusable="false" tabindex="-1" role="group" aria-label="Festival network: 13 students; press Tab to move between students and Enter to choose"></svg>
+      <ul class="legend" aria-label="Legend">
+        <li><svg viewBox="-32 -32 64 64" class="icon soc-film" aria-hidden="true"><circle class="shape" r="26"/></svg>Film Society</li>
+        <li><svg viewBox="-32 -32 64 64" class="icon soc-radio" aria-hidden="true"><rect class="shape" x="-23" y="-23" width="46" height="46" rx="7"/></svg>Student Radio</li>
+        <li><svg viewBox="-32 -32 64 64" class="icon soc-garden" aria-hidden="true"><path class="shape" d="M0,-31 L31,0 L0,31 L-31,0Z"/></svg>Community Garden</li>
+        <li class="sep"><span class="lg lg-seed" aria-hidden="true">★</span>Starter</li>
+        <li><span class="lg lg-new" aria-hidden="true">NEW</span>Just heard</li>
+        <li><span class="lg lg-informed" aria-hidden="true">✓</span>Heard earlier</li>
+        <li><span class="lg lg-unreached" aria-hidden="true"></span>Not reached</li>
+      </ul>
+      <p class="legend-note">Colours and shapes show society membership only; they don’t affect who passes messages.</p>
+    </section>
+    <aside id="panel" class="panel" tabindex="-1" aria-label="Mission panel"></aside>
+  </main>
+  <div id="live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+  <noscript><p class="card">This game needs JavaScript.</p></noscript>
+  <script type="module" src="../src/ui.js"></script>
+</body>
+</html>
