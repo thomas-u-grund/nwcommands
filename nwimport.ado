@@ -252,6 +252,7 @@ program nwimport, rclass
 		}
 		// the Pajek reader and the refusal of a tie inside a mode (459) keep their own return codes
 		if `__nwi_rc' != 0 & ("`import_type'" == "pajek" | `__nwi_rc' == 459) {
+			if `__nwi_rc' == 459 & `"`__nwi_error'"' != "" noi di `"{err}{p 0 0 2}`__nwi_error'{p_end}"'
 			exit `__nwi_rc'
 		}
 		di 
@@ -459,7 +460,7 @@ program _nwimport_pajek
 				set obs `size'
 				gen _fromid = _n
 				gen _toid = _n
-				gen _value = 0
+				gen double _value = 0
 				file read importfile line
 				local f_star = strpos(`"`line'"', "*")
 				
@@ -718,7 +719,7 @@ program _nwimport_apply2mode
 	mata: st_local("__ok", strofreal(cols(`lab') == cols(`md')))
 	if !`__ok' {
 		mata: mata drop `lab' `md'
-		di "{txt}{p 0 0 2}(note: the file does not give a mode for every node; {bf:`netname'} is not declared two-mode){p_end}"
+		noi di "{txt}{p 0 0 2}(note: the file does not give a mode for every node; {bf:`netname'} is not declared two-mode){p_end}"
 		exit
 	}
 	mata: `netobj'->set_2mode(1)
@@ -728,6 +729,7 @@ program _nwimport_apply2mode
 	if `__bad' > 0 {
 		mata: `netobj'->set_2mode(0)
 		di "{err}{p 0 0 2}The file declares a two-mode network, but `__bad' ties join two nodes of the same mode.{p_end}"
+		global NWIMPORT_error "The file declares a two-mode network, but `__bad' ties join two nodes of the same mode."
 		exit 459
 	}
 	mata: `netobj'->clean_matrix_2mode()
@@ -842,7 +844,7 @@ program _nwimport_ucinet
 		drop _all
 		gen _fromid = ""
 		gen _toid = ""
-		gen _value = .
+		gen double _value = .
 		local labs ""
 	
 		file open importfile using `anything', read
@@ -1104,7 +1106,7 @@ program _nwimport_gml
 		drop _all
 		gen _fromid = ""
 		gen _toid = ""
-		gen _value = .
+		gen double _value = .
 		local labs ""
 		local nwmodes ""
 		local __haswt 0
@@ -1144,7 +1146,9 @@ program _nwimport_gml
 					local node = "``=`i'+1''"
 					_insert_edge, from(`node') to(`node') value(0)
 				}
-				if "``i''" == "label" & "`mode'" == "node" {
+				// igraph writes the node name as "name": it is the label when the node has no label of its own
+				if inlist("``i''", "label", "name") & "`mode'" == "node" & "`__gmlnodelab'" == "" {
+					local __gmlnodelab 1
 					local mode_sub = "node_label"
 					local nextlab `"``=`i'+1''"'
 					local nextlab = subinstr(`"`nextlab'"', "__nwapos__", "'", .)
@@ -1192,10 +1196,12 @@ program _nwimport_gml
 				// tie value (written by nwexport as value, by other software as weight)
 				if inlist("``i''", "value", "weight") & "`mode'" == "edge" {
 					local gmlvalue = real("``=`i'+1''")
+					// NaN and NA (igraph writes nan) mean no tie, any other text 1
+					local __gmlmiss = inlist(lower("``=`i'+1''"), "nan", "na", "n/a", "-nan")
 					if `gmlvalue' >= . local gmlvalue 1
 					local __haswt 1
 					if "`source'" != "-1" & "`target'" != "-1" {
-						qui replace _value = `gmlvalue' in `=_N'
+						qui replace _value = cond(`__gmlmiss', ., `gmlvalue') in `=_N'
 					}
 				}
 				// graph [ directed 0|1 ]: before the first node or edge block
@@ -1205,6 +1211,7 @@ program _nwimport_gml
 				}
 				if "``i''" == "node" {
 					local mode = "node"
+					local __gmlnodelab ""
 				}
 				if "``i''" == "edge" {
 					local mode = "edge"
@@ -1220,6 +1227,7 @@ program _nwimport_gml
 		capture file close importfile
 		capture replace _fromid = trim(_fromid)
 		capture replace _toid = trim(_toid)
+		qui drop if _value >= .
 		// the ids are the numbers of the node blocks: sorted as text "10" comes before "2" and the labels (in the
 		// order of the node blocks) landed on the wrong nodes from 10 nodes on
 		capture destring _fromid _toid, replace
@@ -1259,7 +1267,7 @@ program _nwimport_gefx
 		drop _all
 		gen _fromid = ""
 		gen _toid = ""
-		gen _value = .
+		gen double _value = .
 		local labs ""
 		
 		file open importfile using `anything', read
@@ -1278,7 +1286,9 @@ program _nwimport_gefx
 					local node = "``=`i'+2''"
 					_insert_edge, from(`node') to(`node') value(0)
 				}
-				if "``i''" == "label" & "`mode'" == "node" {
+				// igraph writes the node name as "name": it is the label when the node has no label of its own
+				if inlist("``i''", "label", "name") & "`mode'" == "node" & "`__gmlnodelab'" == "" {
+					local __gmlnodelab 1
 					local mode_sub = "node_label"
 					local nextlab ``=`i'+2''
 					local labs "`labs' `nextlab'"
@@ -1393,6 +1403,10 @@ program _nwimport_edgelist
 		}
 	}
  
+	// insheet keeps a column of values like 0.1 as float: new variables are double while the file is read
+	// (not for a list with times: those are read as before)
+	local __nwi_oldtype = c(type)
+	if `__nwi_ntm' == 0 qui set type double
 	local i = 1
 	while (`excel' == 0 & "`delimiter'" == "" & `success' == 0 & `i' <= `pot_delimiters_length'){
 		local use_delimiter : word `i' of `pot_delimiters'
@@ -1436,6 +1450,7 @@ program _nwimport_edgelist
 		}
 	}
 	
+	qui set type `__nwi_oldtype'
 	if `success' == 0 {
 		global NWIMPORT_error "{it:edgelist} could not be loaded"
 		error 6705
@@ -1631,7 +1646,7 @@ program _nwimpdl_nodelist1
 	set obs `nodes'
 	gen _fromid = ""
 	gen _toid = ""
-	gen _value = .
+	gen double _value = .
 	
 	if "`labelsembedded'" != "" {
 		foreach onenode in `labs' {
@@ -2868,6 +2883,7 @@ end
 
 capture mata: mata drop nwxc_read()
 capture mata: mata drop nwxc_scan()
+capture mata: mata drop nwxc_wt1()
 capture mata: mata drop nwxc_dec()
 capture mata: mata drop nwxc_tag()
 capture mata: mata drop nwxc_vna()
@@ -2879,48 +2895,71 @@ capture mata: mata drop nwxc_mkedges()
 capture mata: mata drop nwxc_labs()
 capture mata: mata drop nwxc_modes()
 capture mata: mata drop nwxc_clear()
+capture mata: mata drop nwxc_reserved()
 capture mata: mata drop nwxc_varname()
 capture mata: mata drop nwxc_clean()
 capture mata: mata drop nwxc_isnum()
 capture mata: mata drop nwxc_pos()
 mata:
+// a tie value as written in a file: empty = no value (real missing .), NaN or NA = a missing value (.a, the tie is left
+// out), anything that is not a number is returned in bad
+real scalar nwxc_wt1(string scalar t, string scalar bad)
+{
+	real scalar x
+
+	t = strtrim(t)
+	if (t == "") return(.)
+	if (anyof(("nan", "na", "n/a", "."), strlower(t))) return(.a)
+	x = strtoreal(t)
+	if (x >= .) {
+		if (bad == "") bad = t
+		return(.a)
+	}
+	return(x)
+}
+
 // the character references and predefined entities of a text
 string scalar nwxc_dec(string scalar s)
 {
-	string rowvector p
-	string scalar r, e, h
-	real scalar i, j, c
+	string scalar r, e, d
+	real scalar i, j, c, pos, ok
 
 	if (strpos(s, "&") == 0) return(s)
-	p = ustrsplit(s, "&")
-	r = p[1]
-	if (substr(s, 1, 1) == "&") r = "&" + p[1]
-	for (i = 2; i <= cols(p); i++) {
-		j = strpos(p[i], ";")
-		if (j == 0 | j > 12) {
-			r = r + "&" + p[i]
-			continue
+	r = ""
+	pos = 1
+	while ((i = strpos(substr(s, pos, .), "&")) > 0) {
+		r = r + substr(s, pos, i - 1)
+		pos = pos + i
+		j = strpos(substr(s, pos, 13), ";")
+		ok = 0
+		d = ""
+		if (j > 0) {
+			e = substr(s, pos, j - 1)
+			ok = 1
+			if (e == "amp") d = "&"
+			else if (e == "lt") d = "<"
+			else if (e == "gt") d = ">"
+			else if (e == "quot") d = char(34)
+			else if (e == "apos") d = "'"
+			else if (substr(e, 1, 2) == "#x" | substr(e, 1, 2) == "#X") {
+				c = frombase(16, substr(e, 3, .))
+				if (c < .) d = uchar(c)
+				else ok = 0
+			}
+			else if (substr(e, 1, 1) == "#") {
+				c = strtoreal(substr(e, 2, .))
+				if (c < .) d = uchar(c)
+				else ok = 0
+			}
+			else ok = 0
 		}
-		e = substr(p[i], 1, j - 1)
-		h = substr(p[i], j + 1, .)
-		if (e == "amp") r = r + "&" + h
-		else if (e == "lt") r = r + "<" + h
-		else if (e == "gt") r = r + ">" + h
-		else if (e == "quot") r = r + char(34) + h
-		else if (e == "apos") r = r + "'" + h
-		else if (substr(e, 1, 2) == "#x" | substr(e, 1, 2) == "#X") {
-			c = frombase(16, substr(e, 3, .))
-			if (c < .) r = r + uchar(c) + h
-			else r = r + "&" + p[i]
+		if (ok) {
+			r = r + d
+			pos = pos + j
 		}
-		else if (substr(e, 1, 1) == "#") {
-			c = strtoreal(substr(e, 2, .))
-			if (c < .) r = r + uchar(c) + h
-			else r = r + "&" + p[i]
-		}
-		else r = r + "&" + p[i]
+		else r = r + "&"
 	}
-	return(r)
+	return(r + substr(s, pos, .))
 }
 
 // a tag (the text after "<" up to its ">", quotes respected): the name without prefix, the attributes, the end of the
@@ -2961,6 +3000,12 @@ void nwxc_tag(string scalar p, string scalar nm, string rowvector an, string row
 	selfc = 0
 	if (e == 0) return
 	body = substr(p, 1, e - 1)
+	// line breaks and tabs between the attributes (and in a value, as the XML rules for attribute values say) are blanks
+	body = subinstr(subinstr(subinstr(body, char(13) + char(10), " "), char(10), " "), char(13), " ")
+	body = subinstr(body, char(9), " ")
+	if (substr(strtrim(body), -1, 1) == "/") {
+		body = strtrim(body)
+	}
 	if (substr(body, -1, 1) == "/") {
 		selfc = 1
 		body = substr(body, 1, strlen(body) - 1)
@@ -3010,6 +3055,12 @@ real scalar nwxc_isnum(string scalar s)
 }
 
 // a valid, unique variable name for a node variable
+// a word that Stata does not allow as a variable name
+real scalar nwxc_reserved(string scalar v)
+{
+	return(!st_isname(v) | anyof(("_all", "_b", "byte", "_coef", "_cons", "double", "float", "if", "in", "int", "long", "_n", "_N", "_pi", "_pred", "_rc", "_skip", "strL", "using", "with"), v) | regexm(v, "^str[0-9]+$"))
+}
+
 string scalar nwxc_varname(string scalar s, string rowvector used)
 {
 	string scalar v
@@ -3017,9 +3068,10 @@ string scalar nwxc_varname(string scalar s, string rowvector used)
 
 	v = strtoname(s)
 	if (strlen(v) > 30) v = substr(v, 1, 30)
-	if (anyof(("nw_nodename", "nw_included", "_nodeoriginal"), v)) v = v + "_"
+	// the names the data set uses itself, and the words that Stata reserves (if, in, _n, _all, ...)
+	if (anyof((st_local("nw_nodename"), st_local("nw_included"), "_nodeoriginal"), v) | nwxc_reserved(v)) v = v + "_"
 	k = 1
-	while (anyof(used, v)) {
+	while (anyof(used, v) | anyof((st_local("nw_nodename"), st_local("nw_included"), "_nodeoriginal"), v) | nwxc_reserved(v)) {
 		k++
 		v = substr(strtoname(s), 1, 27) + "_" + strofreal(k)
 	}
@@ -3049,20 +3101,46 @@ void nwxc_finish(string colvector lab, string rowvector an, real rowvector at, s
 	external string matrix __nwimport_xc_av
 	external real colvector __nwimport_xc_e1, __nwimport_xc_e2, __nwimport_xc_ev
 	external string colvector __nwimport_xc_mode
-	real scalar nn
-	real colvector r, ev
+	real scalar nn, m
+	real colvector r, ev, x, ord
 	string colvector labc
 
+	// a tie whose value is missing (NaN, NA) is no tie
+	if (any(ew :== .a)) {
+		r = selectindex(ew :!= .a)
+		e1 = e1[r]
+		e2 = e2[r]
+		ew = ew[r]
+		ed = ed[r]
+	}
 	ev = ew
 	if (any(ev :>= .)) ev[selectindex(ev :>= .)] = J(sum(ev :>= .), 1, 1)
+	// an undirected tie is the same tie from either end: the end points are put in one order, so that "the last tie counts"
+	// holds also for a tie that the file lists once from each end
+	if (any(ed :== 0)) {
+		r = selectindex((ed :== 0) :& (e1 :> e2))
+		if (length(r) > 0) {
+			x = e1[r]
+			e1[r] = e2[r]
+			e2[r] = x
+		}
+	}
 	r = J(0, 1, .)
 	if (gdir) r = selectindex((ed :== 0) :| (ed :== 2))
-	if (rows(r) > 0) {
-		e1 = e1 \ e2[r]
-		e2 = e2 \ e1[r]
-		ev = ev \ ev[r]
+	if (length(r) > 0) {
+		// the opposite direction of each such tie follows the tie itself
+		m = rows(e1)
+		ord = order((1::m) \ (r :+ 0.5), 1)
+		x = e1
+		e1 = (e1 \ e2[r])[ord]
+		e2 = (e2 \ x[r])[ord]
+		ev = (ev \ ev[r])[ord]
 	}
 	labc = nwxc_clean(lab)
+	if (max(strlen(labc)) > 2045) {
+		st_global("NWIMPORT_error", "a node name is longer than 2045 characters (" + strofreal(max(strlen(labc)), "%18.0g") + "), which a network cannot hold")
+		return
+	}
 	nn = (any(labc :!= lab) | rows(uniqrows(labc)) < rows(labc))
 	__nwimport_xc_lab = labc
 	__nwimport_xc_an = an
@@ -3214,7 +3292,7 @@ real colvector nwxc_pos(transmorphic scalar idx, string colvector ids)
 void nwxc_vna(string scalar fname)
 {
 	real scalar fh, sec, i, j, k, nn, ne, haveh, na, b, valued
-	string scalar line, low
+	string scalar line, low, bad
 	string rowvector f, head
 	string colvector nid, es, et, ew
 	string matrix nv
@@ -3253,6 +3331,13 @@ void nwxc_vna(string scalar fname)
 			continue
 		}
 		if (sec == 0) continue
+		// tabs separate fields like blanks; a double quote that is not closed is not a VNA file
+		line = subinstr(line, char(9), " ")
+		if (mod(strlen(line) - strlen(subinstr(line, char(34), "")), 2) == 1) {
+			fclose(fh)
+			st_global("NWIMPORT_error", "a double quote is not closed in the line: " + substr(subinstr(line, char(34), "'"), 1, 60))
+			return
+		}
 		f = nwxc_vnafields(line)
 		if (!haveh) {
 			haveh = 1
@@ -3310,11 +3395,24 @@ void nwxc_vna(string scalar fname)
 	nv = nv[1::nn, .]
 	es = (ne > 0 ? es[1::ne] : J(0, 1, ""))
 	et = (ne > 0 ? et[1::ne] : J(0, 1, ""))
-	w = (ne > 0 ? strtoreal(ew[1::ne]) : J(0, 1, .))
-	if (any(w :>= .)) w[selectindex(w :>= .)] = J(sum(w :>= .), 1, 1)
+	w = J(ne, 1, .)
+	bad = ""
+	for (i = 1; i <= ne; i++) w[i] = nwxc_wt1(ew[i], bad)
+	if (bad != "") {
+		st_global("NWIMPORT_error", "the tie value " + subinstr(bad, char(34), "'") + " is not a number")
+		return
+	}
 	e1 = nwxc_pos(idx, es)
 	e2 = nwxc_pos(idx, et)
 	if (ne > 0 & rows(e1) == 0) return
+	// NA is no tie; no value is 1
+	if (any(w :== .a)) {
+		keep = selectindex(w :!= .a)
+		e1 = e1[keep]
+		e2 = e2[keep]
+		w = w[keep]
+	}
+	if (any(w :>= .)) w[selectindex(w :>= .)] = J(sum(w :>= .), 1, 1)
 	// a tie of strength 0 is no tie
 	if (any(w :== 0)) {
 		keep = selectindex(w :!= 0)
@@ -3346,7 +3444,9 @@ void nwxc_vna(string scalar fname)
 void nwxc_scan(string scalar fname, string scalar kind)
 {
 	real scalar colsdone, fh, chunk, nstk, ingraph, skipg, curnode, curedge, collect, nk, nn, ne, gdir, deft, anyd, indef, curkey, wkey, dyn, gk, e, ncol, selfc, ip, k, j, eof, first, valued, lk, mc, ok
-	string scalar root, buf, carry, p, nm, text, txt, d1, d2, cls, attid, cb, tp
+	string scalar root, buf, carry, p, nm, text, txt, d1, d2, cls, attid, cb, tp, badw
+	string colvector stk
+	real scalar sp
 	string matrix av2
 	real rowvector at, keepc
 	string rowvector pieces, an, av, kname, kid, kfor, ktype, kdef
@@ -3359,6 +3459,9 @@ void nwxc_scan(string scalar fname, string scalar kind)
 	chunk = 4000000
 	fh = fopen(fname, "r")
 	carry = ""
+	badw = ""
+	stk = J(64, 1, "")
+	sp = 0
 	nid = J(1000, 1, "")
 	nlab = J(1000, 1, "")
 	nval = J(1000, 0, "")
@@ -3451,6 +3554,22 @@ void nwxc_scan(string scalar fname, string scalar kind)
 				e = strrpos(nm, ":")
 				if (e > 0) nm = substr(nm, e + 1, .)
 				text = (k > 0 ? substr(p, k + 1, .) : "")
+				if (k == 0) {
+					fclose(fh)
+					st_global("NWIMPORT_error", "the file is truncated or not well-formed XML (the end tag </" + subinstr(nm, char(34), "'") + " is not closed)")
+					return
+				}
+				if (sp == 0) {
+					fclose(fh)
+					st_global("NWIMPORT_error", "the file is not well-formed XML (the end tag </" + subinstr(nm, char(34), "'") + "> has no start tag)")
+					return
+				}
+				if (stk[sp] != nm) {
+					fclose(fh)
+					st_global("NWIMPORT_error", "the file is not well-formed XML (the end tag </" + subinstr(nm, char(34), "'") + "> closes <" + subinstr(stk[sp], char(34), "'") + ">)")
+					return
+				}
+				sp--
 				if (nm == "data" & kind == "graphml") {
 					collect = 0
 					txt = ustrtrim(txt)
@@ -3459,7 +3578,7 @@ void nwxc_scan(string scalar fname, string scalar kind)
 							if (kcol[gk] > 0) nval[curnode, kcol[gk]] = txt
 						}
 						else if (curedge > 0) {
-							if (gk == wkey) ew[curedge] = strtoreal(txt)
+							if (gk == wkey) ew[curedge] = nwxc_wt1(txt, badw)
 						}
 						else {
 							if (kname[gk] == "nwmodelabel1") d1 = txt
@@ -3485,7 +3604,16 @@ void nwxc_scan(string scalar fname, string scalar kind)
 			}
 			// start tag
 			nwxc_tag(p, nm, an, av, e, selfc)
-			if (e == 0) continue
+			if (e == 0) {
+				fclose(fh)
+				st_global("NWIMPORT_error", "the file is truncated or not well-formed XML (a tag is not closed)")
+				return
+			}
+			if (!selfc) {
+				sp++
+				if (sp > rows(stk)) stk = stk \ J(rows(stk), 1, "")
+				stk[sp] = nm
+			}
 			text = substr(p, e + 1, .)
 			if (root == "") {
 				root = nm
@@ -3589,7 +3717,7 @@ void nwxc_scan(string scalar fname, string scalar kind)
 					if (an[j] == "target") et[ne] = av[j]
 					if (an[j] == "directed" & kind == "graphml") ed[ne] = (av[j] == "true" | av[j] == "1")
 					if (an[j] == "type" & kind == "gexf") ed[ne] = (av[j] == "directed" ? 1 : (av[j] == "mutual" ? 2 : 0))
-					if (an[j] == "weight" & kind == "gexf") ew[ne] = strtoreal(av[j])
+					if (an[j] == "weight" & kind == "gexf") ew[ne] = nwxc_wt1(av[j], badw)
 				}
 				curedge = (selfc ? 0 : ne)
 			}
@@ -3624,17 +3752,30 @@ void nwxc_scan(string scalar fname, string scalar kind)
 		}
 	}
 	fclose(fh)
+	if (sp > 0 & root != "") {
+		st_global("NWIMPORT_error", "the file is truncated or not well-formed XML (the element <" + subinstr(stk[sp], char(34), "'") + "> is not closed)")
+		return
+	}
+	if (badw != "") {
+		st_global("NWIMPORT_error", "the tie value " + subinstr(badw, char(34), "'") + " is not a number")
+		return
+	}
 	if (ingraph == 0) {
 		st_global("NWIMPORT_error", "no graph found in the file: not a " + (kind == "graphml" ? "GraphML" : "GEXF") + " file")
 		return
 	}
-	nid = nid[1::nn]
-	nlab = nlab[1::nn]
-	nval = nval[1::nn, .]
-	es = es[1::ne]
-	et = et[1::ne]
-	ew = ew[1::ne]
-	ed = ed[1::ne]
+	if (nn == 0) {
+		st_global("NWIMPORT_error", "the file holds no nodes")
+		return
+	}
+	// 1::0 is the vector (1, 0): a file without nodes or without ties needs its own empty vectors
+	nid = (nn > 0 ? nid[1::nn] : J(0, 1, ""))
+	nlab = (nn > 0 ? nlab[1::nn] : J(0, 1, ""))
+	nval = (nn > 0 ? nval[1::nn, .] : J(0, cols(nval), ""))
+	es = (ne > 0 ? es[1::ne] : J(0, 1, ""))
+	et = (ne > 0 ? et[1::ne] : J(0, 1, ""))
+	ew = (ne > 0 ? ew[1::ne] : J(0, 1, .))
+	ed = (ne > 0 ? ed[1::ne] : J(0, 1, -1))
 	// the positions of the end points
 	e1 = nwxc_pos(nidx, es)
 	e2 = nwxc_pos(nidx, et)
@@ -3649,7 +3790,7 @@ void nwxc_scan(string scalar fname, string scalar kind)
 	gdir = (deft != 0 | any(ed :== 1) | any(ed :== 2))
 	// the default of a tie value
 	if (wkey > 0) {
-		if (strtoreal(kdef[wkey]) < . & any(ew :>= .)) ew[selectindex(ew :>= .)] = J(sum(ew :>= .), 1, strtoreal(kdef[wkey]))
+		if (strtoreal(kdef[wkey]) < . & any(ew :== .)) ew[selectindex(ew :== .)] = J(sum(ew :== .), 1, strtoreal(kdef[wkey]))
 	}
 	valued = (ne > 0 ? any((ew :< .) :& (ew :!= 1)) : 0)
 	// node variables: the label (key label, else name) is the node name; the defaults fill empty values
@@ -3657,6 +3798,7 @@ void nwxc_scan(string scalar fname, string scalar kind)
 	lk = 0
 	for (j = 1; j <= nk; j++) if (kcol[j] > 0 & strlower(kname[j]) == "label") lk = j
 	if (lk == 0 & kind == "graphml") for (j = 1; j <= nk; j++) if (kcol[j] > 0 & strlower(kname[j]) == "name") lk = j
+	if (lk == 0 & kind == "graphml") for (j = 1; j <= nk; j++) if (kcol[j] > 0 & strlower(kname[j]) == "vertex.names") lk = j
 	for (j = 1; j <= nk; j++) {
 		if (kcol[j] > 0 & kdef[j] != "") {
 			for (k = 1; k <= nn; k++) if (nval[k, kcol[j]] == "") nval[k, kcol[j]] = kdef[j]

@@ -12,9 +12,24 @@ versions follow [Semantic Versioning](https://semver.org/). The model families h
 - `nwdiffuse simulate`: `seed()` must be a whole number (an invalid value is an error); the note on `valued` with `sir` and `sis` says that the tie values are ignored there.
 - `nwfromego`: a tie with the value 0 is no tie and is not counted in `r(aaties)` (the network already had no such tie); node names that are equal after the replacement of characters (ids `a b` and `a_b`) keep their readable names with `_1`, `_2` added (before, all nodes were named `n1`, `n2`, ...).
 - `nwupdate`: the summary of a release is shown in full when it contains double quotes (it was cut at the first quote, as in the notes of 3.47.1 and 3.43.0), and a summary with a backtick or a dollar sign is shown as it is; a byte order mark at the start of the release list no longer hides the first release.
+- `nwimport` (GraphML, GEXF): a node name, node variable or tie value that starts with an XML entity came back with a spurious `&` in front (`&lt;tag&gt;` was read as `&<tag>`).
+- `nwimport` (GraphML, GEXF, VNA): a file with a single directed tie, with one node, or with a network that has no tie at all stopped with a Mata error (r(3200) or r(3301)) instead of being read; a GraphML or GEXF file without nodes stops with the message "the file holds no nodes".
+- `nwfromedge` (and so `nwuse` of a saved one-node network, `nwimport` of an undirected list with one tie): r(3200) when the whole list was one row that is a self-loop or a tie already listed in both directions (`selectindex()` of a one-element condition).
+- `nwimport` (GraphML, GEXF): a truncated or malformed file (an element or a tag that is not closed, an end tag that does not match) is refused with a message; before, the part before the break was imported without a warning. A VNA file with a double quote that is not closed is refused.
+- RESULT CHANGE: `nwimport`: a tie value that is not a number (text, `inf`) is refused with the value in the message; before it was read as 1. A tie value NaN or NA (GraphML, GEXF, VNA) now means no tie (as nwexport leaves a missing tie out); an empty value is still 1.
+- `nwimport` (GraphML, GEXF): node variables named like a Stata reserved word (`if`, `in`, `_n`, `_all`, `str5`, ...) or like the name variable of the data set (`_nwnode`) stopped the import (r(480), "invalid varname"); they get a trailing underscore now. The key `vertex.names` (written by R's `network` through `intergraph`) is read as the node name when there is no `label` or `name`.
+- RESULT CHANGE: `nwimport` (GraphML, GEXF): an undirected tie that a file lists from both ends with different values (a-b 2, b-a 5, a-b 3) is read with the last value, as documented, not with the larger of the two directions.
+- `nwimport` (GraphML, GEXF): a tag with its attributes on several lines or separated by tabs lost every attribute after the first line (the id of a node, so its edges were wrong or the node got the name `_`); a node name longer than 2045 characters is refused with a message that says so (it was an error about a strL key).
+- `nwimport` (VNA): tabs between the fields are read as blanks (a tab-separated file read as one column).
+- RESULT CHANGE: `nwexport` (GraphML, GEXF, DOT, VNA): numbers were written with 15 digits, so a value like 1/3 or 0.1+0.2 came back one unit in the last place different; they are written with 15 digits when those read back exactly and with 17 otherwise, and always with a leading zero (`0.5`, not `.5`: igraph could not read GML and Pajek files with a tie value below 1, and some GraphML/GEXF readers reject the form too). The same leading zero is written in Pajek, UCINET DL and GML files.
+- `nwexport` (GraphML, GEXF): a node variable named `label` (GraphML, GEXF) or `nwmode` (all four formats) in `attributes()` overwrote the node names or the modes in the file (a second key with the same id); the command stops with error 198 and leaves an existing file untouched. In a DOT file an attribute named like a keyword of the language (`node`, `edge`, `graph`, ...) is written in quotes. A node name or node text with a line break or tab no longer breaks a VNA file (the characters become blanks).
+
+- `nwimport` (Pajek, UCINET DL, GML, edge list): the tie values were stored as float (0.1 came back as 0.1000000015); they are double now. `type(gml)` reads a tie value `nan` as no tie (before 1) and the node name `name` that igraph writes when a node has no `label`. The message of the refusal of a tie inside a mode (error 459) is shown (it was lost).
+
+### Changed
+- Test: `cscripts/test_edge_formats.do` (the cases above).
 
 ### Added
-
 - `tools/check_build_lists.py`: checks that the source lists of `nwinstall, buildplugin` and of the package files contain every file that the plugin sources include (`#include "..."`, recursively). Tests: `cscripts/test_edge_diffuse.do`, `test_edge_fromego.do`, `test_edge_update.do`.
 
 ## [3.48.0] - 2026-12-07

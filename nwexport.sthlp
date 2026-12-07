@@ -68,10 +68,13 @@ new network file is saved in the working directory. When no {opt fname} is speci
 {pstd}
 {bf:attributes(}{it:varlist}{bf:)} writes the variables of the data in memory (row {it:i} is node {it:i}) with the nodes: as {cmd:data} elements of the nodes in
 GraphML (with a key of type {cmd:int} for variables stored as byte, int or long, {cmd:double} for other numbers, {cmd:string} for text), as {cmd:attvalue}
-elements in GEXF, as attributes of the node in DOT, and as columns of the {cmd:*Node data} block in VNA. A missing number is left out (GraphML, GEXF, DOT) or
+elements in GEXF, as attributes of the node in DOT, and as columns of the {cmd:*Node data} block in VNA.
+Numbers are written as stored (a date as its number of days, a labelled value as its code): value labels and formats are not written. A missing number is left out (GraphML, GEXF, DOT) or
 written as {cmd:NA} (VNA). The node labels are the node names; the node itself is identified by its position
 ({cmd:n0}, {cmd:n1}, ... in GraphML, {cmd:0}, {cmd:1}, ... in GEXF), and by its name in DOT and VNA.
 The XML characters {cmd:& < > " '} in names and text are written as character entities.
+The names {cmd:label} (GraphML, GEXF) and {cmd:nwmode} cannot be node variables: the files use them for the node names and the modes (error 198).
+In a VNA file double quotes in names and text are written as apostrophes and line breaks and tabs as blanks.
 
 
 {title:Network types}
@@ -115,7 +118,7 @@ with {cmd:type(edgelist)}, {opt aggregate} writes the aggregated tie list instea
 
 {pstd}
 Every format is written from the ties only and in blocks. Within a Pajek, UCINET, GML, GraphML, GEXF, DOT or VNA file the ties are
-ordered by the label of the alter, then of the ego. Numbers are written with 15 digits. In a GraphML or GEXF file the nodes are not nested and
+ordered by the label of the alter, then of the ego. Numbers are written with 15 digits, with 17 where 15 do not read back exactly, and with a leading zero. In a GraphML or GEXF file the nodes are not nested and
 no ties are grouped; GEXF files carry no dynamics or visual attributes. A DOT file is meant to be read by Graphviz and is not read by {help nwimport}.
 
 
