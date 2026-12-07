@@ -3623,7 +3623,10 @@ program def _getcolorstyle
 			local __nwp_r1 = regexs(1)
 			local __nwp_r2 = regexs(2)
 			local __nwp_r3 = regexs(3)
-			local __nwp_r4 = regexs(4)
+			local __nwp_r4 ""
+			if regexm(`"``__nwp_cv''"', "(\*[0-9.]+)$") {
+				local __nwp_r4 = regexs(1)
+			}
 			local `__nwp_cv' `"`__nwp_r1' `__nwp_r2' `__nwp_r3'`__nwp_r4'"'
 		}
 	}

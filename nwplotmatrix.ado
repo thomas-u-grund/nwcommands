@@ -614,7 +614,9 @@ program _nwpm_block
 			local col : word `=mod(`gc' - 1, `: word count `palette'') + 1' of `palette'
 		}
 		// a colour written as 102,194,165 (the form nwplot's colorpalette() takes) is an RGB colour
-		if regexm(`"`col'"', "^([0-9]+),([0-9]+),([0-9]+)$") local col `"`=regexs(1)' `=regexs(2)' `=regexs(3)'"'
+		if regexm(`"`col'"', "^([0-9]+),([0-9]+),([0-9]+)$") {
+			local col `"`=regexs(1)' `=regexs(2)' `=regexs(3)'"'
+		}
 		local cmd `"`cmd' (area py px if pc == `c', cmissing(n) nodropbase fcolor("`col'*`it'") lwidth(thin) lcolor(white))"'
 	}
 	local xr = `nodes' + 0.5
