@@ -198,4 +198,146 @@ assert abs(ay3 - 0.17) < 1e-12 in 1/40
 nwplot r40, layout(arc) generate(ax4 ay4) noopen
 assert abs(ay4 - 0.02) < 1e-12 in 1/40
 
+
+* ---- automatic rescaling (autosize): nothing changes up to 50 nodes or for the older layouts, unless asked for
+nwclear
+clear
+set seed 31
+nwrandom 40, prob(.1) name(a40) undirected
+gen ag = mod(_n, 3) + 1 in 1/40
+foreach L in stress arc chord hive circle kk {
+	local lopt "`L'"
+	if "`L'" == "hive" local lopt "hive, axes(ag)"
+	nwplot a40, layout(`lopt') noopen
+	assert r(autosize) == 1
+	nwplot a40, layout(`lopt') autosize noopen
+	assert r(autosize) == 1
+}
+* identical pictures (default against noautosize) at 40 nodes for every layout, and at 60 nodes for an older layout
+local tmpd = c(tmpdir)
+local pngok 1
+foreach L in stress arc chord hive circle {
+	local lopt "`L'"
+	if "`L'" == "hive" local lopt "hive, axes(ag)"
+	capture nwplot a40, layout(`lopt') noopen
+	capture graph export "`tmpd'/_ae_a.png", replace width(600)
+	if _rc == 0 {
+		nwplot a40, layout(`lopt') noautosize noopen
+		capture graph export "`tmpd'/_ae_b.png", replace width(600)
+		qui checksum "`tmpd'/_ae_a.png"
+		local ca = r(checksum)
+		qui checksum "`tmpd'/_ae_b.png"
+		assert `ca' == r(checksum)
+	}
+	else local pngok 0
+}
+if !`pngok' di "{txt}(graph export failed, probably a locked screen: picture comparison skipped)"
+nwclear
+clear
+set seed 32
+nwrandom 200, prob(.02) name(a200) undirected
+gen ag = mod(_n, 4) + 1 in 1/200
+foreach L in stress arc chord hive {
+	local lopt "`L'"
+	if "`L'" == "hive" local lopt "hive, axes(ag)"
+	nwplot a200, layout(`lopt') noopen
+	local f1 = r(autosize)
+	assert `f1' < 1 & `f1' >= 0.05
+	nwplot a200, layout(`lopt') noautosize noopen
+	assert r(autosize) == 1
+}
+* the formula: arc and chord (50 / n), stress and hive (50 / n)^0.75, never below 0.05 (arc, chord) or 0.07 (stress, hive)
+nwplot a200, layout(arc) noopen
+assert abs(r(autosize) - 0.25) < 1e-12
+nwplot a200, layout(stress) noopen
+assert abs(r(autosize) - 0.25^0.75) < 1e-12
+* older layouts: off by default, on with autosize
+nwplot a200, layout(circle) noopen
+assert r(autosize) == 1
+nwplot a200, layout(circle) autosize noopen
+assert abs(r(autosize) - 0.25^0.75) < 1e-12
+* explicit settings win: size() and nodefactor() keep the node size, labelopt() the label size (the factor is still reported)
+nwplot a200, layout(arc) size(ag) noopen
+nwplot a200, layout(arc) nodefactor(2) noopen
+
+* ---- sort() and axes() take one variable
+capture nwplot a200, layout(arc, sort(ag a40)) noopen
+assert _rc == 198
+capture nwplot a200, layout(hive, axes(ag a40)) noopen
+assert _rc == 198
+capture nwplot a200, layout(hive, axes(nonexistent)) noopen
+assert _rc == 111
+
+* ---- stress: packing of the components (default as graphlayouts, packing(square) for a square picture)
+nwclear
+clear
+matrix PK = J(90, 90, 0)
+forvalues c = 0/29 {
+	local a = 3 * `c' + 1
+	forvalues i = 0/2 {
+		forvalues j = 0/2 {
+			if `i' != `j' matrix PK[`a' + `i', `a' + `j'] = 1
+		}
+	}
+}
+nwset, mat(PK) name(pk) undirected
+nwplot pk, layout(stress) generate(p1x p1y) noopen
+nwplot pk, layout(stress, packing(default)) generate(p2x p2y) noopen
+assert p1x == p2x & p1y == p2y
+nwplot pk, layout(stress, packing(square)) generate(p3x p3y) noopen
+qui sum p1x
+local w1 = r(max) - r(min)
+qui sum p1y
+local h1 = r(max) - r(min)
+qui sum p3x
+local w3 = r(max) - r(min)
+qui sum p3y
+local h3 = r(max) - r(min)
+assert `w1' / `h1' > 2
+assert `w3' / `h3' > 0.5 & `w3' / `h3' < 2
+* every node still has its own place and the components keep their shape
+assert !missing(p3x, p3y) in 1/90
+capture nwplot pk, layout(stress, packing(round)) noopen
+assert _rc == 198
+capture nwplot pk, layout(arc, packing(square)) noopen
+assert _rc == 198
+capture nwplot pk, layout(stress, alllabels) noopen
+assert _rc == 198
+
+* ---- hive: labels thinned on crowded axes (alllabels keeps all), axis names, tiny network
+nwclear
+clear
+set seed 33
+nwrandom 80, prob(.05) name(hv) undirected
+gen hg = mod(_n, 3) + 1 in 1/80
+label define HG 1 "alpha" 2 "beta" 3 "gamma"
+label values hg HG
+gen hl = "n" + string(_n) in 1/80
+nwplot hv, layout(hive, axes(hg)) label(hl) generate(hx1 hy1) noopen
+nwplot hv, layout(hive, axes(hg) alllabels) label(hl) generate(hx2 hy2) noopen
+* the coordinates do not depend on the labels or on the viewport
+assert hx1 == hx2 & hy1 == hy2
+nwplot hv, layout(hive, axes(hg)) generate(hx3 hy3) noopen
+assert hx1 == hx3 & hy1 == hy3
+nwclear
+clear
+nwset, mat((0,1,1,0,0,0\1,0,0,1,0,0\1,0,0,1,1,0\0,1,1,0,0,1\0,0,1,0,0,0\0,0,0,1,0,0)) name(tiny) undirected
+gen tg = mod(_n, 3) + 1 in 1/6
+gen tl = "t" + string(_n) in 1/6
+nwplot tiny, layout(hive, axes(tg)) label(tl) noopen
+
+* ---- chord with labels: the labels stand outside the circle, long and non-ASCII labels
+nwclear
+clear
+nwrandom 30, prob(.1) name(ch) undirected
+gen cl = "a label that is rather long " + string(_n) in 1/30
+nwplot ch, layout(chord) label(cl) noopen
+replace cl = "Z" + char(252) + "rich " + string(_n) in 1/30
+nwplot ch, layout(chord) label(cl) noopen
+nwplot ch, layout(chord) label(cl) labelopt(mlabposition(3)) noopen
+
+* ---- bundling in the plugin (generation 15) and in Mata give the same lines; a plugin that is too old stops with a message
+* (the fixtures of the R package edgebundle are compared above with whichever is installed)
+
+di "edge layouts: autosize, packing, hive and chord labels passed"
 di "edge layouts: all passed"

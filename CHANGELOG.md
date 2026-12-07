@@ -6,6 +6,22 @@ versions follow [Semantic Versioning](https://semver.org/). The model families h
 
 ## [Unreleased]
 
+**Plugin generation 15 (native/nwcomb.h, `NWCOMB_VERSION` 14 to 15): the Linux and Windows binaries must be rebuilt by the CI before a release (and the macOS binary rebuilt and committed); until then `arcstyle(bundle)` stops on a platform whose plugin is older with a message that points to `nwinstall`.** The Mata library is unchanged, so the model packages need no rebuild.
+
+### Added
+
+- `nwplot`: automatic sizes (`autosize` / `noautosize`). For the layouts stress, arc, chord and hive the node size, arrowhead size, tie width and label size shrink smoothly above 50 nodes by a factor f = max(f_min, (50/n)^p) (p = 1, f_min = 0.05 for arc and chord; p = 0.75, f_min = 0.07 for stress and hive); nothing changes up to 50 nodes, settings of the user (`size()`, `nodefactor()`, `edgesize()`, `edgefactor()`, `arrowfactor()`, `mlabsize()` in `labelopt()`) win, and `r(autosize)` returns f. `autosize` switches it on for the other layouts, which keep their sizes by default (RESULT CHANGE for the pictures of the four new layouts with more than 50 nodes, which are new in 3.48.0).
+- `layout(stress, packing(square))` places the components of a network that is not connected in rows of about the width of a square of their total area; the default stays that of `graphlayouts`.
+- `layout(chord)` with `label()`: the labels stand outside the circle, at the clock position of their node, and the picture leaves room for them (long and non-ASCII labels are no longer cut off at the right edge).
+- `layout(hive)`: the name of every axis stands at its outer end; with `label()` only every k-th label of a crowded axis is drawn (`alllabels` keeps all); the picture is scaled to the drawing, so a hive plot of few nodes fills its plot (the coordinates are unchanged and still equal those of `ggraph`).
+- New kernel 61 of the core plugin `nwgraph` (generation 15): force-directed edge bundling. 5,000 ties take 1.6 seconds (Mata: 46 seconds), 21,000 ties 31 seconds (Mata: about 15 minutes); the lines equal those of the Mata routine and of `edgebundle::edge_bundle_force` (differences below 1e-6). Hand-computed and random tests in `native/test/test_kernels.c` (also run under AddressSanitizer and UndefinedBehaviorSanitizer). Without any plugin for the platform the Mata routine is used.
+
+### Changed
+
+- `layout(stress)` is a little faster (30 seconds for 2,000 nodes, was 32) and says before it starts above 2,500 nodes that it needs minutes and memory; the help gives the measured limits.
+- `layout(, sort())` and `layout(, axes())` take one variable: two variables stop with r(198) and the message "takes one variable" (was r(103) from `syntax`); a variable that does not exist stops with r(111).
+- `nwmovie` help: the layouts stress, arc, chord and hive give node positions only, the ties of a movie are straight lines.
+
 ### Fixed
 
 - `nwplot, arcstyle(bundle)` stopped with r(111) on a network without ties (`__nwp_blast not found`), with r(3301) on a network of one node, and `bundleopt(save())` failed on both; they now draw the nodes (and write an empty file).
