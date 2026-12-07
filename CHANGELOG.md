@@ -37,8 +37,6 @@ versions follow [Semantic Versioning](https://semver.org/). The model families h
 - Tutorial 23, Diffusion and Contagion (`nwdiffuse`), and "Try it first" browser exercises at `/play/`, linked from the
   tutorials.
 
-## [Unreleased]
-
 ### Added
 - `nwplot, selfloops`: ties of a node to itself are drawn as small loops at the node (width, colour, pattern and, for a directed network, arrowhead follow the tie value like any tie). Without the option loops stay undrawn, so every existing picture is unchanged.
 - `nwplot, layers(netlist)`: ties of further networks (layers of a multiplex network) are drawn on the layout of the first network. Each layer has its own colour and legend entry, and ties of different layers between the same two nodes are curved apart (layer 1 as before, each further layer more curved). Without `layers()` every picture is unchanged. Test `test_nwplot_loops_parallel`.
