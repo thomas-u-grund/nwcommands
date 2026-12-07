@@ -337,14 +337,14 @@ program nwmultiplex, rclass
 			qui gen double `generate'_nbrs = .
 			mata: st_store((1::`N'), "`generate'_nbrs", __nwmx_T)
 			qui gen double `generate'_redund = .
-			mata: st_store((1::`N'), "`generate'_redund", 1 :- __nwmx_T :/ __nwmx_O)
+			mata: st_store((1::`N'), "`generate'_redund", editmissing(1 :- __nwmx_T :/ __nwmx_O, 0))
 			forvalues i = 1/`K' {
 				qui gen double `generate'_x`i' = .
 				mata: st_store((1::`N'), "`generate'_x`i'", rowsum(__nwmx_Z`i' :* (__nwmx_S :== 1)))
 				qui gen double `generate'_rel`i' = .
-				mata: st_store((1::`N'), "`generate'_rel`i'", rowsum(__nwmx_Z`i') :/ __nwmx_T)
+				mata: st_store((1::`N'), "`generate'_rel`i'", editmissing(rowsum(__nwmx_Z`i') :/ __nwmx_T, 0))
 				qui gen double `generate'_xrel`i' = .
-				mata: st_store((1::`N'), "`generate'_xrel`i'", rowsum(__nwmx_Z`i' :* (__nwmx_S :== 1)) :/ __nwmx_T)
+				mata: st_store((1::`N'), "`generate'_xrel`i'", editmissing(rowsum(__nwmx_Z`i' :* (__nwmx_S :== 1)) :/ __nwmx_T, 0))
 			}
 		}
 		di

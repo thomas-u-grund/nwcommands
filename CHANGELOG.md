@@ -13,7 +13,7 @@ versions follow [Semantic Versioning](https://semver.org/). The model families h
 - `nwtpath, from()`: `_steps` is now the fewest steps among all paths that arrive first (RESULT CHANGE against the prepared 3.48.0 binary, which could give more steps when a node is reached earlier by a longer path and later by a shorter one; the times do not change).
 - `nwtpath, duration`: an interval that ends before it starts has no duration and is no spell (it gave a negative duration).
 - `nwmultiplex correlate` with a single node (no pairs of nodes) stopped with error 3301; the correlation is now missing. `nwmultiplex flatten, atleast(0)` was silently the union; `atleast()` must now be an integer from 1 to the number of layers (error 198 otherwise).
-- Help of `nwmultiplex`: nodes without ties have missing redundancy, relevance and exclusive relevance (multinet gives 0).
+- `nwmultiplex neighbors`: `_redund`, `_rel#` and `_xrel#` are 0 (not missing) for a node without ties, as in multinet (RESULT CHANGE against the prepared 3.48.0 only; nothing released). The participation coefficient `_part` stays missing for such a node (multinet has none); documented.
 - Help of `nwtpath`: `generate()` is not required when `matrix()` is given; run times measured.
 
 ### Added

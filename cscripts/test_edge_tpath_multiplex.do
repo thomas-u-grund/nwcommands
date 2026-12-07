@@ -346,16 +346,13 @@ rename case casen
 merge 1:1 casen kind i j using `got2'
 * the multinet values that are in the reference only (power: pairs never posted) and the posted values that are not in it
 assert _merge == 3
-* a node without ties: multinet gives 0 for redundancy, relevance and exclusive relevance, nwmultiplex a missing value (documented)
-gen byte nodeok = inlist(kind, "redund", "rel", "xrel", "redundout", "redundin") & val == 0 & gotval >= .
+gen byte nodeok = 0
 gen double dd = abs(gotval - val)
-count if (gotval >= .) != (val >= .) & !nodeok
+count if (gotval >= .) != (val >= .)
 assert r(N) == 0
 count if dd > 1e-9 * max(1, abs(val)) & dd < .
 assert r(N) == 0
-count if nodeok
-assert r(N) > 0
-di "nwmultiplex: " _N " values of 64 random layer sets agree with multinet (" r(N) " values of nodes without ties are missing instead of 0)"
+di "nwmultiplex: " _N " values of 64 random layer sets agree with multinet"
 
 * ---- a single node: no pairs of nodes, no correlation (was error 3301)
 nwclear
