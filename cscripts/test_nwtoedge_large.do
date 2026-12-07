@@ -38,6 +38,8 @@ nwfromedge from to, name(g1) directed
 nwdegree g1, generate(od id) silent
 quietly summarize od
 assert r(sum) == `ties'
+quietly count if od == 0 & id == 0
+local isol = r(N)
 mata: g1p = __nw.nws.pdefs[__nw.nws.get_index_of("g1")]
 mata: st_numscalar("nodes1", g1p->get_nodes())
 local nodes1 = scalar(nodes1)
@@ -51,8 +53,8 @@ timer off 1
 quietly timer list 1
 display "nwtoedge compress: " r(t1) " s, `=_N' rows"
 assert r(t1) < 60
-* the listed ties plus one blanked-diagonal row per node
-assert _N == `ties' + `nodes1'
+* the listed ties plus one row for each isolate (the only record of the node); a node with ties has no diagonal row
+assert _N == `ties' + `isol'
 nwfromedge _ego _alter, name(g2) directed
 nwname g2
 assert r(nodes) == `nodes1'

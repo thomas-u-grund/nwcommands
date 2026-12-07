@@ -10,7 +10,8 @@ versions follow [Semantic Versioning](https://semver.org/). The model families h
 
 - `nwtoedge, compress` listed one row per node paired with itself, with a missing value, for every network whose diagonal is
   stored as missing (networks made by `nwrandom`, `nw2project` and others). `compress` lists only ties, as its help says; the
-  diagonal rows are gone. The rows of real ties are unchanged.
+  diagonal rows are gone. The rows of real ties are unchanged. A node without any tie (an isolate) keeps its row, because that row is the only
+  place that records the node: without it a network with isolates, or a network of one node, lost nodes in `nwtoedge` followed by `nwfromedge`.
 
 ### Added
 
