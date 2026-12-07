@@ -37,7 +37,7 @@
 {synopt:{opt bin:ary}}use the presence of ties, not their values{p_end}
 {synopt:{opt n:ame(newnetname)}}name of the flattened network ({cmd:flatten}; required){p_end}
 {synopt:{opt rule(rule)}}how the layers are combined; default {cmd:union}{p_end}
-{synopt:{opt at:least(#)}}a tie is in the flattened network when it is present in at least {it:#} layers{p_end}
+{synopt:{opt at:least(#)}}a tie is in the flattened network when it is present in at least {it:#} layers (an integer from 1 to the number of layers){p_end}
 {synopt:{opt replace}}replace existing variables or an existing network{p_end}
 {synopt:{opt force}}run although the dense matrices would be large{p_end}
 {synoptline}
@@ -85,7 +85,7 @@ For directed layers {opt mode(all)} (default) counts ties sent plus ties receive
 missing for a node without ties),
 {it:stem}{cmd:_x1}, {it:stem}{cmd:_x2}, ... (the exclusive neighbours of each layer: nodes that are neighbours in that layer and in no other),
 {it:stem}{cmd:_rel1}, ... (the relevance of each layer: its neighbours divided by {it:stem}{cmd:_nbrs}) and
-{it:stem}{cmd:_xrel1}, ... (the exclusive relevance: the exclusive neighbours of the layer divided by {it:stem}{cmd:_nbrs}). The numbers 1, 2, ... are the positions of the layers in the {it:netlist}.
+{it:stem}{cmd:_xrel1}, ... (the exclusive relevance: the exclusive neighbours of the layer divided by {it:stem}{cmd:_nbrs}). For a node without ties {it:stem}{cmd:_redund}, {it:stem}{cmd:_rel1}, ... and {it:stem}{cmd:_xrel1}, ... are missing (multinet gives 0). The numbers 1, 2, ... are the positions of the layers in the {it:netlist}.
 The new variables go on the rows of the first layer's nodes, as for the other commands that create node variables.
 
 {pstd}

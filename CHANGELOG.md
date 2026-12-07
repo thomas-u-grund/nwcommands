@@ -12,11 +12,13 @@ versions follow [Semantic Versioning](https://semver.org/). The model families h
 - `nwtpath`: a network whose only intervals have no end (open ties) stopped with error 3200 (conformability).
 - `nwtpath, from()`: `_steps` is now the fewest steps among all paths that arrive first (RESULT CHANGE against the prepared 3.48.0 binary, which could give more steps when a node is reached earlier by a longer path and later by a shorter one; the times do not change).
 - `nwtpath, duration`: an interval that ends before it starts has no duration and is no spell (it gave a negative duration).
+- `nwmultiplex correlate` with a single node (no pairs of nodes) stopped with error 3301; the correlation is now missing. `nwmultiplex flatten, atleast(0)` was silently the union; `atleast()` must now be an integer from 1 to the number of layers (error 198 otherwise).
+- Help of `nwmultiplex`: nodes without ties have missing redundancy, relevance and exclusive relevance (multinet gives 0).
 - Help of `nwtpath`: `generate()` is not required when `matrix()` is given; run times measured.
 
 ### Added
 
-- Test `cscripts/test_edge_tpath_multiplex.do` with the independent reference `cscripts/edge_fixture/make_tpath_oracle.py` (random temporal networks, all pairs, steps, durations, betweenness by enumeration).
+- Test `cscripts/test_edge_tpath_multiplex.do` with the independent references `cscripts/edge_fixture/make_tpath_oracle.py` (random temporal networks, all pairs, steps, durations, betweenness by enumeration) and `make_mx_fixture.R` (random layer sets against multinet, modes all, out and in).
 
 ## [3.48.0] - 2026-12-07
 
