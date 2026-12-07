@@ -4,6 +4,14 @@ All notable changes to the nwcommands core package. The format follows [Keep a C
 versions follow [Semantic Versioning](https://semver.org/). The model families have their own packages and changelogs
 (`nwsaom`, `nwergm`, `nwdynam`, `nwrem`, `nwalaam`, `nwsbm`, `nwlsm`).
 
+## [Unreleased]
+
+### Added
+- `_nwsyntax` (internal): option `keeploops` keeps the caller's own `selfloops` option instead of overwriting it with the property of the network (the property comes back as `netloops`). Used by `nwsbm` multiplex fits.
+
+### Changed
+- `nwinstall_buildplugin.ado`: `files_nwsbm` names `sbm_multidep.inc` (needed by nwsbm 1.3.0).
+
 ## [3.49.0] - 2026-12-07
 
 **Summary.** `nwplot` draws ribbon (chord) diagrams of flows after `circlize::chordDiagram` and `migest::mig_chord`, `nwplotmatrix` colours the blocks of a sociomatrix by a node variable, and colour options accept RGB colours written as `102,194,165`. All changes are additive options; every existing picture and result is unchanged. The core plugin and the Mata library are unchanged, so the model packages need no rebuild.

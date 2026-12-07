@@ -29,7 +29,7 @@ program define nwinstall_buildplugin, rclass
 	local files_nwdynam    "dynam_sim.c"
 	local files_nwrem      "rem_sim.c"
 	local files_nwalaam    "alaam_sim.c"
-	local files_nwsbm      "sbm_vem.c sbm_dyn.inc sbm_multi.inc"
+	local files_nwsbm      "sbm_vem.c sbm_dyn.inc sbm_multi.inc sbm_multidep.inc"
 	local files_nwlsm      "lsm_sim.c ame.h"
 
 	// this computer

@@ -5,7 +5,7 @@
 
 capture program drop _nwsyntax
 program _nwsyntax
-	syntax [anything],[max(integer 1) min(passthru) other(string) nocurrent name(string)]
+	syntax [anything],[max(integer 1) min(passthru) other(string) nocurrent name(string) KEEPLoops]
 	unw_defs
 
 	if "`name'" == "" {
@@ -113,7 +113,9 @@ program _nwsyntax
 	// one Mata statement instead of nine (nwf_syntax_info() in unw_core.do)
 	if "`__nwsx_info'" == "" mata: nwf_syntax_info(`r(id)')
 
-	c_local `other'selfloops "`selfloops'"
+	// keeploops: the caller's own selfloops option is not overwritten; the property of the network comes back as netloops
+	if "`keeploops'" == "" c_local `other'selfloops "`selfloops'"
+	else c_local `other'netloops "`selfloops'"
 	c_local `other'nodes "`nodes'"
 	c_local `other'is2mode "`is2mode'"
 	c_local `other'istemporal "`istemporal'"
