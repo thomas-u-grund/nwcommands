@@ -1,7 +1,7 @@
 capture program drop nwprestige
 program nwprestige, rclass
 	version 12
-	syntax [anything(name=netname)] , GENerate(string) [Type(string) RESCale replace silent]
+	syntax [anything(name=netname)] , GENerate(string) [Type(string) RESCale replace silent force]
 	_nwreservedvar `generate'
 
 	// generate() is required (suite-wide style: a command whose whole purpose is producing a variable has no default name)
@@ -36,6 +36,8 @@ program nwprestige, rclass
 	local __nmiss = r(nmissing)
 	// the dense matrix, the reachability or distance matrix and working copies: about five matrices
 	_nwdenseguard, command(nwprestige) nodes(`nodes') copies(5)
+	// type(eigrow) solves a dense eigenproblem (cubic in the number of nodes; measured seconds at 20,000 nodes)
+	if `__code' == 5 _nwtimeguard, command(nwprestige) nodes(`nodes') model(power) base(25000) exponent(3) `force' alternative(Use {bf:nwpagerank} (damped random walk) or {bf:nwevcent} for a large network.)
 
 	capture confirm variable `generate', exact
 	if _rc == 0 & "`replace'" == "" {

@@ -91,4 +91,10 @@ nwset, mat((1,1,0,0\1,1,1,0\0,1,1,1\0,0,1,1)) name(sl) undirected selfloop
 nwca sl, generate(cas) silent
 nwx_e_assert_close `=r(inertia)' 0.611111111111111 1e-9
 
+* ---- nwprestige, type(eigrow): the time guard refuses 5,000 nodes (a dense eigenproblem); the other types run
+nwclear
+nwrandom 5000, density(0.002) undirected name(bigp)
+capture nwprestige bigp, type(eigrow) generate(zz) silent
+assert _rc == 484
+
 di "test_edge_measures: all checks passed"

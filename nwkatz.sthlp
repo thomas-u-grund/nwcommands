@@ -102,7 +102,7 @@ network has one variable. The walk sum converges for
 with error 498 only when {it:I - alpha*A} is singular. The default
 {opt alpha()} is the {opt walks} default. The unscaled {opt walks} score {it:(I - alpha*A)^-1 * 1} is 1 + {it:alpha} times the unscaled power score: the same ranking for a positive {opt alpha()}, the
 reverse ranking for a negative one, but not the numbers of {cmd:sna}
-or {cmd:igraph}. Tie values are used as weights unless {opt binary} is given.
+or {cmd:igraph}. A network without any tie gives 0 for every node ({cmd:sna::bonpow} gives NaN). Tie values are used as weights unless {opt binary} is given.
 
 
 {title:Network types}

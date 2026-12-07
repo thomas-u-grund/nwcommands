@@ -21,6 +21,7 @@
 [{opt t:ype}({it:type})
 {opt resc:ale}
 {opt replace}
+{opt force}
 {opt silent}]
 
 {synoptset 25 tabbed}{...}
@@ -30,6 +31,7 @@
 {synopt:{opt t:ype}({it:type})}{bf:domain}, {bf:proximity} (the default), {bf:lin}, {bf:indrow} or {bf:eigrow}; see below{p_end}
 {synopt:{opt resc:ale}}divide the scores by their sum, so that they add up to 1{p_end}
 {synopt:{opt replace}}replace an existing variable{p_end}
+{synopt:{opt force}}run {bf:type(eigrow)} although the estimated time is above the limit{p_end}
 {synopt:{opt silent}}suppress the display of results{p_end}
 {synoptline}
 
@@ -85,7 +87,9 @@ values are used as they are, which is not the meaning the measures were built fo
 
 {pstd}
 The calculation uses the dense matrix of the network and its distance matrix (about five {it:n} x {it:n} matrices). The distances
-come from one breadth-first search from every node: a network of 5,000 nodes with 10 ties per node takes about 30 seconds with {bf:domain}, {bf:proximity} or {bf:lin}; {bf:eigrow} solves a dense eigenproblem and takes about 25 seconds at 2,000 nodes. A
+come from one breadth-first search from every node: a network of 5,000 nodes with 10 ties per node takes about 30 seconds with {bf:domain}, {bf:proximity} or {bf:lin}; {bf:eigrow} solves a dense
+eigenproblem and takes about 25 seconds at 2,000 nodes; above about 5,000 nodes it stops at once with error 484 when the estimated time exceeds the limit of the suite, and option {opt force} runs it
+anyway. A
 network whose dense matrices would need more memory than the limit of the suite (12 GB, about 19,000 nodes) is refused
 with error 484. For all commands at network sizes of 1,000 to 100,000 nodes see the web page
 {browse "https://nwcommands.org/nwcommands/size-limits/":How large a network can I analyze?}

@@ -17,7 +17,7 @@ versions follow [Semantic Versioning](https://semver.org/). The model families h
 
 ### Changed
 
-- `nwprestige` (domain, proximity, lin) finds the distances by breadth-first searches over the lists of the ties instead of scanning the dense matrix: 800 nodes with 10 ties per node took 48 seconds, now 0.8; 5,000 nodes about 30 seconds. `nwsummarize, krackhardt` finds the reachability the same way and examines each pair of strong-component classes once in the search for least upper bounds: 400 nodes took 34 seconds, now 0.3; 2,000 nodes about 6 seconds. The numbers are unchanged.
+- `nwprestige` (domain, proximity, lin) finds the distances by breadth-first searches over the lists of the ties instead of scanning the dense matrix: 800 nodes with 10 ties per node took 48 seconds, now 0.8; 5,000 nodes about 30 seconds. `nwsummarize, krackhardt` finds the reachability the same way and examines each pair of strong-component classes once in the search for least upper bounds: 400 nodes took 34 seconds, now 0.3; 2,000 nodes about 6 seconds. The numbers are unchanged. `nwprestige, type(eigrow)` has the new option `force` and a time guard (the dense eigenproblem takes about 25 seconds at 2,000 nodes and grows with the cube): above 5,000 nodes it stops at once with error 484 when the estimate exceeds two minutes. `nwkatz, bonpow` on a network without ties is documented (every score 0; `sna::bonpow` gives NaN).
 
 ## [3.48.0] - 2026-12-07
 
