@@ -53,7 +53,11 @@ says so), all be directed or all undirected, and all be one-mode or all two-mode
 There must be at least two layers.
 
 {pstd}
-The measures are those of the R packages multinet (Magnani, Rossi, Dasgupta; Dickison et al. 2016), multiplex and manynet, and of Battiston, Nicosia and Latora (2014).
+The measures are those of the R package multinet (Dickison, Magnani and Rossi 2016) and of Battiston, Nicosia and Latora (2014), and agree with
+multinet's {cmd:layer_comparison_ml} ({cmd:jaccard.edges}, {cmd:sm.edges}), {cmd:degree_ml}, {cmd:neighborhood_ml}, {cmd:xneighborhood_ml},
+{cmd:relevance_ml}, {cmd:xrelevance_ml}, {cmd:connective_redundancy_ml} and {cmd:flatten_ml} (the {cmd:rule(count)} network has the weights of
+{cmd:flatten_ml(method="weighted")}), and with manynet's {cmd:to_aggregated} (rules max, min and sum are {cmd:union}, {cmd:intersection} and {cmd:sum}).
+multinet's other layer comparisons (actors, triangles, degree distributions) and its degree deviation are not offered here.
 
 {pstd}
 {cmd:nwmultiplex overlap} compares the sets of ties of the layers, for every pair of layers: the number of ties both layers share, the Jaccard index of the two

@@ -5,7 +5,8 @@ do unw_core.do
 * nwmultiplex: layer overlap, correlation, multiplex degree, neighbours and flattening.
 * Part 1: numbers cross-checked against R igraph and sna (the matrices and expected values below were produced
 *         by R; multinet, multiplex and manynet were not installed, so their functions are not what is compared:
-*         the definitions are those of multinet/Battiston et al. written out on igraph objects).
+*         the definitions of multinet/Battiston et al. written out on igraph objects; part 1b: multinet 4.3.4 itself,
+*         cscripts/ref/multiplex_multinet.R; manynet 2.5.0 to_aggregated, cscripts/ref/multiplex_manynet.R).
 * Part 2: hand-computed examples (valued, two-mode, flattening rules) and error paths.
 
 nwclear
@@ -115,7 +116,52 @@ foreach tag in u d {
 	}
 }
 
-* ---- flattening (counts from igraph union / intersection)
+* ---- Part 1b: the same layers in the R package multinet 4.3.4 (layer_comparison_ml jaccard.edges and sm.edges,
+*      degree_ml, neighborhood_ml, xneighborhood_ml, relevance_ml, xrelevance_ml, connective_redundancy_ml, flatten_ml)
+matrix mn_u_jac = (1,0.473684210526316,0.0476190476190476\0.473684210526316,1,0.1\0.0476190476190476,0.1,1)
+matrix mn_u_sm = (1,0.848484848484849,0.696969696969697\0.848484848484849,1,0.727272727272727\0.696969696969697,0.727272727272727,1)
+matrix mn_u_deg = (2,2,1\2,3,2\3,4,3\3,2,0\2,2,1\3,5,1\2,2,0\3,2,1\2,2,0\2,2,1\1,1,3\3,1,3)
+matrix mn_u_degall = (5\7\10\5\5\9\4\6\4\5\5\7)
+matrix mn_u_nb = (3\5\6\3\3\7\2\4\3\4\4\6)
+matrix mn_u_red = (0.4\0.285714285714286\0.4\0.4\0.4\0.222222222222222\0.5\0.333333333333333\0.25\0.2\0.2\0.142857142857143)
+matrix mn_u_xn = (1,0,0\0,1,2\1,1,1\1,0,0\1,1,0\1,3,1\0,0,0\1,0,1\1,1,0\1,1,1\0,0,3\2,0,3)
+matrix mn_u_rel = (0.666666666666667,0.666666666666667,0.333333333333333\0.4,0.6,0.4\0.5,0.666666666666667,0.5\1,0.666666666666667,0\0.666666666666667,0.666666666666667,0.333333333333333\0.428571428571429,0.714285714285714,0.142857142857143\1,1,0\0.75,0.5,0.25\0.666666666666667,0.666666666666667,0\0.5,0.5,0.25\0.25,0.25,0.75\0.5,0.166666666666667,0.5)
+matrix mn_u_xrel = (0.333333333333333,0,0\0,0.2,0.4\0.166666666666667,0.166666666666667,0.166666666666667\0.333333333333333,0,0\0.333333333333333,0.333333333333333,0\0.142857142857143,0.428571428571429,0.142857142857143\0,0,0\0.25,0,0.25\0.333333333333333,0.333333333333333,0\0.25,0.25,0.25\0,0,0.75\0.333333333333333,0,0.5)
+local mn_u_flat_ties 25
+local mn_u_flat_wsum 36
+matrix mn_d_jac = (1,0.463414634146341,0.0555555555555556\0.463414634146341,1,0.0454545454545455\0.0555555555555556,0.0454545454545455,1)
+matrix mn_d_sm = (1,0.833333333333333,0.742424242424242\0.833333333333333,1,0.681818181818182\0.742424242424242,0.681818181818182,1)
+matrix mn_d_deg = (6,7,0\5,3,3\3,5,3\4,7,2\6,8,2\4,7,1\6,6,2\3,4,3\5,6,3\6,7,2\2,4,2\2,4,1)
+matrix mn_d_degall = (13\11\11\13\16\12\14\10\14\15\8\7)
+matrix mn_d_nb = (8\7\7\6\8\8\8\6\9\9\6\4)
+matrix mn_d_red = (0.384615384615385\0.363636363636364\0.363636363636364\0.538461538461538\0.5\0.333333333333333\0.428571428571429\0.4\0.357142857142857\0.4\0.25\0.428571428571429)
+matrix mn_d_xn = (1,2,0\1,1,1\0,2,2\0,2,0\0,1,1\0,3,1\1,1,1\1,2,1\1,1,3\1,2,1\0,2,2\0,1,1)
+matrix mn_d_rel = (0.75,0.875,0\0.714285714285714,0.428571428571429,0.428571428571429\0.428571428571429,0.714285714285714,0.428571428571429\0.666666666666667,0.833333333333333,0.333333333333333\0.75,0.875,0.25\0.5,0.875,0.125\0.75,0.75,0.25\0.5,0.5,0.5\0.555555555555556,0.555555555555556,0.333333333333333\0.666666666666667,0.777777777777778,0.222222222222222\0.333333333333333,0.666666666666667,0.333333333333333\0.5,0.75,0.25)
+matrix mn_d_xrel = (0.125,0.25,0\0.142857142857143,0.142857142857143,0.142857142857143\0,0.285714285714286,0.285714285714286\0,0.333333333333333,0\0,0.125,0.125\0,0.375,0.125\0.125,0.125,0.125\0.166666666666667,0.333333333333333,0.166666666666667\0.111111111111111,0.111111111111111,0.333333333333333\0.111111111111111,0.222222222222222,0.111111111111111\0,0.333333333333333,0.333333333333333\0,0.25,0.25)
+local mn_d_flat_ties 51
+local mn_d_flat_wsum 72
+foreach tag in u d {
+	assert mreldif(r_`tag'_jac, mn_`tag'_jac) < 1e-12
+	assert mreldif(r_`tag'_sm, mn_`tag'_sm) < 1e-12
+	clear
+	nwmultiplex degree l`tag'1 l`tag'2 l`tag'3, generate(mg)
+	nwmultiplex neighbors l`tag'1 l`tag'2 l`tag'3, generate(mh)
+	forvalues v = 1/12 {
+		forvalues k = 1/3 {
+			assert mg_deg`k'[`v'] == mn_`tag'_deg[`v', `k']
+			assert mh_x`k'[`v'] == mn_`tag'_xn[`v', `k']
+			assert reldif(mh_rel`k'[`v'], mn_`tag'_rel[`v', `k']) < 1e-12
+			assert reldif(mh_xrel`k'[`v'], mn_`tag'_xrel[`v', `k']) < 1e-12
+		}
+		assert mg_degall[`v'] == mn_`tag'_degall[`v', 1]
+		assert mh_nbrs[`v'] == mn_`tag'_nb[`v', 1]
+		assert reldif(mh_redund[`v'], mn_`tag'_red[`v', 1]) < 1e-12
+	}
+	nwmultiplex flatten l`tag'1 l`tag'2 l`tag'3, name(mf`tag')
+	assert r(ties) == `mn_`tag'_flat_ties'
+}
+
+* ---- flattening (counts from igraph union / intersection; manynet to_aggregated gives 25 ties for rule max, 1 for min and weights summing to 36 for sum on the undirected layers)
 foreach tag in u d {
 	nwmultiplex flatten l`tag'1 l`tag'2 l`tag'3, name(fu`tag')
 	local want : copy local `tag'_flat_ties
