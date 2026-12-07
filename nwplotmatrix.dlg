@@ -61,13 +61,94 @@ BEGIN
   BUTTON bu_col 30 100 170 ., label("Change patch colors") onpush(program patches_getColorOptions)
   TEXT tx_back 30 130 75 ., label("Background:")
   TEXT tx_line 30 150 75 ., label("Line:")
-  COMBOBOX cb_back	105 130 100 	., dropdownlist contents(colors) 
-  COMBOBOX cb_line 105	150	100	., dropdownlist contents(colors) 
+  COMBOBOX cb_back	105 130 100 	., dropdown contents(colors) 
+  COMBOBOX cb_line 105	150	100	., dropdown contents(colors) 
   
   CHECKBOX cx_tie 10 210 100 ., label("Tie values") option(tievalue) onclickon(main.bu_tie.show) onclickoff(main.bu_tie.hide)
   BUTTON bu_tie 110 210 100 ., label("Properties") onpush(program ties_getOptions)
 END
 
+
+DIALOG blocks, tabtitle("Blocks")
+BEGIN
+  GROUPBOX gb_blk 10 10 420 215, label("Cells coloured by blocks (blockcolor); not with Group by on the Network tab")
+  CHECKBOX cx_block 20 30 150 ., label("Color blocks of:") onclickon(script blkOn) onclickoff(script blkOff)
+  VARNAME vr_blockvar 175 30 120 ., label("BlockVar")
+  TEXT tx_mixed 20 60 150 ., label("Color between blocks:")
+  COMBOBOX cb_mixed 175 60 100 ., dropdown contents(colors) nomem
+  TEXT tx_levels 20 85 150 ., label("Intensity steps (2-60):")
+  EDIT ed_levels 175 85 60 ., nomem
+  TEXT tx_minint 20 110 150 ., label("Smallest intensity (0-1):")
+  EDIT ed_minint 175 110 60 ., nomem
+  CHECKBOX cx_grid 20 140 150 ., label("Grid lines (grid)") onclickon(script blkGridOn) onclickoff(script blkGridOff)
+  TEXT tx_gridopt 20 165 150 ., label("Grid line options:")
+  EDIT ed_gridopt 175 165 220 ., nomem
+  TEXT tx_xangle 20 190 150 ., label("Angle of x labels:")
+  EDIT ed_xangle 175 190 60 ., nomem
+  TEXT tx_labsize 250 190 80 ., label("Label size:")
+  COMBOBOX cb_labsize 330 190 90 ., dropdownlist contents(labsizes)
+END
+
+SCRIPT blkOn
+BEGIN
+	blocks.vr_blockvar.enable
+	blocks.tx_mixed.enable
+	blocks.cb_mixed.enable
+	blocks.tx_levels.enable
+	blocks.ed_levels.enable
+	blocks.tx_minint.enable
+	blocks.ed_minint.enable
+	blocks.cx_grid.enable
+	blocks.tx_xangle.enable
+	blocks.ed_xangle.enable
+	blocks.tx_labsize.enable
+	blocks.cb_labsize.enable
+END
+
+SCRIPT blkOff
+BEGIN
+	blocks.vr_blockvar.disable
+	blocks.tx_mixed.disable
+	blocks.cb_mixed.disable
+	blocks.tx_levels.disable
+	blocks.ed_levels.disable
+	blocks.tx_minint.disable
+	blocks.ed_minint.disable
+	blocks.cx_grid.disable
+	blocks.tx_gridopt.disable
+	blocks.ed_gridopt.disable
+	blocks.tx_xangle.disable
+	blocks.ed_xangle.disable
+	blocks.tx_labsize.disable
+	blocks.cb_labsize.disable
+END
+
+SCRIPT blkGridOn
+BEGIN
+	blocks.tx_gridopt.enable
+	blocks.ed_gridopt.enable
+END
+
+SCRIPT blkGridOff
+BEGIN
+	blocks.tx_gridopt.disable
+	blocks.ed_gridopt.disable
+END
+
+SCRIPT POSTINIT
+BEGIN
+	script blkOff
+END
+
+LIST labsizes
+BEGIN
+	" "
+	tiny
+	vsmall
+	small
+	medsmall
+	medium
+END
 
 DIALOG output, tabtitle("Save/export")
 BEGIN
@@ -136,6 +217,35 @@ BEGIN
 	}
 END
 
+PROGRAM get_blockOptions
+BEGIN
+	if blocks.cx_block {
+		require blocks.vr_blockvar
+		put " blockcolor(" blocks.vr_blockvar ")"
+		if blocks.cb_mixed {
+			put " mixedcolor(" blocks.cb_mixed ")"
+		}
+		if blocks.ed_levels {
+			put " levels(" blocks.ed_levels ")"
+		}
+		if blocks.ed_minint {
+			put " minintensity(" blocks.ed_minint ")"
+		}
+		if blocks.cx_grid {
+			put " grid"
+			if blocks.ed_gridopt {
+				put " gridopt(" blocks.ed_gridopt ")"
+			}
+		}
+		if blocks.ed_xangle {
+			put " xangle(" blocks.ed_xangle ")"
+		}
+		if blocks.cb_labsize.isneq(" ") {
+			put " labsize(" blocks.cb_labsize ")"
+		}
+	}
+END
+
 PROGRAM main_outputLabels
 BEGIN
 	if main.rb_addnet {
@@ -164,6 +274,7 @@ BEGIN
 		optionarg output.fi_export
 		put " " /program get_patchesOptions
 		put " " /program get_tieOptions
+		put " " /program get_blockOptions
 		put " " /program gr_yaxis_output
 		put " " /program gr_xaxis_output
 		put " " /program gr_titles_output
