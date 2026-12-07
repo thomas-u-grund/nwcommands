@@ -4,6 +4,15 @@ All notable changes to the nwcommands core package. The format follows [Keep a C
 versions follow [Semantic Versioning](https://semver.org/). The model families have their own packages and changelogs
 (`nwsaom`, `nwergm`, `nwdynam`, `nwrem`, `nwalaam`, `nwsbm`, `nwlsm`).
 
+## [Unreleased]
+
+### Added
+
+- `nwplot, layout(chord, ribbons)`: ribbon diagram of flows (Abel and Sander 2014 style). Nodes are arc segments as wide as their total flow, grouped with `group()` and separated by `gap()` / `sgap()`; ties are tapered ribbons as wide as the tie value at both ends, coloured by origin, target or group (`ribboncolor()`), transparent (`ribbonalpha()`), with the direction shown by an offset or arrowheads (`direction()`). Further options: `minflow()`, `start()`, `ringwidth()`, `sortflow`, `outertrack`, `noshades`, `nogrouplabels`, `palette()`. Labels are radial and flipped on the left half, group names stand in the group colour. Returns `r(sectors)`, `r(ribbonlist)`, `r(scale)`, `r(ribbons)`, `r(canvas)`. Checked against `circlize`: sector angles agree to 5e-13, the 66 ribbon end positions exactly, and the ribbon polygons of `circos.link()` to 2e-15. Without `ribbons` every picture is unchanged.
+- `nwplotmatrix, blockcolor()`: sociomatrix with cells coloured by blocks of a node variable, intensity growing with the tie value; options `mixedcolor()`, `levels()`, `minintensity()`, `grid`, `gridopt()`, `xangle()`, `labsize()`. All other pictures are unchanged.
+- `nwplot`: a colour written as three numbers with commas (`102,194,165`) is accepted in `colorpalette()` and the other colour options, so RGB colours work in node palettes.
+- Tests `test_nwplot_ribbons` and `test_nwplotmatrix_block`; example figures and their do-file in `website/assets/images/figure-styles/`.
+
 ## [3.48.0] - 2026-12-07
 
 **Summary.** Two new commands, four new layouts and edge bundling for `nwplot`, and a round of edge-case testing of the existing commands. `nwtpath` describes temporal networks (time-respecting paths, reachable sets, temporal closeness and betweenness, tie durations; checked against the R package tsna). `nwmultiplex` measures multilayer networks (overlap, multiplex degree, exclusive neighbours, layer correlation, aggregated network; checked against multinet). `nwplot` has the layouts stress, arc, chord and hive (after graphlayouts and ggraph), automatic sizes for large networks and force-directed edge bundling (after edgebundle) that runs in a new native kernel of the core plugin. The edge testing of the import and export formats, the centrality, ego, multilayer and temporal commands fixed a number of errors; a few results of commands released earlier change (list below). The core plugin is generation 15: install the package again with `nwinstall`. The Mata library is unchanged, so the model packages need no rebuild.
