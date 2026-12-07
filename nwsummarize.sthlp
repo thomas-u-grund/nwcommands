@@ -22,6 +22,7 @@
 {opt detail}
 {opt krack:hardt}
 {cmd:save(}{it:filename}[{cmd:, replace}]{cmd:)}
+{opt force}
 {opt silent}
 ]
 
@@ -34,6 +35,7 @@
 displayed as n/a for an undirected network (the stored {cmd:r(reciprocity)} is unchanged){p_end}
 {synopt:{opt krack:hardt}}Calculate Krackhardt's measures of hierarchy: connectedness, hierarchy, efficiency and LUBness (directed network; see below){p_end}
 {synopt:{cmd:save(}{it:filename}[{cmd:, replace}]{cmd:)}}Save the network measures in a Stata data set, one observation per network; an existing file is replaced (with or without {cmd:replace}){p_end}
+{synopt:{opt force}}With {opt krackhardt}: run although the estimated time is above the limit{p_end}
 {synopt:{opt silent}}Compute and return results without displaying anything{p_end}
 {synoptline}
 {p2colreset}{...}
@@ -104,7 +106,11 @@ Counts, minimum, maximum and density of a network held as stored ties are read f
 
 {pstd}
 {opt krackhardt} uses the dense matrix of the network and its reachability matrix (about five {it:n} x {it:n} matrices), and the search for least
-upper bounds takes time of the order of {it:n}^4 in the worst case. A network whose dense matrices would need more memory than the limit of the suite
+upper bounds takes time of the order of {it:n}^4 in the worst case, when almost no two nodes reach each other (a pure hierarchy of several thousand nodes); a network of 2,000 nodes
+with 10 ties per node takes about 5 seconds, one of 5,000 nodes about 30 seconds and one of
+10,000 nodes with 5 ties per node about 80 seconds. A sparse directed network has many groups of nodes that reach each other and takes much longer (1,000 nodes with 2 ties per
+node: 70 seconds, 2,000 nodes: about 20 minutes); the command estimates the time and stops at once with error 484 when it is more than 2 minutes, and option {opt force} runs it
+anyway. A network whose dense matrices would need more memory than the limit of the suite
 (12 GB, about 19,000 nodes) is refused with error 484. For all commands at network sizes of 1,000 to 100,000 nodes see the web page
 {browse "https://nwcommands.org/nwcommands/size-limits/":How large a network can I analyze?}
 

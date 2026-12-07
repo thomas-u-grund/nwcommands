@@ -12,6 +12,11 @@ program nwmixing
 	// tie counts) - a real feature addition, not a bug fix, and out of
 	// scope for this pass.
 	syntax [anything(name=netname)] , attribute(varname) [eiplot eiplotoptions(string) plot plotoptions(string) permutations(integer 100) save(string) NAME(string) SAVing(string asis) EXPort(string asis) INDex(string) GENerate(name) replace * ]
+	_nwreservedvar `generate'
+	if "`generate'" != "" & "`generate'" == "`attribute'" {
+		di "{err}{p 0 0 2}generate() cannot be the attribute {bf:`attribute'}: the scores would replace the variable they are calculated from.{p_end}"
+		exit 198
+	}
 	// name(), saving() and export() of the two pictures (plot: name_plot, eiplot: name_eiplot); the pictures stay unnamed when none of the three is given
 	local __uname `"`name'"'
 	_nw_gfinish check, plot(`plot'`eiplot') name(`name') saving(`saving') export(`export') default(mixing) cmd(nwmixing)
@@ -142,6 +147,12 @@ program nwmixing
 	}
 	if `__nwmix_nmiss' > 0 {
 		di "{txt}{p 4 4 2}(`__nwmix_nmiss' missing ties treated as 0){p_end}"
+	}
+	// a network without any tie (or whose every tie has a node with a missing attribute) has no mixing table and no E-I index
+	qui count if `netname' != 0 & `netname' != .
+	if r(N) == 0 {
+		di "{err}{p 0 0 2}Network {bf:`netname'} has no ties between nodes with a non-missing {bf:`attribute'}: the mixing table and the E-I index are not defined.{p_end}"
+		exit 2000
 	}
 	tempname tableres tablecol tablerow
 	// tab cuts value labels at 9 characters, so with no tab options the table is printed by hand below

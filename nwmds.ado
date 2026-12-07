@@ -109,7 +109,7 @@ program nwmds, rclass
 		}
 		matrix list `__sc', noheader format(%9.4f)
 		qui nwcurrent `netname'
-		noi sum `generate'1-`generate'`__k'
+		if `__k' >= 1 noi sum `generate'1-`generate'`__k'
 		noi di " "
 	}
 end
@@ -126,19 +126,20 @@ mata:
 	largest absolute value is positive. Results are left in Stata scalars and matrices (__nw_mds_*) and in the Mata
 	globals __nw_mds_pts; nw_mds_store() writes the coordinates into the variables.
 */
-void nw_mds_run(real matrix X, string scalar type, real scalar dim)
+void nw_mds_run(real matrix Xin, string scalar type, real scalar dim)
 {
 	external real matrix __nw_mds_pts
 	real scalar n, i, mx, k1, gof1, gof2, stress, sym, neg
-	real matrix D, D2, B, V, P, Dh
+	real matrix X, D, D2, B, V, P, Dh
 	real colvector L, ord, pos, s
 	real matrix off
 	real rowvector cm
 
-	n = rows(X)
+	n = rows(Xin)
 	st_numscalar("__nw_mds_err", 0)
 	// the diagonal (stored as missing in a network without self-loops) plays no part: it is 0 in the dissimilarities
-	X = J(n, n, 0) :+ X
+	// Mata passes the argument by reference: work on a copy, the matrix of the network must not change
+	X = J(n, n, 0) :+ Xin
 	_diag(X, 0)
 	if (any(X :>= .)) {
 		st_numscalar("__nw_mds_err", 1)
@@ -197,7 +198,9 @@ void nw_mds_run(real matrix X, string scalar type, real scalar dim)
 	st_numscalar("__nw_mds_sym", sym)
 	st_numscalar("__nw_mds_neg", neg)
 	st_matrix("__nw_mds_eig", L')
-	st_matrix("__nw_mds_ev", (pos, pos :/ sum(pos)))
+	// no positive eigenvalue (all dissimilarities equal to 0): one row of missing values, a matrix cannot have no rows
+	if (rows(pos) == 0) st_matrix("__nw_mds_ev", (., .))
+	else st_matrix("__nw_mds_ev", (pos, pos :/ sum(pos)))
 	__nw_mds_pts = P
 }
 
