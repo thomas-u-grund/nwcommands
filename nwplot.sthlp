@@ -188,7 +188,8 @@ file with the outline coordinates in {bf:_X} and {bf:_Y} (the {bf:*_shp.dta} fil
 {p2col:{opth axes(varname)}}only relevant for (and required by) layout = hive; takes one variable; the node variable that assigns each node to an axis, one axis per value{p_end}
 {p2col:{opth sort(varname)}}only relevant for layout = arc, chord and hive; takes one variable; order the nodes along the line, the circle or the axis by this node variable (ties by node number); default: the order of the nodes{p_end}
 {p2col:{opt tol(#)}}only relevant for layout = stress; the iterations stop when the relative change of the stress is below {it:#}; default 0.0001{p_end}
-{p2col:{opt packing(default|square)}}only for layout = stress; how the components of a network that is not connected are placed: {cmd:default} in rows of width 30 as {cmd:graphlayouts} (wide and low), {cmd:square} in rows of about the width of a square of the total area{p_end}
+{p2col:{opt packing(default|square)}}only for layout = stress; how the components of a network that is not connected are placed: {cmd:default} in rows of width 30 as {cmd:graphlayouts} (wide and low), {cmd:square} in rows of about the
+width of a square of the total area{p_end}
 {p2col:{opt alllabels}}only for layout = hive with {opt label()}; keep the label of every node (default: on a crowded axis only every second, third, ... node keeps its label){p_end}
 {p2col:{opt sameaxis}}only for layout = hive; draw ties between two nodes of one axis as straight lines (default: leave them out){p_end}
 
@@ -613,13 +614,15 @@ square of the number of nodes: about 8 seconds for 1,000 nodes and 30 seconds fo
 layout {cmd:linear} and {cmd:geom_edge_arc()}: a cubic curve whose two control points stand at half the length of the tie, at a right angle to it. A tie of an undirected
 network is drawn once above the line; a tie of a directed network runs above the line when it points to the right and below it when it points to the left. The line is
 moved to the lower (upper) edge of the picture when every arc is above (below) it; the arcs are then stretched upwards (half ellipses) so that the picture is filled, unless {opt aspectratio()} is given.
-With {opt label()} the labels run downward from the nodes, each ending (right-aligned) just below its node ({cmd:mlabangle(90) mlabposition(7) mlabgap(1)}), which keeps neighbouring labels apart, and the line is raised according to the length of the longest label (a label of more than 20 characters is cut at 20);
+With {opt label()} the labels run downward from the nodes, each ending (right-aligned) just below its node ({cmd:mlabangle(90) mlabposition(7) mlabgap(1)}), which keeps neighbouring labels apart, and the line is raised according to the
+length of the longest label (a label of more than 20 characters is cut at 20);
 {cmd:labelopt(mlabangle(0) mlabposition(12))} (or any other {cmd:mlabangle()} and {cmd:mlabposition()}) overrides this.
 
 {phang}
 {cmd:layout(chord)} puts the nodes on a circle, starting at the top and going clockwise, in the order of {opt sort()}, and draws each tie as a curve pulled towards the centre,
 as {cmd:ggraph} with layout {cmd:linear} and {cmd:circular = TRUE} and {cmd:geom_edge_arc()}. Ties are not bundled and the nodes have no widths, so this is the arc-style circular
-network that {cmd:ggraph} calls a chord diagram, not a ribbon diagram with sectors. With {opt label()} the labels stand outside the circle, each on the side of its node (at the clock position of its angle, as {cmd:ggraph}'s radial labels without rotation), and the picture leaves room for the longest label (up to 20 characters); {opt labelopt(mlabposition())} overrides this.
+network that {cmd:ggraph} calls a chord diagram, not a ribbon diagram with sectors. With {opt label()} the labels stand outside the circle, each on the side of its node (at the clock position of its angle, as {cmd:ggraph}'s radial labels
+without rotation), and the picture leaves room for the longest label (up to 20 characters); {opt labelopt(mlabposition())} overrides this.
 
 {phang}
 {cmd:layout(hive, axes(}{it:varname}{cmd:))} makes one axis per value of {it:varname}, in the order of the values, spread evenly over the circle; the first axis points up and
@@ -661,7 +664,9 @@ number of points per cycle, 2), {opt s()} (initial step size, 0.04), {opt i(#)} 
 multiplied before bundling; a larger factor weakens the attraction relative to the distances. {opt save(filename)} writes the bundled ties to a dataset with one row per
 point (tie, from, to, point, x, y). A tie of length zero (both nodes at one position) and a tie of a node without coordinates take no part in the bundling (R computes NaN for them);
 with {cmd:layout(arc)} all ties lie on the line of the nodes, so bundling shows nothing and nwplot says so. The time grows with the square of the number of ties (the compatibility of
-every pair of ties is computed, and the attraction acts between all compatible pairs). The computation runs in the compiled plugin of the core (install it with {help nwinstall}; a plugin that is older than this version of nwcommands stops with a message that says so): on a circle layout about 2 seconds for 5,000 ties and 30 seconds for 21,000 ties. Without any plugin for the platform, the same computation runs in Mata and is much slower (about 50 seconds for 5,000 ties and 15 minutes for 21,000 ties). For networks with many thousand ties bundle a subset ({opt if}, {opt in}) or raise {cmd:compatibility_threshold()}.
+every pair of ties is computed, and the attraction acts between all compatible pairs). The computation runs in the compiled plugin of the core (install it with {help nwinstall}; a plugin that is older than this version of nwcommands stops
+with a message that says so): on a circle layout about 2 seconds for 5,000 ties and 30 seconds for 21,000 ties. Without any plugin for the platform, the same computation runs in Mata and is much slower (about 50 seconds for 5,000 ties and
+15 minutes for 21,000 ties). For networks with many thousand ties bundle a subset ({opt if}, {opt in}) or raise {cmd:compatibility_threshold()}.
 
 {pstd}
 With the same coordinates, parameters and tie order, the points equal those of {cmd:edge_bundle_force()} (differences below 1e-6). Differences from R: the coordinates are

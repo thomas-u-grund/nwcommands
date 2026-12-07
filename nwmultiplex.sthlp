@@ -85,7 +85,8 @@ For directed layers {opt mode(all)} (default) counts ties sent plus ties receive
 0 for a node without ties, as in multinet),
 {it:stem}{cmd:_x1}, {it:stem}{cmd:_x2}, ... (the exclusive neighbours of each layer: nodes that are neighbours in that layer and in no other),
 {it:stem}{cmd:_rel1}, ... (the relevance of each layer: its neighbours divided by {it:stem}{cmd:_nbrs}) and
-{it:stem}{cmd:_xrel1}, ... (the exclusive relevance: the exclusive neighbours of the layer divided by {it:stem}{cmd:_nbrs}). For a node without ties {it:stem}{cmd:_redund}, {it:stem}{cmd:_rel1}, ... and {it:stem}{cmd:_xrel1}, ... are 0, as in multinet. The numbers 1, 2, ... are the positions of the layers in the {it:netlist}.
+{it:stem}{cmd:_xrel1}, ... (the exclusive relevance: the exclusive neighbours of the layer divided by {it:stem}{cmd:_nbrs}). For a node without ties {it:stem}{cmd:_redund}, {it:stem}{cmd:_rel1}, ... and {it:stem}{cmd:_xrel1}, ... are 0, as
+in multinet. The numbers 1, 2, ... are the positions of the layers in the {it:netlist}.
 The new variables go on the rows of the first layer's nodes, as for the other commands that create node variables.
 
 {pstd}

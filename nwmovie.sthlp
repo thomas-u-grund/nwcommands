@@ -48,7 +48,8 @@ file without opening the interactive view; the format follows the extension: {bf
 {synopt:{opt replace}}overwrite an existing {opt export()} file; also write over an {opt fname()} page that {cmd:nwmovie} did not write{p_end}
 {synopt:{opth time:out(int)}}with {opt export()}: seconds to wait for the file; default 600{p_end}
 {synopt:{opt layout}({it:{help nwplot##layout_options:layout}})}{bf:panel mode}: layout algorithm - see {help nwplot}'s own {opt layout()}; any value other than the {bf:kk} default disables the per-wave
-transitioning below and falls back to {opt fixedlayout}'s one-shared-layout behavior, since only {bf:kk} has a "warm start" to relax from. With the layouts {bf:stress}, {bf:arc}, {bf:chord} and {bf:hive} the movie takes the node positions only: its ties are always straight lines, never arcs, curves or bundles{p_end}
+transitioning below and falls back to {opt fixedlayout}'s one-shared-layout behavior, since only {bf:kk} has a "warm start" to relax from. With the layouts {bf:stress}, {bf:arc}, {bf:chord} and {bf:hive} the movie takes the node positions
+only: its ties are always straight lines, never arcs, curves or bundles{p_end}
 {synopt:{opt fixedlayout}}{bf:panel mode}: compute one node layout, on the first network only, and reuse it unchanged for every wave, instead of the default per-wave transitioning layout (see
 Description below){p_end}
 {synopt:{opt binary}}{bf:panel mode}: passed on to {help nwplot}: ignore the tie values (no value widths, and the layouts of valued networks are those of unvalued networks){p_end}
