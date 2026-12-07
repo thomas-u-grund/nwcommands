@@ -104,7 +104,8 @@ Counts, minimum, maximum and density of a network held as stored ties are read f
 
 {pstd}
 {opt krackhardt} uses the dense matrix of the network and its reachability matrix (about five {it:n} x {it:n} matrices), and the search for least
-upper bounds takes time of the order of {it:n}^4 in the worst case, when almost no two nodes reach each other (a pure hierarchy of several thousand nodes); a network of 2,000 nodes with 10 ties per node takes about 6 seconds. A network whose dense matrices would need more memory than the limit of the suite
+upper bounds takes time of the order of {it:n}^4 in the worst case, when almost no two nodes reach each other (a pure hierarchy of several thousand nodes); a network of 2,000 nodes with 10 ties per
+node takes about 6 seconds. A network whose dense matrices would need more memory than the limit of the suite
 (12 GB, about 19,000 nodes) is refused with error 484. For all commands at network sizes of 1,000 to 100,000 nodes see the web page
 {browse "https://nwcommands.org/nwcommands/size-limits/":How large a network can I analyze?}
 
