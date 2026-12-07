@@ -6,6 +6,17 @@ versions follow [Semantic Versioning](https://semver.org/). The model families h
 
 ## [Unreleased]
 
+### Fixed
+
+- `nwdiffuse simulate`, `model(sir)` and `model(sis)` with one network: the ties are read from the stored tie list instead of an n x n matrix. The time grew with the square of the number of nodes (4,000 nodes, 10 runs of 30 steps: 19 s, now 0.3 s) and networks of tens of thousands of nodes did not fit in memory. Results are identical for the same `seed()` (tested against the matrix route). With one network for each step the matrix route is still used.
+- `nwdiffuse simulate`: `seed()` must be a whole number (an invalid value is an error); the note on `valued` with `sir` and `sis` says that the tie values are ignored there.
+- `nwfromego`: a tie with the value 0 is no tie and is not counted in `r(aaties)` (the network already had no such tie); node names that are equal after the replacement of characters (ids `a b` and `a_b`) keep their readable names with `_1`, `_2` added (before, all nodes were named `n1`, `n2`, ...).
+- `nwupdate`: the summary of a release is shown in full when it contains double quotes (it was cut at the first quote, as in the notes of 3.47.1 and 3.43.0), and a summary with a backtick or a dollar sign is shown as it is; a byte order mark at the start of the release list no longer hides the first release.
+
+### Added
+
+- `tools/check_build_lists.py`: checks that the source lists of `nwinstall, buildplugin` and of the package files contain every file that the plugin sources include (`#include "..."`, recursively). Tests: `cscripts/test_edge_diffuse.do`, `test_edge_fromego.do`, `test_edge_update.do`.
+
 ## [3.48.0] - 2026-12-07
 
 **Summary.** Two new commands and four new layouts. `nwtpath` describes temporal networks (time-respecting paths, reachable sets, temporal closeness and betweenness, tie durations; checked against the R package tsna) and runs in the native plugin (generation 14, so install the package again with `nwinstall`). `nwmultiplex` measures multilayer networks (overlap, multiplex degree, exclusive neighbours, layer correlation, aggregated network; checked against multinet). `nwplot` has the layouts stress, arc, chord and hive and edge bundling (after graphlayouts, ggraph and edgebundle). Purely additive: no existing command, option or result changes. The Mata library is unchanged, so the model packages need no rebuild.

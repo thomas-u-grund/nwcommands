@@ -157,7 +157,8 @@ end
 capture program drop _nwdiffuse_notes
 program _nwdiffuse_notes
 	syntax [anything(name=netlist)] [, V(integer 0) OUT(integer 1) S(integer 0)]
-	local __optv = cond(`v', "valued", "")
+	// v(2): option valued given with model(sir) or model(sis), which read every tie as 1
+	local __optv = cond(`v' == 1, "valued", "")
 	local __opti = cond(`out', "", "incoming")
 	local __opts = cond(`s', "self", "")
 	if "`netlist'" == "" {
@@ -192,7 +193,10 @@ program _nwdiffuse_notes
 	else {
 		di "{txt}{p 2 2 2}(undirected network){p_end}"
 	}
-	if `anyval' & "`__optv'" == "" {
+	if `anyval' & "`__optv'" == "" & `v' == 2 {
+		di "{txt}{p 2 2 2}(valued network: tie values ignored, every tie counts as 1; {bf:valued} has no effect with sir and sis){p_end}"
+	}
+	else if `anyval' & "`__optv'" == "" {
 		di "{txt}{p 2 2 2}(valued network: tie values ignored, every tie counts as 1; option {bf:valued} weights by the tie values){p_end}"
 	}
 	if `anyval' & "`__optv'" != "" {
@@ -534,7 +538,7 @@ program nwdiffuse_simulate, rclass
 	}
 	syntax [anything(name=netlist)] , Model(string) GENerate(string) [PRob(real -1) THReshold(real -1) ///
 		THRESHOLDVar(varname numeric) NSeeds(integer 0) SEEDVar(varname numeric) SPont(real 0) STEPs(integer 20) ///
-		SEED(integer -1) valued incoming self replace ///
+		SEED(string) valued incoming self replace ///
 		BEta(real -1) GAmma(real -1) RECovery(string) STATE(string) REPs(integer 1) ///
 		PLOT NAME(string) SAVing(string asis) EXPort(string asis) *]
 	if !inlist("`model'", "cascade", "threshold", "fraction", "sir", "sis") {
@@ -695,6 +699,10 @@ program nwdiffuse_simulate, rclass
 	}
 	else mata: __nwdif_x = J(`n', 1, `=cond(`threshold' > 0, `threshold', 1)')
 	mata: __nwdif_G = J(`n', 0, .)
+	// one network and model(sir) or model(sis): the ties are read from the stored tie list (no n x n matrix), so that
+	// networks of tens of thousands of nodes can be simulated; the random numbers drawn are the same as with the matrix
+	local sparse = (`epi' & `k' == 1)
+	mata: __nwdif_ptr = J(0, 1, .); __nwdif_src = J(0, 1, .)
 	foreach nm of local names {
 		_nwsyntax `nm', max(1)
 		_nw2guard `nm', cmd(nwdiffuse)
@@ -702,10 +710,15 @@ program nwdiffuse_simulate, rclass
 			di "{err}The networks have different numbers of nodes."
 			exit 198
 		}
-		nwtomatafast `nm'
-		mata: __nwdif_G = __nwdif_G, nw_dif_clean(`r(mata)', `n', `vflag', `oflag', `sflag')
+		if `sparse' {
+			mata: st_local("neg", strofreal(nw_dif_edges(`netobj'->edgelist(), `n', `oflag', `sflag')))
+		}
+		else {
+			nwtomatafast `nm'
+			mata: __nwdif_G = __nwdif_G, nw_dif_clean(`r(mata)', `n', `vflag', `oflag', `sflag')
+		}
 	}
-	mata: st_local("neg", strofreal(min(__nwdif_G) < 0))
+	if !`sparse' mata: st_local("neg", strofreal(min(__nwdif_G) < 0))
 	if `neg' {
 		di "{err}Negative tie values are not allowed."
 		exit 198
@@ -721,7 +734,13 @@ program nwdiffuse_simulate, rclass
 			exit 198
 		}
 	}
-	if `seed' >= 0 set seed `seed'
+	if "`seed'" != "" {
+		capture set seed `seed'
+		if _rc {
+			di "{err}seed() must be a whole number from 0 to 2147483647."
+			exit 198
+		}
+	}
 	if `nseeds' > 0 mata: `S'[order((runiform(`n', 1), (1::`n')), (1, 2))[1::`nseeds']] = J(`nseeds', 1, 1)
 	if `epi' {
 		mata: __nwdif_RS = J(`reps', `steps' + 1, .); __nwdif_RI = __nwdif_RS; __nwdif_RR = __nwdif_RS; __nwdif_RF = J(`reps', 2, .)
@@ -730,7 +749,7 @@ program nwdiffuse_simulate, rclass
 				mata: `S' = J(`n', 1, 0)
 				mata: `S'[order((runiform(`n', 1), (1::`n')), (1, 2))[1::`nseeds']] = J(`nseeds', 1, 1)
 			}
-			mata: __nwdif_ep = nw_dif_epidemic(__nwdif_G, `n', "`model'", `beta', `gamma', `S', `spont', `steps')
+			mata: __nwdif_ep = nw_dif_epidemic(__nwdif_G, __nwdif_src, __nwdif_ptr, `n', "`model'", `beta', `gamma', `S', `spont', `steps')
 			mata: nw_dif_epistore(__nwdif_ep, `__rr')
 		}
 		mata: mata drop `S'
@@ -839,7 +858,7 @@ program nwdiffuse_simulate, rclass
 		}
 	}
 	else label variable `generate' "Simulated period of adoption (seeds: 1)"
-	_nwdiffuse_notes `netlist', v(`vflag') out(`oflag') s(`sflag')
+	_nwdiffuse_notes `netlist', v(`=`vflag' * (1 + `epi')') out(`oflag') s(`sflag')
 	quietly summarize `generate'
 	local nad = r(N)
 	local last = r(max)
@@ -876,7 +895,7 @@ program nwdiffuse_simulate, rclass
 end
 
 capture mata: mata drop nw_dif_clean() nw_dif_toafromcum() nw_dif_cum() nw_dif_expo() nw_dif_atadoption()
-capture mata: mata drop nw_dif_curve() nw_dif_long() nw_dif_simulate() nw_dif_slice() nw_dif_epidemic() nw_dif_epistore() nw_dif_epiband()
+capture mata: mata drop nw_dif_curve() nw_dif_long() nw_dif_simulate() nw_dif_slice() nw_dif_epidemic() nw_dif_epistore() nw_dif_epiband() nw_dif_edges() nw_dif_spcount()
 mata:
 // influence matrix B: B[i,j] is the weight with which the behaviour of j reaches i (outgoing: the ties of i)
 real matrix nw_dif_clean(real matrix A0, real scalar n, real scalar valued, real scalar outgoing, real scalar self)
@@ -1037,10 +1056,48 @@ real colvector nw_dif_simulate(real matrix G, real scalar n, string scalar model
 	return(toa)
 }
 
+// the ties of one network as arrays for the epidemic: src holds, for each tie, the node whose state reaches the other end, and the ties
+// are sorted by the node that is reached; ptr[i]..ptr[i+1]-1 are the entries of node i (ptr has n+1 rows, never empty). Returns 1 if a
+// tie value is negative (self-loops are dropped unless self; missing and 0 are no ties, as in nw_dif_clean).
+real scalar nw_dif_edges(real matrix E, real scalar n, real scalar outgoing, real scalar self)
+{
+	external real matrix __nwdif_ptr, __nwdif_src
+	real colvector r, c, o
+	real scalar k, m, i
+	if (rows(E) > 0) E = select(E, E[., 3] :< . :& E[., 3] :!= 0 :& (self :| E[., 1] :!= E[., 2]))
+	m = rows(E)
+	if (m > 0) if (min(E[., 3]) < 0) return(1)
+	// node i is reached from j when i has a tie to j (outgoing), or from the nodes that send a tie to it (incoming)
+	if (m > 0) {
+		r = (outgoing ? E[., 1] : E[., 2])
+		c = (outgoing ? E[., 2] : E[., 1])
+		o = order(r, 1)
+		r = r[o]
+		__nwdif_src = c[o]
+	}
+	else {
+		r = J(0, 1, .)
+		__nwdif_src = J(0, 1, .)
+	}
+	__nwdif_ptr = J(n + 1, 1, m + 1)
+	for (k = m; k >= 1; k--) __nwdif_ptr[r[k]] = k
+	for (i = n; i >= 1; i--) if (__nwdif_ptr[i] > __nwdif_ptr[i + 1]) __nwdif_ptr[i] = __nwdif_ptr[i + 1]
+	return(0)
+}
+
+// number of infectious nodes among the ones that reach node i
+real colvector nw_dif_spcount(real colvector src, real colvector ptr, real colvector inf)
+{
+	real colvector cs
+	if (rows(src) == 0) return(J(rows(ptr) - 1, 1, 0))
+	cs = 0 \ runningsum(inf[src])
+	return(cs[ptr[|2 \ rows(ptr)|]] - cs[ptr[|1 \ rows(ptr) - 1|]])
+}
+
 // synchronous SIR or SIS epidemic; returns (period of first infection, period of recovery, final state), seeds infected
 // in period 1; the curve (period, S, I, R) is left in the external __nwdif_curve
-real matrix nw_dif_epidemic(real matrix G, real scalar n, string scalar model, real scalar beta, real scalar gamma,
-	real colvector seeds, real scalar spont, real scalar steps)
+real matrix nw_dif_epidemic(real matrix G, real colvector src, real colvector ptr, real scalar n, string scalar model,
+	real scalar beta, real scalar gamma, real colvector seeds, real scalar spont, real scalar steps)
 {
 	real colvector toa, trec, st, inf, cnt, add, rec
 	real matrix B
@@ -1057,8 +1114,11 @@ real matrix nw_dif_epidemic(real matrix G, real scalar n, string scalar model, r
 	for (t = 2; t <= steps + 1; t++) {
 		inf = (st :== 1)
 		if (sum(inf) > 0 | spont > 0) {
-			B = nw_dif_slice(G, n, t - 1)
-			cnt = (B :!= 0) * inf
+			if (rows(ptr) > 0) cnt = nw_dif_spcount(src, ptr, inf)
+			else {
+				B = nw_dif_slice(G, n, t - 1)
+				cnt = (B :!= 0) * inf
+			}
 			add = (st :== 0) :& (runiform(n, 1) :< (1 :- (1 - beta) :^ cnt))
 			if (spont > 0) add = add :| ((st :== 0) :& (runiform(n, 1) :< spont))
 			rec = inf :& (runiform(n, 1) :< gamma)

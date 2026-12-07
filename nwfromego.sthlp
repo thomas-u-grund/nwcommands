@@ -68,12 +68,13 @@ as they were. Variable {cmd:_isego} is 1 on the rows of the egos and 0 on the ot
 
 {pstd}
 The node names are {cmd:ego}{it:id} for an ego and {cmd:e}{it:id}{cmd:_a}{it:alterid} for an alter, with characters that
-are not letters, digits, {bf:_} or {bf:.} replaced by {bf:_}.
+are not letters, digits, {bf:_} or {bf:.} replaced by {bf:_}. Names that are the same after the replacement (the ids
+{cmd:a b} and {cmd:a_b}) get {cmd:_1}, {cmd:_2}, ... added in the order of the rows.
 
 {pstd}
 An ego without alters is a node without ties (with {opt egos()} the egos of the ego data are all in the network). An
 alter-alter tie that is given twice, or in both directions in an undirected network, is one tie; if the values differ,
-the value of the last row counts. A tie of an alter with itself is left out. A tie without a value is left out.
+the value of the last row counts. A tie of an alter with itself is left out. A tie without a value, and a tie with the value 0, is left out.
 It is an error if an alter id occurs twice within an ego, if an id is missing, if an alter-alter tie names an alter that
 the ego does not have, or if an alter belongs to an ego that is not in the ego data.
 
