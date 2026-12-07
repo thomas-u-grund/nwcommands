@@ -23,7 +23,7 @@ program define nwinstall_buildplugin, rclass
 	local plug_nwalaam    "alaam_sim"
 	local plug_nwsbm      "sbm_vem"
 	local plug_nwlsm      "lsm_sim"
-	local files_nwcommands "nwgraph.c nwtypes.h nwcomb.h nwcomb2.h nwfast.h nwfast2.h nwburtw.h nwbrokerage.h nwbmotif_dict.h nwnative370.h nwnative380.h nwnative390.h"
+	local files_nwcommands "nwgraph.c nwtypes.h nwcomb.h nwcomb2.h nwfast.h nwfast2.h nwburtw.h nwbrokerage.h nwbmotif_dict.h nwnative370.h nwnative380.h nwnative390.h nwtemporal.h nwfdeb.h"
 	local files_nwsaom     "saom_sim.c saom_ml.c saom_bayes.c saom_bayesh.c saom_struct.c"
 	local files_nwergm     "ergm_mcmc.c ergm_mcmc_e6.h ergm_bayes.h ergm_layersp.h ergm_valued.h ergm_struct.h"
 	local files_nwdynam    "dynam_sim.c"

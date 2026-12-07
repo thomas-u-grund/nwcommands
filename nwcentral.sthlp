@@ -49,7 +49,8 @@ centrality and alpha centrality are given by {help nwkatz}.
 information in all paths from the node, from the matrix {it:B} with {it:1 - a_ij} off the diagonal (1 where there is no tie) and 1 + the degree
 on it; the score is 1 / (C_ii + (T - 2 R_i) / n) with C the inverse of {it:B}, T its trace, R_i its row sum and n the number of nodes. Nodes
 without any tie score 0 (as in {cmd:sna}), and the matrix is built for the other nodes. A directed network is symmetrized first, with the larger of the two values.
-The command stops with error 498 when the matrix is singular.
+The command stops with error 498 when the matrix is singular, which is the case when the network is not connected (the isolates apart): the information centrality of Stephenson and Zelen is defined
+for a connected network. Both measures need a network of at least two nodes (error 198).
 
 {phang}
 {bf:subgraph}. The subgraph centrality of Estrada and Rodriguez-Velazquez (2005), {cmd:igraph::subgraph_centrality}: the number of closed
@@ -121,4 +122,4 @@ See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands
 	{help nwdegree}, {help nwcloseness}, {help nwbetween}, {help nwevcent}, {help nwkatz}, {help nwpagerank}, {help nwpncent}, {help nwhits}, {help nwprestige}
 
 {hline}
-{pstd}{it:nwcommands version 3.47.1, 6 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.48.0, 7 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

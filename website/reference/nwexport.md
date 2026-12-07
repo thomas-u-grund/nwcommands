@@ -35,7 +35,7 @@ agg:regate]
 
 Exports a network to 1) Pajek .NET, 2) Ucinet .DL, 3) GML, 4) GraphML, 5) GEXF, 6) Graphviz DOT, 7) VNA or 8) plain-text edge list file format. Only exports one network. Node variables are written only in the formats that have a place for them (`graphml`, `gexf`, `dot` and `vna`), and only the variables named in `attributes()`. By default, the new network file is saved in the working directory. When no `fname` is specified, the program calls the new file *netname.dl* (Ucinet), *netname.net* (Pajek), *netname.gml* (GML), *netname.graphml*, *netname.gexf*, *netname.dot*, *netname.vna* or *netname.txt* (edge list). The ending of the format is added to `fname()`; when it is given already, it is not added twice.
 
-**attributes(***varlist***)** writes the variables of the data in memory (row *i* is node *i*) with the nodes: as `data` elements of the nodes in GraphML (with a key of type `int` for variables stored as byte, int or long, `double` for other numbers, `string` for text), as `attvalue` elements in GEXF, as attributes of the node in DOT, and as columns of the `*Node data` block in VNA. A missing number is left out (GraphML, GEXF, DOT) or written as `NA` (VNA). The node labels are the node names; the node itself is identified by its position (`n0`, `n1`, ... in GraphML, `0`, `1`, ... in GEXF), and by its name in DOT and VNA. The XML characters `& < > " '` in names and text are written as character entities.
+**attributes(***varlist***)** writes the variables of the data in memory (row *i* is node *i*) with the nodes: as `data` elements of the nodes in GraphML (with a key of type `int` for variables stored as byte, int or long, `double` for other numbers, `string` for text), as `attvalue` elements in GEXF, as attributes of the node in DOT, and as columns of the `*Node data` block in VNA. Numbers are written as stored (a date as its number of days, a labelled value as its code): value labels and formats are not written. A missing number is left out (GraphML, GEXF, DOT) or written as `NA` (VNA). The node labels are the node names; the node itself is identified by its position (`n0`, `n1`, ... in GraphML, `0`, `1`, ... in GEXF), and by its name in DOT and VNA. The XML characters `& < > " '` in names and text are written as character entities. The names `label` (GraphML, GEXF) and `nwmode` cannot be node variables: the files use them for the node names and the modes (error 198). In a VNA file double quotes in names and text are written as apostrophes and line breaks and tabs as blanks.
 
 ## Network types
 
@@ -51,7 +51,7 @@ The formats `pajek`, `ucinet`, `gml`, `graphml`, `gexf`, `dot` and `vna`, and th
 
 ## Limits
 
-Every format is written from the ties only and in blocks. Within a Pajek, UCINET, GML, GraphML, GEXF, DOT or VNA file the ties are ordered by the label of the alter, then of the ego. Numbers are written with 15 digits. In a GraphML or GEXF file the nodes are not nested and no ties are grouped; GEXF files carry no dynamics or visual attributes. A DOT file is meant to be read by Graphviz and is not read by [nwimport](nwimport).
+Every format is written from the ties only and in blocks. Within a Pajek, UCINET, GML, GraphML, GEXF, DOT or VNA file the ties are ordered by the label of the alter, then of the ego. Numbers are written with 15 digits, with 17 where 15 do not read back exactly, and with a leading zero. In a GraphML or GEXF file the nodes are not nested and no ties are grouped; GEXF files carry no dynamics or visual attributes. A DOT file is meant to be read by Graphviz and is not read by [nwimport](nwimport).
 
 ## Examples
 
@@ -82,4 +82,4 @@ Write a network with two node variables for Gephi (GEXF) and for R (GraphML, rea
 
 ---
 
-*nwcommands version 3.45.0, 5 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.48.0, 7 December 2026* ([check your installed version](nwversion))

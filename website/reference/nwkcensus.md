@@ -20,6 +20,7 @@ gen:erate(stub)
 [t:ype(type)
 max:len(#)
 replace
+force
 silent]
 ```
 
@@ -29,6 +30,7 @@ silent]
 | `t:ype`(*type*) | **path** (the default) or **cycle** |
 | `max:len`(#) | longest length to count; default 3 (at least 1 for paths, 2 for cycles; at most 100) |
 | `replace` | replace existing variables |
+| `force` | run although the estimated time is above the limit |
 | `silent` | suppress the display of results |
 
 ## Description
@@ -47,7 +49,7 @@ Ties are present or absent; the values of a valued network are ignored. Missing 
 
 ## Limits
 
-The number of paths grows quickly with the length and the density of the network: the command lists them one by one, so that a long `maxlen()` on a large dense network takes very long. Start with the default of 3. For all commands at network sizes of 1,000 to 100,000 nodes see the web page [How large a network can I analyze?](https://nwcommands.org/nwcommands/size-limits/)
+The number of paths grows quickly with the length and the density of the network: the command lists them one by one, so that a long `maxlen()` on a large dense network takes very long: a network of 60 nodes with 18 ties per node takes 4 seconds with `maxlen(4)`, a minute with `maxlen(5)` and about 20 minutes with `maxlen(6)`. The command estimates the time from the number of walks of each length and stops at once with error 484 when it is more than 2 minutes; option `force` runs it anyway. Start with the default of 3. For all commands at network sizes of 1,000 to 100,000 nodes see the web page [How large a network can I analyze?](https://nwcommands.org/nwcommands/size-limits/)
 
 ## Examples
 
@@ -80,4 +82,4 @@ The numbers follow `sna::kpath.census` and `sna::kcycle.census` in R (Butts, 200
 
 ---
 
-*nwcommands version 3.45.0, 5 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.48.0, 7 December 2026* ([check your installed version](nwversion))

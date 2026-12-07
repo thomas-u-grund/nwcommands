@@ -76,6 +76,8 @@ adopt(varlist) one 0/1 variable for each period (in the order of the periods): 1
 
 `reps(#)` (with `sir` and `sis`) runs the epidemic *#* times, with new random seed nodes in every run when `nseeds()` is given; the variables and the single-run results (`r(adopters)`, `r(peak)` and so on) are those of the last run, `r(curve)` is the *mean* of the counts over the runs and `r(curve_lo)` and `r(curve_hi)` are their 10th and 90th percentiles (nearest rank) in every period; `r(mean_adopters)` and `r(mean_peak)` are the means of the final size and of the peak.
 
+With one network, `sir` and `sis` read the ties from the stored tie list and need no matrix of all pairs: an epidemic of 30 steps in a network of 10,000 nodes and 100,000 ties takes about 0.07 seconds a run (1,000 runs: about a minute), and 100,000 nodes with 500,000 ties about half a second a run. Give one network for each step and the matrices of all pairs are used. The other models always use the matrix.
+
 With `spont()`, every node that has not adopted also adopts with that probability in each step, apart from the network (with `sir` and `sis` every susceptible node becomes infected). The simulation stops early when nobody can adopt any more (no new adopters and `spont()` = 0 on a single network). The default direction is that a node is influenced by the nodes it has ties to, as in `exposure`; `incoming` reverses it.
 
 ## Graph of the curve
@@ -163,4 +165,4 @@ Kempe, D., J. Kleinberg, and E. Tardos. 2003. Maximizing the spread of influence
 
 ---
 
-*nwcommands version 3.47.1, 6 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.48.0, 7 December 2026* ([check your installed version](nwversion))

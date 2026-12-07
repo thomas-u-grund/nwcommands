@@ -55,7 +55,7 @@ fast as `sbm` and 2.8 to 4.2 times as fast as `blockmodels`, when R used its ref
 | Not available | degree correction with covariates for Bernoulli and Gaussian networks (degree correction is Poisson-only, as in R); exact ICL for Bernoulli and Poisson covariate models (no closed form); `estat gof, ppc` after dynamic fits; zero-inflated models together with `degreecorrected`, `blockvar`, covariates or `icl(exact)` |
 | Engine | a compiled plugin; there is no slower fallback |
 | Speed | See [Speed compared with sbm and blockmodels](speed/) |
-| Version | 1.2.0 (6 December 2026) |
+| Version | 1.2.1 (7 December 2026) |
 | License | GNU General Public License, version 3 |
 
 ## What is not implemented

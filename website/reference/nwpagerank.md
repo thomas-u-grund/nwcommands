@@ -74,8 +74,8 @@ Page, L., Brin, S., Motwani, R., Winograd, T. (1998). The PageRank Citation Rank
 
 ## Also see
 
-- [nwevcent](nwevcent), [nwrandomwalk](nwrandomwalk), [nwbetween](nwbetween), [nwcloseness](nwcloseness)
+- [nwevcent](nwevcent), [nwrandomwalk](nwrandomwalk), [nwbetween](nwbetween), [nwcloseness](nwcloseness), [nwprestige](nwprestige)
 
 ---
 
-*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.48.0, 7 December 2026* ([check your installed version](nwversion))

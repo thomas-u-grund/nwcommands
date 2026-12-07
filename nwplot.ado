@@ -4,9 +4,23 @@ program nwplot, rclass
 	unw_defs
 	
 	set more off
+	// autosize / noautosize are taken out of the command line here (a syntax declaration of both would share one macro)
+	local __nwp_autoopt ""
+	if regexm(`"`0'"', "(^|[ ,])noautosize([ ,]|$)") {
+		local __nwp_autoopt "noautosize"
+		local 0 = subinstr(subinstr(`"`0'"', " noautosize", " ", 1), ",noautosize", ",", 1)
+	}
+	if regexm(`"`0'"', "(^|[ ,])autosize([ ,]|$)") {
+		if "`__nwp_autoopt'" != "" {
+			di "{err}{p 0 0 2}options {bf:autosize} and {bf:noautosize} cannot be combined.{p_end}"
+			exit 198
+		}
+		local __nwp_autoopt "autosize"
+		local 0 = subinstr(subinstr(`"`0'"', " autosize", " ", 1), ",autosize", ",", 1)
+	}
 	local 0_original = `"`0'"'
 	local layout = ""
-	syntax [anything(name=netname)][if/] [in/], [ ignorelgc lab  labelopt(string) _layoutfunction(string) arrows edgesize(string) EDGESIZERAW ASPECTratio(string) components(string) arcstyle(string) arcbend(string) arcsplines(integer 10) nodexy(varlist numeric min=2 max=2) edgeforeground(string) GENerate(string) colorpalette(string) edgecolorpalette(string) edgepatternpalette(string) symbolpalette(string) lineopt(string) scatteropt(string) legendopt(string) size(string) color(string) symbol(string) edgecolor(string) label(varname) nodefactor(string) sizebin(string) edgefactor(string) arrowfactor(string) arrowgap(string) arrowbarbfactor(string) layout(string) iterations(integer 1000) scheme(string) EXPORT(string) replace EXPORTOPT(string) interactive PICTOgrams(string) IMPORTCOORDS(string) EDGEIMPORT(string) movieexport(string) fname(string) NOOpen force binary nosign BASEmap(string asis) * ]
+	syntax [anything(name=netname)][if/] [in/], [ ignorelgc lab  labelopt(string) _layoutfunction(string) arrows edgesize(string) EDGESIZERAW ASPECTratio(string) components(string) arcstyle(string) arcbend(string) arcsplines(integer 10) BUNDLEopt(string) nodexy(varlist numeric min=2 max=2) edgeforeground(string) GENerate(string) colorpalette(string) edgecolorpalette(string) edgepatternpalette(string) symbolpalette(string) lineopt(string) scatteropt(string) legendopt(string) size(string) color(string) symbol(string) edgecolor(string) label(varname) nodefactor(string) sizebin(string) edgefactor(string) arrowfactor(string) arrowgap(string) arrowbarbfactor(string) layout(string) iterations(integer 1000) scheme(string) EXPORT(string) replace EXPORTOPT(string) interactive PICTOgrams(string) IMPORTCOORDS(string) EDGEIMPORT(string) movieexport(string) fname(string) NOOpen force binary nosign BASEmap(string asis) * ]
 	// interactive/importcoords()/edgeimport() must ALSO be declared here
 	// (not just in the real parse at line ~449) even though this parse is
 	// otherwise a throwaway used only to extract layout() for re-parsing
@@ -70,7 +84,7 @@ program nwplot, rclass
 	}
 	
 	local 0 = `"`0_original'"'
-	syntax [anything(name=netname)][if/] [in/], [ lab  labelopt(string) _layoutfunction(string) arrows edgesize(string) EDGESIZERAW ASPECTratio(string) components(string) arcstyle(string) arcbend(string) arcsplines(integer 10) nodexy(varlist numeric min=2 max=2) edgeforeground(string) GENerate(string) colorpalette(string) edgecolorpalette(string) edgepatternpalette(string) symbolpalette(string) lineopt(string) scatteropt(string) legendopt(string) size(string) color(string) symbol(string) edgecolor(string) label(varname) nodefactor(string) sizebin(string) edgefactor(string) arrowfactor(string) arrowgap(string) arrowbarbfactor(string) layout(string) iterations(integer -1) scheme(string) EXPORT(string) replace EXPORTOPT(string) interactive PICTOgrams(string) IMPORTCOORDS(string) EDGEIMPORT(string) movieexport(string) fname(string) NOOpen force binary nosign BASEmap(string asis) * ]
+	syntax [anything(name=netname)][if/] [in/], [ lab  labelopt(string) _layoutfunction(string) arrows edgesize(string) EDGESIZERAW ASPECTratio(string) components(string) arcstyle(string) arcbend(string) arcsplines(integer 10) BUNDLEopt(string) nodexy(varlist numeric min=2 max=2) edgeforeground(string) GENerate(string) colorpalette(string) edgecolorpalette(string) edgepatternpalette(string) symbolpalette(string) lineopt(string) scatteropt(string) legendopt(string) size(string) color(string) symbol(string) edgecolor(string) label(varname) nodefactor(string) sizebin(string) edgefactor(string) arrowfactor(string) arrowgap(string) arrowbarbfactor(string) layout(string) iterations(integer -1) scheme(string) EXPORT(string) replace EXPORTOPT(string) interactive PICTOgrams(string) IMPORTCOORDS(string) EDGEIMPORT(string) movieexport(string) fname(string) NOOpen force binary nosign BASEmap(string asis) * ]
 	// iterations() given to nwplot itself; layout(..., iterations()) takes precedence, the default is 1000
 	local __nwp_top_iter = `iterations'
 
@@ -289,6 +303,10 @@ program nwplot, rclass
 	// nodes). Slider value s therefore gives nodefactor(s), so a page whose
 	// slider was not touched comes back with nwplot's default sizes, as
 	// the edge-width slider already does for edgefactor().
+	// automatic rescaling (autosize): only what the user did not set is rescaled
+	local __nwp_nfgiven = ("`nodefactor'" != "" | "`_nwedit_nodefactor'" != "")
+	local __nwp_efgiven = ("`edgefactor'" != "" | "`_nwedit_edgefactor'" != "")
+	local __nwp_afgiven = ("`arrowfactor'" != "")
 	if "`nodefactor'" == "" & "`_nwedit_nodefactor'" != "" {
 		local nodefactor = `_nwedit_nodefactor'
 	}
@@ -318,7 +336,7 @@ program nwplot, rclass
 	if "`arcstyle'" == "" {
 		local arcstyle = "automatic"
 	}
-	_opts_oneof "automatic curved straight" "arcstyle" "`arcstyle'" 6556
+	_opts_oneof "automatic curved straight bundle" "arcstyle" "`arcstyle'" 6556
 
 	if "`arcbend'" == "" {
 		local arcbend = 1
@@ -329,7 +347,7 @@ program nwplot, rclass
 	
 	local gridcols = ceil(sqrt(`nodes'))
 	local 0 = "`layout'"
-	syntax [anything][, nodeclash(string) lgc norescale iterations(integer -1) columns(integer `gridcols') vertical ]
+	syntax [anything][, nodeclash(string) lgc norescale iterations(integer -1) columns(integer `gridcols') vertical AXes(string) SORT(string) TOL(real 0.0001) SAMEaxis PACKing(string) ALLLabels ]
 	if `iterations' == -1 local iterations = `__nwp_top_iter'
 	if `iterations' == -1 local iterations = 1000
 	if `iterations' < 1 {
@@ -353,8 +371,107 @@ program nwplot, rclass
 	local layout_components = "`components'"
 	local layout_bipartite_vertical "`vertical'"
 	local layout = "`anything'"
-	_opts_oneof "mds mdsclassical frucht kk hierarchy bipartite grid circle nodexy _layoutfunction" "layout" "`layout'" 6556
+	_opts_oneof "mds mdsclassical frucht kk stress hierarchy bipartite grid circle arc chord hive nodexy _layoutfunction" "layout" "`layout'" 6556
+	foreach __nwp_o in axes sort {
+		if `"``__nwp_o''"' != "" {
+			local __nwp_ov `"``__nwp_o''"'
+			if `: word count `__nwp_ov'' != 1 {
+				di "{err}{p 0 0 2}layout(, `__nwp_o'()) takes one variable.{p_end}"
+				exit 198
+			}
+			capture unab __nwp_ou : `__nwp_ov'
+			if _rc {
+				di "{err}{p 0 0 2}layout(, `__nwp_o'()): variable `__nwp_ov' not found.{p_end}"
+				exit 111
+			}
+			local `__nwp_o' "`__nwp_ou'"
+		}
+	}
+	local layout_axes "`axes'"
+	local layout_sort "`sort'"
+	local layout_tol = `tol'
+	local layout_sameaxis "`sameaxis'"
+	local layout_packing "`packing'"
+	local layout_alllabels "`alllabels'"
+	if "`packing'" != "" & "`layout'" != "stress" {
+		di "{err}{p 0 0 2}layout(, packing()) is only for layout(stress).{p_end}"
+		exit 198
+	}
+	if "`packing'" != "" & !inlist("`packing'", "default", "square") {
+		di "{err}{p 0 0 2}layout(, packing()) must be default or square.{p_end}"
+		exit 198
+	}
+	if "`alllabels'" != "" & "`layout'" != "hive" {
+		di "{err}{p 0 0 2}layout(, alllabels) is only for layout(hive).{p_end}"
+		exit 198
+	}
+	if "`sameaxis'" != "" & "`layout'" != "hive" {
+		di "{err}{p 0 0 2}layout(, sameaxis) is only for layout(hive).{p_end}"
+		exit 198
+	}
+	if `layout_tol' <= 0 | missing(`layout_tol') {
+		di "{err}{p 0 0 2}layout(, tol()) must be positive.{p_end}"
+		exit 198
+	}
+	if "`axes'" != "" & "`layout'" != "hive" {
+		di "{err}{p 0 0 2}layout(, axes()) is only for layout(hive).{p_end}"
+		exit 198
+	}
+	if "`layout'" == "hive" & "`axes'" == "" {
+		di "{err}{p 0 0 2}layout(hive) needs layout(hive, axes({it:varname})): the node variable that assigns the nodes to the axes.{p_end}"
+		exit 198
+	}
+	if "`sort'" != "" & !inlist("`layout'", "arc", "chord", "hive") {
+		di "{err}{p 0 0 2}layout(, sort()) is only for layout(arc), layout(chord) and layout(hive).{p_end}"
+		exit 198
+	}
+	// layouts whose ties are drawn as curves (ggraph: geom_edge_arc, geom_edge_hive); arcstyle(straight) turns it off
+	local __nwp_geom ""
+	// arc diagram: the nodes are close together on a line, so the labels stand upright below the line unless labelopt() sets them
+	if "`layout'" == "arc" & "`label'" != "" {
+		if !regexm(`"`labelopt'"', "mlaba") local scatteropt `"`scatteropt' mlabangle(90)"'
+		if !regexm(`"`labelopt'"', "mlabp") & !regexm(`"`labelopt'"', "mlabvp") local scatteropt `"`scatteropt' mlabposition(7)"'
+		if !regexm(`"`labelopt'"', "mlabg") local scatteropt `"`scatteropt' mlabgap(1)"'
+	}
+	local __nwp_bundle = ("`arcstyle'" == "bundle")
+	if `__nwp_bundle' & "`interactive'" != "" {
+		di "{err}{p 0 0 2}arcstyle(bundle) cannot be combined with option {bf:interactive}: the interactive view draws straight ties.{p_end}"
+		exit 198
+	}
+	if `"`bundleopt'"' != "" & !`__nwp_bundle' {
+		di "{err}{p 0 0 2}option {bf:bundleopt()} needs {bf:arcstyle(bundle)}.{p_end}"
+		exit 198
+	}
+	if `__nwp_bundle' {
+		_nwp_bundleopt, `bundleopt'
+		local __nwp_bpar "`r(par)'"
+		local __nwp_bscale = r(scale)
+		local __nwp_bsave `"`r(save)'"'
+		if "`layout'" == "arc" di "{txt}{p 0 0 2}(note: with layout(arc) all nodes stand on one line, so the bundled ties run along the line and cannot be seen; leave out arcstyle(bundle) for arcs, or bundle on layout(stress), layout(circle) or layout(chord)){p_end}"
+	}
+	if inlist("`layout'", "arc", "chord", "hive") & !inlist("`arcstyle'", "straight", "bundle") local __nwp_geom "`layout'"
 
+
+	// Automatic rescaling of the marks for many nodes (on by default for stress, arc, chord and hive, off for the other layouts;
+	// autosize / noautosize switch it): factor f = max(fmin, min(1, (50 / nodes)^p)), p = 1 and fmin = 0.05 for arc and chord (the nodes
+	// share a line or a circle), p = 0.75 and fmin = 0.07 for stress and hive. Nothing changes up to
+	// 50 nodes. f multiplies the node size (unless size() or nodefactor() is given) and the arrow size (unless arrowfactor()); the line
+	// width is multiplied by max(0.3, sqrt(f)) (unless edgesize(), edgefactor()) and the label size by max(0.4, sqrt(f)) (unless labelopt() or
+	// scatteropt() give mlabsize()).
+	local __nwp_auto = inlist("`layout'", "stress", "arc", "chord", "hive")
+	if "`__nwp_autoopt'" == "autosize" local __nwp_auto = 1
+	if "`__nwp_autoopt'" == "noautosize" local __nwp_auto = 0
+	local __nwp_autof = 1
+	if `__nwp_auto' & `nodes' > 50 {
+		local __nwp_autop = cond(inlist("`layout'", "arc", "chord"), 1, 0.75)
+		local __nwp_autof = max(cond(inlist("`layout'", "arc", "chord"), 0.05, 0.07), min(1, (50 / `nodes')^`__nwp_autop'))
+		if !`__nwp_nfgiven' & `"`size'"' == "" local nodefactor = `nodefactor' * `__nwp_autof'
+		if !`__nwp_afgiven' local arrowfactor = `arrowfactor' * `__nwp_autof'
+		if !`__nwp_efgiven' & `"`edgesize'"' == "" local edgefactor = `edgefactor' * max(0.3, sqrt(`__nwp_autof'))
+		if "`label'" != "" | "`lab'" != "" {
+			if !regexm(`"`labelopt'"', "mlabs") & !regexm(`"`scatteropt'"', "mlabs") local scatteropt `"`scatteropt' mlabsize(*`=max(0.4, sqrt(`__nwp_autof'))')"'
+		}
+	}
 
 	// Check matsize (because mds requires STATA matrix)
 	if (c(matsize) <`nodes'& "`layout'" == "mds") {
@@ -381,7 +498,7 @@ program nwplot, rclass
 	
 	local dolabel  = ("`label'" !="")
 
-	if "`directed'" == "false" & "`arcstyle'" == "automatic" {
+	if "`directed'" == "false" & "`arcstyle'" == "automatic" & "`__nwp_geom'" == "" {
 		local arcstyle = "straight"
 	}
 
@@ -1112,6 +1229,61 @@ program nwplot, rclass
 		mata: __nwplot_Coord = kklayout(__nwplot_M, `kk_iter')
 	}
 
+	if ("`layout'"=="stress" & `nodes' > 1){
+		// stress majorization as in graphlayouts::layout_with_stress (see stresslayout() below); ignores the tie values
+		if `nodes' > 2500 di "{txt}{p 0 0 2}Note: layout(stress) of `nodes' nodes needs a few minutes and about " %3.1f `nodes'^2 * 8 * 5 / 1e9 " GB of memory (the work grows with the square of the number of nodes); layout(kk) or a sample of the nodes is faster.{p_end}"
+		mata: __nwplot_Coord = stresslayout(__nwplot_M, `iterations', `layout_tol', ("`layout_packing'" == "square"))
+	}
+
+	if (inlist("`layout'", "arc", "chord", "hive") & `nodes' > 1){
+		// position along the line / circle / axis: the order of the nodes, or the order of the variable in sort()
+		tempvar __nwp_skey __nwp_akey
+		if "`layout_sort'" != "" {
+			qui egen `__nwp_skey' = group(`layout_sort') if _n <= `nodes'
+			mata: __nwplot_skey = st_data((1,`nodes'), "`__nwp_skey'")
+		}
+		else mata: __nwplot_skey = J(`nodes', 1, 1)
+		if "`layout'" == "arc" {
+			// the raw direction-keeping matrix: an arc of a directed tie runs above the line when it points to the right
+			mata: __nwplot_Mdir3 = __nwplot_plotmat
+			mata: _editmissing(__nwplot_Mdir3, 0)
+			// room below the line for the upright labels (share of the height): 0.17, more for long labels
+			local __nwp_lroom = 0
+			if "`label'" != "" {
+				local __nwp_lroom = 0.17
+				capture confirm string variable `label'
+				if !_rc & !regexm(`"`labelopt'"', "mlaba") {
+					tempvar __nwp_ll
+					qui gen long `__nwp_ll' = ustrlen(`label') in 1/`nodes'
+					qui summarize `__nwp_ll', meanonly
+					local __nwp_lroom = max(0.17, min(0.6, 0.02 + 0.03 * r(max)))
+				}
+			}
+			mata: __nwplot_Coord = arclayout(__nwplot_Mdir3, __nwplot_skey, ("`directed'" == "true"), `__nwp_lroom')
+			mata: mata drop __nwplot_Mdir3
+		}
+		if "`layout'" == "chord" {
+			mata: __nwplot_Coord = chordlayout(__nwplot_skey)
+		}
+		if "`layout'" == "hive" {
+			qui egen `__nwp_akey' = group(`layout_axes') if _n <= `nodes', label
+			qui count if missing(`__nwp_akey') & _n <= `nodes'
+			if r(N) > 0 {
+				di "{err}{p 0 0 2}layout(hive, axes({bf:`layout_axes'})): the variable has missing values; every node needs an axis.{p_end}"
+				exit 416
+			}
+			mata: __nwplot_Coord = hivelayout(st_data((1,`nodes'), "`__nwp_akey'"), __nwplot_skey)
+			// names of the axes (value label or value), kept for the axis captions
+			local __nwp_anames ""
+			qui levelsof `__nwp_akey' if _n <= `nodes', local(__nwp_alev)
+			foreach __nwp_l of local __nwp_alev {
+				local __nwp_al : label (`__nwp_akey') `__nwp_l'
+				local __nwp_anames `"`__nwp_anames' `"`__nwp_al'"'"'
+			}
+		}
+		mata: mata drop __nwplot_skey
+	}
+
 	if ("`layout'"=="hierarchy" & `nodes' > 1){
 		// unlike every other layout() branch here, this one needs the
 		// RAW, direction-preserving adjacency - `M' just above (line
@@ -1403,6 +1575,22 @@ program nwplot, rclass
 	
 	// Obtain tie coordinates
 	mata: __nwplot_TC = getTieCoordinates(__nwplot_Coord,__nwplot_nsize,NumElist(__nwplot_plotmat), __nwplot_edgecolormat, __nwplot_edgesizemat, `nodefactor', `doarrows', `arrowgap')
+	if `__nwp_bundle' {
+		di "{txt}Bundling edges..."
+		mata: __nwplot_TC = nwp_bundle_tc(__nwplot_TC, __nwplot_Coord, NumElist(__nwplot_plotmat), ("`directed'" != "true"), (`__nwp_bpar'), `__nwp_bscale')
+		if `"`__nwp_bsave'"' != "" {
+			// the bundled ties, one row per point: tie, from node, to node, point number, x, y (node coordinates of the layout)
+			tempname __nwp_bfr
+			version 16: frame create `__nwp_bfr'
+			version 16: frame `__nwp_bfr' {
+				mata: st_addobs(rows(__nwplot_BP))
+				mata: st_addvar("double", ("tie", "from", "to", "point", "x", "y"))
+				if _N > 0 mata: st_store(., ., __nwplot_BP)
+				qui save `"`__nwp_bsave'"', replace
+			}
+			version 16: frame drop `__nwp_bfr'
+		}
+	}
 	mata: st_numscalar("r(TC)", rows(__nwplot_TC))
 	local minObs = max(`r(TC)', `nodes')
 	local _nwedit_ties = `r(TC)'
@@ -1462,8 +1650,13 @@ program nwplot, rclass
 	qui gen edgesize = .
 	
 	mata: st_numscalar("r(ties)", rows(__nwplot_TC))
+	// arcstyle(bundle): the marker of the last segment of each tie (created also when there are no ties)
+	if `__nwp_bundle' qui gen double __nwp_blast = .
 	if `r(ties)' > 0 {
-		mata: st_store((1::rows(__nwplot_TC)),("sx","sy","ex","ey","value","recip","edgecolor", "edgesize"),__nwplot_TC[.,.])
+		mata: st_store((1::rows(__nwplot_TC)),("sx","sy","ex","ey","value","recip","edgecolor", "edgesize"),__nwplot_TC[.,1..8])
+		if `__nwp_bundle' {
+			mata: st_store((1::rows(__nwplot_TC)), "__nwp_blast", __nwplot_TC[.,9])
+		}
 		if "`edgeimport'" != "" {
 			mata: _nwedit_edgecolorvec = st_data((1::rows(__nwplot_TC)), "edgecolor")
 			_nwedit_buildgroupmap, groupvec(_nwedit_edgecolorvec) valuevec(_nwedit_edgecolor) prefix(_nwedit_edgecolormap)
@@ -1475,21 +1668,80 @@ program nwplot, rclass
 	qui replace straight = 0 if "`arcstyle'" == "curved"
 	qui replace straight = 1 if "`arcstyle'" == "straight"
 	qui gen arrow = straight
+	if `__nwp_bundle' qui replace arrow = __nwp_blast
 	// sign colours with a dashed line: an undirected tie is in the list twice ((i,j) and (j,i)); two dashed lines with
 	// opposite phases look solid, so every undirected tie is drawn once
 	qui gen byte __nwp_drawonce = 1
-	if `__nwp_autosign' & "`directed'" != "true" qui replace __nwp_drawonce = (sx < ex) | (sx == ex & sy <= ey)
+	if `__nwp_autosign' & "`directed'" != "true" & !`__nwp_bundle' qui replace __nwp_drawonce = (sx < ex) | (sx == ex & sy <= ey)
 	
-	if ("`arcstyle'" != "straight"){
+	if "`__nwp_geom'" != "" {
+		// arc diagram, chord diagram, hive plot: ties as curves (a tie of an undirected network once)
+		if "`directed'" != "true" qui replace __nwp_drawonce = (sx < ex) | (sx == ex & sy <= ey)
+		local __nwp_cr = 1
+		if "`__nwp_geom'" == "chord" local __nwp_cr = 45
+		if "`__nwp_geom'" == "hive" local __nwp_cr = 90 * 0.5 / 1.1
+		// arc diagram with all arcs on one side of the line: the arcs are stretched upwards (half ellipses) to fill the
+		// picture, unless aspectratio() is given
+		local __nwp_vs = 1
+		if "`__nwp_geom'" == "arc" & !`_nwp_aspectgiven' {
+			mata: st_local("__nwp_vs", strofreal(nwp_arcstretch(__nwplot_Coord)))
+		}
+		qui _nwplotcurves, geom(`__nwp_geom') vscale(`__nwp_vs') splines(`=max(`arcsplines', 24)') cx(72.5) cy(50) rs(`__nwp_cr') `layout_sameaxis'
+	}
+	else if ("`arcstyle'" != "straight" & !`__nwp_bundle'){
 		di "{txt}Generating splines..."
 		//save raw.dta, replace
 		qui nwplotsplines, unbend(straight) arrow(arrow) x1(sx) y1(sy) x2(ex) y2(ey) bend(`arcbend') splines(`arcsplines')
 	}
 	
+	// all ties of a hive plot may be left out: keep one row per node
+	if _N < `nodes' qui set obs `nodes'
+	// hive plot: the axes, from the centre circle to the outermost node of the axis
+	local _nwp_axescmd ""
+	if "`layout'" == "hive" {
+		local __nwp_k = rowsof(__nwp_hiveaxes)
+		if _N < `__nwp_k' qui set obs `__nwp_k'
+		qui gen double __nwp_ax1 = .
+		qui gen double __nwp_ay1 = .
+		qui gen double __nwp_ax2 = .
+		qui gen double __nwp_ay2 = .
+		forvalues __nwp_a = 1/`__nwp_k' {
+			qui replace __nwp_ax1 = 72.5 + 90 * 0.5 / 1.1 * __nwp_hiveaxes[`__nwp_a', 2] * cos(__nwp_hiveaxes[`__nwp_a', 1]) in `__nwp_a'
+			qui replace __nwp_ay1 = 50 + 90 * 0.5 / 1.1 * __nwp_hiveaxes[`__nwp_a', 2] * sin(__nwp_hiveaxes[`__nwp_a', 1]) in `__nwp_a'
+			qui replace __nwp_ax2 = 72.5 + 90 * 0.5 / 1.1 * __nwp_hiveaxes[`__nwp_a', 3] * cos(__nwp_hiveaxes[`__nwp_a', 1]) in `__nwp_a'
+			qui replace __nwp_ay2 = 50 + 90 * 0.5 / 1.1 * __nwp_hiveaxes[`__nwp_a', 3] * sin(__nwp_hiveaxes[`__nwp_a', 1]) in `__nwp_a'
+		}
+		local _nwp_axescmd `"(pcspike __nwp_ay1 __nwp_ax1 __nwp_ay2 __nwp_ax2 if __nwp_ax1 < ., lcolor(gs8) lwidth(medthick)) ||"'
+		// the name of every axis at its outer end (value label or value of the axes variable), outside the axis
+		qui gen str20 __nwp_alab = ""
+		qui gen byte __nwp_alp = .
+		forvalues __nwp_a = 1/`__nwp_k' {
+			local __nwp_al : word `__nwp_a' of `__nwp_anames'
+			qui replace __nwp_alab = `"`__nwp_al'"' in `__nwp_a'
+			qui replace __nwp_alp = mod(round((_pi / 2 - __nwp_hiveaxes[`__nwp_a', 1]) / (_pi / 6)), 12) in `__nwp_a'
+			qui replace __nwp_alp = 12 if __nwp_alp == 0 in `__nwp_a'
+		}
+		local _nwp_axescmd `"`_nwp_axescmd' (scatter __nwp_ay2 __nwp_ax2 if __nwp_ax2 < ., msymbol(i) mlabel(__nwp_alab) mlabvposition(__nwp_alp) mlabcolor(gs6) mlabsize(small)) ||"'
+		// the viewport: the drawing (axes, nodes, margin for the names and labels) fills the picture; the coordinates are not touched
+		mata: nwp_hiveview(st_matrix("__nwp_hiveaxes"), `=cond("`label'" != "", 1, 0)')
+		local __nwp_view "`r(view)'"
+	}
 	mata: st_store((1::rows(__nwplot_Coord)),("nx","ny"), __nwplot_Coord[.,.])
 	mata: st_store((1::rows(__nwplot_nsize)),("nsize"), __nwplot_nsize[.,.])
 	mata: st_store((1::rows(__nwplot_ncolor)),("ncolor"), __nwplot_ncolor[.,.])
 	mata: st_store((1::rows(__nwplot_ncolor)),("nsymbol"), __nwplot_nsymbol[.,.])
+	// hive plot: thin the labels of crowded axes (layout(hive, alllabels) keeps them all)
+	if "`layout'" == "hive" & "`label'" != "" & "`layout_alllabels'" == "" mata: __nwplot_nlabel = nwp_hivethin(__nwplot_Coord, __nwplot_nlabel)
+	// chord diagram: the labels stand outside the circle (clock position by the angle of the node), the viewport leaves room for them
+	local __nwp_cview ""
+	if "`layout'" == "chord" & "`label'" != "" & !regexm(`"`labelopt'"', "mlabp") & !regexm(`"`labelopt'"', "mlabv") {
+		qui gen byte nlabpos = .
+		mata: st_store((1::rows(__nwplot_Coord)), "nlabpos", nwp_chordclock(__nwplot_Coord))
+		local scatteropt `"`scatteropt' mlabvposition(nlabpos)"'
+		qui mata: st_local("__nwp_ml", strofreal(min((20, max(ustrlen(__nwplot_nlabel))))))
+		local __nwp_pad = 2.7 * `__nwp_ml' + 3
+		local __nwp_cview "`=27.5 - `__nwp_pad'' `=117.5 + `__nwp_pad'' -3 103"
+	}
 	mata: st_sstore((1::rows(__nwplot_nlabel)),("nlabel"), __nwplot_nlabel[.,.])
 	if "`labposvar'" != "" {
 		mata: st_store((1::rows(__nwplot_nlabpos)),("nlabpos"), __nwplot_nlabpos[.,.])
@@ -2221,6 +2473,13 @@ program nwplot, rclass
 	// the outlines are drawn after the legend's invisible key plots, so the legend numbering stays the same.
 	local _nwp_bmcmd ""
 	local _nwp_xyscale "yscale(off range(0 100)) xscale(off range(0 150))"
+	// the viewport of hive and chord (labels, short axes): range and aspect ratio of the picture; the coordinates stay as they are
+	if "`layout'" == "hive" local __nwp_cview "`__nwp_view'"
+	if "`__nwp_cview'" != "" & !`_nwp_aspectgiven' {
+		tokenize `__nwp_cview'
+		local _nwp_xyscale "yscale(off range(`3' `4')) xscale(off range(`1' `2'))"
+		local aspectratio = (`4' - `3') / (`2' - `1')
+	}
 	if `"`basemap'"' != "" {
 		local 0 `"`basemap'"'
 		// the condition refers to variables of the map file, so syntax cannot check it here
@@ -2302,7 +2561,7 @@ program nwplot, rclass
 		mata: mata drop __nwplot_BM
 		local _nwp_bmcmd `"(line __nwp_bmy __nwp_bmx, cmissing(n) lcolor(gs11) lwidth(vthin) `_nwp_bmopt') ||"'
 	}
-	local graphcmd `"twoway `ghostcmd' `_nwp_bmcmd' `pccmd' `scattercmd' `pccmdforeground' `scattercmdforeground' , ylabel(, nogrid) `_nwp_xyscale' graphregion(color("scheme plotregion")) plotregion(color("scheme plotregion") margin(`pmargin' `pmargin' `pmargin' `pmargin')) aspectratio(`aspectratio') `legendcmd' `schemetwoway' `twowayopt'"'
+	local graphcmd `"twoway `ghostcmd' `_nwp_bmcmd' `_nwp_axescmd' `pccmd' `scattercmd' `pccmdforeground' `scattercmdforeground' , ylabel(, nogrid) `_nwp_xyscale' graphregion(color("scheme plotregion")) plotregion(color("scheme plotregion") margin(`pmargin' `pmargin' `pmargin' `pmargin')) aspectratio(`aspectratio') `legendcmd' `schemetwoway' `twowayopt'"'
 
 	di "{text:Plotting network...}"
 	//di `"`graphcmd'"'
@@ -2356,10 +2615,12 @@ program nwplot, rclass
 	// scheme() was given explicitly (see its own default assignment
 	// above)
 	return local scheme "`scheme'"
+	return scalar autosize = `__nwp_autof'
 	// what the network type changed in the picture: r(edgewidth) is "values" (automatic widths from the tie values),
 	// "edgesize" (edgesize() given), "binary" (no value widths); r(signcolor) 1 when positive and negative ties
 	// got their own colour and line pattern; r(modesymbols) 1 when the two modes got their own symbol and colour
 	return local edgewidth = cond(`__nwp_autoes', "values", cond("`edgesize'" != "", "edgesize", "binary"))
+	if "`layout'" == "stress" & `nodes' > 1 return scalar stress = scalar(__nwp_stress)
 	return scalar signcolor = `__nwp_autosign'
 	return scalar modesymbols = `__nwp_automode'
 	return local interactive "`_nwedit_out'"
@@ -2386,6 +2647,7 @@ program nwplot, rclass
 		qui replace `generate_y' = (`generate_y' - 0.05) / 0.9
 	}
 	mata: mata drop __nwplot_plotmat __nwplot_nsize __nwplot_ncolor __nwplot_nlabel __nwplot_Coord __nwplot_edgesizemat __nwplot_edgecolormat
+	capture mata: mata drop __nwplot_BP
 	capture mata: mata drop __nwplot_Coord_comp __nwplot_compM __nwplot_comp_freq __nwplot_comp_id __nwplot_comp_freqid __nwplot_compmat __nwplot_compfull __nwplot_comp_nonisol
 	capture mata: mata drop __nwplot_TC __nwplot_M __nwplot_nsymbol
 	capture nwdrop `__nwptmp'* 
@@ -2459,6 +2721,99 @@ program _getvaluelabel
 	}
 	mata: st_global("r(key_label)", `"`llab'"')
 	mata: st_global("r(key)", "`key'")
+end
+
+// one call of the nwgraph plugin (kernel 61, generation 15 or newer): edge bundling of the ties in the Mata matrix __nwplot_FE
+// (x1 y1 x2 y2), the polylines in the Mata matrix __nwplot_FB (x of the points, then y). Without any plugin the Mata code is used by the caller.
+capture program drop _nwplot_fdeb_plugin
+program _nwplot_fdeb_plugin
+	syntax , par(string)
+	mata: st_local("__pp", NativeGraphAvailable() ? NativeGraphPluginPath() : "")
+	mata: st_local("__nties", strofreal(rows(__nwplot_FE), "%18.0g"))
+	local __orig = c(frame)
+	capture frame drop __nwplot_fdeb
+	frame create __nwplot_fdeb
+	frame change __nwplot_fdeb
+	capture noisily {
+		qui set obs `__nties'
+		forvalues __j = 1/4 {
+			qui gen double v`__j' = .
+		}
+		mata: st_store((1::`__nties'), ("v1", "v2", "v3", "v4"), __nwplot_FE)
+		capture program nwgraph_native, plugin using(`"`__pp'"')
+		scalar __nwg_ver = .
+		capture plugin call nwgraph_native v1 v2 v3 v4, "100 0 0 0 0"
+		if scalar(__nwg_ver) >= . | scalar(__nwg_ver) < 15 {
+			di "{err}{p 0 0 2}layout(, bundle) needs the compiled plugin of this version of nwcommands for your platform; the installed one is older. See {help nwinstall}.{p_end}"
+			exit 601
+		}
+		scalar __nwg_status = .
+		scalar __nwg_rows = .
+		scalar __nwg_cols = .
+		plugin call nwgraph_native v1 v2 v3 v4, "61 0 `__nties' `par'"
+		if scalar(__nwg_status) == 2 {
+			di "{err}layout(, bundle): not enough memory for the computation."
+			exit 900
+		}
+		if scalar(__nwg_status) != 0 | scalar(__nwg_rows) >= . {
+			di "{err}{p 0 0 2}layout(, bundle): the bundling parameters are not valid for the native routine (points per tie must be a whole number, at most 4094).{p_end}"
+			exit 198
+		}
+		local __nc = scalar(__nwg_cols)
+		local __vl "v1 v2 v3 v4"
+		local __ov ""
+		forvalues __j = 1/`__nc' {
+			local __v = 4 + `__j'
+			qui gen double v`__v' = .
+			local __vl "`__vl' v`__v'"
+			local __ov "`__ov' v`__v'"
+		}
+		plugin call nwgraph_native `__vl', "99 0 0 `__nc'"
+		mata: __nwplot_FB = st_data((1::`__nties'), tokens("`__ov'"))
+	}
+	local __rc = _rc
+	frame change `__orig'
+	capture frame drop __nwplot_fdeb
+	capture scalar drop __nwg_ver __nwg_status __nwg_rows __nwg_cols
+	if `__rc' exit `__rc'
+end
+
+capture program drop _nwp_bundleopt
+// bundleopt(): the parameters of edgebundle::edge_bundle_force() (names as in R) and scale() (the layout is multiplied by it before the
+// bundling, default 10); returns r(par) = K C P P_rate S I I_rate compatibility_threshold eps
+program _nwp_bundleopt, rclass
+	syntax [, K(real 1) C(integer 6) P(integer 1) P_rate(real 2) S(real 0.04) I(integer 50) I_rate(string) COMPatibility_threshold(real 0.6) EPS(real 1e-8) SCale(real 10) SAVE(string)]
+	if "`i_rate'" == "" local i_rate = 2/3
+	capture confirm number `i_rate'
+	if _rc {
+		capture local i_rate = `i_rate'
+		if _rc | missing(real("`i_rate'")) {
+			di "{err}bundleopt(): {bf:i_rate()} must be a number"
+			exit 198
+		}
+	}
+	if `i_rate' < 0 {
+		di "{err}bundleopt(): {bf:i_rate()} must not be negative"
+		exit 198
+	}
+	if `eps' <= 0 {
+		di "{err}bundleopt(): {bf:eps()} must be positive"
+		exit 198
+	}
+	foreach v in k s p_rate scale {
+		if ``v'' <= 0 {
+			di "{err}bundleopt(): {bf:`v'()} must be positive"
+			exit 198
+		}
+	}
+	if `c' < 1 | `p' < 1 | `i' < 1 {
+		di "{err}bundleopt(): {bf:C()}, {bf:P()} and {bf:I()} must be positive integers"
+		exit 198
+	}
+	return local par "`k', `c', `p', `p_rate', `s', `i', `i_rate', `compatibility_threshold', `eps'"
+	return scalar scale = `scale'
+	local save = subinstr(`"`save'"', char(34), "", .)
+	return local save `"`save'"'
 end
 
 capture program drop nwplotsplines
@@ -3629,6 +3984,662 @@ end
 // even after the defining file has been auto-loaded via a real command
 // call earlier in the same session - confirmed directly, and this is
 // this package's own established fix for that (see NWdef and friends).
+
+// Stress-majorization layout (layout(stress)), after graphlayouts::layout_with_stress():
+// minimises  sum_{i<j} w_ij (|x_i - x_j| - d_ij)^2  with w_ij = 1/d_ij^2 and d_ij the shortest-path distance of the
+// (symmetrised, unweighted) network. Start: classical multidimensional scaling of d plus a small deterministic jitter
+// (R: igraph::layout_with_mds + runif(-0.1, 0.1), set.seed(42); here a fixed Park-Miller sequence, so the result is
+// the same on every run and does not touch Stata's random-number stream). A sweep moves all nodes at once (Jacobi
+// update, as graphlayouts' stress_major); the iteration stops when the relative change of the stress is below tol or after Iter sweeps.
+// Components are laid out separately and packed like graphlayouts does (smallest first, left to right, a new row
+// when the row is wider than 30 units); a component of one node is a point, of two nodes two points 1 apart.
+// The sum of the stress of the components, in graph-distance units, is left in the Stata scalar __nwp_stress.
+capture mata: mata drop stresslayout()
+capture mata: mata drop _nwp_stress_comp()
+capture mata: mata drop _nwp_pm_jitter()
+capture mata: mata drop _nwp_pdist()
+capture mata: mata drop _nwp_bfs_dist()
+capture mata: mata drop arclayout()
+capture mata: mata drop nwp_arcstretch()
+capture mata: mata drop chordlayout()
+capture mata: mata drop hivelayout()
+capture mata: mata drop _nwp_rank()
+mata:
+real colvector _nwp_pm_jitter(real scalar n, real scalar seed)
+{
+	real colvector u
+	real scalar i, x
+	u = J(n, 1, 0)
+	x = seed
+	for (i = 1; i <= n; i++) {
+		x = mod(16807 * x, 2147483647)
+		u[i] = x / 2147483647
+	}
+	return(u)
+}
+
+// shortest-path distances from every node of an undirected 0/1 matrix (breadth-first search); . when not reachable
+real matrix _nwp_bfs_dist(real matrix A)
+{
+	real scalar n, s, head, tail, v, k
+	real matrix D
+	real colvector queue, nb
+	pointer(real colvector) vector adj
+	n = rows(A)
+	adj = J(1, n, NULL)
+	for (v = 1; v <= n; v++) adj[v] = &(selectindex(A[v, .]'))
+	D = J(n, n, .)
+	queue = J(n, 1, 0)
+	for (s = 1; s <= n; s++) {
+		D[s, s] = 0
+		queue[1] = s
+		head = 1
+		tail = 1
+		while (head <= tail) {
+			v = queue[head]
+			head++
+			nb = *adj[v]
+			for (k = 1; k <= rows(nb); k++) {
+				if (D[s, nb[k]] >= .) {
+					D[s, nb[k]] = D[s, v] + 1
+					tail++
+					queue[tail] = nb[k]
+				}
+			}
+		}
+	}
+	return(D)
+}
+
+// layout of one connected component (3 or more nodes); D = distance matrix; returns the coordinates, the stress in `st'
+// n x n matrix of Euclidean distances between the rows of X (n x 2)
+real matrix _nwp_pdist(real matrix X)
+{
+	real scalar n
+	n = rows(X)
+	return(sqrt((X[., 1] * J(1, n, 1) :- J(n, 1, 1) * X[., 1]') :^ 2 :+ (X[., 2] * J(1, n, 1) :- J(n, 1, 1) * X[., 2]') :^ 2))
+}
+
+real matrix _nwp_stress_comp(real matrix D, real scalar iter, real scalar tol, real scalar st)
+{
+	real scalar n, t, i, s0, s1, k
+	real matrix W, WD, X, B, V, DX, Z, U
+	real rowvector sv
+	real colvector piv
+	real rowvector L
+	real colvector wsum, u
+	n = rows(D)
+	W = 1 :/ (D :* D)
+	_diag(W, 0)
+	WD = W :* D
+	// classical scaling: the two leading eigenvectors of -1/2 J D^2 J
+	if (n <= 100) {
+		B = -0.5 :* (D :* D)
+		B = B :- mean(B) :- mean(B')' :+ mean(vec(B))
+		symeigensystem(B, V, L)
+		X = V[., 1..2] :* sqrt(colmax((L[1..2] \ J(1, 2, 0))))
+	}
+	else {
+		// pivot MDS (Brandes and Pich) from 100 pivots, as graphlayouts::layout_with_pmds(); the pivots are a fixed
+		// pseudo-random sample (R draws them with sample())
+		piv = order(_nwp_pm_jitter(n, 7), 1)[1..100]
+		B = D[., piv] :* D[., piv]
+		B = B :- mean(B) :- mean(B')' :+ mean(vec(B))
+		svd(B, U, sv, V)
+		X = B * V[., 1..2]
+	}
+	u = _nwp_pm_jitter(2 * n, 42)
+	X = X + (colshape(u', 2) :- 0.5) :* 0.2
+	// Jacobi sweeps (all nodes move at once, as graphlayouts::stress_major()):
+	// x_i <- sum_j w_ij (x_j + d_ij (x_i - x_j) / |x_i - x_j|) / sum_j w_ij
+	wsum = rowsum(W)
+	DX = _nwp_pdist(X)
+	s0 = sum(W :* (DX :- D) :^ 2) / 2
+	s1 = s0
+	for (t = 1; t <= iter; t++) {
+		DX = DX :+ (DX :< 1e-8) :* 1e-8
+		Z = WD :/ DX
+		_diag(Z, 0)
+		X = (W * X :+ rowsum(Z) :* X :- Z * X) :/ wsum
+		DX = _nwp_pdist(X)
+		s1 = sum(W :* (DX :- D) :^ 2) / 2
+		if (s0 > 0) {
+			if (abs(s0 - s1) / s0 < tol) break
+		}
+		s0 = s1
+	}
+	st = s1
+	return(X)
+}
+
+real matrix function stresslayout(real matrix M, real scalar iter, real scalar tol, real scalar sq)
+{
+	real scalar n, nc, c, v, head, tail, curx, cury, maxy, st, stsum, k, wlim, area, wmax
+	pointer(real matrix) vector pX
+	pointer(real colvector) vector pidx
+	real matrix A, X, Coord, D
+	real colvector comp, csize, queue, p, idx, nb
+	real scalar w, h, sc
+	n = rows(M)
+	A = (M :!= 0) :& (M :< .)
+	A = A :| A'
+	_diag(A, 0)
+	comp = J(n, 1, 0)
+	nc = 0
+	queue = J(n, 1, 0)
+	for (v = 1; v <= n; v++) {
+		if (comp[v] == 0) {
+			nc++
+			comp[v] = nc
+			queue[1] = v
+			head = 1
+			tail = 1
+			while (head <= tail) {
+				k = queue[head]
+				head++
+				nb = selectindex(A[k, .]')
+				for (c = 1; c <= rows(nb); c++) {
+					if (comp[nb[c]] == 0) {
+						comp[nb[c]] = nc
+						tail++
+						queue[tail] = nb[c]
+					}
+				}
+			}
+		}
+	}
+	csize = J(nc, 1, 0)
+	for (c = 1; c <= nc; c++) csize[c] = sum(comp :== c)
+	Coord = J(n, 2, 0)
+	stsum = 0
+	p = order((csize, (1::nc)), (1, 2))
+	curx = 0
+	cury = 0
+	maxy = 0
+	// first the layout of every component, then the packing
+	pX = J(1, nc, NULL)
+	pidx = J(1, nc, NULL)
+	for (k = 1; k <= nc; k++) {
+		c = p[k]
+		idx = selectindex(comp :== c)
+		if (rows(idx) == 1) X = (0, 0)
+		else if (rows(idx) == 2) X = (0, 0) \ (1, 0)
+		else {
+			D = _nwp_bfs_dist(A[idx, idx])
+			X = _nwp_stress_comp(D, iter, tol, st)
+			stsum = stsum + st
+		}
+		if (nc > 1) X = X :- colmin(X)
+		pX[k] = &(X :+ 0)
+		pidx[k] = &(idx :+ 0)
+	}
+	// rows of width 30 distance units (graphlayouts); packing(square): the width of a square of the area of all components
+	wlim = 30
+	if (sq & nc > 1) {
+		area = 0
+		wmax = 0
+		for (k = 1; k <= nc; k++) {
+			area = area + (max((*pX[k])[., 1]) + 1) * (max((*pX[k])[., 2]) + 1)
+			wmax = max((wmax, max((*pX[k])[., 1])))
+		}
+		wlim = max((wmax, sqrt(area)))
+	}
+	for (k = 1; k <= nc; k++) {
+		X = *pX[k]
+		idx = *pidx[k]
+		if (nc > 1) {
+			if (curx + max(X[., 1]) > wlim) {
+				curx = 0
+				cury = maxy + 1
+			}
+			X[., 1] = X[., 1] :+ curx
+			X[., 2] = X[., 2] :+ cury
+			curx = max(X[., 1]) + 1
+			maxy = max((maxy, max(X[., 2])))
+		}
+		Coord[idx, .] = X
+	}
+	st_numscalar("__nwp_stress", stsum)
+	// into the plotting box (x 0.25 to 1.25, y 0 to 1), the proportions kept
+	w = max(Coord[., 1]) - min(Coord[., 1])
+	h = max(Coord[., 2]) - min(Coord[., 2])
+	sc = 1
+	if (w > 0 | h > 0) sc = 1 / max((w, h))
+	Coord[., 1] = (Coord[., 1] :- (max(Coord[., 1]) + min(Coord[., 1])) / 2) :* sc :+ 0.75
+	Coord[., 2] = (Coord[., 2] :- (max(Coord[., 2]) + min(Coord[., 2])) / 2) :* sc :+ 0.5
+	return(Coord)
+}
+
+// rank 1..n of the nodes by key (ties by node number), as R's order()
+real colvector _nwp_rank(real colvector key)
+{
+	real colvector o, r
+	o = order((key, (1::rows(key))), (1, 2))
+	r = J(rows(key), 1, 0)
+	r[o] = (1::rows(key))
+	return(r)
+}
+
+// Arc diagram (layout(arc)): ggraph layout "linear", nodes on a line in the order of key. Baseline y: ties of a directed
+// network run above the line when they point to the right and below when they point to the left; the baseline is lowered
+// when every tie is above and raised when every tie is below, so the arcs fit the picture.
+real matrix function arclayout(real matrix Mdir, real colvector key, real scalar isdir, real scalar lroom)
+{
+	real scalar n, up, down
+	real colvector r
+	real matrix Coord, T
+	n = rows(Mdir)
+	r = _nwp_rank(key)
+	T = (Mdir :!= 0)
+	_diag(T, 0)
+	up = 0
+	down = 0
+	if (n > 1) {
+		up = sum(T :* ((r * J(1, n, 1)) :< (J(n, 1, 1) * r')))
+		down = sum(T :* ((r * J(1, n, 1)) :> (J(n, 1, 1) * r')))
+		if (!isdir) down = 0
+	}
+	Coord = J(n, 2, 0)
+	Coord[., 1] = 0.25 :+ (r :- 1) :/ (n - 1)
+	Coord[., 2] = J(n, 1, 0.5)
+	// room below the line for upright labels
+	if (down == 0) Coord[., 2] = J(n, 1, (lroom > 0 ? lroom : 0.02))
+	else if (up == 0) Coord[., 2] = J(n, 1, 0.98)
+	return(Coord)
+}
+
+// stretch of the arcs of an arc diagram whose arcs are all on one side of the line (Coord: node coordinates after
+// getTieCoordinates(), in plot units): the widest arc reaches the edge of the picture (at most 3; 1 when arcs are on both sides)
+real scalar nwp_arcstretch(real matrix Coord)
+{
+	real scalar base, width, avail
+	base = Coord[1, 2]
+	width = max(Coord[., 1]) - min(Coord[., 1])
+	if (width <= 0) return(1)
+	if (base < 50) avail = 95 - base
+	else avail = base - 5
+	if (base > 30 & base < 70) return(1)
+	return(max((1, min((3, avail / (0.375 * width))))))
+}
+
+// Chord diagram (layout(chord)): ggraph "linear" with circular = TRUE; nodes on a circle starting at the top, clockwise,
+// in the order of key; the nodes are the centres of equal arcs.
+real matrix function chordlayout(real colvector key)
+{
+	real scalar n
+	real colvector r, mid
+	real matrix Coord
+	n = rows(key)
+	r = _nwp_rank(key)
+	mid = 2 * pi() :* (r :- 0.5) :/ n
+	Coord = J(n, 2, 0)
+	Coord[., 1] = 0.75 :+ 0.5 :* sin(mid)
+	Coord[., 2] = 0.5 :+ 0.5 :* cos(mid)
+	return(Coord)
+}
+
+// Hive plot (layout(hive, axes())), after ggraph's layout "hive": one axis per value of the axes variable, in the
+// order of the values, evenly spread over the circle, the first one pointing up and the rest following clockwise; the
+// distance from the centre is center.size (0.1) + (rank on the axis - 1) / (number of nodes on the axis), the rank by
+// key (ties by node number). The unit radius is scaled to 0.5/1.1 of the plotting box. The axes (centre, radius and
+// angle of the end points) are left in the Stata matrix __nwp_hiveaxes (rows: axis; columns: angle, r from, r to).
+real matrix function hivelayout(real colvector axis, real colvector key)
+{
+	real scalar n, k, a, m, i, hs
+	real colvector ang, r, idx, rk, nang
+	real matrix Coord, AX
+	n = rows(axis)
+	k = max(axis)
+	ang = pi() / 2 :- 2 * pi() :* ((1::k) :- 1) :/ k
+	r = J(n, 1, 0)
+	nang = J(n, 1, 0)
+	AX = J(k, 3, 0)
+	for (a = 1; a <= k; a++) {
+		idx = selectindex(axis :== a)
+		m = rows(idx)
+		rk = _nwp_rank(key[idx])
+		r[idx] = 0.1 :+ (rk :- 1) :/ m
+		nang[idx] = J(m, 1, ang[a])
+		AX[a, .] = (ang[a], 0.1, max(r[idx]))
+	}
+	hs = 0.5 / 1.1
+	Coord = J(n, 2, 0)
+	Coord[., 1] = 0.75 :+ hs :* r :* cos(nang)
+	Coord[., 2] = 0.5 :+ hs :* r :* sin(nang)
+	st_matrix("__nwp_hiveaxes", AX)
+	return(Coord)
+}
+end
+
+// clock position (1 to 12) of the nodes of a chord diagram by their angle seen from the centre (12 = top, clockwise)
+capture mata: mata drop nwp_chordclock()
+mata:
+real colvector nwp_chordclock(real matrix Coord)
+{
+	real colvector c
+	c = mod(round(atan2(Coord[., 2] :- 50, Coord[., 1] :- 72.5) :/ (pi() / 6)), 12)   // Mata: atan2(x, y); angle from the top, clockwise
+	return(c :+ 12 :* (c :== 0))
+}
+end
+
+// viewport of a hive plot (in plot units): the axes, a margin for the names of the axes and the labels; r(view) = xlo xhi ylo yhi
+capture mata: mata drop nwp_hiveview()
+capture mata: mata drop nwp_hivethin()
+mata:
+void nwp_hiveview(real matrix AX, real scalar haslab)
+{
+	real scalar hs, xl, xh, yl, yh, w, h, c
+	real colvector x, y
+	hs = 90 * 0.5 / 1.1
+	x = 72.5 \ (72.5 :+ hs :* AX[., 2] :* cos(AX[., 1])) \ (72.5 :+ hs :* AX[., 3] :* cos(AX[., 1]))
+	y = 50 \ (50 :+ hs :* AX[., 2] :* sin(AX[., 1])) \ (50 :+ hs :* AX[., 3] :* sin(AX[., 1]))
+	xl = min(x) - 9
+	xh = max(x) + 9 + (haslab ? 22 : 0)
+	yl = min(y) - 9
+	yh = max(y) + 9
+	w = xh - xl
+	h = yh - yl
+	if (h / w > 2) {
+		c = (xl + xh) / 2
+		w = h / 2
+		xl = c - w / 2
+		xh = c + w / 2
+	}
+	if (h / w < 0.5) {
+		c = (yl + yh) / 2
+		h = w / 2
+		yl = c - h / 2
+		yh = c + h / 2
+	}
+	st_global("r(view)", sprintf("%f %f %f %f", xl, xh, yl, yh))
+}
+
+// labels of a hive plot: on a crowded axis only every k-th node keeps its label (k from the room one label needs along the axis)
+string colvector nwp_hivethin(real matrix Coord, string colvector lab)
+{
+	real scalar hs, m, a, k, maxlen, need, u, j
+	real colvector ang, r, key, uk, idx, o, pos
+	string colvector out
+	hs = 90 * 0.5 / 1.1
+	out = lab
+	if (rows(lab) < 2) return(out)
+	// Coord in plot units (centre 72.5, 50)
+	ang = atan2(Coord[., 1] :- 72.5, Coord[., 2] :- 50)   // Mata: atan2(x, y)
+	r = sqrt((Coord[., 1] :- 72.5) :^ 2 + (Coord[., 2] :- 50) :^ 2)
+	key = round(cos(ang) :* 50) :* 1000 + round(sin(ang) :* 50)
+	maxlen = max(ustrlen(lab))
+	uk = uniqrows(key)
+	for (u = 1; u <= rows(uk); u++) {
+		idx = selectindex(key :== uk[u])
+		m = rows(idx)
+		if (m < 2) continue
+		a = ang[idx[1]]
+		need = 4.5 * abs(sin(a)) + (3.4 * maxlen + 3) * abs(cos(a))
+		k = ceil(need / (hs / m))
+		if (k <= 1) continue
+		o = order(r[idx], 1)
+		pos = J(m, 1, 0)
+		pos[o] = (1::m)
+		for (j = 1; j <= m; j++) if (mod(pos[j] - 1, k) != 0) out[idx[j]] = ""
+	}
+	return(out)
+}
+end
+
+// Force-directed edge bundling (Holten and van Wijk 2009) as edgebundle::edge_bundle_force() (R package edgebundle 1.0.1,
+// which follows the d3-ForceEdgeBundling code): E (m x 4: x1 y1 x2 y2), par = (K, C, P, P_rate, S, I, I_rate, compatibility
+// threshold, eps). Returns m x (2 * npts) coordinates: x of the points 1..npts, then y. npts = P_last + 2 (34 at the defaults:
+// the end points and 32 inner points). Deterministic. Details that follow the R implementation: the number of iterations is
+// truncated to an integer in every cycle; when an edge is divided again, the new points are placed along the old polyline as
+// in the original JavaScript code (a second new point inside one old segment starts from the beginning of that segment).
+capture mata: mata drop nwp_fdeb()
+capture mata: mata drop _nwp_fdeb_vis()
+capture mata: mata drop _nwp_fdeb_visv()
+capture mata: mata drop _nwp_fdeb_divide()
+mata:
+real matrix _nwp_fdeb_divide(real matrix XY, real scalar Pn)
+{
+	// XY: k x 2 old points of one edge; returns (Pn + 2) x 2
+	real scalar i, k, dl, seg, cur, old, pc
+	real matrix ND
+	real rowvector p0, p1
+	ND = J(0, 2, .)
+	k = rows(XY)
+	dl = 0
+	for (i = 2; i <= k; i++) dl = dl + sqrt(sum((XY[i,.] - XY[i-1,.]):^2))
+	seg = dl / (Pn + 1)
+	cur = seg
+	ND = XY[1,.]
+	for (i = 2; i <= k; i++) {
+		p0 = XY[i-1,.]
+		p1 = XY[i,.]
+		old = sqrt(sum((p1 - p0):^2))
+		while (old > cur) {
+			pc = cur / old
+			ND = ND \ (p0 + pc :* (p1 - p0))
+			old = old - cur
+			cur = seg
+		}
+		cur = cur - old
+	}
+	ND = ND \ XY[k,.]
+	if (rows(ND) > Pn + 2) ND = ND[1..(Pn+1), .] \ XY[k,.]
+	while (rows(ND) < Pn + 2) ND = ND[1..(rows(ND)-1), .] \ ND[rows(ND)-1, .] \ XY[k,.]
+	return(ND)
+}
+
+real matrix nwp_fdeb(real matrix E, real rowvector par)
+{
+	real scalar K, C, Pn, Prate, S, Iter, Irate, thr, eps, m, i, j, cy, it, e, o, ii, np, kP, d
+	real scalar lp, lq, rmax, rlo, rhi, a, hi
+	real colvector srt, slen
+	real matrix X, Y, FX, FY, XY, V, DXm, DYm, DD, mk, A, DD0, Mid
+	real colvector len, len2, len3, ce, mx, mn, kPv, hasc, js, lj, ok, lavg, ang, sc, pos, vis, vis2, r0, r1, len2j, sel
+	real rowvector sp, sq, tp, tq, vp, vq, mp, mq, I0, I1, mid, ex, ey
+	pointer(real colvector) vector comp
+
+	K = par[1]; C = par[2]; Pn = par[3]; Prate = par[4]; S = par[5]; Iter = par[6]; Irate = par[7]; thr = par[8]; eps = par[9]
+	m = rows(E)
+	len = sqrt((E[.,3] - E[.,1]):^2 + (E[.,4] - E[.,2]):^2)
+	// a tie with a missing end point (node without coordinates) is treated like a tie of length zero: no forces, compatible
+	// with nothing, and its own points stay missing (it is not drawn)
+	len = editmissing(len, 0)
+	// compatibility
+	comp = J(1, m, NULL)
+	for (i = 1; i <= m; i++) comp[i] = &(J(0, 1, .))
+	// Vectorised over the ties j > i. A tie of length zero (both ends at one point: nodes at identical positions) is
+	// compatible with nothing (R divides by zero here and returns NaN).
+	A = E[., 1..2]
+	DD0 = E[., 3..4] - E[., 1..2]
+	Mid = (E[., 1..2] + E[., 3..4]) / 2
+	len2 = len :* len
+	// Pruning that changes nothing: the scale compatibility alone (a factor of the product, every other factor is at most 1) must
+	// reach thr, which holds only for ties whose length differs from len[i] by at most the factor rmax. The ties are visited in
+	// order of length and every tie is compared with the longer ones inside the window (every pair once, as before).
+	rmax = 1
+	if (thr > 0 & thr < 1) {
+		rlo = 1
+		rhi = 1e6
+		for (it = 1; it <= 200; it++) {
+			rmax = (rlo + rhi) / 2
+			if (2 / ((1 + rmax) / 2 + 2 * rmax / (1 + rmax)) >= thr) rlo = rmax
+			else rhi = rmax
+		}
+		rmax = rhi * (1 + 1e-9)
+	}
+	else if (thr >= 1) rmax = 1 + 1e-9
+	else rmax = .
+	srt = order(len, 1)
+	slen = len[srt]
+	for (a = 1; a < m; a++) {
+		i = srt[a]
+		if (len[i] == 0) continue
+		hi = (rmax >= .) ? m : sum(slen :<= len[i] * rmax)
+		if (hi <= a) continue
+		js = srt[(a + 1)::hi]
+		lj = len[js]
+		ok = (lj :> 0)
+		lavg = (len[i] :+ lj) / 2
+		mn = (lj :< len[i]) :* lj :+ (lj :>= len[i]) :* len[i]
+		mx = (lj :> len[i]) :* lj :+ (lj :<= len[i]) :* len[i]
+		ang = abs(DD0[js,1] * DD0[i,1] :+ DD0[js,2] * DD0[i,2]) :/ (len[i] :* lj)
+		sc = 2 :/ (lavg :/ mn :+ mx :/ lavg)
+		pos = lavg :/ (lavg :+ sqrt((Mid[js,1] :- Mid[i,1]) :^ 2 :+ (Mid[js,2] :- Mid[i,2]) :^ 2))
+		// visibility compatibility of j on i and of i on j: the end points of the other tie projected on the line of the tie
+		r0 = ((A[js,1] :- A[i,1]) * DD0[i,1] :+ (A[js,2] :- A[i,2]) * DD0[i,2]) / len2[i]
+		r1 = ((E[js,3] :- A[i,1]) * DD0[i,1] :+ (E[js,4] :- A[i,2]) * DD0[i,2]) / len2[i]
+		vis = _nwp_fdeb_visv(r0, r1)
+		len2j = len2[js] :+ (1 :- ok)
+		r0 = ((A[i,1] :- A[js,1]) :* DD0[js,1] :+ (A[i,2] :- A[js,2]) :* DD0[js,2]) :/ len2j
+		r1 = ((E[i,3] :- A[js,1]) :* DD0[js,1] :+ (E[i,4] :- A[js,2]) :* DD0[js,2]) :/ len2j
+		vis2 = _nwp_fdeb_visv(r0, r1)
+		vis = vis :* (vis :<= vis2) :+ vis2 :* (vis :> vis2)
+		sel = vec(selectindex(ok :& (ang :* sc :* pos :* vis :>= thr)))
+		if (rows(sel) > 0) {
+			comp[i] = &(*comp[i] \ js[sel])
+			for (j = 1; j <= rows(sel); j++) comp[js[sel[j]]] = &(*comp[js[sel[j]]] \ i)
+		}
+	}
+	// initial division: the end points and the middle
+	np = 3
+	X = E[.,1], (E[.,1] + E[.,3]) / 2, E[.,3]
+	Y = E[.,2], (E[.,2] + E[.,4]) / 2, E[.,4]
+	if (Pn != 1) {
+		X = J(m, Pn + 2, .)
+		Y = J(m, Pn + 2, .)
+		for (e = 1; e <= m; e++) {
+			XY = _nwp_fdeb_divide((E[e,1], E[e,2] \ E[e,3], E[e,4]), Pn)
+			X[e,.] = XY[.,1]'
+			Y[e,.] = XY[.,2]'
+		}
+		np = Pn + 2
+	}
+	// the ties that have compatible ties (only they feel the attraction of other ties)
+	hasc = J(0, 1, .)
+	for (e = 1; e <= m; e++) if (rows(*comp[e]) > 0) hasc = hasc \ e
+	for (cy = 1; cy <= C; cy++) {
+		for (it = 1; it <= Iter; it++) {
+			// spring forces on the inner points of all ties at once (ties of length zero feel none)
+			kPv = (len :> 0) :* K :/ (len :+ (len :== 0)) :/ (Pn + 1)
+			FX = J(m, np, 0)
+			FY = J(m, np, 0)
+			FX[., 2..(np-1)] = (X[., 1..(np-2)] :- X[., 2..(np-1)] :+ X[., 3..np] :- X[., 2..(np-1)]) :* kPv
+			FY[., 2..(np-1)] = (Y[., 1..(np-2)] :- Y[., 2..(np-1)] :+ Y[., 3..np] :- Y[., 2..(np-1)]) :* kPv
+			for (o = 1; o <= rows(hasc); o++) {
+				e = hasc[o]
+				ce = *comp[e]
+				DXm = X[ce, 2..(np-1)] :- X[e, 2..(np-1)]
+				DYm = Y[ce, 2..(np-1)] :- Y[e, 2..(np-1)]
+				DD = sqrt(DXm:^2 + DYm:^2)
+				mk = (abs(DXm) :> eps) :| (abs(DYm) :> eps)
+				DD = DD :+ (1 :- mk)
+				FX[e, 2..(np-1)] = FX[e, 2..(np-1)] + colsum(mk :* DXm :/ DD)
+				FY[e, 2..(np-1)] = FY[e, 2..(np-1)] + colsum(mk :* DYm :/ DD)
+			}
+			X = X + S :* FX
+			Y = Y + S :* FY
+		}
+		S = S / 2
+		Pn = Pn * Prate
+		Iter = floor(Iter * Irate)
+		if (cy < C) {
+			np = Pn + 2
+			XY = X
+			V = Y
+			X = J(m, np, .)
+			Y = J(m, np, .)
+			for (e = 1; e <= m; e++) {
+				ex = _nwp_fdeb_divide((XY[e,.]', V[e,.]'), Pn)
+				X[e,.] = ex[.,1]'
+				Y[e,.] = ex[.,2]'
+			}
+		}
+	}
+	return((X, Y))
+}
+
+// the same, vectorised: r0, r1 are the positions (in units of the length of the tie p, from its start) of the projections of
+// the two end points of the other ties; the visibility is 1 - 2 |distance of the middles| / (length of the projection)
+real colvector _nwp_fdeb_visv(real colvector r0, real colvector r1)
+{
+	real colvector dd, v
+	dd = abs(r1 - r0)
+	v = 1 :- abs(1 :- (r0 + r1)) :/ (dd :+ (dd :== 0))
+	return((dd :> 0) :* (v :> 0) :* v)
+}
+
+real scalar _nwp_fdeb_vis(real rowvector p, real rowvector q)
+{
+	// visibility compatibility of the edge q on the edge p
+	real scalar r0, r1, L2, dd
+	real rowvector a, b, I0, I1, mid, mp
+	a = p[1..2]
+	b = p[3..4]
+	L2 = sum((b - a):^2)
+	r0 = sum((q[1..2] - a) :* (b - a)) / L2
+	r1 = sum((q[3..4] - a) :* (b - a)) / L2
+	I0 = a + r0 :* (b - a)
+	I1 = a + r1 :* (b - a)
+	dd = sqrt(sum((I0 - I1):^2))
+	if (dd == 0) return(0)
+	mid = (I0 + I1) / 2
+	mp = (a + b) / 2
+	return(max((0, 1 - 2 * sqrt(sum((mp - mid):^2)) / dd)))
+}
+end
+
+// ties of nwplot as bundled polylines: TC (rows of getTieCoordinates()), Coord (node coordinates in layout units),
+// List (tie list: from, to, value, reciprocal), par as nwp_fdeb(); the frame of the bundling is the layout scaled by fscale.
+// An undirected network has every tie twice in the list; the bundling takes it once (from <= to). Returns the rows of TC for
+// the segments of the polylines (same 8 columns, the end points of consecutive segments meet) and a 9th column that is 1 for
+// the last segment of a tie.
+capture mata: mata drop nwp_bundle_tc()
+mata:
+real matrix nwp_bundle_tc(real matrix TC, real matrix Coord, real matrix List, real scalar undirected, real rowvector par, real scalar fscale)
+{
+	real colvector keep
+	real matrix E, B, R
+	real scalar m, np, k, s, row, rc
+	real matrix pts
+	external real matrix __nwplot_BP
+	__nwplot_BP = J(0, 6, .)
+	if (rows(List) == 0) return(J(0, 9, .))
+	keep = (undirected ? selectindex(List[.,1] :<= List[.,2]) : (1::rows(List)))
+	m = rows(keep)
+	if (m == 0) return(J(0, 9, .))
+	// getTieCoordinates() has already scaled Coord in place (x 90 + 5): back to layout units
+	E = ((Coord[List[keep,1], .] :- 5) :/ 90, (Coord[List[keep,2], .] :- 5) :/ 90) :* fscale
+	E = E[., 1], E[., 2], E[., 3], E[., 4]
+	// the plugin when there is one (kernel 61, same results as the Mata routine to rounding), else the Mata routine
+	external real matrix __nwplot_FE, __nwplot_FB
+	if (NativeGraphAvailable()) {
+		__nwplot_FE = E
+		rc = _stata("_nwplot_fdeb_plugin, par(" + invtokens(strofreal(par, "%21.15g")) + ")")
+		if (rc) exit(rc)
+		B = __nwplot_FB
+		__nwplot_FE = J(0, 0, .)
+		__nwplot_FB = J(0, 0, .)
+	}
+	else B = nwp_fdeb(E, par)
+	np = cols(B) / 2
+	R = J(m * (np - 1), 9, .)
+	__nwplot_BP = J(m * np, 6, .)
+	row = 0
+	for (k = 1; k <= m; k++) {
+		pts = (B[k, 1..np]', B[k, (np+1)..(2*np)]') :/ fscale
+		__nwplot_BP[((k-1)*np+1)..(k*np), .] = (J(np, 1, k), J(np, 1, List[keep[k],1]), J(np, 1, List[keep[k],2]), (1::np), pts)
+		pts = pts :* 100 :* 0.9 :+ 5
+		for (s = 1; s < np; s++) {
+			row++
+			R[row, 1..2] = pts[s, .]
+			R[row, 3..4] = pts[s+1, .]
+			R[row, 5..8] = TC[keep[k], 5..8]
+			R[row, 9] = (s == np - 1)
+		}
+	}
+	return(R)
+}
+end
 
 // Sugiyama-style hierarchical/layered layout (layout(hierarchy)),
 // intended for directed, roughly DAG-shaped networks (organizational

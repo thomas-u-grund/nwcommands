@@ -58,7 +58,7 @@ xvars]
 
 `nwsmall` generates a (un-)directed, (un-)weighted small-world network using the original Watts-Strogatz model (see Watts and Strogatz 1998). The algorithm starts with a ring-lattice where each node has *k* neighbors on each side. Next, the ties of the ring-lattice are rewired in one of two ways:
 
-1) When option **prob()** is specified, each tie of the ring-lattice has a certain probability to get rewired. All non-existent ties are valid as rewirings (including the ones produced through previous rewirings).
+1) When option **prob()** is specified, each tie of the ring-lattice has a certain probability to get rewired. A tie is rewired to a node chosen at random among the nodes that are farther than *k* steps away on the ring (so never to the node itself or to a node inside the band of the ring-lattice) and to which the node has no tie at that moment. Ties of the original ring-lattice are therefore never rewiring targets, not even after a previous rewiring removed them; ties produced by previous rewirings already exist and are not picked again.
 
 2) When option **shortcuts()** is specified, an exact number of ties of the ring-lattice gets rewired. In this algorithm, only ties that had not been in the original ring-lattice are valid rewirings.
 
@@ -111,4 +111,4 @@ Watts, D. J., Strogatz, S. H. (1998). Collective dynamics of 'small-world' netwo
 
 ---
 
-*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.48.0, 7 December 2026* ([check your installed version](nwversion))

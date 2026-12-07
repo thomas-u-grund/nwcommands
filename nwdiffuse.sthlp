@@ -150,6 +150,10 @@ and {cmd:r(curve_lo)} and {cmd:r(curve_hi)} are their 10th and 90th percentiles 
 are the means of the final size and of the peak.
 
 {pstd}
+With one network, {cmd:sir} and {cmd:sis} read the ties from the stored tie list and need no matrix of all pairs: an epidemic of 30 steps in a network of 10,000 nodes and 100,000 ties takes about
+0.07 seconds a run (1,000 runs: about a minute), and 100,000 nodes with 500,000 ties about half a second a run. Give one network for each step and the matrices of all pairs are used. The other models always use the matrix.
+
+{pstd}
 With {opt spont()}, every node that has not adopted also adopts with that probability in each step, apart from the
 network (with {cmd:sir} and {cmd:sis} every susceptible node becomes infected). The simulation stops early when nobody can adopt any more (no new adopters and {opt spont()} = 0 on a
 single network). The default direction is that a node is influenced by the nodes it has ties to, as in
@@ -284,4 +288,4 @@ See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands
 {p_end}
 
 {hline}
-{pstd}{it:nwcommands version 3.47.1, 6 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.48.0, 7 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

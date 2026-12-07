@@ -32,6 +32,7 @@ program nwcloseness
 	// fixing it to check `sym' instead, matching nwbetween's own
 	// working pattern exactly).
 	syntax [anything(name=netname)] [, GENerate(string) SYMmetrize nosym replace force silent BINary TWOmode ONEmode legacy HARMonic REVerse STANdardize *]
+	_nwreservedvar `generate'
 	// `nosym' (accepted so that old scripts run; it is the default) stores "nosym" in the local `sym'
 	if "`sym'" != "" & "`symmetrize'" != "" {
 		di "{err}Options {bf:sym} and {bf:nosym} cannot be combined."

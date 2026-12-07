@@ -17,7 +17,7 @@ Start here if you are new. Install the software, learn what a network is in nwco
    Analysis" menu, updating vs. pinning a version
 - [Tutorial 2: Core Concepts](../02-core-concepts/) — what a "network" is in nwcommands, the current-network
    model, working alongside ordinary Stata variables
-- [Tutorial 3: Importing & Exporting](../03-importing-exporting/) — edgelists, UCINET/Pajek formats, and
+- [Tutorial 3: Importing & Exporting](../03-importing-exporting/) — edgelists, UCINET, Pajek, GML, GraphML, GEXF, DOT and VNA formats, and
    built-in example datasets
 - [Tutorial 4: Node attributes](../04-node-attributes/) — how the rows of your data belong to the nodes: merging by name, sorting,
    several networks, getting the node names back

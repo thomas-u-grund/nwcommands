@@ -108,6 +108,8 @@ Notice that when *nwhomophily* is used together with *z* variables in `varlist`,
 
 The program needs no additional packages: the weighted sampling of ties is built in (it gives the same sample as the user-written **gsample**, for the same random-number seed). Nothing is downloaded or installed.
 
+A node without a value of a variable is in no group of that variable: in `mode(same)`, its pairs count as "not the same" (as in [nwexpand](nwexpand) without `keepmissing`).
+
 ## Network types
 
 Generates a one-mode network. **Directed:** directed by default, `undirected` for undirected. **Valued:** no, ties are 0/1. **Two-mode:** not applicable. **Signed:** not applicable. See [nwnetworktypes](nwnetworktypes).
@@ -122,4 +124,4 @@ The tie probabilities are an *n*-by-*n* matrix and the ties are drawn with these
 
 ---
 
-*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.48.0, 7 December 2026* ([check your installed version](nwversion))

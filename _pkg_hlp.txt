@@ -6,6 +6,7 @@ f netexp.sthlp
 f netlist.sthlp
 f netname.sthlp
 f newnetname.sthlp
+f nwmultiplex.sthlp
 f nwoptions.sthlp
 f nodeid.sthlp
 f nw2clustering.sthlp
@@ -155,6 +156,7 @@ f nwtoedge.sthlp
 f nwtomata.sthlp
 f nwtomatafast.sthlp
 f nwtostata.sthlp
+f nwtpath.sthlp
 f nwtranspose.sthlp
 f nwtriads.sthlp
 f nwturnover.sthlp

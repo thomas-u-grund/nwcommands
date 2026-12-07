@@ -616,7 +616,7 @@ di as res "ok: default names and abbreviations"
 * The rule, for every command of the package: generate() names new Stata variables; a command whose generate()
 * names a new network also takes name(). A new command with generate() has to be put in one of the two lists.
 local netcmds "nwaddnodes nwbackbone nwcollapse nwdichotomize nwdropnodes nwkeepnodes nwpath nwpermute nwrecode nwsym nwtranspose"
-local varcmds "nw2clustering nw2degree nw2motifs nwbalance nwbetween nwbrokerage nwca nwcentral nwclique nwcloseness nwclustering nwcohesion nwcommunity nwcomponents nwconcor nwcontext nwcoreperiphery _nwdatasync nwdegree nwdiffuse nwegocomp nwegoplot nwegorecip nwegosim nwegotie nwevcent nwexport nwfactions nwgeodesic _nwgsample nwhierarchy nwhits nwinduced nwkatz nwkcensus nwkcomponents nwkcore nwkplex nwload nwmatching nwmaxflow nwmds nwmixing nwmotifs _nwnameopt nwnclan nwnclique nwneighbor nwpagerank nwplot nwpncent nwprestige nwrandomwalk nwregular nwspectral _nwtabplot nwtostata nwturnover"
+local varcmds "nwmultiplex nwtpath nw2clustering nw2degree nw2motifs nwbalance nwbetween nwbrokerage nwca nwcentral nwclique nwcloseness nwclustering nwcohesion nwcommunity nwcomponents nwconcor nwcontext nwcoreperiphery _nwdatasync nwdegree nwdiffuse nwegocomp nwegoplot nwegorecip nwegosim nwegotie nwevcent nwexport nwfactions nwgeodesic _nwgsample nwhierarchy nwhits nwinduced nwkatz nwkcensus nwkcomponents nwkcore nwkplex nwload nwmatching nwmaxflow nwmds nwmixing nwmotifs _nwnameopt nwnclan nwnclique nwneighbor nwpagerank nwplot nwpncent nwprestige nwrandomwalk nwregular nwspectral _nwtabplot nwtostata nwturnover"
 
 mata:
 // 1 if a -syntax- statement of the file declares an option generate() (any abbreviation), 2 if it also declares name()

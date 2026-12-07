@@ -1,7 +1,7 @@
 capture program drop nwkcensus
 program nwkcensus, rclass
 	version 12
-	syntax [anything(name=netname)] , GENerate(string) [Type(string) MAXlen(integer 3) replace silent]
+	syntax [anything(name=netname)] , GENerate(string) [Type(string) MAXlen(integer 3) replace silent force]
 
 	// generate() is required (suite-wide style: a command whose whole purpose is producing variables has no default name)
 	if "`generate'" == "" {
@@ -54,6 +54,22 @@ program nwkcensus, rclass
 		if _rc == 0 & "`replace'" == "" {
 			di "{err}Variable {bf:`v'} already exists; specify {bf:replace}"
 			exit 110
+		}
+	}
+
+	// the search lists the paths one by one (about 1.7 million walks per second): the number of walks of the lengths up to
+	// maxlen (1' A^k 1, an upper bound of the number of paths) gives the time; a long maxlen on a dense network takes hours
+	if "`force'" == "" {
+		unw_defs
+		mata: st_local("__est", strofreal(nwx_kc_est(`netobj', `__cyc', `maxlen')))
+		if `__est' > `nw_max_seconds' {
+			if `__est' < 5400 local __estt "`=round(`__est'/60)' minutes"
+			else if `__est' < 1e7 local __estt "`=round(`__est'/360)/10' hours"
+			else local __estt "very many hours"
+			di "{err}{p 0 0 2}{bf:nwkcensus} with {bf:maxlen(`maxlen')} on this network would take up to about `__estt' (estimated from the number of walks) and is refused above `=round(`nw_max_seconds'/60, .1)' minutes.{p_end}"
+			di "{err}{p 0 0 2}Try a smaller {bf:maxlen()}.{p_end}"
+			di "{err}Option {bf:force} runs it anyway."
+			exit 484
 		}
 	}
 
@@ -115,6 +131,32 @@ program nwkcensus, rclass
 end
 
 capture mata: mata drop nwx_kcensus()
+capture mata: mata drop nwx_kc_est()
+mata:
+// Estimated seconds of nwx_kcensus: the number of walks of the lengths 1 to maxlen (paths) or 1 to maxlen - 1 (cycles), at
+// 1.7 million walks per second (measured on 60 nodes with 18 ties per node).
+real scalar nwx_kc_est(pointer(class nw_def scalar) scalar p, real scalar cycle, real scalar maxlen)
+{
+	real matrix A
+	real colvector x
+	real scalar n, i, k, tot
+
+	A = editmissing(*(p->get_matrix()), 0)
+	n = rows(A)
+	A = (A :!= 0)
+	for (i = 1; i <= n; i++) A[i, i] = 0
+	if (st_local("directed") == "false") A = (A :| A')
+	x = J(n, 1, 1)
+	tot = 0
+	for (k = 1; k <= maxlen - cycle; k++) {
+		x = A * x
+		tot = tot + sum(x)
+		if (tot > 1e15) break
+	}
+	return(tot / 1.7e6)
+}
+end
+
 capture mata: mata drop nwx_kc_dfs()
 mata:
 // Census of the simple paths (cycle = 0, lengths 1..maxlen) or cycles (cycle = 1, lengths 2..maxlen) of a network.

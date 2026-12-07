@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 3.47.1  06dec2026}{...}
+{* *! version 3.48.0  07dec2026}{...}
 {phang}
 {help nwcommands:NW-3 alphabetical} {hline 2} Alphabetical list of network commands
 
@@ -101,6 +101,7 @@
 {p2col:{bf:{help nwmotifs }}}4-node undirected motif/graphlet census{p_end}
 {p2col:{bf:{help nwmovie }}}Interactive, animated network movie (panel waves or a relational-event timeline){p_end}
 {p2col:{bf:{help nwmoviexy }}}Animate a sequence of networks (alias for nwmovie){p_end}
+{p2col:{bf:{help nwmultiplex }}}Multilayer networks: layer overlap, correlation, multiplex degree and neighbours, flattening{p_end}
 {p2col:{bf:{help nwname }}}Obtain and change meta-information of a network{p_end}
 {p2col:{bf:{help nwnclan }}}Maximal n-clan enumeration{p_end}
 {p2col:{bf:{help nwnclique }}}Maximal n-clique enumeration{p_end}
@@ -153,6 +154,7 @@
 {p2col:{bf:{help nwtomata }}}Return the adjacency matrix of a network{p_end}
 {p2col:{bf:{help nwtomatafast }}}Return a link to the adjacency matrix of a network{p_end}
 {p2col:{bf:{help nwtostata }}}Copy a Mata matrix into Stata variables{p_end}
+{p2col:{bf:{help nwtpath }}}Time-respecting paths, reachable sets, temporal closeness and betweenness, and tie durations of a temporal network{p_end}
 {p2col:{bf:{help nwtranspose }}}Transpose a network{p_end}
 {p2col:{bf:{help nwtriads }}}Triad census of a network{p_end}
 {p2col:{bf:{help nwturnover }}}Tie turnover/stability between two waves of the same network{p_end}
@@ -174,4 +176,4 @@ Which package do you need? See {browse "https://nwcommands.org/which-package/"}.
 {p_end}
 
 {hline}
-{pstd}{it:nwcommands version 3.47.1, 6 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.48.0, 7 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

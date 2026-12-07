@@ -87,6 +87,20 @@ the same. On 20,000 nodes and 199,918 ties each took under half a second. The ot
    `nwclique` itself, the plain maximal cliques, took 75 s at 100,000 nodes in the audit; the search now takes 0.6 s
    there, and what remains is storing the result). Whether these commands work depends on how clustered the network is, not on its size alone.
 
+## Commands added later
+
+These commands were not part of the audit above. The sizes are those named in their help files, not measurements of the whole range. Every refusal is error 484, and the option `force` runs the command anyway.
+
+- `nwhits` and `nwprestige` use dense matrices and are refused at about 19,000 nodes; `nwpncent` at about 22,000 nodes. For the leading eigenvector of a large sparse network use `nwevcent`.
+- `nwcentral` uses dense matrices and refuses a network that would need too much memory or more than a few minutes (2,000 nodes: information centrality about 3 seconds, subgraph centrality 18 seconds).
+- `nwkcensus` lists the paths one by one: a long `maxlen()` on a large dense network takes very long, so start with the default of 3.
+- `nwmultiplex` holds about 4 K + 8 dense matrices for K layers and stops with r(484) when they would not fit.
+- `nwtpath` runs one earliest-path search for every node in the compiled plugin: a network of 10,000 nodes and 100,000 events takes a few seconds, with betweenness some seconds more.
+- `nwplot` with `layout(kk)` needs the distance between every pair of nodes, so memory and time grow with the square of the number of nodes (`layout(stress)` also works with the distances between all pairs); above a few thousand nodes use `layout(circle)`, `layout(grid)` or `layout(frucht)`. Drawing is refused above about 12,200 nodes.
+- `nwplot` with `layout(stress)` uses the distances between all pairs of nodes (from 100 nodes on a pivot MDS start, as `layout_with_pmds()`): 1,000 nodes take about 8 seconds, 2,000 nodes about 30 seconds, and 5,000 nodes minutes and more than 1 GB of memory; above 2,500 nodes `nwplot` says so before it starts. For many nodes the sizes of nodes, ties and labels shrink on their own (`autosize`, from 50 nodes on, for the layouts stress, arc, chord and hive; `noautosize` switches it off).
+- `nwplot` with `arcstyle(bundle)` runs in the compiled plugin of the core: 5,000 ties take about 2 seconds, 21,000 ties about 30 seconds. Without a plugin for your platform the Mata routine takes 46 seconds for 5,000 ties and about 15 minutes for 21,000 (the time grows with the square of the number of ties).
+- `nwprestige, type(eigrow)`, `nwkcensus`, `nwsummarize, krackhardt` and `nwkatz` (`walks`, `bonpow`) estimate their run time and stop at once with error 484 when it is above two minutes; the option `force` runs them anyway.
+
 ## Faster commands
 
 Nine commands now run their main loop in the compiled graph plugin that `nwinstall` fetches for your platform.

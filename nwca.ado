@@ -173,7 +173,8 @@ void nw_ca_run(real matrix X, string rowvector modes, real scalar two, real scal
 	}
 	else {
 		Y = J(n, n, 0) :+ X
-		_diag(Y, 0)
+		// the diagonal of a network without self-loops is stored as missing: that is 0; a self-loop is a cell of the table
+		for (i = 1; i <= n; i++) if (Y[i, i] >= .) Y[i, i] = 0
 		i1 = (1::n)
 		i2 = (1::n)
 	}

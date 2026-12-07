@@ -2,6 +2,7 @@ capture program drop nwpncent
 program nwpncent, rclass
 	version 12
 	syntax [anything(name=netname)] , GENerate(string) [replace silent]
+	_nwreservedvar `generate'
 
 	// generate() is required (suite-wide style: a command whose whole purpose is producing a variable has no default name)
 	if "`generate'" == "" {

@@ -26,7 +26,7 @@ sym]
 
 | | |
 |---|---|
-| `attribute(varname)` | Numeric node attribute to correlate across ties; default = each node's own degree (its strength on a valued network unless `binary` is given) |
+| `attribute(varname)` | Node attribute, numeric or text (see [Text attributes](nwassortativity)); default = each node's own degree (its strength on a valued network unless `binary` is given) |
 | `weighted` | Weight the correlation by each tie's own strength (Leung and Chau 2007), instead of every tie counting equally |
 | `silent` | Suppress display of results |
 | `binary` | Ignore the tie values of a valued network (by default they are used) |
@@ -45,6 +45,16 @@ Social networks are frequently found to be assortative by degree (popular people
 `weighted` computes Leung and Chau's (2007) weighted extension instead: the same *(x,y)* pairs above, but correlated with each pair *weighted by its own tie's strength*, so a strong tie contributes more to the coefficient than a weak one - not a different pair construction, only a different (weighted Pearson) correlation of the identical pairs the unweighted case already builds. On a binary (unweighted) network every present tie has weight 1, so `weighted` gives exactly the same coefficient as omitting it - not an approximation.
 
 A network with fewer than 2 ties, or one where the attribute (degree, by default) is constant across every tied pair, has an undefined (zero-variance) correlation and returns **r(assortativity)** as missing rather than a spurious value.
+
+## Text attributes
+
+A numeric attribute is treated as a quantity and gets the correlation described above. A text (string) attribute, such as the name of an office, names categories. It can be used as it is: the command codes it internally and adds no variable to the data. It then computes Newman's (2003) coefficient for categories, (*sum_i e_ii - sum_i a_i b_i*) / (1 - *sum_i a_i b_i*), where *e_ij* is the share of the ties from category *i* to category *j*, and *a* and *b* are the row and column sums of *e* (as `igraph::assortativity_nominal`). It is 1 when every tie stays within a category, about 0 when ties ignore the categories, and does not depend on the names or the order of the categories. With `weighted`, *e_ij* is the share of the tie values.
+
+Categories stored as numbers (1, 2, 3), with or without value labels, count as quantities. With three or more categories the correlation then depends on their numbering; `decode` a labeled variable to get the coefficient for categories.
+
+## Missing values
+
+Ties with a node whose attribute is missing (or empty) are left out of the coefficient, for numeric and text attributes alike. **r(ties)** is the number of ties of the network, **r(ties_omitted)** how many of them were left out, and a note says so.
 
 ## Network types
 
@@ -65,12 +75,14 @@ A network with fewer than 2 ties, or one where the attribute (degree, by default
 
 - **Scalars**
 - **r(assortativity)** --- the coefficient itself, in *[-1,1]*
+- **r(ties_omitted)** --- ties left out because the attribute of a node is missing
 - **r(ties)** --- number of ties the coefficient was computed over (arcs of a directed network, unordered pairs of an undirected or symmetrized network)
 
 - **Macros**
 - **r(name)** --- name of the network
 - **r(attribute)** --- attribute used (or "degree" or "strength" for the default)
 - **r(directed)** --- **"true"** for a directed network analysed as it is, **"symmetrized"** with `sym`, **"false"** for an undirected network
+- **r(measure)** --- with `attribute()`, **"categorical"** for a text attribute; otherwise **"numeric"**
 - **r(weighted)** --- **"true"** if `weighted` was specified, **"false"** otherwise
 
 ## References
@@ -85,4 +97,4 @@ Leung, C.C., Chau, H.F. (2007). Weighted assortative and disassortative networks
 
 ---
 
-*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.48.0, 7 December 2026* ([check your installed version](nwversion))

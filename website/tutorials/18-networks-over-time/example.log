@@ -1,7 +1,7 @@
 
 . do example.do
 
-. * nwcommands tutorial 17: networks over time
+. * nwcommands tutorial 18: networks over time
 . * Requires the core nwcommands.
 . nwwebuse glasgow, nwclear
 
@@ -178,5 +178,410 @@ Network 2: glasgow3
  
 
 . 
+. * ===== Part 2: time-respecting paths with nwtpath =====
+. * 1. A path that does not follow time
+. clear
 
-.
+. input str1 a str1 b t
+
+             a          b          t
+  1. "A" "B" 2
+  2. "B" "C" 1
+  3. end
+
+. nwset a b, eventtime(t) name(toy) directed
+
+. nwtpath toy, generate(tp) from(A) matrix(M)
+----------------------------------------
+  Temporal paths in toy (event, 2 contacts)
+  Window: 1 to the end, step time 0
+  Mean forward reachable set:     1.667 of 3 nodes
+  Variables: tp_*
+
+. matrix list M
+
+M[3,3]
+   A  B  C
+A  0  1  .
+B  .  0  0
+C  .  .  0
+
+. list _nwnode tp_reach tp_reachback tp_tdist tp_steps in 1/3
+
+     +-----------------------------------------------------+
+     | _nwnode   tp_reach   tp_rea~k   tp_tdist   tp_steps |
+     |-----------------------------------------------------|
+  1. |       A          2          1          0          0 |
+  2. |       B          2          2          1          1 |
+  3. |       C          1          2          .          . |
+     +-----------------------------------------------------+
+
+. 
+. * the same events, the order of the two events reversed
+. clear
+
+. input str1 a str1 b t
+
+             a          b          t
+  1. "A" "B" 1
+  2. "B" "C" 2
+  3. end
+
+. nwset a b, eventtime(t) name(toy2) directed
+
+. nwtpath toy2, generate(tq) from(A) matrix(M2)
+----------------------------------------
+  Temporal paths in toy2 (event, 2 contacts)
+  Window: 1 to the end, step time 0
+  Mean forward reachable set:         2 of 3 nodes
+  Variables: tq_*
+
+. matrix list M2
+
+M2[3,3]
+   A  B  C
+A  0  0  1
+B  .  0  1
+C  .  .  0
+
+. 
+. * ties at the same time, and the step time
+. clear
+
+. input str1 a str1 b t
+
+             a          b          t
+  1. "A" "B" 2
+  2. "B" "C" 2
+  3. end
+
+. nwset a b, eventtime(t) name(toy3) directed
+
+. nwtpath toy3, generate(t0) from(A)
+----------------------------------------
+  Temporal paths in toy3 (event, 2 contacts)
+  Window: 2 to the end, step time 0
+  Mean forward reachable set:         2 of 3 nodes
+  Variables: t0_*
+
+. nwtpath toy3, generate(t1) from(A) steptime(1)
+----------------------------------------
+  Temporal paths in toy3 (event, 2 contacts)
+  Window: 2 to the end, step time 1
+  Mean forward reachable set:     1.667 of 3 nodes
+  Variables: t1_*
+
+. list _nwnode t0_tdist t1_tdist in 1/3
+
+     +-------------------------------+
+     | _nwnode   t0_tdist   t1_tdist |
+     |-------------------------------|
+  1. |       A          0          0 |
+  2. |       B          0          1 |
+  3. |       C          0          . |
+     +-------------------------------+
+
+. 
+. * 2. Reachable sets in a real event network: emails in a company, first two week
+> s
+. * (Nurek and Michalski 2020, CC0; time = days since 1 January 2010)
+. nwwebuse manufacturing, nwclear
+(plain Stata dataset loaded - not a saved network file; build a network from it
+directly, e.g. with nwfromedge or nwgenerate)
+
+. keep if t < 14
+(47,495 observations deleted)
+
+. nwset sender receiver, directed eventtime(t) name(mail)
+
+. nwsummarize mail
+--------------------------------------------------
+   Network name:  mail
+   Network id:  1
+   Directed: true
+   Valued: false
+   Two-mode: false
+   Nodes: 129
+   Selfloop: false
+   Arcs: 1162
+   Minimum value:  0
+   Maximum value:  1
+   Density:  .0704
+   Mean outdegree:  9.01
+   Temporal: true
+      Temporal type: event
+
+. 
+. * the static network: who can reach whom if the order of time is ignored
+. nwreach mail
+
+. quietly nwdegree _reach, generate(sreach_out sreach_in)
+
+. summarize sreach_out
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+  sreach_out |        129    104.3721    9.270307          0        107
+
+. 
+. * the reporting hierarchy of the company: level = steps below the CEO
+. rename _nwnode label
+
+. merge 1:1 label using "https://nwcommands.org/examples/manufacturing_nodes.dta",
+>  keep(master match) nogenerate
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                               129  
+    -----------------------------------------
+
+. rename label _nwnode
+
+. 
+. * paths that follow time, over the two weeks (start at day 0)
+. nwtpath mail, generate(all) start(0)
+----------------------------------------
+  Temporal paths in mail (event, 2738 contacts)
+  Window: 0 to the end, step time 0
+  Mean forward reachable set:     98.77 of 129 nodes
+  Variables: all_*
+
+. summarize all_reach all_reachback
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+   all_reach |        129    98.76744    16.37047          1        106
+all_reachb~k |        129    98.76744    47.37508          1        128
+
+. return list
+
+scalars:
+                  r(N) =  129
+              r(sum_w) =  129
+               r(mean) =  98.76744186046511
+                r(Var) =  2244.398619186046
+                 r(sd) =  47.37508437128156
+                r(min) =  1
+                r(max) =  128
+                r(sum) =  12741
+
+. 
+. * how far does an email sent at day 7 get within one day, and within a week?
+. nwtpath mail, generate(day) start(7) end(8)
+----------------------------------------
+  Temporal paths in mail (event, 2738 contacts)
+  Window: 7 to 8, step time 0
+  Mean forward reachable set:     5.217 of 129 nodes
+  Variables: day_*
+
+. nwtpath mail, generate(wk2) start(7) end(14)
+----------------------------------------
+  Temporal paths in mail (event, 2738 contacts)
+  Window: 7 to 14, step time 0
+  Mean forward reachable set:     86.98 of 129 nodes
+  Variables: wk2_*
+
+. nwtpath mail, generate(wk1) start(0) end(7)
+----------------------------------------
+  Temporal paths in mail (event, 2738 contacts)
+  Window: 0 to 7, step time 0
+  Mean forward reachable set:     61.33 of 129 nodes
+  Variables: wk1_*
+
+. summarize day_reach wk1_reach wk2_reach
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+   day_reach |        129    5.217054    5.455733          1         20
+   wk1_reach |        129    61.32558    34.81854          1         93
+   wk2_reach |        129     86.9845    23.13006          1         98
+
+. 
+. * the earliest path from one employee
+. local who = _nwnode[1]
+
+. nwtpath mail, generate(fr) start(0) from(`who')
+----------------------------------------
+  Temporal paths in mail (event, 2738 contacts)
+  Window: 0 to the end, step time 0
+  Mean forward reachable set:     98.77 of 129 nodes
+  Variables: fr_*
+
+. display "Earliest paths from employee `who'"
+Earliest paths from employee E101
+
+. summarize fr_tdist fr_steps
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+    fr_tdist |        102    7.811382    2.323728          0   13.54478
+    fr_steps |        102    4.137255    1.541757          0          8
+
+. 
+. * 3. Closeness and betweenness: reading and passing on an email takes an hour (0
+> .04 days)
+. nwtpath mail, generate(tp) start(0) steptime(0.04) betweenness
+----------------------------------------
+  Temporal paths in mail (event, 2738 contacts)
+  Window: 0 to the end, step time .04
+  Mean forward reachable set:     96.82 of 129 nodes
+  Variables: tp_*
+
+. summarize tp_reach tp_reachback tp_close tp_closeback tp_betw
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+    tp_reach |        129    96.82171    19.92582          1        106
+tp_reachback |        129    96.82171    46.86391          1        128
+    tp_close |        128    .1061601    .0349175   .0006219   .1551487
+tp_closeback |        107    .1245057    .0282329   .0008962   .1644602
+     tp_betw |        129    258.8062    401.4035          0   1917.263
+
+. tabstat tp_reach tp_close tp_betw, by(level) statistics(n mean max)
+
+Summary statistics: N, Mean, Max
+Group variable: level (Steps to the CEO in the reporting hierarchy (0 = CEO))
+
+   level |  tp_reach  tp_close   tp_betw
+---------+------------------------------
+       0 |         1         1         1
+         |       105  .1295397   378.562
+         |       105  .1295397   378.562
+---------+------------------------------
+       1 |        11        11        11
+         |        95  .1067118  292.2166
+         |       106  .1411635  583.8583
+---------+------------------------------
+       2 |        50        50        50
+         |     99.04   .106781  363.5661
+         |       106  .1521983  1917.263
+---------+------------------------------
+       3 |        29        28        29
+         |  93.82759  .1119527  163.0813
+         |       106  .1551487  1175.111
+---------+------------------------------
+       4 |        37        37        37
+         |   96.2973  .0999106  184.6113
+         |       106  .1495263  1417.361
+---------+------------------------------
+       5 |         1         1         1
+         |       104   .114705  54.77372
+         |       104   .114705  54.77372
+---------+------------------------------
+   Total |       129       128       129
+         |  96.82171  .1061601  258.8062
+         |       106  .1551487  1917.263
+----------------------------------------
+
+. quietly nwdegree mail, generate(od id)
+
+. correlate tp_reach tp_close tp_betw od id
+(obs=128)
+
+             | tp_reach tp_close  tp_betw       od       id
+-------------+---------------------------------------------
+    tp_reach |   1.0000
+    tp_close |   0.8196   1.0000
+     tp_betw |   0.2456   0.4235   1.0000
+          od |   0.4345   0.6647   0.7824   1.0000
+          id |   0.1942   0.2954   0.5690   0.4742   1.0000
+
+
+. graph hbox tp_betw, over(level) scheme(s1mono) ///
+>     ytitle("Temporal betweenness") b1title("Level in the reporting hierarchy (0 
+> = CEO)")
+
+. graph export "plot_tpath_betweenness.svg", replace
+file plot_tpath_betweenness.svg saved as SVG format
+
+. twoway (scatter tp_close od, mcolor(navy%60)) (lfit tp_close od, lcolor(maroon))
+> , ///
+>     scheme(s1mono) xtitle("Number of different colleagues emailed") ///
+>     ytitle("Temporal closeness") legend(off)
+
+. graph export "plot_tpath_scatter.svg", replace
+file plot_tpath_scatter.svg saved as SVG format
+
+. gsort -tp_betw
+
+. list _nwnode level division tp_betw tp_close tp_reach od id in 1/5, noobs
+
+  +-------------------------------------------------------------------------+
+  | _nwnode   level   division     tp_betw    tp_close   tp_reach   od   id |
+  |-------------------------------------------------------------------------|
+  |     E90       2        E69   1917.2631   .14186727        105   22   17 |
+  |    E136       2        E69   1845.4395   .13291822        105   22   22 |
+  |    E152       2        E69   1678.6853   .14992886        106   27   35 |
+  |     E17       2        E70    1565.222   .13410222        105   21   19 |
+  |     E45       4        E69   1417.3607   .13187158        105   21   96 |
+  +-------------------------------------------------------------------------+
+
+. 
+. * 4. Tie duration and spells: a small made-up network with intervals
+. clear
+
+. input str1 a str1 b start end
+
+             a          b      start        end
+  1. "A" "B" 1 4
+  2. "B" "C" 3 6
+  3. "A" "B" 5 7
+  4. "C" "D" 6 8
+  5. end
+
+. nwset a b, interval(start end) name(spells) undirected
+
+. nwtpath spells, generate(sp) duration
+----------------------------------------
+  Temporal paths in spells (interval, 4 contacts)
+  Window: 1 to the end, step time 0
+  Mean forward reachable set:       3.5 of 4 nodes
+  Variables: sp_*
+
+. return list
+
+scalars:
+         r(mean_reach) =  3.5
+              r(nodes) =  4
+           r(contacts) =  4
+           r(steptime) =  0
+                r(end) =  8
+              r(start) =  1
+      r(mean_duration) =  2.5
+             r(spells) =  4
+           r(duration) =  10
+
+. list _nwnode sp_tied sp_spells sp_reach in 1/4, noobs
+
+  +-----------------------------------------+
+  | _nwnode   sp_tied   sp_spe~s   sp_reach |
+  |-----------------------------------------|
+  |       A         5          2          4 |
+  |       B         8          3          4 |
+  |       C         5          2          4 |
+  |       D         2          1          2 |
+  +-----------------------------------------+
+
+. nwtpath spells, generate(sq) duration end(5)
+----------------------------------------
+  Temporal paths in spells (interval, 4 contacts)
+  Window: 1 to 5, step time 0
+  Mean forward reachable set:       2.5 of 4 nodes
+  Variables: sq_*
+
+. list _nwnode sq_tied sq_spells sq_reach in 1/4, noobs
+
+  +-----------------------------------------+
+  | _nwnode   sq_tied   sq_spe~s   sq_reach |
+  |-----------------------------------------|
+  |       A         3          1          3 |
+  |       B         5          2          3 |
+  |       C         2          1          3 |
+  |       D         0          0          1 |
+  +-----------------------------------------+
+
+. 
+end of do-file
+
+. quietly log close

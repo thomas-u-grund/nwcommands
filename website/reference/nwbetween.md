@@ -78,7 +78,7 @@ The stored result **r(bw_central)** is Freeman's betweenness centralization, com
 
 **stress**. The number of shortest paths between other pairs of nodes that run through the node (Shimbel 1953; `sna::stresscent`). Every shortest path counts once, so a pair of nodes with several shortest paths adds each of them; the ends of a path do not count. A directed network counts ordered pairs, an undirected network unordered pairs.
 
-**load**. The load of Goh, Kahng and Kim (2001) as in `sna::loadcent`: every node sends one packet to every node it can reach; at each node on the way the packets split in equal shares among the predecessors on shortest paths, so that load, unlike stress, shares a pair of nodes with several shortest paths out in fractions. As `sna::loadcent` counts it, the packets sent and received by the node itself are included, and every node holds one packet of its own: a node without ties has load 1, and in an undirected network every pair is counted in both directions.
+**load**. The load of Goh, Kahng and Kim (2001) as in `sna::loadcent`: every node sends one packet to every node it can reach; at each node on the way the packet divides in equal shares among the next nodes on shortest paths to its destination (in a directed network this depends on the destination), so that load, unlike stress, shares a pair of nodes with several shortest paths out in fractions. As `sna::loadcent` counts it, the packets sent and received by the node itself are included, and every node holds one packet of its own: a node without ties has load 1, and in an undirected network every pair is counted in both directions.
 
 Both use the shortest paths of the network without tie values (as `sna` does; a valued network is read as binary and the output says so), follow the direction of the ties on a directed network (`sym` symmetrizes first), and read missing ties as 0. The options `standardize`, `weighted`, `twomode` and `onemode` belong to betweenness and are refused with `type(stress)` and `type(load)`; a two-mode network is refused with error 6088 (project it with [nw2project](nw2project) first); `r(bw_central)` is stored for betweenness only. The searches run in Mata (about 3 million tie visits per second for stress and 2 million for load): a network with 2,000 nodes and 10 ties per node takes about 13 and 17 seconds, and the time guard stops a longer run unless `force` is given.
 
@@ -125,4 +125,4 @@ Opsahl, T., Agneessens, F. and Skvoretz, J. (2010). Node centrality in weighted 
 
 ---
 
-*nwcommands version 3.45.0, 5 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.48.0, 7 December 2026* ([check your installed version](nwversion))

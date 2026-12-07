@@ -9,7 +9,7 @@ permalink: /nwcommands/network-types/
 # Which network types each command supports
 {: .no_toc }
 
-Every network carries a *valued* flag, a *two-mode* flag and a *directed* flag, and the commands treat them differently. This page lists all 144 commands of the core with what each does on a binary, a valued, a two-mode and a directed network, and how it is computed (compiled plug-in or Mata). Each command's help file says the same in its section "Supported network types". The rules are explained on the pages on [valued networks](/nwcommands/valued-networks/) and [two-mode networks](/nwcommands/two-mode/).
+Every network carries a *valued* flag, a *two-mode* flag and a *directed* flag, and the commands treat them differently. This page lists all 155 commands of the core with what each does on a binary, a valued, a two-mode and a directed network, and how it is computed (compiled plug-in or Mata). Each command's help file says the same in its section "Supported network types". The rules are explained on the pages on [valued networks](/nwcommands/valued-networks/) and [two-mode networks](/nwcommands/two-mode/).
 
 1. TOC
 {:toc}
@@ -80,8 +80,9 @@ If a command is slow, update to the latest release (`nwinstall`) so that the plu
 | `nw2set` | + | K | K | U |  | ● | declares a two-mode network from a rectangular matrix |
 | `nwfromedge` | + | K | K | D |  | ● | a value variable makes the network valued; twomode = nw2fromedge |
 | `nw2fromedge` | + | K | K | U |  | ● | ids in two columns; a value variable makes it valued |
-| `nwimport` | + | K | K | D |  | ● | Pajek, UCINET, edge list, GML, matrix; two-mode files come back two-mode; a tie inside a mode is refused |
-| `nwexport` | + | K | K | D |  | ● | Pajek *Vertices n n1, UCINET rectangular, edge list with five columns, GML attribute nwmode |
+| `nwimport` | + | K | K | D |  | ● | Pajek, UCINET, edge list, GML, GraphML, GEXF, VNA, matrix; two-mode files come back two-mode; a tie inside a mode is refused |
+| `nwexport` | + | K | K | D |  | ● | Pajek *Vertices n n1, UCINET rectangular, edge list with five columns, GML, GraphML, GEXF, DOT and VNA attribute nwmode |
+| `nwfromego` | + | K | R | D |  | ● | one network from the ego, alter and alter-alter tables of an egocentric survey (the layout of the R package egor); the networks of the egos are joined as separate parts |
 | `nwtoedge` | + | K | K | D |  | ● | a two-mode network is written as its ties (allpairs for every pair) |
 | `nw2toedge` | + | K | K | U |  | ● | ties between the modes, mode of both nodes; reads back with nw2fromedge |
 | `nwsave` | + | K | K | D |  | ● | ties, modes, labels and the valued flag are saved |
@@ -92,6 +93,7 @@ If a command is slow, update to the latest release (`nwinstall`) so that the plu
 | `nwtomata` | + | K | K | D |  | ● | square matrix; missing cells between nodes of the same mode in a two-mode network |
 | `nwtomatafast` | + | K | K | D |  | ● | pointer to the matrix |
 | `nwtostata` | - | - | - | - |  | ● | copies a Mata matrix into variables; it reads no network |
+| `nwnetworkdata` | + | K | K | D |  | ● | loads networks of the networkdata catalogue (directed, undirected, valued, two-mode, temporal as the original igraph object; read from the help text) |
 {: .compact-table .note-table }
 
 ## Changing and deriving networks
@@ -117,23 +119,29 @@ If a command is slow, update to the latest release (`nwinstall`) so that the plu
 | `nwpreserve` | + | K | K | D |  |  | saves the state of all networks |
 | `nwrestore` | + | K | K | D |  |  | restores the state |
 | `nwattime` | + | K | - | D |  | ● | temporal networks: the slice keeps the tie values and the direction; a temporal network cannot be two-mode (not yet supported as a source) |
+| `nwstack` | + | K | R | D |  | ● | places one-mode networks side by side as a block-diagonal network (the groups of nwsaom); the networks must agree in direction |
+| `nwspmatrix` | + | O | R | D |  | ● | spatial weighting matrix for spregress; weights(binary) is the default, weights(valued) uses the tie values; direction() reads directed ties; refuses a two-mode network |
 {: .compact-table .note-table }
 
 ## Describing a network and its nodes
 
 | Command | Binary | Valued | Two‑mode | Directed | C plug‑in | Mata | Note |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|---|
-| `nwsummarize` | + | K | N | D |  | ● | shows both levels and their labels; density over the pairs between the modes |
+| `nwsummarize` | + | K | N | D |  | ● | shows both levels and their labels; density over the pairs between the modes; krackhardt gives the hierarchy measures of a directed network |
 | `nwname` | + | K | K | D |  |  | reads and sets properties; new2mode(true) is checked (error 459) |
 | `nwdyads` | + | N | N | D |  | ● | null dyads over the pairs between the modes; reciprocity n/a |
 | `nwtriads` | + | N | G | D | ● | ○ | census of the bipartite graph; transitivity 0 |
 | `nwmotifs` | + | N | N | S | ● | ○ | 4-node census of a one-mode network; two-mode form by default: the bipartite motifs of Simmons et al. (bmotif), onemode forces the 4-node census |
 | `nwissymmetric` | + | K | G | D |  | ● |  |
 | `nwtabulate` | + | N | G | D |  | ● | E-I table over ties |
-| `nwmixing` | + | N | G | D |  | ● | mixing table by an attribute |
+| `nwmixing` | + | N | G | D |  | ● | mixing table by an attribute; index() gives the mixing indices, generate() stores them |
 | `nwnode` | + | - | - | - |  | ● | node lookup |
 | `nwvalue` | + | K | G | D |  | ● | one cell |
 | `nwego` | + | N | G | D |  | ● | ego network size and density (density among alters is 0) |
+| `nwegocomp` | + | V | R | D |  | ● | composition of each ego network by a node attribute; ties() chooses the direction; the tie values weigh the alters |
+| `nwegosim` | + | O | R | D |  | ● | similarity of ego and alters on an attribute (homophily of each node); categorical measures dichotomize, continuous measures use the values; ties() chooses the direction |
+| `nwegotie` | + | O | G | D |  | ● | egonet tie composition; values gives the valued tie composition; op() and cutoff() decide which values are ties |
+| `nwegorecip` | + | O | G | D |  | ● | reciprocity of the ties of each node; symmetric means equal values |
 | `nwneighbor` | + | N | G | D |  | ● | neighbours of a node, mode(incoming/outgoing/either) |
 | `nwaltergen` | + | I | G | D | ● | ○ | node attribute from the alters (out-neighbours) |
 | `nwcontext` | + | V | G | D |  | ● | statistic of the neighbours attribute; mode(); the tie values weight the neighbours by default, noweight gives the presence-only result |
@@ -146,6 +154,9 @@ If a command is slow, update to the latest release (`nwinstall`) so that the plu
 | `nwgeodesic` | + | V | G | D | ● | ○ | valued: step cost 1/w^alpha; alpha(-1) reads values as lengths; a directed network is used as directed, sym symmetrizes it first; Valued network above 100 nodes: plug-in only (no Mata version). |
 | `nwpath` | + | V | G | D |  | ● | least cost path; a directed network is used as directed, sym symmetrizes it first; r(path_cost) |
 | `nwreach` | + | N | G | S | ● | ○ | reachability network |
+| `nwdiffuse` | + | V | - | D |  | ● | exposure, threshold and long format from the network; simulate runs the cascade, threshold, fraction, sir and sis models; directed and valued networks are allowed, two-mode networks are not |
+| `nwtpath` | + | I | - | D | only |  | time-respecting paths of a temporal network (event, snapshot or interval): reach, closeness, betweenness and tie durations; the network must be declared temporal in nwset; a two-mode network stops with error 198 |
+| `nwmultiplex` | + | O | N | D |  | ● | layers held side by side: overlap, correlate, degree, neighbors and flatten; overlap, correlate and flatten also take two-mode layers, degree and neighbors stop (error 6088); on valued layers correlate and flatten rule(sum) use the values, the other measures the presence of ties |
 | `nwmaxflow` | + | O | G | D |  | ● | weighted: values are capacities |
 | `nwrandomwalk` | + | V | O | D |  | ● | hitting times; a directed network: the walk follows the direction of the ties (step probability w_ij / out-strength), a node from which the target is not reached with certainty has a missing hitting time; sym gives the walk on the symmetrized network |
 | `nwmatching` | + | V | Q | U | ● | ○ | maximum matching between the modes; valued: largest total value |
@@ -157,11 +168,16 @@ If a command is slow, update to the latest release (`nwinstall`) so that the plu
 |---|:-:|:-:|:-:|:-:|:-:|:-:|---|
 | `nwdegree` | + | V | N | D |  | ● | valued: strength; alpha(); in- and out-degree for directed; two-mode form (ties / size of the other mode, raw) by default, onemode forces the one-mode degree |
 | `nw2degree` | + | V | Q | U |  | ● | alias of nwdegree on a two-mode network: degree / size of the other mode; raw gives the count |
-| `nwbetween` | + | V | N | D | ● | ○ | a directed network: shortest paths follow the direction of the ties; sym gives the result for the symmetrized network (nosym is accepted and is the default); two-mode form by default: Borgatti-Everett standardisation (twomode is a synonym), onemode forces the one-mode betweenness |
-| `nwcloseness` | + | V | N | D | ● | ○ | a directed network: distances follow the direction of the ties; sym gives the result for the symmetrized network (nosym is accepted and is the default); two-mode form by default: Borgatti-Everett normalisation (twomode is a synonym), onemode forces the one-mode closeness; Valued network above 100 nodes: plug-in only (no Mata version). |
+| `nwbetween` | + | V | N | D | ● | ○ | a directed network: shortest paths follow the direction of the ties; sym gives the result for the symmetrized network (nosym is accepted and is the default); two-mode form by default: Borgatti-Everett standardisation (twomode is a synonym), onemode forces the one-mode betweenness; type(stress) and type(load) give stress and load centrality |
+| `nwcloseness` | + | V | N | D | ● | ○ | a directed network: distances follow the direction of the ties; sym gives the result for the symmetrized network (nosym is accepted and is the default); two-mode form by default: Borgatti-Everett normalisation (twomode is a synonym), onemode forces the one-mode closeness; harmonic gives harmonic centrality; Valued network above 100 nodes: plug-in only (no Mata version). |
 | `nwevcent` | + | V | G | D | ● | ○ | a directed network: the centrality of a node comes from the nodes that send ties to it (out gives the other direction); sym gives the symmetrized result; principal eigenvector of the bipartite adjacency matrix on a two-mode network |
 | `nwpagerank` | + | V | G | D | ● | ○ |  |
-| `nwkatz` | + | V | G | D | ● | ○ | a directed network: distances (or walks) follow the direction of the ties, _out and _in differ; sym gives the symmetrized result (nosym is accepted and is the default); walks option weights walks; otherwise steps |
+| `nwkatz` | + | V | G | D | ● | ○ | a directed network: distances (or walks) follow the direction of the ties, _out and _in differ; sym gives the symmetrized result (nosym is accepted and is the default); walks option weights walks; otherwise steps; bonpow gives Bonacich power centrality |
+| `nwhits` | + | V | G | D |  | ● | hubs and authorities; binary ignores the values |
+| `nwcentral` | + | V | R | S |  | ● | information and subgraph centrality; a directed network is symmetrized first; binary ignores the values |
+| `nwprestige` | + | O | R | D |  | ● | influence domain and proximity prestige; indrow and eigrow use the values |
+| `nwpncent` | + | V | G | S |  | ● | PN centrality of signed networks; the tie values are the weights |
+| `nwkcensus` | + | N | R | D |  | ● | census of the paths and cycles up to a length |
 | `nwinduced` | + | V | R | D | ● | ○ | induced centrality; betweenness, closeness and evcent follow the direction as the commands do (sym symmetrizes first); measure(degree) not for directed |
 | `nwassortativity` | + | V | G | D |  | ● | a directed network: one pair per tie, the value at the sender against the value at the receiver; sym gives the symmetrized result; valued: attribute is the strength; value negative by construction for a two-mode network |
 | `nwbrokerage` | + | N | G | D |  | ● | Gould-Fernandez roles |
@@ -194,6 +210,7 @@ If a command is slow, update to the latest release (`nwinstall`) so that the plu
 | `nwcommunity` | + | O | N | P | ● | ○ | two-mode: Barber modularity; onemode for Newman; algorithm(dirtlpa) (Beckett 2016, two-mode, plug-in only) |
 | `nwmodularity` | + | O | N | P |  | ● | two-mode: Barber modularity; onemode for Newman |
 | `nwspectral` | + | O | O | P |  | ● | Fiedler vector, algebraic connectivity; a directed network with unreciprocated ties is refused (error 198) unless sym |
+| `nwbackbone` | + | V | N | D |  | ● | backbone of a valued one-mode network (global, disparity, lans, mlf) or of the projection of a two-mode network (sdsm, fdsm, fixedrow, fixedcol, fixedfill); a directed network is filtered as directed |
 {: .compact-table .note-table }
 
 ## Positions, similarity and equivalence
@@ -201,6 +218,8 @@ If a command is slow, update to the latest release (`nwinstall`) so that the plu
 | Command | Binary | Valued | Two‑mode | Directed | C plug‑in | Mata | Note |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|---|
 | `nwsimilar` | + | O | N | D | ● | ○ | two-mode: nodes compared within their own mode, other mode missing |
+| `nwmds` | + | V | - | S |  | ● | classical multidimensional scaling; the tie values are the proximities; a directed network is symmetrized by averaging; a two-mode network is not supported |
+| `nwca` | + | V | N | D |  | ● | correspondence analysis of the matrix: rows are the first mode, columns the second; a one-mode network is not symmetrized; negative values stop the command |
 | `nwdissimilar` | + | O | N | D | ● | ○ | two-mode: nodes compared within their own mode, other mode missing |
 | `nwsimindex` | + | N | G | S |  | ● | Jaccard index of the neighbour sets; between the modes 0 |
 | `nwcorrelate` | + | O | R | D | ● | ○ | two networks are correlated as usual; the profiles of one network are refused on a two-mode network |
@@ -209,6 +228,7 @@ If a command is slow, update to the latest release (`nwinstall`) so that the plu
 | `nwconcor` | + | O | R | D |  | ● | CONCOR blockmodel |
 | `nwcoreperiphery` | + | O | R | P |  | ● | discrete core-periphery model; a directed network with unreciprocated ties is refused (error 198) unless sym |
 | `nwfactions` | + | O | R | P | ● | ○ | a directed network with unreciprocated ties is refused (error 198) unless sym |
+| `nwregular` | + | I | G | D |  | ● | maximal regular equivalence (CATREGE); tie values and self-loops ignored; two-mode behaviour not stated in the help |
 {: .compact-table .note-table }
 
 ## Null models and statistical helpers
@@ -218,6 +238,7 @@ If a command is slow, update to the latest release (`nwinstall`) so that the plu
 | `nwcug` | + | I | N | D | only | ● | conditional uniform graph draws; condition(degrees) keeps every degree of a one-mode or two-mode network; two-mode also mode1degree, mode2degree (the plug-in only for the degree conditions and the two-mode form; size, density and census are Mata) |
 | `nwqap` | + | O | R | D |  | ● | QAP regression over the dyads |
 | `nwturnover` | + | N | N | D |  | ● | compares two networks of the same nodes; on a two-mode network only the ties between the modes count |
+| `nwcompare` | - | - | - | - |  |  | compares the fit statistics of stored estimation results; reads no network |
 {: .compact-table .note-table }
 
 ## Random and structured generators
@@ -241,11 +262,13 @@ If a command is slow, update to the latest release (`nwinstall`) so that the plu
 
 | Command | Binary | Valued | Two‑mode | Directed | C plug‑in | Mata | Note |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|---|
-| `nwplot` | + | V | N | D | ● | ○ | layout(bipartite) puts the two modes in two rows; values set the widths and, in the layouts kk and frucht, pull strongly tied nodes together (binary); signs the colour and dash (nosign), the modes get symbols; legend |
+| `nwplot` | + | V | N | D | ● | ○ | layout(bipartite) puts the two modes in two rows; values set the widths and, in the layouts kk and frucht, pull strongly tied nodes together (binary); signs the colour and dash (nosign), the modes get symbols; legend; layouts also stress, arc, chord and hive (axes() assigns the axes), arcstyle(bundle) bundles the ties |
 | `nwplotmatrix` | + | K | N | D |  |  | colour legend of the value classes (legend(off) switches off); a two-mode network is sorted by mode with a line between the modes |
 | `nwmovie` | + | V | - | D | ● | ○ | temporal networks; widths, layouts, sign colours and binary/nosign as nwplot; not two-mode |
 | `nwmoviexy` | + | V | - | D | ● | ○ | alias of nwmovie |
 | `animate` | - | - | - | - |  |  | help page |
+| `nwegoplot` | + | V | G | D |  | ● | ego network of one node drawn through nwplot (ego in the centre, hop(1|2)); two-mode handling not stated in the help |
+| `nwcoefplot` | - | - | - | - |  |  | plots coefficients of stored estimation results; reads no network |
 {: .compact-table .note-table }
 
 ## Bookkeeping, utilities and help pages
@@ -266,19 +289,7 @@ If a command is slow, update to the latest release (`nwinstall`) so that the plu
 | `nwvalidvars` | - | - | - | - |  | ● |  |
 | `nwversion` | - | - | - | - |  |  |  |
 | `nwinstall` | - | - | - | - |  |  |  |
+| `nwupdate` | - | - | - | - |  |  | lists the releases since your installed version; reads no network |
 | `nwcompressobs` | - | - | - | - |  |  |  |
-| `nwcentrality` | - | - | - | - |  |  | help page |
-| `nwerrorcodes` | - | - | - | - |  |  | help page |
-| `nwnetworktypes` | - | - | - | - |  |  | help page |
-| `netexample` | - | - | - | - |  |  | help page |
-| `netexp` | - | - | - | - |  |  | help page |
-| `netlist` | - | - | - | - |  |  | help page |
-| `netname` | - | - | - | - |  |  | help page |
-| `newnetname` | - | - | - | - |  |  | help page |
-| `nodeid` | - | - | - | - |  |  | help page |
-| `nw_helpwriter` | - | - | - | - |  | ● | internal |
-| `nw_resetrc` | - | - | - | - |  |  | internal |
-| `schemeinfo` | - | - | - | - |  |  | internal |
-| `unw_defs` | - | - | - | - |  |  | internal |
 {: .compact-table .note-table }
 

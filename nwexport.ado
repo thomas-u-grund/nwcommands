@@ -155,7 +155,7 @@ program _nwexport_pajek
 		mata: nwx_exp_pairs(st_local("fname") + ".net", "`nw_ego'", "`nw_alter'", 0, "`__head'", char(10))
 	}
 	else {
-		mata: nw_exp_ties(st_local("fname") + ".net", "`nw_ego'", "`nw_alter'", "`netname'", 0, "`__head'", char(10))
+		mata: nwx_exp_ties(st_local("fname") + ".net", "`nw_ego'", "`nw_alter'", "`netname'", 0, "`__head'", char(10))
 	}
 	restore
 	// the level labels of a two-mode network: Pajek's format has no place for mode names, but a comment line
@@ -233,7 +233,7 @@ program _nwexport_ucinet
 		mata: nwx_exp_pairs(st_local("fname") + ".dl", "`nw_ego'", "`nw_alter'", ("`directed'" == "false"), "", char(10))
 	}
 	else {
-		mata: nw_exp_ties(st_local("fname") + ".dl", "`nw_ego'", "`nw_alter'", "`netname'", ("`directed'" == "false"), "", char(10))
+		mata: nwx_exp_ties(st_local("fname") + ".dl", "`nw_ego'", "`nw_alter'", "`netname'", ("`directed'" == "false"), "", char(10))
 	}
 	restore
 end
@@ -315,7 +315,7 @@ program _nwexport_gml
 		mata: nwx_exp_gml_pairs(st_local("fname") + ".gml", "`nw_ego'", "`nw_alter'")
 	}
 	else {
-		mata: nw_exp_gml_edges(st_local("fname") + ".gml", "`nw_ego'", "`nw_alter'", "`netname'")
+		mata: nwx_exp_gml_edges(st_local("fname") + ".gml", "`nw_ego'", "`nw_alter'", "`netname'")
 	}
 	restore
 	// the level labels of a two-mode network are graph attributes (nwmodelabel1, nwmodelabel2), written after the
@@ -457,6 +457,8 @@ capture mata: mata drop nwx_exp_ucinet_head()
 capture mata: mata drop nwx_exp_ucinet_rect()
 capture mata: mata drop nwx_dl_quote()
 capture mata: mata drop nwx_exp_gml_pairs()
+capture mata: mata drop nwx_exp_ties()
+capture mata: mata drop nwx_exp_gml_edges()
 mata:
 // a label of a UCINET file: in double quotes when it holds a blank or a sign that separates labels
 string rowvector nwx_dl_quote(string rowvector names)
@@ -534,6 +536,50 @@ void nwx_exp_pairs(string scalar fname, string scalar vk, string scalar vl, real
 	fclose(fh)
 }
 
+void nwx_exp_ties(string scalar fname, string scalar vk, string scalar vl, string scalar vv, real scalar both, string scalar head, string scalar tail)
+{
+	real scalar fh, n, a, b, chunk
+	string scalar nl
+	string colvector ks, ls, vs, s
+
+	nl = char(10)
+	fh = fopen(fname, "a")
+	fwrite(fh, head)
+	n = st_nobs()
+	chunk = 200000
+	for (a = 1; a <= n; a = a + chunk) {
+		b = min((a + chunk - 1, n))
+		ks = strofreal(st_data((a::b), vk), "%18.0g")
+		ls = strofreal(st_data((a::b), vl), "%18.0g")
+		vs = nwxc_num(st_data((a::b), vv))
+		s = nl :+ ks :+ " " :+ ls :+ " " :+ vs
+		if (both) s = s :+ (nl :+ ls :+ " " :+ ks :+ " " :+ vs)
+		fwrite(fh, invtokens(s', ""))
+	}
+	fwrite(fh, tail)
+	fclose(fh)
+}
+
+// GML edges of a valued network: the tie values with a leading zero and as many digits as the value needs
+void nwx_exp_gml_edges(string scalar fname, string scalar vk, string scalar vl, string scalar vv)
+{
+	real scalar fh, n, a, b, chunk
+	string scalar nl
+	string colvector s
+
+	nl = char(10)
+	fh = fopen(fname, "a")
+	n = st_nobs()
+	chunk = 200000
+	for (a = 1; a <= n; a = a + chunk) {
+		b = min((a + chunk - 1, n))
+		s = ("  edge [" + nl + "    source ") :+ strofreal(st_data((a::b), vk), "%18.0g") :+ (nl + "    target ") :+ strofreal(st_data((a::b), vl), "%18.0g") :+ (nl + "    value ") :+ nwxc_num(st_data((a::b), vv)) :+ (nl + "  ]" + nl)
+		fwrite(fh, invtokens(s', ""))
+	}
+	fwrite(fh, "]" + nl)
+	fclose(fh)
+}
+
 // GML edges of a binary network: source and target, no value
 void nwx_exp_gml_pairs(string scalar fname, string scalar vk, string scalar vl)
 {
@@ -603,10 +649,6 @@ program _nwexport_xchg
 	_nwdatasync `netname'
 
 	local ext = cond("`kind'" == "graphml", ".graphml", cond("`kind'" == "gexf", ".gexf", cond("`kind'" == "dot", ".dot", ".vna")))
-	tempname expfile
-	file open `expfile' using `"`fname'`ext'"', write `replace'
-	file close `expfile'
-
 	// node variables: not the node names themselves, and only as many rows as there are nodes
 	local attrs ""
 	foreach v of local attributes {
@@ -615,6 +657,17 @@ program _nwexport_xchg
 		}
 	}
 	local attrs = strtrim("`attrs'")
+	// names that the files use themselves: nwmode (the modes) and, in GraphML and GEXF, label (the node name)
+	foreach v of local attrs {
+		if "`v'" == "nwmode" | ("`v'" == "label" & inlist("`kind'", "graphml", "gexf")) {
+			di "{err}{p 0 0 2}The variable {bf:`v'} cannot be written as a node variable to a {bf:`kind'} file: the name is used for `=cond("`v'" == "nwmode", "the modes of a two-mode network", "the node names")'. Rename the variable.{p_end}"
+			exit 198
+		}
+	}
+
+	tempname expfile
+	file open `expfile' using `"`fname'`ext'"', write `replace'
+	file close `expfile'
 
 	tempvar __md
 	local md ""
@@ -668,6 +721,8 @@ end
 
 capture mata: mata drop nwxc_xml()
 capture mata: mata drop nwxc_dotq()
+capture mata: mata drop nwxc_dotid()
+capture mata: mata drop nwxc_vnaq()
 capture mata: mata drop nwxc_num()
 capture mata: mata drop nwxc_head()
 capture mata: mata drop nwxc_ties()
@@ -713,13 +768,40 @@ string colvector nwxc_dotq(string colvector s)
 	return(char(34) :+ t :+ char(34))
 }
 
+// a name of a VNA file: in double quotes (a double quote becomes an apostrophe, line breaks and tabs a blank)
+string colvector nwxc_vnaq(string colvector s)
+{
+	string colvector t
+
+	t = subinstr(s, char(34), "'")
+	t = subinstr(t, char(10), " ")
+	t = subinstr(t, char(13), " ")
+	t = subinstr(t, char(9), " ")
+	return(char(34) :+ t :+ char(34))
+}
+
+// an attribute name of a DOT file: in quotes where it is a keyword of the language
+string scalar nwxc_dotid(string scalar s)
+{
+	if (anyof(("node", "edge", "graph", "digraph", "subgraph", "strict"), strlower(s))) return(char(34) + s + char(34))
+	return(s)
+}
+
 // numbers as text, with 15 digits (a missing value as "")
 string colvector nwxc_num(real colvector x)
 {
 	string colvector s
+	real vector i
 
-	s = strofreal(x, "%21.15g")
-	s = strtrim(s)
+	s = strtrim(strofreal(x, "%21.15g"))
+	// 15 digits where they give the number back exactly, otherwise 17
+	i = selectindex((x :< .) :& (strtoreal(s) :!= x))
+	if (length(i) > 0) s[i] = strtrim(strofreal(x[i], "%21.17g"))
+	// a leading zero (.5 as 0.5): not every reader takes ".5"
+	i = selectindex(substr(s, 1, 1) :== ".")
+	if (length(i) > 0) s[i] = "0" :+ s[i]
+	i = selectindex(substr(s, 1, 2) :== "-.")
+	if (length(i) > 0) s[i] = "-0" :+ substr(s[i], 2, .)
 	s = subinstr(s, "e+0", "e+")
 	s = subinstr(s, "e-0", "e-")
 	s = subinstr(s, "e+0", "e+")
@@ -875,12 +957,12 @@ void nwxc_head(string scalar kind, string scalar fname, real scalar directed, re
 				for (j = 1; j <= na; j++) {
 					if (at[j] == 0) {
 						v = st_sdata((a::b), an[j])
-						s = s :+ nwxc_keep(v :!= "", an[j] + "=" :+ nwxc_dotq(v) :+ ", ")
+						s = s :+ nwxc_keep(v :!= "", nwxc_dotid(an[j]) + "=" :+ nwxc_dotq(v) :+ ", ")
 					}
 					else {
 						x = st_data((a::b), an[j])
 						v = nwxc_num(x)
-						s = s :+ nwxc_keep(x :< ., an[j] + "=" :+ v :+ ", ")
+						s = s :+ nwxc_keep(x :< ., nwxc_dotid(an[j]) + "=" :+ v :+ ", ")
 					}
 				}
 				s = s :+ "]"
@@ -900,7 +982,7 @@ void nwxc_head(string scalar kind, string scalar fname, real scalar directed, re
 		fput(fh, t)
 		for (a = 1; a <= n; a = a + chunk) {
 			b = min((a + chunk - 1, n))
-			s = q :+ subinstr(lab[a::b], q, "'") :+ q
+			s = nwxc_vnaq(lab[a::b])
 			if (vmode != "") s = s :+ " " :+ strofreal(md[a::b], "%18.0g")
 			for (j = 1; j <= na; j++) {
 				if (at[j] == 0) {
@@ -940,7 +1022,7 @@ void nwxc_ties(string scalar kind, string scalar fname, string scalar vk, string
 	m = st_nobs()
 	chunk = 100000
 	if (kind == "dot") lab = nwxc_dotq(nwxc_lab)
-	if (kind == "vna") lab = q :+ subinstr(nwxc_lab, q, "'") :+ q
+	if (kind == "vna") lab = nwxc_vnaq(nwxc_lab)
 	if (kind == "vna") {
 		fput(fh, "*Tie data")
 		fput(fh, "from to strength")

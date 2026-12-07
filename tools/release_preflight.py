@@ -13,7 +13,7 @@ Prints PASS / FAIL / SKIP per item and exits 1 when any item FAILs. It never wri
 The master procedure is RELEASING.md. A FAIL means: stop and read the message, do not release.
 
 Items: 1 VERSION file; 2 CHANGELOG top entry = VERSION; 3 version displays (tools/check_version.py); 4 help index
-(tools/check_help_index.py); 5 Mata library hash = lib/lnwcommands.mlib.release.sha256; 6 tag vX.Y.Z (not yet there before the
+(tools/check_help_index.py) and command and dialog counts (tools/check_counts.py); 5 Mata library hash = lib/lnwcommands.mlib.release.sha256; 6 tag vX.Y.Z (not yet there before the
 release, there and inside origin/main after it), locally and on GitHub; 7 working tree clean; 8 branch (develop before, main
 after) and up to date with origin; 9 plugin generation: NWCOMB_VERSION in native/nwcomb.h is not lower than any generation the
 code asks for, and the Linux and Windows binaries were committed (by CI) after the last change in native/; 10 website shows the
@@ -93,7 +93,7 @@ def main():
     rec("PASS" if p.returncode == 0 else "FAIL", "release list for nwupdate (tools/make_releases_txt.py --check)", out[-1] if out else "")
 
     # 3 version displays, 4 help index
-    for name, script in (("version displays (tools/check_version.py)", "check_version.py"), ("help index (tools/check_help_index.py)", "check_help_index.py")):
+    for name, script in (("version displays (tools/check_version.py)", "check_version.py"), ("help index (tools/check_help_index.py)", "check_help_index.py"), ("command and dialog counts (tools/check_counts.py)", "check_counts.py")):
         p = subprocess.run([sys.executable, os.path.join("tools", script)], capture_output=True, text=True)
         out = (p.stdout + p.stderr).strip().splitlines()
         if p.returncode == 0:

@@ -13,16 +13,34 @@ The current version of each package and every release, newest first. Each entry 
 
 | Package | Current version | Released | Release notes | Package page |
 |---|---|---|---|---|
-| **nwcommands** | 3.47.1 | 6 December 2026 | [all releases of nwcommands](https://github.com/thomas-u-grund/nwcommands/releases) | [nwcommands](../nwcommands/) |
+| **nwcommands** | 3.48.0 | 7 December 2026 | [all releases of nwcommands](https://github.com/thomas-u-grund/nwcommands/releases) | [nwcommands](../nwcommands/) |
 | **nwsaom** | 1.11.1 | 6 December 2026 | [all releases of nwsaom](https://github.com/thomas-u-grund/nwsaom/releases) | [nwsaom](../nwsaom/) |
-| **nwergm** | 1.18.0 | 6 December 2026 | [all releases of nwergm](https://github.com/thomas-u-grund/nwergm/releases) | [nwergm](../nwergm/) |
+| **nwergm** | 1.18.1 | 7 December 2026 | [all releases of nwergm](https://github.com/thomas-u-grund/nwergm/releases) | [nwergm](../nwergm/) |
 | **nwdynam** | 1.12.0 | 6 December 2026 | [all releases of nwdynam](https://github.com/thomas-u-grund/nwdynam/releases) | [nwdynam](../nwdynam/) |
 | **nwrem** | 1.8.0 | 6 December 2026 | [all releases of nwrem](https://github.com/thomas-u-grund/nwrem/releases) | [nwrem](../nwrem/) |
 | **nwalaam** | 1.5.0 | 6 December 2026 | [all releases of nwalaam](https://github.com/thomas-u-grund/nwalaam/releases) | [nwalaam](../nwalaam/) |
 | **nwlsm** | 1.1.1 | 6 December 2026 | [all releases of nwlsm](https://github.com/thomas-u-grund/nwlsm/releases) | [nwlsm](../nwlsm/) |
-| **nwsbm** | 1.2.0 | 6 December 2026 | [all releases of nwsbm](https://github.com/thomas-u-grund/nwsbm/releases) | [nwsbm](../nwsbm/) |
+| **nwsbm** | 1.2.1 | 7 December 2026 | [all releases of nwsbm](https://github.com/thomas-u-grund/nwsbm/releases) | [nwsbm](../nwsbm/) |
 
 ## All releases
+
+<a id="nwcommands-3-48-0"></a>
+
+### 7 December 2026: nwcommands 3.48.0
+
+**nwcommands 3.48.0** ([release notes](https://github.com/thomas-u-grund/nwcommands/releases/tag/v3.48.0)): two new commands, four new layouts, edge bundling in a native kernel, and a round of edge-case testing. `nwtpath` describes a temporal network (event, snapshot or interval data) by the time-respecting paths in it: forward and backward reachable sets, temporal closeness and betweenness, the earliest path from a node, and tie durations and spells; the numbers agree with the R package tsna. `nwmultiplex` measures a set of layers (the networks of a network list): overlap and Jaccard index, multiplex degree and participation, exclusive neighbours and connective redundancy, layer correlation and the aggregated network; the numbers agree with the R package multinet. `nwplot` has the layouts `stress` (stress majorization, as graphlayouts), `arc`, `chord` and `hive` (as ggraph), automatic sizes above 50 nodes (`autosize`), `layout(stress, packing(square))`, and edge bundling with `arcstyle(bundle)` (as edgebundle): 5,000 ties take about 2 seconds and 21,000 ties about 30 seconds with the plugin. **Results that change** for commands released earlier: `nwbetween, type(load)` on directed networks (as `sna::loadcent`), `nwca` with self-loops (a self-loop is a cell of the table), `nwimport` (tie values from Pajek, UCINET, GML and edge-list files are double, not float; an undirected tie listed from both ends takes the last value; a tie value that is not a number is refused and NaN means no tie), `nwexport` (numbers with 17 digits where 15 do not read back exactly, and `0.5` instead of `.5`), `nwmds` (the network is no longer changed) and `nwfromego` (a tie with the value 0 is no tie; equal names keep readable names). Fixes for GraphML, GEXF, DOT and VNA files, `nwfromedge`, `nwmixing`, `nwmds`, `nwupdate` and `generate()` names that clash with the variables of the network; `nwdiffuse` SIR and SIS, `nwprestige` and `nwsummarize, krackhardt` are much faster, and `nwprestige`, `nwkcensus`, `nwsummarize, krackhardt` and `nwkatz` stop at once with error 484 when a call would take more than two minutes (the option `force` runs it). The compiled plugin of the core is generation 15: install the package again (`nwinstall, all`). The Mata library and the model packages are unchanged.
+
+<a id="nwergm-1-18-1"></a>
+
+### 7 December 2026: nwergm 1.18.1
+
+**nwergm 1.18.1** ([release notes](https://github.com/thomas-u-grund/nwergm/releases/tag/v1.18.1)): patch release. The package file lists all source files of the plugin, so that building the plugin on your own computer finds them (with nwcommands 3.47.1 or later). No results change.
+
+<a id="nwsbm-1-2-1"></a>
+
+### 7 December 2026: nwsbm 1.2.1
+
+**nwsbm 1.2.1** ([release notes](https://github.com/thomas-u-grund/nwsbm/releases/tag/v1.2.1)): patch release. The package file lists all source files of the plugin, so that building the plugin on your own computer finds them (with nwcommands 3.47.1 or later). No results change.
 
 <a id="nwcommands-3-47-1"></a>
 

@@ -20,6 +20,8 @@ f native/nwbmotif_dict.h
 f native/nwnative370.h
 f native/nwnative380.h
 f native/nwnative390.h
+f native/nwtemporal.h
+f native/nwfdeb.h
 f native/nwedit_viewer.mm
 f native/nwedit_viewer_linux.c
 f native/nwedit_viewer_win.cpp

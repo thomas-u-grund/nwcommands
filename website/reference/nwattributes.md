@@ -21,6 +21,7 @@ Node attributes: how the rows of the data belong to the nodes
 - [When _nwnode was removed](nwattributes)
 - [Several networks](nwattributes)
 - [Adding and removing nodes](nwattributes)
+- [Missing values](nwattributes)
 - [Messages and what to do](nwattributes)
 - [How to check](nwattributes)
 
@@ -128,6 +129,14 @@ Some commands stop with an error when the networks they combine do not list the 
 
 Remove nodes from the network, not from the data: [nwdropnodes](nwdropnodes), [nwkeepnodes](nwkeepnodes) or [nwsubset](nwsubset). Dropping rows with `drop` or `keep` leaves the network unchanged; at the next alignment the nodes get their rows back, with their names and missing attributes. Rows whose name is no node of the network are moved to the end and are not used.
 
+## Missing values
+
+**A tie that is unknown is not the same as no tie.** Enter it as a missing value in the matrix, or as a missing tie value in an edge list. A pair that is simply absent from an edge list is a 0, also when the reason is that a person did not answer. How a command then treats a missing tie differs: many count it as no tie and say so (txt:(3 missing ties treated as 0)), [nwsummarize](nwsummarize) leaves it out of the density, [nwqap](nwqap) leaves the pair out, and the model packages have their own rules; see the help of the command.
+
+**A missing node attribute** is a missing value (or an empty string) in its variable. Commands do not treat two unknown values as equal. [nwexpand](nwexpand) counts a pair with an unknown value as "not the same" in `mode(same)`, or as a missing tie with its option `keepmissing` (in the other modes it is always missing). [nwqap](nwqap) leaves those pairs out, and [nwassortativity](nwassortativity), [nwmixing](nwmixing), [nwtabulate](nwtabulate) and [nwcontext](nwcontext) leave out the ties that point to or from a node without a value. Each of them says how many. [nwmodularity](nwmodularity) stops, because every node needs a group. [nwhomophily](nwhomophily) puts a node without a value in no group. Other commands have their own rules.
+
+Leaving values out does not repair them. Report how much is missing, and think about why: the results are only trustworthy if what is missing does not depend on the unknown values themselves.
+
 ## Messages and what to do
 
 txt:node X of network Y is in more than one row of the data (error). The data have two or more rows with the name of one node, for example long panel data. The rows cannot be matched. Keep one row per node, or `reshape` the data to wide form.
@@ -159,4 +168,4 @@ and the rows of the data are listed with
 
 ---
 
-*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.48.0, 7 December 2026* ([check your installed version](nwversion))

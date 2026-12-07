@@ -670,7 +670,8 @@ void nw_fromedge_mirror(real colvector e, real colvector a, real colvector v)
 	real scalar n, m
 
 	off = selectindex(e :!= a)
-	m = rows(off)
+	// length(), not rows(): selectindex() of a 1x1 false condition is a 1x0 row vector
+	m = length(off)
 	if (m == 0) return
 	n = max((max(e), max(a)))
 	k1 = e :* (n + 1) :+ a
@@ -689,7 +690,7 @@ void nw_fromedge_mirror(real colvector e, real colvector a, real colvector v)
 	cntorig = J(rows(x), 1, 0)
 	cntorig[ord] = cnt
 	miss = selectindex(cntorig[|rows(k1)+1 \ rows(x)|] :== 0)
-	if (rows(miss) == 0) return
+	if (length(miss) == 0) return
 	miss = off[miss]
 	ne = a[miss]
 	na = e[miss]

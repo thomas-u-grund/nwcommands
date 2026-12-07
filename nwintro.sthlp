@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 3.47.1  06dec2026}{...}
+{* *! version 3.48.0  07dec2026}{...}
 
 {phang}
 {help nwcommands:NW-1 intro} {hline 2} Introduction and concepts
@@ -40,7 +40,7 @@ A network G = (V,E) is a set of nodes {it:V} and a set of ties {it:E} between pa
 is no tie from {it:i} to {it:j}, and {it:M_ij} = 1 (or, in a valued network, the value of the tie) when there is one.
 
 {pstd}
-The core package {help nwcommands} has 138 commands. They {help nwtopical##import:import, export, load and save},
+The core package {help nwcommands} has 155 commands. They {help nwtopical##import:import, export, load and save},
 {help nwtopical##generator:generate}, {help nwtopical##manipulation:manipulate}, {help nwtopical##information:describe},
 {help nwtopical##analysis:analyze} and {help nwtopical##visualization:plot and animate} networks: centrality, cohesion and
 subgroups, communities, positions and roles, paths and flows, homophily and mixing, and tests such as QAP and conditional
@@ -267,4 +267,4 @@ These limits do not cover every shape of network; the help file of a command is 
 See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
 
 {hline}
-{pstd}{it:nwcommands version 3.47.1, 6 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.48.0, 7 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

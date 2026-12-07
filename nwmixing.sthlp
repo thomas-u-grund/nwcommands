@@ -130,7 +130,8 @@ group has the index 0; a node with a missing attribute has a missing index.
 {pstd}
 Ties are present or absent; the values of a valued network are ignored. Missing ties are treated as 0 and their number is
 shown. Ties from a node to itself are ignored. The indices {bf:freeman}, {bf:gamix} and {bf:orwg} on a directed network
-count the ties by direction, as {cmd:netseg} does.
+count the ties by direction, as {cmd:netseg} does. {opt index()} and {opt generate()} need an attribute with at least two groups among the nodes (error 198). A network without any tie between nodes
+with a non-missing attribute has no mixing table and no E-I index and is refused with error 2000.
 
 
 {title:Saving and exporting the graph}
@@ -263,4 +264,4 @@ See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands
 	{help nwassortativity}, {help nwqap}, {help nwcorrelate}, {help nwegocomp}, {help nwclustering}, {help nwcommunity}
 
 {hline}
-{pstd}{it:nwcommands version 3.47.1, 6 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.48.0, 7 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

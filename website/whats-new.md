@@ -1,0 +1,52 @@
+---
+title: "What's new"
+nav_order: 1.5
+description: "The new features of nwcommands and its model packages, newest first: what each does, the command to use it and the R package it follows."
+permalink: /whats-new/
+---
+
+# What's new
+{: .no_toc }
+
+The features added in the last releases, grouped by what you can do with them. Each entry names the command and the R package whose results it matches. Every release, with the fixes and the results that change, is on the [Release notes](../releases/) page. To see which version you have and whether there is a newer one, type `nwupdate` in Stata ([help page](../reference/nwupdate)).
+
+Last updated 7 December 2026 (nwcommands 3.48.0; the model packages as released on 6 December).
+
+## New in the core, version 3.48 (7 December 2026)
+
+| Command | What it does | Follows |
+|---|---|---|
+| [`nwtpath`](../reference/nwtpath) | Temporal networks (event, snapshot or interval): **time-respecting paths**, forward and backward reachable sets, temporal closeness and betweenness, the earliest path from a node, and tie durations and spells. Fast, in the native plugin. | tsna, networkDynamic |
+| [`nwmultiplex`](../reference/nwmultiplex) | **Multilayer networks**: layer overlap and Jaccard index, multiplex degree and participation, exclusive neighbours, layer correlation, and the aggregated network. | multinet |
+| [`nwplot`](../reference/nwplot) with `layout(stress)`, `arc`, `chord`, `hive` | **Four new layouts**: stress majorization (`packing(square)` places the components of a network that is not connected in a square), arc diagram, chord diagram and hive plot, with outside labels and axis names. Above 50 nodes the sizes shrink on their own (`autosize`). `arcstyle(bundle)` bundles the ties, in a native kernel: 5,000 ties take about 2 seconds, 21,000 ties about 30 seconds. | graphlayouts, ggraph, edgebundle |
+| Import, export and centrality commands | **Edge-case testing**: GraphML, GEXF, DOT and VNA files, `nwdiffuse` SIR/SIS, `nwprestige`, `nwsummarize, krackhardt`, `nwmultiplex` and `nwtpath` were tested against independent references; errors are fixed, `nwdiffuse` SIR/SIS and `nwprestige` are much faster, and a few results change (see the [release notes](../releases/#nwcommands-3-48-0)). | igraph, sna, tsna, multinet |
+
+## New in the model packages, December 2026
+
+| Package | What is new | Follows |
+|---|---|---|
+| [nwergm](../nwergm/) 1.18 | **Valued ERGMs** for counts and other tie values (`nwergm valued`), with a fast native sampler and parallel chains. **Temporal ERGMs**: `nwergm stergm` (separable) and `nwergm temporal` (pooled, with bootstrap). **Samples of networks and multilayer networks** (`nwergm multi`) and **exact likelihood for small networks** (`nwergm ergmito`). | ergm.count, tergm, btergm, ergm.multi, ergmito |
+| [nwsaom](../nwsaom/) 1.11 | **Missing data, two-mode networks and several groups** in maximum likelihood and Bayesian estimation; the generalized method of moments with missing data, groups and non-directed networks; a two-mode network estimated together with a one-mode network and a behavior (`nwsaom multinet`); a continuous behavior variable. RSiena's defaults for the simulation of one-directional periods now apply. | RSiena, multiSiena |
+| [nwrem](../nwrem/) 1.8 | **The statistics and estimators of remstats and remstimate**: memory and scaling, time-varying covariates, typed and undirected events, the actor-oriented model, **Bayesian estimation**, case-control sampling (`sampnum()`), and `estat residuals` and `estat simulate`. | relevent, remstats, remstimate |
+| [nwdynam](../nwdynam/) 1.12 | **Interaction groups, pooled sequences, simulation and preparation commands** (`nwdynami`, `nwdynampool`, `nwdynamprep`, `nwdynamsim`, `nwdynamisim`), recency and decayed-count effects, and `estat gof`, `estat residuals` and `estat simulate`. | goldfish |
+| [nwalaam](../nwalaam/) 1.5 | **Exact estimation** for up to 24 actors, **Bayesian estimation**, `predict`, `estat ic` and several outcomes in one model (`nwalaam multi`). | ALAAMEE, cusna |
+| [nwlsm](../nwlsm/) 1.1 | **Additive and multiplicative effects models** (`nwame`) with a Poisson family for counts, the **influence model for several networks** (`nwlsmhier`), maximum likelihood fits, two-mode networks, node covariate effects and cross-validation. | amen, latentnet |
+| [nwsbm](../nwsbm/) 1.2 | **Multiplex, dynamic and zero-inflated block models**, degree correction with covariates, exact ICL, and `estat fitted`, `simulate`, `gof` and `bootstrap` after almost every fit. | sbm, blockmodels, greed |
+
+## New in the core, December 2026
+
+| Command | What it does | Follows |
+|---|---|---|
+| [`nwupdate`](../reference/nwupdate) | Tells you which installed packages have a newer release and installs them (`nwupdate, install`). Under Utilities in the menu. | |
+| [`nwfromego`](../reference/nwfromego) | Builds a network from the tables of an egocentric survey (egos, alters, alter-alter ties), so that `nwego`, `nwegocomp`, `nwegosim` and `nwburt` give ego-level statistics. | egor |
+| `nwdiffuse simulate` with `sir` and `sis` | Epidemics with recovery on a network, with replications, a percentile band and a plot of the epidemic curve. | EpiModel, netdiffuseR |
+| [`nwcentral`](../reference/nwcentral), [`nwprestige`](../reference/nwprestige), [`nwkcensus`](../reference/nwkcensus) | Information and subgraph centrality, influence-domain and proximity prestige, counts of paths and cycles of each length. Also harmonic closeness (`nwcloseness, harmonic`), stress and load betweenness (`nwbetween, type()`), Bonacich power (`nwkatz, bonpow`), Krackhardt's hierarchy measures (`nwsummarize, krackhardt`) and segregation indices (`nwmixing, index()`). | igraph, sna, netseg |
+| `nwexport` and `nwimport` | **GraphML, GEXF, DOT and VNA** files, for Gephi, NetDraw and R. | igraph, rgexf, xucinet |
+| [`nwegocomp`](../reference/nwegocomp), `nwegosim`, `nwegotie`, `nwegorecip` | How alike a node and its alters are, and the tie composition and reciprocity of each node. | xucinet |
+| [`nwpncent`](../reference/nwpncent), [`nwhits`](../reference/nwhits), `nwmds`, `nwca` | PN centrality of signed networks, hubs and authorities, multidimensional scaling and correspondence analysis of a network. | xucinet |
+
+The numbers of every new measure were checked against the R package named in the last column.
+
+## Earlier
+
+The [Release notes](../releases/) page lists everything before December 2026. The [tutorials](../tutorials/) and the [videos](../videos/) are updated for the larger changes.
