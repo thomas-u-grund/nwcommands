@@ -4,6 +4,12 @@ All notable changes to the nwcommands core package. The format follows [Keep a C
 versions follow [Semantic Versioning](https://semver.org/). The model families have their own packages and changelogs
 (`nwsaom`, `nwergm`, `nwdynam`, `nwrem`, `nwalaam`, `nwsbm`, `nwlsm`).
 
+## [Unreleased]
+
+### Added
+
+- New command `nwtpath` describes a temporal network (event, snapshot or interval) by the paths that follow the order of time. It gives, for every node, the size of the forward reachable set (the nodes a time-respecting path leads to) and of the backward reachable set (the nodes from which one leads to the node), temporal closeness as source and as target, and, with options, the earliest path from one node (`from()`: elapsed time and steps), temporal betweenness (`betweenness`, for ties at single times, needs a positive `steptime()`), and the total duration and the number of the tie spells of every node (`duration`). `start()`, `end()` and `steptime()` set the window and the time a tie takes to pass; `matrix()` stores the elapsed times of the earliest paths of all pairs. The earliest-arrival rules are those of `tPath()` in the R package tsna, which the results equal for every pair of nodes of the test networks; temporal closeness and betweenness have no counterpart in tsna and are defined in the help file. The Mata library gains the functions `nw_tp_*` and `nw_tpath_contacts()` (the library must be rebuilt, which makes the next release a lockstep release for the model packages).
+
 ## [3.47.1] - 2026-12-06
 
 **Summary.** A patch for `nwinstall, buildplugin`. Nothing else changes, and no results change.

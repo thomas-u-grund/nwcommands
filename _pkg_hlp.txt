@@ -155,6 +155,7 @@ f nwtoedge.sthlp
 f nwtomata.sthlp
 f nwtomatafast.sthlp
 f nwtostata.sthlp
+f nwtpath.sthlp
 f nwtranspose.sthlp
 f nwtriads.sthlp
 f nwturnover.sthlp

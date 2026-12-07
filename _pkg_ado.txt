@@ -184,6 +184,7 @@ f nwtoedge.ado
 f nwtomata.ado
 f nwtomatafast.ado
 f nwtostata.ado
+f nwtpath.ado
 f nwtranspose.ado
 f nwtriads.ado
 f nwturnover.ado

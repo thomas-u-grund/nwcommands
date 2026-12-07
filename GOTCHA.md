@@ -979,3 +979,11 @@ nwreplacemat and put the data back with _nwtemporal.
 ## `global S_FN ""' empties c(filename)
 Used by nwuse so that `save, replace' cannot overwrite the .nwdta file (checked in Stata 17 only so far).
 
+
+## nwtpath: what tsna does and what the tests do about it
+- `tPath()` of tsna with `graph.step.time > 0` compares the elapsed time since `start` with the ABSOLUTE end of a spell, so at small times (start near 0) short spells and all point spells are refused. The fixtures of `cscripts/tsna_fixture/` (made by `make_tsna_fixture.R`) therefore put all times beyond 100; with them tsna and `nwtpath` agree for every pair. Do not "fix" `nwtpath` towards the quirk. `tReach(direction = "bkwd")` of tsna misses paths with several ties at one time; `nwtpath` defines the backward set as the transpose of the forward relation (tested against the transposed `tPath()`).
+- tsna's default observation period ends at the last time and leaves out the contacts at that time (`tiedDuration()`); `nwtpath, duration` without `end()` counts them, the test passes `end()` for the comparison.
+- `steps` of `tPath()` is the first earliest path tsna finds; `nwtpath` gives the fewest steps among the earliest paths (12 of 4,800 cells differ, never more steps than tsna).
+- `import delimited` makes a non-integer column a float: `set type double` before reading fixtures, or 1e-9 comparisons fail at 1e-7.
+- A one-line `mata: for (...) { ... }` in a do-file fails with "illegal arglist" (r(3000)); put loops into a function in a `mata:` block.
+- The functions `nw_tp_*` live in `unw_core.do` (Mata library): a change there is a lockstep release (RELEASING.md C3). The tests load the source with `do unw_core.do`; the command needs the rebuilt `lib/lnwcommands.mlib` in a real install.
