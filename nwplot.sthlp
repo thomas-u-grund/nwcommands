@@ -844,7 +844,7 @@ Then read {browse "https://nwcommands.org/tutorials/06-visualization/":Tutorial 
 {* try-it-first: end}{...}
 
 {title:Also see}
-		{help nwplotmatrix}, {help nwegoplot}, {help nwmovie}, {help netexample}
+		{help nwplotmatrix}, {help nwplotevents}, {help nwegoplot}, {help nwmovie}, {help netexample}
 
 {hline}
 {pstd}{it:nwcommands version 3.50.0, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
