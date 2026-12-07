@@ -2,6 +2,7 @@ capture program drop nwprestige
 program nwprestige, rclass
 	version 12
 	syntax [anything(name=netname)] , GENerate(string) [Type(string) RESCale replace silent]
+	_nwreservedvar `generate'
 
 	// generate() is required (suite-wide style: a command whose whole purpose is producing a variable has no default name)
 	if "`generate'" == "" {
@@ -100,9 +101,9 @@ mata:
 real colvector nwx_prestige(pointer(class nw_def scalar) scalar p, real scalar code, real scalar rescale)
 {
 	real matrix A, B, D, P, X, R
-	real colvector s, res, v
+	real colvector s, res, v, rp, ci, qu, ix
 	real rowvector L
-	real scalar n, i, j, k, d, nr, sd, mx, m2, nu
+	real scalar n, i, j, k, d, nr, sd, mx, m2, nu, h, tl, u, e
 	complex rowvector LC
 	complex matrix XC
 
@@ -113,21 +114,34 @@ real colvector nwx_prestige(pointer(class nw_def scalar) scalar p, real scalar c
 	res = J(n, 1, 0)
 	if (code <= 3) {
 		B = (A :!= 0)
-		// geodesic distances by breadth-first search from every node (missing = unreachable)
+		// geodesic distances by breadth-first search from every node over the lists of the ties (missing = unreachable)
 		D = J(n, n, .)
+		rp = J(n + 1, 1, 0)
+		ci = J(max((sum(B), 1)), 1, 0)
+		k = 0
+		for (i = 1; i <= n; i++) {
+			rp[i] = k
+			ix = selectindex(B[i, .]')
+			if (length(ix) > 0) {
+				ci[|k + 1 \ k + length(ix)|] = vec(ix)
+				k = k + length(ix)
+			}
+		}
+		rp[n + 1] = k
+		qu = J(n, 1, 0)
 		for (i = 1; i <= n; i++) {
 			D[i, i] = 0
-			real colvector fr, nf
-			fr = i
-			d = 0
-			while (rows(fr) > 0) {
-				d++
-				nf = J(0, 1, .)
-				for (k = 1; k <= rows(fr); k++) for (j = 1; j <= n; j++) if (B[fr[k], j] & missing(D[i, j])) {
-					D[i, j] = d
-					nf = nf \ j
+			qu[1] = i
+			h = 1; tl = 1
+			while (h <= tl) {
+				u = qu[h]; h++
+				for (e = rp[u] + 1; e <= rp[u + 1]; e++) {
+					j = ci[e]
+					if (missing(D[i, j])) {
+						D[i, j] = D[i, u] + 1
+						qu[++tl] = j
+					}
 				}
-				fr = nf
 			}
 		}
 		for (j = 1; j <= n; j++) {

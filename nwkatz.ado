@@ -14,6 +14,7 @@ program nwkatz
 	// (1 for the pre-existing distance-decay formula, 0.9/rho for the
 	// walk-counting one - see below).
 	syntax [anything(name=netname)] , [ alpha(real -999999) walks BONPow BINary GENerate(string) replace SYMmetrize nosym force *]
+	_nwreservedvar `generate'
 	// bonpow (Bonacich power centrality) is a form of the walk-counting centrality
 	if "`bonpow'" != "" local walks "walks"
 	// nosym (accepted for old scripts) is the default: a directed network is analysed as it is; sym symmetrizes first

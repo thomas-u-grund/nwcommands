@@ -6,6 +6,19 @@ versions follow [Semantic Versioning](https://semver.org/). The model families h
 
 ## [Unreleased]
 
+### Fixed
+
+- RESULT CHANGE. `nwbetween, type(load)` on a directed network: a packet is now divided among the next nodes on the shortest paths to its destination (Goh, Kahng and Kim 2001), as `sna::loadcent` does; it was divided among the predecessors on the paths back from the destination, which gives other numbers where a directed network has several shortest paths between a pair (differences of up to 1.5 on random networks of 12 nodes). Undirected networks are unchanged.
+- `nwmds` overwrote the tie matrix of the network it scaled (a directed network was symmetrized, the diagonal set to 0, similarities left as they were): the network is not changed any more.
+- `nwmds` stopped with `__nw_mds_ev not found` (r(111)) when no eigenvalue is positive (all dissimilarities 0); it now gives the warning, zero dimensions and a missing scree row.
+- RESULT CHANGE (only networks with self-loops). `nwca` on a one-mode network now counts a self-loop as a cell of the table, as its help file says; the diagonal was always set to 0.
+- `nwmixing` on a network without any tie between nodes with a non-missing attribute stopped with `__000002 not found` (r(111)); it now stops with a message and error 2000. `generate()` equal to the attribute is refused (error 198; the scores replaced the attribute).
+- `generate(_nwnode)` and `generate(_nwinclude)` (with `replace`) overwrote the variables that hold the node names and made every later command stop with error 459; `nwcentral`, `nwprestige`, `nwpncent`, `nwcloseness`, `nwbetween`, `nwkatz` and `nwmixing` now refuse these names (new helper `_nwreservedvar`).
+
+### Changed
+
+- `nwprestige` (domain, proximity, lin) finds the distances by breadth-first searches over the lists of the ties instead of scanning the dense matrix: 800 nodes with 10 ties per node took 48 seconds, now 0.8; 5,000 nodes about 30 seconds. `nwsummarize, krackhardt` finds the reachability the same way and examines each pair of strong-component classes once in the search for least upper bounds: 400 nodes took 34 seconds, now 0.3; 2,000 nodes about 6 seconds. The numbers are unchanged.
+
 ## [3.48.0] - 2026-12-07
 
 **Summary.** Two new commands and four new layouts. `nwtpath` describes temporal networks (time-respecting paths, reachable sets, temporal closeness and betweenness, tie durations; checked against the R package tsna) and runs in the native plugin (generation 14, so install the package again with `nwinstall`). `nwmultiplex` measures multilayer networks (overlap, multiplex degree, exclusive neighbours, layer correlation, aggregated network; checked against multinet). `nwplot` has the layouts stress, arc, chord and hive and edge bundling (after graphlayouts, ggraph and edgebundle). Purely additive: no existing command, option or result changes. The Mata library is unchanged, so the model packages need no rebuild.

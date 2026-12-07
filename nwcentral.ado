@@ -2,6 +2,7 @@ capture program drop nwcentral
 program nwcentral, rclass
 	version 12
 	syntax [anything(name=netname)] , MEAsure(string) GENerate(string) [replace BINary force silent]
+	_nwreservedvar `generate'
 
 	// generate() is required (suite-wide style: a command whose whole purpose is producing a variable has no default name)
 	if "`generate'" == "" {

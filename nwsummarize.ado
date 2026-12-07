@@ -266,11 +266,13 @@ mata:
 // connectedness, hierarchy (reachability), hierarchy (1 - dyadic reciprocity), efficiency, LUBness. Not defined: missing.
 real rowvector nwx_krack(pointer(class nw_def scalar) scalar p)
 {
-	real matrix A, S, R
-	real colvector memb, csz, u, cnt
+	real matrix A, S, R, Rm
+	real colvector memb, csz, u, cnt, cls, rep, csz2
+	real scalar kc
 	real rowvector res
 	real scalar n, i, j, k, nc, q, ncomp, mut, asy, nul, con, reqedge, maxv, edgec, viol, maxviol, c, found
-	real colvector queue, mem
+	real colvector queue, mem, rp, ci, ix, qa
+	real scalar bh, bt, e
 
 	A = editmissing(*(p->get_matrix()), 0)
 	n = rows(A)
@@ -313,9 +315,35 @@ real rowvector nwx_krack(pointer(class nw_def scalar) scalar p)
 	nul = n * (n - 1) / 2 - mut - asy
 	if (n > 1) res[3] = 1 - (mut + nul) / (n * (n - 1) / 2)
 	// reachability (Warshall), the diagonal is 1
-	R = A
-	for (i = 1; i <= n; i++) R[i, i] = 1
-	for (k = 1; k <= n; k++) R = R :| (R[., k] * R[k, .])
+	// by a breadth-first search from every node over the lists of the ties
+	rp = J(n + 1, 1, 0)
+	ci = J(max((sum(A), 1)), 1, 0)
+	k = 0
+	for (i = 1; i <= n; i++) {
+		rp[i] = k
+		ix = selectindex(A[i, .]')
+		if (length(ix) > 0) {
+			ci[|k + 1 \ k + length(ix)|] = vec(ix)
+			k = k + length(ix)
+		}
+	}
+	rp[n + 1] = k
+	R = J(n, n, 0)
+	qa = J(n, 1, 0)
+	for (i = 1; i <= n; i++) {
+		R[i, i] = 1
+		qa[1] = i
+		bh = 1; bt = 1
+		while (bh <= bt) {
+			j = qa[bh]; bh++
+			for (e = rp[j] + 1; e <= rp[j + 1]; e++) {
+				if (!R[i, ci[e]]) {
+					R[i, ci[e]] = 1
+					qa[++bt] = ci[e]
+				}
+			}
+		}
+	}
 	// hierarchy of the reachability matrix, dyads with a reachability tie only (sna: measure "krackhardt")
 	mut = 0; asy = 0
 	for (i = 1; i < n; i++) for (j = i + 1; j <= n; j++) {
@@ -339,15 +367,30 @@ real rowvector nwx_krack(pointer(class nw_def scalar) scalar p)
 		if (c <= 2) continue
 		mem = select((1::n), memb :== q)
 		maxviol = maxviol + (c - 1) * (c - 2) / 2
-		for (i = 1; i < c; i++) for (j = i + 1; j <= c; j++) {
+		Rm = R[mem, mem]
+		// nodes that reach each other have the same upper bounds: every pair of classes of such nodes is examined once and counted
+		// with the number of node pairs it stands for
+		cls = J(c, 1, 0); rep = J(c, 1, 0); csz2 = J(c, 1, 0)
+		kc = 0
+		for (i = 1; i <= c; i++) {
+			if (cls[i] != 0) continue
+			kc++
+			rep[kc] = i
+			for (j = i; j <= c; j++) if (Rm[i, j] & Rm[j, i]) {
+				cls[j] = kc
+				csz2[kc] = csz2[kc] + 1
+			}
+		}
+		for (i = 1; i <= kc; i++) for (j = i; j <= kc; j++) {
+			if (i == j & csz2[i] < 2) continue
 			// upper bounds of the pair: the nodes that reach both; a least upper bound reaches every upper bound
-			u = R[mem, mem[i]] :& R[mem, mem[j]]
+			u = Rm[., rep[i]] :& Rm[., rep[j]]
 			found = 0
 			if (sum(u) > 0) {
-				cnt = R[mem, mem] * u
+				cnt = Rm * u
 				found = any((cnt :== sum(u)) :& u)
 			}
-			if (!found) viol++
+			if (!found) viol = viol + (i == j ? csz2[i] * (csz2[i] - 1) / 2 : csz2[i] * csz2[j])
 		}
 	}
 	if (maxviol > 0) res[5] = 1 - viol / maxviol

@@ -84,7 +84,8 @@ values are used as they are, which is not the meaning the measures were built fo
 {title:Limits}
 
 {pstd}
-The calculation uses the dense matrix of the network and its distance matrix (about five {it:n} x {it:n} matrices). A
+The calculation uses the dense matrix of the network and its distance matrix (about five {it:n} x {it:n} matrices). The distances
+come from one breadth-first search from every node: a network of 5,000 nodes with 10 ties per node takes about 30 seconds with {bf:domain}, {bf:proximity} or {bf:lin}; {bf:eigrow} solves a dense eigenproblem and takes about 25 seconds at 2,000 nodes. A
 network whose dense matrices would need more memory than the limit of the suite (12 GB, about 19,000 nodes) is refused
 with error 484. For all commands at network sizes of 1,000 to 100,000 nodes see the web page
 {browse "https://nwcommands.org/nwcommands/size-limits/":How large a network can I analyze?}

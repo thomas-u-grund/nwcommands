@@ -115,8 +115,8 @@ generates one variable per network, named {it:varname_netname} (e.g. {it:bw_glas
 several shortest paths adds each of them; the ends of a path do not count. A directed network counts ordered pairs, an undirected network unordered pairs.
 
 {phang}
-{bf:load}. The load of Goh, Kahng and Kim (2001) as in {cmd:sna::loadcent}: every node sends one packet to every node it can reach; at each node on the way the packets split in equal shares
-among the predecessors on shortest paths, so that load, unlike stress, shares a pair of nodes with several shortest paths out in fractions. As {cmd:sna::loadcent} counts it, the packets sent and
+{bf:load}. The load of Goh, Kahng and Kim (2001) as in {cmd:sna::loadcent}: every node sends one packet to every node it can reach; at each node on the way the packet divides in equal shares
+among the next nodes on shortest paths to its destination (in a directed network this depends on the destination), so that load, unlike stress, shares a pair of nodes with several shortest paths out in fractions. As {cmd:sna::loadcent} counts it, the packets sent and
 received by the node itself are included, and every node holds one packet of its own: a node without ties has load 1, and in an undirected network every pair is counted in both directions.
 
 {pstd}

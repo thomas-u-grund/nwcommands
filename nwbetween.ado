@@ -2,6 +2,7 @@
 capture program drop nwbetween
 program nwbetween
 	syntax [anything(name=netname)], [replace GENerate(string) SYMmetrize nosym standardize silent weighted BINary alpha(real 1) force TWOmode ONEmode Type(string)]
+	_nwreservedvar `generate'
 
 	// This command's own doc has always described netlist (multi-network)
 	// behavior ("In case, betweenness centrality is calculated for z
@@ -289,7 +290,7 @@ mata:
 // Stress (kind 2, sna::stresscent: the number of shortest paths through the node as an intermediate; ordered pairs for a
 // directed network, unordered pairs for an undirected one) and load (kind 3, sna::loadcent: Goh et al. 2001 packet load,
 // counting all ordered pairs and the endpoints, every reached node holding one packet of its own). Breadth-first search
-// from every node; tie values are ignored. sym takes the larger of the two directions of a tie.
+// from every node (stress) or to every node (load); tie values are ignored. sym takes the larger of the two directions of a tie.
 real colvector nwx_stressload(pointer(class nw_def scalar) scalar p, real scalar kind, real scalar directed, real scalar sym)
 {
 	real matrix el, tmp
@@ -340,6 +341,37 @@ real colvector nwx_stressload(pointer(class nw_def scalar) scalar p, real scalar
 		sig[.] = J(n, 1, 0)
 		sig[s] = 1
 		h = 1; tl = 1; qu[1] = s
+		if (kind == 3) {
+			// load: s is the target. Breadth-first search along the reversed ties gives the distance of every node TO s; a packet that
+			// is sent by a node and goes to s is divided in equal shares among the successors that are one step closer to s
+			// (Goh et al. 2001, as sna::loadcent), which does not depend on where the packet started
+			while (h <= tl) {
+				u = qu[h]; h++
+				for (e = rrp[u] + 1; e <= rrp[u + 1]; e++) {
+					v = rci[e]
+					if (dist[v] >= .) {
+						dist[v] = dist[u] + 1
+						qu[++tl] = v
+					}
+				}
+			}
+			cc[.] = J(n, 1, 0)
+			for (k = tl; k >= 1; k--) {
+				u = qu[k]
+				cc[u] = cc[u] + 1
+				res[u] = res[u] + cc[u]
+				if (u == s) continue
+				npred = 0
+				for (e = rp[u] + 1; e <= rp[u + 1]; e++) {
+					if (dist[ev[e]] == dist[u] - 1) npred++
+				}
+				for (e = rp[u] + 1; e <= rp[u + 1]; e++) {
+					q = ev[e]
+					if (dist[q] == dist[u] - 1) cc[q] = cc[q] + cc[u] / npred
+				}
+			}
+			continue
+		}
 		while (h <= tl) {
 			u = qu[h]; h++
 			for (e = rp[u] + 1; e <= rp[u + 1]; e++) {
@@ -353,32 +385,14 @@ real colvector nwx_stressload(pointer(class nw_def scalar) scalar p, real scalar
 			}
 		}
 		cc[.] = J(n, 1, 0)
-		if (kind == 2) {
-			// c(u): number of shortest-path continuations from u to nodes beyond it; the paths from s through u: sig(u) c(u)
-			for (k = tl; k >= 1; k--) {
-				u = qu[k]
-				for (e = rp[u] + 1; e <= rp[u + 1]; e++) {
-					w = ev[e]
-					if (dist[w] == dist[u] + 1) cc[u] = cc[u] + 1 + cc[w]
-				}
-				if (u != s) res[u] = res[u] + sig[u] * cc[u]
+		// c(u): number of shortest-path continuations from u to nodes beyond it; the paths from s through u: sig(u) c(u)
+		for (k = tl; k >= 1; k--) {
+			u = qu[k]
+			for (e = rp[u] + 1; e <= rp[u + 1]; e++) {
+				w = ev[e]
+				if (dist[w] == dist[u] + 1) cc[u] = cc[u] + 1 + cc[w]
 			}
-		}
-		else {
-			for (k = tl; k >= 1; k--) {
-				v = qu[k]
-				cc[v] = cc[v] + 1
-				res[v] = res[v] + cc[v]
-				if (v == s) continue
-				npred = 0
-				for (e = rrp[v] + 1; e <= rrp[v + 1]; e++) {
-					if (dist[rci[e]] == dist[v] - 1) npred++
-				}
-				for (e = rrp[v] + 1; e <= rrp[v + 1]; e++) {
-					q = rci[e]
-					if (dist[q] == dist[v] - 1) cc[q] = cc[q] + cc[v] / npred
-				}
-			}
+			if (u != s) res[u] = res[u] + sig[u] * cc[u]
 		}
 	}
 	// an undirected network counts every pair twice in the ordered-pair sums of stress
