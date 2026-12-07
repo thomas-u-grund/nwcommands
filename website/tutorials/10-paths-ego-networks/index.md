@@ -8,7 +8,7 @@ description: "Geodesics, reachability, and ego-network extraction."
 # Tutorial 10: Paths & Ego Networks
 
 Beyond a single shortest path between two named nodes (covered in
-[Visualization](../05-visualization) via `nwpath`), this tutorial covers three ways of
+[Visualization](../06-visualization) via `nwpath`), this tutorial covers three ways of
 characterizing a network's overall path structure and each node's own local neighborhood.
 
 {: .note }
