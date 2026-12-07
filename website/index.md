@@ -70,11 +70,13 @@ More in the other packages and elsewhere:
     <span class="pkg-card-logo"><img src="{{ '/assets/images/packages/nwergm.png' | relative_url }}" alt="nwergm" width="140" height="50"></span>
     <span class="pkg-card-text">Exponential random graph models (ERGM)</span>
     <span class="pkg-card-speed">3.5&times; as fast as ergm*</span>
+    <span class="pkg-card-cov">92% of the terms of ergm&sect;</span>
   </a>
   <a class="pkg-card" href="{{ '/nwsaom/' | relative_url }}">
     <span class="pkg-card-logo"><img src="{{ '/assets/images/packages/nwsaom.png' | relative_url }}" alt="nwsaom" width="167" height="50"></span>
     <span class="pkg-card-text">Stochastic actor-oriented models (SAOM)</span>
     <span class="pkg-card-speed">3.9&times; as fast as RSiena*</span>
+    <span class="pkg-card-cov">92% of the effects of RSiena&sect;</span>
   </a>
   <a class="pkg-card" href="{{ '/nwdynam/' | relative_url }}">
     <span class="pkg-card-logo"><img src="{{ '/assets/images/packages/nwdynam.png' | relative_url }}" alt="nwdynam" width="203" height="50"></span>
@@ -85,6 +87,7 @@ More in the other packages and elsewhere:
     <span class="pkg-card-logo"><img src="{{ '/assets/images/packages/nwrem.png' | relative_url }}" alt="nwrem" width="129" height="50"></span>
     <span class="pkg-card-text">Relational event models (REM)</span>
     <span class="pkg-card-speed">382&times; as fast as relevent*&Dagger;</span>
+    <span class="pkg-card-cov">all 27 effects of relevent&sect;</span>
   </a>
   <a class="pkg-card" href="{{ '/nwalaam/' | relative_url }}">
     <span class="pkg-card-logo"><img src="{{ '/assets/images/packages/nwalaam.png' | relative_url }}" alt="nwalaam" width="168" height="50"></span>
@@ -106,6 +109,7 @@ More in the other packages and elsewhere:
 \* Median over the models of our benchmark: one Linux computer, one thread, default settings, 26 November 2026. For goldfish, its compiled engine, the faster one.
 &dagger; With R's reference linear algebra library; with Intel's MKL, tried on one network, R was faster.
 &Dagger; Measured on 2 December 2026, with later releases: for REM, the median over the cells in which relevent finished (24 of 30; it timed out or was not run in the rest); for ALAAM, stochastic approximation against ALAAMEE, a Python program.
+&sect; Coverage is the share of the effects or terms of the R package that the Stata package implements: nwsaom 1,107 of the 1,201 effects in the effects table of RSiena 1.6.6; nwergm 157 of the 171 documented terms of ergm 4.12.0, ergm.multi 0.3.0, tergm 4.2.2 and ergm.count 4.1.3; nwrem all 27 effects of relevent. The package pages list what is missing.
 The programs do not always do the same amount of work: [method, all results and limits](nwcommands/speed/).
 {: .fs-2 }
 
