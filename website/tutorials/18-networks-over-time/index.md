@@ -140,7 +140,7 @@ is deliberately simple: it gives you a static view, not a model of the process.
 In a static network a path is a chain of ties. In a temporal network a chain of ties is only a path if the ties come
 in the right order: a message can go from A to B to C only if the tie B-C exists at the same time as the tie A-B
 or later. `nwtpath` finds such **time-respecting paths**. It needs a network declared with `time()`, `interval()` or
-`eventtime()` (see above and [`nwset`](../../help/)) and the compiled plugin of the core (`nwinstall`).
+`eventtime()` (see above, `nwset`) and the compiled plugin of the core (`nwinstall`).
 
 Here is the smallest example. A sends something to B at time 2, B sends something to C at time 1. Seen as a static
 network there is a path A to B to C. In time there is not: when A reaches B, the tie B to C has already happened.
