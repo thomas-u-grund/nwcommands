@@ -174,8 +174,9 @@ that {cmd:tPath()} gives.)
 {title:Limits}
 
 {pstd}
-One earliest path search is run for every node, so the time grows with the number of nodes times the number of ties. Reachable
-sets and closeness of a network of 10,000 nodes and 100,000 ties take some minutes. Two-mode networks are not
+One earliest path search is run for every node, in compiled code of the plugin of the core, which has to be
+installed for your platform (see {help nwinstall}). A network of 10,000 nodes and 100,000 events takes a few seconds, with
+betweenness some seconds more; the time grows with the number of nodes times the number of ties. Two-mode networks are not
 supported.
 
 
@@ -186,6 +187,13 @@ The backward reachable set of a node is the set of the nodes from which a path l
 {cmd:direction = "bkwd"} does not always give this (it misses paths in which several ties of one time follow each
 other). {cmd:tPath()} of tsna with a step time larger than 0 compares the elapsed time with the end of a tie and so
 refuses short ties at small times; {cmd:nwtpath} compares the time of the departure.
+
+{pstd}
+Latest departure times (backward paths, {cmd:tPath()} with {cmd:direction = "bkwd"}) are not given: tsna's backward search
+is not the exact reverse of its forward search (it treats the end of a tie as a possible time of departure, misses
+ties of one time that follow each other, and handles a step time larger than 0 differently), so its numbers cannot be reproduced
+without giving up the rules of the forward paths. The backward reachable sets and the closeness as the target of paths
+({it:stub}{bf:_reachback}, {it:stub}{bf:_closeback}) are the exact counterparts of the forward ones.
 
 
 {title:Compiled plugin, manual and version}

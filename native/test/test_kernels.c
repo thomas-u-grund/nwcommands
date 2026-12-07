@@ -1133,6 +1133,35 @@ static void test_native390(void) {
 		else result("nullbip_margins", 0, "%s", why);
 	}
 
+	/* time-respecting paths (56): a chain of contacts, hand-computed (A-B at 1, B-C at 2, C-D at 2, D-E at 4; undirected; step time 0.5) */
+	if (selected("tpath")) {
+		static const int64_t ei[] = {1, 2, 3, 4}, ej[] = {2, 3, 4, 5};
+		static const double st[] = {1, 2, 2, 4}, en[] = {1, 2, 2, 4, 0};
+		static const double M[25] = {0, 1.5, 2.5, -1, -1,   1.5, 0, 2.5, -1, -1,   -1, 2.5, 0, 2.5, 4.5,   -1, -1, 2.5, 0, 4.5,   -1, -1, -1, 4.5, 0};
+		static const double reach[5] = {3, 3, 4, 3, 2}, back[5] = {2, 3, 4, 3, 3}, betw[5] = {0, 0.5, 0, 0.5, 0};
+		kres_t r;
+		int ok = 1, i, j;
+		char why[200];
+		why[0] = 0;
+		r = run_comb(56, 5, 4, ei, ej, st, en, "0 0 0 1e300 0.5 3 0 0 0");
+		if (r.rc != 0 || r.status != 0 || r.rows != 5 || r.cols != 5) { ok = 0; snprintf(why, sizeof why, "matrix: status %d rc %d size %lld x %lld", r.status, r.rc, (long long)r.rows, (long long)r.cols); }
+		else for (i = 0; i < 5 && ok; i++) for (j = 0; j < 5 && ok; j++) {
+			double got = r.res[i * 5 + j], e = M[i * 5 + j];
+			if (e < 0 ? got < 1e300 : fabs(got - e) > 1e-12) { ok = 0; snprintf(why, sizeof why, "matrix cell %d,%d is %g, expected %g", i + 1, j + 1, got, e); }
+		}
+		kres_free(&r);
+		if (ok) {
+			r = run_comb(56, 5, 4, ei, ej, st, en, "0 0 0 1e300 0.5 1 1 0 0");
+			if (r.rc != 0 || r.status != 0 || r.rows != 5 || r.cols != 5) { ok = 0; snprintf(why, sizeof why, "stats: status %d rc %d size %lld x %lld", r.status, r.rc, (long long)r.rows, (long long)r.cols); }
+			else for (i = 0; i < 5 && ok; i++) {
+				if (r.res[i * 5] != reach[i] || r.res[i * 5 + 1] != back[i] || fabs(r.res[i * 5 + 4] - betw[i]) > 1e-12) { ok = 0; snprintf(why, sizeof why, "node %d: reach %g back %g betweenness %g", i + 1, r.res[i * 5], r.res[i * 5 + 1], r.res[i * 5 + 4]); }
+			}
+			kres_free(&r);
+		}
+		if (ok) result("tpath_chain", 1, "(elapsed times, reachable sets, betweenness)");
+		else result("tpath_chain", 0, "%s", why);
+	}
+
 	/* degree-preserving swaps and degree sequences (55) */
 	if (selected("degswap")) {
 		int ok = 1, dir, build;

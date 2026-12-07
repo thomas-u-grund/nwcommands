@@ -69,10 +69,15 @@ program nwtpath, rclass
 		exit 198
 	}
 
-	// the contacts: tail, head, start, end, point (1 = usable at that time only)
+	// the contacts: tail, head, start, end (the end is the start for events and snapshots)
 	_nwtemporal stash `netname', half
 	tempname C
-	mata: `C' = nw_tpath_contacts(`netobj', "`ttype'")
+	mata: st_local("__nwtp_rows", strofreal(rows(__nwt_l1), "%18.0g"))
+	if `__nwtp_rows' == 0 mata: `C' = J(0, 4, .)
+	else {
+		mata: `C' = (nw_label_positions((`netobj'->get_nodenames()), __nwt_l1), nw_label_positions((`netobj'->get_nodenames()), __nwt_l2), __nwt_t1, ("`ttype'" == "interval" ? __nwt_t2 : __nwt_t1))
+		mata: `C' = select(`C', (`C'[., 1] :> 0) :& (`C'[., 2] :> 0))
+	}
 	_nwtemporal drop
 	mata: st_local("ncontacts", strofreal(rows(`C'), "%18.0g"))
 	if `ncontacts' == 0 {
@@ -80,13 +85,15 @@ program nwtpath, rclass
 		di "{err}Network {bf:`netname'} has no ties with a time."
 		exit 2000
 	}
-	mata: st_local("T0", strofreal(nw_tp_bounds(`C')[1], "%21.15g"))
-	mata: st_local("Tmax", strofreal(nw_tp_bounds(`C')[2], "%21.15g"))
+	mata: st_local("T0", strofreal(min(select(`C'[., 3], `C'[., 3] :< .)), "%21.15g"))
+	mata: st_local("Tmax", strofreal(max((select(`C'[., 3], `C'[., 3] :< .) \ select(`C'[., 4], `C'[., 4] :< .))), "%21.15g"))
 	if `start' != -99999999999 local T0 = `start'
 	local T1 .
+	local T1p 1e300
 	local closedend 1
 	if `end' != -99999999999 {
 		local T1 = `end'
+		local T1p = `end'
 		local Tdur = `end'
 		local closedend 0
 	}
@@ -106,9 +113,14 @@ program nwtpath, rclass
 		}
 	}
 
+	local isint = ("`ttype'" == "interval")
+	local common "in(`C') n(`nn') interval(`isint') directed(`isdir') t0(`T0') t1(`T1p') delta(`steptime')"
 	tempname S R
-	mata: `S' = nw_tp_stats(`nn', `C', `isdir', `T0', `T1', `steptime')
-	if "`betweenness'" != "" mata: `R' = nw_tp_betw(`nn', `C', `isdir', `T0', `T1', `steptime')
+	_nwtpath_plugin, `common' task(1) out(`S') betw(`=("`betweenness'" != "")')
+	if "`betweenness'" != "" {
+		mata: `R' = `S'[., 5]
+		mata: `S' = `S'[., 1..4]
+	}
 
 	if "`stub'" != "" {
 		tempvar included
@@ -123,8 +135,8 @@ program nwtpath, rclass
 		mata: st_store((1, `nn'), "`stub'_reach", `S'[., 1])
 		mata: st_store((1, `nn'), "`stub'_reachback", `S'[., 2])
 		// closeness: share of the other nodes reached times the inverse of their mean elapsed time (missing when no node is reached or all are reached at once)
-		mata: st_store((1, `nn'), "`stub'_close", nw_tp_close(`S'[., 1], `S'[., 3], `nn'))
-		mata: st_store((1, `nn'), "`stub'_closeback", nw_tp_close(`S'[., 2], `S'[., 4], `nn'))
+		mata: st_store((1, `nn'), "`stub'_close", ((`S'[., 1] :- 1) :/ (`nn' - 1)) :* ((`S'[., 1] :- 1) :/ `S'[., 3]))
+		mata: st_store((1, `nn'), "`stub'_closeback", ((`S'[., 2] :- 1) :/ (`nn' - 1)) :* ((`S'[., 2] :- 1) :/ `S'[., 4]))
 		label variable `stub'_reach "Forward reachable set (size, node included)"
 		label variable `stub'_reachback "Backward reachable set (size, node included)"
 		label variable `stub'_close "Temporal closeness (forward)"
@@ -136,7 +148,7 @@ program nwtpath, rclass
 		}
 		if "`duration'" != "" {
 			tempname D
-			mata: `D' = nw_tp_dur(`nn', `C', `isdir', `T0', `Tdur', `closedend')
+			_nwtpath_plugin, in(`C') n(`nn') interval(`isint') directed(`isdir') t0(`T0') t1(`Tdur') delta(0) task(4) closed(`closedend') out(`D')
 			if `isdir' {
 				foreach v in `stub'_tiedout `stub'_tiedin `stub'_spellsout `stub'_spellsin {
 					qui gen double `v' = .
@@ -169,7 +181,7 @@ program nwtpath, rclass
 		}
 		if "`from'" != "" {
 			tempname F
-			mata: `F' = nw_tp_source(`nn', `C', `isdir', `srcn', `T0', `T1', `steptime')
+			_nwtpath_plugin, `common' task(2) src(`srcn') out(`F')
 			qui gen double `stub'_tdist = .
 			qui gen double `stub'_steps = .
 			mata: st_store((1, `nn'), ("`stub'_tdist", "`stub'_steps"), `F')
@@ -179,7 +191,10 @@ program nwtpath, rclass
 		}
 	}
 	if "`matrix'" != "" {
-		mata: st_matrix("`matrix'", nw_tp_matrix(`nn', `C', `isdir', `T0', `T1', `steptime'))
+		tempname MM
+		_nwtpath_plugin, `common' task(3) out(`MM')
+		mata: st_matrix("`matrix'", `MM')
+		mata: mata drop `MM'
 		mata: st_matrixrowstripe("`matrix'", (J(`nn', 1, ""), (`netobj'->get_nodenames())'))
 		mata: st_matrixcolstripe("`matrix'", (J(`nn', 1, ""), (`netobj'->get_nodenames())'))
 	}
@@ -198,4 +213,62 @@ program nwtpath, rclass
 	di "{txt}  Window: {res}`T0'{txt} to {res}`=cond(`T1' < ., "`T1'", "the end")'{txt}, step time {res}`steptime'"
 	di "{txt}  Mean forward reachable set: {res}" %9.4g `mreach' "{txt} of `nn' nodes"
 	if "`stub'" != "" di "{txt}  Variables: {res}`stub'_*"
+end
+
+// one call of the nwgraph plugin (kernel 56): the contacts of the Mata matrix in(), the result in the Mata matrix out()
+capture program drop _nwtpath_plugin
+program _nwtpath_plugin
+	syntax , in(name) out(name) task(integer) n(integer) interval(integer) directed(integer) t0(string) t1(string) delta(string) ///
+		[betw(integer 0) src(integer 0) closed(integer 0)]
+	mata: st_local("__pp", NativeGraphAvailable() ? NativeGraphPluginPath() : "")
+	if `"`__pp'"' == "" {
+		di "{err}{p 0 0 2}nwtpath needs the compiled plugin of the core for your platform, which is not installed. See {help nwinstall}.{p_end}"
+		exit 601
+	}
+	mata: st_local("__nties", strofreal(rows(`in'), "%18.0g"))
+	local __nobs = max(`n', `__nties', 1)
+	local __orig = c(frame)
+	capture frame drop __nwtpath
+	frame create __nwtpath
+	frame change __nwtpath
+	capture noisily {
+		qui set obs `__nobs'
+		forvalues __j = 1/4 {
+			qui gen double v`__j' = .
+		}
+		if `__nties' > 0 mata: st_store((1::`__nties'), ("v1", "v2", "v3", "v4"), `in')
+		capture program nwgraph_native, plugin using(`"`__pp'"')
+		scalar __nwg_ver = .
+		capture plugin call nwgraph_native v1 v2 v3 v4, "100 0 0 0 0"
+		if scalar(__nwg_ver) >= . | scalar(__nwg_ver) < 14 {
+			di "{err}{p 0 0 2}nwtpath needs the compiled plugin of this version of nwcommands for your platform; the installed one is older. See {help nwinstall}.{p_end}"
+			exit 601
+		}
+		scalar __nwg_status = .
+		scalar __nwg_rows = .
+		scalar __nwg_cols = .
+		plugin call nwgraph_native v1 v2 v3 v4, "56 `n' `__nties' `interval' `directed' `t0' `t1' `delta' `task' `betw' `src' `closed'"
+		if scalar(__nwg_status) != 0 {
+			di "{err}nwtpath: not enough memory for the computation."
+			exit 900
+		}
+		local __nr = scalar(__nwg_rows)
+		local __nc = scalar(__nwg_cols)
+		local __vl "v1 v2 v3 v4"
+		local __ov ""
+		forvalues __j = 1/`__nc' {
+			local __v = 4 + `__j'
+			qui gen double v`__v' = .
+			local __vl "`__vl' v`__v'"
+			local __ov "`__ov' v`__v'"
+		}
+		if `__nr' > _N qui set obs `__nr'
+		plugin call nwgraph_native `__vl', "99 0 0 `__nc'"
+		mata: `out' = st_data((1::`__nr'), tokens("`__ov'"))
+	}
+	local __rc = _rc
+	frame change `__orig'
+	capture frame drop __nwtpath
+	capture scalar drop __nwg_ver __nwg_status __nwg_rows __nwg_cols
+	if `__rc' exit `__rc'
 end
