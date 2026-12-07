@@ -6,6 +6,18 @@ versions follow [Semantic Versioning](https://semver.org/). The model families h
 
 ## [Unreleased]
 
+### Fixed
+
+- `nwtpath`: a time that is not a short decimal (for example 2/3) was passed to the plugin rounded to 15 digits, so the event at the first time of the network could fall out of the window (the node reached nobody); times and the window now travel with 17 digits. Plugin source changed (`native/nwtemporal.h`): the plugin generation must be raised and all platforms rebuilt before release.
+- `nwtpath`: a network whose only intervals have no end (open ties) stopped with error 3200 (conformability).
+- `nwtpath, from()`: `_steps` is now the fewest steps among all paths that arrive first (RESULT CHANGE against the prepared 3.48.0 binary, which could give more steps when a node is reached earlier by a longer path and later by a shorter one; the times do not change).
+- `nwtpath, duration`: an interval that ends before it starts has no duration and is no spell (it gave a negative duration).
+- Help of `nwtpath`: `generate()` is not required when `matrix()` is given; run times measured.
+
+### Added
+
+- Test `cscripts/test_edge_tpath_multiplex.do` with the independent reference `cscripts/edge_fixture/make_tpath_oracle.py` (random temporal networks, all pairs, steps, durations, betweenness by enumeration).
+
 ## [3.48.0] - 2026-12-07
 
 **Summary.** Two new commands and four new layouts. `nwtpath` describes temporal networks (time-respecting paths, reachable sets, temporal closeness and betweenness, tie durations; checked against the R package tsna) and runs in the native plugin (generation 14, so install the package again with `nwinstall`). `nwmultiplex` measures multilayer networks (overlap, multiplex degree, exclusive neighbours, layer correlation, aggregated network; checked against multinet). `nwplot` has the layouts stress, arc, chord and hive and edge bundling (after graphlayouts, ggraph and edgebundle). Purely additive: no existing command, option or result changes. The Mata library is unchanged, so the model packages need no rebuild.

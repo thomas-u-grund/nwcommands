@@ -84,19 +84,20 @@ program nwtpath, rclass
 		di "{err}Network {bf:`netname'} has no ties with a time."
 		exit 2000
 	}
-	mata: st_local("T0", strofreal(min(select(`C'[., 3], `C'[., 3] :< .)), "%21.15g"))
-	mata: st_local("Tmax", strofreal(max((select(`C'[., 3], `C'[., 3] :< .) \ select(`C'[., 4], `C'[., 4] :< .))), "%21.15g"))
-	if `start' != -99999999999 local T0 = `start'
+	// the times travel as text with 17 significant digits (a time must come back as the same double in the plugin)
+	mata: st_local("T0", strofreal(min(select(`C'[., 3], `C'[., 3] :< .)), "%21.17g"))
+	mata: st_local("Tmax", strofreal(max((max(select(`C'[., 3], `C'[., 3] :< .)), max(select(`C'[., 4], `C'[., 4] :< .)))), "%21.17g"))
+	if `start' != -99999999999 local T0 = strtrim(strofreal(`start', "%21.17g"))
 	local T1 .
 	local T1p 1e300
 	local closedend 1
 	if `end' != -99999999999 {
-		local T1 = `end'
-		local T1p = `end'
-		local Tdur = `end'
+		local T1 = strtrim(strofreal(`end', "%21.17g"))
+		local T1p `T1'
+		local Tdur `T1'
 		local closedend 0
 	}
-	else local Tdur = `Tmax'
+	else local Tdur `Tmax'
 	if `T1' < . & `T1' <= `T0' {
 		di "{err}Option {bf:end()} must be larger than {bf:start()}."
 		exit 198
@@ -209,7 +210,10 @@ program nwtpath, rclass
 
 	di "{hline 40}"
 	di "{txt}  Temporal paths in {res}`netname'{txt} (`ttype', `ncontacts' contacts)"
-	di "{txt}  Window: {res}`T0'{txt} to {res}`=cond(`T1' < ., "`T1'", "the end")'{txt}, step time {res}`steptime'"
+	local T0d = strtrim(strofreal(`T0', "%21.12g"))
+	local T1d "the end"
+	if `T1' < . local T1d = strtrim(strofreal(`T1', "%21.12g"))
+	di "{txt}  Window: {res}`T0d'{txt} to {res}`T1d'{txt}, step time {res}`steptime'"
 	di "{txt}  Mean forward reachable set: {res}" %9.4g `mreach' "{txt} of `nn' nodes"
 	if "`stub'" != "" di "{txt}  Variables: {res}`stub'_*"
 end
