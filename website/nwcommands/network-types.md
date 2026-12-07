@@ -9,7 +9,7 @@ permalink: /nwcommands/network-types/
 # Which network types each command supports
 {: .no_toc }
 
-Every network carries a *valued* flag, a *two-mode* flag and a *directed* flag, and the commands treat them differently. This page lists all 160 commands of the core with what each does on a binary, a valued, a two-mode and a directed network, and how it is computed (compiled plug-in or Mata). Each command's help file says the same in its section "Supported network types". The rules are explained on the pages on [valued networks](/nwcommands/valued-networks/) and [two-mode networks](/nwcommands/two-mode/).
+Every network carries a *valued* flag, a *two-mode* flag and a *directed* flag, and the commands treat them differently. This page lists all 155 commands of the core with what each does on a binary, a valued, a two-mode and a directed network, and how it is computed (compiled plug-in or Mata). Each command's help file says the same in its section "Supported network types". The rules are explained on the pages on [valued networks](/nwcommands/valued-networks/) and [two-mode networks](/nwcommands/two-mode/).
 
 1. TOC
 {:toc}
@@ -93,6 +93,7 @@ If a command is slow, update to the latest release (`nwinstall`) so that the plu
 | `nwtomata` | + | K | K | D |  | ● | square matrix; missing cells between nodes of the same mode in a two-mode network |
 | `nwtomatafast` | + | K | K | D |  | ● | pointer to the matrix |
 | `nwtostata` | - | - | - | - |  | ● | copies a Mata matrix into variables; it reads no network |
+| `nwnetworkdata` | + | K | K | D |  | ● | loads networks of the networkdata catalogue (directed, undirected, valued, two-mode, temporal as the original igraph object; read from the help text) |
 {: .compact-table .note-table }
 
 ## Changing and deriving networks
@@ -118,6 +119,8 @@ If a command is slow, update to the latest release (`nwinstall`) so that the plu
 | `nwpreserve` | + | K | K | D |  |  | saves the state of all networks |
 | `nwrestore` | + | K | K | D |  |  | restores the state |
 | `nwattime` | + | K | - | D |  | ● | temporal networks: the slice keeps the tie values and the direction; a temporal network cannot be two-mode (not yet supported as a source) |
+| `nwstack` | + | K | R | D |  | ● | places one-mode networks side by side as a block-diagonal network (the groups of nwsaom); the networks must agree in direction |
+| `nwspmatrix` | + | O | R | D |  | ● | spatial weighting matrix for spregress; weights(binary) is the default, weights(valued) uses the tie values; direction() reads directed ties; refuses a two-mode network |
 {: .compact-table .note-table }
 
 ## Describing a network and its nodes
@@ -207,6 +210,7 @@ If a command is slow, update to the latest release (`nwinstall`) so that the plu
 | `nwcommunity` | + | O | N | P | ● | ○ | two-mode: Barber modularity; onemode for Newman; algorithm(dirtlpa) (Beckett 2016, two-mode, plug-in only) |
 | `nwmodularity` | + | O | N | P |  | ● | two-mode: Barber modularity; onemode for Newman |
 | `nwspectral` | + | O | O | P |  | ● | Fiedler vector, algebraic connectivity; a directed network with unreciprocated ties is refused (error 198) unless sym |
+| `nwbackbone` | + | V | N | D |  | ● | backbone of a valued one-mode network (global, disparity, lans, mlf) or of the projection of a two-mode network (sdsm, fdsm, fixedrow, fixedcol, fixedfill); a directed network is filtered as directed |
 {: .compact-table .note-table }
 
 ## Positions, similarity and equivalence
@@ -224,6 +228,7 @@ If a command is slow, update to the latest release (`nwinstall`) so that the plu
 | `nwconcor` | + | O | R | D |  | ● | CONCOR blockmodel |
 | `nwcoreperiphery` | + | O | R | P |  | ● | discrete core-periphery model; a directed network with unreciprocated ties is refused (error 198) unless sym |
 | `nwfactions` | + | O | R | P | ● | ○ | a directed network with unreciprocated ties is refused (error 198) unless sym |
+| `nwregular` | + | I | G | D |  | ● | maximal regular equivalence (CATREGE); tie values and self-loops ignored; two-mode behaviour not stated in the help |
 {: .compact-table .note-table }
 
 ## Null models and statistical helpers
@@ -233,6 +238,7 @@ If a command is slow, update to the latest release (`nwinstall`) so that the plu
 | `nwcug` | + | I | N | D | only | ● | conditional uniform graph draws; condition(degrees) keeps every degree of a one-mode or two-mode network; two-mode also mode1degree, mode2degree (the plug-in only for the degree conditions and the two-mode form; size, density and census are Mata) |
 | `nwqap` | + | O | R | D |  | ● | QAP regression over the dyads |
 | `nwturnover` | + | N | N | D |  | ● | compares two networks of the same nodes; on a two-mode network only the ties between the modes count |
+| `nwcompare` | - | - | - | - |  |  | compares the fit statistics of stored estimation results; reads no network |
 {: .compact-table .note-table }
 
 ## Random and structured generators
@@ -261,6 +267,8 @@ If a command is slow, update to the latest release (`nwinstall`) so that the plu
 | `nwmovie` | + | V | - | D | ● | ○ | temporal networks; widths, layouts, sign colours and binary/nosign as nwplot; not two-mode |
 | `nwmoviexy` | + | V | - | D | ● | ○ | alias of nwmovie |
 | `animate` | - | - | - | - |  |  | help page |
+| `nwegoplot` | + | V | G | D |  | ● | ego network of one node drawn through nwplot (ego in the centre, hop(1|2)); two-mode handling not stated in the help |
+| `nwcoefplot` | - | - | - | - |  |  | plots coefficients of stored estimation results; reads no network |
 {: .compact-table .note-table }
 
 ## Bookkeeping, utilities and help pages
@@ -283,18 +291,5 @@ If a command is slow, update to the latest release (`nwinstall`) so that the plu
 | `nwinstall` | - | - | - | - |  |  |  |
 | `nwupdate` | - | - | - | - |  |  | lists the releases since your installed version; reads no network |
 | `nwcompressobs` | - | - | - | - |  |  |  |
-| `nwcentrality` | - | - | - | - |  |  | help page |
-| `nwerrorcodes` | - | - | - | - |  |  | help page |
-| `nwnetworktypes` | - | - | - | - |  |  | help page |
-| `netexample` | - | - | - | - |  |  | help page |
-| `netexp` | - | - | - | - |  |  | help page |
-| `netlist` | - | - | - | - |  |  | help page |
-| `netname` | - | - | - | - |  |  | help page |
-| `newnetname` | - | - | - | - |  |  | help page |
-| `nodeid` | - | - | - | - |  |  | help page |
-| `nw_helpwriter` | - | - | - | - |  | ● | internal |
-| `nw_resetrc` | - | - | - | - |  |  | internal |
-| `schemeinfo` | - | - | - | - |  |  | internal |
-| `unw_defs` | - | - | - | - |  |  | internal |
 {: .compact-table .note-table }
 
