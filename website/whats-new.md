@@ -8,7 +8,7 @@ permalink: /whats-new/
 # What's new
 {: .no_toc }
 
-The features added in the last releases, grouped by what you can do with them. Each entry names the command and the R package whose results it matches. Every release, with the fixes and the results that change, is on the [Release notes](../releases/) page. To see which version you have and whether there is a newer one, type `nwupdate` in Stata ([help page](../reference/nwupdate/)).
+The features added in the last releases, grouped by what you can do with them. Each entry names the command and the R package whose results it matches. Every release, with the fixes and the results that change, is on the [Release notes](../releases/) page. To see which version you have and whether there is a newer one, type `nwupdate` in Stata ([help page](../reference/nwupdate)).
 
 Last updated 6 December 2026 (nwcommands 3.47.1 and the model packages released that day).
 
@@ -28,13 +28,13 @@ Last updated 6 December 2026 (nwcommands 3.47.1 and the model packages released 
 
 | Command | What it does | Follows |
 |---|---|---|
-| [`nwupdate`](../reference/nwupdate/) | Tells you which installed packages have a newer release and installs them (`nwupdate, install`). Under Utilities in the menu. | |
-| [`nwfromego`](../reference/nwfromego/) | Builds a network from the tables of an egocentric survey (egos, alters, alter-alter ties), so that `nwego`, `nwegocomp`, `nwegosim` and `nwburt` give ego-level statistics. | egor |
+| [`nwupdate`](../reference/nwupdate) | Tells you which installed packages have a newer release and installs them (`nwupdate, install`). Under Utilities in the menu. | |
+| [`nwfromego`](../reference/nwfromego) | Builds a network from the tables of an egocentric survey (egos, alters, alter-alter ties), so that `nwego`, `nwegocomp`, `nwegosim` and `nwburt` give ego-level statistics. | egor |
 | `nwdiffuse simulate` with `sir` and `sis` | Epidemics with recovery on a network, with replications, a percentile band and a plot of the epidemic curve. | EpiModel, netdiffuseR |
-| [`nwcentral`](../reference/nwcentral/), [`nwprestige`](../reference/nwprestige/), [`nwkcensus`](../reference/nwkcensus/) | Information and subgraph centrality, influence-domain and proximity prestige, counts of paths and cycles of each length. Also harmonic closeness (`nwcloseness, harmonic`), stress and load betweenness (`nwbetween, type()`), Bonacich power (`nwkatz, bonpow`), Krackhardt's hierarchy measures (`nwsummarize, krackhardt`) and segregation indices (`nwmixing, index()`). | igraph, sna, netseg |
+| [`nwcentral`](../reference/nwcentral), [`nwprestige`](../reference/nwprestige), [`nwkcensus`](../reference/nwkcensus) | Information and subgraph centrality, influence-domain and proximity prestige, counts of paths and cycles of each length. Also harmonic closeness (`nwcloseness, harmonic`), stress and load betweenness (`nwbetween, type()`), Bonacich power (`nwkatz, bonpow`), Krackhardt's hierarchy measures (`nwsummarize, krackhardt`) and segregation indices (`nwmixing, index()`). | igraph, sna, netseg |
 | `nwexport` and `nwimport` | **GraphML, GEXF, DOT and VNA** files, for Gephi, NetDraw and R. | igraph, rgexf, xucinet |
-| [`nwegocomp`](../reference/nwegocomp/), `nwegosim`, `nwegotie`, `nwegorecip` | How alike a node and its alters are, and the tie composition and reciprocity of each node. | xucinet |
-| [`nwpncent`](../reference/nwpncent/), [`nwhits`](../reference/nwhits/), `nwmds`, `nwca` | PN centrality of signed networks, hubs and authorities, multidimensional scaling and correspondence analysis of a network. | xucinet |
+| [`nwegocomp`](../reference/nwegocomp), `nwegosim`, `nwegotie`, `nwegorecip` | How alike a node and its alters are, and the tie composition and reciprocity of each node. | xucinet |
+| [`nwpncent`](../reference/nwpncent), [`nwhits`](../reference/nwhits), `nwmds`, `nwca` | PN centrality of signed networks, hubs and authorities, multidimensional scaling and correspondence analysis of a network. | xucinet |
 
 The numbers of every new measure were checked against the R package named in the last column.
 
