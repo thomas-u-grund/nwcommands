@@ -56,12 +56,20 @@ Stata BE is enough).
 
 ## What the core contains
 
-- **Import / export**: edgelists, adjacency matrices, UCINET/Pajek-style formats.
+- **Import / export**: edge lists, adjacency matrices, Pajek, UCINET, GML, GraphML, GEXF and VNA files (DOT for export), and the tables of an egocentric survey (`nwfromego`).
 - **Generators**: random, small-world, preferential-attachment, lattice and expression-based networks.
-- **Structural analysis**: centrality, components, cliques, k-cores, cohesive subgroups, community
-  detection, structural equivalence, QAP and more.
-- **Visualization**: static plots and network movies.
-- **Dialog boxes**: 120 dialogs for nearly every command.
+- **Structural analysis**: centrality (degree, closeness and harmonic, betweenness, stress and load, eigenvector,
+  Katz and Bonacich power, PageRank, hubs and authorities, information and subgraph, prestige, PN centrality of signed
+  networks), components, cliques, k-cores, cohesive subgroups, community detection, structural equivalence, QAP and more.
+- **Ego networks**: size and density, composition by an attribute, similarity of ego and alters, tie composition and
+  reciprocity of each node.
+- **Positions and scaling**: multidimensional scaling and correspondence analysis of the matrix of a network.
+- **Networks over time and layers**: time-respecting paths, reach and temporal closeness and betweenness
+  (`nwtpath`), diffusion models including epidemics (`nwdiffuse simulate`), and multilayer (multiplex) networks
+  (`nwmultiplex`).
+- **Visualization**: static plots with force-directed, stress, arc, chord and hive layouts, and network movies.
+- **Dialog boxes**: 144 dialogs for nearly every command.
+- **Staying current**: `nwupdate` lists what has been released since your installed version.
 
 Every command works alongside ordinary Stata variables. Two backends, a sparse native Mata
 representation and compiled C kernels, are chosen automatically.

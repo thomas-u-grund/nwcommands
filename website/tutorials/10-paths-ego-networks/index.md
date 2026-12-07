@@ -163,6 +163,8 @@ node visually obvious even in a network too large to eyeball directly for connec
 
 ## Ego networks
 
+Beyond size and density, further commands describe the ego network of every node: `nwegocomp` the composition of the alters by an attribute, `nwegosim` how similar ego and alters are on an attribute, `nwegotie` the composition of the ties of each ego and `nwegorecip` the reciprocity of its ties. The data of an egocentric survey (a table of respondents, a table of the alters they name and a table of ties among the alters) become one network with `nwfromego`.
+
 `nwego` looks at each node's own local neighborhood in isolation: how many alters does it have
 (`sizevar()`), and how interconnected are those alters with *each other*, independent of their
 (by definition, universal) ties back to the node itself (`densvar()`). `nwego` matches its results

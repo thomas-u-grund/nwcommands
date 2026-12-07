@@ -22,7 +22,7 @@ The program keeps a flag, *Valued*, with every network. It is set when the netwo
 |---|---|
 | `nwfromedge` with a value variable (the third variable), `nw2fromedge` with a value variable | yes, also when every value is 1 |
 | `nwfromedge` or `nwset ..., edgelist` without a value variable | no |
-| `nwimport` of a file that gives tie values (Pajek lines with a third field, GML `value` or `weight`, a matrix or UCINET file with values other than 0 and 1) | yes |
+| `nwimport` of a file that gives tie values (Pajek lines with a third field, GML `value` or `weight`, a GraphML or GEXF edge weight, the strength column of a VNA file, a matrix or UCINET file with values other than 0 and 1) | yes |
 | `nwimport` of a file without tie values | no |
 | `nwset` from a matrix or from variables, with no statement of intent | yes if the matrix has a value other than 0 and 1, otherwise no (this is the only place where the numbers decide) |
 | `nwset, valued` or `nwset, unvalued`; `nwfromedge ..., valued` or `unvalued` | as you say |
@@ -46,7 +46,7 @@ Commands that transform a network (`nwkeepnodes`, `nwdropnodes`, `nwsubset`, `nw
 | `nwdegree` | degree is the **strength** (sum of the tie values); `alpha(a)` gives k (s/k)^a with k the number of ties and s the strength (Opsahl et al. 2010); `binary` or `alpha(0)` the number of ties; `ties()` stores the tie counts next to the strength; the output shows the mean number of ties and the mean strength | `igraph::strength`, `tnet::degree_w` (`igraph::degree` is the tie count) |
 | `nwdegree` (`nw2degree`) on a two-mode network | the same for the two modes of a two-mode network (divided by the size of the other mode) | `tnet::degree_tm` |
 | `nwgeodesic` | a step along a tie of value w costs 1/w^alpha, alpha = 1 by default, so a stronger tie is shorter; `alpha(-1)` reads the values as lengths; `binary` counts steps | `igraph::distances(weights = 1/w)`; `tnet::distance_w` |
-| `nwcloseness` | closeness from those distances | `igraph::closeness(weights = 1/w)` |
+| `nwcloseness` | closeness, or with `harmonic` harmonic centrality, from those distances | `igraph::closeness(weights = 1/w)` |
 | `nwbetween` | shortest paths of least cost 1/w^alpha; tied shortest paths are recognised with a relative tolerance of 1e-10 | `igraph::betweenness(weights = 1/w)`; `tnet::betweenness_w` |
 | `nwevcent` | eigenvector centrality of the matrix of tie values | `igraph::eigen_centrality` |
 | `nwpagerank` | the surfer follows a tie with probability proportional to its value | `igraph::page_rank` |
@@ -54,7 +54,12 @@ Commands that transform a network (`nwkeepnodes`, `nwdropnodes`, `nwsubset`, `nw
 | `nwpath` | the path of least cost 1/w^alpha; `r(path_cost)` is the cost | `igraph::shortest_paths(weights = 1/w)` |
 | `nwmatching` | the matching of largest total tie value, which can have fewer pairs than the largest matching; `r(weight)` | `igraph::max_bipartite_match` |
 | `nwassortativity` | the node attribute is the strength instead of the degree | `igraph::assortativity(values = strength)` |
-| `nwkatz, walks` | weighted walks | `igraph::alpha_centrality` |
+| `nwkatz, walks` (and `bonpow`) | weighted walks; `bonpow` gives Bonacich power centrality of the weighted walks | `igraph::alpha_centrality`; `sna::bonpow` |
+| `nwhits` | hubs and authorities of the matrix of tie values; `binary` ignores them | `igraph::hub_score`, `igraph::authority_score` |
+| `nwcentral` | information and subgraph centrality with the tie values as weights; `binary` ignores them | `sna::infocent`, `igraph::subgraph_centrality` |
+| `nwpncent` | PN centrality of a signed network: the tie values are the weights | |
+| `nwegocomp` | the tie values weigh the alters in the composition of each ego network | |
+| `nwmds`, `nwca` | the tie values are the proximities (`nwmds`) or the cells of the table (`nwca`) | `stats::cmdscale`, `ca::ca` |
 | `nwinduced` | inherits the weighting of the centrality it uses (the degree measure counts ties) | |
 
 The weighting convention differs between R packages. `igraph` treats the weights of its path functions as lengths; `tnet` and `nwcommands` treat them as strengths and use the cost 1/w^alpha. With `alpha(-1)` (`nwgeodesic`, `nwpath`, `nwbetween`) you get igraph's convention. Closeness from `tnet` is the `igraph` value multiplied by the mean tie value; the ranking is the same.
@@ -65,13 +70,13 @@ A few details. `nwgeodesic` computes weighted distances for networks of up to 10
 
 These use the values already, with an option of their own (`measure()`, `stat()`, ...). The default for a valued network is the weighted form; `measure(binary)` or the option named in the table gives the binary form.
 
-`nwclustering` (Opsahl and Panzarasa 2009; `measure(binary)`), `nwconstraint`, `nwconcor`, `nwcoreperiphery`, `nwfactions`, `nwcommunity`, `nwmodularity`, `nwspectral` (`measure(binary)`), `nwdissimilar` and `nwhierarchy` (`euclidean` and `manhattan` use the values), `nwsimilar` (`pearson`, `crossproduct`), `nwcorrelate`, `nwcontext`, `nw2project` (`stat()`), `nw2clustering`, `nwqap`, `nwmaxflow` (`weighted`: the values are capacities, as `capacity` is in igraph).
+`nwclustering` (Opsahl and Panzarasa 2009; `measure(binary)`), `nwconstraint`, `nwconcor`, `nwcoreperiphery`, `nwfactions`, `nwcommunity`, `nwmodularity`, `nwspectral` (`measure(binary)`), `nwdissimilar` and `nwhierarchy` (`euclidean` and `manhattan` use the values), `nwsimilar` (`pearson`, `crossproduct`), `nwcorrelate`, `nwcontext`, `nwegosim` (the continuous measures use the values, the categorical ones dichotomize), `nwegotie` (`op()` and `cutoff()` decide which values are ties; `values` describes them), `nwprestige` (`indrow` and `eigrow`), `nwmultiplex` (`correlate` and `flatten, rule(sum)`; the other measures use presence), `nw2project` (`stat()`), `nw2clustering`, `nwqap`, `nwmaxflow` (`weighted`: the values are capacities, as `capacity` is in igraph).
 
 ## Commands that look only at presence
 
 R has no weighted form of these measures. On a valued network they print the one-line note:
 
-`nwbridges`, `nwbrokerage`, `nwclique`, `nwcohesion`, `nwcomponents`, `nwdyads`, `nwego`, `nwkcomponents`, `nwkcore`, `nwkplex`, `nwmixing`, `nwmotifs`, `nwnclan`, `nwnclique`, `nwneighbor`, `nwreach`, `nwshared`, `nwsimindex`, `nwsimmelian`, `nwtabulate`, `nwtriads`, `nwturnover`.
+`nwbridges`, `nwbrokerage`, `nwclique`, `nwcohesion`, `nwcomponents`, `nwdyads`, `nwego`, `nwkcomponents`, `nwkcore`, `nwkplex`, `nwmixing`, `nwmotifs`, `nwnclan`, `nwnclique`, `nwneighbor`, `nwreach`, `nwshared`, `nwsimindex`, `nwsimmelian`, `nwtabulate`, `nwtriads`, `nwturnover`, `nwkcensus`.
 
 `nwkatz` without `walks` (decay by the number of steps), `nwutility`, `nwlambda` and `nwaltergen` have no weighted counterpart in R either; the first two use steps, `nwlambda` counts edge-disjoint paths (use `nwmaxflow, weighted` for capacities).
 

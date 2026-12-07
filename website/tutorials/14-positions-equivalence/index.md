@@ -175,4 +175,6 @@ it is 0 if the network is not connected and larger the harder it is to cut the n
 | Group nodes by profile, number of groups my choice, with a tree | `nwhierarchy`, `nwdendrogram` |
 | Classic block-model with binary splits | `nwconcor` |
 | Best two-way cut of the network | `nwspectral` |
+| A map of the nodes in few dimensions from the distances or proximities between them | `nwmds` |
+| A map of the rows and columns of a table or two-mode network together | `nwca` |
 | Densely connected subgroups rather than similar profiles | [Tutorial 11](../11-cohesion-subgroups/) |

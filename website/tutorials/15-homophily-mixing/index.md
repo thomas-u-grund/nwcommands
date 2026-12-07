@@ -204,7 +204,9 @@ second, although far from identical. The significance test for this is in [Tutor
 |---|---|
 | Do ties join nodes with similar *numbers* (age, income, degree)? | `nwassortativity` |
 | Do ties join nodes of the same *category*? How many go where? | `nwmixing` |
+| How strongly does a category segregate the network (Freeman, Gupta-Anderson-May, odds ratio, ...)? | `nwmixing` with `index()` or `generate()` |
 | How similar are two networks on the same nodes? | `nwcorrelate` |
+| How similar is each node to its alters on an attribute? | `nwegosim` |
 
 
 Neither command says *why* similar nodes are tied. For that, see the
