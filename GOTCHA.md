@@ -979,3 +979,5 @@ nwreplacemat and put the data back with _nwtemporal.
 ## `global S_FN ""' empties c(filename)
 Used by nwuse so that `save, replace' cannot overwrite the .nwdta file (checked in Stata 17 only so far).
 
+## Mata `:-` and `:*` do not broadcast a column against a row (nwplot layouts)
+`X[.,1] :- X[.,1]'` (an n-by-1 column and a 1-by-n row) stops with a conformability error (r(3200)); a column or row broadcasts only against a matrix. Make the outer product explicit: `X[.,1]*J(1,n,1) :- J(n,1,1)*X[.,1]'`. Also: a 1-by-1 result cannot be indexed with a vector (`ang[axis]` fails when there is one axis). And a `program` below the main program of an ado file (a sub-program) is private to the file (`nwplot._nwplotcurves`): a test cannot call it, so a helper that a test must reach is its own ado file (`_nwplotcurves.ado`, listed in `_pkg_ado.txt`).

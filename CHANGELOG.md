@@ -6,8 +6,20 @@ versions follow [Semantic Versioning](https://semver.org/). The model families h
 
 ## [Unreleased]
 
+**Summary.** Four new layouts for `nwplot`, after the R packages `graphlayouts` and `ggraph`: a stress layout, an arc diagram, a chord diagram and a hive plot. Purely additive: no existing layout, option or result changes. The Mata library is unchanged, so the model packages need no rebuild.
+
 ### Added
 
+- `nwplot, layout(stress)`: stress majorization as `graphlayouts::layout_with_stress()` (weights 1/distance squared, classical MDS start, all nodes move at once, stop at a relative change of the stress below `tol()`, components laid out separately and packed smallest first). New layout sub-option `tol()`. The stress is returned in `r(stress)`. The layout is deterministic. Against R (graphlayouts 1.2.3) on a connected 25-node graph the stress is 19.3356 (R 19.3345; the jitter of the start differs) and the Procrustes disparity of the two layouts is 1.6e-5; on a graph with three components and two isolates every component has R's shape (disparity below 1e-6) and the stress is 1.714137 (R 1.714171).
+- `nwplot, layout(arc)`: arc diagram, the nodes on a line in the order of the new layout sub-option `sort(varname)` (default: node order), each tie an arc as `ggraph`'s `geom_edge_arc()` (above the line for an undirected tie; above for a tie to the right and below for a tie to the left in a directed network).
+- `nwplot, layout(chord)`: the nodes on a circle (top, clockwise, in the order of `sort()`), each tie a curve pulled towards the centre (`ggraph`: layout `linear`, `circular = TRUE`).
+- `nwplot, layout(hive, axes(varname))`: hive plot, one axis per value of the node variable (`ggraph` layout `hive`: axes spread evenly, the first pointing up, then clockwise; distance from the centre 0.1 + (rank - 1) / (nodes on the axis), rank by `sort()`; ties as the cubic curves of `geom_edge_hive()`). Node coordinates equal `ggraph`'s to 1e-10 and the control points of the ties equal those of `ggraph`.
+- The three curved layouts draw their ties as splines; `arcstyle(straight)` draws straight lines. `generate()` and `nodexy()` work as for every layout. The dialog of `nwplot` lists `stress`, `arc` and `chord` (`hive` needs the sub-option `axes()`).
+- `nwplot, arcstyle(bundle)`: force-directed edge bundling as `edgebundle::edge_bundle_force()` (Holten and van Wijk); `bundleopt()` takes K, C, P, P_rate, S, I, I_rate, compatibility_threshold, eps (names as in R), `scale()` and `save()`. Points equal R's to below 1e-6.
+- `layout(hive, ..., sameaxis)`: draw ties within one axis (by default they are left out, as in `ggraph`).
+- `layout(stress)` uses a pivot MDS start (100 pivots) above 100 nodes, as `graphlayouts::layout_with_pmds()`, which makes large networks much faster.
+- `layout(arc)`: labels stand upright below the line by default; one-sided arcs are stretched to fill the picture.
+- Internal helper `_nwplotcurves.ado` (the curves of the three layouts). Test: `cscripts/test_nwplot_layouts.do`.
 - New command `nwmultiplex` for multilayer (multiplex) networks, where the layers are the networks of a network list (same nodes, same direction). `nwmultiplex overlap` gives the shared ties, the Jaccard index and the simple matching coefficient of every pair of layers, and the ties in the union and the intersection of the layers; `correlate` the Pearson correlation of the layers over the pairs of nodes; `degree` the degree in each layer, the overlapping (summed) degree and the multiplex participation coefficient; `neighbors` the multiplex neighbourhood, connective redundancy, and the exclusive neighbours, relevance and exclusive relevance of each layer; `flatten` the aggregated network (union, intersection, at least k layers, number of layers, sum of the values). Two-mode layers are supported by `overlap`, `correlate` and `flatten`. The Mata library is unchanged. The numbers agree with computations on `igraph` and `sna` objects in R (the R packages multinet, multiplex and manynet themselves were not available for the comparison).
 
 ## [3.47.1] - 2026-12-06

@@ -262,6 +262,9 @@ BEGIN
 	kk
 	hierarchy
 	bipartite
+	stress
+	arc
+	chord
 END
 
 LIST layoutstyle_actions
@@ -276,6 +279,9 @@ BEGIN
 	script layoutsub_mds
 	script layoutsub_off
 	script layoutsub_bipartite
+	script layoutsub_mds
+	script layoutsub_off
+	script layoutsub_off
 END
 
 SCRIPT layoutsub_off
