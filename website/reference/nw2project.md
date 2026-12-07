@@ -106,6 +106,14 @@ The projected network's provenance (which network and mode it was projected from
 - **r(nodes)** --- number of nodes in the projected network
 - **r(ties)** --- number of edges in the projected (undirected) network, each pair counted once
 
+<!-- try-it-first: begin -->
+## Try it first
+
+A short exercise in the browser introduces the idea before the command (about five minutes, no Stata needed). The last step of the exercise runs the same network in Stata.
+
+- [Shared clubs](/play/clubs/): Two students never met but share three clubs. Are they connected? Then read [Tutorial 16: Two-Mode Networks](/tutorials/16-two-mode-networks/).
+<!-- try-it-first: end -->
+
 ## Also see
 
 - [nwproject](nwproject) (an exact alias for this command), [nw2set](nw2set), [nw2fromedge](nw2fromedge), [nw2toedge](nw2toedge), [nw2clustering](nw2clustering)

@@ -134,6 +134,15 @@ These results are those of a one-mode network; for a two-mode network see [nw2de
 
 Tore Opsahl, Filip Agneessens, John Skvoretz (2010). Node centrality in weighted networks: Generalizing degree and shortest paths. *Social Networks* 32 (3), 245-251.
 
+<!-- try-it-first: begin -->
+## Try it first
+
+Short exercises in the browser introduce the idea before the command (about five minutes, no Stata needed). The last step of each runs the same network in Stata.
+
+- [The Missing Link](/play/missing-link/): Brief two students. Can the news reach all 13 by Friday? Then read [Tutorial 9: Centrality](/tutorials/09-centrality/).
+- [Who is most important?](/play/most-important/): Point at the most important person. Then see four measures disagree. Then read [Tutorial 9: Centrality](/tutorials/09-centrality/).
+<!-- try-it-first: end -->
+
 ## Also see
 
 - [nwbetween](nwbetween), [nwcloseness](nwcloseness), [nwclustering](nwclustering), [nwevcent](nwevcent), [nwkatz](nwkatz), [nwprestige](nwprestige)

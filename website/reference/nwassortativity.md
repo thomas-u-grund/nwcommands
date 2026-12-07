@@ -91,6 +91,14 @@ Newman, M. E. J. (2002). Assortative mixing in networks. *Physical Review Letter
 
 Leung, C.C., Chau, H.F. (2007). Weighted assortative and disassortative networks model. *Physica* *A* 378(2), 591-602. (`weighted`'s own extension)
 
+<!-- try-it-first: begin -->
+## Try it first
+
+A short exercise in the browser introduces the idea before the command (about five minutes, no Stata needed). The last step of the exercise runs the same network in Stata.
+
+- [Like with like](/play/like-with-like/): Do people mostly stay inside their own group? Then read [Tutorial 15: Homophily, Assortativity & Mixing](/tutorials/15-homophily-mixing/).
+<!-- try-it-first: end -->
+
 ## Also see
 
 - [nwdegree](nwdegree), [nwclustering](nwclustering), [nwmixing](nwmixing), [nwcorrelate](nwcorrelate)

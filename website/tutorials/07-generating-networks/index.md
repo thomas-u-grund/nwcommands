@@ -12,6 +12,9 @@ properties, to teach a concept, test a method, or run a simulation against. nwco
 four generators, each producing a different, well-studied kind of structure, and `nwrandom` can also
 draw a random network in which every node has a degree you choose.
 
+{: .note }
+> **Try it first.** [*How did it grow?*](/play/growing/): Three networks, three growth rules. Which rule made which? A short exercise in the browser, about five minutes, no Stata needed.
+
 ## Random networks (Erdős–Rényi)
 
 `nwrandom` gives every potential tie the same, independent probability of existing:

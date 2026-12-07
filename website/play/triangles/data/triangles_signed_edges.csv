@@ -1,0 +1,13 @@
+from_id,to_id,from_name,to_name,sign,sign_after
+14,15,Theo,Uma,1,1
+14,16,Theo,Vik,1,-1
+14,17,Theo,Wes,1,1
+14,18,Theo,Xia,1,1
+14,19,Theo,Yoko,1,-1
+14,20,Theo,Zane,1,1
+15,16,Uma,Vik,-1,-1
+16,17,Vik,Wes,-1,-1
+17,18,Wes,Xia,1,1
+18,19,Xia,Yoko,-1,-1
+19,20,Yoko,Zane,-1,-1
+20,15,Zane,Uma,1,1

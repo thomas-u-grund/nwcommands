@@ -105,6 +105,14 @@ Boldi, P. and Vigna, S. (2014). Axioms for centrality. *Internet Mathematics* 10
 
 Marchiori, M. and Latora, V. (2000). Harmony in the small-world. *Physica A* 285, 539-546.
 
+<!-- try-it-first: begin -->
+## Try it first
+
+A short exercise in the browser introduces the idea before the command (about five minutes, no Stata needed). The last step of the exercise runs the same network in Stata.
+
+- [Who is most important?](/play/most-important/): Point at the most important person. Then see four measures disagree. Then read [Tutorial 9: Centrality](/tutorials/09-centrality/).
+<!-- try-it-first: end -->
+
 ## Also see
 
 - [nwgeodesic](nwgeodesic), [nwpath](nwpath), [nwbetween](nwbetween), [nwdegree](nwdegree), [nwevcent](nwevcent), [nwkatz](nwkatz), [nwcentral](nwcentral), [nwprestige](nwprestige)

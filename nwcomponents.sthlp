@@ -119,5 +119,20 @@ present; the command prints a note). {bf:Two-mode:} same as for the bipartite gr
 {pstd}
 See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
 
+{* try-it-first: begin}{...}
+{title:Try it first}
+
+{pstd}
+Short exercises in the browser introduce the idea before the command
+(about five minutes, no Stata needed). The last step of each runs the same network in Stata:{p_end}
+{p 8 10 2}{browse "https://nwcommands.org/play/missing-link/":The Missing Link}:
+Brief two students. Can the news reach all 13 by Friday?
+Then read {browse "https://nwcommands.org/tutorials/09-centrality/":Tutorial 9: Centrality}.{p_end}
+{p 8 10 2}{browse "https://nwcommands.org/play/draw-the-groups/":Draw the groups}:
+Circle the groups you see. Does the algorithm agree?
+Then read {browse "https://nwcommands.org/tutorials/11-cohesion-subgroups/":Tutorial 11: Cohesion & Subgroups}.{p_end}
+
+{* try-it-first: end}{...}
+
 {hline}
 {pstd}{it:nwcommands version 3.50.0, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

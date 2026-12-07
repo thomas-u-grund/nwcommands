@@ -13,6 +13,9 @@ same ties to the same others. Finding sets of nodes with similar tie profiles re
 quite different from the cohesive subgroups of [Tutorial 11](../11-cohesion-subgroups/): a group of "leaders" who
 do not know each other, or a set of "followers" who all look up to the same few people.
 
+{: .note }
+> **Try it first.** [*Who could replace whom?*](/play/who-could-replace/): Find two people with the same position, even if they have never met. A short exercise in the browser, about five minutes, no Stata needed.
+
 The tutorial uses the "likes" network of Sampson's monks (`samplike`, 18 monks, directed) and compares the
 positions found with the monks' three known factions. The script is [`example.do`](example.do), the complete
 output [`example.log`](example.log).

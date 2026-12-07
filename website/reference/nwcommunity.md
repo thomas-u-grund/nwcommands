@@ -119,6 +119,14 @@ Rosvall, M., Bergstrom, C.T. (2008). Maps of random walks on complex networks re
 
 Raghavan, U.N., Albert, R., Kumar, S. (2007). Near linear time algorithm to detect community structures in large-scale networks. *Physical Review E* 76(3), 036106.
 
+<!-- try-it-first: begin -->
+## Try it first
+
+A short exercise in the browser introduces the idea before the command (about five minutes, no Stata needed). The last step of the exercise runs the same network in Stata.
+
+- [Draw the groups](/play/draw-the-groups/): Circle the groups you see. Does the algorithm agree? Then read [Tutorial 11: Cohesion & Subgroups](/tutorials/11-cohesion-subgroups/).
+<!-- try-it-first: end -->
+
 ## Also see
 
 - [nwmodularity](nwmodularity), [nwcomponents](nwcomponents), [nwclustering](nwclustering)

@@ -14,6 +14,11 @@ the observed result with **a reference distribution made by computer**: a large 
 (CUG test), or the same network with its nodes randomly relabelled (QAP). The p-value is the share of
 random results at least as extreme as what you observed.
 
+{: .note }
+> **Try it first.** Short exercises in the browser, about five minutes each, no Stata needed:
+> - [*Like with like*](/play/like-with-like/): Do people mostly stay inside their own group?
+> - [*Compared with what?*](/play/compared-with-what/): Is this a lot of triangles? Compared with what?
+
 The script is [`example.do`](example.do), the complete output [`example.log`](example.log).
 
 {% include video.html key="testing" %}

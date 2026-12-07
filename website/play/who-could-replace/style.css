@@ -1,0 +1,12 @@
+/* Similarity grid for "Who could replace whom?" */
+.simgrid h3 { margin: 0 0 .3rem; }
+.simwrap { overflow-x: auto; }
+table.sim { width: auto; border-collapse: collapse; font-size: .72rem; margin: .3rem 0 0; }
+table.sim th, table.sim td { padding: .2rem .25rem; text-align: center; min-width: 2.3rem; border: 1px solid #e4dcef; }
+table.sim th { font-weight: 600; background: var(--paper-2, #f6f2fb); }
+table.sim th[scope="row"] { text-align: left; }
+table.sim th.hi { color: var(--violet-dark, #4b2a86); }
+table.sim td { background: rgb(107 70 193 / calc(var(--v, 0) * 0.75)); }
+table.sim td.one { color: #fff; font-weight: 700; outline: 3px solid var(--amber, #f0a500); outline-offset: -3px; }
+table.sim td.tied { text-decoration: underline; text-decoration-thickness: 2px; }
+table.sim td.diag { background: #eee; color: #999; }

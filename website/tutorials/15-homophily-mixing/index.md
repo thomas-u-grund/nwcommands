@@ -13,6 +13,9 @@ Two things can produce this. People may *choose* friends who are like them (sele
 cause: **do ties connect similar nodes more often than chance would?** The model-based tutorials of
 [nwsaom](../../nwsaom/) separate selection from influence.
 
+{: .note }
+> **Try it first.** [*Like with like*](/play/like-with-like/): Do people mostly stay inside their own group? A short exercise in the browser, about five minutes, no Stata needed.
+
 The data are the 50 pupils of the Glasgow friendship study that come with the core (`glasgow`): three
 waves of the friendship network (`glasgow1`, `glasgow2`, `glasgow3`) and, for each wave, the pupil's
 sport (`sport1`: 1 = not regular, 2 = regular), smoking (`smoke1`: 1 = non, 2 = occasional, 3 = regular)

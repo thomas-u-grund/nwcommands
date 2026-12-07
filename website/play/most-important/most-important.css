@@ -1,0 +1,3 @@
+/* Legend marks used only by this exercise. */
+.lg-pick { border: 3px dashed var(--violet); background: transparent; }
+.lg-top { background: var(--ok); color: #fff; }

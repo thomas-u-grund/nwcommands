@@ -15,6 +15,9 @@ onto one mode and plot it. The data sets, with their sources and licences, are d
 [data sets](../../datasets/#two-mode-affiliation-networks) page.
 
 {: .note }
+> **Try it first.** [*Shared clubs*](/play/clubs/): Two students never met but share three clubs. Are they connected? A short exercise in the browser, about five minutes, no Stata needed.
+
+{: .note }
 `nwwebuse davis` and `nwwebuse ftdirectors_se` download the two data sets (core 3.4.0 or later and an internet
 connection are needed).
 

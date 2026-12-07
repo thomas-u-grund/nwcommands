@@ -812,6 +812,18 @@ For all commands at network sizes of 1,000 to 100,000 nodes see the web page {br
 See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
 
 
+{* try-it-first: begin}{...}
+{title:Try it first}
+
+{pstd}
+A short exercise in the browser introduces the idea before the command
+(about five minutes, no Stata needed). The last step of the exercise runs the same network in Stata:{p_end}
+{p 8 10 2}{browse "https://nwcommands.org/play/same-network/":Same network?}:
+Two drawings, two different “most central” people. Or are they?
+Then read {browse "https://nwcommands.org/tutorials/06-visualization/":Tutorial 6: Visualization}.{p_end}
+
+{* try-it-first: end}{...}
+
 {title:Also see}
 		{help nwplotmatrix}, {help nwegoplot}, {help nwmovie}, {help netexample}
 

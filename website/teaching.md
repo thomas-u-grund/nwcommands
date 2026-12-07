@@ -41,6 +41,8 @@ PowerPoint files with speaker notes (and PDFs); instructors are free to use, ada
 ## For students
 
 - [Tutorials](/tutorials/): step-by-step introductions to the core commands, with data and do-files.
+- [Try it first](/play/): short browser exercises that introduce an idea before its tutorial (predict, try,
+  see, then name it), each with a do-file that reproduces it in Stata. Good for opening a class.
 - [Installation and setup](/tutorials/01-installation-setup/): what students need on their computers before the first class.
 - [Data sets](/datasets/): the example data and how to load them with `nwwebuse`.
 - The manuals of the model packages: [nwergm](/nwergm/manual/), [nwsaom](/nwsaom/manual/), [nwdynam](/nwdynam/manual/), [nwrem](/nwrem/manual/),

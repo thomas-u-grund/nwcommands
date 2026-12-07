@@ -1,0 +1,4 @@
+/* Marks used only by this exercise. */
+.edge-among { stroke: var(--ok); stroke-width: 7; }
+.lg-step { background: var(--ink); color: #fff; }
+.lg-arrow { font-size: 1rem; color: var(--ink); }

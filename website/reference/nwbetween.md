@@ -119,6 +119,15 @@ Shimbel, A. (1953). Structural parameters of communication networks. *Bulletin o
 
 Opsahl, T., Agneessens, F. and Skvoretz, J. (2010). Node centrality in weighted networks: Generalizing degree and shortest paths. *Social Networks* 32 (3), 245-251.
 
+<!-- try-it-first: begin -->
+## Try it first
+
+Short exercises in the browser introduce the idea before the command (about five minutes, no Stata needed). The last step of each runs the same network in Stata.
+
+- [The Missing Link](/play/missing-link/): Brief two students. Can the news reach all 13 by Friday? Then read [Tutorial 9: Centrality](/tutorials/09-centrality/).
+- [Who is most important?](/play/most-important/): Point at the most important person. Then see four measures disagree. Then read [Tutorial 9: Centrality](/tutorials/09-centrality/).
+<!-- try-it-first: end -->
+
 ## Also see
 
 - [nwpath](nwpath), [nwgeodesic](nwgeodesic), [nwcloseness](nwcloseness), [nwkatz](nwkatz), [nwdegree](nwdegree), [nwevcent](nwevcent), [nwcentral](nwcentral), [nwprestige](nwprestige)

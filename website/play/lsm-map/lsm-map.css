@@ -1,0 +1,7 @@
+/* Marks used only by "Draw the map". */
+.edge.edge-close { stroke: var(--amber); stroke-width: 5; stroke-dasharray: 2 9; stroke-linecap: round; opacity: .95; }
+.lsm-lg-far { width: 2em; height: .3em; border-radius: 0; background: repeating-linear-gradient(90deg, var(--stop) 0 7px, transparent 7px 11px); }
+.lsm-lg-close { width: 2em; height: .35em; border-radius: 0; background: radial-gradient(circle, #d38b00 0 40%, transparent 45%) 0 0 / 8px 100% repeat-x; }
+.lsm-scale { margin: .4rem 0 0; height: 12px; }
+.lsm-bar { display: block; height: 8px; border: 2px solid var(--ink); border-top: none; background: repeating-linear-gradient(90deg, var(--violet) 0 10px, var(--violet-soft) 10px 20px); }
+.lsm-scale-cap { margin: .2rem 0 0; font-size: .85rem; color: var(--muted); }

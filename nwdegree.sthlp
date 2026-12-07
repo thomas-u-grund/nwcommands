@@ -182,6 +182,21 @@ Tore Opsahl, Filip Agneessens, John Skvoretz (2010). Node centrality in weighted
 See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
 
 
+{* try-it-first: begin}{...}
+{title:Try it first}
+
+{pstd}
+Short exercises in the browser introduce the idea before the command
+(about five minutes, no Stata needed). The last step of each runs the same network in Stata:{p_end}
+{p 8 10 2}{browse "https://nwcommands.org/play/missing-link/":The Missing Link}:
+Brief two students. Can the news reach all 13 by Friday?
+Then read {browse "https://nwcommands.org/tutorials/09-centrality/":Tutorial 9: Centrality}.{p_end}
+{p 8 10 2}{browse "https://nwcommands.org/play/most-important/":Who is most important?}:
+Point at the most important person. Then see four measures disagree.
+Then read {browse "https://nwcommands.org/tutorials/09-centrality/":Tutorial 9: Centrality}.{p_end}
+
+{* try-it-first: end}{...}
+
 {title:Also see}
 
    {help nwbetween}, {help nwcloseness}, {help nwclustering}, {help nwevcent}, {help nwkatz}, {help nwprestige}

@@ -1,0 +1,13 @@
+/* Local additions for "Compared with what?": curved ties, the histogram of random networks. */
+.edge.cw-plain { stroke: #4a4256; stroke-width: 3; }
+.cw-buttons { display: flex; flex-wrap: wrap; gap: .35rem; }
+.cw-histo { margin: .5rem 0 0; }
+.cw-histo svg { width: 100%; height: auto; display: block; }
+.cw-bar { fill: #cdbff0; stroke: #8a76c4; stroke-width: 1; }
+.cw-bar.cw-hi { fill: var(--violet-dark); stroke: var(--violet-dark); }
+.cw-axis { stroke: var(--ink); stroke-width: 1.5; }
+.cw-tick { font-size: 11px; fill: var(--muted); text-anchor: middle; }
+.cw-obs { stroke: var(--stop); stroke-width: 2.5; stroke-dasharray: 5 4; }
+.cw-obs-label { font-size: 12px; font-weight: 700; fill: var(--stop); }
+.cw-key { display: inline-block; width: .9em; height: .9em; vertical-align: -0.1em; background: var(--violet-dark); }
+.cw-lg { width: 2.4em; height: .8em; }

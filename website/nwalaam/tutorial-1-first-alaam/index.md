@@ -9,6 +9,9 @@ description: "Fit a first autologistic actor attribute model with nwalaam to the
 
 **Goal.** Fit an autologistic actor attribute model (ALAAM) with `nwalaam`, read the coefficients, and see what the two estimators of the package do on a network small enough that the exact answer is known.
 
+{: .note }
+> **Try it first.** [*Catching it from friends?*](/play/alaam-contagion/): Smokers sit together in the network. Is that contagion, or would it happen anyway? A short exercise in the browser, about five minutes, no Stata needed.
+
 **Data.** Zachary's karate club: 34 members of a university karate club and 78 friendship ties (undirected). The club split in two after a conflict; the
 outcome is which side a member joined. Source: Zachary, W. W. (1977), *Journal of Anthropological Research* 33, 452-473; loaded from the website with `nwwebuse zachary`
 (see the [data sets page](../../datasets/)). You need the core `nwcommands` and the `nwalaam` package (see [Install](../install/)); the commands were run with `nwalaam` 1.2.0.

@@ -62,6 +62,14 @@ Seidman, S.B. (1983). Network structure and minimum degree. *Social Networks* 5(
 
 Batagelj, V., Zaversnik, M. (2003). An O(m) Algorithm for Cores Decomposition of Networks. arXiv:cs/0310049.
 
+<!-- try-it-first: begin -->
+## Try it first
+
+A short exercise in the browser introduces the idea before the command (about five minutes, no Stata needed). The last step of the exercise runs the same network in Stata.
+
+- [Draw the groups](/play/draw-the-groups/): Circle the groups you see. Does the algorithm agree? Then read [Tutorial 11: Cohesion & Subgroups](/tutorials/11-cohesion-subgroups/).
+<!-- try-it-first: end -->
+
 ## Also see
 
 - [nwcomponents](nwcomponents), [nwcommunity](nwcommunity), [nwdegree](nwdegree)

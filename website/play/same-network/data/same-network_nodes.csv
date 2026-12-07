@@ -1,0 +1,13 @@
+id,name,group_id,group,x1,y1,x2,y2
+1,Zoe,choir,Choir,150,390,850,220
+2,Ali,choir,Choir,90,550,900,390
+3,Bea,choir,Choir,260,540,920,80
+4,Cat,choir,Choir,85,220,720,70
+5,Dan,choir,Choir,220,120,560,70
+6,Eve,band,Band,330,310,720,390
+7,Gus,band,Band,720,490,500,500
+8,Hal,band,Band,500,510,260,410
+9,Ivy,crew,Stage crew,500,320,140,220
+10,Jo,crew,Stage crew,720,170,320,120
+11,Kim,crew,Stage crew,880,320,500,320
+12,Liv,band,Band,420,120,680,230

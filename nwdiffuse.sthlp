@@ -81,7 +81,7 @@ a network. It follows the definitions of the R package netdiffuseR (Vega Yon and
 In {cmd:simulate}, by default a node is influenced by the nodes it sends ties to (the nodes it has ties to), which is the reverse of the usual
 independent-cascade convention that a node passes the behaviour on along its outgoing ties; specify {opt incoming} for that direction.
 In {cmd:curve}, the {it:Rate} column is the growth of the cumulative number of adopters from the previous period to this one (new adopters divided by
-the cumulative number of adopters before them), not a hazard rate; it is missing ({cmd:.}) in a period with new adopters when nobody had adopted before.
+the cumulative number of adopters before them), not a hazard rate; it is 0 in the first period (there is no earlier period to compare with), and missing ({cmd:.}) in a later period with new adopters when nobody had adopted before.
 Observation {it:i} of the data set must hold node {it:i}, as everywhere in nwcommands. Periods are whole numbers.
 The network may be the same in all periods (give one network) or change (give one network for each period,
 in the order of the periods). Directed and undirected, binary and valued networks are allowed; two-mode networks are not.
@@ -280,6 +280,18 @@ Kempe, D., J. Kleinberg, and E. Tardos. 2003. Maximizing the spread of influence
 {pstd}
 See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
 
+
+{* try-it-first: begin}{...}
+{title:Try it first}
+
+{pstd}
+A short exercise in the browser introduces the idea before the command
+(about five minutes, no Stata needed). The last step of the exercise runs the same network in Stata:{p_end}
+{p 8 10 2}{browse "https://nwcommands.org/play/contagion/":Two friends needed}:
+News spreads from one friend. Habits often need two. Does that change who should start?
+Then read {browse "https://nwcommands.org/tutorials/23-diffusion/":Tutorial 23: Diffusion and Contagion}.{p_end}
+
+{* try-it-first: end}{...}
 
 {title:Also see}
 

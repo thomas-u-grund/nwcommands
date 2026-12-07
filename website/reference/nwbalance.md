@@ -87,6 +87,14 @@ Of the 4 triads in this network, *A-B-C* (all positive) and *A-B-D* (two negativ
 
 Cartwright, D., Harary, F. (1956). Structural balance: a generalization of Heider's theory. *Psychological Review* 63(5), 277-293.
 
+<!-- try-it-first: begin -->
+## Try it first
+
+A short exercise in the browser introduces the idea before the command (about five minutes, no Stata needed). The last step of the exercise runs the same network in Stata.
+
+- [Close the triangle](/play/triangles/): A friend of a friend: who becomes friends next? And can enemies be balanced? Then read [Tutorial 13: Triads, Dyads & Motifs](/tutorials/13-triads-motifs/).
+<!-- try-it-first: end -->
+
 ## Also see
 
 - [nwtriads](nwtriads), [nwvalue](nwvalue)

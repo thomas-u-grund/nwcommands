@@ -77,7 +77,7 @@ from CSV files of ties and people to saved results.
 {title:Tutorials}
 
 {pstd}
-Twenty worked tutorials, each with real Stata output, are at {browse "https://nwcommands.org/tutorials/"}. They build
+Twenty-three worked tutorials, each with real Stata output, are at {browse "https://nwcommands.org/tutorials/"}. They build
 on each other, but each one also stands alone.
 
 {p2colset 8 12 14 2}{...}
@@ -106,6 +106,10 @@ on each other, but each one also stands alone.
 {p2col:{bf:Testing and models}}{p_end}
 {p2col:19}{browse "https://nwcommands.org/tutorials/19-testing/":Testing hypotheses about networks}{p_end}
 {p2col:20}{browse "https://nwcommands.org/tutorials/20-intro-longitudinal-models/":Longitudinal models: an overview}{p_end}
+{p2col:{bf:Programming and processes}}{p_end}
+{p2col:21}{browse "https://nwcommands.org/tutorials/21-programming-mata-bridge/":Programming with Mata}{p_end}
+{p2col:22}{browse "https://nwcommands.org/tutorials/22-programming-mata-internals/":Reading networks in Mata with the nwapi functions}{p_end}
+{p2col:23}{browse "https://nwcommands.org/tutorials/23-diffusion/":Diffusion and contagion}{p_end}
 {p2colreset}{...}
 
 {pstd}
@@ -113,6 +117,10 @@ The statistical model packages have their own tutorials: {browse "https://nwcomm
 {browse "https://nwcommands.org/nwergm/":nwergm}, {browse "https://nwcommands.org/nwdynam/":nwdynam},
 {browse "https://nwcommands.org/nwrem/":nwrem}, {browse "https://nwcommands.org/nwalaam/":nwalaam},
 {browse "https://nwcommands.org/nwsbm/":nwsbm} and {browse "https://nwcommands.org/nwlsm/":nwlsm}.
+
+{pstd}
+Before a tutorial, try its idea in the browser: {browse "https://nwcommands.org/try-it-first/":Try it first} has short
+exercises (about five minutes each, no Stata needed) that end with the same network in Stata.
 
 
 {marker more}{...}

@@ -82,6 +82,14 @@ The adjacency matrix with the nodes ordered by block ([nwplotmatrix](nwplotmatri
 
 Breiger, R.L., Boorman, S.A., Arabie, P. (1975). An algorithm for clustering relational data with applications to social network analysis and comparison with multidimensional scaling. *Journal of Mathematical Psychology* 12(3), 328-383.
 
+<!-- try-it-first: begin -->
+## Try it first
+
+A short exercise in the browser introduces the idea before the command (about five minutes, no Stata needed). The last step of the exercise runs the same network in Stata.
+
+- [Who could replace whom?](/play/who-could-replace/): Find two people with the same position, even if they have never met. Then read [Tutorial 14: Positions & Equivalence](/tutorials/14-positions-equivalence/).
+<!-- try-it-first: end -->
+
 ## Also see
 
 - [nwsimilar](nwsimilar), [nwdissimilar](nwdissimilar), [nwhierarchy](nwhierarchy), [nwcommunity](nwcommunity), [nwregular](nwregular)

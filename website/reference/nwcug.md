@@ -120,6 +120,14 @@ Strona, G., Nappo, D., Boccacci, F., Fattorini, S., San-Miguel-Ayanz, J. (2014).
 
 Anderson, B.S., Butts, C., Carley, K. (1999). The interaction of size and density with graph-level indices. *Social Networks* 21(3), 239-267.
 
+<!-- try-it-first: begin -->
+## Try it first
+
+A short exercise in the browser introduces the idea before the command (about five minutes, no Stata needed). The last step of the exercise runs the same network in Stata.
+
+- [Compared with what?](/play/compared-with-what/): Is this a lot of triangles? Compared with what? Then read [Tutorial 19: Testing Hypotheses about Networks](/tutorials/19-testing/).
+<!-- try-it-first: end -->
+
 ## Also see
 
 - [nwrandom](nwrandom), [nwdyads](nwdyads), [nwpermute](nwpermute), [nwqap](nwqap)

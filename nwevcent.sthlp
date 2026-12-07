@@ -102,6 +102,18 @@ Bonacich, P. (1972). Factoring and weighting approaches to status scores and cli
 See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
 
 
+{* try-it-first: begin}{...}
+{title:Try it first}
+
+{pstd}
+A short exercise in the browser introduces the idea before the command
+(about five minutes, no Stata needed). The last step of the exercise runs the same network in Stata:{p_end}
+{p 8 10 2}{browse "https://nwcommands.org/play/most-important/":Who is most important?}:
+Point at the most important person. Then see four measures disagree.
+Then read {browse "https://nwcommands.org/tutorials/09-centrality/":Tutorial 9: Centrality}.{p_end}
+
+{* try-it-first: end}{...}
+
 {title:Also see}
 
 	{help nwcloseness}, {help nwbetween}, {help nwdegree}, {help nwpagerank}, {help nwkatz}, {help nwcentral}, {help nwprestige}

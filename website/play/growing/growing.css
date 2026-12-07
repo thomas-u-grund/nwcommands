@@ -1,0 +1,18 @@
+/* Local additions for "How did it grow?": rules, guesses, degree charts, replay marks. */
+.edge.gr-plain { stroke: #4a4256; stroke-width: 3; }
+.edge.gr-dropped { stroke: #9a93a3; stroke-width: 3; stroke-dasharray: 6 7; }
+.gr-rules dt { font-weight: 700; color: var(--violet-dark); margin-top: .35rem; }
+.gr-rules dd { margin: 0; font-size: .9rem; }
+.gr-guess { margin: .35rem 0; }
+.gr-guess .seg button { font-size: .85rem; padding: .3rem .5rem; }
+.gr-chart { width: 100%; height: auto; display: block; }
+.gr-minis { display: flex; gap: .4rem; margin: .4rem 0; }
+.gr-minis figure { flex: 1; margin: 0; text-align: center; font-weight: 700; font-size: .85rem; }
+.gr-bar { fill: #cdbff0; stroke: var(--violet-dark); stroke-width: 1; }
+.gr-axis { stroke: var(--ink); stroke-width: 1.5; }
+.gr-tick { font-size: 11px; fill: var(--muted); text-anchor: middle; }
+.gr-small .gr-tick { font-size: 10px; }
+.gr-ok, .gr-miss { display: inline-grid; place-items: center; width: 1.4em; height: 1.4em; border-radius: 50%; color: #fff; font-weight: 700; font-size: .8rem; }
+.gr-ok { background: var(--ok); }
+.gr-miss { background: var(--stop); }
+.gr-lg { width: 2.4em; height: .8em; }
