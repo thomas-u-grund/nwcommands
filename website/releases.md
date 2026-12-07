@@ -13,7 +13,7 @@ The current version of each package and every release, newest first. Each entry 
 
 | Package | Current version | Released | Release notes | Package page |
 |---|---|---|---|---|
-| **nwcommands** | 3.47.1 | 6 December 2026 | [all releases of nwcommands](https://github.com/thomas-u-grund/nwcommands/releases) | [nwcommands](../nwcommands/) |
+| **nwcommands** | 3.48.0 | 7 December 2026 | [all releases of nwcommands](https://github.com/thomas-u-grund/nwcommands/releases) | [nwcommands](../nwcommands/) |
 | **nwsaom** | 1.11.1 | 6 December 2026 | [all releases of nwsaom](https://github.com/thomas-u-grund/nwsaom/releases) | [nwsaom](../nwsaom/) |
 | **nwergm** | 1.18.0 | 6 December 2026 | [all releases of nwergm](https://github.com/thomas-u-grund/nwergm/releases) | [nwergm](../nwergm/) |
 | **nwdynam** | 1.12.0 | 6 December 2026 | [all releases of nwdynam](https://github.com/thomas-u-grund/nwdynam/releases) | [nwdynam](../nwdynam/) |
@@ -23,6 +23,12 @@ The current version of each package and every release, newest first. Each entry 
 | **nwsbm** | 1.2.0 | 6 December 2026 | [all releases of nwsbm](https://github.com/thomas-u-grund/nwsbm/releases) | [nwsbm](../nwsbm/) |
 
 ## All releases
+
+<a id="nwcommands-3-48-0"></a>
+
+### 7 December 2026: nwcommands 3.48.0
+
+**nwcommands 3.48.0** ([release notes](https://github.com/thomas-u-grund/nwcommands/releases/tag/v3.48.0)): two new commands and four new layouts. `nwtpath` describes a temporal network (event, snapshot or interval data) by the time-respecting paths in it: forward and backward reachable sets, temporal closeness and betweenness, the earliest path from a node, and tie durations and spells; the numbers agree with the R package tsna. `nwmultiplex` measures a set of layers (the networks of a network list): overlap and Jaccard index, multiplex degree and participation, exclusive neighbours and connective redundancy, layer correlation and the aggregated network; the numbers agree with the R package multinet. `nwplot` has the layouts `stress` (stress majorization, as graphlayouts), `arc`, `chord` and `hive` (as ggraph) and edge bundling with `arcstyle(bundle)` (as edgebundle). Nothing that existed changes. The compiled plugin of the core is rebuilt for `nwtpath`: install the package again (`nwinstall, all`). The Mata library and the model packages are unchanged.
 
 <a id="nwcommands-3-47-1"></a>
 

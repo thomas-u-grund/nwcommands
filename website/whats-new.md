@@ -10,7 +10,15 @@ permalink: /whats-new/
 
 The features added in the last releases, grouped by what you can do with them. Each entry names the command and the R package whose results it matches. Every release, with the fixes and the results that change, is on the [Release notes](../releases/) page. To see which version you have and whether there is a newer one, type `nwupdate` in Stata ([help page](../reference/nwupdate)).
 
-Last updated 6 December 2026 (nwcommands 3.47.1 and the model packages released that day).
+Last updated 7 December 2026 (nwcommands 3.48.0; the model packages as released on 6 December).
+
+## New in the core, version 3.48 (7 December 2026)
+
+| Command | What it does | Follows |
+|---|---|---|
+| [`nwtpath`](../reference/nwtpath) | Temporal networks (event, snapshot or interval): **time-respecting paths**, forward and backward reachable sets, temporal closeness and betweenness, the earliest path from a node, and tie durations and spells. Fast, in the native plugin. | tsna, networkDynamic |
+| [`nwmultiplex`](../reference/nwmultiplex) | **Multilayer networks**: layer overlap and Jaccard index, multiplex degree and participation, exclusive neighbours, layer correlation, and the aggregated network. | multinet |
+| [`nwplot`](../reference/nwplot) with `layout(stress)`, `arc`, `chord`, `hive` | **Four new layouts**: stress majorization, arc diagram, chord diagram and hive plot. `arcstyle(bundle)` bundles the ties. | graphlayouts, ggraph, edgebundle |
 
 ## New in the model packages, December 2026
 

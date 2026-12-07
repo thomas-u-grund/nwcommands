@@ -71,6 +71,7 @@ complete syntax is in each package's own Stata help (`help nwsaom` etc.).
 - [`nwaddnodes`](nwaddnodes) --- Add nodes to network
 - [`nwbackbone`](nwbackbone) --- Backbone extraction for valued networks and two-mode projections
 - [`nwattime`](nwattime) --- Static graph view of a temporal network at a given time
+- [`nwtpath`](nwtpath) --- Time-respecting paths, reachable sets, temporal closeness and betweenness, and tie durations of a temporal network
 - [`nwcollapse`](nwcollapse) --- Collapse a network
 - [`nwdichotomize`](nwdichotomize) --- Dichotomize a network at a threshold
 - [`nwdrop`](nwdrop) --- Drop networks or nodes
@@ -177,6 +178,7 @@ complete syntax is in each package's own Stata help (`help nwsaom` etc.).
 - [`nwcoefplot`](nwcoefplot) --- Coefficient plot of network model results
 - [`nwcompare`](nwcompare) --- Compare the fit statistics of stored network models
 - [`nwcorrelate`](nwcorrelate) --- Correlate networks and variables
+- [`nwmultiplex`](nwmultiplex) --- Multilayer networks: layer overlap, correlation, multiplex degree and neighbours, flattening
 - [`nwcug`](nwcug) --- Conditional Uniform Graph (CUG) test
 - [`nwqap`](nwqap) --- Multivariate QAP regression
 - [`nwspmatrix`](nwspmatrix) --- Spatial weighting matrix from a network, for spregress

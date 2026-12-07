@@ -56,6 +56,16 @@ One can change the layout where nodes should be plotted:
 . nwwebuse davis, nwclear
 . nwplot davis, layout(bipartite)
 . nwplot, layout(bipartite, vertical)
+. nwplot, layout(stress)
+. nwplot, layout(arc)
+. nwplot, layout(chord)
+```
+A hive plot needs a node variable that assigns the nodes to the axes, and `sort()` orders the nodes along each axis:
+
+```stata
+. nwwebuse florentine, nwclear
+. generate wg = 1 + (wealth > 20) + (wealth > 50)
+. nwplot, layout(hive, axes(wg) sort(seat)) color(wg)
 ```
 Or obtain coordinates from layout and plot with coordinates. The option **nodexy** can be used to write your own network layout functions, return coordinates and plot a network with these coordinates. Because `generate()` and `nodexy()` are a matched pair - one exports the node coordinates a layout produced, the other forces a later plot to reuse them - this is also how to plot several different networks (e.g. the same set of people observed at several waves) at identical node positions, so the reader can compare panels directly instead of re-deriving a fresh, unrelated layout for each one:
 
@@ -83,7 +93,7 @@ The lower 48 states only (the variable **state** of `usmap` holds the postal cod
 ```
 `nodexy()` draws any coordinates, so it also draws a layout computed elsewhere: by a program of your own, in Mata or in another software. Store the two coordinates in variables, in the order of the nodes.
 
-`interactive` opens the plot in a browser alongside the usual static plot: drag nodes to reposition them, edit the color/shape legend (an edit applies to every node sharing that color/ shape key, not just one node - the same discrete legend model `color()`/`symbol()` already use), edit the edge color/pattern legend the same way, and adjust node-size/edge-width factors with two sliders. A button exports the picture as it stands, legend included, as a PNG image (a raster image; for a vector file, draw the figure in Stata, as below). The buttons open a save dialog in the native viewer (on Windows, macOS and Linux) and download the file in an ordinary browser tab. Two buttons in the browser save the edits as CSV files; feed them back with `importcoords()` (paired with `nodexy()`, same matched-pair idea as `generate()`/ `nodexy()` above) and `edgeimport()`:
+`interactive` opens the plot in a browser alongside the usual static plot: drag nodes to reposition them, edit the color/shape legend (an edit applies to every node sharing that color/ shape key, not just one node - the same discrete legend model `color()`/`symbol()` already use), edit the edge color/pattern legend the same way, and adjust node-size/edge-width factors with two sliders. The graph is fitted to the window, and fitted again when the window changes size, unless you have zoomed, panned or moved something. In a small window, labels are at least 11 pixels high, nodes at least 5 pixels wide, ties at least 1 pixel wide and arrowheads at least 6 pixels long (a smaller `labelopt(mlabsize())` or arrow-size slider goes below these sizes). The **Overall size** slider makes everything that is drawn larger or smaller together (nodes, ties, arrowheads, labels and the legend) and leaves the positions as they are; it is for reading and presenting, goes into the PNG export, and is not written to the saved do-file. The legend is placed where it covers no node. A button exports the picture as it stands, legend included, as a PNG image twice the size of the graph on screen, on every display (a raster image; for a vector file, draw the figure in Stata, as below). The buttons open a save dialog in the native viewer (on Windows, macOS and Linux) and download the file in an ordinary browser tab. Two buttons in the browser save the edits as CSV files; feed them back with `importcoords()` (paired with `nodexy()`, same matched-pair idea as `generate()`/ `nodexy()` above) and `edgeimport()`:
 
 ```stata
 . nwwebuse florentine, nwclear
@@ -92,7 +102,8 @@ The lower 48 states only (the variable **state** of `usmap` holds the postal cod
 Drag nodes or edit the legend in the browser and save both CSV files. Then this command, with the names of your two files, draws the graph in Stata. It needs the saved files, so it does not run before that step:
 
 ```stata
-nwplot flomarriage, nodexy(x y) importcoords("nodes.csv") edgeimport("edges.csv") color(wealth)
+nwplot flomarriage, nodexy(x y) importcoords("nodes.csv")
+> edgeimport("edges.csv") color(wealth)
 ```
 *Pictograms.* The shape drop-downs of the interactive view also offer pictograms: people (person, woman, man, child, senior, couple, family, group), places and organisations (house, building, factory, school, hospital, bank, church, shop), work and communication (briefcase, laptop, phone, envelope, document, book, chat), transport and symbols (car, airplane, flag, star, heart, shield, lightbulb) and nature (tree, paw, fish). None is assigned automatically. A pictogram takes the color of its group and follows `size()` and the node size slider; it is drawn somewhat larger than an ordinary shape. When `color()` and `symbol()` group the nodes differently, shapes and pictograms have rows of their own; with a single color group each of these rows has its own color picker. For example, choose *man* and *woman* in the page written by
 
@@ -255,9 +266,29 @@ Raster formats (PNG, TIF, ...) are also supported the same way; `exportopt()` pa
 ```
 The graph itself is unaffected by `export()` - it remains the normal, currently active Stata graph afterward, so the Graph Editor, stata graph save, and a second `graph export` in a different format all continue to work exactly as they would without `export()`.
 
+## Stress, arc, chord and hive layouts
+
+These layouts follow the R packages `graphlayouts` and `ggraph`; where they differ, the differences are listed below.
+
+`layout(stress)` minimises the sum over all pairs of nodes of (|x_i - x_j| - d_ij)^2 / d_ij^2, with d_ij the shortest-path distance, as `graphlayouts::layout_with_stress()` does. The start is the classical multidimensional scaling solution (pivot MDS from 100 pivots for more than 100 nodes, as `layout_with_pmds()`) plus a small jitter, and every iteration moves all nodes at once, as in `graphlayouts`; the iterations stop when the relative change of the stress is below `tol()` (default 0.0001) or after `iterations()` (default 1000, `graphlayouts`: 500). Each component is laid out separately and the components are packed from left to right, smallest first, in rows of width 30 distance units, as `graphlayouts` does; a component of one node is a point and of two nodes two points one unit apart. The distances of the network are unweighted (as `layout_with_stress()` without `weights`): tie values are ignored. `r(stress)` is the stress of the layout in distance units (the sum of the components). Deviations: the jitter is a fixed sequence, not R's random numbers, so the layout is the same at every call and the random-number stream is not used (the result is the same layout as R's up to the jitter, a rotation or a reflection, and the stress agrees to about 0.01%); the start is the full classical solution also above 100 nodes, where `graphlayouts` uses pivot MDS with random pivots; the result is scaled to the plotting box with the proportions kept. Time and memory grow with the square of the number of nodes (about 5 seconds for 1,000 nodes, 30 seconds for 2,000).
+
+`layout(arc)` puts the nodes on a line in the order of `sort()` (default: the order of the nodes) and draws each tie as an arc, as `ggraph` with layout `linear` and `geom_edge_arc()`: a cubic curve whose two control points stand at half the length of the tie, at a right angle to it. A tie of an undirected network is drawn once above the line; a tie of a directed network runs above the line when it points to the right and below it when it points to the left. The line is moved to the lower (upper) edge of the picture when every arc is above (below) it; the arcs are then stretched upwards (half ellipses) so that the picture is filled, unless `aspectratio()` is given. With `label()` the labels run downward from the nodes, each ending (right-aligned) just below its node (`mlabangle(90) mlabposition(7) mlabgap(1)`), which keeps neighbouring labels apart; `labelopt(mlabangle(0) mlabposition(12))` (or any other `mlabangle()` and `mlabposition()`) overrides this.
+
+`layout(chord)` puts the nodes on a circle, starting at the top and going clockwise, in the order of `sort()`, and draws each tie as a curve pulled towards the centre, as `ggraph` with layout `linear` and `circular = TRUE` and `geom_edge_arc()`. Ties are not bundled and the nodes have no widths, so this is the arc-style circular network that `ggraph` calls a chord diagram, not a ribbon diagram with sectors.
+
+`layout(hive, axes(`*varname*`))` makes one axis per value of *varname*, in the order of the values, spread evenly over the circle; the first axis points up and the others follow clockwise. A node lies on its axis at the distance 0.1 + (rank - 1) / (number of nodes on the axis) from the centre; the rank follows `sort()` (default: the order of the nodes), ties by node number. Ties are cubic curves between the axes, whose control points stand at the distance of the two end points from the centre and a quarter and three quarters of the way round between the axes (`ggraph`: `layout "hive"` with `geom_edge_hive()`). The axes are drawn as grey lines. A tie between two nodes of the same axis is left out, as in `ggraph`; `layout(hive, axes(`*varname*`) sameaxis)` draws it as a straight line along the axis. The options `divide.by`, `split.axes`, `normalize = FALSE` and `axis.pos` of `ggraph` do not exist. Use `color()` to colour the nodes by the same variable.
+
+All four layouts are computed on the symmetrised network, except that `arc` and `hive` keep the direction of the ties for the curves. `arcstyle(straight)` draws straight lines instead of curves. `generate()` stores the node coordinates, and `nodexy()` draws them again. In [nwmovie](nwmovie) the layouts work with `fixedlayout`; the ties of a movie are straight lines.
+
+## Edge bundling
+
+`arcstyle(bundle)` draws every tie as a polyline that the ties attract each other into bundles, with force-directed edge bundling (Holten and van Wijk 2009), as `edge_bundle_force()` of the R package `edgebundle`. It works with every layout. `bundleopt()` takes the arguments of `edge_bundle_force()` under their names in R: `k()` (spring constant, 1), `c(#)` (number of cycles, 6), `p(#)` (initial number of subdivision points, 1), `p_rate()` (growth of the number of points per cycle, 2), `s()` (initial step size, 0.04), `i(#)` (initial iterations per cycle, 50), `i_rate()` (decay of the iterations, 2/3), `compatibility_threshold()` (0.6) and `eps()` (1e-8). `scale(#)` (default 10) is the factor by which the node coordinates, which are in the unit square, are multiplied before bundling; a larger factor weakens the attraction relative to the distances. `save(filename)` writes the bundled ties to a dataset with one row per point (tie, from, to, point, x, y).
+
+With the same coordinates, parameters and tie order, the points equal those of `edge_bundle_force()` (differences below 1e-6). Differences from R: the coordinates are those of the layout in the unit square, multiplied by `scale()`, while in R they are whatever the user passes; an undirected tie is bundled once; arrowheads of directed networks end at the node centres; `interactive` cannot be combined with bundling; [nwmovie](nwmovie) draws straight ties. `edge_bundle_hammer()` and `edge_bundle_stub()` are not implemented.
+
 ## Valued networks and layouts
 
-On a valued network (one-mode, all tie values positive) the default layout `kk` and the layout `frucht` use the tie values as tie strengths, as `igraph::plot()` does for a graph with a `weight` edge attribute (`layout_with_fr(weights=)`, `layout_with_kk(weights=)`): strongly tied nodes end up close together. `frucht`: the attraction along a tie is multiplied by its value. `kk`: the ideal distance of two nodes is the shortest path between them with the edge length 1/value (igraph's `layout_with_kk()` takes its weights as edge lengths, so for tie strengths one passes 1/value). Unlike igraph, the values are first divided by their mean, so the layout does not depend on the unit of the values; a valued network whose ties all have the same value gets the unweighted layout. A tie in both directions counts with its larger value. `binary` lays the nodes out as for an unvalued network. If a tie value is not positive (a signed network) the layout ignores the values and says so in a note, as `igraph::plot()` does (`layout_with_fr()` and `layout_with_kk()` refuse non-positive weights). Two-mode networks, and the layouts `mds`, `mdsclassical`, `hierarchy`, `bipartite`, `circle` and `grid`, do not use the values. `kk` with values needs the shortest weighted paths and runs in Mata rather than in compiled code.
+On a valued network (one-mode, all tie values positive) the default layout `kk` and the layout `frucht` use the tie values as tie strengths, as `igraph::plot()` does for a graph with a `weight` edge attribute (`layout_with_fr(weights=)`, `layout_with_kk(weights=)`): strongly tied nodes end up close together. `frucht`: the attraction along a tie is multiplied by its value. `kk`: the ideal distance of two nodes is the shortest path between them with the edge length 1/value (igraph's `layout_with_kk()` takes its weights as edge lengths, so for tie strengths one passes 1/value). Unlike igraph, the values are first divided by their mean, so the layout does not depend on the unit of the values; a valued network whose ties all have the same value gets the unweighted layout. A tie in both directions counts with its larger value. `binary` lays the nodes out as for an unvalued network. If a tie value is not positive (a signed network) the layout ignores the values and says so in a note, as `igraph::plot()` does (`layout_with_fr()` and `layout_with_kk()` refuse non-positive weights). Two-mode networks, and the layouts `mds`, `mdsclassical`, `hierarchy`, `bipartite`, `stress`, `arc`, `chord`, `hive`, `circle` and `grid`, do not use the values. `kk` with values needs the shortest weighted paths and runs in Mata rather than in compiled code.
 
 ## Network types
 
@@ -284,6 +315,7 @@ For all commands at network sizes of 1,000 to 100,000 nodes see the web page [Ho
 - **r(importcoords)** --- the file given in `importcoords()`, if specified
 
 - **Scalars**
+- **r(stress)** --- with `layout(stress)`: the stress of the layout, in units of the distance between two tied nodes
 - **r(signcolor)** --- 1 if the sign colours (solid navy, dashed cranberry) were used
 - **r(modesymbols)** --- 1 if the two modes of a two-mode network got their own symbols
 
@@ -293,4 +325,4 @@ For all commands at network sizes of 1,000 to 100,000 nodes see the web page [Ho
 
 ---
 
-*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.48.0, 7 December 2026* ([check your installed version](nwversion))
