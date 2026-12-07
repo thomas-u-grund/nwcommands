@@ -484,9 +484,20 @@ B-C ended at 6, the moment the tie C-D begins.
 [nwdynam](../../nwdynam/) for dynamic network actor models and [nwrem](../../nwrem/) for relational event models.
 Both start from time-stamped data like those above.
 
-The definitions follow the R package tsna of the statnet suite, and the numbers agree with `tPath()`, `tReach()` and
-`tiedDuration()` of tsna for the same data (temporal closeness is computed from the elapsed times of the paths; tsna has no
-such function). If you use R as well, you can check your results there.
+The definitions follow the R package tsna of the statnet suite. Every number in the temporal-path sections of this
+tutorial was checked against tsna 0.3.6 (with networkDynamic 0.12.0): the elapsed times of the earliest paths of all pairs
+(`tPath()`), the sizes of the forward reachable sets (`tReach()`, also in the windows of `start()` and `end()` and with a step
+time) and, for the small interval network, the tie durations and the numbers of spells (`tiedDuration()`) are identical
+to R for the toy networks, the e-mail data and the made-up network above. The backward sets are compared with the
+transposed table of the `tPath()` times (for these data `tReach()` with `direction = "bkwd"` gives the same). The steps
+of the earliest paths from E101 are those of `tPath()` too. Not compared with tsna, because tsna has no such function:
+temporal closeness, which is computed from the elapsed times of the `tPath()` results (agreement to 1e-9), and temporal
+betweenness, which was checked against a separate enumeration of the earliest paths with the fewest steps.
+
+To repeat the comparison in R, mind two features of tsna. `tPath()` with a step time larger than 0 compares the elapsed
+time with the absolute end of a tie, so times near 0 are refused (add, for instance, 1000 to all times and to `start`),
+and the default observation period of a network ends at its last time and leaves out the contacts at that time (give
+`end` explicitly, one unit after the last contact, when you want them in).
 
 ## Which command when?
 
