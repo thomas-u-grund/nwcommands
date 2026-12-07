@@ -286,6 +286,7 @@ On `develop` of the core, then promote (C1 step 11 without a tag). Done before t
    the nwsaom page was last regenerated from `nwsaom.sthlp` is not recorded in the repo (**UNVERIFIED**: the converter reads `*.sthlp` of a directory, so it can be pointed at a model repo and the result merged by hand).
 5. Tutorials/book companion pages that show output: regenerate against the release candidate when output changed (3.4.0 did this); keep the model tutorials shallow (B.12).
 6. Link check: a checker exists only as a session script (`linkcheck.py <website dir>` in the scratch directory; **not in the repo, OPEN**); `cscripts/test_external_links.do` checks the external URLs that ado and help files mention (needs the internet). After the deploy confirm that https://nwcommands.org loads and the release-notes entry is there.
+6a. `website/whats-new.md` (page "What's new", `/whats-new/`): add every new command, option or model feature of a minor release near the top, grouped by package, one line each with the command, what it does and the R package it follows; patches need no entry. Update "Last updated" and the three-line summary in the "What's new" section of `website/index.md`. Release notes (item 1) stay the complete record.
 7. `python3 tools/release_preflight.py` (checks items 1 and 2 above for the core and for any model clone it finds).
 8. Zenodo and manual (C6), mailing list (owner), `CITATION.cff`/`NOTICE.md` version text (done by `set_version.py`).
 
