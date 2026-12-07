@@ -10,7 +10,27 @@ permalink: /whats-new/
 
 The features added in the last releases, grouped by what you can do with them. Each entry names the command and the R package whose results it matches. Every release, with the fixes and the results that change, is on the [Release notes](../releases/) page. To see which version you have and whether there is a newer one, type `nwupdate` in Stata ([help page](../reference/nwupdate)).
 
-Last updated 7 December 2026 (nwcommands 3.48.0; the model packages as released on 6 December).
+Last updated 7 December 2026 (nwcommands 3.49.0; the model packages as released on 6 December).
+
+## New in the core, version 3.49 (7 December 2026)
+
+| Command | What it does | Follows |
+|---|---|---|
+| [`nwplot`](../reference/nwplot) with `layout(chord, ribbons)` | **Ribbon diagram of flows**: nodes are segments as wide as their total flow, ties are tapered ribbons as wide as the tie value, with groups (`group()`), ribbons coloured by origin, target or group, direction by offset or arrowheads, an outer track of out- and in-flow, `minflow()` to thin out a large table and radial labels. Without `ribbons` every picture is unchanged. | circlize (`chordDiagram`), migest (`mig_chord`) |
+| [`nwplotmatrix`](../reference/nwplotmatrix) with `blockcolor()` | **Block-coloured sociomatrix**: the cells coloured by the blocks of a node variable, the intensity growing with the tie value, cells between blocks in grey. Colours of `nwplot` can now be written as RGB numbers (`102,194,165`). | |
+
+[Tutorial 6](../tutorials/06-visualization/) shows both pictures step by step.
+
+<div class="home-figs">
+  <figure>
+    <a href="{{ '/reference/nwplot' | relative_url }}"><img src="{{ '/assets/images/whats-new/wn_ribbons.png' | relative_url }}" alt="Ribbon diagram of a small table of flows between six places in three groups"></a>
+    <figcaption><code>layout(chord, ribbons)</code>: flows between six places</figcaption>
+  </figure>
+  <figure>
+    <a href="{{ '/reference/nwplotmatrix' | relative_url }}"><img src="{{ '/assets/images/whats-new/wn_blocks.png' | relative_url }}" alt="Network of the monks of Sampson next to the sociomatrix in the colours of the three factions"></a>
+    <figcaption><code>nwplotmatrix, blockcolor()</code>: monks of Sampson, three factions</figcaption>
+  </figure>
+</div>
 
 ## New in the core, version 3.48 (7 December 2026)
 
