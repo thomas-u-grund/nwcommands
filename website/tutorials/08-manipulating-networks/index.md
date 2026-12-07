@@ -109,6 +109,8 @@ variable's value:
 
 Nodes 1 and 2 collapse into one, taking `mynet` from 8 nodes down to 7.
 
+To name the merged nodes by a node variable (the state of an airport, say), add `label(varname)`; [Tutorial 6](../06-visualization/) uses it to build the network of flows for a ribbon diagram.
+
 ## Symmetrizing
 
 `nwsymmetrize` (an alias for `nwsym`) turns a directed network into an undirected one. By
