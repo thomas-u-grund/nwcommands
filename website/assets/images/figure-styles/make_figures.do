@@ -3,7 +3,7 @@
 *
 * 1. Ribbon diagram of flows (the style of maps of migration flows, R: circlize::chordDiagram, migest::mig_chord).
 *    No migration data come with the package. The picture uses the airline routes between the states of the United States
-*    (usair_full_bts: 549 airports with their state), added up to the number of routes from every state to every other state,
+*    (usair_full_bts: 648 airports with their state), added up to the number of routes from every state to every other state,
 *    and the four census regions as the groups. It shows the style, not a finding about migration.
 *    A second picture uses a small made-up table of flows between six places in three groups.
 * 2. Network plot with the nodes coloured by group next to the sociomatrix in the block colours.
@@ -12,15 +12,9 @@
 * ---------------------------------------------------------------- 1. flows between the states
 nwclear
 nwwebuse usair_full_bts, nwclear
-nwtomata, mat(A)
-mata: _editmissing(A, 0)
-mata: st = st_sdata((1, rows(A)), "state"); us = uniqrows(st)
-mata: S = J(rows(st), rows(us), 0); for (j = 1; j <= rows(us); j++) S[., j] = (st :== us[j])
-mata: st_matrix("MS", cross(S, A) * S)
-mata: st_local("labs", invtokens(us'))
-local labs : subinstr local labs " " ",", all
-nwclear
-nwset, mat(MS) name(flows) labs(`labs') directed
+nwcollapse (sum), by(state) label(state) name(flows)
+drop _all
+nwload flows
 generate str12 region = "Territories"
 foreach s in CT ME MA NH RI VT NJ NY PA {
 	replace region = "Northeast" if _nwnode == "`s'"

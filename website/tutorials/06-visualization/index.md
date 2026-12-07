@@ -146,28 +146,16 @@ file plot_blockmatrix.svg saved as SVG format
 
 ## Ribbon diagrams of flows
 
-A ribbon diagram (also called a chord diagram) shows a table of flows between a few places or groups. The nodes stand on a circle as segments that are as wide as their total flow; each tie is a tapered ribbon between two segments, as wide as the tie value at both ends. `nwplot, layout(chord, ribbons)` draws it for a valued network; the style follows the functions `chordDiagram()` of the R package circlize and `mig_chord()` of the R package migest. The data are not migration data: the example uses the airline routes between US airports (`usair_full_bts`), added up to the number of routes between every pair of states, so the valued, directed network `flows` has the states (and three territories) as nodes and the number of routes as tie values. The census regions are the groups.
+A ribbon diagram (also called a chord diagram) shows a table of flows between a few places or groups. The nodes stand on a circle as segments that are as wide as their total flow; each tie is a tapered ribbon between two segments, as wide as the tie value at both ends. `nwplot, layout(chord, ribbons)` draws it for a valued network; the style follows the functions `chordDiagram()` of the R package circlize and `mig_chord()` of the R package migest. The data are not migration data: the example uses the airline routes between US airports (`usair_full_bts`), added up to the number of routes between every pair of states, so the valued, directed network `flows` has the states (and three territories) as nodes and the number of routes as tie values. `nwcollapse (sum), by(state)` merges the airports of a state into one node and adds up their ties, `label(state)` names the new nodes by the state code, and the routes within a state (between two airports of the same state) are dropped. The census regions are the groups.
 
 ```stata
 . nwwebuse usair_full_bts, nwclear
 
-. nwtomata, mat(A)
+. nwcollapse (sum), by(state) label(state) name(flows)
 
-. mata: _editmissing(A, 0)
+. drop _all
 
-. mata: st = st_sdata((1, rows(A)), "state"); us = uniqrows(st)
-
-. mata: S = J(rows(st), rows(us), 0); for (j = 1; j <= rows(us); j++) S[., j] = (st :== us[j])
-
-. mata: st_matrix("MS", cross(S, A) * S)
-
-. mata: st_local("labs", invtokens(us'))
-
-. local labs : subinstr local labs " " ",", all
-
-. nwclear
-
-. nwset, mat(MS) name(flows) labs(`labs') directed
+. nwload flows
 
 . generate str12 region = "Territories"
 

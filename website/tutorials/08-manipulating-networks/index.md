@@ -109,6 +109,8 @@ variable's value:
 
 Nodes 1 and 2 collapse into one, taking `mynet` from 8 nodes down to 7.
 
+To name the merged nodes by a node variable (the state of an airport, say), add `label(varname)`; [Tutorial 6](../06-visualization/) uses it to build the network of flows for a ribbon diagram.
+
 ## Symmetrizing
 
 `nwsymmetrize` (an alias for `nwsym`) turns a directed network into an undirected one. By
@@ -169,7 +171,7 @@ far fewer ties.
 instead of a Stata variable:
 
 ```stata
-. mata: M = (0,1,3 \ 2,0,1 \ 0,2,0)
+. matrix M = (0,1,3 \ 2,0,1 \ 0,2,0)
 
 . nwset, mat(M) name(scores) directed labs(A,B,C)
 
@@ -235,7 +237,7 @@ wrapper around `nwrecode`: `nwdichotomize`. Dyads at or above the threshold beco
 else becomes 0:
 
 ```stata
-. mata: M = (0,150,40 \ 90,0,220 \ 60,30,0)
+. matrix M = (0,150,40 \ 90,0,220 \ 60,30,0)
 
 . nwset, mat(M) name(trade) directed labs(A,B,C)
 

@@ -26,7 +26,7 @@ end
 
 capture program drop _nwcollapse_main
 program _nwcollapse_main
-	syntax [anything] [, generate(string) name(string) replace by(varname) *]
+	syntax [anything] [, generate(string) name(string) replace by(varname) label(varname) *]
 	_nwnameopt, name(`name') generate(`generate') replace(`replace')
 	// without name(), the network is changed in place: replace is accepted and has nothing to overwrite
 	if !`__byname' local replace ""
@@ -44,6 +44,10 @@ program _nwcollapse_main
 
 	if "`stat'" == "" {
 		local stat = "max"
+	}
+	if "`label'" != "" & "`by'" == "" {
+		di "{err}option label() needs option by()"
+		exit 198
 	}
 	_nwsyntax `netname'
 	// BUGFIX: collapsing a two-mode network used to silently produce a
@@ -87,6 +91,54 @@ program _nwcollapse_main
 	bys `by': egen `by_group' = total(`by_dummy')
 	sort `running'
 	qui replace _nwnode = "new_" + _nwnode if `by_group' > 1
+	// label(): the merged nodes get the value of a node variable as their label; the map from the by()
+	// value to the new label is kept in two files and applied to the collapsed edge list below
+	tempfile __nwc_mapf __nwc_mapt
+	if "`label'" != "" {
+		tempvar __nwc_lab __nwc_first __nwc_def __nwc_new __nwc_dup
+		capture confirm string variable `label'
+		if _rc == 0 {
+			qui gen strL `__nwc_lab' = strtrim(`label')
+		}
+		else {
+			local __nwc_vl : value label `label'
+			if "`__nwc_vl'" != "" {
+				qui decode `label', generate(`__nwc_lab')
+			}
+			else {
+				qui gen strL `__nwc_lab' = string(`label', "%18.0g") if !missing(`label')
+			}
+			qui replace `__nwc_lab' = strtrim(`__nwc_lab')
+		}
+		qui replace `__nwc_lab' = "" if `running' > `nodes'
+		qui bys `by' (`running'): gen strL `__nwc_first' = `__nwc_lab'[1] if `running' <= `nodes'
+		// the default label (first node of the group, prefix new_ for a merged node) where the label variable is empty
+		qui bys `by' (`running'): gen strL `__nwc_def' = _nwnode[1] if `running' <= `nodes'
+		qui gen strL `__nwc_new' = cond(`__nwc_first' != "", `__nwc_first', `__nwc_def') if `running' <= `nodes'
+		sort `running'
+		tempname __nwc_fr
+		qui frame put `by' `__nwc_new' if `running' <= `nodes', into(`__nwc_fr')
+		frame `__nwc_fr' {
+			qui bys `by': keep if _n == 1
+			qui bys `__nwc_new': gen byte `__nwc_dup' = _N > 1 & _n == 1
+			qui count if `__nwc_dup'
+			local __nwc_ndup = r(N)
+			if `__nwc_ndup' > 0 qui levelsof `__nwc_new' if `__nwc_dup', local(__nwc_dups) clean
+			rename `by' `by'_fromid
+			rename `__nwc_new' __nwc_nl_from
+			qui drop `__nwc_dup'
+			qui save `"`__nwc_mapf'"'
+			rename `by'_fromid `by'_toid
+			rename __nwc_nl_from __nwc_nl_to
+			qui save `"`__nwc_mapt'"'
+		}
+		frame drop `__nwc_fr'
+		if `__nwc_ndup' > 0 {
+			di "{err}{p 0 0 2}label(`label') gives the same label to more than one group of by(`by'): `__nwc_dups'. Node labels must be unique; use a label variable that differs between the groups.{p_end}"
+			exit 198
+		}
+		sort `running'
+	}
 	nwname `__nwcolcopy', newlabsfromvar(_nwnode)
 	
 	nwtoedge `__nwcolcopy', egovars(`by') altervars(`by') ego(_fromid) alter(_toid) aggregate
@@ -107,6 +159,13 @@ program _nwcollapse_main
 		local __nwcrc = _rc
 		qui nwdrop `__nwcolcopy'
 		exit `__nwcrc'
+	}
+	if "`label'" != "" {
+		qui merge m:1 `by'_fromid using `"`__nwc_mapf'"', keep(1 3) nogenerate
+		qui merge m:1 `by'_toid using `"`__nwc_mapt'"', keep(1 3) nogenerate
+		qui replace _fromid = __nwc_nl_from if __nwc_nl_from != ""
+		qui replace _toid = __nwc_nl_to if __nwc_nl_to != ""
+		drop __nwc_nl_from __nwc_nl_to
 	}
 	
 	// name() with the network's own name and replace is the change in place

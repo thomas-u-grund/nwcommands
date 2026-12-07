@@ -262,8 +262,8 @@ If a command is slow, update to the latest release (`nwinstall`) so that the plu
 
 | Command | Binary | Valued | Two‑mode | Directed | C plug‑in | Mata | Note |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|---|
-| `nwplot` | + | V | N | D | ● | ○ | layout(bipartite) puts the two modes in two rows; values set the widths and, in the layouts kk and frucht, pull strongly tied nodes together (binary); signs the colour and dash (nosign), the modes get symbols; legend; layouts also stress, arc, chord and hive (axes() assigns the axes), arcstyle(bundle) bundles the ties |
-| `nwplotmatrix` | + | K | N | D |  |  | colour legend of the value classes (legend(off) switches off); a two-mode network is sorted by mode with a line between the modes |
+| `nwplot` | + | V | N | D | ● | ○ | layout(bipartite) puts the two modes in two rows; values set the widths and, in the layouts kk and frucht, pull strongly tied nodes together (binary); signs the colour and dash (nosign), the modes get symbols; legend; layouts also stress, arc, chord and hive (axes() assigns the axes), arcstyle(bundle) bundles the ties; layout(chord, ribbons) draws the ties as ribbons as wide as the tie values |
+| `nwplotmatrix` | + | K | N | D |  |  | colour legend of the value classes (legend(off) switches off); a two-mode network is sorted by mode with a line between the modes; blockcolor() colours the cells by the blocks of a node variable, the intensity following the tie value |
 | `nwmovie` | + | V | - | D | ● | ○ | temporal networks; widths, layouts, sign colours and binary/nosign as nwplot; not two-mode |
 | `nwmoviexy` | + | V | - | D | ● | ○ | alias of nwmovie |
 | `animate` | - | - | - | - |  |  | help page |

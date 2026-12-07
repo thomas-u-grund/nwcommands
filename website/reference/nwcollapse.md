@@ -19,6 +19,7 @@ nwcollapse
 [netname]
 [,
 by(varname) 
+label(varname) 
 name(newnetname) 
 replace
 options]
@@ -27,6 +28,10 @@ options]
 ## Description
 
 This command collapses a network, i.e. it merges network nodes. It works very similar as `collapse`. With option `by(varname)` one specifies which nodes should be merged. The rule for collapsing two nodes are specified with *stat*, by default *stat* = **max** (`see here for possible values`). For example, when nodes A and B are collapsed to node Z, Z inherits all the ties from node A and B. A merged node takes the label of the first node of its group with the prefix **new_** (e.g. *new_A*); a node that is alone in its group keeps its label.
+
+Option `label(varname)` says which node variable gives the label of a merged node. The merged node gets the value of *varname*; with `label(`*byvar*`)`, the variable of `by()` itself, the merged nodes are named by their group (for example the states of a network of airports). If *varname* differs within a group, the value of the first node of the group (in the order of the nodes of the network) is used. A numeric variable gives its value label, or the number if it has none. Every group gets its label from *varname*, a group that is alone included; a group whose first node has an empty value keeps the default label described above. Two groups must not end up with the same label (this includes a default label such as *new_A*): the command stops with r(198) and lists the repeated labels, and nothing is changed. Blanks and punctuation in the labels are kept. `label()` needs `by()`.
+
+The new network has the new labels as its only node data: the node variables of the original network are not carried over (the variable of `by()` is not kept as a node variable). With `label()` set to the `by()` variable, the labels are the values of that variable, so `nwload` the new network and generate what you need from `_nwnode` (see the example). Ties inside a group (a node's tie to another node of the same group, or to itself) do not appear in the collapsed network: the diagonal of the collapsed network is empty, also with *stat* such as **sum**. The collapsed network keeps the directedness of the original network.
 
 By default, an existing network is replaced, unless option `name(newnetname)` is specified; with `name()`, an existing network of that name is overwritten only with `replace`. `generate()` is the older spelling of `name()` and still works; see [nwoptions](nwoptions).
 
@@ -48,6 +53,14 @@ This collapses the first and the second node of a random network. The collapsed 
 . replace att = 1 in 2
 . nwcollapse mynet, by(att)
 ```
+Airline routes between US airports (648 airports, each with its *state*) added up to the number of routes between the states. The nodes of `flows` are the 53 states and territories, labelled with their codes; the number of routes within a state is dropped.
+
+```stata
+. nwwebuse usair_full_bts, nwclear
+. nwcollapse (sum), by(state) label(state) name(flows)
+. nwload flows
+. generate str12 region = "West" if inlist(_nwnode, "CA", "OR", "WA")
+```
 
 ## Also see
 
@@ -55,4 +68,4 @@ This collapses the first and the second node of a random network. The collapsed 
 
 ---
 
-*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.50.0, 8 December 2026* ([check your installed version](nwversion))
