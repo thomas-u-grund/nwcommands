@@ -115,6 +115,7 @@
 {p2col:{bf:{help nwpath }}}Paths between nodes{p_end}
 {p2col:{bf:{help nwpermute }}}Generate a permutation of a network{p_end}
 {p2col:{bf:{help nwplot }}}Plot a network{p_end}
+{p2col:{bf:{help nwplotevents }}}Plot the sequence of relational events{p_end}
 {p2col:{bf:{help nwplotmatrix }}}Plot a network as sociomatrix{p_end}
 {p2col:{bf:{help nwpncent }}}PN centrality of signed networks{p_end}
 {p2col:{bf:{help nwpref }}}Generate a preferential-attachment network{p_end}

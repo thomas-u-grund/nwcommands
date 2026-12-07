@@ -60,6 +60,7 @@ f _nwtimesnames.ado
 f _nwlibcheck.ado
 f _nwtemporal.ado
 f _nw2level_mata.do
+f _nwplotevents_mata.do
 f _nwtomata.ado
 f nwaddnodes.ado
 f nwaltergen.ado
@@ -155,6 +156,7 @@ f nwpermute.ado
 f nwplot.ado
 f nwegoplot.ado
 f nwplotmatrix.ado
+f nwplotevents.ado
 f nwpref.ado
 f nwpreserve.ado
 f nwproject.ado

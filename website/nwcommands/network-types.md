@@ -9,7 +9,7 @@ permalink: /nwcommands/network-types/
 # Which network types each command supports
 {: .no_toc }
 
-Every network carries a *valued* flag, a *two-mode* flag and a *directed* flag, and the commands treat them differently. This page lists all 156 commands of the core with what each does on a binary, a valued, a two-mode and a directed network, and how it is computed (compiled plug-in or Mata). Each command's help file says the same in its section "Supported network types". The rules are explained on the pages on [valued networks](/nwcommands/valued-networks/) and [two-mode networks](/nwcommands/two-mode/).
+Every network carries a *valued* flag, a *two-mode* flag and a *directed* flag, and the commands treat them differently. This page lists all 157 commands of the core with what each does on a binary, a valued, a two-mode and a directed network, and how it is computed (compiled plug-in or Mata). Each command's help file says the same in its section "Supported network types". The rules are explained on the pages on [valued networks](/nwcommands/valued-networks/) and [two-mode networks](/nwcommands/two-mode/).
 
 1. TOC
 {:toc}
@@ -265,6 +265,7 @@ If a command is slow, update to the latest release (`nwinstall`) so that the plu
 |---|:-:|:-:|:-:|:-:|:-:|:-:|---|
 | `nwplot` | + | V | N | D | ● | ○ | layout(bipartite) puts the two modes in two rows; values set the widths and, in the layouts kk and frucht, pull strongly tied nodes together (binary); signs the colour and dash (nosign), the modes get symbols; legend; layouts also stress, arc, chord and hive (axes() assigns the axes), arcstyle(bundle) bundles the ties; layout(chord, ribbons) draws the ties as ribbons as wide as the tie values |
 | `nwplotmatrix` | + | K | N | D |  |  | colour legend of the value classes (legend(off) switches off); a two-mode network is sorted by mode with a line between the modes; blockcolor() colours the cells by the blocks of a node variable, the intensity following the tie value |
+| `nwplotevents` | + | - | - | D |  | ● | event networks only (nwset eventtime()); timeline or arc diagram of sender, receiver and time; the value of an event can colour it; undirected events are drawn without direction |
 | `nwmovie` | + | V | - | D | ● | ○ | temporal networks; widths, layouts, sign colours and binary/nosign as nwplot; not two-mode |
 | `nwmoviexy` | + | V | - | D | ● | ○ | alias of nwmovie |
 | `animate` | - | - | - | - |  |  | help page |

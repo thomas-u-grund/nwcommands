@@ -892,6 +892,7 @@ program nwinstall_menu
 	window menu append item "Visualize Networks" "Draw the ego network of one node" "db nwegoplot"
 	window menu append item "Visualize Networks" "Plot a network" "db nwplot"
 	window menu append item "Visualize Networks" "Plot a network as sociomatrix" "db nwplotmatrix"
+	window menu append item "Visualize Networks" "Plot the sequence of relational events" "db nwplotevents"
 
 	window menu append separator "Network Analysis"
 	window menu append item "Network Analysis" "Help NWCOMMANDS" "help nwcommands"

@@ -269,6 +269,7 @@
 {p2col:    {bf:{help nwmovie }}}Interactive, animated network movie (panel waves or a relational-event timeline){p_end}
 {p2col:    {bf:{help nwmoviexy }}}Animate a sequence of networks (alias for nwmovie){p_end}
 {p2col:    {bf:{help nwplot }}}Plot a network{p_end}
+{p2col:    {bf:{help nwplotevents }}}Plot the sequence of relational events{p_end}
 {p2col:    {bf:{help nwplotmatrix }}}Plot a network as sociomatrix{p_end}
 
 {marker programming}{...}
