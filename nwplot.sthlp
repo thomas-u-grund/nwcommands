@@ -597,8 +597,11 @@ nodes at once, as in {cmd:graphlayouts}; the iterations stop when the relative c
 distance units, as {cmd:graphlayouts} does; a component of one node is a point and of two nodes two points one unit apart. The distances of the network are
 unweighted (as {cmd:layout_with_stress()} without {cmd:weights}): tie values are ignored. {cmd:r(stress)} is the stress of the layout in distance units (the sum of the
 components). Deviations: the jitter is a fixed sequence, not R's random numbers, so the layout is the same at every call and the random-number stream is not used (the
-result is the same layout as R's up to the jitter, a rotation or a reflection, and the stress agrees to about 0.01%); the start is the full classical solution also above
-100 nodes, where {cmd:graphlayouts} uses pivot MDS with random pivots; the result is scaled to the plotting box with the proportions kept. Time and memory grow with the
+result is the same layout as R's up to the jitter, a rotation or a reflection; the stress agrees to about 0.01% for small networks, but the minimum reached depends on the
+start, so for larger networks, or for the same network with its nodes in another order, the stress can differ by one or two per cent from R's and from run to run of a permuted network); above
+100 nodes the pivots of the pivot MDS start are a fixed pseudo-random sample, while {cmd:graphlayouts} draws them at random; the result is scaled to the plotting box with the proportions kept.
+A network with many components is laid out in rows of width 30, so it is wide and low and the nodes are small compared with the plot: use {opt nodefactor()} (or {opt size()}) to make
+the nodes smaller if they overlap. Time and memory grow with the
 square of the number of nodes (about 5 seconds for 1,000 nodes, 30 seconds for 2,000).
 
 {phang}
@@ -606,7 +609,7 @@ square of the number of nodes (about 5 seconds for 1,000 nodes, 30 seconds for 2
 layout {cmd:linear} and {cmd:geom_edge_arc()}: a cubic curve whose two control points stand at half the length of the tie, at a right angle to it. A tie of an undirected
 network is drawn once above the line; a tie of a directed network runs above the line when it points to the right and below it when it points to the left. The line is
 moved to the lower (upper) edge of the picture when every arc is above (below) it; the arcs are then stretched upwards (half ellipses) so that the picture is filled, unless {opt aspectratio()} is given.
-With {opt label()} the labels run downward from the nodes, each ending (right-aligned) just below its node ({cmd:mlabangle(90) mlabposition(7) mlabgap(1)}), which keeps neighbouring labels apart;
+With {opt label()} the labels run downward from the nodes, each ending (right-aligned) just below its node ({cmd:mlabangle(90) mlabposition(7) mlabgap(1)}), which keeps neighbouring labels apart, and the line is raised according to the length of the longest label (labels of more than about 20 characters still do not fit: shorten them);
 {cmd:labelopt(mlabangle(0) mlabposition(12))} (or any other {cmd:mlabangle()} and {cmd:mlabposition()}) overrides this.
 
 {phang}
@@ -638,7 +641,10 @@ their names in R: {opt k()} (spring constant, 1), {opt c(#)} (number of cycles, 
 number of points per cycle, 2), {opt s()} (initial step size, 0.04), {opt i(#)} (initial iterations per cycle, 50), {opt i_rate()} (decay of the iterations, 2/3),
 {opt compatibility_threshold()} (0.6) and {opt eps()} (1e-8). {opt scale(#)} (default 10) is the factor by which the node coordinates, which are in the unit square, are
 multiplied before bundling; a larger factor weakens the attraction relative to the distances. {opt save(filename)} writes the bundled ties to a dataset with one row per
-point (tie, from, to, point, x, y).
+point (tie, from, to, point, x, y). A tie of length zero (both nodes at one position) and a tie of a node without coordinates take no part in the bundling (R computes NaN for them);
+with {cmd:layout(arc)} all ties lie on the line of the nodes, so bundling shows nothing and nwplot says so. The time grows with the square of the number of ties (the compatibility of
+every pair of ties is computed, and the attraction acts between all compatible pairs): on a circle layout about 3 seconds for 1,200 ties, 55 seconds for 5,500 ties and 15 minutes
+for 21,000 ties. For networks with many thousand ties bundle a subset ({opt if}, {opt in}) or raise {cmd:compatibility_threshold()}.
 
 {pstd}
 With the same coordinates, parameters and tie order, the points equal those of {cmd:edge_bundle_force()} (differences below 1e-6). Differences from R: the coordinates are

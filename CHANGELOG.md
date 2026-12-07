@@ -6,6 +6,18 @@ versions follow [Semantic Versioning](https://semver.org/). The model families h
 
 ## [Unreleased]
 
+### Fixed
+
+- `nwplot, arcstyle(bundle)` stopped with r(111) on a network without ties (`__nwp_blast not found`), with r(3301) on a network of one node, and `bundleopt(save())` failed on both; they now draw the nodes (and write an empty file).
+- `arcstyle(bundle)`: ties of length zero (both nodes at one position, for example with `nodexy()`) and ties of a node without coordinates made the points of those ties missing (the ties vanished) because the compatibility with every other tie came out as missing, which counts as "compatible". They now take no part in the bundling, as in R (where the compatibility is NaN, which is not compatible); the other ties are not affected.
+- `bundleopt()`: `i_rate(abc)` ended in a Mata error (r(3499)); `i_rate()` must be a number that is not negative, and `eps()` must be positive (both r(198)).
+- `layout(stress, tol(.))` was accepted and stopped after one iteration; it is refused like `tol(0)`.
+- `arcstyle(bundle)` is faster for many ties: the compatibility of the ties is computed for all ties at once and the spring forces for all ties at once (identical numbers; on a circle layout 1,200 ties 3.5 seconds, 5,500 ties 54 seconds, 21,000 ties 15 minutes; before 1,000 ties about 7 seconds, 5,000 ties about 135 seconds).
+- `arcstyle(bundle)` with `layout(arc)` says that all ties lie on the line of the nodes (nothing to see) instead of silently drawing nothing.
+- Help text of `layout(stress)`: the start above 100 nodes is pivot MDS (the old text said full classical MDS); the minimum reached depends on the start (one or two per cent in the stress for larger or permuted networks).
+- `layout(arc)` with `label()`: the room below the line grows with the length of the longest label (0.17 of the height for short labels, up to 0.6), so long labels are no longer cut off at the bottom of the picture or run into the legend; `labelopt(mlabangle())` keeps the old room.
+- Test: `cscripts/test_edge_layouts.do` (edge cases; bundling of 150 compatible ties against `edgebundle`, fixtures `bd60_*.csv`).
+
 ## [3.48.0] - 2026-12-07
 
 **Summary.** Two new commands and four new layouts. `nwtpath` describes temporal networks (time-respecting paths, reachable sets, temporal closeness and betweenness, tie durations; checked against the R package tsna) and runs in the native plugin (generation 14, so install the package again with `nwinstall`). `nwmultiplex` measures multilayer networks (overlap, multiplex degree, exclusive neighbours, layer correlation, aggregated network; checked against multinet). `nwplot` has the layouts stress, arc, chord and hive and edge bundling (after graphlayouts, ggraph and edgebundle). Purely additive: no existing command, option or result changes. The Mata library is unchanged, so the model packages need no rebuild.

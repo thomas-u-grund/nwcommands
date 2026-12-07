@@ -362,7 +362,7 @@ program nwplot, rclass
 		di "{err}{p 0 0 2}layout(, sameaxis) is only for layout(hive).{p_end}"
 		exit 198
 	}
-	if `layout_tol' <= 0 {
+	if `layout_tol' <= 0 | missing(`layout_tol') {
 		di "{err}{p 0 0 2}layout(, tol()) must be positive.{p_end}"
 		exit 198
 	}
@@ -400,6 +400,7 @@ program nwplot, rclass
 		local __nwp_bpar "`r(par)'"
 		local __nwp_bscale = r(scale)
 		local __nwp_bsave `"`r(save)'"'
+		if "`layout'" == "arc" di "{txt}{p 0 0 2}(note: with layout(arc) all nodes stand on one line, so the bundled ties run along the line and cannot be seen; leave out arcstyle(bundle) for arcs, or bundle on layout(stress), layout(circle) or layout(chord)){p_end}"
 	}
 	if inlist("`layout'", "arc", "chord", "hive") & !inlist("`arcstyle'", "straight", "bundle") local __nwp_geom "`layout'"
 
@@ -1177,7 +1178,19 @@ program nwplot, rclass
 			// the raw direction-keeping matrix: an arc of a directed tie runs above the line when it points to the right
 			mata: __nwplot_Mdir3 = __nwplot_plotmat
 			mata: _editmissing(__nwplot_Mdir3, 0)
-			mata: __nwplot_Coord = arclayout(__nwplot_Mdir3, __nwplot_skey, ("`directed'" == "true"), ("`label'" != ""))
+			// room below the line for the upright labels (share of the height): 0.17, more for long labels
+			local __nwp_lroom = 0
+			if "`label'" != "" {
+				local __nwp_lroom = 0.17
+				capture confirm string variable `label'
+				if !_rc & !regexm(`"`labelopt'"', "mlaba") {
+					tempvar __nwp_ll
+					qui gen long `__nwp_ll' = ustrlen(`label') in 1/`nodes'
+					qui summarize `__nwp_ll', meanonly
+					local __nwp_lroom = max(0.17, min(0.6, 0.02 + 0.03 * r(max)))
+				}
+			}
+			mata: __nwplot_Coord = arclayout(__nwplot_Mdir3, __nwplot_skey, ("`directed'" == "true"), `__nwp_lroom')
 			mata: mata drop __nwplot_Mdir3
 		}
 		if "`layout'" == "chord" {
@@ -1495,7 +1508,8 @@ program nwplot, rclass
 			version 16: frame create `__nwp_bfr'
 			version 16: frame `__nwp_bfr' {
 				mata: st_addobs(rows(__nwplot_BP))
-				mata: st_store(., st_addvar("double", ("tie", "from", "to", "point", "x", "y")), __nwplot_BP)
+				mata: st_addvar("double", ("tie", "from", "to", "point", "x", "y"))
+				if _N > 0 mata: st_store(., ., __nwplot_BP)
 				qui save `"`__nwp_bsave'"', replace
 			}
 			version 16: frame drop `__nwp_bfr'
@@ -1560,10 +1574,11 @@ program nwplot, rclass
 	qui gen edgesize = .
 	
 	mata: st_numscalar("r(ties)", rows(__nwplot_TC))
+	// arcstyle(bundle): the marker of the last segment of each tie (created also when there are no ties)
+	if `__nwp_bundle' qui gen double __nwp_blast = .
 	if `r(ties)' > 0 {
 		mata: st_store((1::rows(__nwplot_TC)),("sx","sy","ex","ey","value","recip","edgecolor", "edgesize"),__nwplot_TC[.,1..8])
 		if `__nwp_bundle' {
-			qui gen double __nwp_blast = .
 			mata: st_store((1::rows(__nwplot_TC)), "__nwp_blast", __nwplot_TC[.,9])
 		}
 		if "`edgeimport'" != "" {
@@ -2523,6 +2538,7 @@ program nwplot, rclass
 		qui replace `generate_y' = (`generate_y' - 0.05) / 0.9
 	}
 	mata: mata drop __nwplot_plotmat __nwplot_nsize __nwplot_ncolor __nwplot_nlabel __nwplot_Coord __nwplot_edgesizemat __nwplot_edgecolormat
+	capture mata: mata drop __nwplot_BP
 	capture mata: mata drop __nwplot_Coord_comp __nwplot_compM __nwplot_comp_freq __nwplot_comp_id __nwplot_comp_freqid __nwplot_compmat __nwplot_compfull __nwplot_comp_nonisol
 	capture mata: mata drop __nwplot_TC __nwplot_M __nwplot_nsymbol
 	capture nwdrop `__nwptmp'* 
@@ -2604,6 +2620,22 @@ capture program drop _nwp_bundleopt
 program _nwp_bundleopt, rclass
 	syntax [, K(real 1) C(integer 6) P(integer 1) P_rate(real 2) S(real 0.04) I(integer 50) I_rate(string) COMPatibility_threshold(real 0.6) EPS(real 1e-8) SCale(real 10) SAVE(string)]
 	if "`i_rate'" == "" local i_rate = 2/3
+	capture confirm number `i_rate'
+	if _rc {
+		capture local i_rate = `i_rate'
+		if _rc | missing(real("`i_rate'")) {
+			di "{err}bundleopt(): {bf:i_rate()} must be a number"
+			exit 198
+		}
+	}
+	if `i_rate' < 0 {
+		di "{err}bundleopt(): {bf:i_rate()} must not be negative"
+		exit 198
+	}
+	if `eps' <= 0 {
+		di "{err}bundleopt(): {bf:eps()} must be positive"
+		exit 198
+	}
 	foreach v in k s p_rate scale {
 		if ``v'' <= 0 {
 			di "{err}bundleopt(): {bf:`v'()} must be positive"
@@ -4004,7 +4036,7 @@ real colvector _nwp_rank(real colvector key)
 // Arc diagram (layout(arc)): ggraph layout "linear", nodes on a line in the order of key. Baseline y: ties of a directed
 // network run above the line when they point to the right and below when they point to the left; the baseline is lowered
 // when every tie is above and raised when every tie is below, so the arcs fit the picture.
-real matrix function arclayout(real matrix Mdir, real colvector key, real scalar isdir, real scalar haslab)
+real matrix function arclayout(real matrix Mdir, real colvector key, real scalar isdir, real scalar lroom)
 {
 	real scalar n, up, down
 	real colvector r
@@ -4024,7 +4056,7 @@ real matrix function arclayout(real matrix Mdir, real colvector key, real scalar
 	Coord[., 1] = 0.25 :+ (r :- 1) :/ (n - 1)
 	Coord[., 2] = J(n, 1, 0.5)
 	// room below the line for upright labels
-	if (down == 0) Coord[., 2] = J(n, 1, (haslab ? 0.17 : 0.02))
+	if (down == 0) Coord[., 2] = J(n, 1, (lroom > 0 ? lroom : 0.02))
 	else if (up == 0) Coord[., 2] = J(n, 1, 0.98)
 	return(Coord)
 }
@@ -4100,6 +4132,7 @@ end
 // in the original JavaScript code (a second new point inside one old segment starts from the beginning of that segment).
 capture mata: mata drop nwp_fdeb()
 capture mata: mata drop _nwp_fdeb_vis()
+capture mata: mata drop _nwp_fdeb_visv()
 capture mata: mata drop _nwp_fdeb_divide()
 mata:
 real matrix _nwp_fdeb_divide(real matrix XY, real scalar Pn)
@@ -4136,33 +4169,51 @@ real matrix _nwp_fdeb_divide(real matrix XY, real scalar Pn)
 real matrix nwp_fdeb(real matrix E, real rowvector par)
 {
 	real scalar K, C, Pn, Prate, S, Iter, Irate, thr, eps, m, i, j, cy, it, e, o, ii, np, kP, d
-	real scalar lavg, ang, sc, pos, vis, lp, lq
-	real matrix X, Y, FX, FY, XY, V, DXm, DYm, DD, mk
-	real colvector len, len2, len3, ce, mx
+	real scalar lp, lq
+	real matrix X, Y, FX, FY, XY, V, DXm, DYm, DD, mk, A, DD0, Mid
+	real colvector len, len2, len3, ce, mx, mn, kPv, hasc, js, lj, ok, lavg, ang, sc, pos, vis, vis2, r0, r1, len2j, sel
 	real rowvector sp, sq, tp, tq, vp, vq, mp, mq, I0, I1, mid, ex, ey
 	pointer(real colvector) vector comp
 
 	K = par[1]; C = par[2]; Pn = par[3]; Prate = par[4]; S = par[5]; Iter = par[6]; Irate = par[7]; thr = par[8]; eps = par[9]
 	m = rows(E)
 	len = sqrt((E[.,3] - E[.,1]):^2 + (E[.,4] - E[.,2]):^2)
+	// a tie with a missing end point (node without coordinates) is treated like a tie of length zero: no forces, compatible
+	// with nothing, and its own points stay missing (it is not drawn)
+	len = editmissing(len, 0)
 	// compatibility
 	comp = J(1, m, NULL)
 	for (i = 1; i <= m; i++) comp[i] = &(J(0, 1, .))
+	// Vectorised over the ties j > i. A tie of length zero (both ends at one point: nodes at identical positions) is
+	// compatible with nothing (R divides by zero here and returns NaN).
+	A = E[., 1..2]
+	DD0 = E[., 3..4] - E[., 1..2]
+	Mid = (E[., 1..2] + E[., 3..4]) / 2
+	len2 = len :* len
 	for (i = 1; i < m; i++) {
-		for (j = i + 1; j <= m; j++) {
-			vp = E[i,3..4] - E[i,1..2]
-			vq = E[j,3..4] - E[j,1..2]
-			ang = abs(sum(vp :* vq) / (len[i] * len[j]))
-			lavg = (len[i] + len[j]) / 2
-			sc = 2 / (lavg / min((len[i], len[j])) + max((len[i], len[j])) / lavg)
-			mp = (E[i,1..2] + E[i,3..4]) / 2
-			mq = (E[j,1..2] + E[j,3..4]) / 2
-			pos = lavg / (lavg + sqrt(sum((mp - mq):^2)))
-			vis = min((_nwp_fdeb_vis(E[i,.], E[j,.]), _nwp_fdeb_vis(E[j,.], E[i,.])))
-			if (ang * sc * pos * vis >= thr) {
-				comp[i] = &(*comp[i] \ j)
-				comp[j] = &(*comp[j] \ i)
-			}
+		if (len[i] == 0) continue
+		js = (i + 1)::m
+		lj = len[js]
+		ok = (lj :> 0)
+		lavg = (len[i] :+ lj) / 2
+		mn = (lj :< len[i]) :* lj :+ (lj :>= len[i]) :* len[i]
+		mx = (lj :> len[i]) :* lj :+ (lj :<= len[i]) :* len[i]
+		ang = abs(DD0[js,1] * DD0[i,1] :+ DD0[js,2] * DD0[i,2]) :/ (len[i] :* lj)
+		sc = 2 :/ (lavg :/ mn :+ mx :/ lavg)
+		pos = lavg :/ (lavg :+ sqrt((Mid[js,1] :- Mid[i,1]) :^ 2 :+ (Mid[js,2] :- Mid[i,2]) :^ 2))
+		// visibility compatibility of j on i and of i on j: the end points of the other tie projected on the line of the tie
+		r0 = ((A[js,1] :- A[i,1]) * DD0[i,1] :+ (A[js,2] :- A[i,2]) * DD0[i,2]) / len2[i]
+		r1 = ((E[js,3] :- A[i,1]) * DD0[i,1] :+ (E[js,4] :- A[i,2]) * DD0[i,2]) / len2[i]
+		vis = _nwp_fdeb_visv(r0, r1)
+		len2j = len2[js] :+ (1 :- ok)
+		r0 = ((A[i,1] :- A[js,1]) :* DD0[js,1] :+ (A[i,2] :- A[js,2]) :* DD0[js,2]) :/ len2j
+		r1 = ((E[i,3] :- A[js,1]) :* DD0[js,1] :+ (E[i,4] :- A[js,2]) :* DD0[js,2]) :/ len2j
+		vis2 = _nwp_fdeb_visv(r0, r1)
+		vis = vis :* (vis :<= vis2) :+ vis2 :* (vis :> vis2)
+		sel = vec(selectindex(ok :& (ang :* sc :* pos :* vis :>= thr)))
+		if (rows(sel) > 0) {
+			comp[i] = &(*comp[i] \ js[sel])
+			for (j = 1; j <= rows(sel); j++) comp[js[sel[j]]] = &(*comp[js[sel[j]]] \ i)
 		}
 	}
 	// initial division: the end points and the middle
@@ -4179,25 +4230,27 @@ real matrix nwp_fdeb(real matrix E, real rowvector par)
 		}
 		np = Pn + 2
 	}
+	// the ties that have compatible ties (only they feel the attraction of other ties)
+	hasc = J(0, 1, .)
+	for (e = 1; e <= m; e++) if (rows(*comp[e]) > 0) hasc = hasc \ e
 	for (cy = 1; cy <= C; cy++) {
 		for (it = 1; it <= Iter; it++) {
+			// spring forces on the inner points of all ties at once (ties of length zero feel none)
+			kPv = (len :> 0) :* K :/ (len :+ (len :== 0)) :/ (Pn + 1)
 			FX = J(m, np, 0)
 			FY = J(m, np, 0)
-			for (e = 1; e <= m; e++) {
-				kP = K / len[e] / (Pn + 1)
-				// spring forces on the inner points
-				FX[e, 2..(np-1)] = (X[e, 1..(np-2)] :- X[e, 2..(np-1)] :+ X[e, 3..np] :- X[e, 2..(np-1)]) :* kP
-				FY[e, 2..(np-1)] = (Y[e, 1..(np-2)] :- Y[e, 2..(np-1)] :+ Y[e, 3..np] :- Y[e, 2..(np-1)]) :* kP
+			FX[., 2..(np-1)] = (X[., 1..(np-2)] :- X[., 2..(np-1)] :+ X[., 3..np] :- X[., 2..(np-1)]) :* kPv
+			FY[., 2..(np-1)] = (Y[., 1..(np-2)] :- Y[., 2..(np-1)] :+ Y[., 3..np] :- Y[., 2..(np-1)]) :* kPv
+			for (o = 1; o <= rows(hasc); o++) {
+				e = hasc[o]
 				ce = *comp[e]
-				if (rows(ce) > 0) {
-					DXm = X[ce, 2..(np-1)] :- X[e, 2..(np-1)]
-					DYm = Y[ce, 2..(np-1)] :- Y[e, 2..(np-1)]
-					DD = sqrt(DXm:^2 + DYm:^2)
-					mk = (abs(DXm) :> eps) :| (abs(DYm) :> eps)
-					DD = DD :+ (1 :- mk)
-					FX[e, 2..(np-1)] = FX[e, 2..(np-1)] + colsum(mk :* DXm :/ DD)
-					FY[e, 2..(np-1)] = FY[e, 2..(np-1)] + colsum(mk :* DYm :/ DD)
-				}
+				DXm = X[ce, 2..(np-1)] :- X[e, 2..(np-1)]
+				DYm = Y[ce, 2..(np-1)] :- Y[e, 2..(np-1)]
+				DD = sqrt(DXm:^2 + DYm:^2)
+				mk = (abs(DXm) :> eps) :| (abs(DYm) :> eps)
+				DD = DD :+ (1 :- mk)
+				FX[e, 2..(np-1)] = FX[e, 2..(np-1)] + colsum(mk :* DXm :/ DD)
+				FY[e, 2..(np-1)] = FY[e, 2..(np-1)] + colsum(mk :* DYm :/ DD)
 			}
 			X = X + S :* FX
 			Y = Y + S :* FY
@@ -4219,6 +4272,16 @@ real matrix nwp_fdeb(real matrix E, real rowvector par)
 		}
 	}
 	return((X, Y))
+}
+
+// the same, vectorised: r0, r1 are the positions (in units of the length of the tie p, from its start) of the projections of
+// the two end points of the other ties; the visibility is 1 - 2 |distance of the middles| / (length of the projection)
+real colvector _nwp_fdeb_visv(real colvector r0, real colvector r1)
+{
+	real colvector dd, v
+	dd = abs(r1 - r0)
+	v = 1 :- abs(1 :- (r0 + r1)) :/ (dd :+ (dd :== 0))
+	return((dd :> 0) :* (v :> 0) :* v)
 }
 
 real scalar _nwp_fdeb_vis(real rowvector p, real rowvector q)
@@ -4255,6 +4318,8 @@ real matrix nwp_bundle_tc(real matrix TC, real matrix Coord, real matrix List, r
 	real scalar m, np, k, s, row
 	real matrix pts
 	external real matrix __nwplot_BP
+	__nwplot_BP = J(0, 6, .)
+	if (rows(List) == 0) return(J(0, 9, .))
 	keep = (undirected ? selectindex(List[.,1] :<= List[.,2]) : (1::rows(List)))
 	m = rows(keep)
 	if (m == 0) return(J(0, 9, .))
