@@ -2996,6 +2996,12 @@ void nwxc_tag(string scalar p, string scalar nm, string rowvector an, string row
 	selfc = 0
 	if (e == 0) return
 	body = substr(p, 1, e - 1)
+	// line breaks and tabs between the attributes (and in a value, as the XML rules for attribute values say) are blanks
+	body = subinstr(subinstr(subinstr(body, char(13) + char(10), " "), char(10), " "), char(13), " ")
+	body = subinstr(body, char(9), " ")
+	if (substr(strtrim(body), -1, 1) == "/") {
+		body = strtrim(body)
+	}
 	if (substr(body, -1, 1) == "/") {
 		selfc = 1
 		body = substr(body, 1, strlen(body) - 1)
@@ -3127,6 +3133,10 @@ void nwxc_finish(string colvector lab, string rowvector an, real rowvector at, s
 		ev = (ev \ ev[r])[ord]
 	}
 	labc = nwxc_clean(lab)
+	if (max(strlen(labc)) > 2045) {
+		st_global("NWIMPORT_error", "a node name is longer than 2045 characters (" + strofreal(max(strlen(labc)), "%18.0g") + "), which a network cannot hold")
+		return
+	}
 	nn = (any(labc :!= lab) | rows(uniqrows(labc)) < rows(labc))
 	__nwimport_xc_lab = labc
 	__nwimport_xc_an = an

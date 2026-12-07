@@ -263,4 +263,20 @@ foreach t in pajek ucinet gml edgelist {
 }
 nwclear
 
+* ---- attributes of a tag on several lines (and with tabs), a node name longer than a variable can hold
+file open `fh' using "`tmp'/ml.graphml", write replace text
+file write `fh' "<graphml>" _n "<graph" _n "  edgedefault=" _char(34) "undirected" _char(34) ">" _n "<node" _n _char(9) "id=" _char(34) "a>b" _char(34) _n "  label=" _char(34) "x>y" _char(34) "/>" _n "<node id='b'" _n "  label='it" _char(34) "s'>" _n "</node>" _n "<edge" _n "  source=" _char(34) "a>b" _char(34) _n "  target='b' />" _n "</graph>" _n "</graphml>" _n
+file close `fh'
+nwimport "`tmp'/ml.graphml", type(graphml) nwclear name(ml)
+unw_defs
+assert `nw_nodename'[1] == "x>y" & `nw_nodename'[2] == "it's"
+edges_of ml
+assert strpos("`edges'", "x>y") > 0 & strpos("`edges'", "it's") > 0
+nwclear
+local long = "x" * 2100
+wf "`tmp'/long.graphml", text(`"<graphml><key id=|l| for=|node| attr.name=|label| attr.type=|string|/><graph edgedefault=|undirected|><node id=|a|><data key=|l|>`long'</data></node><node id=|b|/><edge source=|a| target=|b|/></graph></graphml>"')
+capture nwimport "`tmp'/long.graphml", type(graphml) nwclear name(lg)
+assert _rc != 0
+nwclear
+
 di as result "test_edge_formats: ok"
