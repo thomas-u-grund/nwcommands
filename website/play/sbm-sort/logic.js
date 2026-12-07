@@ -9,8 +9,8 @@
 import { makeGraph, adjacency } from '../src/graph.js';
 
 export const GROUPS = {
-  design: { name: 'Design team', shape: 'circle', color: '#e07a5f' },
-  sales: { name: 'Sales team', shape: 'square', color: '#3f8fb5' },
+  design: { name: 'Design team', shape: 'circle', color: '#f47230' },
+  sales: { name: 'Sales team', shape: 'square', color: '#257de0' },
 };
 
 // The board is shorter than usual: the matrix sits under it.

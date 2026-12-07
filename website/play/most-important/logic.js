@@ -2,9 +2,9 @@
 import { makeGraph, adjacency, betweenness as pairBetweenness, distancesFrom } from '../src/graph.js';
 
 export const GROUPS = {
-  office: { name: 'Office', shape: 'circle', color: '#3f8fb5' },
-  new: { name: 'New starters', shape: 'triangle', color: '#e0a03a' },
-  depot: { name: 'Depot', shape: 'square', color: '#6a9a4c' },
+  office: { name: 'Office', shape: 'circle', color: '#257de0' },
+  new: { name: 'New starters', shape: 'triangle', color: '#f2a600' },
+  depot: { name: 'Depot', shape: 'square', color: '#00b894' },
 };
 
 export const NODES = [

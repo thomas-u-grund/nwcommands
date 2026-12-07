@@ -15,7 +15,7 @@
 import { makeGraph, adjacency, components } from '../src/graph.js';
 
 export const GROUPS = {
-  s: { name: 'Student', shape: 'circle', color: '#b9aed0' },
+  s: { name: 'Student', shape: 'circle', color: '#c8c5cc' },
 };
 
 export const NODES = [

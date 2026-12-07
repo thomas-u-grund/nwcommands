@@ -1,4 +1,4 @@
 /* Marks used only by this exercise. */
 .lg-pick { border: 3px dashed var(--violet); background: transparent; }
 .lg-cross { width: 2em; height: .3em; border-radius: 0; background: repeating-linear-gradient(90deg, var(--stop) 0 6px, transparent 6px 10px); }
-.drawing-cap { margin: .2rem 0 0; text-align: center; font: 700 1.05rem Georgia, serif; }
+.drawing-cap { margin: .2rem 0 0; text-align: center; font-size: 1.05rem; font-weight: 600; }

@@ -16,9 +16,9 @@
 import { makeGraph, adjacency, edgeKey } from '../src/graph.js';
 
 export const GROUPS = {
-  ma: { name: 'Maths', shape: 'circle', color: '#e07a5f' },
-  hi: { name: 'History', shape: 'square', color: '#3f8fb5' },
-  bi: { name: 'Biology', shape: 'diamond', color: '#6a9a4c' },
+  ma: { name: 'Maths', shape: 'circle', color: '#f47230' },
+  hi: { name: 'History', shape: 'square', color: '#257de0' },
+  bi: { name: 'Biology', shape: 'diamond', color: '#00b894' },
 };
 
 export const NODES = [

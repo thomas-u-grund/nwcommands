@@ -12,8 +12,8 @@
 // the sum of the rates of all n(n-1) pairs.
 
 export const GROUPS = {
-  sales: { name: 'Sales team', shape: 'circle', color: '#e07a5f' },
-  design: { name: 'Design team', shape: 'square', color: '#3f8fb5' },
+  sales: { name: 'Sales team', shape: 'circle', color: '#f47230' },
+  design: { name: 'Design team', shape: 'square', color: '#257de0' },
 };
 
 export const NODES = [

@@ -3,12 +3,12 @@
 .edge.w2 { stroke-width: 3.5; }
 .edge.w3 { stroke-width: 5.5; }
 .edge.w4 { stroke-width: 8; }
-.edge.gone { stroke: #9a93a3; stroke-width: 2; stroke-dasharray: 5 7; opacity: .45; }
+.edge.gone { stroke: #a19daa; stroke-width: 2; stroke-dasharray: 5 7; opacity: .45; }
 .th-stats { display: grid; grid-template-columns: auto 1fr; gap: .25rem .8rem; margin: .5rem 0; }
 .th-stats dt { color: var(--muted); }
 .th-stats dd { margin: 0; }
-.th-stats strong { font: 700 1.15rem Georgia, serif; color: var(--violet-dark); }
-.th-lg-num { border: 1.5px solid #b7abc9; background: var(--paper); color: var(--ink); border-radius: 999px; min-width: 1.8em; }
+.th-stats strong { font-size: 1.15rem; font-weight: 700; color: var(--violet-dark); }
+.th-lg-num { border: 1.5px solid #d4d0da; background: var(--paper); color: var(--ink); border-radius: 999px; min-width: 1.8em; }
 .th-lg-gone { width: 2.2em; }
-.th-lg-gone line { stroke: #9a93a3; stroke-width: 3; stroke-dasharray: 5 5; }
+.th-lg-gone line { stroke: #a19daa; stroke-width: 3; stroke-dasharray: 5 5; }
 .lg-tag { border: 1.5px dashed var(--ink); background: var(--paper); color: var(--muted); border-radius: 4px; padding: 0 .3em; font-size: .65rem; }
