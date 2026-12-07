@@ -18,7 +18,8 @@ Last updated 7 December 2026 (nwcommands 3.48.0; the model packages as released 
 |---|---|---|
 | [`nwtpath`](../reference/nwtpath) | Temporal networks (event, snapshot or interval): **time-respecting paths**, forward and backward reachable sets, temporal closeness and betweenness, the earliest path from a node, and tie durations and spells. Fast, in the native plugin. | tsna, networkDynamic |
 | [`nwmultiplex`](../reference/nwmultiplex) | **Multilayer networks**: layer overlap and Jaccard index, multiplex degree and participation, exclusive neighbours, layer correlation, and the aggregated network. | multinet |
-| [`nwplot`](../reference/nwplot) with `layout(stress)`, `arc`, `chord`, `hive` | **Four new layouts**: stress majorization, arc diagram, chord diagram and hive plot. `arcstyle(bundle)` bundles the ties. | graphlayouts, ggraph, edgebundle |
+| [`nwplot`](../reference/nwplot) with `layout(stress)`, `arc`, `chord`, `hive` | **Four new layouts**: stress majorization (`packing(square)` places the components of a network that is not connected in a square), arc diagram, chord diagram and hive plot, with outside labels and axis names. Above 50 nodes the sizes shrink on their own (`autosize`). `arcstyle(bundle)` bundles the ties, in a native kernel: 5,000 ties take about 2 seconds, 21,000 ties about 30 seconds. | graphlayouts, ggraph, edgebundle |
+| Import, export and centrality commands | **Edge-case testing**: GraphML, GEXF, DOT and VNA files, `nwdiffuse` SIR/SIS, `nwprestige`, `nwsummarize, krackhardt`, `nwmultiplex` and `nwtpath` were tested against independent references; errors are fixed, `nwdiffuse` SIR/SIS and `nwprestige` are much faster, and a few results change (see the [release notes](../releases/#nwcommands-3-48-0)). | igraph, sna, tsna, multinet |
 
 ## New in the model packages, December 2026
 

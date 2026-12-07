@@ -97,6 +97,9 @@ These commands were not part of the audit above. The sizes are those named in th
 - `nwmultiplex` holds about 4 K + 8 dense matrices for K layers and stops with r(484) when they would not fit.
 - `nwtpath` runs one earliest-path search for every node in the compiled plugin: a network of 10,000 nodes and 100,000 events takes a few seconds, with betweenness some seconds more.
 - `nwplot` with `layout(kk)` needs the distance between every pair of nodes, so memory and time grow with the square of the number of nodes (`layout(stress)` also works with the distances between all pairs); above a few thousand nodes use `layout(circle)`, `layout(grid)` or `layout(frucht)`. Drawing is refused above about 12,200 nodes.
+- `nwplot` with `layout(stress)` uses the distances between all pairs of nodes (from 100 nodes on a pivot MDS start, as `layout_with_pmds()`): 1,000 nodes take about 8 seconds, 2,000 nodes about 30 seconds, and 5,000 nodes minutes and more than 1 GB of memory; above 2,500 nodes `nwplot` says so before it starts. For many nodes the sizes of nodes, ties and labels shrink on their own (`autosize`, from 50 nodes on, for the layouts stress, arc, chord and hive; `noautosize` switches it off).
+- `nwplot` with `arcstyle(bundle)` runs in the compiled plugin of the core: 5,000 ties take about 2 seconds, 21,000 ties about 30 seconds. Without a plugin for your platform the Mata routine takes 46 seconds for 5,000 ties and about 15 minutes for 21,000 (the time grows with the square of the number of ties).
+- `nwprestige, type(eigrow)`, `nwkcensus`, `nwsummarize, krackhardt` and `nwkatz` (`walks`, `bonpow`) estimate their run time and stop at once with error 484 when it is above two minutes; the option `force` runs them anyway.
 
 ## Faster commands
 

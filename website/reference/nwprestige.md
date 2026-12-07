@@ -20,6 +20,7 @@ gen:erate(newvar)
 [t:ype(type)
 resc:ale
 replace
+force
 silent]
 ```
 
@@ -29,6 +30,7 @@ silent]
 | `t:ype`(*type*) | **domain**, **proximity** (the default), **lin**, **indrow** or **eigrow**; see below |
 | `resc:ale` | divide the scores by their sum, so that they add up to 1 |
 | `replace` | replace an existing variable |
+| `force` | run **type(eigrow)** although the estimated time is above the limit |
 | `silent` | suppress the display of results |
 
 ## Description
@@ -51,7 +53,7 @@ Prestige is the family of measures of the nodes that are reached, where centrali
 
 ## Limits
 
-The calculation uses the dense matrix of the network and its distance matrix (about five *n* x *n* matrices). A network whose dense matrices would need more memory than the limit of the suite (12 GB, about 19,000 nodes) is refused with error 484. For all commands at network sizes of 1,000 to 100,000 nodes see the web page [How large a network can I analyze?](https://nwcommands.org/nwcommands/size-limits/)
+The calculation uses the dense matrix of the network and its distance matrix (about five *n* x *n* matrices). The distances come from one breadth-first search from every node: a network of 5,000 nodes with 10 ties per node takes about 30 seconds (10,000 nodes with 5 ties per node about 80 seconds) with **domain**, **proximity** or **lin**; **eigrow** solves a dense eigenproblem and takes about 25 seconds at 2,000 nodes; above about 5,000 nodes it stops at once with error 484 when the estimated time exceeds the limit of the suite, and option `force` runs it anyway. A network whose dense matrices would need more memory than the limit of the suite (12 GB, about 19,000 nodes) is refused with error 484. For all commands at network sizes of 1,000 to 100,000 nodes see the web page [How large a network can I analyze?](https://nwcommands.org/nwcommands/size-limits/)
 
 ## Examples
 
@@ -87,4 +89,4 @@ The numbers follow `sna::prestige` in R (Butts, 2008, *Journal of Statistical So
 
 ---
 
-*nwcommands version 3.45.0, 5 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.48.0, 7 December 2026* ([check your installed version](nwversion))

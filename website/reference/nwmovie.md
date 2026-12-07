@@ -33,7 +33,7 @@ temporal network - there is no separate option to choose between them.
 | `exp:ort`(*filename*) | write the movie as a video or GIF file without opening the interactive view; the format follows the extension: **.mp4** (H.264 video), **.webm** or **.gif**; see [Remarks](nwmovie) |
 | `replace` | overwrite an existing `export()` file; also write over an `fname()` page that `nwmovie` did not write |
 | `time:out(int)` | with `export()`: seconds to wait for the file; default 600 |
-| `layout`(*[layout](nwplot)*) | **panel mode**: layout algorithm - see [nwplot](nwplot)'s own `layout()`; any value other than the **kk** default disables the per-wave transitioning below and falls back to `fixedlayout`'s one-shared-layout behavior, since only **kk** has a "warm start" to relax from |
+| `layout`(*[layout](nwplot)*) | **panel mode**: layout algorithm - see [nwplot](nwplot)'s own `layout()`; any value other than the **kk** default disables the per-wave transitioning below and falls back to `fixedlayout`'s one-shared-layout behavior, since only **kk** has a "warm start" to relax from. With the layouts **stress**, **arc**, **chord** and **hive** the movie takes the node positions only: its ties are always straight lines, never arcs, curves or bundles |
 | `fixedlayout` | **panel mode**: compute one node layout, on the first network only, and reuse it unchanged for every wave, instead of the default per-wave transitioning layout (see Description below) |
 | `binary` | **panel mode**: passed on to [nwplot](nwplot): ignore the tie values (no value widths, and the layouts of valued networks are those of unvalued networks) |
 | `nosign` | **panel mode**: passed on to [nwplot](nwplot): no sign colours on signed networks |

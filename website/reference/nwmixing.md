@@ -74,7 +74,7 @@ With `index()` or `generate()`, `nwmixing` also calculates indices of the segreg
 
 `generate()` (undirected network) saves the spectral segregation index of Echenique and Fryer (2007): for each group, the subgraph of the nodes of the group is split into connected parts; within a part the ties are weighted by 1 over the degree of the sending node in the whole network, and the index of a node is the leading eigenvalue of this matrix times the node's share of the leading eigenvector, scaled to a mean of 1 within the part. A node with no tie to a node of its group has the index 0; a node with a missing attribute has a missing index.
 
-Ties are present or absent; the values of a valued network are ignored. Missing ties are treated as 0 and their number is shown. Ties from a node to itself are ignored. The indices **freeman**, **gamix** and **orwg** on a directed network count the ties by direction, as `netseg` does.
+Ties are present or absent; the values of a valued network are ignored. Missing ties are treated as 0 and their number is shown. Ties from a node to itself are ignored. The indices **freeman**, **gamix** and **orwg** on a directed network count the ties by direction, as `netseg` does. `index()` and `generate()` need an attribute with at least two groups among the nodes (error 198). A network without any tie between nodes with a non-missing attribute has no mixing table and no E-I index and is refused with error 2000.
 
 ## Saving and exporting the graph
 
@@ -163,4 +163,4 @@ The numbers of `index()` and `generate()` follow `freeman`, `gamix`, `orwg`, `sm
 
 ---
 
-*nwcommands version 3.45.0, 5 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.48.0, 7 December 2026* ([check your installed version](nwversion))

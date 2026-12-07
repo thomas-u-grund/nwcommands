@@ -29,7 +29,7 @@ rep:lace]
 
 | | |
 |---|---|
-| `gen:erate(stub)` | start of the names of the new node variables (required) |
+| `gen:erate(stub)` | start of the names of the new node variables (required unless only `matrix()` is asked for) |
 | `start(#)` | time at which the paths start; default = the first time of the network |
 | `end(#)` | no path leaves a node at this time or later; default = no end |
 | `step:time(#)` | time that passing a tie takes; default = 0 |
@@ -73,7 +73,7 @@ In an undirected network a tie can be used in both directions.
 
 `betweenness` gives temporal betweenness of every node: for each ordered pair of nodes the paths that arrive at the target first and, of these, have the fewest steps are collected; the betweenness is the sum over the pairs of the share of these paths on which the node lies between the ends. Two different ties between the same nodes are two paths. In an undirected network every pair is counted in both directions and the sum is halved. The paths leave a node at the earliest `steptime()` after the previous tie was used, which is why `steptime()` must be larger than 0. The definition applies to ties at single times and is not available for interval networks. The computation takes one pass over the ties for every node: networks of a few thousand nodes and some ten thousand ties take a minute or more.
 
-`duration` adds the total duration of the tie spells of the node, as `tiedDuration()` of tsna (the duration of each spell inside the window is added; an event has duration 0; an open end counts up to the end of the window) and the number of the spells. Of the ties of an undirected network each end gets the spell. The stored results give the total over the network.
+`duration` adds the total duration of the tie spells of the node, as `tiedDuration()` of tsna (the duration of each spell inside the window is added; an event has duration 0; an open end counts up to the end of the window; a tie that ends before it starts is ignored) and the number of the spells. Of the ties of an undirected network each end gets the spell. The stored results give the total over the network.
 
 `matrix(name)` stores the elapsed times of the earliest paths of all pairs (row = start node, column = target node, missing if not reached) in a Stata matrix. The network must not have more nodes than `c(matsize)`.
 
@@ -118,7 +118,7 @@ The earliest arrival times of all pairs:
 
 ## Limits
 
-One earliest path search is run for every node, in compiled code of the plugin of the core, which has to be installed for your platform (see [nwinstall](nwinstall)). A network of 10,000 nodes and 100,000 events takes a few seconds, with betweenness some seconds more; the time grows with the number of nodes times the number of ties. A two-mode network is refused with error 6088 (project it with [nw2project](nw2project) first).
+One earliest path search is run for every node, in compiled code of the plugin of the core, which has to be installed for your platform (see [nwinstall](nwinstall)). A network of 10,000 nodes and 100,000 events takes about ten seconds, with betweenness about half a minute (an interval network more than events); the time grows with the number of nodes times the number of ties. A two-mode network is refused with error 6088 (project it with [nw2project](nw2project) first).
 
 ## Differences from tsna
 

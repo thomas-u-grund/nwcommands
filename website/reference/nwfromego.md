@@ -49,9 +49,9 @@ source is the name of a frame or a file of Stata data.
 
 The data in memory are replaced by one row for each node: the ego nodes first within each ego (with `includeego`), then the alters in the order of *alterid*. The rows keep the variables of the alters; with `egos()` the rows of the egos have the variables of the ego data. A variable of the same name in both is one variable: an ego and an alter are both persons, so `sex` is the sex of the person of the node. Keep a copy of the data if you need them as they were. Variable `_isego` is 1 on the rows of the egos and 0 on the others (with `includeego`).
 
-The node names are `ego`*id* for an ego and `e`*id*`_a`*alterid* for an alter, with characters that are not letters, digits, **_** or **.** replaced by **_**.
+The node names are `ego`*id* for an ego and `e`*id*`_a`*alterid* for an alter, with characters that are not letters, digits, **_** or **.** replaced by **_**. Names that are the same after the replacement (the ids `a b` and `a_b`) get `_1`, `_2`, ... added in the order of the rows.
 
-An ego without alters is a node without ties (with `egos()` the egos of the ego data are all in the network). An alter-alter tie that is given twice, or in both directions in an undirected network, is one tie; if the values differ, the value of the last row counts. A tie of an alter with itself is left out. A tie without a value is left out. It is an error if an alter id occurs twice within an ego, if an id is missing, if an alter-alter tie names an alter that the ego does not have, or if an alter belongs to an ego that is not in the ego data.
+An ego without alters is a node without ties (with `egos()` the egos of the ego data are all in the network). An alter-alter tie that is given twice, or in both directions in an undirected network, is one tie; if the values differ, the value of the last row counts. A tie of an alter with itself is left out. A tie without a value, and a tie with the value 0, is left out. It is an error if an alter id occurs twice within an ego, if an id is missing, if an alter-alter tie names an alter that the ego does not have, or if an alter belongs to an ego that is not in the ego data.
 
 ## The statistics of the egos
 
@@ -129,4 +129,4 @@ Krenz, T., Krivitsky, P., Vacca, R., Bojanowski, M. and Herz, A. (2025). *egor: 
 
 ---
 
-*nwcommands version 3.47.1, 6 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.48.0, 7 December 2026* ([check your installed version](nwversion))

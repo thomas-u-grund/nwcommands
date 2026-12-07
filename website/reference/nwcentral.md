@@ -37,7 +37,7 @@ silent]
 
 `nwcentral` calculates two centrality measures that no other command of the package gives and saves the scores of the nodes as one Stata variable. The definitions and the numbers follow the R packages `sna` and `igraph`. The other classic measures are options of the commands for their family: **harmonic** centrality is an option of [nwcloseness](nwcloseness), **stress** and **load** centrality are options of [nwbetween](nwbetween), and Bonacich power centrality and alpha centrality are given by [nwkatz](nwkatz).
 
-**information**. The information centrality of Stephenson and Zelen (1989), `sna::infocent`: the harmonic mean of the information in all paths from the node, from the matrix *B* with *1 - a_ij* off the diagonal (1 where there is no tie) and 1 + the degree on it; the score is 1 / (C_ii + (T - 2 R_i) / n) with C the inverse of *B*, T its trace, R_i its row sum and n the number of nodes. Nodes without any tie score 0 (as in `sna`), and the matrix is built for the other nodes. A directed network is symmetrized first, with the larger of the two values. The command stops with error 498 when the matrix is singular.
+**information**. The information centrality of Stephenson and Zelen (1989), `sna::infocent`: the harmonic mean of the information in all paths from the node, from the matrix *B* with *1 - a_ij* off the diagonal (1 where there is no tie) and 1 + the degree on it; the score is 1 / (C_ii + (T - 2 R_i) / n) with C the inverse of *B*, T its trace, R_i its row sum and n the number of nodes. Nodes without any tie score 0 (as in `sna`), and the matrix is built for the other nodes. A directed network is symmetrized first, with the larger of the two values. The command stops with error 498 when the matrix is singular, which is the case when the network is not connected (the isolates apart): the information centrality of Stephenson and Zelen is defined for a connected network. Both measures need a network of at least two nodes (error 198).
 
 **subgraph**. The subgraph centrality of Estrada and Rodriguez-Velazquez (2005), `igraph::subgraph_centrality`: the number of closed walks of every length that start and end at the node, each weighted by 1 over the factorial of its length, which is the diagonal of the matrix exponential of the adjacency matrix. A directed network is symmetrized first. A node without ties scores 1.
 
@@ -84,4 +84,4 @@ Stephenson, K. and Zelen, M. (1989). Rethinking centrality: methods and examples
 
 ---
 
-*nwcommands version 3.45.0, 5 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.48.0, 7 December 2026* ([check your installed version](nwversion))

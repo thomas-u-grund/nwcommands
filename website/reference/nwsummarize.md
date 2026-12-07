@@ -22,6 +22,7 @@ matonly
 detail
 krack:hardt
 save(filename[, replace])
+force
 silent
 ]
 ```
@@ -33,6 +34,7 @@ silent
 | `detail` | Calculate additional network measures: reciprocity, transitivity and the centralization measures (their `r()` results are only filled with `detail`); reciprocity is displayed as n/a for an undirected network (the stored `r(reciprocity)` is unchanged) |
 | `krack:hardt` | Calculate Krackhardt's measures of hierarchy: connectedness, hierarchy, efficiency and LUBness (directed network; see below) |
 | `save(`*filename*[`, replace`]`)` | Save the network measures in a Stata data set, one observation per network; an existing file is replaced (with or without `replace`) |
+| `force` | With `krackhardt`: run although the estimated time is above the limit |
 | `silent` | Compute and return results without displaying anything |
 
 ## Description
@@ -65,7 +67,7 @@ A tie counts as present when its value is not 0, so the values of a valued netwo
 
 Counts, minimum, maximum and density of a network held as stored ties are read from the ties: 20,000 nodes need about 0.2 GB.
 
-`krackhardt` uses the dense matrix of the network and its reachability matrix (about five *n* x *n* matrices), and the search for least upper bounds takes time of the order of *n*^4 in the worst case. A network whose dense matrices would need more memory than the limit of the suite (12 GB, about 19,000 nodes) is refused with error 484. For all commands at network sizes of 1,000 to 100,000 nodes see the web page [How large a network can I analyze?](https://nwcommands.org/nwcommands/size-limits/)
+`krackhardt` uses the dense matrix of the network and its reachability matrix (about five *n* x *n* matrices), and the search for least upper bounds takes time of the order of *n*^4 in the worst case, when almost no two nodes reach each other (a pure hierarchy of several thousand nodes); a network of 2,000 nodes with 10 ties per node takes about 5 seconds, one of 5,000 nodes about 30 seconds and one of 10,000 nodes with 5 ties per node about 80 seconds. A sparse directed network has many groups of nodes that reach each other and takes much longer (1,000 nodes with 2 ties per node: 70 seconds, 2,000 nodes: about 20 minutes); the command estimates the time and stops at once with error 484 when it is more than 2 minutes, and option `force` runs it anyway. A network whose dense matrices would need more memory than the limit of the suite (12 GB, about 19,000 nodes) is refused with error 484. For all commands at network sizes of 1,000 to 100,000 nodes see the web page [How large a network can I analyze?](https://nwcommands.org/nwcommands/size-limits/)
 
 ## Examples
 
@@ -175,4 +177,4 @@ The numbers of `krackhardt` follow `sna::connectedness`, `sna::hierarchy`, `sna:
 
 ---
 
-*nwcommands version 3.45.0, 5 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.48.0, 7 December 2026* ([check your installed version](nwversion))
