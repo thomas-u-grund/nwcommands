@@ -31,8 +31,27 @@ network models, from the Stata command line or from dialog boxes.
 
 ## What's new
 
+**Version 3.49 (7 December 2026).** The latest additions to the core:
+
+- **Flows and blocks:** [ribbon diagrams](tutorials/06-visualization/) of flows between groups (`nwplot`, in the style of `circlize` and `migest`) and sociomatrices in block colours (`nwplotmatrix`).
+- **Layouts:** stress, arc, chord and hive layouts for `nwplot`, with edge bundling.
+- **Time and layers:** time-respecting paths in temporal networks (`nwtpath`) and multilayer networks (`nwmultiplex`).
+- **Updates:** `nwupdate` finds and installs new releases (from 3.47.0; older installations update once with `nwinstall, all`).
+
+<div class="home-figs">
+  <figure>
+    <a href="{{ '/tutorials/06-visualization/' | relative_url }}"><img src="{{ '/assets/images/whats-new/wn_ribbons.png' | relative_url }}" alt="Ribbon diagram of flows between groups"></a>
+    <figcaption>A ribbon diagram of flows (<code>layout(chord, ribbons)</code>)</figcaption>
+  </figure>
+  <figure>
+    <a href="{{ '/tutorials/06-visualization/' | relative_url }}"><img src="{{ '/assets/images/whats-new/wn_blocks.png' | relative_url }}" alt="Network coloured by group next to its sociomatrix in block colours"></a>
+    <figcaption>A network and its block-coloured sociomatrix (<code>nwplotmatrix, blockcolor()</code>)</figcaption>
+  </figure>
+</div>
+
+More in the other packages and elsewhere:
+
 - **Models:** valued and temporal ERGMs, Bayesian relational event models, SAOMs with missing data, additive and multiplicative effects models, and more: see [What's new](whats-new/).
-- **Core:** `nwupdate` (from 3.47.0; older installations update once with `nwinstall, all`) finds and installs new releases; new centralities, GraphML and GEXF files, egocentric survey data, epidemics, and new layouts and ribbon diagrams for `nwplot`: see [What's new](whats-new/).
 - **Videos:** [short video tutorials](videos/), from installation to testing hypotheses, and on the statistical models.
 - **Workshops:** two workshops are planned for Sunbelt 2027 in Montreal. To organize one elsewhere, get in touch: see [Teaching and workshops](teaching/).
 - **For readers of the book:** [do-files and an exercise bank](book/).
