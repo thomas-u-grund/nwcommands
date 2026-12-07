@@ -19,6 +19,7 @@ search_exclude: false
 - [NW-2.6.1] [Centrality](#centrality)
 - [NW-2.6.2] [Cohesion, components and subgroups](#cohesion-components-and-subgroups)
 - [NW-2.6.3] [Communities](#communities)
+- [NW-2.6.3] [Paths, flows and ego networks](#paths-flows-and-ego-networks)
 - [NW-2.6.4] [Positions, roles and similarity](#positions-roles-and-similarity)
 - [NW-2.6.5] [Clustering, mixing and balance](#clustering-mixing-and-balance)
 - [NW-2.6.6] [Paths, flows and ego networks](#paths-flows-and-ego-networks)
@@ -147,6 +148,10 @@ search_exclude: false
 - **[nwmodularity](nwmodularity)** --- Score an existing node partition using Newman's modularity
 - **[nwspectral](nwspectral)** --- Graph Laplacian spectral analysis
 
+#### Paths, flows and ego networks
+
+- **[nwkcensus](nwkcensus)** --- Census of the paths and cycles up to a length
+
 #### Positions, roles and similarity
 
 - **[nwbrokerage](nwbrokerage)** --- Gould-Fernandez brokerage roles
@@ -183,7 +188,6 @@ search_exclude: false
 - **[nwegosim](nwegosim)** --- Similarity of ego and alters on a node attribute (homophily of each node)
 - **[nwegotie](nwegotie)** --- Egonet tie composition and valued tie composition
 - **[nwgeodesic](nwgeodesic)** --- Calculate shortest paths between nodes
-- **[nwkcensus](nwkcensus)** --- Census of the paths and cycles up to a length
 - **[nwlambda](nwlambda)** --- Edge (line) connectivity matrix between all node pairs
 - **[nwmatching](nwmatching)** --- Maximum-cardinality bipartite matching
 - **[nwmaxflow](nwmaxflow)** --- Maximum flow and minimum cut between two nodes
@@ -191,6 +195,7 @@ search_exclude: false
 - **[nwpath](nwpath)** --- Paths between nodes
 - **[nwrandomwalk](nwrandomwalk)** --- Mean random-walk hitting time to a target node
 - **[nwreach](nwreach)** --- Reachability network
+- **[nwtpath](nwtpath)** --- Time-respecting paths, reachable sets, temporal closeness and betweenness, and tie durations of a temporal network
 
 #### Statistical tests
 
@@ -206,6 +211,7 @@ search_exclude: false
 
 - **[nwcontext](nwcontext)** --- Create a context variable
 - **[nwdiffuse](nwdiffuse)** --- Diffusion and contagion on a network: exposure, thresholds, adoption curve, hazard data, simulation of diffusion and SIR/SIS epidemics
+- **[nwmultiplex](nwmultiplex)** --- Multilayer networks: layer overlap, correlation, multiplex degree and neighbours, flattening
 - **[nwnode](nwnode)** --- Check whether a node exists in a network
 - **[nwturnover](nwturnover)** --- Tie turnover/stability between two waves of the same network
 - **[nwvalue](nwvalue)** --- Return a tie value
@@ -220,8 +226,8 @@ search_exclude: false
 - **[nwload](nwload)** --- Load a network as Stata variables
 - **[nwnetworktypes](nwnetworktypes)** --- How commands classify binary/directed/weighted/signed/two-mode networks
 - **[nworder](nworder)** --- Reorder the networks in memory
-- **[nwversion](nwversion)** --- Version of nwcommands and of the installed model packages
 - **[nwupdate](nwupdate)** --- What has been released since your installed version
+- **[nwversion](nwversion)** --- Version of nwcommands and of the installed model packages
 
 ### Visualization
 
@@ -258,4 +264,4 @@ The statistical network models are separate packages that need the core. Install
 
 ---
 
-*nwcommands version 3.47.1, 6 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.48.0, 7 December 2026* ([check your installed version](nwversion))

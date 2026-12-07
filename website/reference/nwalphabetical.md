@@ -6,8 +6,169 @@ nav_exclude: true
 search_exclude: false
 ---
 
-# `nwalphabetical`
+# Alphabetical list of network commands
 
----
+- [`animate`](animate) --- Animate graphs
+- [`nw2clustering`](nw2clustering) --- Clustering coefficient (transitivity) of a two-mode network
+- [`nw2degree`](nw2degree) --- Two-mode (bipartite) degree centrality
+- [`nw2fromedge`](nw2fromedge) --- Import two-mode network data from an edge list
+- [`nw2motifs`](nw2motifs) --- Bipartite motifs of a two-mode network
+- [`nw2nested`](nw2nested) --- Nestedness of a two-mode network: NODF and C-score
+- [`nw2project`](nw2project) --- One-mode projection of a two-mode network
+- [`nw2set`](nw2set) --- Declare data to be two-mode network data
+- [`nw2toedge`](nw2toedge) --- Convert a two-mode network to an edge list
+- [`nwaddnodes`](nwaddnodes) --- Add nodes to network
+- [`nwalaam`](https://nwcommands.org/nwalaam/) --- Autologistic actor attribute models (ALAAM): explaining actor outcomes from the network (separate package)
+- [`nwaltergen`](nwaltergen) --- Generate a variable from alter/neighbor attributes
+- [`nwappend`](nwappend) --- Append a network dataset
+- [`nwassortativity`](nwassortativity) --- Newman's assortativity coefficient
+- [`nwattime`](nwattime) --- Static graph view of a temporal network at a given time
+- [`nwbackbone`](nwbackbone) --- Backbone extraction for valued networks and two-mode projections
+- [`nwbalance`](nwbalance) --- Structural balance of a signed network
+- [`nwbetween`](nwbetween) --- Betweenness, stress and load centrality
+- [`nwbridges`](nwbridges) --- Find bridges (ties whose removal disconnects the network)
+- [`nwbrokerage`](nwbrokerage) --- Gould-Fernandez brokerage roles
+- [`nwburt`](nwburt) --- Burt's structural-hole measures
+- [`nwca`](nwca) --- Correspondence analysis of the matrix of a network
+- [`nwcentral`](nwcentral) --- Information and subgraph centrality
+- [`nwclear`](nwclear) --- Clear all networks and variables from memory
+- [`nwclique`](nwclique) --- Maximal clique enumeration
+- [`nwcloseness`](nwcloseness) --- Closeness and harmonic centrality
+- [`nwclustering`](nwclustering) --- Clustering coefficient (transitivity) of a network
+- [`nwcoefplot`](nwcoefplot) --- Coefficient plot of network model results
+- [`nwcohesion`](nwcohesion) --- Moody-White structural cohesion hierarchy
+- [`nwcollapse`](nwcollapse) --- Collapse a network
+- [`nwcommunity`](nwcommunity) --- Detect communities: Louvain, Leiden, Infomap, label propagation
+- [`nwcompare`](nwcompare) --- Compare the fit statistics of stored network models
+- [`nwcomponents`](nwcomponents) --- Network components and the largest component
+- [`nwcompressobs`](nwcompressobs) --- Drop observations that no network needs
+- [`nwconcor`](nwconcor) --- CONCOR structural-equivalence blockmodel
+- [`nwconstraint`](nwconstraint) --- Burt's constraint
+- [`nwcontext`](nwcontext) --- Create a context variable
+- [`nwcoreperiphery`](nwcoreperiphery) --- Discrete core-periphery detection
+- [`nwcorrelate`](nwcorrelate) --- Correlate networks and variables
+- [`nwcug`](nwcug) --- Conditional Uniform Graph (CUG) test
+- [`nwcurrent`](nwcurrent) --- Report and set current network
+- [`nwdegree`](nwdegree) --- Degree centrality and distribution
+- [`nwdendrogram`](nwdendrogram) --- Plot a wheel dendrogram
+- [`nwdichotomize`](nwdichotomize) --- Dichotomize a network at a threshold
+- [`nwdiffuse`](nwdiffuse) --- Diffusion and contagion on a network: exposure, thresholds, adoption curve, hazard data, simulation of diffusion and SIR/SIS epidemics
+- [`nwdissimilar`](nwdissimilar) --- Generate node dissimilarities
+- [`nwdrop`](nwdrop) --- Drop networks or nodes
+- [`nwdropnodes`](nwdropnodes) --- Drop nodes from a network
+- [`nwds`](nwds) --- List the networks in memory (like ds)
+- [`nwduplicate`](nwduplicate) --- Duplicate a network
+- [`nwdyadprob`](nwdyadprob) --- Generate a network based on tie probabilities
+- [`nwdyads`](nwdyads) --- Dyad census
+- [`nwdynam`](https://nwcommands.org/nwdynam/) --- Dynamic network actor models (DyNAM): choice and rate models for event sequences (separate package)
+- [`nwego`](nwego) --- Ego-network size and density
+- [`nwegocomp`](nwegocomp) --- Composition of the ego networks by a node attribute
+- [`nwegoplot`](nwegoplot) --- Draw the ego network of one node, ego in the center
+- [`nwegorecip`](nwegorecip) --- Reciprocity of the ties of each node
+- [`nwegosim`](nwegosim) --- Similarity of ego and alters on a node attribute (homophily of each node)
+- [`nwegotie`](nwegotie) --- Egonet tie composition and valued tie composition
+- [`nwergm`](https://nwcommands.org/nwergm/) --- Exponential random graph models (ERGM) for cross-sectional networks (separate package)
+- [`nwevcent`](nwevcent) --- Eigenvector centrality
+- [`nwexpand`](nwexpand) --- Expand a variable to a network
+- [`nwexport`](nwexport) --- Export a network as a Pajek, UCINET, GML, GraphML, GEXF, DOT, VNA or edge list file
+- [`nwfactions`](nwfactions) --- Partition nodes into a specified number of cohesive factions
+- [`nwfromedge`](nwfromedge) --- Import network data from an edge list
+- [`nwfromego`](nwfromego) --- Network of egocentric survey data: ego, alter and alter-alter tables
+- [`nwgen`](nwgen) --- Generate variables or networks with network functions (like egen)
+- [`nwgenerate`](nwgenerate) --- Generate a network from a function or a network expression
+- [`nwgenvar`](nwgenvar) --- Generate variables or networks with network functions (like egen)
+- [`nwgeodesic`](nwgeodesic) --- Calculate shortest paths between nodes
+- [`nwhierarchy`](nwhierarchy) --- Hierarchical clustering of nodes (role/position analysis)
+- [`nwhits`](nwhits) --- Hubs and authorities
+- [`nwhomophily`](nwhomophily) --- Generate a homophily network
+- [`nwimport`](nwimport) --- Import a network from a Pajek, UCINET, GML, GraphML, GEXF, VNA or edge list file
+- [`nwinduced`](nwinduced) --- Induced, endogenous and exogenous centrality
+- [`nwinstall`](nwinstall) --- Install the dialogs, menus and the model packages
+- [`nwissymmetric`](nwissymmetric) --- Check whether a network is symmetric
+- [`nwkatz`](nwkatz) --- Katz and Bonacich power centrality
+- [`nwkcensus`](nwkcensus) --- Census of the paths and cycles up to a length
+- [`nwkcomponents`](nwkcomponents) --- Maximal k-component enumeration
+- [`nwkcore`](nwkcore) --- k-core decomposition
+- [`nwkeep`](nwkeep) --- Keep networks or nodes
+- [`nwkeepnodes`](nwkeepnodes) --- Keep nodes of a network
+- [`nwkplex`](nwkplex) --- Maximal k-plex enumeration
+- [`nwlambda`](nwlambda) --- Edge (line) connectivity matrix between all node pairs
+- [`nwlattice`](nwlattice) --- Generate a lattice network
+- [`nwload`](nwload) --- Load a network as Stata variables
+- [`nwlsm`](https://nwcommands.org/nwlsm/) --- Latent space models for networks (Hoff, Raftery and Handcock) (separate package)
+- [`nwmatching`](nwmatching) --- Maximum-cardinality bipartite matching
+- [`nwmaxflow`](nwmaxflow) --- Maximum flow and minimum cut between two nodes
+- [`nwmds`](nwmds) --- Classical multidimensional scaling of the matrix of a network
+- [`nwmixing`](nwmixing) --- E-I index and mixing table for a categorical node attribute
+- [`nwmodularity`](nwmodularity) --- Score an existing node partition using Newman's modularity
+- [`nwmotifs`](nwmotifs) --- 4-node undirected motif/graphlet census
+- [`nwmovie`](nwmovie) --- Interactive, animated network movie (panel waves or a relational-event timeline)
+- [`nwmoviexy`](nwmoviexy) --- Animate a sequence of networks (alias for nwmovie)
+- [`nwmultiplex`](nwmultiplex) --- Multilayer networks: layer overlap, correlation, multiplex degree and neighbours, flattening
+- [`nwname`](nwname) --- Obtain and change meta-information of a network
+- [`nwnclan`](nwnclan) --- Maximal n-clan enumeration
+- [`nwnclique`](nwnclique) --- Maximal n-clique enumeration
+- [`nwneighbor`](nwneighbor) --- Extract the network neighbors of a node
+- [`nwnetworkdata`](nwnetworkdata) --- Import the networks of the networkdata collection (R package by David Schoch) from GitHub
+- [`nwnode`](nwnode) --- Check whether a node exists in a network
+- [`nwnoderename`](nwnoderename) --- Rename a single node in a network
+- [`nworder`](nworder) --- Reorder the networks in memory
+- [`nwpagerank`](nwpagerank) --- PageRank centrality
+- [`nwpath`](nwpath) --- Paths between nodes
+- [`nwpermute`](nwpermute) --- Generate a permutation of a network
+- [`nwplot`](nwplot) --- Plot a network
+- [`nwplotmatrix`](nwplotmatrix) --- Plot a network as sociomatrix
+- [`nwpncent`](nwpncent) --- PN centrality of signed networks
+- [`nwpref`](nwpref) --- Generate a preferential-attachment network
+- [`nwpreserve`](nwpreserve) --- Preserve and restore network data
+- [`nwprestige`](nwprestige) --- Prestige: influence domain and proximity prestige
+- [`nwproject`](nwproject) --- One-mode projection of a two-mode network (alias for nw2project)
+- [`nwqap`](nwqap) --- Multivariate QAP regression
+- [`nwrandom`](nwrandom) --- Generate a random network
+- [`nwrandomwalk`](nwrandomwalk) --- Mean random-walk hitting time to a target node
+- [`nwreach`](nwreach) --- Reachability network
+- [`nwrecode`](nwrecode) --- Recode a network
+- [`nwregular`](nwregular) --- Classes of regularly equivalent nodes
+- [`nwrem`](https://nwcommands.org/nwrem/) --- Relational event models (REM) for timed interaction events (separate package)
+- [`nwrename`](nwrename) --- Rename a network
+- [`nwreplace`](nwreplace) --- Replace a network
+- [`nwreplacemat`](nwreplacemat) --- Replace network with Stata or Mata matrix
+- [`nwrestore`](nwrestore) --- Restore network data previously preserved
+- [`nwring`](nwring) --- Generate a ring-lattice network
+- [`nwsaom`](https://nwcommands.org/nwsaom/) --- Stochastic actor-oriented models (SAOM): network and behavior dynamics between observed waves (separate package)
+- [`nwsave`](nwsave) --- Save network data in a file
+- [`nwsbm`](https://nwcommands.org/nwsbm/) --- Stochastic block models (SBM, latent block models) for one-mode and two-mode networks (separate package)
+- [`nwset`](nwset) --- Declare data to be network data
+- [`nwshared`](nwshared) --- Number of shared neighbors of all pairs of nodes, as a network
+- [`nwsimilar`](nwsimilar) --- Generate node similarities
+- [`nwsimindex`](nwsimindex) --- Common-neighbor similarity indices between all node pairs
+- [`nwsimmelian`](nwsimmelian) --- Simmelian ties
+- [`nwsmall`](nwsmall) --- Generate a small-world network
+- [`nwspectral`](nwspectral) --- Graph Laplacian spectral analysis
+- [`nwspmatrix`](nwspmatrix) --- Spatial weighting matrix from a network, for {cmd:spregress}
+- [`nwstack`](nwstack) --- Stack several networks into one block-diagonal network
+- [`nwsubset`](nwsubset) --- Subset the nodes of a network
+- [`nwsummarize`](nwsummarize) --- Summarize a network
+- [`nwsym`](nwsym) --- Symmetrize a network
+- [`nwsymmetrize`](nwsymmetrize) --- Symmetrize a network (alias for nwsym)
+- [`nwsync`](nwsync) --- Synchronize a network with Stata variables
+- [`nwtabulate`](nwtabulate) --- One-way table of dyads
+- [`nwtoedge`](nwtoedge) --- Convert a network to an edge list
+- [`nwtomata`](nwtomata) --- Return the adjacency matrix of a network
+- [`nwtomatafast`](nwtomatafast) --- Return a link to the adjacency matrix of a network
+- [`nwtostata`](nwtostata) --- Copy a Mata matrix into Stata variables
+- [`nwtpath`](nwtpath) --- Time-respecting paths, reachable sets, temporal closeness and betweenness, and tie durations of a temporal network
+- [`nwtranspose`](nwtranspose) --- Transpose a network
+- [`nwtriads`](nwtriads) --- Triad census of a network
+- [`nwturnover`](nwturnover) --- Tie turnover/stability between two waves of the same network
+- [`nwunab`](nwunab) --- Unabbreviate network list
+- [`nwupdate`](nwupdate) --- What has been released since your installed version
+- [`nwuse`](nwuse) --- Load a Stata network dataset
+- [`nwutility`](nwutility) --- Utility scores of Jackson and Wolinsky (1996)
+- [`nwvalidate`](nwvalidate) --- Validate a network name
+- [`nwvalidvars`](nwvalidvars) --- Validate Stata variables for a network
+- [`nwvalue`](nwvalue) --- Return a tie value
+- [`nwversion`](nwversion) --- Version of nwcommands and of the installed model packages
+- [`nwwebuse`](nwwebuse) --- Load network data over the web
 
-*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.48.0, 7 December 2026* ([check your installed version](nwversion))
