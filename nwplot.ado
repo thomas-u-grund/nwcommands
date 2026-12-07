@@ -20,7 +20,7 @@ program nwplot, rclass
 	}
 	local 0_original = `"`0'"'
 	local layout = ""
-	syntax [anything(name=netname)][if/] [in/], [ ignorelgc lab  labelopt(string) _layoutfunction(string) arrows edgesize(string) EDGESIZERAW ASPECTratio(string) components(string) arcstyle(string) arcbend(string) arcsplines(integer 10) BUNDLEopt(string) nodexy(varlist numeric min=2 max=2) edgeforeground(string) GENerate(string) colorpalette(string) edgecolorpalette(string) edgepatternpalette(string) symbolpalette(string) lineopt(string) scatteropt(string) legendopt(string) size(string) color(string) symbol(string) edgecolor(string) label(varname) nodefactor(string) sizebin(string) edgefactor(string) arrowfactor(string) arrowgap(string) arrowbarbfactor(string) layout(string) iterations(integer 1000) scheme(string) EXPORT(string) replace EXPORTOPT(string) interactive PICTOgrams(string) IMPORTCOORDS(string) EDGEIMPORT(string) movieexport(string) fname(string) NOOpen force binary nosign BASEmap(string asis) * ]
+	syntax [anything(name=netname)][if/] [in/], [ ignorelgc lab  labelopt(string) _layoutfunction(string) arrows edgesize(string) EDGESIZERAW ASPECTratio(string) components(string) arcstyle(string) arcbend(string) arcsplines(integer 10) BUNDLEopt(string) nodexy(varlist numeric min=2 max=2) edgeforeground(string) GENerate(string) colorpalette(string) edgecolorpalette(string) edgepatternpalette(string) symbolpalette(string) lineopt(string) scatteropt(string) legendopt(string) size(string) color(string) symbol(string) edgecolor(string) label(varname) nodefactor(string) sizebin(string) edgefactor(string) arrowfactor(string) arrowgap(string) arrowbarbfactor(string) layout(string) iterations(integer 1000) scheme(string) EXPORT(string) replace EXPORTOPT(string) interactive PICTOgrams(string) IMPORTCOORDS(string) EDGEIMPORT(string) movieexport(string) fname(string) NOOpen force binary nosign BASEmap(string asis) selfloops LAYers(string) * ]
 	// interactive/importcoords()/edgeimport() must ALSO be declared here
 	// (not just in the real parse at line ~449) even though this parse is
 	// otherwise a throwaway used only to extract layout() for re-parsing
@@ -84,9 +84,27 @@ program nwplot, rclass
 	}
 	
 	local 0 = `"`0_original'"'
-	syntax [anything(name=netname)][if/] [in/], [ lab  labelopt(string) _layoutfunction(string) arrows edgesize(string) EDGESIZERAW ASPECTratio(string) components(string) arcstyle(string) arcbend(string) arcsplines(integer 10) BUNDLEopt(string) nodexy(varlist numeric min=2 max=2) edgeforeground(string) GENerate(string) colorpalette(string) edgecolorpalette(string) edgepatternpalette(string) symbolpalette(string) lineopt(string) scatteropt(string) legendopt(string) size(string) color(string) symbol(string) edgecolor(string) label(varname) nodefactor(string) sizebin(string) edgefactor(string) arrowfactor(string) arrowgap(string) arrowbarbfactor(string) layout(string) iterations(integer -1) scheme(string) EXPORT(string) replace EXPORTOPT(string) interactive PICTOgrams(string) IMPORTCOORDS(string) EDGEIMPORT(string) movieexport(string) fname(string) NOOpen force binary nosign BASEmap(string asis) * ]
+	syntax [anything(name=netname)][if/] [in/], [ lab  labelopt(string) _layoutfunction(string) arrows edgesize(string) EDGESIZERAW ASPECTratio(string) components(string) arcstyle(string) arcbend(string) arcsplines(integer 10) BUNDLEopt(string) nodexy(varlist numeric min=2 max=2) edgeforeground(string) GENerate(string) colorpalette(string) edgecolorpalette(string) edgepatternpalette(string) symbolpalette(string) lineopt(string) scatteropt(string) legendopt(string) size(string) color(string) symbol(string) edgecolor(string) label(varname) nodefactor(string) sizebin(string) edgefactor(string) arrowfactor(string) arrowgap(string) arrowbarbfactor(string) layout(string) iterations(integer -1) scheme(string) EXPORT(string) replace EXPORTOPT(string) interactive PICTOgrams(string) IMPORTCOORDS(string) EDGEIMPORT(string) movieexport(string) fname(string) NOOpen force binary nosign BASEmap(string asis) selfloops LAYers(string) * ]
 	// iterations() given to nwplot itself; layout(..., iterations()) takes precedence, the default is 1000
 	local __nwp_top_iter = `iterations'
+	// selfloops: _nwsyntax overwrites the macro of that name, so keep the choice under another name
+	local __nwp_loops "`selfloops'"
+	local __nwp_layers `"`layers'"'
+	local __nwp_nlayers : word count `__nwp_layers'
+	if `__nwp_nlayers' > 0 {
+		if "`interactive'" != "" {
+			di "{err}{p 0 0 2}option {bf:layers()} cannot be combined with option {bf:interactive}: the interactive view draws one network.{p_end}"
+			exit 198
+		}
+		if `"`edgecolor'"' != "" {
+			di "{err}{p 0 0 2}option {bf:layers()} cannot be combined with {bf:edgecolor()}: every layer has a colour of its own.{p_end}"
+			exit 198
+		}
+	}
+	if "`__nwp_loops'" != "" & "`interactive'" != "" {
+		di "{err}{p 0 0 2}option {bf:selfloops} cannot be combined with option {bf:interactive}: the interactive view draws no self-loops.{p_end}"
+		exit 198
+	}
 
 	// syntax names the macro of an option noXXX XXX
 	local nosign "`nosign'`sign'"
@@ -225,6 +243,42 @@ program nwplot, rclass
 		local netname "`__nwptmp'_if"
 	}
 	_nwsyntax `netname', max(1)
+
+	// layers(): the other networks drawn on the layout of the first; checked here, cut to the same nodes as the first
+	local __nwp_layernames ""
+	local __nwp_layerorig ""
+	if `__nwp_nlayers' > 0 {
+		local __nwp_k = 0
+		foreach __nwp_l of local __nwp_layers {
+			local ++__nwp_k
+			_nwsyntax `__nwp_l', max(1) nocurrent other(other)
+			if `othernodes' != `nodes' & "`in'`ifmaster'" == "" {
+				di "{err}{it:network} {bf:`__nwp_l'} needs to be of the same size as {it:network} {bf:`netname'}"
+				exit 6056
+			}
+			if "`otherlabs'" != "`labs'" & "`force'" == "" & "`in'`ifmaster'" == "" {
+				di "{err}{p 0 0 2}{it:network} {bf:`__nwp_l'} has different labels than {it:network} {bf:`netname'}; use option {bf:force}{p_end}"
+				exit 6056
+			}
+			local __nwp_layerorig "`__nwp_layerorig' `othernetname'"
+			local __nwp_ldir_`__nwp_k' "`otherdirected'"
+			local __nwp_lname = trim("`othernetname'")
+			if "`in'" != "" | "`ifmaster'" != "" {
+				capture nwdrop `__nwptmp'_layer`__nwp_k'
+				nwduplicate `__nwp_lname', name(`__nwptmp'_layer`__nwp_k')
+				if "`in'" != "" nwkeep `__nwptmp'_layer`__nwp_k' in `in'
+				if "`ifmaster'" != "" nwdrop `__nwptmp'_layer`__nwp_k' if (!(`if'))
+				local __nwp_lname "`__nwptmp'_layer`__nwp_k'"
+				_nwsyntax `__nwp_lname', max(1) nocurrent other(other)
+				if `othernodes' != `nodes' {
+					di "{err}{it:network} {bf:`othernetname'} needs to be of the same size as {it:network} {bf:`netname'}"
+					exit 6056
+				}
+			}
+			local __nwp_layernames "`__nwp_layernames' `__nwp_lname'"
+		}
+		_nwsyntax `netname', max(1)
+	}
 
 	// interactive/importcoords() companion (nwedit_template.html). The
 	// node-edit CSV importcoords() reads back is validated and captured
@@ -475,6 +529,18 @@ program nwplot, rclass
 		if "`layout'" == "arc" di "{txt}{p 0 0 2}(note: with layout(arc) all nodes stand on one line, so the bundled ties run along the line and cannot be seen; leave out arcstyle(bundle) for arcs, or bundle on layout(stress), layout(circle) or layout(chord)){p_end}"
 	}
 	if inlist("`layout'", "arc", "chord", "hive") & !inlist("`arcstyle'", "straight", "bundle") local __nwp_geom "`layout'"
+	if `__nwp_nlayers' > 0 & (`__nwp_bundle' | inlist("`layout'", "arc", "chord", "hive")) {
+		di "{err}{p 0 0 2}option {bf:layers()} cannot be combined with {bf:arcstyle(bundle)} or layout(arc), layout(chord) and layout(hive).{p_end}"
+		exit 198
+	}
+	if "`__nwp_loops'" != "" & (`__nwp_bundle' | inlist("`layout'", "arc", "chord", "hive")) {
+		di "{err}{p 0 0 2}option {bf:selfloops} cannot be combined with {bf:arcstyle(bundle)} or layout(arc), layout(chord) and layout(hive).{p_end}"
+		exit 198
+	}
+	if `__nwp_nlayers' > 0 & "`__nwp_loops'" != "" {
+		di "{err}{p 0 0 2}options {bf:layers()} and {bf:selfloops} cannot be combined.{p_end}"
+		exit 198
+	}
 
 
 	// Automatic rescaling of the marks for many nodes (on by default for stress, arc, chord and hive, off for the other layouts;
@@ -523,12 +589,17 @@ program nwplot, rclass
 	
 	local dolabel  = ("`label'" !="")
 
-	if "`directed'" == "false" & "`arcstyle'" == "automatic" & "`__nwp_geom'" == "" {
+	if "`directed'" == "false" & "`arcstyle'" == "automatic" & "`__nwp_geom'" == "" & `__nwp_nlayers' == 0 {
 		local arcstyle = "straight"
 	}
 
 	if "`directed'" == "true" {
 		local arrows = "arrows"
+	}
+	// layers(): arrowheads on the ties of directed layers only
+	local __nwp_da0 = ("`arrows'" != "")
+	forvalues __nwp_k = 1/`__nwp_nlayers' {
+		if "`__nwp_ldir_`__nwp_k''" == "true" local arrows = "arrows"
 	}
 	if "`arrows'" != "" {
 		local pc "pcarrow"
@@ -951,7 +1022,7 @@ program nwplot, rclass
 		local edgesize "`netname'"
 		local edgesize_options ", legendoff"
 	}
-	if "`valued'" == "true" & "`nosign'" == "" & "`edgecolor'" == "" & `__nwp_minval' < 0 {
+	if "`valued'" == "true" & "`nosign'" == "" & "`edgecolor'" == "" & `__nwp_minval' < 0 & `__nwp_nlayers' == 0 {
 		local __nwp_autosign 1
 		capture nwdrop `__nwptmp'_sign
 		qui nwduplicate `netname', name(`__nwptmp'_sign)
@@ -1133,6 +1204,26 @@ program nwplot, rclass
 	}
 	else {
 		local edgecolorkeys = ""	
+	}
+
+	// layers(): the first network is layer 1 (colour group 1), the networks of layers() follow (groups 2, 3, ...);
+	// the legend names the layers; the other layers' matrices are read here
+	if `__nwp_nlayers' > 0 {
+		mata: __nwplot_edgecolormat = J(`nodes',`nodes',1)
+		local edgecolorkeys "1"
+		local edgecolorlabels `"label(`=`keysused' + 1' "`masternetname'")"'
+		local edgecolororder "`=`keysused' + 1'"
+		local __nwp_k = 0
+		foreach __nwp_l of local __nwp_layernames {
+			local ++__nwp_k
+			nwtomata `__nwp_l', mat(__nwplot_layer`__nwp_k')
+			local edgecolorkeys "`edgecolorkeys' `=`__nwp_k' + 1'"
+			local edgecolororder "`edgecolororder' `=`keysused' + `__nwp_k' + 1'"
+			local __nwp_lorig : word `__nwp_k' of `__nwp_layerorig'
+			local edgecolorlabels `"`edgecolorlabels' label(`=`keysused' + `__nwp_k' + 1' "`__nwp_lorig'")"'
+		}
+		local keysused = `keysused' + `__nwp_nlayers' + 1
+		if "`legendopt'" == "" local legendopt "position(6) rows(1)"
 	}
 
 	////////////////////
@@ -1618,7 +1709,17 @@ program nwplot, rclass
 	
 	
 	// Obtain tie coordinates
-	mata: __nwplot_TC = getTieCoordinates(__nwplot_Coord,__nwplot_nsize,NumElist(__nwplot_plotmat), __nwplot_edgecolormat, __nwplot_edgesizemat, `nodefactor', `doarrows', `arrowgap')
+	if `__nwp_nlayers' > 0 | "`__nwp_loops'" != "" mata: __nwplot_Coord0 = __nwplot_Coord
+	mata: __nwplot_TC = getTieCoordinates(__nwplot_Coord,__nwplot_nsize,NumElist(__nwplot_plotmat), __nwplot_edgecolormat, __nwplot_edgesizemat, `nodefactor', `=cond(`__nwp_nlayers' > 0, `__nwp_da0', `doarrows')', `arrowgap')
+	// layers(): the ties of the other networks, on the same node coordinates (getTieCoordinates() rescales its Coord argument)
+	forvalues __nwp_k = 1/`__nwp_nlayers' {
+		// the width of a tie follows its own value when the first network's widths follow the tie values; otherwise the plain width
+		if `__nwp_autoes' mata: __nwplot_Le = editmissing(__nwplot_layer`__nwp_k', 1)
+		else mata: __nwplot_Le = J(`nodes', `nodes', 1)
+		mata: __nwplot_Lc = __nwplot_Coord0
+		mata: __nwplot_TC = __nwplot_TC \ getTieCoordinates(__nwplot_Lc, __nwplot_nsize, NumElist(__nwplot_layer`__nwp_k'), J(`nodes', `nodes', `__nwp_k' + 1), __nwplot_Le, `nodefactor', ("`__nwp_ldir_`__nwp_k''" == "true"), `arrowgap')
+	}
+	if `__nwp_nlayers' > 0 capture mata: mata drop __nwplot_Lc __nwplot_Le __nwplot_layer*
 	if `__nwp_bundle' {
 		di "{txt}Bundling edges..."
 		mata: __nwplot_TC = nwp_bundle_tc(__nwplot_TC, __nwplot_Coord, NumElist(__nwplot_plotmat), ("`directed'" != "true"), (`__nwp_bpar'), `__nwp_bscale')
@@ -1711,12 +1812,32 @@ program nwplot, rclass
 	qui gen straight =  1 - recip
 	qui replace straight = 0 if "`arcstyle'" == "curved"
 	qui replace straight = 1 if "`arcstyle'" == "straight"
+	// layers(): the ties of the first network keep their way of drawing (an undirected network straight), the ties of
+	// every other layer are curved, each layer by an amount of its own (bend = a flat curve for a large value)
+	qui gen double __nwp_bend = `arcbend'
+	if `__nwp_nlayers' > 0 {
+		if "`arcstyle'" == "automatic" {
+			if "`directed'" != "true" qui replace straight = 1 if edgecolor == 1
+			qui replace straight = 0 if edgecolor > 1 & edgecolor < .
+		}
+		// the height of the arc of layer k + 1 (in units of the tie length): 1.5 * k times the height of the default arc
+		local __nwp_h0 = sqrt(`arcbend'^2 + 0.25) - `arcbend'
+		forvalues __nwp_k = 1/`__nwp_nlayers' {
+			local __nwp_h = `__nwp_h0' * 1.5 * `__nwp_k'
+			qui replace __nwp_bend = (0.25 - `__nwp_h'^2) / (2 * `__nwp_h') if edgecolor == `__nwp_k' + 1
+		}
+	}
 	qui gen arrow = straight
 	if `__nwp_bundle' qui replace arrow = __nwp_blast
 	// sign colours with a dashed line: an undirected tie is in the list twice ((i,j) and (j,i)); two dashed lines with
 	// opposite phases look solid, so every undirected tie is drawn once
 	qui gen byte __nwp_drawonce = 1
 	if `__nwp_autosign' & "`directed'" != "true" & !`__nwp_bundle' qui replace __nwp_drawonce = (sx < ex) | (sx == ex & sy <= ey)
+	// layers(): a tie of an undirected layer is drawn once (the two directions would be two mirrored curves)
+	if "`directed'" != "true" & `__nwp_nlayers' > 0 qui replace __nwp_drawonce = (sx < ex) | (sx == ex & sy <= ey) if edgecolor == 1
+	forvalues __nwp_k = 1/`__nwp_nlayers' {
+		if "`__nwp_ldir_`__nwp_k''" != "true" qui replace __nwp_drawonce = (sx < ex) | (sx == ex & sy <= ey) if edgecolor == `__nwp_k' + 1
+	}
 	
 	if "`__nwp_geom'" != "" {
 		// arc diagram, chord diagram, hive plot: ties as curves (a tie of an undirected network once)
@@ -1735,9 +1856,33 @@ program nwplot, rclass
 	else if ("`arcstyle'" != "straight" & !`__nwp_bundle'){
 		di "{txt}Generating splines..."
 		//save raw.dta, replace
-		qui nwplotsplines, unbend(straight) arrow(arrow) x1(sx) y1(sy) x2(ex) y2(ey) bend(`arcbend') splines(`arcsplines')
+		qui nwplotsplines, unbend(straight) arrow(arrow) x1(sx) y1(sy) x2(ex) y2(ey) bend(`=cond(`__nwp_nlayers' > 0, "__nwp_bend", "`arcbend'")') splines(`arcsplines')
 	}
 	
+	// layers(): no arrowhead on the ties of an undirected layer (the first network's ties, when it is undirected, included)
+	if `__nwp_nlayers' > 0 {
+		if "`directed'" != "true" qui replace arrow = 0 if edgecolor == 1
+		forvalues __nwp_k = 1/`__nwp_nlayers' {
+			if "`__nwp_ldir_`__nwp_k''" != "true" qui replace arrow = 0 if edgecolor == `__nwp_k' + 1
+		}
+	}
+	// selfloops: a loop at every node with a tie to itself, as a polygon of short segments (straight, drawn like any tie:
+	// width, colour, pattern by the value; an arrowhead on the last segment of a directed loop)
+	if "`__nwp_loops'" != "" {
+		mata: __nwplot_LP = nwp_loops(__nwplot_plotmat, __nwplot_Coord0, __nwplot_nsize, __nwplot_edgecolormat, __nwplot_edgesizemat, `nodefactor', `doarrows', `arrowgap', ("`edgecolor'" == "" ? 0 : 1), 24)
+		mata: st_numscalar("r(nloop)", rows(__nwplot_LP))
+		if r(nloop) > 0 {
+			local __nwp_n0 = _N
+			qui set obs `=`__nwp_n0' + r(nloop)'
+			mata: st_store((`__nwp_n0' + 1 :: `__nwp_n0' + rows(__nwplot_LP)), ("sx", "sy", "ex", "ey", "value", "edgecolor", "edgesize", "arrow"), __nwplot_LP)
+			qui replace recip = 0 in `=`__nwp_n0' + 1'/l
+			qui replace straight = 1 in `=`__nwp_n0' + 1'/l
+			qui replace __nwp_drawonce = 1 in `=`__nwp_n0' + 1'/l
+		}
+		capture mata: mata drop __nwplot_LP
+	}
+	capture mata: mata drop __nwplot_Coord0
+
 	// all ties of a hive plot may be left out: keep one row per node
 	if _N < `nodes' qui set obs `nodes'
 	// hive plot: the axes, from the centre circle to the outermost node of the axis
@@ -2912,6 +3057,7 @@ end
 
 capture mata: mata drop fruchtrein()
 capture mata: mata drop getTieCoordinates()
+capture mata: mata drop nwp_loops()
 capture mata: mata drop _nwedit_expandundirected()
 capture mata: mata drop _nwplot_binedgecolor()
 mata:
@@ -2964,6 +3110,51 @@ void _nwplot_binedgecolor(real scalar nb)
 	__nwplot_edgecolormat = b
 	st_local("_ecbin_keys", strtrim(keys))
 }
+// selfloops: the polygons of the loops, one row per segment: start x, y, end x, y, tie value, colour group, width value,
+// arrow marker (1 on the last segment). P: the network (the diagonal holds the loops), Coord0: node coordinates in layout
+// units, EC/ES: colour and width matrices as for getTieCoordinates(); defec: the colour group of a tie without colour value.
+// The loop is a circle beside the node, on the side away from the centre of the picture, cut off where it meets the node.
+real matrix nwp_loops(real matrix P, real matrix Coord0, real colvector nsize, real matrix EC, real matrix ES,
+	real scalar sizefactor, real scalar doarrows, real scalar arrowgap, real scalar defec, real scalar nseg)
+{
+	real matrix C, L
+	real colvector idx
+	real rowvector cen, u
+	real scalar k, i, j, R, Re, rl, c, phi, ds, de, a0, a1, t0, t1, nrm, v, ec, es
+	C = (Coord0 :* 100) :* 0.9 :+ 5
+	cen = mean(C)
+	idx = selectindex((diagonal(P) :!= 0) :& (diagonal(P) :< .))
+	L = J(rows(idx) * nseg, 8, .)
+	for (k = 1; k <= rows(idx); k++) {
+		i = idx[k]
+		v = P[i, i]
+		u = C[i, .] - cen
+		nrm = sqrt(u[1]^2 + u[2]^2)
+		if (nrm < 1e-9) u = (0, 1)
+		else u = u / nrm
+		R = nsize[i] * sizefactor
+		Re = (doarrows ? R + arrowgap : R)
+		rl = 3 + 0.8 * R
+		c = R + 0.55 * rl
+		phi = atan2(-u[2], -u[1])
+		ds = acos(max((-1, min((1, (rl^2 + c^2 - R^2) / (2 * rl * c))))))
+		de = acos(max((-1, min((1, (rl^2 + c^2 - Re^2) / (2 * rl * c))))))
+		a0 = phi + ds
+		a1 = phi + 2 * pi() - de
+		ec = EC[i, i]
+		if (ec >= .) ec = defec
+		es = ES[i, i]
+		if (es >= .) es = 1
+		for (j = 1; j <= nseg; j++) {
+			t0 = a0 + (a1 - a0) * (j - 1) / nseg
+			t1 = a0 + (a1 - a0) * j / nseg
+			L[(k - 1) * nseg + j, .] = (C[i, 1] + c * u[1] + rl * cos(t0), C[i, 2] + c * u[2] + rl * sin(t0),
+				C[i, 1] + c * u[1] + rl * cos(t1), C[i, 2] + c * u[2] + rl * sin(t1), v, ec, es, (j == nseg))
+		}
+	}
+	return(L)
+}
+
 real matrix function getTieCoordinates(
 	real matrix Coord, real matrix size, real matrix List, real matrix EColMat, real matrix ESizMat, real scalar sizefactor, real scalar doarrows, real scalar arrowgap)
 {
