@@ -19,10 +19,16 @@ The current version of each package and every release, newest first. Each entry 
 | **nwdynam** | 1.12.0 | 6 December 2026 | [all releases of nwdynam](https://github.com/thomas-u-grund/nwdynam/releases) | [nwdynam](../nwdynam/) |
 | **nwrem** | 1.8.0 | 6 December 2026 | [all releases of nwrem](https://github.com/thomas-u-grund/nwrem/releases) | [nwrem](../nwrem/) |
 | **nwalaam** | 1.5.0 | 6 December 2026 | [all releases of nwalaam](https://github.com/thomas-u-grund/nwalaam/releases) | [nwalaam](../nwalaam/) |
-| **nwlsm** | 1.1.1 | 6 December 2026 | [all releases of nwlsm](https://github.com/thomas-u-grund/nwlsm/releases) | [nwlsm](../nwlsm/) |
+| **nwlsm** | 1.2.0 | 8 December 2026 | [all releases of nwlsm](https://github.com/thomas-u-grund/nwlsm/releases) | [nwlsm](../nwlsm/) |
 | **nwsbm** | 1.3.0 | 7 December 2026 | [all releases of nwsbm](https://github.com/thomas-u-grund/nwsbm/releases) | [nwsbm](../nwsbm/) |
 
 ## All releases
+
+<a id="nwlsm-1-2-0"></a>
+
+### 8 December 2026: nwlsm 1.2.0
+
+**nwlsm 1.2.0** ([release notes](https://github.com/thomas-u-grund/nwlsm/releases/tag/v1.2.0)): closes gaps to `latentnet` and adds the covariate terms of `ergm`. **Results that change:** with `clusters()` the options `zvar()` and `zdf()` were accepted but ignored; they now act on the variances of the cluster positions. Every other call that worked in 1.1.1 gives the same results for the same data and seed (a fixed-seed comparison of 13 models differs in no digit). New: the cluster hyperparameters of `latentnet` (`clmeanvar()`, `clpk()` and the multipliers `zvarmul()`, `zdfmul()`, `clmeanvarmul()`, `clpkmul()`); `clusters()` up to 12 groups (was 6); the dyad-independent covariate terms of `ergm` (`nodefactor()`, `nodeifactor()`, `nodeofactor()`, `nodematchdiff()`, `nodemix()`, `absdiffcat()`, `absdiff()` with `abspow()`, `diff()`, `diffdir()`, `diffsign()`, `smalldiff()`, `attrcov()`, `dyadcov()` for undirected networks, `hamming()`, and `levels()` and `keep()` for `nodematch()`), whose design matrices equal those of `latentnet`; the squared Euclidean distance as latent term (`euclidean2`); and the prior mean and variance of single coefficients (`priormean()`, `priorvar()`, `noadjustvar`, stored in `e(prior_beta)`). `nwlsm` now offers 11 of the 14 model terms that `latentnet` documents, seven of them in full, and 17 of the 32 dyad-independent covariate terms of `ergm`. `nwame` stops with a message when a valued network has no observed dyad. The compiled plugin changed: install the package again.
 
 <a id="nwcommands-3-50-0"></a>
 

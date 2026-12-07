@@ -46,21 +46,21 @@ A latent space is a summary of the network, not a measurement of anything. The p
 
 | | |
 |---|---|
-| Model | latent space model of the ties of a network: Euclidean distance or bilinear inner product, with edge covariates, in one to ten dimensions |
+| Model | latent space model of the ties of a network: Euclidean distance, squared Euclidean distance (`euclidean2`) or bilinear inner product, with edge covariates, in one to ten dimensions |
 | Networks | undirected and directed, one-mode and two-mode, binary; valued networks through `family(poisson)`, `family(binomial)` (with the number of trials) and `family(normal)`; missing ties are left out of the likelihood |
-| Covariates and priors | edge covariates; node-variable effects `nodecov()`, `nodeocov()`, `nodeicov()` and `nodematch()` (the ergm terms) and `absdiff()`; prior options `betavar()`, `zvar()`, `zdf()` as in latentnet |
+| Covariates and priors | edge covariates; the dyad-independent covariate terms of ergm (`nodecov()`, `nodeocov()`, `nodeicov()`, `nodefactor()`, `nodeifactor()`, `nodeofactor()`, `nodematch()` with `levels()` and `keep()`, `nodematchdiff()`, `nodemix()`, `absdiff()`, `absdiffcat()`, `diff()`, `diffdir()`, `diffsign()`, `smalldiff()`, `attrcov()`, `dyadcov()` for undirected networks, `hamming()`), 17 of the 32 that ergm documents; prior options `betavar()`, `priormean()`, `priorvar()`, `noadjustvar`, `zvar()`, `zdf()` as in latentnet |
 | Random effects | sender, receiver and sociality effects of every actor, with latentnet's priors |
-| Clusters | `clusters(#)`: latent clusters (a mixture of spherical normals for the positions), 2 to 6 groups, with memberships and cluster means |
+| Clusters | `clusters(#)`: latent clusters (a mixture of spherical normals for the positions), 2 to 12 groups, with memberships and cluster means; the hyperparameters of latentnet's `euclidean(d, G)` (`zvar()`, `zdf()`, `clmeanvar()`, `clpk()` and their multipliers) |
 | Additive and multiplicative effects | `nwame`, after `ame` and `ame_rep` of the R package `amen`: sender and receiver effects, multiplicative effects and dyad correlation for normal, tobit, binary, ordinal, censored binary, fixed rank nomination and row rank likelihood networks, symmetric and replicated networks, and a Poisson family for counts (amen has none). Checked against amen 1.4.5 in 21 models (every family except tobit and Poisson); tobit by recovery of simulated parameters, Poisson by an exact grid posterior and recovery |
 | Social influence | `influence()`: tie model and outcome model fitted jointly, after Sweet and Adhikari (2020), with `estat influence`; `nwlsmhier` fits the influence model to several networks with partial pooling of the coefficients (no counterpart in R; checked against the exact posterior of a normal hierarchical model and by simulation) |
 | Estimation | maximum likelihood (`mle`) or MCMC in a compiled plugin (macOS, Linux, Windows); several chains in parallel threads (`chains()`, `threads()`) with the same results for any number of threads |
 | Positions | the minimum Kullback-Leibler positions of latentnet, with posterior mean distances and tie probabilities |
 | After the fit | `estat positions`, `estat mcmcdiag` (effective sample size, Geweke, Gelman-Rubin), `estat clusters`, `estat predict`, `estat gof` (also the statistics of amen's `gofstats()`, `gof(amen)`), `estat ppcheck`, `estat influence`, `estat bic`; `nwlsmplot`, `nwlsmselect` (BIC for several numbers of clusters, and with `cv()` k-fold cross-validation of held-out dyads); dialog boxes |
-| Agreement with latentnet | posterior means of the coefficients, log likelihoods, distance matrices and goodness-of-fit statistics agree with `latentnet` 2.12.0 within Monte Carlo error on the test networks (Sampson's monks, random networks, planted clusters, valued networks) |
+| Agreement with latentnet | posterior means of the coefficients, log likelihoods, distance matrices and goodness-of-fit statistics agree with `latentnet` 2.12.0 within Monte Carlo error on the test networks (Sampson's monks, random networks, planted clusters, valued networks); the design matrices of the covariate terms equal those of latentnet exactly. Of the 14 model terms that latentnet documents, 11 are available, seven of them in full; all four families (Bernoulli, binomial, Poisson, normal) are fitted |
 | Recovery | on simulated networks with planted positions and coefficients, the coefficients and the distances are recovered; for the influence model, 95% posterior intervals of the influence effect covered the true value in 90 to 100 percent of the replications in three simulation scenarios |
 | Engine | a compiled plugin for the sampler; there is no slower fallback |
 | Speed | See [Speed compared with latentnet](speed/) |
-| Version | 1.1.1 (6 December 2026) |
+| Version | 1.2.0 (8 December 2026) |
 | License | GNU General Public License, version 3 |
 
 ## What is not implemented
@@ -68,6 +68,7 @@ A latent space is a summary of the network, not a measurement of anything. The p
 - A latent space (distance) model for several networks at once (`nwame` fits replicated networks with additive and multiplicative effects), a susceptibility indicator, several outcome waves, and binary or count outcomes in the influence model.
 - The influence model differs from the paper in a few places: the intercept of the tie model is estimated instead of being fixed, and the outcome coefficients and the error variance are updated by Gibbs steps rather than random-walk steps. The help file lists the deviations.
 - Goodness of fit for valued networks beyond the distribution of the values.
+- Of the covariate terms of ergm: `density`, `meandeg` and `asymmetric`, `dyadcov` for directed networks (it depends on the reverse tie), the two-mode terms and self-loop terms. Of the 14 model terms that latentnet documents, three are not offered; `euclidean2` cannot be combined with `bilinear` or `influence()`.
 - Dynamic networks. A two-mode network is fitted without sender and receiver effects, node-variable effects and the simulation-based checks.
 - A version below 1.0 is a young package: use it alongside `latentnet` where the result matters, and report what you find.
 
