@@ -1,9 +1,9 @@
 /* Local additions for "Compared with what?": curved ties, the histogram of random networks. */
-.edge.cw-plain { stroke: #4a4256; stroke-width: 3; }
+.edge.cw-plain { stroke: #55525c; stroke-width: 3; }
 .cw-buttons { display: flex; flex-wrap: wrap; gap: .35rem; }
 .cw-histo { margin: .5rem 0 0; }
 .cw-histo svg { width: 100%; height: auto; display: block; }
-.cw-bar { fill: #cdbff0; stroke: #8a76c4; stroke-width: 1; }
+.cw-bar { fill: #d9c2fb; stroke: #7f15f3; stroke-width: 1; }
 .cw-bar.cw-hi { fill: var(--violet-dark); stroke: var(--violet-dark); }
 .cw-axis { stroke: var(--ink); stroke-width: 1.5; }
 .cw-tick { font-size: 11px; fill: var(--muted); text-anchor: middle; }

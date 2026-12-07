@@ -3,7 +3,7 @@
 .simwrap { overflow-x: auto; }
 table.sim { width: auto; border-collapse: collapse; font-size: .72rem; margin: .3rem 0 0; }
 table.sim th, table.sim td { padding: .2rem .25rem; text-align: center; min-width: 2.3rem; border: 1px solid #e4dcef; }
-table.sim th { font-weight: 600; background: var(--paper-2, #f6f2fb); }
+table.sim th { font-weight: 600; background: var(--paper-2, #f5f6fa); }
 table.sim th[scope="row"] { text-align: left; }
 table.sim th.hi { color: var(--violet-dark, #4b2a86); }
 table.sim td { background: rgb(107 70 193 / calc(var(--v, 0) * 0.75)); }

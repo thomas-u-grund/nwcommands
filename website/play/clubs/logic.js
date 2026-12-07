@@ -2,8 +2,8 @@
 import { edgeKey } from '../src/graph.js';
 
 export const GROUPS = {
-  student: { name: 'Student', shape: 'circle', color: '#e07a5f' },
-  club: { name: 'Club', shape: 'square', color: '#3f8fb5' },
+  student: { name: 'Student', shape: 'circle', color: '#f47230' },
+  club: { name: 'Club', shape: 'square', color: '#257de0' },
 };
 
 // Students 1–9, clubs 10–14. Positions keep every line clear of the nodes it does not join.

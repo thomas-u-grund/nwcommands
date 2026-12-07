@@ -9,10 +9,10 @@
 import { makeGraph, adjacency, edgeKey } from '../src/graph.js';
 
 export const GROUPS = {
-  coach: { name: 'Coach', shape: 'triangle', color: '#e0a03a' },
-  mon: { name: 'Monday crew', shape: 'circle', color: '#e07a5f' },
-  wed: { name: 'Wednesday crew', shape: 'square', color: '#3f8fb5' },
-  fri: { name: 'Friday crew', shape: 'diamond', color: '#6a9a4c' },
+  coach: { name: 'Coach', shape: 'triangle', color: '#f2a600' },
+  mon: { name: 'Monday crew', shape: 'circle', color: '#f47230' },
+  wed: { name: 'Wednesday crew', shape: 'square', color: '#257de0' },
+  fri: { name: 'Friday crew', shape: 'diamond', color: '#00b894' },
 };
 
 // In each crew of four, everyone is friends except the two newest members (the first and third

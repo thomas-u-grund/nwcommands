@@ -2,9 +2,9 @@
 import { makeGraph, adjacency, betweenness } from '../src/graph.js';
 
 export const GROUPS = {
-  choir: { name: 'Choir', shape: 'circle', color: '#e07a5f' },
-  band: { name: 'Band', shape: 'square', color: '#3f8fb5' },
-  crew: { name: 'Stage crew', shape: 'triangle', color: '#e0a03a' },
+  choir: { name: 'Choir', shape: 'circle', color: '#f47230' },
+  band: { name: 'Band', shape: 'square', color: '#257de0' },
+  crew: { name: 'Stage crew', shape: 'triangle', color: '#f2a600' },
 };
 
 export const NODES = [

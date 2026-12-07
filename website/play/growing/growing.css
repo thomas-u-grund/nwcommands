@@ -1,6 +1,6 @@
 /* Local additions for "How did it grow?": rules, guesses, degree charts, replay marks. */
-.edge.gr-plain { stroke: #4a4256; stroke-width: 3; }
-.edge.gr-dropped { stroke: #9a93a3; stroke-width: 3; stroke-dasharray: 6 7; }
+.edge.gr-plain { stroke: #55525c; stroke-width: 3; }
+.edge.gr-dropped { stroke: #a19daa; stroke-width: 3; stroke-dasharray: 6 7; }
 .gr-rules dt { font-weight: 700; color: var(--violet-dark); margin-top: .35rem; }
 .gr-rules dd { margin: 0; font-size: .9rem; }
 .gr-guess { margin: .35rem 0; }
@@ -8,7 +8,7 @@
 .gr-chart { width: 100%; height: auto; display: block; }
 .gr-minis { display: flex; gap: .4rem; margin: .4rem 0; }
 .gr-minis figure { flex: 1; margin: 0; text-align: center; font-weight: 700; font-size: .85rem; }
-.gr-bar { fill: #cdbff0; stroke: var(--violet-dark); stroke-width: 1; }
+.gr-bar { fill: #d9c2fb; stroke: var(--violet-dark); stroke-width: 1; }
 .gr-axis { stroke: var(--ink); stroke-width: 1.5; }
 .gr-tick { font-size: 11px; fill: var(--muted); text-anchor: middle; }
 .gr-small .gr-tick { font-size: 10px; }

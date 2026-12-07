@@ -2,9 +2,9 @@
 import { makeGraph, adjacency } from '../src/graph.js';
 
 export const GROUPS = {
-  f1: { name: 'Floor 1', shape: 'circle', color: '#e07a5f' },
-  f2: { name: 'Floor 2', shape: 'square', color: '#3f8fb5' },
-  f3: { name: 'Floor 3', shape: 'diamond', color: '#6a9a4c' },
+  f1: { name: 'Floor 1', shape: 'circle', color: '#f47230' },
+  f2: { name: 'Floor 2', shape: 'square', color: '#257de0' },
+  f3: { name: 'Floor 3', shape: 'diamond', color: '#00b894' },
 };
 
 export const NODES = [

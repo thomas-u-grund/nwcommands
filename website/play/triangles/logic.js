@@ -11,9 +11,9 @@
 import { makeGraph, adjacency, edgeKey } from '../src/graph.js';
 
 export const GROUPS = {
-  a: { name: 'Course A', shape: 'circle', color: '#e07a5f' },
-  b: { name: 'Course B', shape: 'square', color: '#3f8fb5' },
-  s: { name: 'Flatmates', shape: 'diamond', color: '#6a9a4c' },
+  a: { name: 'Course A', shape: 'circle', color: '#f47230' },
+  b: { name: 'Course B', shape: 'square', color: '#257de0' },
+  s: { name: 'Flatmates', shape: 'diamond', color: '#00b894' },
 };
 
 // ---------- Part 1: who becomes friends next? ----------

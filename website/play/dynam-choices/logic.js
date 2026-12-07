@@ -14,9 +14,9 @@
 // The coefficients are example values: the estimates of nwdynam Tutorial 1 (company emails), rounded.
 
 export const GROUPS = {
-  sales: { name: 'Sales', shape: 'circle', color: '#e07a5f' },
-  design: { name: 'Design', shape: 'square', color: '#3f8fb5' },
-  lead: { name: 'Team lead', shape: 'diamond', color: '#8e6cc9' },
+  sales: { name: 'Sales', shape: 'circle', color: '#f47230' },
+  design: { name: 'Design', shape: 'square', color: '#257de0' },
+  lead: { name: 'Team lead', shape: 'diamond', color: '#ee7fac' },
 };
 
 export const NODES = [

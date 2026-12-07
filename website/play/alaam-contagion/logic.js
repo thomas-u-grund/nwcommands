@@ -15,7 +15,7 @@
 import { makeGraph, adjacency } from '../src/graph.js';
 
 export const GROUPS = {
-  y11: { name: 'Class 11A', shape: 'circle', color: '#9a8fc4' },
+  y11: { name: 'Class 11A', shape: 'circle', color: '#ee7fac' },
 };
 
 export const NODES = [
