@@ -6,7 +6,9 @@ versions follow [Semantic Versioning](https://semver.org/). The model families h
 
 ## [Unreleased]
 
-**Summary.** Four new layouts for `nwplot`, after the R packages `graphlayouts` and `ggraph`: a stress layout, an arc diagram, a chord diagram and a hive plot. Purely additive: no existing layout, option or result changes. The Mata library is unchanged, so the model packages need no rebuild.
+## [3.48.0] - 2026-12-07
+
+**Summary.** Two new commands and four new layouts. `nwtpath` describes temporal networks (time-respecting paths, reachable sets, temporal closeness and betweenness, tie durations; checked against the R package tsna) and runs in the native plugin (generation 14, so install the package again with `nwinstall`). `nwmultiplex` measures multilayer networks (overlap, multiplex degree, exclusive neighbours, layer correlation, aggregated network; checked against multinet). `nwplot` has the layouts stress, arc, chord and hive and edge bundling (after graphlayouts, ggraph and edgebundle). Purely additive: no existing command, option or result changes. The Mata library is unchanged, so the model packages need no rebuild.
 
 ### Added
 

@@ -2,8 +2,8 @@ v 3
 d nwcommands-dlg. Social Network Analysis Using Stata - Dialog Boxes (part 2)
 d Thomas U. Grund, RWTH Aachen University, www.grund.co.uk
 d email: thomas.u.grund@gmail.com
-d Distribution-Date: 06dec2026
-d Version: 3.47.1
+d Distribution-Date: 07dec2026
+d Version: 3.48.0
 f nwspmatrix.dlg
 f nw_edges_size.dlg
 f nwcontext.dlg
@@ -16,6 +16,7 @@ f nwreplace.dlg
 f nwbalance.dlg
 f nwsubset.dlg
 f nwaltergen.dlg
+f nwtpath.dlg
 f nwmixing.dlg
 f nwburt.dlg
 f nwpreserve.dlg
