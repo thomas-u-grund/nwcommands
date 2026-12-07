@@ -101,6 +101,7 @@
 {p2col:{bf:{help nwmotifs }}}4-node undirected motif/graphlet census{p_end}
 {p2col:{bf:{help nwmovie }}}Interactive, animated network movie (panel waves or a relational-event timeline){p_end}
 {p2col:{bf:{help nwmoviexy }}}Animate a sequence of networks (alias for nwmovie){p_end}
+{p2col:{bf:{help nwmultiplex }}}Multilayer networks: layer overlap, correlation, multiplex degree and neighbours, flattening{p_end}
 {p2col:{bf:{help nwname }}}Obtain and change meta-information of a network{p_end}
 {p2col:{bf:{help nwnclan }}}Maximal n-clan enumeration{p_end}
 {p2col:{bf:{help nwnclique }}}Maximal n-clique enumeration{p_end}

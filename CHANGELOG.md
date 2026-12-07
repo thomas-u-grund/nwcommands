@@ -4,6 +4,12 @@ All notable changes to the nwcommands core package. The format follows [Keep a C
 versions follow [Semantic Versioning](https://semver.org/). The model families have their own packages and changelogs
 (`nwsaom`, `nwergm`, `nwdynam`, `nwrem`, `nwalaam`, `nwsbm`, `nwlsm`).
 
+## [Unreleased]
+
+### Added
+
+- New command `nwmultiplex` for multilayer (multiplex) networks, where the layers are the networks of a network list (same nodes, same direction). `nwmultiplex overlap` gives the shared ties, the Jaccard index and the simple matching coefficient of every pair of layers, and the ties in the union and the intersection of the layers; `correlate` the Pearson correlation of the layers over the pairs of nodes; `degree` the degree in each layer, the overlapping (summed) degree and the multiplex participation coefficient; `neighbors` the multiplex neighbourhood, connective redundancy, and the exclusive neighbours, relevance and exclusive relevance of each layer; `flatten` the aggregated network (union, intersection, at least k layers, number of layers, sum of the values). Two-mode layers are supported by `overlap`, `correlate` and `flatten`. The Mata library is unchanged. The numbers agree with computations on `igraph` and `sna` objects in R (the R packages multinet, multiplex and manynet themselves were not available for the comparison).
+
 ## [3.47.1] - 2026-12-06
 
 **Summary.** A patch for `nwinstall, buildplugin`. Nothing else changes, and no results change.
