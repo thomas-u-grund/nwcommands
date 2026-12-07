@@ -19,6 +19,7 @@ MONTHS = {m: i for i, m in enumerate(["January", "February", "March", "April", "
 def clean(t):
     t = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", t)      # links
     t = t.replace("`", "").replace("**", "").replace("|", "/")
+    t = t.replace('"', "'")                              # nwupdate before 3.48 cuts a summary at the first double quote
     t = re.sub(r"\s+", " ", t).strip()
     return t
 
