@@ -31,9 +31,10 @@ network models, from the Stata command line or from dialog boxes.
 
 ## What's new
 
-**Version 3.49 (7 December 2026).** The latest additions to the core:
+**Version 3.50 (8 December 2026).** The latest additions to the core:
 
 - **Flows and blocks:** [ribbon diagrams](tutorials/06-visualization/) of flows between groups (`nwplot`, in the style of `circlize` and `migest`) and sociomatrices in block colours (`nwplotmatrix`).
+- **Merging nodes:** `nwcollapse, label()` names the merged nodes by a node variable.
 - **Layouts:** stress, arc, chord and hive layouts for `nwplot`, with edge bundling.
 - **Time and layers:** time-respecting paths in temporal networks (`nwtpath`) and multilayer networks (`nwmultiplex`).
 - **Updates:** `nwupdate` finds and installs new releases (from 3.47.0; older installations update once with `nwinstall, all`).

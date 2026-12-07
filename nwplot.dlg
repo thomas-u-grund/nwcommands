@@ -110,6 +110,9 @@ BEGIN
   SPINNER sp_dig1 125 140 50 ., label("dig1") default(1) nomemory
   TEXT    tx_factor2 175 140 5	., label(".") 		
   SPINNER sp_dig2 180 140 50 ., label("dig2") default(0) nomemory
+  TEXT    tx_auto	55	180	100	., label("Automatic sizes:")
+  COMBOBOX cb_auto	160	180	100	., dropdownlist contents(autosizelist)
+  TEXT    tx_autonote	55	205	360	., label("Shrinks nodes, ties, arrows and labels above 50 nodes (layouts stress, arc, chord, hive: on by default).")
 END
 
 DIALOG edges, tabtitle("Edges/Arrows")
@@ -141,6 +144,8 @@ BEGIN
   SPINNER sp_bend2 120 185 35 ., label("bend2") default(0) nomemory 
   TEXT    tx_splines 30 210	48	., label("Splines:") 		
   SPINNER sp_splines 80 210 60 ., label("bend1") default(10) nomemory
+  TEXT    tx_bundle 30 235	48	., label("Bundle:")
+  EDIT    ed_bundle 80 235 120 ., label("bundleopt") nomemory
   TEXT    tx_arrow1 250 160	78	., label("Arrow factor:") 		
   SPINNER sp_arrow1 330 160 35 ., label("arrow1") default(1) nomemory
   TEXT    tx_arrow2 365 160 5	., label(".") 		
@@ -170,6 +175,7 @@ BEGIN
   EDIT ed_edgecolorpalette 140 175 200 ., nomem option(edgecolorpalette)
   TEXT tx_scheme 30 200 100 ., label("Overall scheme:")
   EDIT ed_scheme 140 200 200 ., nomem option(scheme)
+  TEXT tx_rgbnote 30 218 390 ., label("Colors are separated by spaces; three numbers with commas (102,194,165) are an RGB color.")
 END
 
 DIALOG interactive, tabtitle("Interactive")
@@ -209,9 +215,104 @@ END
 SCRIPT POSTINIT
 BEGIN
 	script intOff
+	script ribOff
 	script layoutsub_off
 	script exportOff
 	main.cb_layout.forceselchange
+END
+
+DIALOG lopt, tabtitle("Layout options")
+BEGIN
+  GROUPBOX gb_lo1 10 5 420 95, label("Arc, chord, hive and stress layouts (see the layout chosen on the Network tab)")
+  TEXT tx_sort 20 25 125 ., label("Order nodes by (sort):")
+  VARNAME vr_sort 150 25 110 ., label("SortVar")
+  TEXT tx_axes 20 50 125 ., label("Hive axes (axes):")
+  VARNAME vr_axes 150 50 110 ., label("AxesVar")
+  CHECKBOX cx_alllabels 280 25 140 ., label("All labels (alllabels)")
+  CHECKBOX cx_sameaxis 280 50 140 ., label("Ties on one axis (sameaxis)")
+  CHECKBOX cx_packsq 20 75 400 ., label("Stress: place the components in a square (packing(square))")
+  GROUPBOX gb_rib 10 105 420 190, label("Ribbon diagram (layout chord)")
+  CHECKBOX cx_ribbons 20 123 300 ., label("Draw the ribbon diagram of flows (ribbons)") onclickon(script ribOn) onclickoff(script ribOff)
+  TEXT tx_group 20 148 125 ., label("Group nodes by (group):")
+  VARNAME vr_group 150 148 110 ., label("GroupVar")
+  TEXT tx_rcol 270 148 70 ., label("Colour by:")
+  COMBOBOX cb_rcol 340 148 80 ., dropdownlist contents(ribcolorlist)
+  TEXT tx_gap 20 172 125 ., label("Gap between groups:")
+  EDIT ed_gap 150 172 50 ., nomemory
+  TEXT tx_sgap 210 172 80 ., label("Segment gap:")
+  EDIT ed_sgap 295 172 50 ., nomemory
+  TEXT tx_minflow 20 196 125 ., label("Smallest flow (minflow):")
+  EDIT ed_minflow 150 196 50 ., nomemory
+  TEXT tx_ralpha 210 196 80 ., label("Opacity (0-1):")
+  EDIT ed_ralpha 295 196 50 ., nomemory
+  TEXT tx_dir 20 220 125 ., label("Direction (direction):")
+  COMBOBOX cb_dir 150 220 80 ., dropdownlist contents(ribdirlist)
+  TEXT tx_ring 240 220 100 ., label("Ring width:")
+  EDIT ed_ring 340 220 50 ., nomemory
+  TEXT tx_start 20 244 125 ., label("Start angle (start):")
+  EDIT ed_start 150 244 50 ., nomemory
+  TEXT tx_rpal 240 244 100 ., label("Palette:")
+  COMBOBOX cb_rpal 340 244 80 ., dropdownlist contents(ribpalettelist)
+  CHECKBOX cx_sortflow 20 268 100 ., label("sortflow")
+  CHECKBOX cx_outer 125 268 100 ., label("outertrack")
+  CHECKBOX cx_noshades 230 268 90 ., label("noshades")
+  CHECKBOX cx_nogl 325 268 100 ., label("nogrouplabels")
+END
+
+SCRIPT ribOff
+BEGIN
+	lopt.tx_group.disable
+	lopt.vr_group.disable
+	lopt.tx_rcol.disable
+	lopt.cb_rcol.disable
+	lopt.tx_gap.disable
+	lopt.ed_gap.disable
+	lopt.tx_sgap.disable
+	lopt.ed_sgap.disable
+	lopt.tx_minflow.disable
+	lopt.ed_minflow.disable
+	lopt.tx_ralpha.disable
+	lopt.ed_ralpha.disable
+	lopt.tx_dir.disable
+	lopt.cb_dir.disable
+	lopt.tx_ring.disable
+	lopt.ed_ring.disable
+	lopt.tx_start.disable
+	lopt.ed_start.disable
+	lopt.tx_rpal.disable
+	lopt.cb_rpal.disable
+	lopt.cx_sortflow.disable
+	lopt.cx_outer.disable
+	lopt.cx_noshades.disable
+	lopt.cx_nogl.disable
+END
+
+SCRIPT ribOn
+BEGIN
+	lopt.tx_group.enable
+	lopt.vr_group.enable
+	lopt.tx_rcol.enable
+	lopt.cb_rcol.enable
+	lopt.tx_gap.enable
+	lopt.ed_gap.enable
+	lopt.tx_sgap.enable
+	lopt.ed_sgap.enable
+	lopt.tx_minflow.enable
+	lopt.ed_minflow.enable
+	lopt.tx_ralpha.enable
+	lopt.ed_ralpha.enable
+	lopt.tx_dir.enable
+	lopt.cb_dir.enable
+	lopt.tx_ring.enable
+	lopt.ed_ring.enable
+	lopt.tx_start.enable
+	lopt.ed_start.enable
+	lopt.tx_rpal.enable
+	lopt.cb_rpal.enable
+	lopt.cx_sortflow.enable
+	lopt.cx_outer.enable
+	lopt.cx_noshades.enable
+	lopt.cx_nogl.enable
 END
 
 DIALOG more, tabtitle("More options")
@@ -265,6 +366,7 @@ BEGIN
 	stress
 	arc
 	chord
+	hive
 END
 
 LIST layoutstyle_actions
@@ -280,6 +382,7 @@ BEGIN
 	script layoutsub_off
 	script layoutsub_bipartite
 	script layoutsub_mds
+	script layoutsub_off
 	script layoutsub_off
 	script layoutsub_off
 END
@@ -346,6 +449,41 @@ BEGIN
 	automatic
 	curved
 	straight
+	bundle
+END
+
+LIST autosizelist
+BEGIN
+	default
+	autosize
+	noautosize
+END
+
+LIST ribcolorlist
+BEGIN
+	" "
+	origin
+	target
+	group
+END
+
+LIST ribdirlist
+BEGIN
+	" "
+	offset
+	arrows
+	none
+END
+
+LIST ribpalettelist
+BEGIN
+	" "
+	abel
+	set1
+	set2
+	dark2
+	paired
+	tab10
 END
 
 PROGRAM initialize
@@ -416,6 +554,7 @@ BEGIN
 		put " " /program nodes_outputSymbol
 		put " " /program nodes_outputSize
 		put " " /program nodes_outputFactor
+		put " " /program nodes_outputAuto
 		put " " /program edges_outputColor
 		put " " /program edges_outputSize
 		put " " /program edges_outputFactor
@@ -470,6 +609,7 @@ BEGIN
 		if main.cx_vertical {
 			put " vertical"
 		}
+		put " " /program lopt_output
 		put ")"
 	}
 	if main.cx_exp {
@@ -481,6 +621,82 @@ BEGIN
 		require main.vr_nodex
 		require main.vr_nodey
 		put " nodexy(" main.vr_nodex " " main.vr_nodey ")"
+	}
+END
+
+PROGRAM lopt_output
+BEGIN
+	if main.cb_layout.iseq("arc") | main.cb_layout.iseq("chord") | main.cb_layout.iseq("hive") {
+		if lopt.vr_sort {
+			put " sort(" lopt.vr_sort ")"
+		}
+	}
+	if main.cb_layout.iseq("hive") {
+		require lopt.vr_axes
+		put " axes(" lopt.vr_axes ")"
+		if lopt.cx_sameaxis {
+			put " sameaxis"
+		}
+		if lopt.cx_alllabels {
+			put " alllabels"
+		}
+	}
+	if main.cb_layout.iseq("stress") {
+		if lopt.cx_packsq {
+			put " packing(square)"
+		}
+	}
+	if main.cb_layout.iseq("chord") & lopt.cx_ribbons {
+		put " ribbons"
+		if lopt.vr_group {
+			put " group(" lopt.vr_group ")"
+		}
+		if lopt.ed_gap {
+			put " gap(" lopt.ed_gap ")"
+		}
+		if lopt.ed_sgap {
+			put " sgap(" lopt.ed_sgap ")"
+		}
+		if lopt.ed_minflow {
+			put " minflow(" lopt.ed_minflow ")"
+		}
+		if lopt.cb_rcol.isneq(" ") {
+			put " ribboncolor(" lopt.cb_rcol ")"
+		}
+		if lopt.ed_ralpha {
+			put " ribbonalpha(" lopt.ed_ralpha ")"
+		}
+		if lopt.cb_dir.isneq(" ") {
+			put " direction(" lopt.cb_dir ")"
+		}
+		if lopt.ed_ring {
+			put " ringwidth(" lopt.ed_ring ")"
+		}
+		if lopt.ed_start {
+			put " start(" lopt.ed_start ")"
+		}
+		if lopt.cb_rpal.isneq(" ") {
+			put " palette(" lopt.cb_rpal ")"
+		}
+		if lopt.cx_sortflow {
+			put " sortflow"
+		}
+		if lopt.cx_outer {
+			put " outertrack"
+		}
+		if lopt.cx_noshades {
+			put " noshades"
+		}
+		if lopt.cx_nogl {
+			put " nogrouplabels"
+		}
+	}
+END
+
+PROGRAM nodes_outputAuto
+BEGIN
+	if nodes.cb_auto.isneq("default") {
+		put " " nodes.cb_auto
 	}
 END
 
@@ -502,6 +718,9 @@ PROGRAM edges_outputStyle
 BEGIN
 	if edges.cb_style.isneq("automatic") {
 		put " arcstyle(" edges.cb_style ")"
+	}
+	if edges.cb_style.iseq("bundle") & edges.ed_bundle {
+		put " bundleopt(" edges.ed_bundle ")"
 	}
 	if edges.sp_bend1.isneq(1) |  edges.sp_bend2.isneq(0) {
 		put " arcbend(" edges.sp_bend1 "." edges.sp_bend2 ")"

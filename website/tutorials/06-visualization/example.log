@@ -134,7 +134,7 @@ Export coordinates...
 . * This downloads them unless they are already in the working directory.
 . foreach f in lazega_saved_nodes.csv lazega_saved_edges.csv {
   2.         capture confirm file "`f'"
-  3.         if _rc copy "https://nwcommands.org/tutorials/05-visualization/`f'" "`f'"
+  3.         if _rc copy "https://nwcommands.org/tutorials/06-visualization/`f'" "`f'"
   4. }
 
 . * 3. Bring the edits back.  nodefactor() sets the size of the symbols; without

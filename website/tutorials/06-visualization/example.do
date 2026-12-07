@@ -50,7 +50,7 @@ display "`r(fname)'"
 * This downloads them unless they are already in the working directory.
 foreach f in lazega_saved_nodes.csv lazega_saved_edges.csv {
 	capture confirm file "`f'"
-	if _rc copy "https://nwcommands.org/tutorials/05-visualization/`f'" "`f'"
+	if _rc copy "https://nwcommands.org/tutorials/06-visualization/`f'" "`f'"
 }
 * 3. Bring the edits back.  nodefactor() sets the size of the symbols; without
 * it, nwplot uses the slider value saved in the node file.

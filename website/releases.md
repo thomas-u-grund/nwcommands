@@ -13,7 +13,7 @@ The current version of each package and every release, newest first. Each entry 
 
 | Package | Current version | Released | Release notes | Package page |
 |---|---|---|---|---|
-| **nwcommands** | 3.49.0 | 7 December 2026 | [all releases of nwcommands](https://github.com/thomas-u-grund/nwcommands/releases) | [nwcommands](../nwcommands/) |
+| **nwcommands** | 3.50.0 | 8 December 2026 | [all releases of nwcommands](https://github.com/thomas-u-grund/nwcommands/releases) | [nwcommands](../nwcommands/) |
 | **nwsaom** | 1.11.1 | 6 December 2026 | [all releases of nwsaom](https://github.com/thomas-u-grund/nwsaom/releases) | [nwsaom](../nwsaom/) |
 | **nwergm** | 1.18.1 | 7 December 2026 | [all releases of nwergm](https://github.com/thomas-u-grund/nwergm/releases) | [nwergm](../nwergm/) |
 | **nwdynam** | 1.12.0 | 6 December 2026 | [all releases of nwdynam](https://github.com/thomas-u-grund/nwdynam/releases) | [nwdynam](../nwdynam/) |
@@ -23,6 +23,12 @@ The current version of each package and every release, newest first. Each entry 
 | **nwsbm** | 1.2.1 | 7 December 2026 | [all releases of nwsbm](https://github.com/thomas-u-grund/nwsbm/releases) | [nwsbm](../nwsbm/) |
 
 ## All releases
+
+<a id="nwcommands-3-50-0"></a>
+
+### 8 December 2026: nwcommands 3.50.0
+
+**nwcommands 3.50.0** ([release notes](https://github.com/thomas-u-grund/nwcommands/releases/tag/v3.50.0)): `nwcollapse` can name the merged nodes by a node variable with the new option `label()` (`nwcollapse (sum), by(state) label(state)` names the nodes by state instead of by the first airport of each group); the help file now states what the collapsed network keeps. Tutorial 6 uses it for its ribbon diagram of flows. No existing result changes.
 
 <a id="nwcommands-3-49-0"></a>
 
