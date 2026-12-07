@@ -118,6 +118,14 @@ Generates a one-mode network. **Directed:** directed by default, `undirected` fo
 
 The tie probabilities are an *n*-by-*n* matrix and the ties are drawn with these weights from the list of all dyads ([nwdyadprob](nwdyadprob)), so the time and the memory grow with the square of the number of nodes. At density 0.0001, 5,000 nodes need about 5.3 GB. Above 7,071 nodes the command stops at once with r(484) (more than 50,000,000 dyads), before any matrix is built.
 
+<!-- try-it-first: begin -->
+## Try it first
+
+A short exercise in the browser introduces the idea before the command (about five minutes, no Stata needed). The last step of the exercise runs the same network in Stata.
+
+- [Like with like](/play/like-with-like/): Do people mostly stay inside their own group? Then read [Tutorial 15: Homophily, Assortativity & Mixing](/tutorials/15-homophily-mixing/).
+<!-- try-it-first: end -->
+
 ## Also see
 
 - [nwdyadprob](nwdyadprob)

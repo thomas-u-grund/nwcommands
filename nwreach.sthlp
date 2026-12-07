@@ -91,6 +91,18 @@ In this example, there is basically one isolate node (node 8) who is unconnected
 See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
 
 
+{* try-it-first: begin}{...}
+{title:Try it first}
+
+{pstd}
+A short exercise in the browser introduces the idea before the command
+(about five minutes, no Stata needed). The last step of the exercise runs the same network in Stata:{p_end}
+{p 8 10 2}{browse "https://nwcommands.org/play/how-far/":How many handshakes?}:
+How many steps from one person to another, and can you get back?
+Then read {browse "https://nwcommands.org/tutorials/10-paths-ego-networks/":Tutorial 10: Paths & Ego Networks}.{p_end}
+
+{* try-it-first: end}{...}
+
 {title:Also see}
 
 	{help nwgeodesic}, {help nwpath}

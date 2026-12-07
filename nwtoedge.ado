@@ -354,6 +354,8 @@ program nwtoedge
 			replace `t' = `t' + abs(`net')
 		}
 		drop if `t' == 0
+		// the diagonal of a network without self-loops is stored as missing: it is not a tie
+		drop if `ego' == `alter' & `t' >= .
 	}
 	
 	qui foreach net in `nets' {

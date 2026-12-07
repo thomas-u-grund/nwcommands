@@ -18,13 +18,16 @@ read on from there.
 
 Prefer to watch? There are [short videos](../videos/) on the core topics and on the statistical models.
 
+Prefer to try first? [Short browser exercises](/play/) introduce one idea each, in about five minutes and
+without Stata, and then lead to the tutorial that goes with it.
+
 ## The core: nwcommands
 
 | Group | Tutorials | What you learn |
 |---|---|---|
-| [First steps](nwcommands-first-steps/) | 1 to 7 | Install, import your data, draw, generate and change networks |
-| [Describing networks](nwcommands-describing/) | 8 to 14 | Centrality, paths, groups, positions, homophily |
-| [More topics](nwcommands-more/) | 15 to 21 | Two-mode, valued and changing networks, testing, Mata |
+| [First steps](nwcommands-first-steps/) | 1 to 8 | Install, import your data, draw, generate and change networks |
+| [Describing networks](nwcommands-describing/) | 9 to 15 | Centrality, paths, groups, positions, homophily |
+| [More topics](nwcommands-more/) | 16 to 23 | Two-mode, valued and changing networks, testing, Mata, diffusion |
 
 ## Statistical models
 

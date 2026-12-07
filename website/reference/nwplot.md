@@ -351,6 +351,14 @@ For all commands at network sizes of 1,000 to 100,000 nodes see the web page [Ho
 - **r(sectors)** --- with `layout(chord, ribbons)`: one row per node (group, position on the circle, width, start angle, end angle, out-flow, in-flow)
 - **r(ribbonlist)** --- with `layout(chord, ribbons)`: one row per ribbon (origin, target, value, positions of the two ends inside their sectors, four angles)
 
+<!-- try-it-first: begin -->
+## Try it first
+
+A short exercise in the browser introduces the idea before the command (about five minutes, no Stata needed). The last step of the exercise runs the same network in Stata.
+
+- [Same network?](/play/same-network/): Two drawings, two different “most central” people. Or are they? Then read [Tutorial 6: Visualization](/tutorials/06-visualization/).
+<!-- try-it-first: end -->
+
 ## Also see
 
 - [nwplotmatrix](nwplotmatrix), [nwegoplot](nwegoplot), [nwmovie](nwmovie), [netexample](netexample)

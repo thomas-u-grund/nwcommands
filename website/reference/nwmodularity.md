@@ -68,6 +68,14 @@ Modularity compares the fraction of ties that fall within the given groups to th
 
 Newman, M.E.J. (2006). Modularity and community structure in networks. *PNAS* 103(23), 8577-8582.
 
+<!-- try-it-first: begin -->
+## Try it first
+
+A short exercise in the browser introduces the idea before the command (about five minutes, no Stata needed). The last step of the exercise runs the same network in Stata.
+
+- [Draw the groups](/play/draw-the-groups/): Circle the groups you see. Does the algorithm agree? Then read [Tutorial 11: Cohesion & Subgroups](/tutorials/11-cohesion-subgroups/).
+<!-- try-it-first: end -->
+
 ## Also see
 
 - [nwcommunity](nwcommunity), [nwcomponents](nwcomponents)

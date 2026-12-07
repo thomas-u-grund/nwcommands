@@ -89,5 +89,17 @@ Instead of the in-place call, keep the original valued network and save the bina
 {pstd}
 See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
 
+{* try-it-first: begin}{...}
+{title:Try it first}
+
+{pstd}
+A short exercise in the browser introduces the idea before the command
+(about five minutes, no Stata needed). The last step of the exercise runs the same network in Stata:{p_end}
+{p 8 10 2}{browse "https://nwcommands.org/play/threshold/":Where do you draw the line?}:
+How often must two people talk before it counts as a tie?
+Then read {browse "https://nwcommands.org/tutorials/17-valued-networks/":Tutorial 17: Valued Networks}.{p_end}
+
+{* try-it-first: end}{...}
+
 {hline}
 {pstd}{it:nwcommands version 3.50.0, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

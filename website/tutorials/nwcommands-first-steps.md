@@ -23,8 +23,8 @@ Start here if you are new. Install the software, learn what a network is in nwco
    several networks, getting the node names back
 - [Tutorial 5: Reproducible Workflow](../05-reproducible-workflow/) — a complete do-file: ties and people from CSV
    files, node attributes, results as variables, saving the project, handing the ties to other programs
-- [Tutorial 6: Visualization](../06-visualization/) — plot styling, interactive views and the bring-back of a layout, network movies
+- [Tutorial 6: Visualization](../06-visualization/) — plot styling, interactive views and the bring-back of a layout, network movies · *Try it first:* [Same network?](/play/same-network/)
 - [Tutorial 7: Generating Networks](../07-generating-networks/) — random, small-world,
-   preferential-attachment, and lattice networks, useful for teaching and simulation
+   preferential-attachment, and lattice networks, useful for teaching and simulation · *Try it first:* [How did it grow?](/play/growing/)
 - [Tutorial 8: Manipulating Networks](../08-manipulating-networks/) — subsetting, collapsing, symmetrizing,
    recoding, dichotomizing

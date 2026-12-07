@@ -93,6 +93,14 @@ Using a specific dissimilarity type/context, and a custom variable name:
 - **Macros**
 - **r(rolevar)** --- name of the generated role/position variable
 
+<!-- try-it-first: begin -->
+## Try it first
+
+A short exercise in the browser introduces the idea before the command (about five minutes, no Stata needed). The last step of the exercise runs the same network in Stata.
+
+- [Who could replace whom?](/play/who-could-replace/): Find two people with the same position, even if they have never met. Then read [Tutorial 14: Positions & Equivalence](/tutorials/14-positions-equivalence/).
+<!-- try-it-first: end -->
+
 ## Also see
 
 - [nwdissimilar](nwdissimilar), [nwsimilar](nwsimilar), [nwcomponents](nwcomponents), `cluster`, `clustermat`,

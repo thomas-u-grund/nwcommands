@@ -120,6 +120,14 @@ Generates a one-mode network. **Directed:** directed by default, `undirected` fo
 - **Macros**
 - **r(netlist)** --- list of new networks
 
+<!-- try-it-first: begin -->
+## Try it first
+
+A short exercise in the browser introduces the idea before the command (about five minutes, no Stata needed). The last step of the exercise runs the same network in Stata.
+
+- [How did it grow?](/play/growing/): Three networks, three growth rules. Which rule made which? Then read [Tutorial 7: Generating Networks](/tutorials/07-generating-networks/).
+<!-- try-it-first: end -->
+
 ## Also see
 
 - [nwsmall](nwsmall), [nwpref](nwpref), [nwlattice](nwlattice), [nwring](nwring), [nwcug](nwcug), [nwpermute](nwpermute)

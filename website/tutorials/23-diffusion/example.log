@@ -1,0 +1,194 @@
+
+. do example.do
+
+. * nwcommands tutorial 23: diffusion and contagion
+. * Requires the core nwcommands.
+. 
+. * 1. A small network: who hears the news, and when?
+. clear
+
+. input from to
+
+          from         to
+  1.  1  2
+  2.  1  3
+  3.  1  4
+  4.  1  5
+  5.  2  6
+  6.  6  7
+  7.  7  8
+  8.  7  9
+  9.  8  9
+ 10.  8 10
+ 11. 10 11
+ 12. 10 12
+ 13. 12 13
+ 14. end
+
+. nwfromedge from to, name(festival) undirected
+
+. local names Ava Ben Cleo Dan Eva Nia Maya Leo Imani Kai Omar Pia Ruth
+
+. generate name = word("`names'", _n)
+
+. generate seed = inlist(name, "Ava", "Kai")
+
+. nwdiffuse simulate festival, model(threshold) threshold(1) seedvar(seed) generate(t_simple) steps(10)
+  (undirected network)
+Simulated threshold diffusion on 13 nodes: 13 adopters (100.0%), last adoption in period 3
+
+. list name t_simple, noobs sep(0)
+
+  +------------------+
+  |  name   t_simple |
+  |------------------|
+  |   Ava          1 |
+  |   Ben          2 |
+  |  Cleo          2 |
+  |   Dan          2 |
+  |   Eva          2 |
+  |   Nia          3 |
+  |  Maya          3 |
+  |   Leo          2 |
+  | Imani          3 |
+  |   Kai          1 |
+  |  Omar          2 |
+  |   Pia          2 |
+  |  Ruth          3 |
+  +------------------+
+
+. 
+. * 2. Complex contagion: two adopting friends are needed
+. nwdiffuse simulate festival, model(threshold) threshold(2) seedvar(seed) generate(t_complex) steps(10)
+  (undirected network)
+Simulated threshold diffusion on 13 nodes: 2 adopters ( 15.4%), last adoption in period 1
+
+. replace seed = inlist(name, "Maya", "Leo")
+(4 real changes made)
+
+. nwdiffuse simulate festival, model(threshold) threshold(2) seedvar(seed) generate(t_triangle) steps(10) replace
+  (undirected network)
+Simulated threshold diffusion on 13 nodes: 3 adopters ( 23.1%), last adoption in period 2
+
+. list name t_complex t_triangle if !missing(t_triangle), noobs sep(0)
+
+  +-----------------------------+
+  |  name   t_comp~x   t_tria~e |
+  |-----------------------------|
+  |  Maya          .          1 |
+  |   Leo          .          1 |
+  | Imani          .          2 |
+  +-----------------------------+
+
+. 
+. * 3. Observed adoption: smoking among the Glasgow girls
+. nwwebuse glasgow, nwclear
+
+. generate toa = cond(smoke1 > 1, 1, cond(smoke2 > 1, 2, cond(smoke3 > 1, 3, .)))
+(26 missing values generated)
+
+. tabulate toa, missing
+
+        toa |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          1 |         12       24.00       24.00
+          2 |          8       16.00       40.00
+          3 |          4        8.00       48.00
+          . |         26       52.00      100.00
+------------+-----------------------------------
+      Total |         50      100.00
+
+. nwdiffuse curve, toa(toa)
+----------------------------------------------------
+  Period  Adopters  Proportion      Rate  New
+       1        12      0.2400    0.0000   12
+       2        20      0.4000    0.6667    8
+       3        24      0.4800    0.2000    4
+----------------------------------------------------
+
+. 
+. * 4. Exposure and thresholds
+. nwdiffuse exposure glasgow1, toa(toa) generate(expo) count(nexp) lag(1)
+  (directed network: the exposure of a node comes from the nodes it sends ties to; option incoming uses the nodes it
+  receives ties from)
+Exposure computed for periods 1 to 3, lag 1; variables expo1...expo3
+
+. summarize expo2 expo3 nexp2 nexp3
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+       expo2 |         50    .2306667    .3313437          0          1
+       expo3 |         50    .3783333    .4267986          0          1
+       nexp2 |         50          .6    .8806306          0          3
+       nexp3 |         50         .94    1.095631          0          3
+
+. nwdiffuse threshold glasgow1, toa(toa) generate(thresh) lag(1)
+  (directed network: the exposure of a node comes from the nodes it sends ties to; option incoming uses the nodes it
+  receives ties from)
+Threshold of 12 adopters (lag 1): mean 0.4444
+
+. summarize thresh
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+      thresh |         12    .4444444     .371547          0          1
+
+. 
+. * 5. Does exposure predict adoption? A discrete-time hazard model
+. preserve
+
+. nwdiffuse long glasgow1, toa(toa) clear
+  (directed network: the exposure of a node comes from the nodes it sends ties to; option incoming uses the nodes it
+  receives ties from)
+Person-period data: 68 rows, 12 adoptions, exposure lagged by 1 period(s).
+
+. list in 1/4, noobs
+
+  +----------------------------------------------+
+  | node   period   adopt    exposure   nexposed |
+  |----------------------------------------------|
+  |    2        2       1   .66666667          2 |
+  |    5        2       0           0          0 |
+  |    5        3       0           0          0 |
+  |    6        2       1   .66666667          2 |
+  +----------------------------------------------+
+
+. logit adopt exposure i.period
+
+Iteration 0:  Log likelihood = -31.687949  
+Iteration 1:  Log likelihood = -26.981737  
+Iteration 2:  Log likelihood = -26.317205  
+Iteration 3:  Log likelihood = -26.312574  
+Iteration 4:  Log likelihood = -26.312573  
+
+Logistic regression                                     Number of obs =     68
+                                                        LR chi2(2)    =  10.75
+                                                        Prob > chi2   = 0.0046
+Log likelihood = -26.312573                             Pseudo R2     = 0.1696
+
+------------------------------------------------------------------------------
+       adopt | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+    exposure |   3.027342   1.003456     3.02   0.003     1.060604    4.994079
+    3.period |  -.9103173   .7657934    -1.19   0.235    -2.411245    .5906103
+       _cons |  -1.963665    .503166    -3.90   0.000    -2.949852   -.9774777
+------------------------------------------------------------------------------
+
+. restore
+
+. 
+. * 6. Simulating a cascade on the friendship network
+. nwdiffuse simulate glasgow1, model(cascade) prob(0.2) nseeds(5) seed(23) generate(t_ic) steps(10)
+  (directed network: the exposure of a node comes from the nodes it sends ties to; option incoming uses the nodes it
+  receives ties from)
+Simulated cascade diffusion on 50 nodes: 9 adopters ( 18.0%), last adoption in period 2
+
+. nwdiffuse curve, toa(t_ic)
+----------------------------------------------------
+  Period  Adopters  Proportion      Rate  New
+       1         5      0.1000    0.0000    5
+       2         9      0.1800    0.8000    4
+----------------------------------------------------
+
+. 
+end of do-file

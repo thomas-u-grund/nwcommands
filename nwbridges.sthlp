@@ -97,6 +97,18 @@ University Press.
 See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
 
 
+{* try-it-first: begin}{...}
+{title:Try it first}
+
+{pstd}
+A short exercise in the browser introduces the idea before the command
+(about five minutes, no Stata needed). The last step of the exercise runs the same network in Stata:{p_end}
+{p 8 10 2}{browse "https://nwcommands.org/play/missing-link/":The Missing Link}:
+Brief two students. Can the news reach all 13 by Friday?
+Then read {browse "https://nwcommands.org/tutorials/09-centrality/":Tutorial 9: Centrality}.{p_end}
+
+{* try-it-first: end}{...}
+
 {title:Also see}
 
 	{help nwburt}, {help nwpath}

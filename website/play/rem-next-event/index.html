@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Who writes next? · Try it first · nwcommands</title>
+  <meta name="description" content="Relational events: after 18 messages in a team chat, which message comes next? Weigh repeating and replying, see the chance of every possible message, then fit the model in Stata with nwrem.">
+  <link rel="stylesheet" href="../src/styles.css">
+  <link rel="stylesheet" href="../src/kit/kit.css">
+  <style>
+    /* Only for this exercise: the message log and the legend lines. */
+    .msglog { columns: 3 8.5em; column-gap: 1rem; margin: .4rem 0 .6rem; padding-left: 2.1em; font-size: .88rem; }
+    .msglog li { break-inside: avoid; }
+    .msglog li.last { font-weight: 700; }
+    .lg-line { display: inline-block; width: 2.2em; height: .9em; vertical-align: middle; }
+    .lg-count { display: inline-block; padding: 0 .35em; border: 1px solid #b7abc9; border-radius: 999px; background: var(--paper); font-size: .75rem; font-weight: 700; }
+    .edge-arc.edge-preview { stroke-width: 5; }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <noscript><p class="card">This exercise needs JavaScript.</p></noscript>
+  <script type="module" src="main.js"></script>
+</body>
+</html>

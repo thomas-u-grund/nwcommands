@@ -4,6 +4,26 @@ All notable changes to the nwcommands core package. The format follows [Keep a C
 versions follow [Semantic Versioning](https://semver.org/). The model families have their own packages and changelogs
 (`nwsaom`, `nwergm`, `nwdynam`, `nwrem`, `nwalaam`, `nwsbm`, `nwlsm`).
 
+## [Unreleased]
+
+### Results that change
+
+- `nwtoedge, compress` listed one row per node paired with itself, with a missing value, for every network whose diagonal is
+  stored as missing (networks made by `nwrandom`, `nw2project` and others). `compress` lists only ties, as its help says; the
+  diagonal rows are gone. The rows of real ties are unchanged.
+
+### Fixed
+
+- `nwcompare` counted no parameters for a model whose number of parameters it reads from `e(b)` when the calling do-file
+  had set `version 15` or older (the count stopped with r(509) and was set to missing). It now counts them under any version.
+
+### Documentation
+
+- `help nwdiffuse`: the `Rate` column of `curve` is 0 in the first period (there is no earlier period to compare with); the
+  help said it was missing.
+- Tutorial 23, Diffusion and Contagion (`nwdiffuse`), and "Try it first" browser exercises at `/play/`, linked from the
+  tutorials.
+
 ## [3.50.0] - 2026-12-08
 
 **Summary.** `nwcollapse` can name the merged nodes by a node variable (`label()`), tutorial 6 uses it instead of Mata, and the plugin build list is complete for nwsbm 1.3.0.

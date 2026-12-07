@@ -161,6 +161,18 @@ Using a specific dissimilarity type/context, and a custom variable name:
 See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
 
 
+{* try-it-first: begin}{...}
+{title:Try it first}
+
+{pstd}
+A short exercise in the browser introduces the idea before the command
+(about five minutes, no Stata needed). The last step of the exercise runs the same network in Stata:{p_end}
+{p 8 10 2}{browse "https://nwcommands.org/play/who-could-replace/":Who could replace whom?}:
+Find two people with the same position, even if they have never met.
+Then read {browse "https://nwcommands.org/tutorials/14-positions-equivalence/":Tutorial 14: Positions & Equivalence}.{p_end}
+
+{* try-it-first: end}{...}
+
 {title:Also see}
 
 	{help nwdissimilar}, {help nwsimilar}, {help nwcomponents}, {help cluster}, {help clustermat},

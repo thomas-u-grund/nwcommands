@@ -202,8 +202,10 @@ program _nwcompare_row, rclass
 	else if !missing(e(df_m)) local k = e(df_m)
 	else if !missing(e(npar)) local k = e(npar)
 	else {
-		capture local k = colsof(e(b))
+		// `: colsof e()' and copies of e() matrices: under a caller of version 15 or older, colsof(e(b)) and el(e(V),..) stop with r(509)
+		capture confirm matrix e(b)
 		if _rc local k = .
+		else local k : colsof e(b)
 	}
 	// nwsbm: e(npar) counts the block parameters (and the covariate coefficients, the variance); the free membership proportions
 	// (Q - 1 for each mode) are part of the model and of the ICL penalty, so they are added to k

@@ -147,6 +147,14 @@ Peter - Thomas  - 5 years
 
 Above 20,000 nodes in both modes together the command stops at once with r(484). A network of 20,000 nodes (13,333 + 6,667) needs about 3.4 GB.
 
+<!-- try-it-first: begin -->
+## Try it first
+
+A short exercise in the browser introduces the idea before the command (about five minutes, no Stata needed). The last step of the exercise runs the same network in Stata.
+
+- [Shared clubs](/play/clubs/): Two students never met but share three clubs. Are they connected? Then read [Tutorial 16: Two-Mode Networks](/tutorials/16-two-mode-networks/).
+<!-- try-it-first: end -->
+
 ## Also see
 
 - [nwfromedge](nwfromedge) (whose own `twomode` option is an exact alias for this command), [nw2project](nw2project) ([nwproject](nwproject)), [nw2set](nw2set)

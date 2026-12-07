@@ -9,6 +9,9 @@ description: "Fit a first dynamic network actor model with nwdynam to a log of e
 
 > **Display of the tables.** The coefficient tables on this page were produced before `nwdynam` 1.9.0. From 1.9.0 on, a table prints the full term names and leaves out the confidence-interval columns when `linesize` is below 100; the option `ci` brings the intervals back (the names are then cut as before), and `noci` leaves them out. The numbers are the same.
 
+{: .note }
+> **Try it first.** [*Who acts, and whom do they choose?*](/play/dynam-choices/): After 40 messages, who writes next, and to whom? A short exercise in the browser, about five minutes, no Stata needed.
+
 
 **Goal.** Declare a stream of timed events, fit the two parts of a dynamic network actor model (DyNAM),
 and understand what each part estimates.

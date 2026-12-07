@@ -62,6 +62,14 @@ Instead of the in-place call, keep the original valued network and save the bina
 . nwdichotomize trade, threshold(100) name(trade_binary)
 ```
 
+<!-- try-it-first: begin -->
+## Try it first
+
+A short exercise in the browser introduces the idea before the command (about five minutes, no Stata needed). The last step of the exercise runs the same network in Stata.
+
+- [Where do you draw the line?](/play/threshold/): How often must two people talk before it counts as a tie? Then read [Tutorial 17: Valued Networks](/tutorials/17-valued-networks/).
+<!-- try-it-first: end -->
+
 ---
 
 *nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))

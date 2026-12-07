@@ -152,6 +152,18 @@ Watts, D.J., Strogatz, S.H. (1998). Collective dynamics of 'small-world' network
 See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
 
 
+{* try-it-first: begin}{...}
+{title:Try it first}
+
+{pstd}
+A short exercise in the browser introduces the idea before the command
+(about five minutes, no Stata needed). The last step of the exercise runs the same network in Stata:{p_end}
+{p 8 10 2}{browse "https://nwcommands.org/play/triangles/":Close the triangle}:
+A friend of a friend: who becomes friends next? And can enemies be balanced?
+Then read {browse "https://nwcommands.org/tutorials/13-triads-motifs/":Tutorial 13: Triads, Dyads & Motifs}.{p_end}
+
+{* try-it-first: end}{...}
+
 {title:Also see}
 
 	{help nw2clustering}, {help nwtriads}, {help nwbrokerage}

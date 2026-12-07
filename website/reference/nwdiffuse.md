@@ -57,7 +57,7 @@ adopt(varlist) one 0/1 variable for each period (in the order of the periods): 1
 
 ## Description
 
-`nwdiffuse` prepares and simulates the diffusion of a behaviour, an innovation or an infection through a network. It follows the definitions of the R package netdiffuseR (Vega Yon and Valente), see below. In `simulate`, by default a node is influenced by the nodes it sends ties to (the nodes it has ties to), which is the reverse of the usual independent-cascade convention that a node passes the behaviour on along its outgoing ties; specify `incoming` for that direction. In `curve`, the *Rate* column is the growth of the cumulative number of adopters from the previous period to this one (new adopters divided by the cumulative number of adopters before them), not a hazard rate; it is missing (`.`) in a period with new adopters when nobody had adopted before. Observation *i* of the data set must hold node *i*, as everywhere in nwcommands. Periods are whole numbers. The network may be the same in all periods (give one network) or change (give one network for each period, in the order of the periods). Directed and undirected, binary and valued networks are allowed; two-mode networks are not. Self-loops are ignored unless `self` is given. Every call of `exposure`, `threshold`, `long` and `simulate` says how the network was read: directed (exposure from the nodes a node sends ties to, or from those it receives ties from with `incoming`) or undirected; for a valued network that the tie values are ignored (or weighted with `valued`); that self-loops were ignored when the network has some; and how many missing ties were treated as 0.
+`nwdiffuse` prepares and simulates the diffusion of a behaviour, an innovation or an infection through a network. It follows the definitions of the R package netdiffuseR (Vega Yon and Valente), see below. In `simulate`, by default a node is influenced by the nodes it sends ties to (the nodes it has ties to), which is the reverse of the usual independent-cascade convention that a node passes the behaviour on along its outgoing ties; specify `incoming` for that direction. In `curve`, the *Rate* column is the growth of the cumulative number of adopters from the previous period to this one (new adopters divided by the cumulative number of adopters before them), not a hazard rate; it is 0 in the first period (there is no earlier period to compare with), and missing (`.`) in a later period with new adopters when nobody had adopted before. Observation *i* of the data set must hold node *i*, as everywhere in nwcommands. Periods are whole numbers. The network may be the same in all periods (give one network) or change (give one network for each period, in the order of the periods). Directed and undirected, binary and valued networks are allowed; two-mode networks are not. Self-loops are ignored unless `self` is given. Every call of `exposure`, `threshold`, `long` and `simulate` says how the network was read: directed (exposure from the nodes a node sends ties to, or from those it receives ties from with `incoming`) or undirected; for a valued network that the tie values are ignored (or weighted with `valued`); that self-loops were ignored when the network has some; and how many missing ties were treated as 0.
 
 `nwdiffuse exposure` creates, for each period *t* from `t0()` to `t1()`, the variable *stub**t* (for example `expo1990`): with `generate()` the *share* of a node's neighbours that have adopted by period *t*; with `count()` their *number* (with `valued` the sum of the tie values to them). A node without neighbours has exposure 0. The node's own adoption does not count unless `self` is given. With `lag(#)`, period *t* holds the exposure of period *t*-*#* (network and adopters of that period); the first *#* periods are missing.
 
@@ -157,6 +157,14 @@ Csardi, G., and T. Nepusz. 2006. The igraph software package for complex network
 Keeling, M. J., and P. Rohani. 2008. *Modeling Infectious Diseases in Humans and Animals*. Princeton, NJ: Princeton University Press.
 
 Kempe, D., J. Kleinberg, and E. Tardos. 2003. Maximizing the spread of influence through a social network. *Proceedings of the 9th ACM SIGKDD*: 137-146.
+
+<!-- try-it-first: begin -->
+## Try it first
+
+A short exercise in the browser introduces the idea before the command (about five minutes, no Stata needed). The last step of the exercise runs the same network in Stata.
+
+- [Two friends needed](/play/contagion/): News spreads from one friend. Habits often need two. Does that change who should start? Then read [Tutorial 23: Diffusion and Contagion](/tutorials/23-diffusion/).
+<!-- try-it-first: end -->
 
 ## Also see
 

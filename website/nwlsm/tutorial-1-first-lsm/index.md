@@ -9,6 +9,9 @@ description: "Fit a first latent space model with nwlsm to the karate club: the 
 
 **Goal.** Fit a latent space model with `nwlsm`, read the posterior summaries, check that the sampler has converged, and judge whether the model reproduces the network.
 
+{: .note }
+> **Try it first.** [*Draw the map*](/play/lsm-map/): Place everyone on a map so that friends sit close. Can a map get every pair right? A short exercise in the browser, about five minutes, no Stata needed.
+
 **Data.** Zachary's karate club: 34 members of a university karate club and 78 friendship ties (undirected). Source: Zachary, W. W. (1977), *Journal of Anthropological Research* 33, 452-473;
 loaded from the website with `nwwebuse zachary` (see the [data sets page](../../datasets/)). You need the core `nwcommands` and the `nwlsm` package (see [Install](../install/)); the commands were run with `nwlsm` 1.0.0 under Stata 17.
 The complete script and log are in [example.do](example.do) and [example.log](example.log).
