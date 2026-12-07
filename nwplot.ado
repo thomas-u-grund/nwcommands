@@ -383,7 +383,8 @@ program nwplot, rclass
 	// arc diagram: the nodes are close together on a line, so the labels stand upright below the line unless labelopt() sets them
 	if "`layout'" == "arc" & "`label'" != "" {
 		if !regexm(`"`labelopt'"', "mlaba") local scatteropt `"`scatteropt' mlabangle(90)"'
-		if !regexm(`"`labelopt'"', "mlabp") & !regexm(`"`labelopt'"', "mlabvp") local scatteropt `"`scatteropt' mlabposition(6)"'
+		if !regexm(`"`labelopt'"', "mlabp") & !regexm(`"`labelopt'"', "mlabvp") local scatteropt `"`scatteropt' mlabposition(7)"'
+		if !regexm(`"`labelopt'"', "mlabg") local scatteropt `"`scatteropt' mlabgap(1)"'
 	}
 	local __nwp_bundle = ("`arcstyle'" == "bundle")
 	if `__nwp_bundle' & "`interactive'" != "" {

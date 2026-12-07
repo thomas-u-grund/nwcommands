@@ -606,7 +606,7 @@ square of the number of nodes (about 5 seconds for 1,000 nodes, 30 seconds for 2
 layout {cmd:linear} and {cmd:geom_edge_arc()}: a cubic curve whose two control points stand at half the length of the tie, at a right angle to it. A tie of an undirected
 network is drawn once above the line; a tie of a directed network runs above the line when it points to the right and below it when it points to the left. The line is
 moved to the lower (upper) edge of the picture when every arc is above (below) it; the arcs are then stretched upwards (half ellipses) so that the picture is filled, unless {opt aspectratio()} is given.
-With {opt label()} the labels stand upright below the line ({cmd:mlabangle(90) mlabposition(6)}), which keeps neighbouring labels apart;
+With {opt label()} the labels run downward from the nodes, each ending (right-aligned) just below its node ({cmd:mlabangle(90) mlabposition(7) mlabgap(1)}), which keeps neighbouring labels apart;
 {cmd:labelopt(mlabangle(0) mlabposition(12))} (or any other {cmd:mlabangle()} and {cmd:mlabposition()}) overrides this.
 
 {phang}
