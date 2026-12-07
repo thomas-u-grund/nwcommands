@@ -48,7 +48,7 @@ Model packages (separate, GPL-3; install with nwinstall, models):
   nwsaom  1.11.1  (06dec2026)
   nwergm  1.18.1  (07dec2026)
   nwdynam 1.12.0  (06dec2026)
-  nwrem   1.8.0  (06dec2026)
+  nwrem   1.9.0  (08dec2026)
   nwalaam 1.5.0  (06dec2026)
   nwsbm   1.3.0  (07dec2026)
   nwlsm   1.2.1  (08dec2026)

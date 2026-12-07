@@ -10,7 +10,7 @@ permalink: /whats-new/
 
 The features added in the last releases, grouped by what you can do with them. Each entry names the command and the R package whose results it matches. Every release, with the fixes and the results that change, is on the [Release notes](../releases/) page. To see which version you have and whether there is a newer one, type `nwupdate` in Stata ([help page](../reference/nwupdate)).
 
-Last updated 8 December 2026 (nwcommands 3.50.0 and nwlsm 1.2.0; the model packages as released on 6 and 7 December, nwsbm 1.3.0 on 7 December).
+Last updated 8 December 2026 (nwcommands 3.50.0, nwlsm 1.2.0 and nwrem 1.9.0; the other model packages as released on 6 and 7 December, nwsbm 1.3.0 on 7 December).
 
 ## New in the core, version 3.50 (8 December 2026)
 
@@ -84,7 +84,7 @@ Last updated 8 December 2026 (nwcommands 3.50.0 and nwlsm 1.2.0; the model packa
 |---|---|---|
 | [nwergm](../nwergm/) 1.18 | **Valued ERGMs** for counts and other tie values (`nwergm valued`), with a fast native sampler and parallel chains. **Temporal ERGMs**: `nwergm stergm` (separable) and `nwergm temporal` (pooled, with bootstrap). **Samples of networks and multilayer networks** (`nwergm multi`) and **exact likelihood for small networks** (`nwergm ergmito`). | ergm.count, tergm, btergm, ergm.multi, ergmito |
 | [nwsaom](../nwsaom/) 1.11 | **Missing data, two-mode networks and several groups** in maximum likelihood and Bayesian estimation; the generalized method of moments with missing data, groups and non-directed networks; a two-mode network estimated together with a one-mode network and a behavior (`nwsaom multinet`); a continuous behavior variable. RSiena's defaults for the simulation of one-directional periods now apply. | RSiena, multiSiena |
-| [nwrem](../nwrem/) 1.8 | **The statistics and estimators of remstats and remstimate**: memory and scaling, time-varying covariates, typed and undirected events, the actor-oriented model, **Bayesian estimation**, case-control sampling (`sampnum()`), and `estat residuals` and `estat simulate`. | relevent, remstats, remstimate |
+| [nwrem](../nwrem/) 1.9 | **The statistics and estimators of remstats and remstimate**: memory and scaling, time-varying covariates, typed and undirected events, the actor-oriented model, **Bayesian estimation**, `estat residuals` and `estat simulate`. **Case-control sampling** (`sampnum()`) follows dream (unweighted controls, conditional likelihood of the sampled set) and is much faster with the two-path effects. | relevent, remstats, remstimate, dream |
 | [nwdynam](../nwdynam/) 1.12 | **Interaction groups, pooled sequences, simulation and preparation commands** (`nwdynami`, `nwdynampool`, `nwdynamprep`, `nwdynamsim`, `nwdynamisim`), recency and decayed-count effects, and `estat gof`, `estat residuals` and `estat simulate`. | goldfish |
 | [nwalaam](../nwalaam/) 1.5 | **Exact estimation** for up to 24 actors, **Bayesian estimation**, `predict`, `estat ic` and several outcomes in one model (`nwalaam multi`). | ALAAMEE, cusna |
 | [nwlsm](../nwlsm/) 1.1 | **Additive and multiplicative effects models** (`nwame`) with a Poisson family for counts, the **influence model for several networks** (`nwlsmhier`), maximum likelihood fits, two-mode networks, node covariate effects and cross-validation. | amen, latentnet |
