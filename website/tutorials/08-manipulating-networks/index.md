@@ -169,7 +169,7 @@ far fewer ties.
 instead of a Stata variable:
 
 ```stata
-. mata: M = (0,1,3 \ 2,0,1 \ 0,2,0)
+. matrix M = (0,1,3 \ 2,0,1 \ 0,2,0)
 
 . nwset, mat(M) name(scores) directed labs(A,B,C)
 
@@ -235,7 +235,7 @@ wrapper around `nwrecode`: `nwdichotomize`. Dyads at or above the threshold beco
 else becomes 0:
 
 ```stata
-. mata: M = (0,150,40 \ 90,0,220 \ 60,30,0)
+. matrix M = (0,150,40 \ 90,0,220 \ 60,30,0)
 
 . nwset, mat(M) name(trade) directed labs(A,B,C)
 
