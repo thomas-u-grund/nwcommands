@@ -36,7 +36,6 @@ foreach s in AZ CO ID MT NV NM UT WY AK CA HI OR WA {
 }
 
 nwplot flows, layout(chord, ribbons group(region) outertrack sortflow) lab export("fs_flows_ribbons.png") replace exportopt(width(1800))
-nwplot flows, layout(chord, ribbons group(region) outertrack sortflow) lab export("fs_flows_ribbons.svg") replace
 * thinned out: only routes of at least 8 between two states, coloured by the region of the origin, with arrowheads
 nwplot flows, layout(chord, ribbons group(region) minflow(8) ribboncolor(group) direction(arrows) ribbonalpha(0.55) palette(set1)) lab ///
 	export("fs_flows_thin.png") replace exportopt(width(1800))
@@ -47,6 +46,11 @@ matrix FM = (0,10,5,2,0,0 \ 8,0,3,1,4,0 \ 4,6,0,9,0,2 \ 1,2,7,0,5,3 \ 0,5,0,6,0,
 nwset, mat(FM) name(mig) labs(Ayres,Brent,Cadiz,Dover,Elm,Fife) directed
 generate str8 area = cond(_n <= 3, "North", cond(_n <= 5, "Centre", "South"))
 nwplot mig, layout(chord, ribbons group(area) outertrack) lab export("fs_small_ribbons.png") replace exportopt(width(1200))
+
+* The two flow pictures are reduced for the web (1400 px wide, 256 colours; about 270 and 215 KB) after this do-file ran:
+*   magick fs_flows_ribbons.png -resize 1400x -colors 256 -dither None -define png:compression-level=9 PNG8:fs_flows_ribbons.png
+*   magick fs_flows_thin.png    -resize 1400x -colors 256 -dither None -define png:compression-level=9 PNG8:fs_flows_thin.png
+* (no SVG of the flow pictures: the ribbons are thousands of polygons, about 4 MB)
 
 * ---------------------------------------------------------------- 2. network plot and block-coloured sociomatrix
 nwclear
