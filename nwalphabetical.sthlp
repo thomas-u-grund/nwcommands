@@ -154,6 +154,7 @@
 {p2col:{bf:{help nwtomata }}}Return the adjacency matrix of a network{p_end}
 {p2col:{bf:{help nwtomatafast }}}Return a link to the adjacency matrix of a network{p_end}
 {p2col:{bf:{help nwtostata }}}Copy a Mata matrix into Stata variables{p_end}
+{p2col:{bf:{help nwtpath }}}Time-respecting paths, reachable sets, temporal closeness and betweenness, and tie durations of a temporal network{p_end}
 {p2col:{bf:{help nwtranspose }}}Transpose a network{p_end}
 {p2col:{bf:{help nwtriads }}}Triad census of a network{p_end}
 {p2col:{bf:{help nwturnover }}}Tie turnover/stability between two waves of the same network{p_end}
@@ -173,6 +174,3 @@ The statistical network models are separate packages that need the core. Install
 {stata "nwinstall, models":nwinstall, models} (see {help nwinstall}; {help nwversion} shows which are installed).
 Which package do you need? See {browse "https://nwcommands.org/which-package/"}.
 {p_end}
-
-{hline}
-{pstd}{it:nwcommands version 3.47.1, 6 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
