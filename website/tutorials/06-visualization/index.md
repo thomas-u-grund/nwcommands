@@ -121,6 +121,102 @@ The networks above are binary, so every tie looks the same. Since version 3.9.0 
 
 `nwplotmatrix` has a legend of the value classes in the same way (`legend(off)` removes it) and, for a two-mode network, puts the nodes of one mode next to each other with a line between the modes.
 
+## Block-coloured sociomatrix
+
+A plain `nwplotmatrix` shows which cells of the sociomatrix hold a tie. With `blockcolor()` the cells are coloured by the blocks of a node variable: a tie between two nodes of the same group gets the colour of that group, in an intensity that grows with the tie value, and a tie between nodes of different groups is grey (`mixedcolor()` changes the grey). Sorted by the variable, the groups appear as coloured squares on the diagonal, and the grey cells off the diagonal are the ties across the groups. The picture below shows the 18 novice monks of Sampson with their liking ties (symmetrized by the larger of the two values): the network plot has the same colours as the matrix, so that the blocks of the matrix can be found in the network. Colours can be written as three RGB numbers separated by commas, here the Set2 colours of ColorBrewer; the same recipe works in `nwplot`.
+
+```stata
+. nwwebuse sampson, nwclear
+
+. nwsymmetrize samplike, mode(max) generate(sym)
+
+. local pal "102,194,165 252,141,98 141,160,203"
+
+. nwplot sym, color(faction, colorpalette(`pal')) nodefactor(2.2) edgecolorpalette(gs12) edgefactor(0.4) layout(stress) legendopt(off) name(tut_net, replace)
+
+. nwplotmatrix sym, blockcolor(faction) lab grid colorpalette(`pal') name(tut_mat, replace)
+
+. graph combine tut_net tut_mat, cols(2) xsize(11) ysize(5) graphregion(color(white)) name(tut_panel, replace)
+
+. graph export "plot_blockmatrix.svg", replace
+file plot_blockmatrix.svg saved as SVG format
+```
+
+![Network of the monks of Sampson coloured by faction, next to the block-coloured sociomatrix](plot_blockmatrix.svg)
+
+## Ribbon diagrams of flows
+
+A ribbon diagram (also called a chord diagram) shows a table of flows between a few places or groups. The nodes stand on a circle as segments that are as wide as their total flow; each tie is a tapered ribbon between two segments, as wide as the tie value at both ends. `nwplot, layout(chord, ribbons)` draws it for a valued network; the style follows the functions `chordDiagram()` of the R package circlize and `mig_chord()` of the R package migest. The data are not migration data: the example uses the airline routes between US airports (`usair_full_bts`), added up to the number of routes between every pair of states, so the valued, directed network `flows` has the states (and three territories) as nodes and the number of routes as tie values. The census regions are the groups.
+
+```stata
+. nwwebuse usair_full_bts, nwclear
+
+. nwtomata, mat(A)
+
+. mata: _editmissing(A, 0)
+
+. mata: st = st_sdata((1, rows(A)), "state"); us = uniqrows(st)
+
+. mata: S = J(rows(st), rows(us), 0); for (j = 1; j <= rows(us); j++) S[., j] = (st :== us[j])
+
+. mata: st_matrix("MS", cross(S, A) * S)
+
+. mata: st_local("labs", invtokens(us'))
+
+. local labs : subinstr local labs " " ",", all
+
+. nwclear
+
+. nwset, mat(MS) name(flows) labs(`labs') directed
+
+. generate str12 region = "Territories"
+
+. foreach s in CT ME MA NH RI VT NJ NY PA {
+  2.         replace region = "Northeast" if _nwnode == "`s'"
+  3. }
+
+(the same `foreach` loops assign the states of the Midwest, the South and the West; see example.do)
+
+. tabulate region
+
+      region |      Freq.     Percent        Cum.
+-------------+-----------------------------------
+     Midwest |         12       22.64       22.64
+   Northeast |          9       16.98       39.62
+       South |         16       30.19       69.81
+ Territories |          3        5.66       75.47
+        West |         13       24.53      100.00
+-------------+-----------------------------------
+       Total |         53      100.00
+```
+
+The first plot gives every region its colour with `group()`. The segments of a group stand together with a gap between the groups, the group name stands outside in the group colour, and the ribbons take the colour of their origin. `outertrack` adds a thin ring outside each segment: the dark part is the flow out of the node and the light part the flow into it, which shows the balance of every node; `sortflow` orders the ribbons within a segment by size.
+
+```stata
+. nwplot flows, layout(chord, ribbons group(region) outertrack sortflow) label(_nwnode) export("plot_ribbons_states.png") replace exportopt(width(1400))
+Plotting network...
+Exporting graph to plot_ribbons_states.png...
+file plot_ribbons_states.png saved as PNG format
+```
+
+![Ribbon diagram of the airline routes between US states, grouped by census region](plot_ribbons_states.png)
+
+With many nodes a ribbon diagram becomes crowded, and the weak ties hide the strong ones. `minflow(8)` leaves out all ties below 8 (the number of ribbons drawn is in `r(ribbons)`), `ribboncolor(group)` colours the ribbons by the group of the origin, `ribbonalpha()` sets their transparency, `direction(arrows)` makes the target end of each ribbon a point (the default `direction(offset)` lets the origin end lie a little nearer the centre instead), and `palette()` chooses the colours of the groups.
+
+```stata
+. nwplot flows, layout(chord, ribbons group(region) minflow(8) ribboncolor(group) direction(arrows) ribbonalpha(0.55) palette(set1)) label(_nwnode) export("plot_ribbons_thin.png") replace exportopt(width(1400))
+Plotting network...
+Exporting graph to plot_ribbons_thin.png...
+file plot_ribbons_thin.png saved as PNG format
+
+. display r(ribbons)
+208
+```
+
+![Ribbon diagram with only the ties of at least 8 routes, pointed ribbon ends at the targets](plot_ribbons_thin.png)
+
+Neither picture is a finding about air traffic; they show how the style handles a dense valued network. For a table of flows between a handful of places the diagram is much easier to read, and the same options apply. The help file of `nwplot` lists all options of the ribbon diagram (`start()`, `ringwidth()`, `gap()`, `nogrouplabels` and others).
+
 ## Interactive plots
 
 `interactive` writes the plot as a self-contained web page (the drawing library is inside the file;

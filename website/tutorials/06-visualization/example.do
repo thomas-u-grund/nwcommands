@@ -61,3 +61,53 @@ nwwebuse glasgow, nwclear
 * nwmovie builds an interactive, browser-based timeline player directly
 * from a sequence of waves - drag the slider, watch nodes and ties change
 nwmovie glasgow1 glasgow2 glasgow3, noopen fname(friendship_movie)
+
+* ---------------------------------------------------------------------
+* Ribbon diagrams of flows and the block-coloured sociomatrix (nwcommands 3.49.0)
+* ---------------------------------------------------------------------
+
+* The valued, directed network of flows: the airline routes of the United States
+* (usair_full_bts, 549 airports with their state), added up to the number of routes from
+* every state to every other state; the census regions are the groups.
+nwwebuse usair_full_bts, nwclear
+nwtomata, mat(A)
+mata: _editmissing(A, 0)
+mata: st = st_sdata((1, rows(A)), "state"); us = uniqrows(st)
+mata: S = J(rows(st), rows(us), 0); for (j = 1; j <= rows(us); j++) S[., j] = (st :== us[j])
+mata: st_matrix("MS", cross(S, A) * S)
+mata: st_local("labs", invtokens(us'))
+local labs : subinstr local labs " " ",", all
+nwclear
+nwset, mat(MS) name(flows) labs(`labs') directed
+generate str12 region = "Territories"
+foreach s in CT ME MA NH RI VT NJ NY PA {
+	replace region = "Northeast" if _nwnode == "`s'"
+}
+foreach s in IL IN MI OH WI IA KS MN MO NE ND SD {
+	replace region = "Midwest" if _nwnode == "`s'"
+}
+foreach s in DE MD VA WV NC SC GA FL KY TN AL MS AR LA OK TX {
+	replace region = "South" if _nwnode == "`s'"
+}
+foreach s in AZ CO ID MT NV NM UT WY AK CA HI OR WA {
+	replace region = "West" if _nwnode == "`s'"
+}
+tabulate region
+nwsummarize flows
+
+* Ribbons with the states in their regions; outertrack adds the rings for the flows out and in
+nwplot flows, layout(chord, ribbons group(region) outertrack sortflow) label(_nwnode) export("plot_ribbons_states.png") replace exportopt(width(1400))
+
+* Only routes of at least 8 between two states, coloured by the origin region, with arrowheads
+nwplot flows, layout(chord, ribbons group(region) minflow(8) ribboncolor(group) direction(arrows) ribbonalpha(0.55) palette(set1)) label(_nwnode) export("plot_ribbons_thin.png") replace exportopt(width(1400))
+display r(ribbons)
+
+* Block-coloured sociomatrix: the monks of Sampson, three factions
+nwclear
+nwwebuse sampson, nwclear
+nwsymmetrize samplike, mode(max) generate(sym)
+local pal "102,194,165 252,141,98 141,160,203"
+nwplot sym, color(faction, colorpalette(`pal')) nodefactor(2.2) edgecolorpalette(gs12) edgefactor(0.4) layout(stress) legendopt(off) name(tut_net, replace)
+nwplotmatrix sym, blockcolor(faction) lab grid colorpalette(`pal') name(tut_mat, replace)
+graph combine tut_net tut_mat, cols(2) xsize(11) ysize(5) graphregion(color(white)) name(tut_panel, replace)
+graph export "plot_blockmatrix.svg", replace
