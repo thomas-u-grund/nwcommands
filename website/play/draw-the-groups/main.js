@@ -7,7 +7,7 @@ import * as L from './logic.js';
 const nm = (id) => esc(L.nameOf(id));
 const names = (ids) => list(ids.map(nm));
 // Group colours for the student's labels; every label also has its letter on the node (badge) and a shaded area.
-const COLOURS = { A: '#9b7fd1', B: '#e0a030', C: '#6a9a4c', D: '#3f8fb5' };
+const COLOURS = { A: '#257de0', B: '#f47230', C: '#00b894', D: '#f2a600' };
 const TONE = { A: 0, B: 1, C: 2, D: 3 };
 const LENSES = [['yours', 'Your groups'], ['components', 'Components'], ['kcore', 'k-cores'], ['communities', 'Communities']];
 const BEST_MAP = L.fromGroups(L.BEST);

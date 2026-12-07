@@ -3,9 +3,9 @@
 import { makeGraph, adjacency, edgeKey } from '../src/graph.js';
 
 export const GROUPS = {
-  west: { name: 'West End', shape: 'circle', color: '#e07a5f' },
-  centre: { name: 'Centre', shape: 'square', color: '#3f8fb5' },
-  east: { name: 'East End', shape: 'diamond', color: '#6a9a4c' },
+  west: { name: 'West End', shape: 'circle', color: '#f47230' },
+  centre: { name: 'Centre', shape: 'square', color: '#257de0' },
+  east: { name: 'East End', shape: 'diamond', color: '#00b894' },
 };
 
 export const NODES = [

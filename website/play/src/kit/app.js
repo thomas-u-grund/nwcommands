@@ -18,7 +18,7 @@
 // `ui` is a scratch object for view-only things (open details, timers); it is not reset.
 // ui.text(url) returns the text of a file (undefined while loading, null if missing).
 // ui.play(action, from, last, ms) steps an action through from..last on a timer.
-import { exerciseBySlug, tutorialUrl, TUTORIALS } from './catalogue.js';
+import { exerciseBySlug, tutorialUrl, TUTORIALS, PACKAGES } from './catalogue.js';
 import { createBoard } from './board.js';
 import { esc } from './panel.js';
 
@@ -29,6 +29,8 @@ export function createExercise(spec) {
   const ex = exerciseBySlug.get(spec.slug);
   if (!ex) throw new Error(`Unknown exercise ${spec.slug}: add it to src/kit/catalogue.js`);
   document.title = `${ex.title} · Try it first · nwcommands`;
+  // A package exercise takes the package colour for the top line and the brief, as its section does on nwcommands.org.
+  if (ex.package && PACKAGES[ex.package]?.logo) document.documentElement.style.setProperty('--pkg', PACKAGES[ex.package].logo);
 
   const root = document.getElementById('app');
   const main = ex.tutorials?.[0];

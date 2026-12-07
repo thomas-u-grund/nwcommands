@@ -2,9 +2,9 @@
 import { makeGraph, components } from '../src/graph.js';
 
 export const GROUPS = {
-  a: { name: 'Team A', shape: 'circle', color: '#e07a5f' },
-  b: { name: 'Team B', shape: 'square', color: '#3f8fb5' },
-  c: { name: 'Team C', shape: 'diamond', color: '#6a9a4c' },
+  a: { name: 'Team A', shape: 'circle', color: '#f47230' },
+  b: { name: 'Team B', shape: 'square', color: '#257de0' },
+  c: { name: 'Team C', shape: 'diamond', color: '#00b894' },
 };
 
 export const NODES = [

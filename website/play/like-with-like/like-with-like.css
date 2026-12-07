@@ -1,11 +1,11 @@
 /* Local additions for "Like with like": inside/between marks, the shuffle histogram. */
 .lw-in, .lw-out { font-size: .75rem; font-weight: 700; padding: 0 .35em; border-radius: 4px; }
 .lw-in { background: #e8f5ec; color: var(--ok); border: 1.5px solid var(--ok); }
-.lw-out { background: #fdf0ec; color: var(--stop); border: 1.5px dashed var(--stop); }
+.lw-out { background: #fdeeee; color: var(--stop); border: 1.5px dashed var(--stop); }
 .lw-buttons { display: flex; flex-wrap: wrap; gap: .35rem; }
 .lw-histo { margin: .5rem 0 0; }
 .lw-histo svg { width: 100%; height: auto; display: block; }
-.lw-bar { fill: #cdbff0; stroke: #8a76c4; stroke-width: 1; }
+.lw-bar { fill: #d9c2fb; stroke: #7f15f3; stroke-width: 1; }
 .lw-bar.lw-low { fill: var(--violet-dark); stroke: var(--violet-dark); }
 .lw-axis { stroke: var(--ink); stroke-width: 1.5; }
 .lw-tick { font-size: 11px; fill: var(--muted); text-anchor: middle; }

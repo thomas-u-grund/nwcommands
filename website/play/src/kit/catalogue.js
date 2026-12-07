@@ -76,13 +76,13 @@ export const EXERCISES = [
 
 /** The model packages, each with its own tutorials on the website at /<package>/. */
 export const PACKAGES = {
-  nwergm: { name: 'nwergm', title: 'Exponential random graph models' },
-  nwsaom: { name: 'nwsaom', title: 'Stochastic actor-oriented models' },
-  nwrem: { name: 'nwrem', title: 'Relational event models' },
-  nwdynam: { name: 'nwdynam', title: 'Dynamic network actor models' },
-  nwalaam: { name: 'nwalaam', title: 'Autologistic actor attribute models' },
-  nwlsm: { name: 'nwlsm', title: 'Latent space models' },
-  nwsbm: { name: 'nwsbm', title: 'Stochastic block models' },
+  nwergm: { name: 'nwergm', logo: '#1e00e8', title: 'Exponential random graph models' },
+  nwsaom: { name: 'nwsaom', logo: '#009392', title: 'Stochastic actor-oriented models' },
+  nwrem: { name: 'nwrem', logo: '#ca0127', title: 'Relational event models' },
+  nwdynam: { name: 'nwdynam', logo: '#be00b3', title: 'Dynamic network actor models' },
+  nwalaam: { name: 'nwalaam', logo: '#029831', title: 'Autologistic actor attribute models' },
+  nwlsm: { name: 'nwlsm', logo: '#00ccdb', title: 'Latent space models' },
+  nwsbm: { name: 'nwsbm', logo: '#e29204', title: 'Stochastic block models' },
 };
 
 /** Exercises for the model packages (same fields, plus `package`, and readUrl/readTitle for the tutorial). */

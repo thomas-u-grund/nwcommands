@@ -10,7 +10,7 @@
 import { makeGraph, adjacency } from '../src/graph.js';
 
 export const GROUPS = {
-  p: { name: 'Choir member', shape: 'circle', color: '#9b7fd1' },
+  p: { name: 'Choir member', shape: 'circle', color: '#ee7fac' },
 };
 
 export const NODES = [

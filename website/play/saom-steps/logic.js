@@ -10,8 +10,8 @@
 import { START_TIES, START_Z, STEPS_A, STEPS_B, POSITIONS } from './steps.js';
 
 export const GROUPS = {
-  out: { name: 'Not in a sport club', shape: 'circle', color: '#e9a23b' },
-  club: { name: 'In a sport club', shape: 'square', color: '#3f8fb5' },
+  out: { name: 'Not in a sport club', shape: 'circle', color: '#f2a600' },
+  club: { name: 'In a sport club', shape: 'square', color: '#257de0' },
 };
 
 const NAMES = ['Ada', 'Ben', 'Cara', 'Dev', 'Ella', 'Femi', 'Gil', 'Hana', 'Ivo', 'Jade', 'Kit', 'Leo', 'Maya', 'Nico', 'Omar', 'Pia'];

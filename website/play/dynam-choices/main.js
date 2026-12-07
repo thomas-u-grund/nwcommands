@@ -185,7 +185,7 @@ createExercise({
   legend: [
     ...Object.values(L.GROUPS).map((g) => ({ html: `${groupIcon(g)} ${g.name}` })),
     { html: '<span class="lg" style="background:var(--ok);color:#fff" aria-hidden="true">1</span> Most likely' },
-    { html: '<svg class="icon" viewBox="0 0 40 16" aria-hidden="true" style="width:2.2em"><line x1="2" y1="8" x2="38" y2="8" stroke="#2e7d4f" stroke-width="5"/></svg> Has written to them' },
+    { html: '<svg class="icon" viewBox="0 0 40 16" aria-hidden="true" style="width:2.2em"><line x1="2" y1="8" x2="38" y2="8" stroke="#1a7f37" stroke-width="5"/></svg> Has written to them' },
     { html: '<svg class="icon" viewBox="0 0 40 16" aria-hidden="true" style="width:2.2em"><line x1="2" y1="8" x2="38" y2="8" stroke="#f2b705" stroke-width="7"/></svg> “reply?” they wrote first' },
   ],
   legendNote: 'An arrow from A to B: A has written to B at least once. Teams do not enter the model here.',

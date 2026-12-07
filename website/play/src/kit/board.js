@@ -129,8 +129,8 @@ export function createBoard(svg, opts) {
       const data = `data-a="${a}" data-b="${b}"`;
       if (!directed) return line(a, b, cls, { extra: data });
       const mutual = edgeSet.has(`${b}>${a}`);
-      const ra = R * (v.scale?.get(a) ?? 1) + 4, rb = R * (v.scale?.get(b) ?? 1) + 10;
-      return line(a, b, `${cls} edge-arc`, { shortenA: ra, shortenB: rb, offset: mutual ? 7 : 0, extra: `${data} marker-end="url(#${svg.id}-head)"` });
+      const ra = R * (v.scale?.get(a) ?? 1) + 4, rb = R * (v.scale?.get(b) ?? 1) + 3;
+      return line(a, b, `${cls} edge-arc`, { shortenA: ra, shortenB: rb, offset: mutual ? 9 : 0, extra: `${data} marker-end="url(#${svg.id}-head)"` });
     }).join('');
 
     const labels = v.edgeLabel ? [...v.edgeLabel].map(([k, text]) => {
@@ -186,7 +186,7 @@ export function createBoard(svg, opts) {
     svg.innerHTML = `<title>${esc(title)}</title><desc>${esc(v.description ?? '')}</desc>
       <defs>
         <marker id="${svg.id}-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker>
-        <marker id="${svg.id}-head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="edgehead"/></marker>
+        <marker id="${svg.id}-head" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="17" markerHeight="17" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,1 L10,5 L0,9 z" class="edgehead"/></marker>
       </defs>
       <g class="blobs">${blobsSvg(v.blobs, edges)}</g>
       <g class="edges">${edgeSvg}${extra}${arrows}</g>

@@ -8,11 +8,11 @@
 import { makeGraph } from '../src/graph.js';
 
 export const GROUPS = {
-  eco: { name: 'Economics', shape: 'circle', color: '#e07a5f' },
-  soc: { name: 'Sociology', shape: 'square', color: '#3f8fb5' },
-  s1: { name: 'Seminar 1', shape: 'diamond', color: '#6a9a4c' },
-  s2: { name: 'Seminar 2', shape: 'triangle', color: '#d9a21b' },
-  s3: { name: 'Seminar 3', shape: 'square', color: '#9a7bc4' },
+  eco: { name: 'Economics', shape: 'circle', color: '#f47230' },
+  soc: { name: 'Sociology', shape: 'square', color: '#257de0' },
+  s1: { name: 'Seminar 1', shape: 'diamond', color: '#00b894' },
+  s2: { name: 'Seminar 2', shape: 'triangle', color: '#f2a600' },
+  s3: { name: 'Seminar 3', shape: 'square', color: '#ee7fac' },
 };
 
 /** The two ways of grouping the same students. */
