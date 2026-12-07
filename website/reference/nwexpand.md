@@ -21,6 +21,7 @@ varname [if]
 network(netname)
 nodes(int)
 name(newnetname)
+keepm:issing
 xvars
 labs(lab1 lab2 ...)
 replace
@@ -33,6 +34,7 @@ force]
 | `network`(*[netname](netname)*) | apply node labels of *netname* |
 | `nodes(int)` | size of the new network: the first *#* observations (of those selected by *if*); default: all of them |
 | `name`(*[newnetname](newnetname)*) | name of the new random network; default = *[mode](nwexpand)_varname* |
+| `keepm:issing` | in `mode(same)`, make pairs with a missing value missing ties; see [Missing values](nwexpand) |
 | `xvars` | generate Stata variables for the network |
 | `labs`(*lab1 lab2 ...*) | overwrite node labels |
 | `replace` | if a network named *newnetname* already exists, drop it and use this name anyway (see [nwset](nwset) for the same convention) |
@@ -125,6 +127,12 @@ The next example loads the *glasgow* dataset and colors ties differently dependi
 . nwplot glasgow1, edgecolor(sender_sport1)
 ```
 
+## Missing values
+
+In `mode(same)`, a pair in which a value is missing (or an empty string) counts as "not the same": it gets a 0, also when both values are missing. With option `keepmissing`, such a pair is a missing tie instead: it is not known whether the two are the same. Use it when "unknown" should not count as "different". [nwqap](nwqap) and [nwcorrelate](nwcorrelate) with `attribute()` do so by themselves, and leave these pairs out. In every other `mode()`, a pair that needs a missing value is a missing tie.
+
+A note says for how many nodes the value is missing, and **r(nmissing_nodes)** stores the number. Before you use the new network as a covariate, check what a command does with missing ties; some need a value for every pair.
+
 ## Network types
 
 Builds a new one-mode network from a node attribute. **Directed:** undirected for `mode(same|absdist|absdistinv)`, directed otherwise. **Valued:** `mode(same)` gives 0/1 ties; the other modes give valued ties. **Two-mode:** not applicable. **Signed:** `mode(dist)` and `mode(distinv)` can give negative values. See [nwnetworktypes](nwnetworktypes).
@@ -141,4 +149,4 @@ The result is a network with a tie for every pair of nodes. Above about 27,000 n
 
 ---
 
-*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.48.0, 7 December 2026* ([check your installed version](nwversion))

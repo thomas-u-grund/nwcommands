@@ -146,6 +146,20 @@ penalizing each by how far away it is:
          ktz |         16      13.125         3.5          0         14
 ```
 
+## Other measures of the same family
+
+Several of the commands above have variants that answer a related question:
+
+- `nwcloseness, harmonic` gives *harmonic centrality*, the sum of 1/distance to the other nodes, which is also defined when the network is not connected.
+- `nwbetween, type(stress)` and `type(load)` give two other path-counting centralities: how many shortest paths run through a node (stress), and how many packets pass through it when every node sends one packet to every other node and the packets split in equal shares among the shortest paths (load).
+- `nwkatz, bonpow` gives Bonacich power centrality, in which a negative `alpha()` lets a node gain from ties to nodes that have few ties of their own.
+- `nwhits` gives hubs and authorities for a directed network.
+- `nwcentral` gives information centrality and subgraph centrality.
+- `nwprestige` gives measures of prestige, such as the influence domain of a node, for a directed network.
+- `nwpncent` gives the PN centrality of a signed network.
+
+The [command reference](../../reference/nwtopical) lists them with the other centrality commands.
+
 ## The measures don't always agree
 
 Sort by betweenness, and `medici` comes out clearly on top - well ahead of the next node, and by

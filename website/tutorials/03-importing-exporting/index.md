@@ -2,7 +2,7 @@
 title: "Tutorial 3: Importing & Exporting"
 parent: "nwcommands: first steps"
 nav_order: 3
-description: "Edgelists, UCINET/Pajek formats, and moving networks in and out of nwcommands."
+description: "Edgelists, UCINET, Pajek, GML, GraphML, GEXF, DOT and VNA formats, and moving networks in and out of nwcommands."
 ---
 
 # Tutorial 3: Importing & Exporting
@@ -15,7 +15,7 @@ boundary in both directions.
 
 ## Importing a plain edgelist
 
-`nwimport` reads a range of common formats, and `filename` can be a URL — no local download
+`nwimport` reads a range of common formats (edge lists, Pajek, UCINET, GML, GraphML, GEXF and VNA), and `filename` can be a URL — no local download
 step needed:
 
 ```stata
@@ -45,7 +45,7 @@ pick something else.
 
 ## Exporting to UCINET and Pajek
 
-`nwexport` writes one network at a time, in UCINET (`.dl`) or Pajek (`.net`) format; `type(gml)` and `type(edgelist)` write a GML file or a plain-text edge list (`.gml`, `.txt`). Without node attributes in any of them:
+`nwexport` writes one network at a time, in UCINET (`.dl`) or Pajek (`.net`) format; `type(gml)` and `type(edgelist)` write a GML file or a plain-text edge list (`.gml`, `.txt`). Four more formats carry the node variables you choose with `attributes()`: `type(graphml)` (read by igraph, Gephi, yEd and Cytoscape), `type(gexf)` (Gephi), `type(dot)` (a Graphviz graph, for export only) and `type(vna)` (UCINET and NetDraw). `nwimport` reads GraphML, GEXF and VNA files back, with their node variables. Without node attributes:
 
 ```stata
 . nwwebuse florentine, nwclear

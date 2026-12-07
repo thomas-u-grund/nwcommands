@@ -22,7 +22,7 @@ The program keeps a flag, *Two-mode*, with every network, together with the mode
 |---|---|
 | `nwset ..., twomode` (edge list of the ties between the two modes) or `bipartite` (a rectangular matrix) | yes |
 | `nw2fromedge` (two id columns), `nwfromedge ..., twomode`, `nw2set` | yes |
-| `nwimport` of a Pajek file with `*Vertices n n1`, a rectangular UCINET matrix, a five-column edge list or a GML file with the node attribute `nwmode` (all written by `nwexport`) | yes |
+| `nwimport` of a Pajek file with `*Vertices n n1`, a rectangular UCINET matrix, a five-column edge list or a GML, GraphML, GEXF or VNA file with the node attribute `nwmode` (all written by `nwexport`) | yes |
 | `nwuse` of a saved two-mode network | yes, with its modes and labels |
 | any other command | no |
 
@@ -44,10 +44,10 @@ The help file of every command states in its section "Supported network types" o
 
 | Wording | Meaning | Commands |
 |---|---|---|
-| **Two-mode: yes** - what changes | The command uses the two modes the way R does. | `nw2project`, `nw2nested`, `nwmatching`, `nwpermute`, `nwdyads`, `nwsummarize`, `nwexport`, `nwimport`, `nwtoedge`, `nw2toedge`, `nwplot`, `nwplotmatrix`, `nwturnover` and the commands that keep the modes above |
+| **Two-mode: yes** - what changes | The command uses the two modes the way R does. | `nw2project`, `nw2nested`, `nwmatching`, `nwpermute`, `nwdyads`, `nwsummarize`, `nwca`, `nwexport`, `nwimport`, `nwtoedge`, `nw2toedge`, `nwplot`, `nwplotmatrix`, `nwturnover`, `nwmultiplex overlap`, `nwmultiplex correlate`, `nwmultiplex flatten` and the commands that keep the modes above |
 | **Two-mode: two-mode form by default ...** | The command has a two-mode form of the same concept and uses it on a two-mode network; `onemode` forces the one-mode computation. | `nwdegree`, `nwclustering`, `nwmotifs`, `nwcloseness`, `nwbetween`, `nwcommunity`, `nwmodularity`, `nwsimilar`, `nwdissimilar` (`nw2degree`, `nw2clustering`, `nw2motifs` are aliases) |
-| **Two-mode: same as for the bipartite graph read as a one-mode network** | The measure is defined on any graph and the number is right for the bipartite graph; nothing is printed. | `nwcomponents`, `nwkcore`, `nwgeodesic`, `nwevcent`, `nwpagerank`, `nwburt`, `nwconstraint`, `nwbridges`, `nwcohesion`, `nwtriads`, ... (see the [table](../network-types/)) |
-| **Two-mode: not supported - error 6088** | The command would read the blocks between nodes of the same mode, which hold no ties. It stops with one message. | `nwspectral`, `nwrandomwalk`, `nwcorrelate`, `nwhierarchy`, `nwconcor`, `nwfactions`, `nwcoreperiphery`, `nwqap`, `nwinduced`, `nwcollapse` |
+| **Two-mode: same as for the bipartite graph read as a one-mode network** | The measure is defined on any graph and the number is right for the bipartite graph; nothing is printed. | `nwcomponents`, `nwkcore`, `nwgeodesic`, `nwevcent`, `nwpagerank`, `nwburt`, `nwconstraint`, `nwbridges`, `nwcohesion`, `nwtriads`, `nwhits`, `nwpncent`, `nwegotie`, `nwegorecip`, ... (see the [table](../network-types/)) |
+| **Two-mode: not supported - error 6088** | The command would read the blocks between nodes of the same mode, which hold no ties. It stops with one message. | `nwspectral`, `nwrandomwalk`, `nwcorrelate`, `nwhierarchy`, `nwconcor`, `nwfactions`, `nwcoreperiphery`, `nwqap`, `nwinduced`, `nwcollapse`, `nwegocomp`, `nwegosim`, `nwcentral`, `nwprestige`, `nwkcensus`, `nwmultiplex degree`, `nwmultiplex neighbors` |
 
 The message is the same for all of them: "*command* does not support two-mode networks (*net*): it reads the blocks between nodes of the same mode, which hold no ties. Make a one-mode network of one mode first (nwproject)." `nwspectral` and `nwrandomwalk` add that the option `onemode` reads the bipartite graph as a one-mode graph, which is what `igraph` does (the Laplacian spectrum and the hitting times of a random walk exist for a bipartite graph).
 
@@ -74,7 +74,7 @@ Two things are worth knowing. The density of a two-mode network is the number of
 
 `nwtoedge` and `nw2toedge` write a two-mode network as its ties, one row per tie, with the node of the first mode in `_ego`, the node of the second mode in `_alter` and the mode of both nodes; `allpairs` writes the row of every pair of nodes of different modes as before. Read the list back with `nwfromedge ..., twomode` or `nw2fromedge`: the network has the same nodes (the isolated ones included), the same ties and the level labels.
 
-`nwexport` and `nwimport` keep the modes in all four formats:
+`nwexport` and `nwimport` keep the modes in these formats:
 
 | Format | Two-mode form |
 |---|---|
@@ -82,9 +82,10 @@ Two things are worth knowing. The density of a two-mode network is the number of
 | UCINET | a rectangular matrix (`nr`, `nc`) with row and column labels |
 | edge list | five columns: ego, alter, value, mode of the ego, mode of the alter; an isolated node has no row |
 | GML | the node attribute `nwmode` (1 or 2); in R, `V(g)$type <- V(g)$nwmode == 2` |
-| GraphML, GEXF | the node attribute `nwmode` (1 or 2), as in GML |
+| GraphML, GEXF, VNA | the node attribute `nwmode` (1 or 2), as in GML |
+| DOT | the node attribute `nwmode` (1 or 2); DOT files are written, not read |
 
-Pajek, the edge list, GML and GEXF do not carry the names of the two levels; they come back as `mode 1` and `mode 2`. `nwsave` and `nwuse` keep them.
+UCINET, GEXF, DOT and VNA files do not carry the names of the two levels; they come back as `mode 1` and `mode 2` (Pajek, the edge list, GML and GraphML keep them). `nwsave` and `nwuse` keep them.
 
 ## Not done yet
 

@@ -43,6 +43,8 @@ file plot_basic.svg saved as SVG format
 |---|---|
 | ![Circle layout](plot_circle.svg) | ![Kamada-Kawai force-directed layout](plot_kk.svg) |
 
+Besides `circle` and `kk`, `layout()` offers `frucht` (Fruchterman-Reingold), `stress` (stress majorization, in which distances in the plot approximate shortest-path distances), `mds` and `mdsclassical`, `grid`, `hierarchy` for directed networks, `bipartite` for two-mode networks, `arc` (nodes on a line, ties as arcs), `chord` (nodes on a circle, ties as curves through it) and `hive` (nodes on axes by a variable named in `axes()`). The option `arcstyle(bundle)` bundles the ties of a dense network; `arcstyle(curved)` and `arcstyle(straight)` set the shape of arcs on a map. The help file of `nwplot` lists the options of each layout.
+
 On a valued network the layouts `kk` and `frucht` use the tie values as strengths (since nwcommands 3.10.0, as `igraph::plot()` does for a graph with a `weight` attribute): strongly tied nodes lie closer together, and the edge widths show the same values. The option `binary` draws the layout from the pattern of ties only, as earlier versions did. A network with negative values keeps the layout of the pattern, and so do the layouts `circle`, `mds`, `hierarchy` and `bipartite`.
 
 ## Styling by attribute
