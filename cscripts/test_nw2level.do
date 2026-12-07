@@ -423,6 +423,18 @@ _chk `=_rc == 198' "one-mode network is r(198)"
 nwuse data/davis, nwclear
 nw2level davis, index(connectance webasym cscore)
 
+* the indices that other commands also report are the same numbers (one definition in the package)
+nwuse data/davis, nwclear
+qui nw2level davis, index(connectance nodf cscore) silent
+local conn = r(connectance)
+local nodf = r(nodf)
+local csc = r(cscore_hl)
+qui nwsummarize davis
+_chk `=abs(`conn' - r(density)) < 1e-9' "connectance equals the density of nwsummarize"
+qui nw2nested davis, silent
+_chk `=abs(`nodf' - r(nodf)) < 1e-9' "NODF equals nw2nested"
+_chk `=abs(`csc' - r(cscore_norm)) < 1e-9' "C score (higher level) equals nw2nested, normalised"
+
 if $NL_FAILS > 0 {
 	di as err "test_nw2level: $NL_FAILS check(s) failed"
 	exit 9
