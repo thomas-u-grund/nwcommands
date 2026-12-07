@@ -17,12 +17,18 @@ The current version of each package and every release, newest first. Each entry 
 | **nwsaom** | 1.11.1 | 6 December 2026 | [all releases of nwsaom](https://github.com/thomas-u-grund/nwsaom/releases) | [nwsaom](../nwsaom/) |
 | **nwergm** | 1.18.1 | 7 December 2026 | [all releases of nwergm](https://github.com/thomas-u-grund/nwergm/releases) | [nwergm](../nwergm/) |
 | **nwdynam** | 1.12.0 | 6 December 2026 | [all releases of nwdynam](https://github.com/thomas-u-grund/nwdynam/releases) | [nwdynam](../nwdynam/) |
-| **nwrem** | 1.8.0 | 6 December 2026 | [all releases of nwrem](https://github.com/thomas-u-grund/nwrem/releases) | [nwrem](../nwrem/) |
+| **nwrem** | 1.9.0 | 8 December 2026 | [all releases of nwrem](https://github.com/thomas-u-grund/nwrem/releases) | [nwrem](../nwrem/) |
 | **nwalaam** | 1.5.0 | 6 December 2026 | [all releases of nwalaam](https://github.com/thomas-u-grund/nwalaam/releases) | [nwalaam](../nwalaam/) |
 | **nwlsm** | 1.2.1 | 8 December 2026 | [all releases of nwlsm](https://github.com/thomas-u-grund/nwlsm/releases) | [nwlsm](../nwlsm/) |
 | **nwsbm** | 1.3.0 | 7 December 2026 | [all releases of nwsbm](https://github.com/thomas-u-grund/nwsbm/releases) | [nwsbm](../nwsbm/) |
 
 ## All releases
+
+<a id="nwrem-1-9-0"></a>
+
+### 8 December 2026: nwrem 1.9.0
+
+**nwrem 1.9.0** ([release notes](https://github.com/thomas-u-grund/nwrem/releases/tag/v1.9.0)): case-control sampling follows the R package dream. **Results that change:** `sampnum()` no longer weights the sampled controls (versions up to 1.8.0 gave each control the weight (R-1)/`sampnum`); the likelihood of an event is now the conditional probability of the observed dyad within the sampled set, as in `create_res(case_control = TRUE)` and `estimate_rem()` of dream. The weighted version was biased at small `sampnum`. Fits without `sampnum()` do not change. New: the statistics of the dyads that are not sampled are skipped, so sampled fits with the two-path effects on large risk sets are much faster (80 actors, 3,000 events: 1.2 seconds instead of 24); a sampled fit stores `e(sampnum)`, `e(sampseed)` and `e(sampling)`, and `estat ic` notes that the log likelihood refers to the sampled sets; `sampnum()` with `actor()` is refused; `nwrem` runs under `version 15` and older. The compiled plugin changed: install the package again.
 
 <a id="nwlsm-1-2-0"></a>
 
