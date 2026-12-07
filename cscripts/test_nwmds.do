@@ -132,5 +132,5 @@ input str8 person str8 org
 end
 nwset person org, twomode name(tm)
 capture nwmds tm, generate(_z) type(d) silent
-assert _rc != 0
+assert _rc == 6088
 display "test_nwmds: all assertions passed"

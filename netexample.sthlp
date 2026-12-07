@@ -841,28 +841,21 @@ in the public domain. Converted with {cmd:spshape2dta}; Puerto Rico left out.
 
 {pstd}
 David Schoch's R package {it:networkdata} (https://github.com/schochastics/networkdata) is a collection of 989 network data sets
-(2,274 networks: a data set can be a list of networks, for example the waves of a longitudinal study). {cmd:nwwebuse networkdata} loads
-them. {bf:No data of this collection are part of nwcommands}: the original file of a data set is downloaded from Schoch's
+(2,274 networks: a data set can be a list of networks, for example the waves of a longitudinal study). {cmd:nwwebuse} loads
+them by name. {bf:No data of this collection are part of nwcommands}: the original file of a data set is downloaded from Schoch's
 repository the first time you ask for it, kept in a cache in your PLUS directory and read on your computer with Stata alone
 ({bf:no R is needed}; the option {opt withr} of {cmd:nwnetworkdata} uses R with the package igraph instead). Every
 load prints which network was loaded and where the data came from.
 
 {pstd}
-Look at the collection (overview, list of all data sets, one data set) and load a network:
+Load a network by its name. Zachary's karate club (34 nodes, 78 ties, undirected) and the Southern women (two-mode: 32 nodes, 18 women and 14 events, 89 ties):
 
-	{cmd:. nwwebuse networkdata, nwclear}
-	{cmd:. nwwebuse networkdata list}
-	{cmd:. nwwebuse networkdata describe karate}
-	{cmd:. nwwebuse networkdata karate, nwclear}
+	{cmd:. nwwebuse karate, nwclear}
+	{cmd:. nwwebuse southern_women, nwclear}
 
 {pstd}
-Zachary's karate club (34 nodes, 78 ties, undirected) and the Southern women (two-mode: 32 nodes, 18 women and 14 events, 89 ties):
-
-	{cmd:. nwwebuse networkdata karate, nwclear}
-	{cmd:. nwwebuse networkdata southern_women, nwclear}
-
-{pstd}
-The ten directed networks of the Sampson monks ({cmd:sampson_1} to {cmd:sampson_10}), or only the third:
+The ten directed networks of the Sampson monks ({cmd:sampson_1} to {cmd:sampson_10}), or only the third. {cmd:sampson} is also a data set of nwcommands,
+so here the word {cmd:networkdata} says that you want the collection's (this holds for {cmd:macaque} and {cmd:s50}, too):
 
 	{cmd:. nwwebuse networkdata sampson, nwclear}
 	{cmd:. nwwebuse networkdata sampson, nwclear element(3)}
@@ -870,9 +863,15 @@ The ten directed networks of the Sampson monks ({cmd:sampson_1} to {cmd:sampson_
 {pstd}
 The networks of Game of Thrones ({cmd:got}, one per season), 54 tennis networks ({cmd:atp}) and a valued network of dolphins ({cmd:dolphins_1}):
 
-	{cmd:. nwwebuse networkdata got, nwclear}
-	{cmd:. nwwebuse networkdata atp, nwclear}
-	{cmd:. nwwebuse networkdata dolphins_1, nwclear}
+	{cmd:. nwwebuse got, nwclear}
+	{cmd:. nwwebuse atp, nwclear}
+	{cmd:. nwwebuse dolphins_1, nwclear}
+
+{pstd}
+To see what the collection holds, list all data sets, or describe one:
+
+	{cmd:. nwwebuse networkdata list}
+	{cmd:. nwwebuse networkdata describe karate}
 
 {pstd}
 {bf:Source, licence and citation.} The R package networkdata is distributed under the MIT licence (Copyright (c) 2019 David Schoch), which covers

@@ -118,7 +118,7 @@ The earliest arrival times of all pairs:
 
 ## Limits
 
-One earliest path search is run for every node, in compiled code of the plugin of the core, which has to be installed for your platform (see [nwinstall](nwinstall)). A network of 10,000 nodes and 100,000 events takes a few seconds, with betweenness some seconds more; the time grows with the number of nodes times the number of ties. Two-mode networks are not supported.
+One earliest path search is run for every node, in compiled code of the plugin of the core, which has to be installed for your platform (see [nwinstall](nwinstall)). A network of 10,000 nodes and 100,000 events takes a few seconds, with betweenness some seconds more; the time grows with the number of nodes times the number of ties. A two-mode network is refused with error 6088 (project it with [nw2project](nw2project) first).
 
 ## Differences from tsna
 

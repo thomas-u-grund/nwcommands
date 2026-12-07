@@ -224,4 +224,14 @@ assert bb_reach >= 1 & bb_reach <= 800 if bb_reach < .
 qui su bb_betw
 assert r(min) >= 0
 
+* ---- a two-mode network is refused with error 6088
+clear
+set obs 6
+gen pp = ceil(_n/2)
+gen oo = mod(_n,3)+1
+gen tt = _n
+nwset pp oo, twomode name(tpm) eventtime(tt)
+capture nwtpath tpm, generate(zz)
+assert _rc == 6088
+
 di "test_nwtpath passed"
