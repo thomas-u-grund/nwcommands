@@ -264,4 +264,4 @@ See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands
 	{help nwassortativity}, {help nwqap}, {help nwcorrelate}, {help nwegocomp}, {help nwclustering}, {help nwcommunity}
 
 {hline}
-{pstd}{it:nwcommands version 3.48.0, 7 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.49.0, 7 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

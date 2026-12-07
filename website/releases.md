@@ -13,7 +13,7 @@ The current version of each package and every release, newest first. Each entry 
 
 | Package | Current version | Released | Release notes | Package page |
 |---|---|---|---|---|
-| **nwcommands** | 3.48.0 | 7 December 2026 | [all releases of nwcommands](https://github.com/thomas-u-grund/nwcommands/releases) | [nwcommands](../nwcommands/) |
+| **nwcommands** | 3.49.0 | 7 December 2026 | [all releases of nwcommands](https://github.com/thomas-u-grund/nwcommands/releases) | [nwcommands](../nwcommands/) |
 | **nwsaom** | 1.11.1 | 6 December 2026 | [all releases of nwsaom](https://github.com/thomas-u-grund/nwsaom/releases) | [nwsaom](../nwsaom/) |
 | **nwergm** | 1.18.1 | 7 December 2026 | [all releases of nwergm](https://github.com/thomas-u-grund/nwergm/releases) | [nwergm](../nwergm/) |
 | **nwdynam** | 1.12.0 | 6 December 2026 | [all releases of nwdynam](https://github.com/thomas-u-grund/nwdynam/releases) | [nwdynam](../nwdynam/) |
@@ -23,6 +23,12 @@ The current version of each package and every release, newest first. Each entry 
 | **nwsbm** | 1.2.1 | 7 December 2026 | [all releases of nwsbm](https://github.com/thomas-u-grund/nwsbm/releases) | [nwsbm](../nwsbm/) |
 
 ## All releases
+
+<a id="nwcommands-3-49-0"></a>
+
+### 7 December 2026: nwcommands 3.49.0
+
+**nwcommands 3.49.0** ([release notes](https://github.com/thomas-u-grund/nwcommands/releases/tag/v3.49.0)): ribbon diagrams of flows and a block-coloured sociomatrix. `nwplot, layout(chord, ribbons)` draws a table of flows as segments as wide as the total flow of each node, joined by tapered ribbons as wide as the tie values (groups, ribbons coloured by origin, target or group, direction by offset or arrowheads, an outer track of out- and in-flow, `minflow()`; after the R packages circlize and migest). `nwplotmatrix, blockcolor()` colours the cells of a sociomatrix by the blocks of a node variable. Colours in `nwplot` can be written as RGB numbers (`102,194,165`). All changes are additive options; no existing picture or result changes.
 
 <a id="nwcommands-3-48-0"></a>
 

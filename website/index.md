@@ -32,7 +32,7 @@ network models, from the Stata command line or from dialog boxes.
 ## What's new
 
 - **Models:** valued and temporal ERGMs, Bayesian relational event models, SAOMs with missing data, additive and multiplicative effects models, and more: see [What's new](whats-new/).
-- **Core:** `nwupdate` (from 3.47.0; older installations update once with `nwinstall, all`) finds and installs new releases; new centralities, GraphML and GEXF files, egocentric survey data and epidemics: see [What's new](whats-new/).
+- **Core:** `nwupdate` (from 3.47.0; older installations update once with `nwinstall, all`) finds and installs new releases; new centralities, GraphML and GEXF files, egocentric survey data, epidemics, and new layouts and ribbon diagrams for `nwplot`: see [What's new](whats-new/).
 - **Videos:** [short video tutorials](videos/), from installation to testing hypotheses, and on the statistical models.
 - **Workshops:** two workshops are planned for Sunbelt 2027 in Montreal. To organize one elsewhere, get in touch: see [Teaching and workshops](teaching/).
 - **For readers of the book:** [do-files and an exercise bank](book/).

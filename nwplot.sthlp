@@ -192,6 +192,24 @@ file with the outline coordinates in {bf:_X} and {bf:_Y} (the {bf:*_shp.dta} fil
 width of a square of the total area{p_end}
 {p2col:{opt alllabels}}only for layout = hive with {opt label()}; keep the label of every node (default: on a crowded axis only every second, third, ... node keeps its label){p_end}
 {p2col:{opt sameaxis}}only for layout = hive; draw ties between two nodes of one axis as straight lines (default: leave them out){p_end}
+{p2col:{opt ribbons}}only for layout = chord; draw the ribbon diagram of flows instead of points and curves: every node an arc segment of the circle as wide as its total flow (out plus in), every tie
+a ribbon as wide as the tie value at both ends, coloured by its origin; see {help nwplot##ribbons:Ribbon diagram}{p_end}
+{p2col:{opth group(varname)}}only with {opt ribbons}; node variable that groups the nodes: the groups follow each other on the circle (in the order of the values, the nodes of a group by
+{opt sort()}), with the larger gap {opt gap()} between groups, one colour per group, and the group names stand outside the circle{p_end}
+{p2col:{opt gap(#)}}only with {opt ribbons}; gap in degrees between two groups; default 6{p_end}
+{p2col:{opt sgap(#)}}only with {opt ribbons}; gap in degrees between two segments of one group; default 1{p_end}
+{p2col:{opt minflow(#)}}only with {opt ribbons}; leave out ties below this value (the segments get narrower accordingly); default 0{p_end}
+{p2col:{opt ribboncolor(origin|target|group)}}only with {opt ribbons}; colour a ribbon like its origin node (default), its target node or the group of its origin; {cmd:group} needs {opt group()}{p_end}
+{p2col:{opt ribbonalpha(#)}}only with {opt ribbons}; opacity of the ribbons between 0 and 1; default 0.6{p_end}
+{p2col:{opt direction(offset|arrows|none)}}only with {opt ribbons}; show the direction of a tie by the origin end lying a little nearer the centre ({cmd:offset}, default), by a pointed target end
+({cmd:arrows}) or not at all; an undirected network is drawn once per tie, without direction{p_end}
+{p2col:{opt ringwidth(#)}}only with {opt ribbons}; width of the segments as a share of the radius (between 0 and 0.5); default 0.07{p_end}
+{p2col:{opt start(#)}}only with {opt ribbons}; angle of the first segment in degrees clockwise from the top; default 0{p_end}
+{p2col:{opt sortflow}}only with {opt ribbons}; order the nodes of a group by decreasing total flow instead of by {opt sort()} or the node number{p_end}
+{p2col:{opt outertrack}}only with {opt ribbons}; add a thin outer ring that splits every segment into its out-flow (dark) and in-flow (light){p_end}
+{p2col:{opt noshades}}only with {opt ribbons} and {opt group()}; one colour per group instead of lighter shades of it along the group{p_end}
+{p2col:{opt nogrouplabels}}only with {opt ribbons} and {opt group()}; leave the group names out{p_end}
+{p2col:{opt palette(abel|set1|set2|dark2|paired|tab10)}}only with {opt ribbons}; colours of the groups (or of the nodes without {opt group()}); default {cmd:abel}{p_end}
 
 
 {synoptset 35 tabbed}{...}
@@ -292,6 +310,21 @@ A hive plot needs a node variable that assigns the nodes to the axes, and {opt s
 	{cmd:. nwwebuse florentine, nwclear}
 	{cmd:. generate wg = 1 + (wealth > 20) + (wealth > 50)}
 	{cmd:. nwplot, layout(hive, axes(wg) sort(seat)) color(wg)}
+
+{pstd}
+A ribbon diagram of flows (here the number of routes between the states of the United States, grouped by census region; the
+nodes are the states, {cmd:region} a node variable): the segments are as wide as the total flow, the ribbons as wide as the flow, coloured by the origin.
+
+	{cmd:. nwplot flows, layout(chord, ribbons group(region) outertrack) lab}
+	{cmd:. nwplot flows, layout(chord, ribbons group(region) minflow(5) ribboncolor(group) direction(arrows) sortflow) lab}
+
+{pstd}
+A network plot with the nodes coloured by a node variable (here {cmd:faction}) in the Set2 colours of ColorBrewer, light grey ties and no labels
+(a colour written as three numbers with commas is an RGB colour):
+
+	{cmd:. nwwebuse sampson, nwclear}
+	{cmd:. nwsymmetrize samplike, mode(max) generate(sym)}
+	{cmd:. nwplot sym, color(faction, colorpalette(102,194,165 252,141,98 141,160,203)) nodefactor(2.2) edgecolorpalette(gs12) edgefactor(0.4) layout(stress) legendopt(off)}
 
 {pstd}
 Or obtain coordinates from layout and plot with coordinates. The option {bf:nodexy} can be used to write your
@@ -621,7 +654,8 @@ length of the longest label (a label of more than 20 characters is cut at 20);
 {phang}
 {cmd:layout(chord)} puts the nodes on a circle, starting at the top and going clockwise, in the order of {opt sort()}, and draws each tie as a curve pulled towards the centre,
 as {cmd:ggraph} with layout {cmd:linear} and {cmd:circular = TRUE} and {cmd:geom_edge_arc()}. Ties are not bundled and the nodes have no widths, so this is the arc-style circular
-network that {cmd:ggraph} calls a chord diagram, not a ribbon diagram with sectors. With {opt label()} the labels stand outside the circle, each on the side of its node (at the clock position of its angle, as {cmd:ggraph}'s radial labels
+network that {cmd:ggraph} calls a chord diagram; {cmd:layout(chord, ribbons)} draws the ribbon diagram with sectors (see {help nwplot##ribbons:Ribbon diagram}). With {opt label()} the labels stand
+outside the circle, each on the side of its node (at the clock position of its angle, as {cmd:ggraph}'s radial labels
 without rotation), and the picture leaves room for the longest label (up to 20 characters); {opt labelopt(mlabposition())} overrides this.
 
 {phang}
@@ -639,6 +673,34 @@ All four layouts are computed on the symmetrised network, except that {cmd:arc} 
 lines instead of curves. {opt generate()} stores the node coordinates, and {opt nodexy()} draws them again. In {help nwmovie} the layouts work with {opt fixedlayout}; the ties of a
 movie are straight lines.
 
+
+{marker ribbons}{...}
+{title:Ribbon diagram}
+
+{pstd}
+{cmd:layout(chord, ribbons)} draws the diagram that is known from the maps of migration flows (Abel and Sander 2014; R: {cmd:circlize::chordDiagram()}, {cmd:migest::mig_chord()}):
+each node is a segment of the circle whose angle is proportional to the total flow of the node (the sum of the row and the column of the node in the matrix of tie values,
+the diagonal left out), each tie from i to j is a ribbon that is as wide as the tie value at both ends and that is drawn as a tapering curve through the circle.
+The networks are drawn from their tie values; a network without values counts every tie as 1. In a sector the out-flows come first and the in-flows after them, each
+in descending order of the other node, as in {cmd:circlize}. The segments follow each other clockwise from the top (or from the angle in {opt start()}), the nodes of a group
+together in the order of the group variable, with the gap {opt gap()} between groups and {opt sgap()} between segments. An undirected network
+has every tie once (as the upper triangle), so the segment is as wide as the strength of the node.
+
+{pstd}
+The ribbons are the quadratic Bezier curves of {cmd:circlize} ({cmd:circos.link()}: curve height ratio 0.5, number of points by the length of the curve); on the
+default {opt direction(offset)} the origin end of a ribbon ends a little nearer to the centre than the target end (as {cmd:direction.type = "diffHeight"}), with
+{opt direction(arrows)} the target end is a point. The colours: with {opt group()} every group has a colour of {opt palette()} and the nodes of a group are shades of it, without
+{opt group()} every node has a colour of the palette. The ribbons are drawn in the order of the total value of their colour class, the largest class first, so that thin ribbons
+lie on top; {opt ribbonalpha()} makes them transparent. The labels (from {opt label()} or {opt lab}) stand outside the circle, turned along the radius and
+turned round on the left half so that they can be read from the left; the sizes follow the number of nodes (or {cmd:labelopt(mlabsize())}). Options that belong to the node picture ({opt color()}, {opt size()},
+{opt symbol()}, {opt edgecolor()}, {opt arcstyle()}, {opt nodexy()}, {opt interactive}) are not used by the ribbon diagram. Every node and every colour class is a plot of the
+graph, which has at most 300: with {opt group()} and more than about 95 nodes the segments and ribbons share the colour of the group; without {opt group()} the limit is about 95 nodes.
+With {opt minflow()} the picture of a large flow table is thinned out.
+
+{pstd}
+{cmd:r(sectors)} (one row per node: group, position on the circle, width in units of the flow, start and end angle in degrees clockwise from the top, out-flow, in-flow),
+{cmd:r(ribbonlist)} (one row per ribbon: origin, target, value, start and end of the two ends inside their sectors in units of the flow, and their four angles), {cmd:r(scale)} (degrees per unit of flow)
+and {cmd:r(ribbons)} (number of ribbons) are returned.
 
 {marker autosize}{...}
 {title:Automatic sizes}
@@ -733,9 +795,16 @@ For all commands at network sizes of 1,000 to 100,000 nodes see the web page {br
 
 {p2col 5 20 24 2: Scalars}{p_end}
 {synopt:{bf:r(stress)}}with {cmd:layout(stress)}: the stress of the layout, in units of the distance between two tied nodes{p_end}
+{synopt:{bf:r(scale)}}with {cmd:layout(chord, ribbons)}: degrees of the circle per unit of flow{p_end}
+{synopt:{bf:r(ribbons)}}with {cmd:layout(chord, ribbons)}: number of ribbons drawn{p_end}
+{synopt:{bf:r(canvas)}}with {cmd:layout(chord, ribbons)}: half width of the plotting region in units of the radius of the circle{p_end}
 {synopt:{bf:r(signcolor)}}1 if the sign colours (solid navy, dashed cranberry) were used{p_end}
 {synopt:{bf:r(modesymbols)}}1 if the two modes of a two-mode network got their own symbols{p_end}
 
+
+{p2col 5 20 24 2: Matrices}{p_end}
+{synopt:{bf:r(sectors)}}with {cmd:layout(chord, ribbons)}: one row per node (group, position on the circle, width, start angle, end angle, out-flow, in-flow){p_end}
+{synopt:{bf:r(ribbonlist)}}with {cmd:layout(chord, ribbons)}: one row per ribbon (origin, target, value, positions of the two ends inside their sectors, four angles){p_end}
 
 {title:Compiled plugin, manual and version}
 
@@ -747,4 +816,4 @@ See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands
 		{help nwplotmatrix}, {help nwegoplot}, {help nwmovie}, {help netexample}
 
 {hline}
-{pstd}{it:nwcommands version 3.48.0, 7 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.49.0, 7 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

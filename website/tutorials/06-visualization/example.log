@@ -160,3 +160,181 @@ Resolving network glasgow1 (1/3)...
 Resolving network glasgow2 (2/3)...
 Resolving network glasgow3 (3/3)...
 Wrote friendship_movie.html
+
+. 
+. * ---------------------------------------------------------------------
+. * Ribbon diagrams of flows and the block-coloured sociomatrix (nwcommands 3.49.0
+> )
+. * ---------------------------------------------------------------------
+. 
+. * The valued, directed network of flows: the airline routes of the United States
+. * (usair_full_bts, 549 airports with their state), added up to the number of rou
+> tes from
+. * every state to every other state; the census regions are the groups.
+. nwwebuse usair_full_bts, nwclear
+
+. nwtomata, mat(A)
+
+. mata: _editmissing(A, 0)
+
+. mata: st = st_sdata((1, rows(A)), "state"); us = uniqrows(st)
+
+. mata: S = J(rows(st), rows(us), 0); for (j = 1; j <= rows(us); j++) S[., j] = (s
+> t :== us[j])
+
+. mata: st_matrix("MS", cross(S, A) * S)
+
+. mata: st_local("labs", invtokens(us'))
+
+. local labs : subinstr local labs " " ",", all
+
+. nwclear
+
+. nwset, mat(MS) name(flows) labs(`labs') directed
+
+. generate str12 region = "Territories"
+
+. foreach s in CT ME MA NH RI VT NJ NY PA {
+  2.         replace region = "Northeast" if _nwnode == "`s'"
+  3. }
+(1 real change made)
+(1 real change made)
+(1 real change made)
+(1 real change made)
+(1 real change made)
+(1 real change made)
+(1 real change made)
+(1 real change made)
+(1 real change made)
+
+. foreach s in IL IN MI OH WI IA KS MN MO NE ND SD {
+  2.         replace region = "Midwest" if _nwnode == "`s'"
+  3. }
+(1 real change made)
+(1 real change made)
+(1 real change made)
+(1 real change made)
+(1 real change made)
+(1 real change made)
+(1 real change made)
+(1 real change made)
+(1 real change made)
+(1 real change made)
+(1 real change made)
+(1 real change made)
+
+. foreach s in DE MD VA WV NC SC GA FL KY TN AL MS AR LA OK TX {
+  2.         replace region = "South" if _nwnode == "`s'"
+  3. }
+(1 real change made)
+(1 real change made)
+(1 real change made)
+(1 real change made)
+(1 real change made)
+(1 real change made)
+(1 real change made)
+(1 real change made)
+(1 real change made)
+(1 real change made)
+(1 real change made)
+(1 real change made)
+(1 real change made)
+(1 real change made)
+(1 real change made)
+(1 real change made)
+
+. foreach s in AZ CO ID MT NV NM UT WY AK CA HI OR WA {
+  2.         replace region = "West" if _nwnode == "`s'"
+  3. }
+(1 real change made)
+(1 real change made)
+(1 real change made)
+(1 real change made)
+(1 real change made)
+(1 real change made)
+(1 real change made)
+(1 real change made)
+(1 real change made)
+(1 real change made)
+(1 real change made)
+(1 real change made)
+(1 real change made)
+
+. tabulate region
+
+      region |      Freq.     Percent        Cum.
+-------------+-----------------------------------
+     Midwest |         12       22.64       22.64
+   Northeast |          9       16.98       39.62
+       South |         16       30.19       69.81
+ Territories |          3        5.66       75.47
+        West |         13       24.53      100.00
+-------------+-----------------------------------
+       Total |         53      100.00
+
+. nwsummarize flows
+--------------------------------------------------
+   Network name:  flows
+   Network id:  1
+   Directed: true
+   Valued: true
+   Two-mode: false
+   Nodes: 53
+   Selfloop: false
+   Arcs: 1366
+   Minimum value:  0
+   Maximum value:  76
+   Density:  .496
+   Mean outdegree:  25.77
+   Temporal: false
+   (valued network: edges and density count every tie with a non-zero value;
+   minimum and maximum are tie values)
+
+. 
+. * Ribbons with the states in their regions; outertrack adds the rings for the fl
+> ows out and in
+. nwplot flows, layout(chord, ribbons group(region) outertrack sortflow) label(_nw
+> node) export("plot_ribbons_states.png") replace exportopt(width(1400))
+Plotting network...
+Exporting graph to plot_ribbons_states.png...
+file plot_ribbons_states.png saved as PNG format
+
+. 
+. * Only routes of at least 8 between two states, coloured by the origin region, w
+> ith arrowheads
+. nwplot flows, layout(chord, ribbons group(region) minflow(8) ribboncolor(group) 
+> direction(arrows) ribbonalpha(0.55) palette(set1)) label(_nwnode) export("plot_r
+> ibbons_thin.png") replace exportopt(width(1400))
+Plotting network...
+Exporting graph to plot_ribbons_thin.png...
+file plot_ribbons_thin.png saved as PNG format
+
+. display r(ribbons)
+208
+
+. 
+. * Block-coloured sociomatrix: the monks of Sampson, three factions
+. nwclear
+
+. nwwebuse sampson, nwclear
+
+. nwsymmetrize samplike, mode(max) generate(sym)
+
+. local pal "102,194,165 252,141,98 141,160,203"
+
+. nwplot sym, color(faction, colorpalette(`pal')) nodefactor(2.2) edgecolorpalette
+> (gs12) edgefactor(0.4) layout(stress) legendopt(off) name(tut_net, replace)
+Calculating node coordinates...
+Plotting network...
+
+. nwplotmatrix sym, blockcolor(faction) lab grid colorpalette(`pal') name(tut_mat,
+>  replace)
+
+. graph combine tut_net tut_mat, cols(2) xsize(11) ysize(5) graphregion(color(whit
+> e)) name(tut_panel, replace)
+
+. graph export "plot_blockmatrix.svg", replace
+(file plot_blockmatrix.svg not found)
+file plot_blockmatrix.svg saved as SVG format
+
+. 

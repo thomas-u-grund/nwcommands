@@ -67,6 +67,19 @@ A hive plot needs a node variable that assigns the nodes to the axes, and `sort(
 . generate wg = 1 + (wealth > 20) + (wealth > 50)
 . nwplot, layout(hive, axes(wg) sort(seat)) color(wg)
 ```
+A ribbon diagram of flows (here the number of routes between the states of the United States, grouped by census region; the nodes are the states, `region` a node variable): the segments are as wide as the total flow, the ribbons as wide as the flow, coloured by the origin.
+
+```stata
+. nwplot flows, layout(chord, ribbons group(region) outertrack) lab
+. nwplot flows, layout(chord, ribbons group(region) minflow(5) ribboncolor(group) direction(arrows) sortflow) lab
+```
+A network plot with the nodes coloured by a node variable (here `faction`) in the Set2 colours of ColorBrewer, light grey ties and no labels (a colour written as three numbers with commas is an RGB colour):
+
+```stata
+. nwwebuse sampson, nwclear
+. nwsymmetrize samplike, mode(max) generate(sym)
+. nwplot sym, color(faction, colorpalette(102,194,165 252,141,98 141,160,203)) nodefactor(2.2) edgecolorpalette(gs12) edgefactor(0.4) layout(stress) legendopt(off)
+```
 Or obtain coordinates from layout and plot with coordinates. The option **nodexy** can be used to write your own network layout functions, return coordinates and plot a network with these coordinates. Because `generate()` and `nodexy()` are a matched pair - one exports the node coordinates a layout produced, the other forces a later plot to reuse them - this is also how to plot several different networks (e.g. the same set of people observed at several waves) at identical node positions, so the reader can compare panels directly instead of re-deriving a fresh, unrelated layout for each one:
 
 ```stata
@@ -274,11 +287,19 @@ These layouts follow the R packages `graphlayouts` and `ggraph`; where they diff
 
 `layout(arc)` puts the nodes on a line in the order of `sort()` (default: the order of the nodes) and draws each tie as an arc, as `ggraph` with layout `linear` and `geom_edge_arc()`: a cubic curve whose two control points stand at half the length of the tie, at a right angle to it. A tie of an undirected network is drawn once above the line; a tie of a directed network runs above the line when it points to the right and below it when it points to the left. The line is moved to the lower (upper) edge of the picture when every arc is above (below) it; the arcs are then stretched upwards (half ellipses) so that the picture is filled, unless `aspectratio()` is given. With `label()` the labels run downward from the nodes, each ending (right-aligned) just below its node (`mlabangle(90) mlabposition(7) mlabgap(1)`), which keeps neighbouring labels apart, and the line is raised according to the length of the longest label (a label of more than 20 characters is cut at 20); `labelopt(mlabangle(0) mlabposition(12))` (or any other `mlabangle()` and `mlabposition()`) overrides this.
 
-`layout(chord)` puts the nodes on a circle, starting at the top and going clockwise, in the order of `sort()`, and draws each tie as a curve pulled towards the centre, as `ggraph` with layout `linear` and `circular = TRUE` and `geom_edge_arc()`. Ties are not bundled and the nodes have no widths, so this is the arc-style circular network that `ggraph` calls a chord diagram, not a ribbon diagram with sectors. With `label()` the labels stand outside the circle, each on the side of its node (at the clock position of its angle, as `ggraph`'s radial labels without rotation), and the picture leaves room for the longest label (up to 20 characters); `labelopt(mlabposition())` overrides this.
+`layout(chord)` puts the nodes on a circle, starting at the top and going clockwise, in the order of `sort()`, and draws each tie as a curve pulled towards the centre, as `ggraph` with layout `linear` and `circular = TRUE` and `geom_edge_arc()`. Ties are not bundled and the nodes have no widths, so this is the arc-style circular network that `ggraph` calls a chord diagram; `layout(chord, ribbons)` draws the ribbon diagram with sectors (see [Ribbon diagram](nwplot)). With `label()` the labels stand outside the circle, each on the side of its node (at the clock position of its angle, as `ggraph`'s radial labels without rotation), and the picture leaves room for the longest label (up to 20 characters); `labelopt(mlabposition())` overrides this.
 
 `layout(hive, axes(`*varname*`))` makes one axis per value of *varname*, in the order of the values, spread evenly over the circle; the first axis points up and the others follow clockwise. A node lies on its axis at the distance 0.1 + (rank - 1) / (number of nodes on the axis) from the centre; the rank follows `sort()` (default: the order of the nodes), ties by node number. Ties are cubic curves between the axes, whose control points stand at the distance of the two end points from the centre and a quarter and three quarters of the way round between the axes (`ggraph`: `layout "hive"` with `geom_edge_hive()`). The axes are drawn as grey lines. A tie between two nodes of the same axis is left out, as in `ggraph`; `layout(hive, axes(`*varname*`) sameaxis)` draws it as a straight line along the axis. The options `divide.by`, `split.axes`, `normalize = FALSE` and `axis.pos` of `ggraph` do not exist. Use `color()` to colour the nodes by the same variable. The name of every axis (the value label, else the value of *varname*) stands at its outer end. With `label()` on a crowded axis only every second, third, ... node keeps its label, so that the labels do not overlap (`alllabels` keeps all of them); the number depends on the number of nodes on the axis and the length of the labels. The picture is scaled to the drawing (axes, node labels and axis names), so a hive plot of few nodes fills its plot; this changes the range and the proportions of the plot only, never the coordinates (`generate()`).
 
 All four layouts are computed on the symmetrised network, except that `arc` and `hive` keep the direction of the ties for the curves. `arcstyle(straight)` draws straight lines instead of curves. `generate()` stores the node coordinates, and `nodexy()` draws them again. In [nwmovie](nwmovie) the layouts work with `fixedlayout`; the ties of a movie are straight lines.
+
+## Ribbon diagram
+
+`layout(chord, ribbons)` draws the diagram that is known from the maps of migration flows (Abel and Sander 2014; R: `circlize::chordDiagram()`, `migest::mig_chord()`): each node is a segment of the circle whose angle is proportional to the total flow of the node (the sum of the row and the column of the node in the matrix of tie values, the diagonal left out), each tie from i to j is a ribbon that is as wide as the tie value at both ends and that is drawn as a tapering curve through the circle. The networks are drawn from their tie values; a network without values counts every tie as 1. In a sector the out-flows come first and the in-flows after them, each in descending order of the other node, as in `circlize`. The segments follow each other clockwise from the top (or from the angle in `start()`), the nodes of a group together in the order of the group variable, with the gap `gap()` between groups and `sgap()` between segments. An undirected network has every tie once (as the upper triangle), so the segment is as wide as the strength of the node.
+
+The ribbons are the quadratic Bezier curves of `circlize` (`circos.link()`: curve height ratio 0.5, number of points by the length of the curve); on the default `direction(offset)` the origin end of a ribbon ends a little nearer to the centre than the target end (as `direction.type = "diffHeight"`), with `direction(arrows)` the target end is a point. The colours: with `group()` every group has a colour of `palette()` and the nodes of a group are shades of it, without `group()` every node has a colour of the palette. The ribbons are drawn in the order of the total value of their colour class, the largest class first, so that thin ribbons lie on top; `ribbonalpha()` makes them transparent. The labels (from `label()` or `lab`) stand outside the circle, turned along the radius and turned round on the left half so that they can be read from the left; the sizes follow the number of nodes (or `labelopt(mlabsize())`). Options that belong to the node picture (`color()`, `size()`, `symbol()`, `edgecolor()`, `arcstyle()`, `nodexy()`, `interactive`) are not used by the ribbon diagram. Every node and every colour class is a plot of the graph, which has at most 300: with `group()` and more than about 95 nodes the segments and ribbons share the colour of the group; without `group()` the limit is about 95 nodes. With `minflow()` the picture of a large flow table is thinned out.
+
+`r(sectors)` (one row per node: group, position on the circle, width in units of the flow, start and end angle in degrees clockwise from the top, out-flow, in-flow), `r(ribbonlist)` (one row per ribbon: origin, target, value, start and end of the two ends inside their sectors in units of the flow, and their four angles), `r(scale)` (degrees per unit of flow) and `r(ribbons)` (number of ribbons) are returned.
 
 ## Automatic sizes
 
@@ -320,8 +341,15 @@ For all commands at network sizes of 1,000 to 100,000 nodes see the web page [Ho
 
 - **Scalars**
 - **r(stress)** --- with `layout(stress)`: the stress of the layout, in units of the distance between two tied nodes
+- **r(scale)** --- with `layout(chord, ribbons)`: degrees of the circle per unit of flow
+- **r(ribbons)** --- with `layout(chord, ribbons)`: number of ribbons drawn
+- **r(canvas)** --- with `layout(chord, ribbons)`: half width of the plotting region in units of the radius of the circle
 - **r(signcolor)** --- 1 if the sign colours (solid navy, dashed cranberry) were used
 - **r(modesymbols)** --- 1 if the two modes of a two-mode network got their own symbols
+
+- **Matrices**
+- **r(sectors)** --- with `layout(chord, ribbons)`: one row per node (group, position on the circle, width, start angle, end angle, out-flow, in-flow)
+- **r(ribbonlist)** --- with `layout(chord, ribbons)`: one row per ribbon (origin, target, value, positions of the two ends inside their sectors, four angles)
 
 ## Also see
 
@@ -329,4 +357,4 @@ For all commands at network sizes of 1,000 to 100,000 nodes see the web page [Ho
 
 ---
 
-*nwcommands version 3.48.0, 7 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.49.0, 7 December 2026* ([check your installed version](nwversion))

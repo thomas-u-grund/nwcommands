@@ -86,6 +86,14 @@ All normal `options for lines` can be applied as well.
 ```stata
 . nwplotmatrix flomarriage, group(seat, lcolor(green))
 ```
+`blockcolor(varname)` makes the picture of a network with groups (communities, factions, blocks): the nodes stand in blocks of the node variable (the order inside a block follows `sortby()`, else the order of the nodes), a cell between two nodes of one block has the colour of the block (the colours of `colorpalette()`, a list of colours, default the Set2 colours of ColorBrewer), a cell between two nodes of different blocks the `mixedcolor()` (grey), and the diagonal and the cells without a tie stay empty. The intensity of the colour grows with the tie value in `levels()` steps from `minintensity()` (the smallest value) to 1 (the largest value), so that the picture shows the strength of the ties; there is no legend. `grid` draws light lines at all cell borders. A colour written as three numbers with commas (102,194,165) is an RGB colour, as in [nwplot](nwplot). The axis labels (names with `lab` or `label()`) are small; `xangle()` turns the labels at the bottom and `labsize()` sets the size of the text. The option cannot be combined with `group()` (the blocks are the groups). The left panel of the figure (the same network with the nodes coloured by group) is made by [nwplot](nwplot):
+
+```stata
+. nwwebuse sampson, nwclear
+. nwsymmetrize samplike, mode(max) generate(sym)
+. nwplotmatrix sym, blockcolor(faction) lab grid colorpalette(102,194,165 252,141,98 141,160,203)
+. nwplot sym, color(faction, colorpalette(102,194,165 252,141,98 141,160,203)) nodefactor(2.2) edgecolorpalette(gs12) edgefactor(0.4) layout(stress) legendopt(off)
+```
 
 ## Network types
 
@@ -105,4 +113,4 @@ One box (five points) is drawn for every pair of nodes, so memory and time grow 
 
 ---
 
-*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.49.0, 7 December 2026* ([check your installed version](nwversion))
