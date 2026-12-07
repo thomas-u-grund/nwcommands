@@ -380,7 +380,8 @@ value, 1 where an edge has none; a network whose values are all 1 is binary, and
 {cmd:int}, {cmd:long}, {cmd:float}, {cmd:double} (GEXF: {cmd:integer}, {cmd:long}, {cmd:float}, {cmd:double}) give numbers, {cmd:boolean} gives 1 and 0, anything else text. Default values
 of keys and attributes fill the nodes that have no value. Edge variables other than the tie value, nested graphs, the
 times of dynamic GEXF graphs and visual attributes (colours, sizes, positions) are not read. The variables follow the rules of
-{help nwimport##data:data in memory}; a key named like a reserved word of Stata (for example {cmd:if}) or like the name variable of the data gets a trailing underscore. A node variable {cmd:nwmode} (written by {help nwexport} for two-mode networks) declares the modes, and the graph
+{help nwimport##data:data in memory};
+a key named like a reserved word of Stata (for example {cmd:if}) or like the name variable of the data gets a trailing underscore. A node variable {cmd:nwmode} (written by {help nwexport} for two-mode networks) declares the modes, and the graph
 keys {cmd:nwmodelabel1} and {cmd:nwmodelabel2} (GraphML) the level labels.
 
 {pstd}

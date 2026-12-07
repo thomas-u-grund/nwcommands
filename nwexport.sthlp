@@ -71,7 +71,9 @@ GraphML (with a key of type {cmd:int} for variables stored as byte, int or long,
 elements in GEXF, as attributes of the node in DOT, and as columns of the {cmd:*Node data} block in VNA. A missing number is left out (GraphML, GEXF, DOT) or
 written as {cmd:NA} (VNA). The node labels are the node names; the node itself is identified by its position
 ({cmd:n0}, {cmd:n1}, ... in GraphML, {cmd:0}, {cmd:1}, ... in GEXF), and by its name in DOT and VNA.
-The XML characters {cmd:& < > " '} in names and text are written as character entities. The names {cmd:label} (GraphML, GEXF) and {cmd:nwmode} cannot be node variables: the files use them for the node names and the modes (error 198). In a VNA file double quotes in names and text are written as apostrophes and line breaks and tabs as blanks.
+The XML characters {cmd:& < > " '} in names and text are written as character entities.
+The names {cmd:label} (GraphML, GEXF) and {cmd:nwmode} cannot be node variables: the files use them for the node names and the modes (error 198).
+In a VNA file double quotes in names and text are written as apostrophes and line breaks and tabs as blanks.
 
 
 {title:Network types}
