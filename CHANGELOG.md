@@ -24,6 +24,11 @@ versions follow [Semantic Versioning](https://semver.org/). The model families h
 - Tutorial 23, Diffusion and Contagion (`nwdiffuse`), and "Try it first" browser exercises at `/play/`, linked from the
   tutorials.
 
+## [Unreleased]
+
+### Changed
+- The core no longer ships five files that nothing used: the scratch networks `bla`, `test` and `thomas`, the file `madrid.dat` and `USStateAdjMat.csv` (origin unknown). `nwwebuse` no longer lists the three scratch networks.
+
 ## [3.50.0] - 2026-12-08
 
 **Summary.** `nwcollapse` can name the merged nodes by a node variable (`label()`), tutorial 6 uses it instead of Mata, and the plugin build list is complete for nwsbm 1.3.0.

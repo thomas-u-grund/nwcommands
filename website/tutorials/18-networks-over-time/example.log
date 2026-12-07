@@ -416,7 +416,7 @@ Earliest paths from employee E101
     Variable |        Obs        Mean    Std. dev.       Min        Max
 -------------+---------------------------------------------------------
     fr_tdist |        102    7.811382    2.323728          0   13.54478
-    fr_steps |        102    4.137255    1.541757          0          8
+    fr_steps |        102    3.598039    1.244869          0          7
 
 . 
 . * 3. Closeness and betweenness: reading and passing on an email takes an hour (0

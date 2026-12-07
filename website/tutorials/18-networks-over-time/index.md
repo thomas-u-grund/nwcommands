@@ -317,11 +317,11 @@ the first week is shorter). Whether something spreads depends on when it starts.
     Variable |        Obs        Mean    Std. dev.       Min        Max
 -------------+---------------------------------------------------------
     fr_tdist |        102    7.811382    2.323728          0   13.54478
-    fr_steps |        102    4.137255    1.541757          0          8
+    fr_steps |        102    3.598039    1.244869          0          7
 ```
 
 E101 reaches 102 employees (itself included). The earliest paths take on average 7.8 days from day 0 (`fr_tdist`; the
-last one arrives after 13.5 days) and 4.1 steps on average, 8 at most (`fr_steps`).
+last one arrives after 13.5 days) and 3.6 steps on average, 7 at most (`fr_steps`).
 
 ## Temporal closeness and betweenness
 

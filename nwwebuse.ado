@@ -122,7 +122,7 @@ program nwwebuse
 	// A name that nwcommands has no data set of, but the networkdata collection does, is loaded from the collection
 	// ("nwwebuse karate"). The names of the package's own files come first (macaque, s50 and sampson are in both), so
 	// that they always load the same data; the list holds the .nwdta and .dta files of data/.
-	local __own "baerveldt baerveldt19 baerveldt19_pupils baerveldt_pupils bla chesapeake czech czech_pupils davis example1 florentine ftdirectors_se gahuku gang gang2 glasgow glasgow_edge hpotter institutions kapferer klas12b lazega macaque manufacturing manufacturing_nodes mesa mynet1 s50 sampson senate114 senate93 stockholm test thomas usair usair_bts usair_full usair_full_bts usmap usstates zachary"
+	local __own "baerveldt baerveldt19 baerveldt19_pupils baerveldt_pupils chesapeake czech czech_pupils davis example1 florentine ftdirectors_se gahuku gang gang2 glasgow glasgow_edge hpotter institutions kapferer klas12b lazega macaque manufacturing manufacturing_nodes mesa mynet1 s50 sampson senate114 senate93 stockholm usair usair_bts usair_full usair_full_bts usmap usstates zachary"
 	local __isown : list webname in __own
 	if !`__isown' & wordcount(`"`webname'"') == 1 & inlist("`thispath'", "`default'", "`github'") {
 		local __known 0
