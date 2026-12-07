@@ -45,7 +45,7 @@ Last updated 7 December 2026 (nwcommands 3.48.0; the model packages as released 
 | [`nwegocomp`](../reference/nwegocomp), `nwegosim`, `nwegotie`, `nwegorecip` | How alike a node and its alters are, and the tie composition and reciprocity of each node. | xucinet |
 | [`nwpncent`](../reference/nwpncent), [`nwhits`](../reference/nwhits), `nwmds`, `nwca` | PN centrality of signed networks, hubs and authorities, multidimensional scaling and correspondence analysis of a network. | xucinet |
 
-`nwupdate` comes with nwcommands 3.47.0. If your installation is older and `nwupdate` is not found, update once the usual way: `net install nwcommands, from(https://nwcommands.org/net/) replace`, then `nwinstall, all` (see [Install](../nwcommands/install/)). Restart Stata afterwards. From then on `nwupdate` tells you when a new release is out.
+`nwupdate` comes with nwcommands 3.47.0. If your installation is older and `nwupdate` is not found, update once with `nwinstall, all` (see [Install](../nwcommands/install/)) and restart Stata. From then on `nwupdate` tells you when a new release is out.
 
 The numbers of every new measure were checked against the R package named in the last column.
 
