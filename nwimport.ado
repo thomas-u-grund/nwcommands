@@ -1404,8 +1404,9 @@ program _nwimport_edgelist
 	}
  
 	// insheet keeps a column of values like 0.1 as float: new variables are double while the file is read
+	// (not for a list with times: those are read as before)
 	local __nwi_oldtype = c(type)
-	qui set type double
+	if `__nwi_ntm' == 0 qui set type double
 	local i = 1
 	while (`excel' == 0 & "`delimiter'" == "" & `success' == 0 & `i' <= `pot_delimiters_length'){
 		local use_delimiter : word `i' of `pot_delimiters'
