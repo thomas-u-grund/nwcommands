@@ -184,6 +184,39 @@ static void tp_run(const tp_g_t *g, nwint src, double T0, double T1, double delt
 	}
 }
 
+/* fewest steps among the paths that arrive at each node at its earliest arrival time arr (layers of at most k steps:
+   cur[] = earliest arrival with at most k steps; a node gets the first k at which cur equals arr). hop[] = -1: not reached.
+   Returns 1 on out of memory. */
+static int tp_steps(const tp_g_t *g, nwint src, double T0, double T1, double delta, const double *arr, nwint *hop) {
+	nwint n = g->n, r, i, k, u, v;
+	double *cur = (double *)malloc((size_t)(n + 1) * sizeof(double)), *nxt = (double *)malloc((size_t)(n + 1) * sizeof(double));
+	double a, d, na;
+	int changed;
+	if (!cur || !nxt) { free(cur); free(nxt); return 1; }
+	for (i = 0; i < n; i++) { cur[i] = TP_INF; hop[i] = -1; }
+	cur[src] = T0; hop[src] = 0;
+	for (k = 1; k <= n; k++) {
+		for (i = 0; i < n; i++) nxt[i] = cur[i];
+		for (r = 0; r < g->m; r++) {
+			u = g->tl[r]; a = cur[u];
+			if (a >= TP_INF) continue;
+			if (g->sweep) { d = g->s[r]; if (a > d) continue; }
+			else { d = a > g->s[r] ? a : g->s[r]; if (!(d < g->e[r]) || !(d < T1)) continue; }
+			v = g->hd[r]; na = d + delta;
+			if (na < nxt[v]) nxt[v] = na;
+		}
+		changed = 0;
+		for (i = 0; i < n; i++) {
+			if (nxt[i] < cur[i]) changed = 1;
+			if (hop[i] < 0 && nxt[i] == arr[i]) hop[i] = k;
+		}
+		if (!changed) break;
+		{ double *tmp = cur; cur = nxt; nxt = tmp; }
+	}
+	free(cur); free(nxt);
+	return 0;
+}
+
 /* betweenness of contacts at single times (g->sweep, delta > 0); returns 1 on out of memory */
 static int tp_betw(const tp_g_t *g, double delta, double *bet, int directed) {
 	nwint n = g->n, m = g->m, s, c, j, v, u, Hs, i, accc = 0;
@@ -283,6 +316,7 @@ static int comb_tpath(nwint n, nwint nties, const nwint *ei, const nwint *ej, co
 			}
 			else {
 				e = tp_miss(en[k]) ? TP_INF : en[k];
+				if (e < s0) continue;   /* a tie that ends before it starts does not exist */
 				if (e > T1) e = T1;
 				if (!((s0 < T1 || (closed && s0 == T1)) && e > T0)) continue;
 				d = e - (s0 > T0 ? s0 : T0);
@@ -314,6 +348,7 @@ static int comb_tpath(nwint n, nwint nties, const nwint *ei, const nwint *ej, co
 		if (src < 0 || src >= n) { for (i = 0; i < n * 2; i++) g_res[i] = SV_missval; }
 		else {
 			tp_run(&g, src, T0, T1, delta, arr, hop, &h);
+			if (tp_steps(&g, src, T0, T1, delta, arr, hop)) goto oom;
 			for (i = 0; i < n; i++) {
 				g_res[i * 2] = arr[i] < TP_INF ? arr[i] - T0 : SV_missval;
 				g_res[i * 2 + 1] = arr[i] < TP_INF ? (double)hop[i] : SV_missval;

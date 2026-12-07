@@ -7,7 +7,7 @@ capture program drop nwmultiplex
 program nwmultiplex, rclass
 	version 17
 	_nwlibcheck
-	syntax anything(name=args) [, Name(string) GENerate(string) MODE(string) RULE(string) ATleast(integer 0) BINary REPlace force]
+	syntax anything(name=args) [, Name(string) GENerate(string) MODE(string) RULE(string) ATleast(string) BINary REPlace force]
 
 	gettoken sub netlist : args
 	local sub = lower("`sub'")
@@ -16,6 +16,17 @@ program nwmultiplex, rclass
 	if "`netlist'" == "" {
 		di as err "{p 0 0 2}nwmultiplex `sub' needs a list of at least two networks (the layers).{p_end}"
 		exit 198
+	}
+
+	// atleast(): an integer of at least 1 (the upper bound, the number of layers, is checked once the layers are known)
+	if "`atleast'" == "" local atleast 0
+	else {
+		capture confirm integer number `atleast'
+		if _rc | real("`atleast'") < 1 {
+			di as err "{p 0 0 2}{bf:atleast()} must be an integer between 1 and the number of layers.{p_end}"
+			exit 198
+		}
+		local atleast = real("`atleast'")
 	}
 
 	// options that belong to one subcommand only
@@ -227,7 +238,8 @@ program nwmultiplex, rclass
 		}
 		forvalues i = 1/`K' {
 			forvalues j = `i'/`K' {
-				mata: st_numscalar("__nwmx_c", (variance(__nwmx_x`i') == 0 | variance(__nwmx_x`j') == 0) ? . : correlation((__nwmx_x`i', __nwmx_x`j'))[1, 2])
+				// no pairs of nodes (a single node) or a layer with one value only: no correlation
+				mata: st_numscalar("__nwmx_c", (rows(__nwmx_x`i') < 2 ? . : ((variance(__nwmx_x`i') == 0 | variance(__nwmx_x`j') == 0) ? . : correlation((__nwmx_x`i', __nwmx_x`j'))[1, 2])))
 				matrix `Rm'[`i', `j'] = scalar(__nwmx_c)
 				matrix `Rm'[`j', `i'] = scalar(__nwmx_c)
 			}
@@ -325,14 +337,14 @@ program nwmultiplex, rclass
 			qui gen double `generate'_nbrs = .
 			mata: st_store((1::`N'), "`generate'_nbrs", __nwmx_T)
 			qui gen double `generate'_redund = .
-			mata: st_store((1::`N'), "`generate'_redund", 1 :- __nwmx_T :/ __nwmx_O)
+			mata: st_store((1::`N'), "`generate'_redund", editmissing(1 :- __nwmx_T :/ __nwmx_O, 0))
 			forvalues i = 1/`K' {
 				qui gen double `generate'_x`i' = .
 				mata: st_store((1::`N'), "`generate'_x`i'", rowsum(__nwmx_Z`i' :* (__nwmx_S :== 1)))
 				qui gen double `generate'_rel`i' = .
-				mata: st_store((1::`N'), "`generate'_rel`i'", rowsum(__nwmx_Z`i') :/ __nwmx_T)
+				mata: st_store((1::`N'), "`generate'_rel`i'", editmissing(rowsum(__nwmx_Z`i') :/ __nwmx_T, 0))
 				qui gen double `generate'_xrel`i' = .
-				mata: st_store((1::`N'), "`generate'_xrel`i'", rowsum(__nwmx_Z`i' :* (__nwmx_S :== 1)) :/ __nwmx_T)
+				mata: st_store((1::`N'), "`generate'_xrel`i'", editmissing(rowsum(__nwmx_Z`i' :* (__nwmx_S :== 1)) :/ __nwmx_T, 0))
 			}
 		}
 		di

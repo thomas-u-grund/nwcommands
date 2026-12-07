@@ -30,6 +30,13 @@ versions follow [Semantic Versioning](https://semver.org/). The model families h
 - RESULT CHANGE (only networks with self-loops). `nwca` on a one-mode network now counts a self-loop as a cell of the table, as its help file says; the diagonal was always set to 0.
 - `nwmixing` on a network without any tie between nodes with a non-missing attribute stopped with `__000002 not found` (r(111)); it now stops with a message and error 2000. `generate()` equal to the attribute is refused (error 198; the scores replaced the attribute).
 - `generate(_nwnode)` and `generate(_nwinclude)` (with `replace`) overwrote the variables that hold the node names and made every later command stop with error 459; `nwcentral`, `nwprestige`, `nwpncent`, `nwcloseness`, `nwbetween`, `nwkatz` and `nwmixing` now refuse these names (new helper `_nwreservedvar`).
+- `nwtpath`: a time that is not a short decimal (for example 2/3) was passed to the plugin rounded to 15 digits, so the event at the first time of the network could fall out of the window (the node reached nobody); times and the window now travel with 17 digits. Plugin source changed (`native/nwtemporal.h`): the plugin generation must be raised and all platforms rebuilt before release.
+- `nwtpath`: a network whose only intervals have no end (open ties) stopped with error 3200 (conformability).
+- `nwtpath, from()`: `_steps` is now the fewest steps among all paths that arrive first (RESULT CHANGE against the prepared 3.48.0 binary, which could give more steps when a node is reached earlier by a longer path and later by a shorter one; the times do not change).
+- `nwtpath, duration`: an interval that ends before it starts has no duration and is no spell (it gave a negative duration).
+- `nwmultiplex correlate` with a single node (no pairs of nodes) stopped with error 3301; the correlation is now missing. `nwmultiplex flatten, atleast(0)` was silently the union; `atleast()` must now be an integer from 1 to the number of layers (error 198 otherwise).
+- `nwmultiplex neighbors`: `_redund`, `_rel#` and `_xrel#` are 0 (not missing) for a node without ties, as in multinet (RESULT CHANGE against the prepared 3.48.0 only; nothing released). The participation coefficient `_part` stays missing for such a node (multinet has none); documented.
+- Help of `nwtpath`: `generate()` is not required when `matrix()` is given; run times measured.
 
 ### Changed
 
@@ -39,6 +46,7 @@ versions follow [Semantic Versioning](https://semver.org/). The model families h
 ### Added
 
 - `tools/check_build_lists.py`: checks that the source lists of `nwinstall, buildplugin` and of the package files contain every file that the plugin sources include (`#include "..."`, recursively). Tests: `cscripts/test_edge_diffuse.do`, `test_edge_fromego.do`, `test_edge_update.do`.
+- Test `cscripts/test_edge_tpath_multiplex.do` with the independent references `cscripts/edge_fixture/make_tpath_oracle.py` (random temporal networks, all pairs, steps, durations, betweenness by enumeration) and `make_mx_fixture.R` (random layer sets against multinet, modes all, out and in).
 
 
 ## [3.48.0] - 2026-12-07

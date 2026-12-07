@@ -37,7 +37,7 @@
 {synopt:{opt bin:ary}}use the presence of ties, not their values{p_end}
 {synopt:{opt n:ame(newnetname)}}name of the flattened network ({cmd:flatten}; required){p_end}
 {synopt:{opt rule(rule)}}how the layers are combined; default {cmd:union}{p_end}
-{synopt:{opt at:least(#)}}a tie is in the flattened network when it is present in at least {it:#} layers{p_end}
+{synopt:{opt at:least(#)}}a tie is in the flattened network when it is present in at least {it:#} layers (an integer from 1 to the number of layers){p_end}
 {synopt:{opt replace}}replace existing variables or an existing network{p_end}
 {synopt:{opt force}}run although the dense matrices would be large{p_end}
 {synoptline}
@@ -74,7 +74,7 @@ the same value has no defined correlation; the result is missing.
 {cmd:nwmultiplex degree} creates the variables {it:stem}{cmd:_deg1}, {it:stem}{cmd:_deg2}, ... (the degree of each node in each layer), {it:stem}{cmd:_degall} (the overlapping degree: the
 sum of the layer degrees) and {it:stem}{cmd:_part} (the multiplex participation coefficient of Battiston et al. (2014),
 {it:M/(M-1) (1 - sum over layers of (degree in the layer / overlapping degree)^2)} for {it:M} layers, between 0 for a node whose ties are all in one layer
-and 1 for a node that is equally active in all layers; missing for a node without ties).
+and 1 for a node that is equally active in all layers; missing for a node without ties: multinet has no participation coefficient).
 For directed layers {opt mode(all)} (default) counts ties sent plus ties received, as {cmd:igraph} does with {cmd:mode="all"}, {opt mode(out)} the ties sent and {opt mode(in)} the ties received.
 
 {pstd}
@@ -82,10 +82,10 @@ For directed layers {opt mode(all)} (default) counts ties sent plus ties receive
 {it:stem}{cmd:_nbrs} (the number of different nodes the node is tied to in at least one layer: its multiplex neighbourhood),
 {it:stem}{cmd:_redund} (connective redundancy, 1 minus {it:stem}{cmd:_nbrs} divided by the overlapping degree;
 0 when every neighbour is reached in one layer only, larger when the same neighbours are tied through several layers;
-missing for a node without ties),
+0 for a node without ties, as in multinet),
 {it:stem}{cmd:_x1}, {it:stem}{cmd:_x2}, ... (the exclusive neighbours of each layer: nodes that are neighbours in that layer and in no other),
 {it:stem}{cmd:_rel1}, ... (the relevance of each layer: its neighbours divided by {it:stem}{cmd:_nbrs}) and
-{it:stem}{cmd:_xrel1}, ... (the exclusive relevance: the exclusive neighbours of the layer divided by {it:stem}{cmd:_nbrs}). The numbers 1, 2, ... are the positions of the layers in the {it:netlist}.
+{it:stem}{cmd:_xrel1}, ... (the exclusive relevance: the exclusive neighbours of the layer divided by {it:stem}{cmd:_nbrs}). For a node without ties {it:stem}{cmd:_redund}, {it:stem}{cmd:_rel1}, ... and {it:stem}{cmd:_xrel1}, ... are 0, as in multinet. The numbers 1, 2, ... are the positions of the layers in the {it:netlist}.
 The new variables go on the rows of the first layer's nodes, as for the other commands that create node variables.
 
 {pstd}

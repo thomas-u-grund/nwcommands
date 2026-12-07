@@ -31,7 +31,7 @@
 {synoptset 22 tabbed}{...}
 {synopthdr}
 {synoptline}
-{synopt:{opt gen:erate(stub)}}start of the names of the new node variables (required){p_end}
+{synopt:{opt gen:erate(stub)}}start of the names of the new node variables (required unless only {opt matrix()} is asked for){p_end}
 {synopt:{opt start(#)}}time at which the paths start; default = the first time of the network{p_end}
 {synopt:{opt end(#)}}no path leaves a node at this time or later; default = no end{p_end}
 {synopt:{opt step:time(#)}}time that passing a tie takes; default = 0{p_end}
@@ -116,7 +116,7 @@ pass over the ties for every node: networks of a few thousand nodes and some ten
 
 {phang}
 {opt duration} adds the total duration of the tie spells of the node, as {cmd:tiedDuration()} of tsna (the duration of
-each spell inside the window is added; an event has duration 0; an open end counts up to the end of the window) and the
+each spell inside the window is added; an event has duration 0; an open end counts up to the end of the window; a tie that ends before it starts is ignored) and the
 number of the spells. Of the ties of an undirected network each end gets the spell. The stored results give the total over the network.
 
 {phang}
@@ -175,8 +175,8 @@ that {cmd:tPath()} gives.)
 
 {pstd}
 One earliest path search is run for every node, in compiled code of the plugin of the core, which has to be
-installed for your platform (see {help nwinstall}). A network of 10,000 nodes and 100,000 events takes a few seconds, with
-betweenness some seconds more; the time grows with the number of nodes times the number of ties. A two-mode network is refused with error 6088 (project it with
+installed for your platform (see {help nwinstall}). A network of 10,000 nodes and 100,000 events takes about ten seconds, with
+betweenness about half a minute (an interval network more than events); the time grows with the number of nodes times the number of ties. A two-mode network is refused with error 6088 (project it with
 {help nw2project} first).
 
 
