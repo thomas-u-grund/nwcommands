@@ -81,6 +81,7 @@ f nwcompare.ado
 f nwcomponents.ado
 f nwcompressobs.ado
 f nwconcor.ado
+f nwmultiplex.ado
 f nwregular.ado
 f nwconstraint.ado
 f nwcontext.ado
