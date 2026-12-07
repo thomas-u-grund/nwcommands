@@ -288,5 +288,22 @@ assert _rc == 198
 * two-mode networks are refused
 nwset, mat((1,0,1\0,1,1)) name(tm) bipartite
 capture nwdiffuse simulate tm, model(cascade) prob(0.5) generate(q) nseeds(1)
-assert _rc != 0
+assert _rc == 6088
+* every subcommand refuses a two-mode network with error 6088
+clear
+set obs 5
+gen toa = mod(_n,3)+1
+nwset, mat((1,0,1\0,1,1)) name(tmx) bipartite
+capture nwdiffuse exposure tmx, toa(toa) generate(q)
+assert _rc == 6088
+capture nwdiffuse threshold tmx, toa(toa) generate(q)
+assert _rc == 6088
+capture nwdiffuse curve tmx, toa(toa)
+assert _rc == 6088
+capture nwdiffuse long tmx, toa(toa) clear
+assert _rc == 6088
+capture nwdiffuse simulate tmx, model(sir) beta(.3) gamma(.2) nseeds(1) generate(q)
+assert _rc == 6088
+capture nwdiffuse simulate tmx, model(sis) beta(.3) gamma(.2) nseeds(1) generate(q)
+assert _rc == 6088
 di "test_nwdiffuse: all passed"

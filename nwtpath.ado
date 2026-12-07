@@ -13,8 +13,7 @@ program nwtpath, rclass
 		exit 198
 	}
 	if "`is2mode'" == "true" {
-		di "{err}{p 0 0 2}nwtpath is not available for the two-mode network {bf:`netname'}.{p_end}"
-		exit 198
+		_nw2guard `netname', cmd(nwtpath)
 	}
 	local ttype "`temporaltype'"
 	local nn = `nodes'
