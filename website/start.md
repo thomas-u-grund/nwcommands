@@ -50,7 +50,7 @@ Model packages (separate, GPL-3; install with nwinstall, models):
   nwdynam 1.12.0  (06dec2026)
   nwrem   1.8.0  (06dec2026)
   nwalaam 1.5.0  (06dec2026)
-  nwsbm   1.2.1  (07dec2026)
+  nwsbm   1.3.0  (07dec2026)
   nwlsm   1.1.1  (06dec2026)
 ```
 
