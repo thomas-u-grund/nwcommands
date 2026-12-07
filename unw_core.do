@@ -4820,6 +4820,127 @@ real matrix nwattime_slice_event(pointer(class nw_def scalar) scalar p, real sca
 }
 
 /*
+	Window slicing: the static view of a temporal network over the window [from, to). Every observation of a tie
+	(an event, a wave of a snapshot network, an interval of an interval network) that falls in the window is one row
+	(ego, alter, start, end, value); then the rows of a pair become one tie by agg: 1 binary, 2 count (number of
+	observations), 3 first (value of the earliest), 4 last (value of the latest). Windows: event and snapshot rows
+	count when from <= time < to; interval rows count when they overlap the window (rule 1 = any: start < to and
+	end > from) or cover it (rule 2 = all: start <= from and end >= to); a missing end is open-ended. Returns the
+	triplets of the tie list (an undirected tie in both directions); nobs is the number of observations in the window.
+*/
+/* rows (i, j, time, value) of the stored ties el for networks whose times are an n x n matrix M */
+real matrix nwattime_dense_rows(real matrix M, real matrix el)
+{
+	real matrix out
+	real scalar k
+	out = J(rows(el), 4, 0)
+	for (k = 1; k <= rows(el); k++) out[k, .] = (el[k, 1], el[k, 2], M[el[k, 1], el[k, 2]], el[k, 3])
+	return(out)
+}
+
+real matrix nwattime_window(pointer(class nw_def scalar) scalar p, string scalar ttype, real scalar from, real scalar to, real scalar agg, real scalar rule, real scalar directed, real scalar nobs)
+{
+	real matrix R, es, ee, et, el, out
+	real colvector w, key, o, s, f, l, cnt, v, ks
+	real scalar n, m, k
+
+	n = p->get_nodes()
+	R = J(0, 5, 0)
+	if (ttype == "event") {
+		et = *(p->get_eventlist())
+		if (rows(et) > 0) {
+			et = select(et, (et[., 3] :!= .) :& (et[., 3] :>= from) :& (et[., 3] :< to) :& (et[., 1] :> 0) :& (et[., 2] :> 0))
+			if (rows(et) > 0) R = (et[., 1], et[., 2], et[., 3], et[., 3], et[., 4])
+		}
+	}
+	else if (ttype == "snapshot") {
+		et = *(p->get_edge_time())
+		if (!p->get_time_sparse()) {
+			el = p->edgelist()
+			if (rows(el) > 0) {
+				et = nwattime_dense_rows(et, el)
+			}
+			else et = J(0, 4, 0)
+		}
+		if (rows(et) > 0) {
+			et = select(et, (et[., 3] :!= .) :& (et[., 3] :>= from) :& (et[., 3] :< to))
+			if (rows(et) > 0) {
+				if (cols(et) > 3) R = (et[., 1], et[., 2], et[., 3], et[., 3], et[., 4])
+				else {
+					el = p->edgelist()
+					w = nw_triplet_values(el, n, et[., (1, 2)])
+					R = (et[., 1], et[., 2], et[., 3], et[., 3], w)
+				}
+			}
+		}
+	}
+	else {
+		es = *(p->get_edge_start())
+		ee = *(p->get_edge_end())
+		if (!p->get_time_sparse()) {
+			el = p->edgelist()
+			if (rows(el) > 0) {
+				es = nwattime_dense_rows(es, el)
+				ee = nwattime_dense_rows(ee, el)
+			}
+			else {
+				es = J(0, 4, 0)
+				ee = es
+			}
+		}
+		if (rows(es) > 0) {
+			if (rule == 1) f = (es[., 3] :!= .) :& (es[., 3] :< to) :& (ee[., 3] :> from)
+			else f = (es[., 3] :!= .) :& (es[., 3] :<= from) :& (ee[., 3] :>= to)
+			if (any(f)) {
+				es = select(es, f)
+				ee = select(ee, f)
+				if (cols(es) > 3) R = (es[., 1], es[., 2], es[., 3], ee[., 3], es[., 4])
+				else {
+					el = p->edgelist()
+					w = nw_triplet_values(el, n, es[., (1, 2)])
+					R = (es[., 1], es[., 2], es[., 3], ee[., 3], w)
+				}
+			}
+		}
+	}
+	// no loops; an undirected tie is one pair (smaller node first); the two directions that nwset stored for a
+	// snapshot or interval observation are one observation, the repeated events of a pair are not
+	if (rows(R) > 0) R = select(R, R[., 1] :!= R[., 2])
+	if (rows(R) > 0 & !directed) {
+		R = (rowmin(R[., 1..2]), rowmax(R[., 1..2]), R[., 3..5])
+		if (ttype != "event") R = uniqrows(R)
+	}
+	nobs = rows(R)
+	if (nobs == 0) return(J(0, 3, 0))
+	// by pair, then by time (start, end); stable for equal rows
+	o = order((R, (1::rows(R))), (1, 2, 3, 4, 6))
+	R = R[o, .]
+	m = rows(R)
+	key = R[., 1] :* (n + 1) :+ R[., 2]
+	if (m > 1) {
+		f = (1 \ (key[|2 \ m|] :!= key[|1 \ m - 1|]))
+		l = (key[|1 \ m - 1|] :!= key[|2 \ m|]) \ 1
+	}
+	else {
+		f = 1
+		l = 1
+	}
+	s = nw_which(f)
+	k = rows(s)
+	cnt = nw_which(l) :- s :+ 1
+	if (agg == 1) v = J(k, 1, 1)
+	else if (agg == 2) v = cnt
+	else if (agg == 3) v = R[s, 5]
+	else v = R[nw_which(l), 5]
+	out = (R[s, 1], R[s, 2], v)
+	out = select(out, (out[., 3] :< .) :& (out[., 3] :!= 0))
+	if (rows(out) == 0) return(J(0, 3, 0))
+	if (!directed) out = out \ (out[., 2], out[., 1], out[., 3])
+	o = order(out, (1, 2))
+	return(out[o, .])
+}
+
+/*
 	Store the times of the ties of p: for a snapshot network (interval = 0) the list (ego, alter, time), for an
 	interval network the list (ego, alter, start) as edgestart and the matching list (ego, alter, end) as edgeend,
 	row by row. Every observation of a pair is kept (build_edge_time_list()), so a tie can come and go. The lists
