@@ -1196,10 +1196,12 @@ program _nwimport_gml
 				// tie value (written by nwexport as value, by other software as weight)
 				if inlist("``i''", "value", "weight") & "`mode'" == "edge" {
 					local gmlvalue = real("``=`i'+1''")
+					// NaN and NA (igraph writes nan) mean no tie, any other text 1
+					local __gmlmiss = inlist(lower("``=`i'+1''"), "nan", "na", "n/a", "-nan")
 					if `gmlvalue' >= . local gmlvalue 1
 					local __haswt 1
 					if "`source'" != "-1" & "`target'" != "-1" {
-						qui replace _value = `gmlvalue' in `=_N'
+						qui replace _value = cond(`__gmlmiss', ., `gmlvalue') in `=_N'
 					}
 				}
 				// graph [ directed 0|1 ]: before the first node or edge block
@@ -1225,6 +1227,7 @@ program _nwimport_gml
 		capture file close importfile
 		capture replace _fromid = trim(_fromid)
 		capture replace _toid = trim(_toid)
+		qui drop if _value >= .
 		// the ids are the numbers of the node blocks: sorted as text "10" comes before "2" and the labels (in the
 		// order of the node blocks) landed on the wrong nodes from 10 nodes on
 		capture destring _fromid _toid, replace

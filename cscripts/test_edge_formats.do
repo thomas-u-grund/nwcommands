@@ -279,4 +279,17 @@ capture nwimport "`tmp'/long.graphml", type(graphml) nwclear name(lg)
 assert _rc != 0
 nwclear
 
+* GML: a value nan is no tie
+file open `fh' using "`tmp'/nan.gml", write replace text
+file write `fh' "graph [" _n " directed 0" _n " node [ id 0 label " _char(34) "a" _char(34) " ]" _n " node [ id 1 label " _char(34) "b" _char(34) " ]" _n " node [ id 2 label " _char(34) "c" _char(34) " ]" _n " edge [ source 0 target 1 weight nan ]" _n " edge [ source 1 target 2 weight 2.5 ]" _n "]" _n
+file close `fh'
+nwimport "`tmp'/nan.gml", type(gml) nwclear name(nn)
+qui nwsummarize nn
+assert r(nodes) == 3
+edges_of nn
+assert strpos("`edges'", "a") == 0 | strpos("`edges'", "b>a") == 0
+assert strpos("`edges'", ":2.5") > 0
+assert strpos("`edges'", "b>a") == 0 & strpos("`edges'", "a>b") == 0
+nwclear
+
 di as result "test_edge_formats: ok"
