@@ -19,12 +19,16 @@ The current version of each package and every release, newest first. Each entry 
 | **nwdynam** | 1.12.0 | 6 December 2026 | [all releases of nwdynam](https://github.com/thomas-u-grund/nwdynam/releases) | [nwdynam](../nwdynam/) |
 | **nwrem** | 1.8.0 | 6 December 2026 | [all releases of nwrem](https://github.com/thomas-u-grund/nwrem/releases) | [nwrem](../nwrem/) |
 | **nwalaam** | 1.5.0 | 6 December 2026 | [all releases of nwalaam](https://github.com/thomas-u-grund/nwalaam/releases) | [nwalaam](../nwalaam/) |
-| **nwlsm** | 1.2.0 | 8 December 2026 | [all releases of nwlsm](https://github.com/thomas-u-grund/nwlsm/releases) | [nwlsm](../nwlsm/) |
+| **nwlsm** | 1.2.1 | 8 December 2026 | [all releases of nwlsm](https://github.com/thomas-u-grund/nwlsm/releases) | [nwlsm](../nwlsm/) |
 | **nwsbm** | 1.3.0 | 7 December 2026 | [all releases of nwsbm](https://github.com/thomas-u-grund/nwsbm/releases) | [nwsbm](../nwsbm/) |
 
 ## All releases
 
 <a id="nwlsm-1-2-0"></a>
+
+### 8 December 2026: nwlsm 1.2.1
+
+**nwlsm 1.2.1** ([release notes](https://github.com/thomas-u-grund/nwlsm/releases/tag/v1.2.1)): patch release. `nwlsmselect` accepts up to 12 clusters, as `nwlsm` does since 1.2.0 (it stopped with an error above 6), and the dialog offers `euclidean2`, the covariate terms of `ergm`, the priors and the cluster hyperparameters. No result changes.
 
 ### 8 December 2026: nwlsm 1.2.0
 

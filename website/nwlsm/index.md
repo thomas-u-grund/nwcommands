@@ -60,7 +60,7 @@ A latent space is a summary of the network, not a measurement of anything. The p
 | Recovery | on simulated networks with planted positions and coefficients, the coefficients and the distances are recovered; for the influence model, 95% posterior intervals of the influence effect covered the true value in 90 to 100 percent of the replications in three simulation scenarios |
 | Engine | a compiled plugin for the sampler; there is no slower fallback |
 | Speed | See [Speed compared with latentnet](speed/) |
-| Version | 1.2.0 (8 December 2026) |
+| Version | 1.2.1 (8 December 2026) |
 | License | GNU General Public License, version 3 |
 
 ## What is not implemented
