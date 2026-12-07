@@ -17,8 +17,10 @@
 {cmdab: nwattime}
 [{it:{help netname}}]
 {cmd:,}
-{opt at(#)}
-[{opth name(newnetname)}
+{c -(}{opt at(#)} | {opt from(#)} {opt to(#)}{c )-}
+[{opt agg:regate(binary|count|first|last)}
+{opt rule(any|all)}
+{opth name(newnetname)}
 {opt xvars}
 {opt replace}]
 
@@ -27,6 +29,9 @@
 {synopthdr}
 {synoptline}
 {synopt:{opt at(#)}}The timepoint to slice at{p_end}
+{synopt:{opt from(#)} {opt to(#)}}Slice a window of time, from <= time < to, instead of one timepoint; either end may be left out (open window){p_end}
+{synopt:{opt agg:regate(string)}}How the observations of a tie in the window become its value: {opt binary} (default), {opt count}, {opt first} or {opt last}; with a window only{p_end}
+{synopt:{opt rule(string)}}Interval networks, with a window: {opt any} (default; active at some moment of the window) or {opt all} (active throughout){p_end}
 {synopt:{opth name(newnetname)}}Name of the new static network; default = {it:atview}{p_end}
 {synopt:{opt xvars}}Generate Stata variables for the new network{p_end}
 {synopt:{opt replace}}overwrite a network of the name given in {opt name()} if it exists; without it a name in use is an error{p_end}
@@ -60,7 +65,7 @@ handled and excludes that row. A pair with several rows is active in each of its
 {p 12 12 2}an exact-timestamp match: every event recorded at precisely {it:t} becomes a binary tie in
 the static view. This is the one place an event network is allowed to become a persistent graph in
 this package, and only because {it:t} was explicitly requested - no windowing or aggregation across a
-range of timestamps is done (not yet supported){p_end}
+range of timestamps is done with {opt at()}; use {opt from()} and {opt to()} for a window{p_end}
 
 {pstd}
 For example, a network declared with {cmd:nwset ego alter, time(wave)} can be sliced to the ties that
@@ -76,6 +81,39 @@ existed in wave 2:
 	{cmd:. end}
 	{cmd:. nwset ego alter, time(wave) name(mynet)}
 	{cmd:. nwattime mynet, at(2) name(wave2)}
+
+
+{title:Windows}
+
+{pstd}
+With {opt from(#)} and {opt to(#)} the static view holds the ties observed in the window [{it:from}, {it:to}): {it:from}
+included, {it:to} excluded. A window needs {it:from} < {it:to}; leaving out one option opens that end of the window.
+{opt at()} cannot be combined with a window; without a window the command works as described above.
+Every observation in the window (an event, a wave of a snapshot network, an interval of an interval network) is counted;
+{cmd:r(nobs)} holds their number. An observation belongs to the window as follows:
+
+{p 8 12 2}{bf:event}{p_end}
+{p 12 12 2}{it:from} <= time < {it:to}{p_end}
+{p 8 12 2}{bf:snapshot}{p_end}
+{p 12 12 2}the wave lies in the window: {it:from} <= wave < {it:to}{p_end}
+{p 8 12 2}{bf:interval}{p_end}
+{p 12 12 2}with {cmd:rule(any)} (the default) the interval overlaps the window: {it:start} < {it:to} and {it:end} > {it:from},
+that is, the tie is active at some moment of the window. With {cmd:rule(all)} the interval covers the window: {it:start} <= {it:from}
+and {it:end} >= {it:to}, the tie is active throughout. A missing {it:end} is open-ended. {cmd:rule()} applies to interval networks only{p_end}
+
+{pstd}
+{opt aggregate()} sets the value of a tie that has observations in the window. {opt binary} (the default) gives every
+such tie the value 1. {opt count} gives the number of its observations (events, waves or intervals). {opt first} and {opt last} give
+the value of its earliest or latest observation (by time, for intervals by start); the value is the one declared with the time
+variable, 1 without a value variable, and for a snapshot or interval network without values the value of the tie itself.
+A tie whose chosen value is 0 or missing is not in the view. In an undirected network the events of a pair in
+either direction count for the same tie. These results agree with
+{cmd:network.extract(onset=, terminus=, rule="any"/"all")} of the R package networkDynamic.
+
+{pstd}
+For example, the ties of the first three time units of an event network, with the number of events per pair as the tie value:
+
+	{cmd:. nwattime events, from(0) to(3) aggregate(count) name(early)}
 
 
 {title:Network types}
@@ -105,7 +143,9 @@ nodes).
 {synoptset 20 tabbed}{...}
 {p2col 5 20 24 2: Scalars}{p_end}
 {synopt:{bf:r(ties)}}number of rows in the tie list of the static view (an undirected tie is stored as two rows, so this is twice the number of ties in the printed {it:Ties} line){p_end}
-{synopt:{bf:r(at)}}the timepoint sliced at{p_end}
+{synopt:{bf:r(at)}}the timepoint sliced at (without a window){p_end}
+{synopt:{bf:r(from)}, {bf:r(to)}}the window; missing for an end that was left open (with a window){p_end}
+{synopt:{bf:r(nobs)}}number of observations (events, waves or intervals) in the window (with a window){p_end}
 
 
 {title:Compiled plugin, manual and version}

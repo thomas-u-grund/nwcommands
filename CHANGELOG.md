@@ -12,6 +12,15 @@ versions follow [Semantic Versioning](https://semver.org/). The model families h
   stored as missing (networks made by `nwrandom`, `nw2project` and others). `compress` lists only ties, as its help says; the
   diagonal rows are gone. The rows of real ties are unchanged.
 
+### Added
+
+- `nwattime, from() to()` slices a window of a temporal network instead of one time point: events and snapshot waves with
+  `from <= time < to`, intervals that overlap the window (`rule(any)`, default) or cover it (`rule(all)`), as
+  `network.extract(onset=, terminus=, rule=)` of networkDynamic does (checked against it). `aggregate(binary|count|first|last)`
+  sets the value of a tie from its observations in the window; `r(nobs)`, `r(from)` and `r(to)` are returned; the dialog has
+  the new fields. `nwattime, at()` is unchanged. This adds Mata functions to `unw_core.do`: the library `lnwcommands.mlib`
+  must be rebuilt (Stata 17) before a release.
+
 ### Fixed
 
 - `nwcompare` counted no parameters for a model whose number of parameters it reads from `e(b)` when the calling do-file
