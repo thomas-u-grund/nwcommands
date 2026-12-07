@@ -40,16 +40,41 @@ program define nwupdate, rclass
 	tempname fh
 	file open `fh' using `"`tf'"', read text
 	file read `fh' line
+	local bom = ustrunescape("\ufeff")
+	local first 1
 	while r(eof) == 0 {
-		if `"`macval(line)'"' != "" & substr(`"`macval(line)'"', 1, 1) != "#" {
-			tokenize `"`macval(line)'"', parse("|")
-			if "`1'" != "" & "`3'" != "" & "`5'" != "" {
+		// the line is cut at the first three bars with string functions: tokenize would split the summary at quotes
+		local L `"`macval(line)'"'
+		if `first' & substr(`"`macval(L)'"', 1, 3) == "`bom'" local L = substr(`"`macval(L)'"', 4, .)
+		local first 0
+		local L = strtrim(`"`macval(L)'"')
+		if `"`macval(L)'"' != "" & substr(`"`macval(L)'"', 1, 1) != "#" {
+			// package|version|date|summary: the first three fields are cut off at the bars; the summary is the rest of the line
+			local ok 1
+			local f1 ""
+			local f2 ""
+			local f3 ""
+			forvalues j = 1/3 {
+				if `ok' {
+					local pb = strpos(`"`macval(L)'"', "|")
+					if `pb' == 0 & `j' < 3 local ok 0
+					if `pb' == 0 & `j' == 3 {
+						local f3 = strtrim(`"`macval(L)'"')
+						local L ""
+					}
+					else if `ok' {
+						local f`j' = strtrim(substr(`"`macval(L)'"', 1, `pb' - 1))
+						local L = substr(`"`macval(L)'"', `pb' + 1, .)
+					}
+				}
+			}
+			if `ok' & "`f1'" != "" & "`f2'" != "" & "`f3'" != "" {
 				local ++n
-				local r_pkg`n' "`1'"
-				local r_ver`n' "`3'"
-				local r_date`n' "`5'"
-				local r_sum`n' `"`7'"'
-				_nwupdate_key "`3'"
+				local r_pkg`n' "`f1'"
+				local r_ver`n' "`f2'"
+				local r_date`n' "`f3'"
+				local r_sum`n' `"`macval(L)'"'
+				_nwupdate_key "`f2'"
 				local r_key`n' = r(key)
 			}
 		}
@@ -143,10 +168,10 @@ program define nwupdate, rclass
 			di as text _n "{bf:`p'}: installed {res:`inst_`p''}, up to date"
 		}
 		foreach i of local lines {
-			local s `"`r_sum`i''"'
+			local s `"`macval(r_sum`i')'"'
 			local s : subinstr local s "{" "(", all
 			local s : subinstr local s "}" ")", all
-			di as text `"{p 4 18 2}`r_ver`i''  `r_date`i''  `s'{p_end}"'
+			di as text `"{p 4 18 2}`r_ver`i''  `r_date`i''  `macval(s)'{p_end}"'
 		}
 	}
 	if "`notinst'" != "" {

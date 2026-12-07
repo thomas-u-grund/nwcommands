@@ -246,6 +246,8 @@ program nwfromego, rclass
 		else {
 			qui bysort __n1 __n2 (__row): keep if _n == _N
 		}
+		// a tie with the value 0 is no tie (the last row of a pair counted first: a later 0 removes an earlier value)
+		qui drop if __val == 0
 		local naa = _N
 		mata: __nwfg_aa = st_data(., ("__n1", "__n2", "__val"))
 	}
@@ -291,8 +293,16 @@ program nwfromego, rclass
 	}
 	qui drop __eid __aid
 	// nodes of different egos with the same name are told apart by their number
+	// (the nodes of such a name get the number of the row in the group after the name; if that does not make them different, every node is named n#)
 	capture isid __nm
-	if _rc qui replace __nm = "n" + string(_n)
+	if _rc {
+		qui gen long __ord = _n
+		qui bysort __nm (__ord): replace __nm = __nm + "_" + string(_n) if _N > 1
+		qui sort __ord
+		qui drop __ord
+		capture isid __nm
+		if _rc qui replace __nm = "n" + string(_n)
+	}
 	mata: __nwfg_names = st_sdata(., "__nm")'
 	qui drop __nm
 	qui count
