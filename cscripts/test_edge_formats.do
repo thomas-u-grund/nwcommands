@@ -241,4 +241,26 @@ unw_defs
 assert s1[1] == "x y" & s2[2] == "t u"
 nwclear
 
+* ---- the older readers: igraph writes the node name as "name" in GML; tie values stay double (0.1 was read as float)
+file open `fh' using "`tmp'/ig.gml", write replace text
+file write `fh' "graph [" _n "  directed 0" _n "  node [" _n "    id 0" _n "    name " _char(34) "Ann Lee" _char(34) _n "  ]" _n "  node [" _n "    id 1" _n "    name " _char(34) "Bo" _char(34) _n "  ]" _n "  edge [" _n "    source 0" _n "    target 1" _n "    weight 0.1" _n "  ]" _n "]" _n
+file close `fh'
+nwimport "`tmp'/ig.gml", type(gml) nwclear name(ig)
+edges_of ig
+assert strpos("`edges'", "Ann Lee") > 0 & strpos("`edges'", "Bo") > 0
+qui nwtoedge ig, compress
+qui sum ig if ig != 0 & ig != .
+assert r(mean) == 0.1
+foreach t in pajek ucinet gml edgelist {
+	nwclear
+	nwset, mat((0,0.1\0.1,0)) name(f1) undirected labs(a,b)
+	local ext = cond("`t'" == "pajek", "net", cond("`t'" == "ucinet", "dl", cond("`t'" == "edgelist", "txt", "`t'")))
+	nwexport f1, type(`t') fname("`tmp'/f1") replace
+	nwimport "`tmp'/f1.`ext'", type(`t') nwclear name(back) forceundirected
+	qui nwtoedge back, compress
+	qui sum back if back != 0 & back != .
+	assert r(mean) == 0.1
+}
+nwclear
+
 di as result "test_edge_formats: ok"

@@ -252,6 +252,7 @@ program nwimport, rclass
 		}
 		// the Pajek reader and the refusal of a tie inside a mode (459) keep their own return codes
 		if `__nwi_rc' != 0 & ("`import_type'" == "pajek" | `__nwi_rc' == 459) {
+			if `__nwi_rc' == 459 & `"`__nwi_error'"' != "" noi di `"{err}{p 0 0 2}`__nwi_error'{p_end}"'
 			exit `__nwi_rc'
 		}
 		di 
@@ -728,6 +729,7 @@ program _nwimport_apply2mode
 	if `__bad' > 0 {
 		mata: `netobj'->set_2mode(0)
 		di "{err}{p 0 0 2}The file declares a two-mode network, but `__bad' ties join two nodes of the same mode.{p_end}"
+		global NWIMPORT_error "The file declares a two-mode network, but `__bad' ties join two nodes of the same mode."
 		exit 459
 	}
 	mata: `netobj'->clean_matrix_2mode()
@@ -1144,7 +1146,9 @@ program _nwimport_gml
 					local node = "``=`i'+1''"
 					_insert_edge, from(`node') to(`node') value(0)
 				}
-				if "``i''" == "label" & "`mode'" == "node" {
+				// igraph writes the node name as "name": it is the label when the node has no label of its own
+				if inlist("``i''", "label", "name") & "`mode'" == "node" & "`__gmlnodelab'" == "" {
+					local __gmlnodelab 1
 					local mode_sub = "node_label"
 					local nextlab `"``=`i'+1''"'
 					local nextlab = subinstr(`"`nextlab'"', "__nwapos__", "'", .)
@@ -1205,6 +1209,7 @@ program _nwimport_gml
 				}
 				if "``i''" == "node" {
 					local mode = "node"
+					local __gmlnodelab ""
 				}
 				if "``i''" == "edge" {
 					local mode = "edge"
@@ -1278,7 +1283,9 @@ program _nwimport_gefx
 					local node = "``=`i'+2''"
 					_insert_edge, from(`node') to(`node') value(0)
 				}
-				if "``i''" == "label" & "`mode'" == "node" {
+				// igraph writes the node name as "name": it is the label when the node has no label of its own
+				if inlist("``i''", "label", "name") & "`mode'" == "node" & "`__gmlnodelab'" == "" {
+					local __gmlnodelab 1
 					local mode_sub = "node_label"
 					local nextlab ``=`i'+2''
 					local labs "`labs' `nextlab'"

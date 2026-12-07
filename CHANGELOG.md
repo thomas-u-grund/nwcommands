@@ -19,6 +19,8 @@ versions follow [Semantic Versioning](https://semver.org/). The model families h
 - RESULT CHANGE: `nwexport` (GraphML, GEXF, DOT, VNA): numbers were written with 15 digits, so a value like 1/3 or 0.1+0.2 came back one unit in the last place different; they are written with 15 digits when those read back exactly and with 17 otherwise, and always with a leading zero (`0.5`, not `.5`: igraph could not read GML and Pajek files with a tie value below 1, and some GraphML/GEXF readers reject the form too). The same leading zero is written in Pajek, UCINET DL and GML files.
 - `nwexport` (GraphML, GEXF): a node variable named `label` (GraphML, GEXF) or `nwmode` (all four formats) in `attributes()` overwrote the node names or the modes in the file (a second key with the same id); the command stops with error 198 and leaves an existing file untouched. In a DOT file an attribute named like a keyword of the language (`node`, `edge`, `graph`, ...) is written in quotes. A node name or node text with a line break or tab no longer breaks a VNA file (the characters become blanks).
 
+- `nwimport` (Pajek, UCINET DL, GML, edge list): the tie values were stored as float (0.1 came back as 0.1000000015); they are double now. `type(gml)` reads the node name `name` that igraph writes when a node has no `label`. The message of the refusal of a tie inside a mode (error 459) is shown (it was lost).
+
 ### Changed
 
 - Test: `cscripts/test_edge_formats.do` (the cases above).
