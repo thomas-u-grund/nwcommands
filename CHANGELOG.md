@@ -41,6 +41,15 @@ versions follow [Semantic Versioning](https://semver.org/). The model families h
 
 ### Changed
 - The core no longer ships five files that nothing used: the scratch networks `bla`, `test` and `thomas`, the file `madrid.dat` and `USStateAdjMat.csv` (origin unknown). `nwwebuse` no longer lists the three scratch networks.
+- `nwplot, layout(frucht)` and `layout(stress)` run in compiled code when the plugin of this version is installed (plugin generation 16);
+  without it, or with an older plugin, the Mata code runs as before and gives the same picture. `layout(frucht)`, which was far too
+  slow beyond a few dozen nodes, takes 0.7 s (100 nodes), 1 s (300), 2.5 s (1,000) and 15 s (3,000) for the layout itself, against
+  29 s, 233 s and more than 4 minutes for 100, 300 and 1,000 nodes before; a valued network (tie values as strengths) uses the same routine.
+  `layout(stress)` takes 1.7 s for 1,000 nodes and 6 s for 3,000 (before: 7 s and 55 to 60 s). The coordinates are those of the Mata
+  code up to rounding (stress: 1e-15; frucht: 1e-16 per iteration, which the force-directed iteration amplifies to about 1e-8 after
+  60 iterations), from the same random-number seed. The remaining time of a plot of a large network is drawing: Stata's graph engine
+  needs about 1 s per 1,000 ties for the lines and, for a directed network, the arrowheads (3,000 nodes with 18,000 arcs: 7 s, plus
+  1.5 s to write an SVG file); `layout(mds)` runs Stata's `mdsmat` and is not affected. Test: `cscripts/test_nwplot_layout_native.do`.
 
 ## [3.50.0] - 2026-12-08
 

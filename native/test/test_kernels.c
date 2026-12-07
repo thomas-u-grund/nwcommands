@@ -203,6 +203,7 @@ static kres_t run_comb(int alg, int64_t n, int64_t m, const int64_t *ei, const i
 	memset(&r, 0, sizeof r);
 	for (c = 0; c < 5; c++) r.a[c] = SV_missval;
 	rows = n > m ? n : m;
+	if ((alg == 54 || alg == 62 || alg == 63) && 2 * n > rows) rows = 2 * n;   /* these kernels take two values per node */
 	if (rows < 3) rows = 3;
 	t_store_reset(rows);
 	t_scal_clear();
@@ -211,7 +212,7 @@ static kres_t run_comb(int alg, int64_t n, int64_t m, const int64_t *ei, const i
 		t_col(2)[k] = (double)ej[k];
 		t_col(3)[k] = ew ? ew[k] : 1.0;
 	}
-	if (nv) for (k = 0; k < n; k++) t_col(4)[k] = nv[k];
+	if (nv) for (k = 0; k < ((alg == 54 || alg == 62 || alg == 63) ? 2 * n : n); k++) t_col(4)[k] = nv[k];
 	snprintf(args, sizeof args, "%d %lld %lld %s", alg, (long long)n, (long long)m, par ? par : "");
 	r.rc = call_plugin(args);
 	r.status = t_scal("__nwg_status", &v) ? (int)v : -1;
@@ -1225,6 +1226,123 @@ static void test_native390(void) {
 		kres_free(&r);
 		if (ok) result("fdeb_random", 1, "(400 ties, three cycles)");
 		else result("fdeb_random", 0, "%s", why);
+	}
+
+	/* force-directed layout (62) against a plain double loop over all ordered pairs in the form of fruchtrein() (valued and
+	   unvalued, 60 nodes, 40 iterations); two coinciding nodes give status 1 */
+	if (selected("frucht")) {
+		enum { N = 60, IT = 40 };
+		static int64_t ei[N * N], ej[N * N];
+		static double ew[N * N], nv[2 * N], px[N], py[N], dx[N], dy[N], Mw[N][N];
+		kres_t r;
+		int ok = 1, i, j, it, m = 0, wt, e;
+		double k = sqrt(4.0 / N), temp, worst = 0;
+		char why[200], par[40];
+		why[0] = 0;
+		for (i = 0; i < N; i++) for (j = 0; j < N; j++) Mw[i][j] = 0;
+		for (i = 0; i < N; i++) for (j = i + 1; j < N; j++) if (rndu() < 0.08) {
+			Mw[i][j] = 1.0 + (double)(rnd64() % 4);
+			ei[m] = i + 1; ej[m] = j + 1; m++;
+		}
+		for (wt = 0; wt < 2 && ok; wt++) {
+			for (i = 0; i < N; i++) { nv[i] = 2.0 * rndu() - 1.0; nv[N + i] = 2.0 * rndu() - 1.0; px[i] = nv[i]; py[i] = nv[N + i]; dx[i] = dy[i] = 0; }
+			for (e = 0; e < m; e++) ew[e] = wt ? Mw[ei[e] - 1][ej[e] - 1] : 1.0;
+			temp = 2.0 / 3.0;
+			for (it = 0; it < IT; it++) {
+				for (i = 0; i < N; i++) for (j = 0; j < N; j++) if (i != j) {
+					double ax = px[i] - px[j], ay = py[i] - py[j], nd = sqrt(ax * ax + ay * ay);
+					dx[i] = dx[i] + (ax / nd) * ((k * k) / nd);
+					dy[i] = dy[i] + (ay / nd) * ((k * k) / nd);
+				}
+				for (e = 0; e < m; e++) {
+					int a = (int)ei[e] - 1, b = (int)ej[e] - 1;
+					double ax = px[a] - px[b], ay = py[a] - py[b], nd = sqrt(ax * ax + ay * ay);
+					double fx = (ew[e] * (ax / nd)) * ((nd * nd) / k), fy = (ew[e] * (ay / nd)) * ((nd * nd) / k);
+					dx[a] -= fx; dy[a] -= fy; dx[b] += fx; dy[b] += fy;
+				}
+				for (i = 0; i < N; i++) {
+					double nd = sqrt(dx[i] * dx[i] + dy[i] * dy[i]), s = nd < temp ? nd : temp, np;
+					px[i] += (dx[i] / nd) * s; py[i] += (dy[i] / nd) * s;
+					np = sqrt(px[i] * px[i] + py[i] * py[i]);
+					if (np > 1.0) { px[i] = px[i] / np; py[i] = py[i] / np; }
+				}
+				temp = temp - temp / 10.0;
+			}
+			snprintf(par, sizeof par, "%d", IT);
+			r = run_comb(62, N, m, ei, ej, ew, nv, par);
+			if (r.rc != 0 || r.status != 0 || r.rows != N || r.cols != 2) { ok = 0; snprintf(why, sizeof why, "status %d rc %d size %lld x %lld", r.status, r.rc, (long long)r.rows, (long long)r.cols); }
+			else for (i = 0; i < N; i++) {
+				double d1 = fabs(r.res[2 * i] - px[i]), d2 = fabs(r.res[2 * i + 1] - py[i]);
+				if (d1 > worst) worst = d1;
+				if (d2 > worst) worst = d2;
+			}
+			kres_free(&r);
+			if (ok && worst > 1e-9) { ok = 0; snprintf(why, sizeof why, "valued %d: largest difference %g", wt, worst); }
+		}
+		if (ok) {
+			double two[4] = {0.5, 0.5, 0.25, 0.25};
+			int64_t a1[1] = {1}, a2[1] = {2};
+			r = run_comb(62, 2, 1, a1, a2, NULL, two, "3");
+			if (r.rc != 0 || r.status != 1) { ok = 0; snprintf(why, sizeof why, "coinciding nodes: status %d rc %d, expected 1", r.status, r.rc); }
+			kres_free(&r);
+		}
+		if (ok) result("frucht", 1, "(equal to the plain loop, largest difference %g; coinciding nodes give status 1)", worst);
+		else result("frucht", 0, "%s", why);
+	}
+
+	/* stress majorization (63) against a plain Jacobi loop over the full distance matrix (a ring with chords, 70 nodes, 30 sweeps,
+	   tolerance 0 so that every sweep runs); two components give status 1 */
+	if (selected("stress")) {
+		enum { N = 70, IT = 30 };
+		static int64_t ei[3 * N], ej[3 * N];
+		static double nv[2 * N], px[N], py[N], nx[N], ny[N], D[N][N], W[N][N];
+		kres_t r;
+		int ok = 1, i, j, k, it, m = 0;
+		double worst = 0, st = 0;
+		char why[200], par[40];
+		why[0] = 0;
+		for (i = 0; i < N; i++) { ei[m] = i + 1; ej[m] = (i + 1) % N + 1; m++; }
+		for (i = 0; i < N; i += 7) { ei[m] = i + 1; ej[m] = (i * 3 + 11) % N + 1; if (ej[m] != ei[m]) m++; }
+		for (i = 0; i < N; i++) for (j = 0; j < N; j++) D[i][j] = i == j ? 0 : 1e9;
+		for (k = 0; k < m; k++) { D[ei[k] - 1][ej[k] - 1] = 1; D[ej[k] - 1][ei[k] - 1] = 1; }
+		for (k = 0; k < N; k++) for (i = 0; i < N; i++) for (j = 0; j < N; j++) if (D[i][k] + D[k][j] < D[i][j]) D[i][j] = D[i][k] + D[k][j];
+		for (i = 0; i < N; i++) for (j = 0; j < N; j++) W[i][j] = i == j ? 0 : 1.0 / (D[i][j] * D[i][j]);
+		for (i = 0; i < N; i++) { nv[i] = 2.0 * rndu(); nv[N + i] = 2.0 * rndu(); px[i] = nv[i]; py[i] = nv[N + i]; }
+		for (it = 0; it < IT; it++) {
+			for (i = 0; i < N; i++) {
+				double a = 0, b = 0, ws = 0, zs = 0, c = 0, d = 0;
+				for (j = 0; j < N; j++) if (j != i) {
+					double dx = px[i] - px[j], dy = py[i] - py[j], dd = sqrt(dx * dx + dy * dy), z;
+					if (dd < 1e-8) dd += 1e-8;
+					z = W[i][j] * D[i][j] / dd;
+					a += W[i][j] * px[j]; b += W[i][j] * py[j]; c += z * px[j]; d += z * py[j]; ws += W[i][j]; zs += z;
+				}
+				nx[i] = (a + zs * px[i] - c) / ws; ny[i] = (b + zs * py[i] - d) / ws;
+			}
+			for (i = 0; i < N; i++) { px[i] = nx[i]; py[i] = ny[i]; }
+		}
+		for (i = 0; i < N; i++) for (j = i + 1; j < N; j++) { double dx = px[i] - px[j], dy = py[i] - py[j], dd = sqrt(dx * dx + dy * dy) - D[i][j]; st += W[i][j] * dd * dd; }
+		snprintf(par, sizeof par, "%d 0", IT);
+		r = run_comb(63, N, m, ei, ej, NULL, nv, par);
+		if (r.rc != 0 || r.status != 0 || r.rows != N || r.cols != 2) { ok = 0; snprintf(why, sizeof why, "status %d rc %d size %lld x %lld", r.status, r.rc, (long long)r.rows, (long long)r.cols); }
+		else {
+			for (i = 0; i < N; i++) {
+				double d1 = fabs(r.res[2 * i] - px[i]), d2 = fabs(r.res[2 * i + 1] - py[i]);
+				if (d1 > worst) worst = d1;
+				if (d2 > worst) worst = d2;
+			}
+			if (worst > 1e-8) { ok = 0; snprintf(why, sizeof why, "largest difference %g", worst); }
+			else if (fabs(r.a[1] - st) > 1e-8 * (1 + st)) { ok = 0; snprintf(why, sizeof why, "stress %.10g, expected %.10g", r.a[1], st); }
+		}
+		kres_free(&r);
+		if (ok) {
+			/* the same ties without the closing tie of the ring: still one path; remove two ties: two components */
+			r = run_comb(63, N, 2, ei, ej, NULL, nv, par);
+			if (r.rc != 0 || r.status != 1) { ok = 0; snprintf(why, sizeof why, "not connected: status %d rc %d, expected 1", r.status, r.rc); }
+			kres_free(&r);
+		}
+		if (ok) result("stress", 1, "(equal to the plain loop, largest difference %g)", worst);
+		else result("stress", 0, "%s", why);
 	}
 
 	/* degree-preserving swaps and degree sequences (55) */

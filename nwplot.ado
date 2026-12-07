@@ -1366,7 +1366,8 @@ program nwplot, rclass
 
 	if ("`layout'"=="stress" & `nodes' > 1){
 		// stress majorization as in graphlayouts::layout_with_stress (see stresslayout() below); ignores the tie values
-		if `nodes' > 2500 di "{txt}{p 0 0 2}Note: layout(stress) of `nodes' nodes needs a few minutes and about " %3.1f `nodes'^2 * 8 * 5 / 1e9 " GB of memory (the work grows with the square of the number of nodes); layout(kk) or a sample of the nodes is faster.{p_end}"
+		mata: st_local("__nwp_native", strofreal(nwg_comb_version() >= 16 & st_global("NW_NOFASTKERNELS") == ""))
+		if `nodes' > 2500 & !`__nwp_native' di "{txt}{p 0 0 2}Note: layout(stress) of `nodes' nodes needs a few minutes and about " %3.1f `nodes'^2 * 8 * 5 / 1e9 " GB of memory (the work grows with the square of the number of nodes); layout(kk) or a sample of the nodes is faster.{p_end}"
 		mata: __nwplot_Coord = stresslayout(__nwplot_M, `iterations', `layout_tol', ("`layout_packing'" == "square"))
 	}
 
@@ -3056,6 +3057,7 @@ program nwplotsplines
 end
 
 capture mata: mata drop fruchtrein()
+capture mata: mata drop nwp_frucht_native()
 capture mata: mata drop getTieCoordinates()
 capture mata: mata drop nwp_loops()
 capture mata: mata drop _nwedit_expandundirected()
@@ -4167,6 +4169,55 @@ real matrix function gridlayout(real scalar N,  real scalar cols0)
 
 
 
+// The iterations of the force-directed layout in kernel 62 of the nwgraph plugin (generation 16 or newer).  Pos holds the start; when
+// the plugin did the work (returns 1) it holds the result, otherwise (returns 0: no plugin, an older one, two nodes coincide) it is untouched
+// and the interpreted loop runs.  wt = 1: the attraction along a tie is multiplied by the tie value.
+real scalar nwp_frucht_native(real matrix M, real matrix Pos, real scalar Iter, real scalar wt)
+{
+	real scalar n, m, j, junk, nobs, ok
+	real colvector nz
+	real matrix T, R
+	string scalar origframe
+
+	if (st_global("NW_NOFASTKERNELS") != "") return(0)
+	if (nwg_comb_version() < 16) return(0)
+	n = rows(M)
+	if (n < 2 | n > 40000) return(0)
+	// the pairs e1 < e2 with a tie (a missing value counts as a tie, as in the interpreted `M[e1,e2] != 0')
+	nz = selectindex(vec((M :!= 0) :& (lowertriangle(J(n, n, 1), 0)' :== 1) :& (J(n, n, 1) :- diag(J(n, 1, 1)) :== 1)))
+	m = length(nz)
+	T = (mod(nz :- 1, n) :+ 1, floor((nz :- 1) :/ n) :+ 1, J(m, 1, 1))
+	if (wt & m > 0) T[., 3] = vec(M)[nz]
+	nz = .
+	// the interpreted loop takes the ties row by row (e1 ascending, then e2 ascending)
+	if (m > 0) T = T[order(T[., 1..2], (1, 2)), .]
+	origframe = st_framecurrent()
+	stata("capture frame drop __nwgraph_comb")
+	stata("frame create __nwgraph_comb")
+	st_framecurrent("__nwgraph_comb")
+	nobs = max((2 * n, m, 1))
+	st_addobs(nobs)
+	junk = st_addvar("double", ("v1", "v2", "v3", "v4"))
+	if (m > 0) st_store((1::m), ("v1", "v2", "v3"), T)
+	st_store((1::(2 * n)), "v4", (Pos[., 1] \ Pos[., 2]))
+	st_numscalar("__nwg_status", .)
+	stata("capture program nwgraph_native, plugin using(" + char(34) + NativeGraphPluginPath() + char(34) + ")")
+	R = J(0, 0, .)
+	if (_stata("plugin call nwgraph_native v1 v2 v3 v4, " + char(34) + "62 " + strofreal(n) + " " + strofreal(m) + " " + strofreal(Iter) + char(34), 1) == 0) {
+		if (st_numscalar("__nwg_status") == 0) {
+			junk = st_addvar("double", ("v5", "v6"))
+			if (_stata("plugin call nwgraph_native v1 v2 v3 v4 v5 v6, " + char(34) + "99 0 0 2" + char(34), 1) == 0) R = st_data((1::n), ("v5", "v6"))
+		}
+	}
+	st_framecurrent(origframe)
+	stata("capture frame drop __nwgraph_comb")
+	if (rows(R) == n & cols(R) == 2) {
+		Pos = R
+		return(1)
+	}
+	return(0)
+}
+
 real matrix function fruchtrein(real matrix M, real scalar Iter)
 {
  real matrix Pos, Disp
@@ -4183,6 +4234,8 @@ real matrix function fruchtrein(real matrix M, real scalar Iter)
  Disp = J(V,2,0)
  temperature = W/3
  k = sqrt(area/V)
+ // the iterations in compiled code when the plugin is there (same start, same numbers)
+ if (nwp_frucht_native(M, Pos, Iter, 0)) return(Pos)
 
 
 	
@@ -4247,6 +4300,9 @@ capture mata: mata drop _nwp_stress_comp()
 capture mata: mata drop _nwp_pm_jitter()
 capture mata: mata drop _nwp_pdist()
 capture mata: mata drop _nwp_bfs_dist()
+capture mata: mata drop _nwp_bfs_cols()
+capture mata: mata drop _nwp_stress_start()
+capture mata: mata drop _nwp_stress_native()
 capture mata: mata drop arclayout()
 capture mata: mata drop nwp_arcstretch()
 capture mata: mata drop chordlayout()
@@ -4297,6 +4353,115 @@ real matrix _nwp_bfs_dist(real matrix A)
 		}
 	}
 	return(D)
+}
+
+// shortest-path distances from the nodes piv of an undirected 0/1 matrix: column c holds the distances from piv[c] (= D[., piv[c]])
+real matrix _nwp_bfs_cols(real matrix A, real colvector piv)
+{
+	real scalar n, s, c, head, tail, v, k
+	real matrix D
+	real colvector queue, nb, dc
+	pointer(real colvector) vector adj
+	n = rows(A)
+	adj = J(1, n, NULL)
+	for (v = 1; v <= n; v++) adj[v] = &(selectindex(A[v, .]'))
+	D = J(n, rows(piv), .)
+	queue = J(n, 1, 0)
+	for (c = 1; c <= rows(piv); c++) {
+		s = piv[c]
+		dc = J(n, 1, .)
+		dc[s] = 0
+		queue[1] = s
+		head = 1
+		tail = 1
+		while (head <= tail) {
+			v = queue[head]
+			head++
+			nb = *adj[v]
+			for (k = 1; k <= rows(nb); k++) {
+				if (dc[nb[k]] >= .) {
+					dc[nb[k]] = dc[v] + 1
+					tail++
+					queue[tail] = nb[k]
+				}
+			}
+		}
+		D[., c] = dc
+	}
+	return(D)
+}
+
+// the start configuration of _nwp_stress_comp() (classical scaling or pivot MDS, plus the jitter), from the adjacency matrix of the component
+real matrix _nwp_stress_start(real matrix A)
+{
+	real scalar n
+	real matrix D, B, X, V, U
+	real rowvector L, sv
+	real colvector piv, u
+	n = rows(A)
+	if (n <= 100) {
+		D = _nwp_bfs_dist(A)
+		B = -0.5 :* (D :* D)
+		B = B :- mean(B) :- mean(B')' :+ mean(vec(B))
+		symeigensystem(B, V, L)
+		X = V[., 1..2] :* sqrt(colmax((L[1..2] \ J(1, 2, 0))))
+	}
+	else {
+		piv = order(_nwp_pm_jitter(n, 7), 1)[1..100]
+		D = _nwp_bfs_cols(A, piv)
+		B = D :* D
+		B = B :- mean(B) :- mean(B')' :+ mean(vec(B))
+		svd(B, U, sv, V)
+		X = B * V[., 1..2]
+	}
+	u = _nwp_pm_jitter(2 * n, 42)
+	return(X + (colshape(u', 2) :- 0.5) :* 0.2)
+}
+
+// the sweeps of _nwp_stress_comp() in kernel 63 of the nwgraph plugin (generation 16 or newer).  X holds the start and, when the
+// plugin did the work (returns 1), the result and st the stress; otherwise (returns 0) the interpreted code runs.
+real scalar _nwp_stress_native(real matrix A, real matrix X, real scalar iter, real scalar tol, real scalar st)
+{
+	real scalar n, m, junk, nobs
+	real colvector nz
+	real matrix T, R
+	string scalar origframe
+
+	if (st_global("NW_NOFASTKERNELS") != "") return(0)
+	if (nwg_comb_version() < 16) return(0)
+	n = rows(A)
+	if (n < 3 | n > 30000) return(0)
+	nz = selectindex(vec((A :!= 0) :& (lowertriangle(J(n, n, 1), 0)' :== 1) :& (J(n, n, 1) :- diag(J(n, 1, 1)) :== 1)))
+	m = length(nz)
+	T = (mod(nz :- 1, n) :+ 1, floor((nz :- 1) :/ n) :+ 1)
+	nz = .
+	origframe = st_framecurrent()
+	stata("capture frame drop __nwgraph_comb")
+	stata("frame create __nwgraph_comb")
+	st_framecurrent("__nwgraph_comb")
+	nobs = max((2 * n, m, 1))
+	st_addobs(nobs)
+	junk = st_addvar("double", ("v1", "v2", "v3", "v4"))
+	if (m > 0) st_store((1::m), ("v1", "v2"), T)
+	st_store((1::(2 * n)), "v4", (X[., 1] \ X[., 2]))
+	st_numscalar("__nwg_status", .)
+	st_numscalar("__nwg_a1", .)
+	stata("capture program nwgraph_native, plugin using(" + char(34) + NativeGraphPluginPath() + char(34) + ")")
+	R = J(0, 0, .)
+	if (_stata("plugin call nwgraph_native v1 v2 v3 v4, " + char(34) + "63 " + strofreal(n) + " " + strofreal(m) + " " + strofreal(iter, "%18.0g") + " " + strofreal(tol, "%21.15g") + char(34), 1) == 0) {
+		if (st_numscalar("__nwg_status") == 0) {
+			st = st_numscalar("__nwg_a1")
+			junk = st_addvar("double", ("v5", "v6"))
+			if (_stata("plugin call nwgraph_native v1 v2 v3 v4 v5 v6, " + char(34) + "99 0 0 2" + char(34), 1) == 0) R = st_data((1::n), ("v5", "v6"))
+		}
+	}
+	st_framecurrent(origframe)
+	stata("capture frame drop __nwgraph_comb")
+	if (rows(R) == n & cols(R) == 2) {
+		X = R
+		return(1)
+	}
+	return(0)
 }
 
 // layout of one connected component (3 or more nodes); D = distance matrix; returns the coordinates, the stress in `st'
@@ -4362,7 +4527,7 @@ real matrix _nwp_stress_comp(real matrix D, real scalar iter, real scalar tol, r
 
 real matrix function stresslayout(real matrix M, real scalar iter, real scalar tol, real scalar sq)
 {
-	real scalar n, nc, c, v, head, tail, curx, cury, maxy, st, stsum, k, wlim, area, wmax
+	real scalar n, nc, c, v, head, tail, curx, cury, maxy, st, stsum, k, wlim, area, wmax, nat
 	pointer(real matrix) vector pX
 	pointer(real colvector) vector pidx
 	real matrix A, X, Coord, D
@@ -4413,8 +4578,16 @@ real matrix function stresslayout(real matrix M, real scalar iter, real scalar t
 		if (rows(idx) == 1) X = (0, 0)
 		else if (rows(idx) == 2) X = (0, 0) \ (1, 0)
 		else {
-			D = _nwp_bfs_dist(A[idx, idx])
-			X = _nwp_stress_comp(D, iter, tol, st)
+			// the sweeps in compiled code when the plugin is there (same start, same numbers up to rounding)
+			nat = 0
+			if (st_global("NW_NOFASTKERNELS") == "" & nwg_comb_version() >= 16) {
+				X = _nwp_stress_start(A[idx, idx])
+				nat = _nwp_stress_native(A[idx, idx], X, iter, tol, st)
+			}
+			if (!nat) {
+				D = _nwp_bfs_dist(A[idx, idx])
+				X = _nwp_stress_comp(D, iter, tol, st)
+			}
 			stsum = stsum + st
 		}
 		if (nc > 1) X = X :- colmin(X)
