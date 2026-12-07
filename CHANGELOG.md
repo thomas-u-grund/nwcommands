@@ -15,6 +15,10 @@ versions follow [Semantic Versioning](https://semver.org/). The model families h
 - `nwplot, layout(chord)`: the nodes on a circle (top, clockwise, in the order of `sort()`), each tie a curve pulled towards the centre (`ggraph`: layout `linear`, `circular = TRUE`).
 - `nwplot, layout(hive, axes(varname))`: hive plot, one axis per value of the node variable (`ggraph` layout `hive`: axes spread evenly, the first pointing up, then clockwise; distance from the centre 0.1 + (rank - 1) / (nodes on the axis), rank by `sort()`; ties as the cubic curves of `geom_edge_hive()`). Node coordinates equal `ggraph`'s to 1e-10 and the control points of the ties equal those of `ggraph`.
 - The three curved layouts draw their ties as splines; `arcstyle(straight)` draws straight lines. `generate()` and `nodexy()` work as for every layout. The dialog of `nwplot` lists `stress`, `arc` and `chord` (`hive` needs the sub-option `axes()`).
+- `nwplot, arcstyle(bundle)`: force-directed edge bundling as `edgebundle::edge_bundle_force()` (Holten and van Wijk); `bundleopt()` takes K, C, P, P_rate, S, I, I_rate, compatibility_threshold, eps (names as in R), `scale()` and `save()`. Points equal R's to below 1e-6.
+- `layout(hive, ..., sameaxis)`: draw ties within one axis (by default they are left out, as in `ggraph`).
+- `layout(stress)` uses a pivot MDS start (100 pivots) above 100 nodes, as `graphlayouts::layout_with_pmds()`, which makes large networks much faster.
+- `layout(arc)`: labels stand upright below the line by default; one-sided arcs are stretched to fill the picture.
 - Internal helper `_nwplotcurves.ado` (the curves of the three layouts). Test: `cscripts/test_nwplot_layouts.do`.
 
 ## [3.47.1] - 2026-12-06

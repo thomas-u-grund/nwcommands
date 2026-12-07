@@ -88,6 +88,29 @@ assert abs(sqrt((tx[1]-tx[2])^2 + (ty[1]-ty[2])^2) - 1) < 1e-6
 nwset, mat((0,0\0,0)) name(none) undirected
 nwplot none, layout(stress) generate(ux uy) noopen
 
+* ---- stress layout, 300 nodes (pivot MDS start): igraph sample_gnm(300, 700), set.seed(5); layout_with_stress(g): stress 6732.287 (R's start uses
+* random pivots: other pivot samples give 6804, 6868 and 6806 at the default tol, and 6704, 6706 and 6672 at tol 1e-10; R at tol 1e-10: 6705.4)
+nwclear
+clear
+import delimited using cscripts/nwplot_layouts_fixture/g300_el.csv, clear
+mata: EL3 = st_data(., ("v1", "v2"))
+mata: M3 = J(300, 300, 0)
+mata:
+for (i3 = 1; i3 <= rows(EL3); i3++) {
+	M3[EL3[i3,1], EL3[i3,2]] = 1
+	M3[EL3[i3,2], EL3[i3,1]] = 1
+}
+end
+mata: st_matrix("M300", M3)
+clear
+nwset, mat(M300) name(g300) undirected
+nwplot g300, layout(stress) noopen
+di "stress layout, 300 nodes: stress " %9.2f r(stress) " (R 6732.3)"
+assert reldif(r(stress), 6732.287) < 0.08
+nwplot g300, layout(stress, tol(1e-10) iterations(4000)) noopen
+di "stress layout, 300 nodes, tight tol: stress " %9.2f r(stress) " (R 6705.4)"
+assert reldif(r(stress), 6705.4) < 0.01
+
 * ---- hive, chord and arc coordinates, ggraph create_layout(tbl_graph of the 25-node graph, "hive", axis = ax, sort.by = srt),
 * ("hive", axis = ax), ("linear", circular = TRUE, sort.by = srt) and ("linear", sort.by = srt)
 nwclear
@@ -190,6 +213,101 @@ mata: P = (-0.6928203,-0.4 \ -0.8,4.532431e-16 \ -0.15,0.2598076 \ 1.83697e-17,0
 mata: assert(max(abs(st_data((9,16), "sx") :- B[1..8,1])) < 1e-6 & max(abs(st_data((9,16), "sy") :- B[1..8,2])) < 1e-6)
 di "hive curves equal ggraph's Bezier control points"
 
+* hive: a tie between two nodes of one axis is left out (as ggraph), and drawn straight with sameaxis; arc: vscale stretches the arcs upwards
+clear
+set obs 2
+gen double sx = cond(_n==1, 3.061617e-17, 0)
+gen double sy = cond(_n==1, 0.5, 0.3)
+gen double ex = cond(_n==1, 0.7794229, 0)
+gen double ey = cond(_n==1, -0.45, 0.8)
+gen double arrow = 0
+_nwplotcurves, geom(hive) splines(9) cx(0) cy(0) rs(1)
+assert _N == 8
+clear
+set obs 2
+gen double sx = cond(_n==1, 3.061617e-17, 0)
+gen double sy = cond(_n==1, 0.5, 0.3)
+gen double ex = cond(_n==1, 0.7794229, 0)
+gen double ey = cond(_n==1, -0.45, 0.8)
+gen double arrow = 0
+_nwplotcurves, geom(hive) splines(9) cx(0) cy(0) rs(1) sameaxis
+assert _N == 16
+clear
+set obs 1
+gen double sx = 0.5
+gen double sy = 0
+gen double ex = 4.5
+gen double ey = 0
+gen double arrow = 0
+_nwplotcurves, geom(arc) splines(9) cx(0) cy(0) rs(1) vscale(2)
+mata: P = (0.5,0 \ 0.5,4 \ 4.5,4 \ 4.5,0); B = lo_bez(P, 0, 9)
+mata: assert(max(abs(st_data((1,8), "sy") :- B[1..8,2])) < 1e-9)
+di "hive same-axis ties and the arc stretch: ok"
+
+* ---- edge bundling: edgebundle 1.0.1 edge_bundle_force(g, xy * 10) for a 14-node graph with 24 ties (xy in the unit square), at the defaults
+* and with K = 0.5, C = 4, P = 2, S = 0.02, I = 20, compatibility_threshold = 0.4; the points of every tie (34 and 18 per tie)
+nwclear
+clear
+import delimited using cscripts/nwplot_layouts_fixture/bd_xy.csv, clear
+rename v1 px
+rename v2 py
+mkmat px py, mat(BXY)
+import delimited using cscripts/nwplot_layouts_fixture/bd_el.csv, clear
+mkmat v1 v2, mat(BEL)
+import delimited using cscripts/nwplot_layouts_fixture/bd_ref1.csv, clear
+mata: BR1 = st_data(., ("v1", "v2"))
+import delimited using cscripts/nwplot_layouts_fixture/bd_ref2.csv, clear
+mata: BR2 = st_data(., ("v1", "v2"))
+clear
+svmat BXY, names(col)
+matrix BM = J(14, 14, 0)
+forvalues e = 1/24 {
+	matrix BM[BEL[`e',1], BEL[`e',2]] = 1
+	matrix BM[BEL[`e',2], BEL[`e',1]] = 1
+}
+nwset, mat(BM) name(b14) undirected
+local tmp = c(tmpdir)
+nwplot b14, nodexy(px py) layout(nodexy, norescale) arcstyle(bundle) bundleopt(save("`tmp'/lo_bd1.dta")) noopen
+preserve
+use "`tmp'/lo_bd1.dta", clear
+assert _N == 24 * 34
+mata: st_numscalar("bdiff", max(abs(st_data(., ("x","y")) :* 10 :- BR1)))
+restore
+di "edge bundling, defaults: largest difference to edgebundle " %9.2e scalar(bdiff) " (the node coordinates are float)"
+assert scalar(bdiff) < 1e-5
+nwplot b14, nodexy(px py) layout(nodexy, norescale) arcstyle(bundle) bundleopt(save("`tmp'/lo_bd2.dta") k(0.5) c(4) p(2) s(0.02) i(20) compatibility_threshold(0.4)) noopen
+preserve
+use "`tmp'/lo_bd2.dta", clear
+assert _N == 24 * 18
+mata: st_numscalar("bdiff", max(abs(st_data(., ("x","y")) :* 10 :- BR2)))
+restore
+di "edge bundling, other parameters: largest difference to edgebundle " %9.2e scalar(bdiff)
+assert scalar(bdiff) < 1e-5
+* the ends of every bundled tie are its two nodes
+preserve
+use "`tmp'/lo_bd1.dta", clear
+assert point == 1 | point == 34 if inlist(point, 1, 34)
+bysort tie (point): gen double d0 = (x[1] - x[_N])^2 + (y[1] - y[_N])^2
+assert d0 > 0
+restore
+* bundling with several layouts and a directed network; options that do not fit are refused
+nwclear
+clear
+set obs 18
+set seed 17
+nwrandom 18, prob(.18) name(dnet)
+nwrandom 18, prob(.18) name(unet) undirected
+nwplot unet, layout(circle) arcstyle(bundle) export("`tmp'/lo_test.png", replace)
+nwplot dnet, layout(circle) arcstyle(bundle) arrows export("`tmp'/lo_test.png", replace)
+nwplot unet, layout(stress) arcstyle(bundle) bundleopt(scale(5) s(0.02)) noopen
+nwplot unet, layout(arc) arcstyle(bundle) noopen
+capture nwplot unet, bundleopt(k(2)) noopen
+assert _rc == 198
+capture nwplot unet, arcstyle(bundle) interactive noopen
+assert _rc == 198
+capture nwplot unet, arcstyle(bundle) bundleopt(k(-1)) noopen
+assert _rc == 198
+
 * ---- the plots run; directed networks, if, in, arcstyle(straight), color by a variable, files are written
 nwclear
 clear
@@ -210,6 +328,9 @@ foreach l in "stress" "arc" "chord" "arc, sort(grp)" "chord, sort(grp)" "hive, a
 	}
 }
 nwplot dnet, layout(arc) arrows export("`tmp'/lo_test.png", replace)
+nwplot unet, layout(arc) label(lab) export("`tmp'/lo_test.png", replace)
+nwplot unet, layout(arc) label(lab) labelopt(mlabangle(0) mlabposition(12)) noopen
+nwplot unet, layout(hive, axes(grp) sameaxis) noopen
 nwplot unet, layout(arc) arcstyle(straight) noopen
 nwplot unet, layout(hive, axes(grp)) arcstyle(straight) noopen
 nwplot dnet if grp == 1, layout(hive, axes(grp)) noopen

@@ -9,15 +9,15 @@ capture program drop _nwplotcurves
 // radius (hive).
 program _nwplotcurves
 	version 9.0
-	syntax, geom(string) splines(integer) cx(real) cy(real) rs(real)
+	syntax, geom(string) splines(integer) cx(real) cy(real) rs(real) [sameaxis vscale(real 1)]
 	tempvar th b1x b1y b2x b2y a1 a2 ff m1 m2 r1 r2 d lid llid t0 t1 hh
 	gen double `d' = sqrt((ex - sx)^2 + (ey - sy)^2) / 2
 	if "`geom'" == "arc" {
 		gen double `th' = atan2(ey - sy, ex - sx) + _pi / 2
 		gen double `b1x' = sx + cos(`th') * `d'
-		gen double `b1y' = sy + sin(`th') * `d'
+		gen double `b1y' = sy + sin(`th') * `d' * `vscale'
 		gen double `b2x' = ex + cos(`th') * `d'
-		gen double `b2y' = ey + sin(`th') * `d'
+		gen double `b2y' = ey + sin(`th') * `d' * `vscale'
 	}
 	if "`geom'" == "chord" {
 		gen double `b1x' = `cx' + (sx - `cx') * (1 - `d' / `rs')
@@ -43,12 +43,14 @@ program _nwplotcurves
 		gen double `b1y' = `cy' + `r1' * sin(cond(`ff', `m1', `m2'))
 		gen double `b2x' = `cx' + `r2' * cos(cond(`ff', `m2', `m1'))
 		gen double `b2y' = `cy' + `r2' * sin(cond(`ff', `m2', `m1'))
-		// both ends on one axis: straight
+		// both ends on one axis: ggraph leaves such a tie out; with sameaxis they are straight lines
+		if "`sameaxis'" == "" drop if abs(`a1' - `a2') < 0.02 | abs(abs(`a1' - `a2') - 2 * _pi) < 0.02
 		replace `b1x' = sx + (ex - sx) / 3 if abs(`a1' - `a2') < 0.02 | abs(abs(`a1' - `a2') - 2 * _pi) < 0.02
 		replace `b1y' = sy + (ey - sy) / 3 if abs(`a1' - `a2') < 0.02 | abs(abs(`a1' - `a2') - 2 * _pi) < 0.02
 		replace `b2x' = sx + 2 * (ex - sx) / 3 if abs(`a1' - `a2') < 0.02 | abs(abs(`a1' - `a2') - 2 * _pi) < 0.02
 		replace `b2y' = sy + 2 * (ey - sy) / 3 if abs(`a1' - `a2') < 0.02 | abs(abs(`a1' - `a2') - 2 * _pi) < 0.02
 	}
+	if _N == 0 exit
 	gen long `lid' = _n
 	expand `splines'
 	bysort `lid': gen int `llid' = _n
