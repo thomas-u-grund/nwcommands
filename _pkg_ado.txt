@@ -38,6 +38,7 @@ f _nwdirnote.ado
 f _nwmissnote.ado
 f _nwsymguard.ado
 f _nwwlayout.ado
+f _nwplotcurves.ado
 f _nw2guard.ado
 f _nwedgelabs.ado
 f _nwexpnetexp.ado
