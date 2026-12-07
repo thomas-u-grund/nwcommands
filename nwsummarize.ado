@@ -2,7 +2,7 @@
 capture program drop nwsummarize
 program nwsummarize
 	version 9
-	syntax [anything(name=netname)][, mat matonly detail KRACKhardt save(string) silent ]
+	syntax [anything(name=netname)][, mat matonly detail KRACKhardt save(string) silent force ]
 	set more off
 	_nwsyntax `netname', max(100000)
 
@@ -32,7 +32,7 @@ program nwsummarize
 		postfile `memhold' str20 name str10 directed id nodes minval maxval edges arcs density `add' `kv' using `"`save'"', replace
 	}
 	foreach onenet in `netname' {
-		nwinf `onenet', `mat' `matonly' `detail' `krackhardt' `silent'
+		nwinf `onenet', `mat' `matonly' `detail' `krackhardt' `silent' `force'
 		local kp ""
 		if "`krackhardt'" != "" local kp "(`r(connectedness)') (`r(hierarchy)') (`r(hierarchy_recip)') (`r(efficiency)') (`r(lubness)')"
 		if `"`save'"' != "" {
@@ -64,7 +64,7 @@ end
 capture program drop nwinf
 program nwinf
 	version 9
-	syntax [anything(name=netname)], [id(string) mat matonly detail KRACKhardt silent]
+	syntax [anything(name=netname)], [id(string) mat matonly detail KRACKhardt silent force]
 	_nwsyntax `netname', max(1)
 	local localdirected `directed'
 	_nwmissnote `netname', quiet
@@ -86,7 +86,16 @@ program nwinf
 		_nwsyntax `netname', max(1)
 		_nwdenseguard, command(nwsummarize) nodes(`nodes') copies(5)
 		tempname __kr
+		unw_defs
 		mata: st_matrix("`__kr'", nwx_krack(`netobj'))
+		if "`__nwk_toolong'" != "" {
+			if `__nwk_toolong' < 5400 local __est "`=round(`__nwk_toolong'/60)' minutes"
+			else if `__nwk_toolong' < 1e7 local __est "`=round(`__nwk_toolong'/360)/10' hours"
+			else local __est "very many hours"
+			di "{err}{p 0 0 2}{bf:nwsummarize, krackhardt} on this network would take about `__est' (estimated from the number of groups of nodes that reach each other) and is refused above `=round(`nw_max_seconds'/60, .1)' minutes.{p_end}"
+			di "{err}Option {bf:force} runs it anyway."
+			exit 484
+		}
 		local localdirected `directed'
 	}
 	if "`detail'" != "" {
@@ -272,13 +281,16 @@ real rowvector nwx_krack(pointer(class nw_def scalar) scalar p)
 	real rowvector res
 	real scalar n, i, j, k, nc, q, ncomp, mut, asy, nul, con, reqedge, maxv, edgec, viol, maxviol, c, found
 	real colvector queue, mem, rp, ci, ix, qa
-	real scalar bh, bt, e
+	real scalar bh, bt, e, estsec, maxsec
 
 	A = editmissing(*(p->get_matrix()), 0)
 	n = rows(A)
 	A = (A :!= 0)
 	for (i = 1; i <= n; i++) A[i, i] = 0
 	res = J(1, 5, .)
+	estsec = 0
+	maxsec = (st_local("force") == "" ? strtoreal(st_local("nw_max_seconds")) : 1e300)
+	st_local("__nwk_toolong", "")
 	// weak components
 	S = (A :| A')
 	memb = J(n, 1, 0)
@@ -380,6 +392,12 @@ real rowvector nwx_krack(pointer(class nw_def scalar) scalar p)
 				cls[j] = kc
 				csz2[kc] = csz2[kc] + 1
 			}
+		}
+		// the search below takes about kc^2 / 2 matrix-vector products of c x c (measured: 750 million multiplications per second)
+		estsec = estsec + kc * (kc + 1) / 2 * c * c / 7.5e8
+		if (estsec > maxsec) {
+			st_local("__nwk_toolong", strofreal(estsec))
+			return(res)
 		}
 		for (i = 1; i <= kc; i++) for (j = i; j <= kc; j++) {
 			if (i == j & csz2[i] < 2) continue

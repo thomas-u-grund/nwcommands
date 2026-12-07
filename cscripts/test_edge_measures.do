@@ -114,4 +114,14 @@ nwkcensus k14, generate(kk) maxlen(3) type(cycle) silent replace
 matrix KC = r(count)
 nwx_e_assert_close `=KC[2,1]' 364 1e-9
 
+* ---- nwsummarize, krackhardt: a sparse directed network of 2,000 nodes has many groups of nodes that reach each other; the search
+*      for least upper bounds would take about 20 minutes and is refused at once
+nwclear
+nwrandom 2000, density(0.001) directed name(sparsed)
+capture nwsummarize sparsed, krackhardt silent
+assert _rc == 484
+nwset, mat((0,1,0\0,0,1\0,0,0)) name(tiny) directed
+nwsummarize tiny, krackhardt silent force
+nwx_e_assert_close `=r(hierarchy)' 1 1e-12
+
 di "test_edge_measures: all checks passed"
