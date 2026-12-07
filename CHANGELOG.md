@@ -37,6 +37,13 @@ versions follow [Semantic Versioning](https://semver.org/). The model families h
   sets the value of a tie from its observations in the window; `r(nobs)`, `r(from)` and `r(to)` are returned; the dialog has
   the new fields. `nwattime, at()` is unchanged. This adds Mata functions to `unw_core.do`: the library `lnwcommands.mlib`
   must be rebuilt (Stata 17) before a release.
+- Mata functions for programmers that register many networks in one statement: `nwf_create_many(names, edges, prefix, directed,
+  selfloop, nodenamevar, valmode)` (names and a pointer to each n x n matrix), `nwf_create_many_stacked()` (k matrices of one size
+  stacked), `nwf_nwset_mat_all()` (the whole `nwset, mat()` registration), `nwf_unab_miss()`. Each network is exactly what
+  `nwset, mat() name()` makes (undirected: symmetrised by max); all names and shapes are checked before the first network is
+  registered, otherwise a code is returned and nothing has changed. Test: `cscripts/test_registry_bulk.do`.
+  This changes the Mata library (the class `nw_def` has fewer members, see below): the library `lnwcommands.mlib` was rebuilt
+  with Stata 17 and the model packages must be rebuilt against it and released in step (lockstep, RELEASING.md C3).
 
 ### Fixed
 
@@ -51,6 +58,19 @@ versions follow [Semantic Versioning](https://semver.org/). The model families h
   tutorials.
 
 ### Changed
+
+- The cost of working with many stored networks fell. Every interactive Mata statement that names a class member or a library function
+  costs time proportional to the number of members of `nw_def` times the number of stored networks (the Mata compiler resolves
+  names against every live instance); `nw_def` had 39 members and now has 19: label, caption, node-level descriptions, provenance
+  and all temporal members sit in one struct that a network allocates only when one of them is set. Per call at 1,000 stored
+  networks (Stata 17 BE): `nwset, mat() name()` 7.6 ms before, 3.1 ms now (23 ms with `replace`, which took the general route; now 3.2 ms),
+  `nwdrop` or `nwname` of a name that is no network 24 ms before (it built a dataset with one variable per network), 0.7 ms now,
+  `nwrandom ..., ntimes(400)` of 8 nodes 1.27 s one call after the other and 0.12 s in one call, any other command that
+  runs a few Mata statements about halves its fixed cost (`nwsummarize` 16.7 ms to 8.9 ms). `NWsdef::get_names()` joins the names
+  with `invtokens()`. `nwrandom, ntimes()` registers its networks in one compiled call when the draws are plain (`prob()` or
+  `density()`, at most 2000 nodes, default labels, no `replace`); the networks, their names and the random numbers are the same
+  as before. Results that change: none; every result of the commands is identical (`cscripts/test_registry_bulk.do` compares the
+  quick routes with the general ones, `cscripts/test_registry_speed.do` the times).
 - The core no longer ships five files that nothing used: the scratch networks `bla`, `test` and `thomas`, the file `madrid.dat` and `USStateAdjMat.csv` (origin unknown). `nwwebuse` no longer lists the three scratch networks.
 - `nwplot, layout(frucht)` and `layout(stress)` run in compiled code when the plugin of this version is installed (plugin generation 16);
   without it, or with an older plugin, the Mata code runs as before and gives the same picture. `layout(frucht)`, which was far too

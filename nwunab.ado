@@ -57,6 +57,14 @@ program nwunab, rclass
 		}
 	}
 
+	// a word that no stored network name equals or begins with is not found: say so without the dataset of names
+	// (nwf_unab_miss() in unw_core.do names the first such word when every word before it is an exact network name)
+	capture mata: st_local("__nwu_miss", nwf_unab_miss(st_local("_temp")))
+	if _rc == 0 & `"`__nwu_miss'"' != "" {
+		di as err "Network {bf:`__nwu_miss'} not found"
+		exit `errNWsNotFound'
+	}
+
 	preserve
 	drop _all
 	mata: st_global("r(names)", `nws'.get_names())

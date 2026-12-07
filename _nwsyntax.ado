@@ -16,6 +16,7 @@ program _nwsyntax
 	local __nwsx_info ""
 	// fast path: one word that is exactly the name of a stored network (no wildcard, range or abbreviation) needs no nwunab
 	local __nwsx_fast 0
+	local __nwsx_miss 0
 	if "`anything'" != "" & "`current'" == "" & "`min'" == "" {
 		if `: word count `anything'' == 1 & ("`max'" == "." | real("`max'") >= 1) {
 			if !(strpos("`anything'", "*") | strpos("`anything'", "?") | strpos("`anything'", "~") | strpos("`anything'", "-") | strpos("`anything'", "$")) {
@@ -35,6 +36,11 @@ program _nwsyntax
 	}
 	if "`anything'" == ""  & "`current'" == ""{
 		capture mata: nwf_syntax_current()
+	}
+	else if `__nwsx_fast' == 0 & `__nwsx_miss' == 1 {
+		// a name no stored network begins with: nwunab would only say "not found" (after building a dataset of all names)
+		di "{err}Network {bf:`anything'} not found"
+		exit `errNWsNotFound'
 	}
 	else if `__nwsx_fast' == 0 {
 		capture nwunab _temp : `anything', max(`max') `min'
