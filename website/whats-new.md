@@ -10,7 +10,7 @@ permalink: /whats-new/
 
 The features added in the last releases, grouped by what you can do with them. Each entry names the command and the R package whose results it matches. Every release, with the fixes and the results that change, is on the [Release notes](../releases/) page. To see which version you have and whether there is a newer one, type `nwupdate` in Stata ([help page](../reference/nwupdate)).
 
-Last updated 8 December 2026 (nwcommands 3.50.0; the model packages as released on 6 and 7 December).
+Last updated 8 December 2026 (nwcommands 3.50.0; the model packages as released on 6 and 7 December, nwsbm 1.3.0 on 7 December).
 
 ## New in the core, version 3.50 (8 December 2026)
 
@@ -88,6 +88,7 @@ Last updated 8 December 2026 (nwcommands 3.50.0; the model packages as released 
 | [nwdynam](../nwdynam/) 1.12 | **Interaction groups, pooled sequences, simulation and preparation commands** (`nwdynami`, `nwdynampool`, `nwdynamprep`, `nwdynamsim`, `nwdynamisim`), recency and decayed-count effects, and `estat gof`, `estat residuals` and `estat simulate`. | goldfish |
 | [nwalaam](../nwalaam/) 1.5 | **Exact estimation** for up to 24 actors, **Bayesian estimation**, `predict`, `estat ic` and several outcomes in one model (`nwalaam multi`). | ALAAMEE, cusna |
 | [nwlsm](../nwlsm/) 1.1 | **Additive and multiplicative effects models** (`nwame`) with a Poisson family for counts, the **influence model for several networks** (`nwlsmhier`), maximum likelihood fits, two-mode networks, node covariate effects and cross-validation. | amen, latentnet |
+| [nwsbm](../nwsbm/) 1.3 | **Dependent multiplex layers** (`dependent`: two Bernoulli layers, or any number of Gaussian layers with a covariance matrix of the layers), **block-specific Gaussian variances** in multiplex fits (`blockvar`) and **one common variance** for all layers (`commonvar`). Block models now cover 24 of the 28 model configurations of sbm 1.0.0. **Results that change:** a multiplex fit leaves the diagonal out of the data unless `selfloops` is given (as the help says; before, it was counted as observed zeros), and Gaussian multiplex layers with negative block means are no longer clamped. | sbm, blockmodels |
 | [nwsbm](../nwsbm/) 1.2 | **Multiplex, dynamic and zero-inflated block models**, degree correction with covariates, exact ICL, and `estat fitted`, `simulate`, `gof` and `bootstrap` after almost every fit. | sbm, blockmodels, greed |
 
 ## New in the core, December 2026

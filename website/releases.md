@@ -20,7 +20,7 @@ The current version of each package and every release, newest first. Each entry 
 | **nwrem** | 1.8.0 | 6 December 2026 | [all releases of nwrem](https://github.com/thomas-u-grund/nwrem/releases) | [nwrem](../nwrem/) |
 | **nwalaam** | 1.5.0 | 6 December 2026 | [all releases of nwalaam](https://github.com/thomas-u-grund/nwalaam/releases) | [nwalaam](../nwalaam/) |
 | **nwlsm** | 1.1.1 | 6 December 2026 | [all releases of nwlsm](https://github.com/thomas-u-grund/nwlsm/releases) | [nwlsm](../nwlsm/) |
-| **nwsbm** | 1.2.1 | 7 December 2026 | [all releases of nwsbm](https://github.com/thomas-u-grund/nwsbm/releases) | [nwsbm](../nwsbm/) |
+| **nwsbm** | 1.3.0 | 7 December 2026 | [all releases of nwsbm](https://github.com/thomas-u-grund/nwsbm/releases) | [nwsbm](../nwsbm/) |
 
 ## All releases
 
@@ -29,6 +29,12 @@ The current version of each package and every release, newest first. Each entry 
 ### 8 December 2026: nwcommands 3.50.0
 
 **nwcommands 3.50.0** ([release notes](https://github.com/thomas-u-grund/nwcommands/releases/tag/v3.50.0)): `nwcollapse` can name the merged nodes by a node variable with the new option `label()` (`nwcollapse (sum), by(state) label(state)` names the nodes by state instead of by the first airport of each group); the help file now states what the collapsed network keeps. Tutorial 6 uses it for its ribbon diagram of flows. No existing result changes.
+
+<a id="nwsbm-1-3-0"></a>
+
+### 7 December 2026: nwsbm 1.3.0
+
+**nwsbm 1.3.0** ([release notes](https://github.com/thomas-u-grund/nwsbm/releases/tag/v1.3.0)): the multiplex model gets the Gaussian variance structures and the dependent-layers model of R `sbm`. `blockvar` gives every Gaussian layer a variance for every pair of blocks, `commonvar` one variance for all layers, and `dependent` fits layers that are not independent given the blocks (exactly two Bernoulli layers, or any number of Gaussian layers with one covariance matrix of the layers). The number of blocks, the memberships and the ICL agree with `sbm` 1.0.0 on the test networks (ICL to a relative difference of about 4e-8); `nwsbm` now covers 24 of the 28 model configurations of `sbm`. After a `dependent` fit `estat fitted`, `simulate`, `gof` and `bootstrap` are not available. **Results that change:** a multiplex fit without `selfloops` now leaves the diagonal out of the data, as the help says (before, the diagonal was counted as observed zeros), and Gaussian multiplex layers with a negative block mean are no longer clamped to a positive value. Fits with `selfloops` and positive block means, and all other models, are unchanged. The compiled plugin changed: install the package again; building the plugin on your own computer needs nwcommands 3.50.0 or later.
 
 <a id="nwcommands-3-49-0"></a>
 
