@@ -6,6 +6,23 @@ versions follow [Semantic Versioning](https://semver.org/). The model families h
 
 ## [Unreleased]
 
+### Fixed
+
+- `nwimport` (GraphML, GEXF): a node name, node variable or tie value that starts with an XML entity came back with a spurious `&` in front (`&lt;tag&gt;` was read as `&<tag>`).
+- `nwimport` (GraphML, GEXF, VNA): a file with a single directed tie, with one node, or with a network that has no tie at all stopped with a Mata error (r(3200) or r(3301)) instead of being read; a GraphML or GEXF file without nodes stops with the message "the file holds no nodes".
+- `nwfromedge` (and so `nwuse` of a saved one-node network, `nwimport` of an undirected list with one tie): r(3200) when the whole list was one row that is a self-loop or a tie already listed in both directions (`selectindex()` of a one-element condition).
+- `nwimport` (GraphML, GEXF): a truncated or malformed file (an element or a tag that is not closed, an end tag that does not match) is refused with a message; before, the part before the break was imported without a warning. A VNA file with a double quote that is not closed is refused.
+- RESULT CHANGE: `nwimport`: a tie value that is not a number (text, `inf`) is refused with the value in the message; before it was read as 1. A tie value NaN or NA (GraphML, GEXF, VNA) now means no tie (as nwexport leaves a missing tie out); an empty value is still 1.
+- `nwimport` (GraphML, GEXF): node variables named like a Stata reserved word (`if`, `in`, `_n`, `_all`, `str5`, ...) or like the name variable of the data set (`_nwnode`) stopped the import (r(480), "invalid varname"); they get a trailing underscore now. The key `vertex.names` (written by R's `network` through `intergraph`) is read as the node name when there is no `label` or `name`.
+- RESULT CHANGE: `nwimport` (GraphML, GEXF): an undirected tie that a file lists from both ends with different values (a-b 2, b-a 5, a-b 3) is read with the last value, as documented, not with the larger of the two directions.
+- `nwimport` (VNA): tabs between the fields are read as blanks (a tab-separated file read as one column).
+- RESULT CHANGE: `nwexport` (GraphML, GEXF, DOT, VNA): numbers were written with 15 digits, so a value like 1/3 or 0.1+0.2 came back one unit in the last place different; they are written with 15 digits when those read back exactly and with 17 otherwise, and always with a leading zero (`0.5`, not `.5`: igraph could not read GML and Pajek files with a tie value below 1, and some GraphML/GEXF readers reject the form too). The same leading zero is written in Pajek, UCINET DL and GML files.
+- `nwexport` (GraphML, GEXF): a node variable named `label` (GraphML, GEXF) or `nwmode` (all four formats) in `attributes()` overwrote the node names or the modes in the file (a second key with the same id); the command stops with error 198 and leaves an existing file untouched. In a DOT file an attribute named like a keyword of the language (`node`, `edge`, `graph`, ...) is written in quotes. A node name or node text with a line break or tab no longer breaks a VNA file (the characters become blanks).
+
+### Changed
+
+- Test: `cscripts/test_edge_formats.do` (the cases above).
+
 ## [3.48.0] - 2026-12-07
 
 **Summary.** Two new commands and four new layouts. `nwtpath` describes temporal networks (time-respecting paths, reachable sets, temporal closeness and betweenness, tie durations; checked against the R package tsna) and runs in the native plugin (generation 14, so install the package again with `nwinstall`). `nwmultiplex` measures multilayer networks (overlap, multiplex degree, exclusive neighbours, layer correlation, aggregated network; checked against multinet). `nwplot` has the layouts stress, arc, chord and hive and edge bundling (after graphlayouts, ggraph and edgebundle). Purely additive: no existing command, option or result changes. The Mata library is unchanged, so the model packages need no rebuild.

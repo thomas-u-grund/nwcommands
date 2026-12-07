@@ -366,27 +366,28 @@ This imports networks in compressed edgelist format. As delimiter "," is allowed
 {bf:GraphML} ({cmd:type(graphml)}) and {bf:GEXF} ({cmd:type(gexf)}) files are read as XML, in one pass and in blocks, so that large files can be read; the
 files written by {help nwexport}, igraph, Gephi, yEd, Cytoscape and the R package rgexf come back as they were written (XML namespaces, comments, CDATA
 sections and character entities such as {cmd:&amp;} and {cmd:&#233;} are understood). The first graph of the file is read; graphs nested in
-nodes, hyperedges and ports are ignored.
+nodes, hyperedges and ports are ignored. A file that is truncated or not well-formed XML, and a file without nodes, stops the import with a message.
 
 {pstd}
 {it:Direction.} {cmd:edgedefault} (GraphML) and {cmd:defaultedgetype} (GEXF) give the direction of the network; an edge with {cmd:directed} (GraphML) or
 {cmd:type} (GEXF) of its own can differ. A network with any directed edge is directed, and its undirected edges, and the edges of type {cmd:mutual},
 become ties in both directions. A file that declares the network directed gives a directed network also when every tie is reciprocated.
 {it:Tie values.} The key {cmd:weight} (or, if there is none, {cmd:value}) of the edges (GraphML), the attribute {cmd:weight} of an edge (GEXF), is the tie
-value, 1 where an edge has none; a network whose values are all 1 is binary, and a tie of value 0 is no tie. If the same pair of nodes is given more than once, the last tie counts.
-{it:Node names} are the labels of the nodes: the key {cmd:label} (or {cmd:name}) in GraphML, the attribute {cmd:label} in GEXF, and the node {cmd:id} where there is no label.
+value, 1 where an edge has none; a network whose values are all 1 is binary, and a tie of value 0 is no tie. A value {cmd:NaN} or {cmd:NA} means no tie; a value that is not a number
+(text, {cmd:inf}) stops the import. If the same pair of nodes is given more than once, the last tie counts (also for an undirected tie that the file lists from both ends).
+{it:Node names} are the labels of the nodes: the key {cmd:label} (or {cmd:name}, or {cmd:vertex.names}) in GraphML, the attribute {cmd:label} in GEXF, and the node {cmd:id} where there is no label.
 {it:Node variables.} Every other key of the nodes (GraphML) and every node attribute (GEXF) becomes a variable of the data set, under the name of the key; the types
 {cmd:int}, {cmd:long}, {cmd:float}, {cmd:double} (GEXF: {cmd:integer}, {cmd:long}, {cmd:float}, {cmd:double}) give numbers, {cmd:boolean} gives 1 and 0, anything else text. Default values
 of keys and attributes fill the nodes that have no value. Edge variables other than the tie value, nested graphs, the
 times of dynamic GEXF graphs and visual attributes (colours, sizes, positions) are not read. The variables follow the rules of
-{help nwimport##data:data in memory}. A node variable {cmd:nwmode} (written by {help nwexport} for two-mode networks) declares the modes, and the graph
+{help nwimport##data:data in memory}; a key named like a reserved word of Stata (for example {cmd:if}) or like the name variable of the data gets a trailing underscore. A node variable {cmd:nwmode} (written by {help nwexport} for two-mode networks) declares the modes, and the graph
 keys {cmd:nwmodelabel1} and {cmd:nwmodelabel2} (GraphML) the level labels.
 
 {pstd}
 {bf:VNA} ({cmd:type(vna)}) is the text format of UCINET and NetDraw: a block {cmd:*Node data} (first line the variable names, the first
 column the node name, one line per node), possibly {cmd:*Node properties} (not read), and a block {cmd:*Tie data} with {it:from to strength}. Fields are
-separated by blanks; a field with blanks is written in double quotes. The columns of {cmd:*Node data} become variables (a column with any
-non-numeric entry is text; {cmd:NA} and a dot are missing numbers). A tie of strength 0 is no tie; a tie without a strength has value 1. Nodes that only occur in the tie data are added. If the
+separated by blanks or tabs; a field with blanks is written in double quotes (a quote that is not closed stops the import). The columns of {cmd:*Node data} become variables (a column with any
+non-numeric entry is text; {cmd:NA} and a dot are missing numbers). A tie of strength 0 or {cmd:NA} is no tie; a tie without a strength has value 1; a strength that is not a number stops the import. Nodes that only occur in the tie data are added. If the
 tie block holds several relations, the first is read and a note says so. A VNA file does not say whether the network is directed: the rule for UCINET DL files
 applies (a symmetric network is undirected; specify {opt forcedirected} otherwise). A file of E-Net ({cmd:*ego data}) is refused.
 
