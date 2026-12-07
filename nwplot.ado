@@ -347,7 +347,7 @@ program nwplot, rclass
 	
 	local gridcols = ceil(sqrt(`nodes'))
 	local 0 = "`layout'"
-	syntax [anything][, nodeclash(string) lgc norescale iterations(integer -1) columns(integer `gridcols') vertical AXes(string) SORT(string) TOL(real 0.0001) SAMEaxis PACKing(string) ALLLabels ]
+	syntax [anything][, nodeclash(string) lgc norescale iterations(integer -1) columns(integer `gridcols') vertical AXes(string) SORT(string) TOL(real 0.0001) SAMEaxis PACKing(string) ALLLabels RIBbons GRoup(string) GAP(real 6) SGAP(real 1) MINFlow(real 0) RIBBONColor(string) RIBBONAlpha(real 0.6) DIRection(string) RINGwidth(real 0.07) START(real 0) NOGROUPLabels OUTERtrack SORTFlow NOSHades PALette(string) ]
 	if `iterations' == -1 local iterations = `__nwp_top_iter'
 	if `iterations' == -1 local iterations = 1000
 	if `iterations' < 1 {
@@ -393,6 +393,31 @@ program nwplot, rclass
 	local layout_sameaxis "`sameaxis'"
 	local layout_packing "`packing'"
 	local layout_alllabels "`alllabels'"
+	// layout(chord, ribbons) and its sub-options (kept in locals of their own: `group' etc. are not used elsewhere in this file)
+	local __nwr_ribbons "`ribbons'"
+	local __nwr_opts ""
+	if "`ribbons'" != "" {
+		if "`layout'" != "chord" {
+			di "{err}{p 0 0 2}layout(, ribbons) is only for layout(chord).{p_end}"
+			exit 198
+		}
+		if "`group'" != "" {
+			capture unab __nwp_ou : `group'
+			if _rc | `: word count `group'' != 1 {
+				di "{err}{p 0 0 2}layout(, group()): needs one node variable.{p_end}"
+				exit 111
+			}
+			local group "`__nwp_ou'"
+		}
+		local __nwr_opts `"gap(`gap') sgap(`sgap') minflow(`minflow') ribbonalpha(`ribbonalpha') ringwidth(`ringwidth') start(`start') `nogrouplabels' `outertrack' `sortflow' `noshades'"'
+		foreach __nwp_o in group ribboncolor direction palette {
+			if `"``__nwp_o''"' != "" local __nwr_opts `"`__nwr_opts' `__nwp_o'(``__nwp_o'')"'
+		}
+	}
+	else if "`group'`ribboncolor'`direction'`palette'`nogrouplabels'`outertrack'`sortflow'`noshades'" != "" | `minflow' != 0 | `ribbonalpha' != 0.6 | `ringwidth' != 0.07 | `start' != 0 | `gap' != 6 | `sgap' != 1 {
+		di "{err}{p 0 0 2}layout(, group(), gap(), sgap(), minflow(), ribboncolor(), ribbonalpha(), direction(), ringwidth(), start(), nogrouplabels, outertrack, sortflow, noshades, palette()) need layout(chord, ribbons).{p_end}"
+		exit 198
+	}
 	if "`packing'" != "" & "`layout'" != "stress" {
 		di "{err}{p 0 0 2}layout(, packing()) is only for layout(stress).{p_end}"
 		exit 198
@@ -544,6 +569,25 @@ program nwplot, rclass
 	}
 	if "`ifmaster'" != "" {
 		keep `ifmaster'
+	}
+	// layout(chord, ribbons): its own picture
+	if "`__nwr_ribbons'" != "" {
+		local __nwr_more ""
+		if "`label'" != "" local __nwr_more `"`__nwr_more' label(`label')"'
+		if "`layout_sort'" != "" local __nwr_more `"`__nwr_more' sort(`layout_sort')"'
+		if trim(`"`labelopt'"') != "" local __nwr_more `"`__nwr_more' labelopt(`labelopt')"'
+		if trim(`"`twowayopt'"') != "" local __nwr_more `"`__nwr_more' twowayopt(`twowayopt')"'
+		if trim(`"`export'"') != "" local __nwr_more `"`__nwr_more' export(`export')"'
+		if trim(`"`exportopt'"') != "" local __nwr_more `"`__nwr_more' exportopt(`exportopt')"'
+		_nwp_ribbons, nodes(`nodes') netobj(`netobj') directed(`directed') `__nwr_opts' `__nwr_more' `replace'
+		return add
+		return matrix sectors = __nwp_chsec
+		return matrix ribbonlist = __nwp_chrib
+		restore
+		capture nwdrop `__nwptmp'*
+		capture mata: mata drop __nwplot_*
+		capture confirm number 0
+		exit
 	}
 	
 	// Color of nodes
@@ -3573,6 +3617,16 @@ program def _getcolorstyle
 	else {
 		mata: st_global("r(line_width)", "`mlwidth'")
 	}
+	// a colour written as three numbers with commas (102,194,165, optionally followed by *intensity) is an RGB colour
+	foreach __nwp_cv in col_fill col_line edgecol {
+		if regexm(`"``__nwp_cv''"', "^([0-9]+),([0-9]+),([0-9]+)(\*[0-9.]+)?$") {
+			local __nwp_r1 = regexs(1)
+			local __nwp_r2 = regexs(2)
+			local __nwp_r3 = regexs(3)
+			local __nwp_r4 = regexs(4)
+			local `__nwp_cv' `"`__nwp_r1' `__nwp_r2' `__nwp_r3'`__nwp_r4'"'
+		}
+	}
 	mata: st_global("r(edgepattern)", "`edgepattern'")
 	mata: st_global("r(edgecol)", "`edgecol'")
 	mata: st_global("r(col_fill)", "`col_fill'")
@@ -4939,5 +4993,627 @@ real matrix function bipartitelayout(real matrix M, string rowvector modevec, re
 	}
 
 	return(Pos)
+}
+end
+
+// ---------------------------------------------------------------------------------------------------------------
+// Chord diagram with ribbons (layout(chord, ribbons)): nodes are arc segments whose width is the total flow, ties are
+// ribbons. The geometry follows circlize::chordDiagram() for a square flow matrix (sector width = row sum + column sum,
+// the out-flows of a sector first and the in-flows after them, both in descending order of the other node; gaps between
+// sectors; ribbons as the quadratic Bezier curves of circlize's getQuadraticPoints()). Angles are degrees clockwise from
+// the top (start() added); circlize's own angle is 90 - angle.
+capture mata: mata drop nwp_rib_quad()
+capture mata: mata drop nwp_rib_arc()
+capture mata: mata drop nwp_rib_dd2()
+capture mata: mata drop nwp_rib_poly()
+capture mata: mata drop nwp_rib_geom()
+capture mata: mata drop nwp_rib_pal()
+capture mata: mata drop nwp_rib_ring()
+mata:
+// getQuadraticPoints(theta1, theta2, rou1, rou2, h.ratio, w = 1) of circlize with n points (angles in degrees, circlize's convention)
+real matrix nwp_rib_quad(real scalar th1, real scalar th2, real scalar rou1, real scalar rou2, real scalar hratio, real scalar nin)
+{
+	real scalar thmid, rmin, x1, y1, x2, y2, beta, h, h2, dis, alpha, x0, y0, c, s, k, rad, nc, n
+	real colvector t, dx, dy, tt, lx, ly
+	real matrix d
+	rad = pi() / 180
+	n = nin
+	th1 = mod(th1, 360)
+	th2 = mod(th2, 360)
+	if (abs(abs(th2 - th1) - 180) < 0.001) th1 = th1 + 0.001
+	if (abs(th2 - th1) > 180) thmid = (th2 + th1) / 2 - 180
+	else thmid = (th2 + th1) / 2
+	thmid = mod(thmid, 360)
+	rmin = min((rou1, rou2))
+	x1 = rmin * cos(th1 * rad)
+	y1 = rmin * sin(th1 * rad)
+	x2 = rmin * cos(th2 * rad)
+	y2 = rmin * sin(th2 * rad)
+	beta = mod(th1 - th2, 360)
+	if (beta > 180) beta = 360 - beta
+	h = rmin * (1 - hratio * cos(beta / 2 * rad))
+	h2 = h - rmin * (1 - cos(beta / 2 * rad))
+	dis = 0.5 * sqrt((x1 - x2)^2 + (y1 - y2)^2)
+	if (n <= 0) {
+		// circlize's rule: the number of points follows the length of the curve (500 segments for a full circle), odd, at least 3;
+		// n < 0: the same, but at most -n points
+		tt = (0::49) :/ 49
+		lx = (1 :- tt):^2 :* (-dis) :+ tt:^2 :* dis
+		ly = 2 :* tt :* (1 :- tt) :* (2 * h2)
+		nc = floor(sum(sqrt((lx[2::50] :- lx[1::49]):^2 :+ (ly[2::50] :- ly[1::49]):^2)) / (2 * pi() / 500))
+		nc = max((nc, 3))
+		if (n < 0) nc = max((11, min((nc, -n))))
+		if (mod(nc, 2) == 0) nc = nc + 1
+		n = nc
+	}
+	t = (0::(n - 1)) :/ (n - 1)
+	dx = (1 :- t):^2 :* (-dis) :+ t:^2 :* dis
+	dy = 2 :* t :* (1 :- t) :* (2 * h2)
+	alpha = -90 + (360 - (th1 + th2) / 2)
+	if ((thmid > 270 | thmid < 90) & ((th1 - 180) * (th2 - 180) < 0)) alpha = alpha + 180
+	c = cos(alpha * rad)
+	s = sin(alpha * rad)
+	d = (dx :* c :+ dy :* s, -dx :* s :+ dy :* c)
+	x0 = (x1 + x2) / 2
+	y0 = (y1 + y2) / 2
+	d[., 1] = d[., 1] :+ x0
+	d[., 2] = d[., 2] :+ y0
+	if (mod(th1 - th2, 360) < 180) d = d[rows(d)::1, .]
+	if (rou1 > rou2) d = (rou1 * cos(th1 * rad), rou1 * sin(th1 * rad)) \ d
+	else if (rou1 < rou2) d = d \ (rou2 * cos(th2 * rad), rou2 * sin(th2 * rad))
+	return(d)
+}
+
+// arc.points(theta1, theta2, rou) of circlize: the points after theta1 up to theta2 (n - 1 points)
+real matrix nwp_rib_arc(real scalar th1, real scalar th2, real scalar rou)
+{
+	real scalar diff, n
+	real colvector a
+	th1 = mod(th1, 360)
+	th2 = mod(th2, 360)
+	diff = mod(th2 - th1, 360)
+	n = max((2, floor(diff * pi() / 180 * rou / (2 * pi() / 500))))
+	a = (th1 :+ (1::(n - 1)) :* diff / (n - 1)) :* (pi() / 180)
+	return((rou :* cos(a), rou :* sin(a)))
+}
+
+real scalar nwp_rib_dd2(real scalar a, real scalar b)
+{
+	return(mod(b - a, 360))
+}
+
+// the polygon of one ribbon (circlize::circos.link with two intervals): th11, th12 and th21, th22 are the ends of the two
+// intervals (circlize's angles, th11 > th12), rou1 and rou2 the radii of the two ends; arrow > 0: the target end is a point
+// (circlize's big.arrow) with arrow = arr.length
+real matrix nwp_rib_poly(real scalar t11, real scalar t12, real scalar t21, real scalar t22, real scalar rou1, real scalar rou2, real scalar hratio, real scalar nb, real scalar arrow)
+{
+	real matrix d, r, d1, d2, r1, r2
+	real scalar mid, R
+	if (arrow <= 0 & abs(rou1 - rou2) < 1e-5 & nwp_rib_dd2(t12, t21) <= nwp_rib_dd2(t22, t21) + nwp_rib_dd2(t12, t11) & nwp_rib_dd2(t12, t21) >= nwp_rib_dd2(t22, t11)) {
+		R = max((rou1, rou2))
+		d = nwp_rib_quad(t12, t21, R, R, hratio, nb)
+		r = nwp_rib_arc(t12, t21, R)
+		return(d \ r[rows(r)::1, .])
+	}
+	if (arrow <= 0 & abs(rou1 - rou2) < 1e-5 & nwp_rib_dd2(t22, t11) <= nwp_rib_dd2(t12, t11) + nwp_rib_dd2(t22, t21) & nwp_rib_dd2(t22, t11) >= nwp_rib_dd2(t12, t21)) {
+		R = max((rou1, rou2))
+		d = nwp_rib_quad(t22, t11, R, R, hratio, nb)
+		r = nwp_rib_arc(t22, t11, R)
+		return(d \ r[rows(r)::1, .])
+	}
+	r1 = nwp_rib_arc(t12, t11, rou1)
+	if (arrow > 0) {
+		d1 = nwp_rib_quad(t11, t22, rou1, rou2 - arrow, hratio, nb)
+		d2 = nwp_rib_quad(t12, t21, rou1, rou2 - arrow, hratio, nb)
+		// the point of the arrow: the middle of the target end on the circle (circlize: arc.midpoint)
+		mid = t22 + mod(t21 - t22, 360) / 2
+		r2 = (rou2 * cos(mid * pi() / 180), rou2 * sin(mid * pi() / 180))
+		return(d1 \ r2 \ d2[rows(d2)::1, .] \ r1)
+	}
+	d1 = nwp_rib_quad(t11, t22, rou1, rou2, hratio, nb)
+	d2 = nwp_rib_quad(t12, t21, rou1, rou2, hratio, nb)
+	r2 = nwp_rib_arc(t22, t21, rou2)
+	return(d1 \ r2 \ d2[rows(d2)::1, .] \ r1)
+}
+
+// a ring segment from angle a1 to a2 (clockwise from the top, degrees), radii rin and rout, closed
+real matrix nwp_rib_ring(real scalar a1, real scalar a2, real scalar rin, real scalar rout)
+{
+	real scalar n
+	real colvector a
+	real matrix P
+	n = max((3, ceil((a2 - a1) / 1) + 1))
+	a = (a1 :+ (0::(n - 1)) :* (a2 - a1) / (n - 1)) :* (pi() / 180)
+	P = (rout :* sin(a), rout :* cos(a)) \ (rin :* sin(a[n::1]), rin :* cos(a[n::1]))
+	return(P \ P[1, .])
+}
+
+// flows: positions in the sectors, angles. M: n x n flows (diagonal and values below minflow ignored); grp: group number;
+// key: order inside a group; gbig, gsmall: gap (degrees) between groups and between nodes of a group; start: angle of the
+// first sector (degrees from the top, clockwise). Writes the Stata matrices __nwp_chsec (one row per node, in node order:
+// group, position in the circle, width in data units, start angle, end angle, out-flow, in-flow) and __nwp_chrib (one row per
+// ribbon: from, to, value, x1lo, x1hi, x2lo, x2hi, angle of the ends: a1lo a1hi a2lo a2hi) and returns the scale
+// (degrees per unit of flow).
+real scalar nwp_rib_geom(real matrix M, real colvector grp, real colvector key, real scalar gbig, real scalar gsmall, real scalar start, real scalar minflow, real scalar sortflow, real scalar undirected)
+{
+	real scalar n, a, b, k, cum, ngap, scale, m, ng
+	real matrix A, Ao, SEC, RIB, X1, X2
+	real colvector tot, ord, pos, g_o, gap, ss, se, tot_o, outf, inf
+	n = rows(M)
+	A = M
+	_editmissing(A, 0)
+	for (a = 1; a <= n; a++) A[a, a] = 0
+	A = A :* (A :> 0)
+	if (minflow > 0) A = A :* (A :>= minflow)
+	if (undirected) A = A :* (J(n, 1, 1) * (1..n) :> (1::n) * J(1, n, 1))
+	tot = rowsum(A) :+ colsum(A)'
+	ord = order((grp, (sortflow ? -tot : key), (1::n)), (1, 2, 3))
+	pos = J(n, 1, .)
+	pos[ord] = 1::n
+	g_o = grp[ord]
+	tot_o = tot[ord]
+	Ao = A[ord, ord]
+	gap = J(n, 1, gsmall)
+	for (k = 1; k <= n; k++) {
+		if (g_o[k] != g_o[k == n ? 1 : k + 1]) gap[k] = gbig
+	}
+	scale = (360 - sum(gap)) / sum(tot_o)
+	ss = J(n, 1, 0)
+	se = J(n, 1, 0)
+	ss[1] = start
+	for (k = 1; k <= n; k++) {
+		se[k] = ss[k] + tot_o[k] * scale
+		if (k < n) ss[k + 1] = se[k] + gap[k]
+	}
+	X1 = J(n, n, .)
+	X2 = J(n, n, .)
+	outf = rowsum(Ao)
+	inf = colsum(Ao)'
+	for (a = 1; a <= n; a++) {
+		cum = 0
+		for (b = n; b >= 1; b--) {
+			if (Ao[a, b] > 0) {
+				X1[a, b] = cum
+				cum = cum + Ao[a, b]
+			}
+		}
+		for (b = n; b >= 1; b--) {
+			if (Ao[b, a] > 0) {
+				X2[b, a] = cum
+				cum = cum + Ao[b, a]
+			}
+		}
+	}
+	m = sum(Ao :> 0)
+	RIB = J(m, 11, .)
+	k = 0
+	for (a = 1; a <= n; a++) {
+		for (b = 1; b <= n; b++) {
+			if (Ao[a, b] > 0) {
+				k++
+				RIB[k, .] = (ord[a], ord[b], Ao[a, b], X1[a, b], X1[a, b] + Ao[a, b], X2[a, b], X2[a, b] + Ao[a, b], ///
+					ss[a] + X1[a, b] * scale, ss[a] + (X1[a, b] + Ao[a, b]) * scale, ss[b] + X2[a, b] * scale, ss[b] + (X2[a, b] + Ao[a, b]) * scale)
+			}
+		}
+	}
+	SEC = J(n, 8, .)
+	for (a = 1; a <= n; a++) {
+		SEC[ord[a], .] = (g_o[a], a, tot_o[a], ss[a], se[a], outf[a], inf[a], 0)
+	}
+	st_matrix("__nwp_chsec", SEC[., 1..7])
+	st_matrix("__nwp_chrib", RIB)
+	return(scale)
+}
+
+// palettes: rows of RGB
+real matrix nwp_rib_pal(string scalar name)
+{
+	if (name == "set1") return((228,26,28 \ 55,126,184 \ 77,175,74 \ 152,78,163 \ 255,127,0 \ 166,86,40 \ 247,129,191 \ 153,153,153))
+	if (name == "set2") return((102,194,165 \ 252,141,98 \ 141,160,203 \ 231,138,195 \ 166,216,84 \ 255,217,47 \ 229,196,148 \ 179,179,179))
+	if (name == "dark2") return((27,158,119 \ 217,95,2 \ 117,112,179 \ 231,41,138 \ 102,166,30 \ 230,171,2 \ 166,118,29 \ 102,102,102))
+	if (name == "paired") return((166,206,227 \ 31,120,180 \ 178,223,138 \ 51,160,44 \ 251,154,153 \ 227,26,28 \ 253,191,111 \ 255,127,0 \ 202,178,214 \ 106,61,154 \ 255,255,153 \ 177,89,40))
+	if (name == "tab10") return((31,119,180 \ 255,127,14 \ 44,160,44 \ 214,39,40 \ 148,103,189 \ 140,86,75 \ 227,119,194 \ 127,127,127 \ 188,189,34 \ 23,190,207))
+	// abel: the region colours of a flow map of the migration literature (reds and oranges, greens, blues, purples)
+	return((230,57,43 \ 243,156,18 \ 27,158,91 \ 141,182,60 \ 30,136,200 \ 63,81,168 \ 123,78,163 \ 194,54,140 \ 0,161,156 \ 160,82,45 \ 230,184,0 \ 107,142,35))
+}
+end
+
+capture mata: mata drop nwp_rib_cols()
+capture mata: mata drop nwp_rib_build()
+mata:
+// node colours (n x 3, node order) and group colours (G x 3): the group takes a colour of the palette, the nodes of a group are
+// shades of it (the first the full colour, the last blended 45 percent with white) unless noshades; without groups every node
+// takes a colour of the palette
+real matrix nwp_rib_cols(real matrix SEC, string scalar pal, real scalar noshades, real scalar nogroup, real matrix GC)
+{
+	real matrix P, C
+	real scalar n, i, g, G, np, rk, mg, f
+	real colvector gi, pos
+	n = rows(SEC)
+	P = nwp_rib_pal(pal)
+	np = rows(P)
+	gi = SEC[., 1]
+	pos = SEC[., 2]
+	G = max(gi)
+	GC = J(G, 3, 0)
+	for (g = 1; g <= G; g++) GC[g, .] = P[mod(g - 1, np) + 1, .]
+	C = J(n, 3, 0)
+	for (i = 1; i <= n; i++) {
+		if (nogroup) {
+			C[i, .] = P[mod(pos[i] - 1, np) + 1, .]
+			continue
+		}
+		g = gi[i]
+		rk = sum((gi :== g) :& (pos :<= pos[i]))
+		mg = sum(gi :== g)
+		f = (noshades | mg == 1) ? 0 : 0.45 * (rk - 1) / (mg - 1)
+		C[i, .] = GC[g, .] :+ (255 :- GC[g, .]) :* f
+	}
+	if (nogroup) GC = C
+	return(round(C))
+}
+
+// the polygons: ribbons (RP: x, y, class; classes in drawing order, 1 = drawn first), segments (SP), outer track (TP, class 1
+// out-flow, 2 in-flow); CC and SC the colours of the classes. Mata externals __nwp_rbRP __nwp_rbSP __nwp_rbTP __nwp_rbCC __nwp_rbSC.
+// rcmode 1 origin, 2 target, 3 group (colour of the ribbons); segmode 1 a class per node, 2 per group (to stay within the 300 plots
+// of a graph); dirmode 0 none, 1 offset (the origin end lower), 2 arrows.
+void nwp_rib_build(real matrix SEC, real matrix RIB, real scalar scale, real matrix COL, real matrix GC, real scalar ringw, real scalar dirmode, real scalar rcmode, real scalar segmode, real scalar outertrack, real scalar tw)
+{
+	external real matrix __nwp_rbRP, __nwp_rbSP, __nwp_rbTP, __nwp_rbCC, __nwp_rbSC
+	real scalar m, n, k, i, e, K, rin, rou1, rou2, nb, used, cap, r, dh, arr, sg
+	real colvector ent, ents, tot, rk, ord, cls
+	real matrix P, RP, CCm, SP, TP, SCm
+	n = rows(SEC)
+	m = rows(RIB)
+	nb = -81
+	rin = 1 - ringw - 0.005
+	dh = 0.02
+	arr = 0.02
+	rou1 = rin
+	rou2 = rin
+	if (dirmode == 1) rou1 = rin - dh
+	// class (entity) of every ribbon
+	if (rcmode == 1) ent = RIB[., 1]
+	else if (rcmode == 2) ent = RIB[., 2]
+	else ent = SEC[RIB[., 1], 1]
+	if (rcmode != 3 & segmode == 2) ent = SEC[ent, 1] :+ n
+	ents = uniqrows(ent)
+	K = rows(ents)
+	tot = J(K, 1, 0)
+	for (k = 1; k <= K; k++) tot[k] = sum(RIB[selectindex(ent :== ents[k]), 3])
+	rk = J(K, 1, .)
+	rk[order(-tot, 1)] = 1::K
+	cls = J(m, 1, .)
+	for (k = 1; k <= K; k++) cls[selectindex(ent :== ents[k])] = J(sum(ent :== ents[k]), 1, rk[k])
+	ord = order((cls, -RIB[., 3]), (1, 2))
+	CCm = J(K, 3, 0)
+	for (k = 1; k <= K; k++) {
+		e = ents[k]
+		if (e > n) CCm[rk[k], .] = GC[e - n, .]
+		else if (rcmode == 3) CCm[rk[k], .] = GC[e, .]
+		else CCm[rk[k], .] = COL[e, .]
+	}
+	cap = 4000
+	RP = J(cap, 3, .)
+	used = 0
+	for (r = 1; r <= m; r++) {
+		k = ord[r]
+		P = nwp_rib_poly(90 - RIB[k, 8], 90 - RIB[k, 9], 90 - RIB[k, 10], 90 - RIB[k, 11], rou1, rou2, 0.5, nb, dirmode == 2 ? arr : 0)
+		P = P \ P[1, .]
+		if (used + rows(P) + 1 > cap) {
+			cap = 2 * cap + rows(P)
+			RP = RP \ J(cap - rows(RP), 3, .)
+		}
+		RP[used + 1..used + rows(P) + 1, .] = (P, J(rows(P), 1, cls[k])) \ (., ., cls[k])
+		used = used + rows(P) + 1
+	}
+	__nwp_rbRP = RP[1..used, .]
+	__nwp_rbCC = CCm
+	// segments: a small gap is not needed, the sectors are separated by the gap angles
+	SP = J(0, 3, .)
+	if (segmode == 1) {
+		SCm = COL
+		for (i = 1; i <= n; i++) SP = SP \ (nwp_rib_ring(SEC[i, 4], SEC[i, 5], 1 - ringw, 1), J(rows(nwp_rib_ring(SEC[i, 4], SEC[i, 5], 1 - ringw, 1)), 1, i)) \ (., ., i)
+	}
+	else {
+		SCm = GC
+		for (i = 1; i <= n; i++) SP = SP \ (nwp_rib_ring(SEC[i, 4], SEC[i, 5], 1 - ringw, 1), J(rows(nwp_rib_ring(SEC[i, 4], SEC[i, 5], 1 - ringw, 1)), 1, SEC[i, 1])) \ (., ., SEC[i, 1])
+	}
+	__nwp_rbSP = SP
+	__nwp_rbSC = SCm
+	TP = J(0, 3, .)
+	if (outertrack) {
+		for (i = 1; i <= n; i++) {
+			sg = SEC[i, 4] + SEC[i, 6] * scale
+			if (SEC[i, 6] > 0) {
+				P = nwp_rib_ring(SEC[i, 4], sg, 1.008, 1.008 + tw)
+				TP = TP \ (P, J(rows(P), 1, 1)) \ (., ., 1)
+			}
+			if (SEC[i, 7] > 0) {
+				P = nwp_rib_ring(sg, SEC[i, 5], 1.008, 1.008 + tw)
+				TP = TP \ (P, J(rows(P), 1, 2)) \ (., ., 2)
+			}
+		}
+	}
+	__nwp_rbTP = TP
+}
+end
+
+// layout(chord, ribbons): the chord diagram with segments and ribbons (called by nwplot with the node data in memory)
+capture program drop _nwp_ribbons
+program _nwp_ribbons, rclass
+	version 14
+	syntax , NODES(integer) NETOBJ(string) DIRECTED(string) [ LABel(varname) GRoup(string) SORT(string) GAP(real 6) SGAP(real 1) MINFlow(real 0) ///
+		RIBBONColor(string) RIBBONAlpha(real 0.6) DIRection(string) RINGwidth(real 0.07) START(real 0) NOGROUPLabels OUTERtrack SORTFlow NOSHades ///
+		PALette(string) LABELOPT(string) TWOWAYOPT(string) EXPORT(string) EXPORTOPT(string) replace ]
+	if "`ribboncolor'" == "" local ribboncolor "origin"
+	if "`direction'" == "" local direction "offset"
+	if "`palette'" == "" local palette "abel"
+	_opts_oneof "origin target group" "ribboncolor" "`ribboncolor'" 6556
+	_opts_oneof "offset arrows none" "direction" "`direction'" 6556
+	_opts_oneof "abel set1 set2 dark2 paired tab10" "palette" "`palette'" 6556
+	if `ribbonalpha' < 0 | `ribbonalpha' > 1 {
+		di "{err}{p 0 0 2}layout(, ribbonalpha()) must be between 0 and 1.{p_end}"
+		exit 198
+	}
+	if `ringwidth' <= 0 | `ringwidth' >= 0.5 {
+		di "{err}{p 0 0 2}layout(, ringwidth()) must be between 0 and 0.5 (share of the radius).{p_end}"
+		exit 198
+	}
+	if `gap' < 0 | `sgap' < 0 | `nodes' * `sgap' + 20 * `gap' >= 340 {
+		di "{err}{p 0 0 2}layout(, gap()) and sgap() are degrees and must leave room for the segments.{p_end}"
+		exit 198
+	}
+	if "`ribboncolor'" == "group" & "`group'" == "" {
+		di "{err}{p 0 0 2}layout(, ribboncolor(group)) needs layout(, group(varname)).{p_end}"
+		exit 198
+	}
+	if "`noshades'" != "" & "`group'" == "" {
+		di "{err}{p 0 0 2}layout(, noshades) needs layout(, group(varname)).{p_end}"
+		exit 198
+	}
+	// groups, order key, labels (read before the data are replaced)
+	tempvar gi ki
+	local G = 1
+	local gnames ""
+	if "`group'" != "" {
+		qui count if missing(`group') & _n <= `nodes'
+		if r(N) > 0 {
+			di "{err}{p 0 0 2}layout(, group({bf:`group'})): the variable has missing values; every node needs a group.{p_end}"
+			exit 416
+		}
+		qui egen `gi' = group(`group') if _n <= `nodes'
+		qui summarize `gi', meanonly
+		local G = r(max)
+		capture confirm string variable `group'
+		local gstr = (_rc == 0)
+		forvalues g = 1/`G' {
+			qui levelsof `group' if `gi' == `g' & _n <= `nodes', local(gv)
+			if `gstr' local gn `gv'
+			else {
+				local gv = word(`"`gv'"', 1)
+				local gn : label (`group') `gv'
+			}
+			local gn = subinstr(`"`gn'"', char(34), "", .)
+			local gnames `"`gnames' `"`gn'"'"'
+		}
+	}
+	else qui gen byte `gi' = 1 if _n <= `nodes'
+	if "`sort'" != "" qui egen `ki' = group(`sort') if _n <= `nodes'
+	else qui gen long `ki' = _n if _n <= `nodes'
+	tempvar lb
+	qui gen strL `lb' = ""
+	if "`label'" != "" {
+		capture confirm string variable `label'
+		if _rc == 0 qui replace `lb' = `label' if _n <= `nodes'
+		else {
+			capture decode `label', gen(`lb'x)
+			if _rc qui replace `lb' = string(`label') if _n <= `nodes'
+			else {
+				qui replace `lb' = `lb'x if _n <= `nodes'
+				drop `lb'x
+			}
+		}
+	}
+	mata: __nwp_rbM = *`netobj'->get_matrix()
+	mata: __nwp_rbg = st_data((1, `nodes'), "`gi'")
+	mata: __nwp_rbk = st_data((1, `nodes'), "`ki'")
+	mata: __nwp_rbl = st_sdata((1, `nodes'), "`lb'")
+	// the geometry
+	mata: st_numscalar("__nwp_rbscale", nwp_rib_geom(__nwp_rbM, __nwp_rbg, __nwp_rbk, `gap', `sgap', `start', `minflow', ("`sortflow'" != ""), ("`directed'" != "true")))
+	local scale = scalar(__nwp_rbscale)
+	if missing(`scale') {
+		local __mf ""
+		if `minflow' > 0 local __mf " of at least `minflow'"
+		di "{err}{p 0 0 2}The network has no ties`__mf' to draw as ribbons.{p_end}"
+		capture mata: mata drop __nwp_rb*
+		exit 198
+	}
+	local nrib = rowsof(__nwp_chrib)
+	// the plots: segments, ribbons (classes), labels, group labels; at most 300 plots in a graph
+	local segmode 1
+	if "`group'" != "" & (3 * `nodes' + 12 + `G' > 290) local segmode 2
+	if "`group'" == "" & 3 * `nodes' + 12 > 290 {
+		di "{err}{p 0 0 2}layout(chord, ribbons) draws a plot for every node (a graph has at most 300): {bf:`nodes'} nodes are too many without layout(, group()); with groups the colours are shared by the group.{p_end}"
+		capture mata: mata drop __nwp_rb*
+		exit 198
+	}
+	local rcmode = cond("`ribboncolor'" == "origin", 1, cond("`ribboncolor'" == "target", 2, 3))
+	local dirmode = cond("`direction'" == "none", 0, cond("`direction'" == "offset", 1, 2))
+	local tw = `ringwidth' * 0.4
+	mata: __nwp_rbGC = J(0, 3, .)
+	mata: __nwp_rbCOL = nwp_rib_cols(st_matrix("__nwp_chsec"), "`palette'", ("`noshades'" != ""), ("`group'" == ""), __nwp_rbGC)
+	mata: nwp_rib_build(st_matrix("__nwp_chsec"), st_matrix("__nwp_chrib"), `scale', __nwp_rbCOL, __nwp_rbGC, `ringwidth', `dirmode', `rcmode', `segmode', ("`outertrack'" != ""), `tw')
+	// canvas
+	local labs "small"
+	if `nodes' > 20 local labs "vsmall"
+	if `nodes' > 45 local labs "tiny"
+	if regexm(`"`labelopt'"', "mlabs[a-z]*\(([a-z]+)\)") local labs = regexs(1)
+	local csz = cond("`labs'" == "tiny", 0.068, cond("`labs'" == "vsmall", 0.085, cond("`labs'" == "small", 0.105, 0.13)))
+	mata: st_local("maxlen", strofreal(min((24, max(ustrlen(__nwp_rbl))))))
+	if "`label'" == "" local maxlen 0
+	local rl = 1 + cond("`outertrack'" != "", 0.008 + `tw' + 0.012, 0.015)
+	local glen 0
+	local grl 0
+	if "`group'" != "" & "`nogrouplabels'" == "" {
+		forvalues g = 1/`G' {
+			local gn : word `g' of `gnames'
+			local glen = max(`glen', ustrlen(`"`gn'"'))
+		}
+	}
+	local ww = 5.1
+	// L: the labels end at rl - 1 + maxlen * csz * 2L / ww, group names beyond them
+	local L = 1.12
+	forvalues it = 1/12 {
+		local u = 2 * `L' / `ww'
+		local lend = `rl' + `maxlen' * `csz' * `u' * 0.55
+		local grl = `lend' + 0.06
+		local gend = `grl' + `glen' * 0.15 * `u' * 0.55
+		if "`group'" == "" | "`nogrouplabels'" != "" local gend = `lend'
+		local L = max(1.1, `gend' + 0.04)
+	}
+	// the data
+	qui drop _all
+	local N = max(rowsof(__nwp_chsec), 1)
+	mata: st_local("N", strofreal(max((rows(__nwp_rbRP), rows(__nwp_rbSP), rows(__nwp_rbTP), `nodes', `G'))))
+	qui set obs `N'
+	qui gen double rx = .
+	qui gen double ry = .
+	qui gen int rc = .
+	qui gen double sx = .
+	qui gen double sy = .
+	qui gen int sc = .
+	qui gen double tx = .
+	qui gen double ty = .
+	qui gen byte tc = .
+	mata: st_store((1::rows(__nwp_rbRP)), ("rx", "ry", "rc"), __nwp_rbRP)
+	mata: st_store((1::rows(__nwp_rbSP)), ("sx", "sy", "sc"), __nwp_rbSP)
+	mata: nwp_rib_store()
+	// labels: radial, rotated, outside the ring; on the left half the text is turned round
+	qui gen double lang = .
+	qui gen byte lright = .
+	qui gen double lx = .
+	qui gen double ly = .
+	qui gen str244 ltxt = ""
+	mata: st_local("hasl", strofreal(max(ustrlen(__nwp_rbl)) > 0))
+	if `hasl' {
+		mata: nwp_rib_labels(`nodes', `rl')
+		qui replace ltxt = ustrtrim(ltxt)
+		tempvar bin
+		local bw = cond(`nodes' > 150, 6, cond(`nodes' > 90, 3, 1))
+		qui gen long `bin' = lright * 100000 + round(lang / `bw') if lx < . & ltxt != ""
+		qui egen lcls = group(`bin') if lx < .
+		qui summarize lcls, meanonly
+		local nlc = r(max)
+	}
+	else local nlc 0
+	// group names at the middle of their group, horizontal, in the colour of the group
+	qui gen double gx = .
+	qui gen double gy = .
+	qui gen byte gpos = .
+	qui gen str244 gtxt = ""
+	local ngl 0
+	if "`group'" != "" & "`nogrouplabels'" == "" {
+		mata: nwp_rib_glabels(`G', `grl')
+		forvalues g = 1/`G' {
+			local gn : word `g' of `gnames'
+			qui replace gtxt = `"`gn'"' in `g'
+		}
+		local ngl `G'
+	}
+	// ---- the graph command
+	local cmd ""
+	// segments
+	mata: st_local("nsc", strofreal(rows(__nwp_rbSC)))
+	forvalues c = 1/`nsc' {
+		mata: st_local("rgb", invtokens(strofreal(__nwp_rbSC[`c', .])))
+		local cmd `"`cmd' (area sy sx if sc == `c', cmissing(n) nodropbase fcolor("`rgb'") lwidth(none) lcolor("`rgb'"))"'
+	}
+	if "`outertrack'" != "" {
+		local cmd `"`cmd' (area ty tx if tc == 1, cmissing(n) nodropbase fcolor(gs4) lwidth(none)) (area ty tx if tc == 2, cmissing(n) nodropbase fcolor(gs12) lwidth(none))"'
+	}
+	mata: st_local("nrc", strofreal(rows(__nwp_rbCC)))
+	local alpha = round(`ribbonalpha' * 100)
+	forvalues c = 1/`nrc' {
+		mata: st_local("rgb", invtokens(strofreal(__nwp_rbCC[`c', .])))
+		local cmd `"(area ry rx if rc == `c', cmissing(n) nodropbase fcolor("`rgb'%`alpha'") lwidth(none) lcolor("`rgb'%`alpha'")) `cmd'"'
+	}
+	// labels
+	if `nlc' > 0 {
+		forvalues c = 1/`nlc' {
+			qui summarize lang if lcls == `c', meanonly
+			local a = round(r(mean))
+			qui summarize lright if lcls == `c', meanonly
+			local pos = cond(r(mean) == 1, 3, 9)
+			local cmd `"`cmd' (scatter ly lx if lcls == `c', msymbol(i) mlabel(ltxt) mlabposition(`pos') mlabangle(`a') mlabgap(0.5) mlabcolor(black) mlabsize(`labs') `labelopt')"'
+		}
+	}
+	forvalues g = 1/`ngl' {
+		mata: st_local("rgb", invtokens(strofreal(__nwp_rbGC[`g', .])))
+		local cmd `"`cmd' (scatter gy gx in `g', msymbol(i) mlabel(gtxt) mlabvposition(gpos) mlabcolor("`rgb'") mlabsize(medsmall) mlabgap(0))"'
+	}
+	local viewopt `"xscale(off range(-`L' `L')) yscale(off range(-`L' `L')) xlabel(none) ylabel(none) xtitle("") ytitle("")"'
+	local sizeopt ""
+	if !regexm(`"`twowayopt'"', "xsize") local sizeopt "xsize(6)"
+	if !regexm(`"`twowayopt'"', "ysize") local sizeopt "`sizeopt' ysize(6)"
+	di "{text:Plotting network...}"
+	twoway `cmd', aspectratio(1) `viewopt' legend(off) graphregion(color(white)) plotregion(color(white) margin(zero)) `sizeopt' `twowayopt'
+	if "`export'" != "" {
+		if regexm(`"`export'"', ",[ ]*replace[ ]*$") {
+			local export = trim(regexr(`"`export'"', ",[ ]*replace[ ]*$", ""))
+			local replace "replace"
+		}
+		local export = subinstr(`"`export'"', char(34), "", .)
+		di "{text:Exporting graph to `export'...}"
+		graph export "`export'", `replace' `exportopt'
+		return local export "`export'"
+	}
+	return scalar scale = `scale'
+	return scalar ribbons = `nrib'
+	return scalar canvas = `L'
+	capture mata: mata drop __nwp_rb*
+end
+
+capture mata: mata drop nwp_rib_labels()
+capture mata: mata drop nwp_rib_glabels()
+mata:
+// radial labels: position (x, y), the angle of the text and the side (1 right half: text runs outwards)
+void nwp_rib_labels(real scalar n, real scalar rl)
+{
+	real matrix SEC
+	real colvector mid
+	SEC = st_matrix("__nwp_chsec")
+	mid = mod((SEC[., 4] :+ SEC[., 5]) :/ 2, 360)
+	st_store((1::n), ("lx", "ly"), (rl :* sin(mid :* pi() / 180), rl :* cos(mid :* pi() / 180)))
+	st_store((1::n), "lright", mid :< 180)
+	st_store((1::n), "lang", (mid :< 180) :* (90 :- mid) :+ (mid :>= 180) :* (270 :- mid))
+	external string colvector __nwp_rbl
+	st_sstore((1::n), "ltxt", substr(__nwp_rbl, 1, 244))
+}
+
+// group names: the middle of the group, at radius rg; mlabvposition (clock position)
+void nwp_rib_glabels(real scalar G, real scalar rg)
+{
+	real matrix SEC
+	real scalar g, mid, p
+	real colvector idx
+	SEC = st_matrix("__nwp_chsec")
+	for (g = 1; g <= G; g++) {
+		idx = selectindex(SEC[., 1] :== g)
+		mid = mod((min(SEC[idx, 4]) + max(SEC[idx, 5])) / 2, 360)
+		st_store(g, "gx", rg * sin(mid * pi() / 180))
+		st_store(g, "gy", rg * cos(mid * pi() / 180))
+		p = mod(round(mid / 30), 12)
+		st_store(g, "gpos", p == 0 ? 12 : p)
+	}
+}
+end
+
+capture mata: mata drop nwp_rib_store()
+mata:
+void nwp_rib_store()
+{
+	external real matrix __nwp_rbTP
+	if (rows(__nwp_rbTP) > 0) st_store((1::rows(__nwp_rbTP)), ("tx", "ty", "tc"), __nwp_rbTP)
 }
 end

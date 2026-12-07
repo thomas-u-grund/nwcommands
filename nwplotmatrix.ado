@@ -1,6 +1,6 @@
 capture program drop nwplotmatrix
 program nwplotmatrix
-	syntax [anything(name=netname)],[ * sortby(varlist) group(string) lab label(varname) ylabel(string) xlabel(string) BAckground(string) labelopt(string) legendopt(string asis) COlorpalette(string) LColor(string) legend(string asis) tievalue tievalueopt(string) NOGROUPLabels NAME(string) SAVing(string asis) EXPort(string asis) ]
+	syntax [anything(name=netname)],[ * sortby(varlist) group(string) lab label(varname) ylabel(string) xlabel(string) BAckground(string) labelopt(string) legendopt(string asis) COlorpalette(string) LColor(string) legend(string asis) tievalue tievalueopt(string) NOGROUPLabels NAME(string) SAVing(string asis) EXPort(string asis) blockcolor(string) mixedcolor(string) levels(integer 20) minintensity(real 0.12) grid gridopt(string) xangle(string) labsize(string) ]
 	// name(), saving(), export(): the graph stays unnamed unless one of them is given (name() already worked through the twoway options)
 	local __uname `"`name'"'
 	_nw_gfinish check, always name(`name') saving(`saving') export(`export') default(plotmatrix) cmd(nwplotmatrix)
@@ -12,6 +12,26 @@ program nwplotmatrix
 
 	unw_defs
 	_nwsyntax `netname'
+
+	// blockcolor(): cells coloured by the group of both nodes (see _nwpm_block below)
+	if "`blockcolor'" == "" & ("`mixedcolor'`grid'`gridopt'`xangle'`labsize'" != "" | `levels' != 20 | `minintensity' != 0.12) {
+		di "{err}{p 0 0 2}Options mixedcolor(), levels(), minintensity(), grid, gridopt(), xangle() and labsize() need {bf:blockcolor(}{it:varname}{bf:)}.{p_end}"
+		exit 198
+	}
+	if "`blockcolor'" != "" {
+		if "`group'" != "" {
+			di "{err}{p 0 0 2}Options {bf:blockcolor()} and {bf:group()} cannot be combined; blockcolor() orders the nodes by its variable and colours the blocks.{p_end}"
+			exit 198
+		}
+		if `levels' < 2 | `levels' > 60 {
+			di "{err}{p 0 0 2}levels() must be between 2 and 60.{p_end}"
+			exit 198
+		}
+		if `minintensity' < 0 | `minintensity' > 1 {
+			di "{err}{p 0 0 2}minintensity() must be between 0 and 1.{p_end}"
+			exit 198
+		}
+	}
 
 	// BUGFIX: a single-node network used to crash deep inside this
 	// program with a generic, uninformative "invalid syntax" (r198) -
@@ -98,9 +118,28 @@ program nwplotmatrix
 		local sortby `_group'
 	}
 	
+	// blockcolor(): the nodes in blocks of the group variable (the order inside a block follows sortby(), else the node order)
+	tempvar _bgrp
+	if "`blockcolor'" != "" {
+		qui egen `_bgrp' = group(`blockcolor') if _n <= `nodes'
+		local sortby "`_bgrp' `sortby'"
+	}
 	qui sort `nw_included' `sortby' `_sorting'
 	mata: st_matrix("`tempmat'",(*`netobj'->get_matrix())[st_data((1,`nodes'), ("`_sorting'")), st_data((1,`nodes'), ("`_sorting'"))])
 	
+	if "`blockcolor'" != "" {
+		local __nwpm_lb ""
+		if "`lab'" != "" local __nwpm_lb "`nw_nodename'"
+		if "`label'" != "" local __nwpm_lb "`label'"
+		_nwpm_block, mat(`tempmat') grp(`_bgrp') bvar(`blockcolor') nodes(`nodes') label(`__nwpm_lb') ///
+			palette(`"`colorpalette'"') mixedcolor(`"`mixedcolor'"') levels(`levels') minint(`minintensity') `grid' gridopt(`"`gridopt'"') ///
+			xangle(`"`xangle'"') labsize(`"`labsize'"') labelopt(`"`labelopt'"') background(`"`background'"') twowayopt(`"`options' `__nopt'"') ///
+			ylabel(`"`ylabel'"') xlabel(`"`xlabel'"')
+		_nw_gfinish save, name(`__gn') saving(`"`__sv'"') export(`"`__ex'"')
+		restore
+		exit
+	}
+
 	local xlines ""
 
 	qui if "`group'" != "" {
@@ -493,4 +532,162 @@ return local split = "`split'"
 
 local diff 0.5
 mata: nw_pm_boxes(strtoreal(tokens(st_local("split"))), `diff')
+end
+
+
+// ---------------------------------------------------------------------------------------------------------------
+// nwplotmatrix, blockcolor(): the sociomatrix with nodes in blocks, a cell inside a block in the colour of the block and a
+// cell between two blocks in a mixed colour, the intensity of the colour growing with the tie value (levels() steps between
+// minintensity() and 1 at the largest value); cells without a tie and the diagonal stay empty.
+capture program drop _nwpm_block
+program _nwpm_block
+	version 14
+	syntax , MAT(name) GRP(varname) BVAR(varname) NODES(integer) [ LABel(varname) PALette(string) MIXEDcolor(string) LEVels(integer 20) MININT(real 0.12) GRID GRIDOPT(string) ///
+		XANGle(string) LABSize(string) LABELOPT(string) BACKground(string) TWOWAYOPT(string) YLABel(string) XLABel(string) ]
+	local G = 0
+	qui summarize `grp' in 1/`nodes', meanonly
+	local G = r(max)
+	if "`palette'" == "" local palette `""102 194 165" "252 141 98" "141 160 203" "231 138 195" "166 216 84" "255 217 47" "229 196 148" "179 179 179""'
+	if `"`mixedcolor'"' == "" local mixedcolor "gs8"
+	if "`xangle'" == "" local xangle "270"
+	if "`labsize'" == "" local labsize = cond(`nodes' > 30, "tiny", cond(`nodes' > 14, "vsmall", "small"))
+	if `"`background'"' == "" local background "white"
+	// the names of the blocks and of the nodes
+	capture confirm string variable `bvar'
+	local isstr = (_rc == 0)
+	// the cells
+	mata: __nwpm_A = st_matrix("`mat'")
+	mata: __nwpm_g = st_data((1, `nodes'), "`grp'")
+	mata: nwp_pm_build(__nwpm_A, __nwpm_g, `levels', `minint')
+	// the labels (read before the data are replaced)
+	local xl ""
+	local yl ""
+	if "`label'" != "" {
+		forvalues i = 1/`nodes' {
+			capture confirm string variable `label'
+			if _rc == 0 local nm = `label'[`i']
+			else local nm : label (`label') `=`label'[`i']'
+			local nm = subinstr(`"`nm'"', char(34), "", .)
+			local xl `"`xl' `i' "`nm'""'
+			local yl `"`yl' `=1 - `i'' "`nm'""'
+		}
+	}
+	qui drop _all
+	mata: st_local("N", strofreal(max((rows(__nwpm_PX), 1))))
+	qui set obs `N'
+	qui gen double px = .
+	qui gen double py = .
+	qui gen int pc = .
+	mata: st_store((1::rows(__nwpm_PX)), ("px", "py", "pc"), __nwpm_PX)
+	// grid lines at all cell boundaries (under the cells)
+	local gcmd ""
+	if "`grid'" != "" {
+		local gopt `"`gridopt'"'
+		if !regexm(`"`gopt'"', "lc") local gopt `"lcolor(gs14) `gopt'"'
+		if !regexm(`"`gopt'"', "lw") local gopt `"lwidth(medium) `gopt'"'
+		qui gen double gy1 = .
+		qui gen double gx1 = .
+		qui gen double gy2 = .
+		qui gen double gx2 = .
+		local ng = `nodes' + 1
+		if _N < 2 * `ng' qui set obs `=2 * `ng''
+		forvalues k = 1/`ng' {
+			qui replace gx1 = `k' - 0.5 in `k'
+			qui replace gx2 = `k' - 0.5 in `k'
+			qui replace gy1 = 0.5 in `k'
+			qui replace gy2 = 0.5 - `nodes' in `k'
+			qui replace gy1 = 0.5 - (`k' - 1) in `=`ng' + `k''
+			qui replace gy2 = 0.5 - (`k' - 1) in `=`ng' + `k''
+			qui replace gx1 = 0.5 in `=`ng' + `k''
+			qui replace gx2 = `nodes' + 0.5 in `=`ng' + `k''
+		}
+		local gcmd `"(pcspike gy1 gx1 gy2 gx2 in 1/`=2 * `ng'', `gopt') "'
+	}
+	// one plot per colour class (block, intensity step)
+	mata: st_local("nc", strofreal(rows(__nwpm_CL)))
+	local cmd ""
+	forvalues c = 1/`nc' {
+		mata: st_local("gc", strofreal(__nwpm_CL[`c', 1]))
+		mata: st_local("it", strofreal(__nwpm_CL[`c', 2], "%6.4f"))
+		if `gc' == 0 local col `"`mixedcolor'"'
+		else {
+			local col : word `=mod(`gc' - 1, `: word count `palette'') + 1' of `palette'
+		}
+		// a colour written as 102,194,165 (the form nwplot's colorpalette() takes) is an RGB colour
+		if regexm(`"`col'"', "^([0-9]+),([0-9]+),([0-9]+)$") local col `"`=regexs(1)' `=regexs(2)' `=regexs(3)'"'
+		local cmd `"`cmd' (area py px if pc == `c', cmissing(n) nodropbase fcolor("`col'*`it'") lwidth(thin) lcolor(white))"'
+	}
+	local xr = `nodes' + 0.5
+	local yr = 0.5 - `nodes'
+	local xax ""
+	local yax ""
+	if `"`xl'"' != "" {
+		local xax `"xlabel(`xl', angle(`xangle') labsize(`labsize') tlength(*0.5) nogrid `labelopt' `xlabel')"'
+		local yax `"ylabel(`yl', angle(0) labsize(`labsize') tlength(*0.5) nogrid `labelopt' `ylabel')"'
+	}
+	else {
+		local xax "xlabel(none) xscale(off)"
+		local yax "ylabel(none) yscale(off)"
+	}
+	twoway `gcmd'`cmd', aspectratio(1) xscale(range(0.5 `xr')) yscale(range(`yr' 0.5)) `xax' `yax' xtitle("") ytitle("") legend(off) ///
+		graphregion(color(`background') lpattern(blank)) plotregion(color(`background') margin(zero)) `twowayopt'
+	capture mata: mata drop __nwpm_A __nwpm_g __nwpm_PX __nwpm_CL
+end
+
+capture mata: mata drop nwp_pm_build()
+mata:
+// polygons of the cells with a tie (class: block of both nodes or 0 if the nodes are in different blocks, and intensity step)
+void nwp_pm_build(real matrix A, real colvector g, real scalar K, real scalar minint)
+{
+	external real matrix __nwpm_PX, __nwpm_CL
+	real scalar n, i, j, v, vmax, a, b, gc, cap, used, k
+	real matrix PX, KEY, seen
+	real colvector cl
+	n = rows(A)
+	vmax = 0
+	for (i = 1; i <= n; i++) {
+		for (j = 1; j <= n; j++) {
+			if (i != j & A[i, j] < . & A[i, j] > vmax) vmax = A[i, j]
+		}
+	}
+	// the classes in use: (block code, step)
+	KEY = J(0, 2, .)
+	cap = 5000
+	PX = J(cap, 3, .)
+	used = 0
+	// a first pass collects the classes so that the class numbers are in order
+	seen = J(max(g) + 1, K, 0)
+	for (i = 1; i <= n; i++) {
+		for (j = 1; j <= n; j++) {
+			if (i == j | A[i, j] >= . | A[i, j] <= 0) continue
+			a = max((minint, min((1, A[i, j] / vmax))))
+			b = ceil(a * K)
+			gc = (g[i] == g[j]) ? g[i] : 0
+			seen[gc + 1, b] = 1
+		}
+	}
+	cl = J(0, 2, .)
+	for (gc = 0; gc <= max(g); gc++) {
+		for (b = 1; b <= K; b++) {
+			if (seen[gc + 1, b]) cl = cl \ (gc, minint + (1 - minint) * (b - 0.5) / K)
+		}
+	}
+	__nwpm_CL = cl
+	for (i = 1; i <= n; i++) {
+		for (j = 1; j <= n; j++) {
+			if (i == j | A[i, j] >= . | A[i, j] <= 0) continue
+			a = max((minint, min((1, A[i, j] / vmax))))
+			b = ceil(a * K)
+			gc = (g[i] == g[j]) ? g[i] : 0
+			k = selectindex((cl[., 1] :== gc) :& (abs(cl[., 2] :- (minint + (1 - minint) * (b - 0.5) / K)) :< 1e-12))
+			if (used + 7 > cap) {
+				cap = 2 * cap
+				PX = PX \ J(cap - rows(PX), 3, .)
+			}
+			PX[used + 1..used + 6, .] = (j - 0.5, 1 - i - 0.5, k \ j + 0.5, 1 - i - 0.5, k \ j + 0.5, 1 - i + 0.5, k \ j - 0.5, 1 - i + 0.5, k \ j - 0.5, 1 - i - 0.5, k \ ., ., k)
+			used = used + 6
+		}
+	}
+	__nwpm_PX = (used > 0 ? PX[1..used, .] : J(0, 3, .))
+}
 end

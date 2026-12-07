@@ -54,6 +54,15 @@
 {p2col:{opt co:lorpalette}({it:{help colorstyle:colorstyle...}})}list of colors for patches (representing tie values){p_end}
 {p2col:{opth lc:olor(colorstyle)}}overwrite color of lines between patches{p_end}
 {p2col:{opth ba:ckground(colorstyle)}}overwrite background color{p_end}
+{p2col:{opth block:color(varname)}}colour the cells by blocks of a node variable (see {help nwplotmatrix##blockcolor:Blocks}): the nodes in blocks of the variable, a cell between two nodes of one
+block in the colour of the block, a cell between two blocks in {opt mixedcolor()}, the intensity growing with the tie value{p_end}
+{p2col:{opt mixedcolor(colorstyle)}}only with {opt blockcolor()}; colour of the cells between two blocks; default {cmd:gs8}{p_end}
+{p2col:{opt levels(#)}}only with {opt blockcolor()}; number of intensity steps between {opt minintensity()} and 1; 2 to 60, default 20{p_end}
+{p2col:{opt minintensity(#)}}only with {opt blockcolor()}; intensity of the smallest tie value, between 0 and 1; default 0.12 (the largest tie value has intensity 1){p_end}
+{p2col:{opt grid}}only with {opt blockcolor()}; draw light grid lines at all cell borders (empty cells then show the grid){p_end}
+{p2col:{opt gridopt(options)}}only with {opt blockcolor()} and {opt grid}; {opt lcolor()} and {opt lwidth()} of the grid lines; default {cmd:lcolor(gs14) lwidth(medium)}{p_end}
+{p2col:{opt xangle(#)}}only with {opt blockcolor()}; angle of the labels at the bottom axis; default 270 (reading downwards){p_end}
+{p2col:{opt labsize(size)}}only with {opt blockcolor()}; size of the axis labels; default {cmd:small}, {cmd:vsmall} above 14 nodes, {cmd:tiny} above 30{p_end}
 {synopt:{opt tievalue}}show tie values as text inside patches{p_end}
 {p2col:{opt tievalueopt}({it:{help scatter##marker_label_options:marker_label_options}})}options for look and feel of tie value text{p_end}
 {p2col:{opt name(string)}}name of the graph in memory; an existing graph is replaced; the graph is unnamed when {opt name()}, {opt saving()} and {opt export()} are all absent{p_end}
@@ -129,6 +138,21 @@ The lines between the groups are drawn medium thick.
 All normal {help connect_options:options for lines} can be applied as well.
 
 	{cmd:. nwplotmatrix flomarriage, group(seat, lcolor(green))}	
+
+{marker blockcolor}{...}
+{pstd}
+{opt blockcolor(varname)} makes the picture of a network with groups (communities, factions, blocks): the nodes stand in blocks of the node variable (the order inside a block follows {opt sortby()},
+else the order of the nodes), a cell between two nodes of one block has the colour of the block (the colours of {opt colorpalette()}, a list of colours, default the Set2 colours of ColorBrewer),
+a cell between two nodes of different blocks the {opt mixedcolor()} (grey), and the diagonal and the cells without a tie stay empty. The intensity of the colour grows with the tie value
+in {opt levels()} steps from {opt minintensity()} (the smallest value) to 1 (the largest value), so that the picture shows the strength of the ties; there is no legend. {opt grid} draws light lines
+at all cell borders. A colour written as three numbers with commas (102,194,165) is an RGB colour, as in {help nwplot}. The axis labels (names with {opt lab} or {opt label()}) are small; {opt xangle()}
+turns the labels at the bottom and {opt labsize()} sets the size of the text. The option cannot be combined with {opt group()} (the blocks are the groups).
+The left panel of the figure (the same network with the nodes coloured by group) is made by {help nwplot}:
+
+	{cmd:. nwwebuse sampson, nwclear}
+	{cmd:. nwsymmetrize samplike, mode(max) generate(sym)}
+	{cmd:. nwplotmatrix sym, blockcolor(faction) lab grid colorpalette(102,194,165 252,141,98 141,160,203)}
+	{cmd:. nwplot sym, color(faction, colorpalette(102,194,165 252,141,98 141,160,203)) nodefactor(2.2) edgecolorpalette(gs12) edgefactor(0.4) layout(stress) legendopt(off)}
 
 
 {title:Network types}
