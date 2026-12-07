@@ -94,7 +94,7 @@ Keys of {opt index()}, the name in R's {cmd:networklevel()}, and the stored resu
 {p2col:{cmd:linksper}}links per species{p_end}
 {p2col:{cmd:ncompart}}number of compartments{p_end}
 {p2col:{cmd:compdiv}}compartment diversity; missing with one compartment{p_end}
-{p2col:{cmd:clustcoef}}cluster coefficient (network: median over the columns; levels: weighted mean){p_end}
+{p2col:{cmd:clustcoef}}cluster coefficient of {cmd:bipartite::networklevel()} (network: median over the columns; levels: weighted mean). It is not the coefficient of {help nwclustering} on a two-mode network (Opsahl 2013, {cmd:tnet::clustering_tm}); the two measures differ{p_end}
 {p2col:{cmd:nodf}}NODF, percent (the same number as {help nw2nested}){p_end}
 {p2col:{cmd:wnodf}}weighted NODF, percent{p_end}
 {p2col:{cmd:specrad}}spectral radius of the full adjacency matrix{p_end}
