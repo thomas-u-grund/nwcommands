@@ -67,18 +67,12 @@ nwmovie glasgow1 glasgow2 glasgow3, noopen fname(friendship_movie)
 * ---------------------------------------------------------------------
 
 * The valued, directed network of flows: the airline routes of the United States
-* (usair_full_bts, 549 airports with their state), added up to the number of routes from
+* (usair_full_bts, 648 airports with their state), added up to the number of routes from
 * every state to every other state; the census regions are the groups.
 nwwebuse usair_full_bts, nwclear
-nwtomata, mat(A)
-mata: _editmissing(A, 0)
-mata: st = st_sdata((1, rows(A)), "state"); us = uniqrows(st)
-mata: S = J(rows(st), rows(us), 0); for (j = 1; j <= rows(us); j++) S[., j] = (st :== us[j])
-mata: st_matrix("MS", cross(S, A) * S)
-mata: st_local("labs", invtokens(us'))
-local labs : subinstr local labs " " ",", all
-nwclear
-nwset, mat(MS) name(flows) labs(`labs') directed
+nwcollapse (sum), by(state) label(state) name(flows)
+drop _all
+nwload flows
 generate str12 region = "Territories"
 foreach s in CT ME MA NH RI VT NJ NY PA {
 	replace region = "Northeast" if _nwnode == "`s'"
