@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- This is a Stata 17.0 generated SVG file (http://www.stata.com) -->
+
+<svg version="1.1" width="5.500in" height="4.000in" viewBox="0 0 3960 2880" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<desc>Stata Graph - diffuse</desc>
+	<rect x="0" y="0" width="3960" height="2880" style="fill:#FFFFFF;stroke:none"/>
+	<rect x="0.00" y="0.00" width="3959.88" height="2880.00" style="fill:#FFFFFF"/>
+	<rect x="2.88" y="2.88" width="3954.12" height="2874.24" style="fill:none;stroke:#FFFFFF;stroke-width:5.76"/>
+	<rect x="393.68" y="248.28" width="3462.46" height="1982.47" style="fill:none;stroke:#000000;stroke-width:5.76"/>
+	<defs>
+		<path id="path_cYFyXrhg" d="M561.95 634.49 L561.95 634.49 L669.74 727.55 L777.52 820.61 L885.31 913.80 L993.09 1053.39 L1100.88 1192.99 L1208.67 1286.05 L1316.45 1425.64 L1424.24 1518.71 L1532.03 1658.43 L1639.81 1751.49 L1747.60 1751.49 L1855.51 1844.55 L1963.29 1844.55 L2071.08 1891.08 L2178.87 1891.08 L2286.65 1937.61 L2394.44 1937.61 L2502.23 1937.61 L2610.01 1984.15 L2717.80 1984.15 L2825.58 1984.15 L2933.37 1984.15 L3041.16 2030.68 L3148.94 2030.68 L3256.73 2030.68 L3364.52 2030.68 L3472.30 2030.68 L3580.09 2030.68 L3687.87 2030.68 L3795.66 2030.68 L3795.66 634.49 L3687.87 634.49 L3580.09 634.49 L3472.30 634.49 L3364.52 634.49 L3256.73 634.49 L3148.94 634.49 L3041.16 634.49 L2933.37 634.49 L2825.58 634.49 L2717.80 634.49 L2610.01 634.49 L2502.23 634.49 L2394.44 634.49 L2286.65 634.49 L2178.87 634.49 L2071.08 634.49 L1963.29 634.49 L1855.51 634.49 L1747.60 634.49 L1639.81 634.49 L1532.03 634.49 L1424.24 634.49 L1316.45 634.49 L1208.67 634.49 L1100.88 634.49 L993.09 634.49 L885.31 634.49 L777.52 634.49 L669.74 634.49 L561.95 634.49 L561.95 634.49 Z" stroke-linejoin="round"/>
+	</defs>
+	<defs>
+		<clipPath id="clipPath_EtLVRhsH">
+			<use xlink:href="#path_cYFyXrhg"/>
+		</clipPath>
+	</defs>
+	<use xlink:href="#path_cYFyXrhg" style="stroke:none;fill:#486C8C;fill-opacity:0.20"/>
+	<use xlink:href="#path_cYFyXrhg" style="fill:none;stroke:#1A476F;stroke-opacity:0.20;stroke-width:8.64" clip-path="url(#clipPath_EtLVRhsH)"/>
+	<defs>
+		<path id="path_aEuAgaHG" d="M561.95 2123.74 L561.95 2123.74 L669.74 2170.27 L777.52 2170.27 L885.31 2170.27 L993.09 2170.27 L1100.88 2170.27 L1208.67 2170.27 L1316.45 2170.27 L1424.24 2170.27 L1532.03 2170.27 L1639.81 2170.27 L1747.60 2170.27 L1855.51 2170.27 L1963.29 2170.27 L2071.08 2170.27 L2178.87 2170.27 L2286.65 2170.27 L2394.44 2170.27 L2502.23 2170.27 L2610.01 2170.27 L2717.80 2170.27 L2825.58 2170.27 L2933.37 2170.27 L3041.16 2170.27 L3148.94 2170.27 L3256.73 2170.27 L3364.52 2170.27 L3472.30 2170.27 L3580.09 2170.27 L3687.87 2170.27 L3795.66 2170.27 L3795.66 2030.68 L3687.87 2030.68 L3580.09 2030.68 L3472.30 2030.68 L3364.52 1984.15 L3256.73 1937.61 L3148.94 1891.08 L3041.16 1891.08 L2933.37 1844.55 L2825.58 1798.02 L2717.80 1751.49 L2610.01 1704.96 L2502.23 1658.43 L2394.44 1658.43 L2286.65 1611.89 L2178.87 1611.89 L2071.08 1611.89 L1963.29 1565.36 L1855.51 1565.36 L1747.60 1518.71 L1639.81 1518.71 L1532.03 1518.71 L1424.24 1565.36 L1316.45 1611.89 L1208.67 1658.43 L1100.88 1704.96 L993.09 1798.02 L885.31 1891.08 L777.52 1984.15 L669.74 2077.21 L561.95 2123.74 L561.95 2123.74 Z" stroke-linejoin="round"/>
+	</defs>
+	<defs>
+		<clipPath id="clipPath_nVJCAcxr">
+			<use xlink:href="#path_aEuAgaHG"/>
+		</clipPath>
+	</defs>
+	<use xlink:href="#path_aEuAgaHG" style="stroke:none;fill:#CD375D;fill-opacity:0.20"/>
+	<use xlink:href="#path_aEuAgaHG" style="fill:none;stroke:#C10534;stroke-opacity:0.20;stroke-width:8.64" clip-path="url(#clipPath_nVJCAcxr)"/>
+	<defs>
+		<path id="path_PNixalim" d="M561.95 2170.27 L561.95 2170.27 L669.74 2170.27 L777.52 2170.27 L885.31 2170.27 L993.09 2170.27 L1100.88 2170.27 L1208.67 2170.27 L1316.45 2123.74 L1424.24 2123.74 L1532.03 2123.74 L1639.81 2123.74 L1747.60 2123.74 L1855.51 2123.74 L1963.29 2123.74 L2071.08 2123.74 L2178.87 2123.74 L2286.65 2123.74 L2394.44 2123.74 L2502.23 2123.74 L2610.01 2123.74 L2717.80 2123.74 L2825.58 2123.74 L2933.37 2123.74 L3041.16 2123.74 L3148.94 2123.74 L3256.73 2123.74 L3364.52 2123.74 L3472.30 2123.74 L3580.09 2123.74 L3687.87 2123.74 L3795.66 2123.74 L3795.66 820.61 L3687.87 820.61 L3580.09 820.61 L3472.30 867.14 L3364.52 867.14 L3256.73 867.14 L3148.94 913.80 L3041.16 913.80 L2933.37 960.33 L2825.58 960.33 L2717.80 1006.86 L2610.01 1099.92 L2502.23 1146.46 L2394.44 1146.46 L2286.65 1239.52 L2178.87 1286.05 L2071.08 1332.58 L1963.29 1425.64 L1855.51 1518.71 L1747.60 1565.36 L1639.81 1611.89 L1532.03 1704.96 L1424.24 1798.02 L1316.45 1844.55 L1208.67 1937.61 L1100.88 1984.15 L993.09 2030.68 L885.31 2077.21 L777.52 2123.74 L669.74 2123.74 L561.95 2170.27 L561.95 2170.27 Z" stroke-linejoin="round"/>
+	</defs>
+	<defs>
+		<clipPath id="clipPath_sGJtznEA">
+			<use xlink:href="#path_PNixalim"/>
+		</clipPath>
+	</defs>
+	<use xlink:href="#path_PNixalim" style="stroke:none;fill:#779159;fill-opacity:0.20"/>
+	<use xlink:href="#path_PNixalim" style="fill:none;stroke:#55752F;stroke-opacity:0.20;stroke-width:8.64" clip-path="url(#clipPath_sGJtznEA)"/>
+	<path d=" M561.83 634.61 L669.61 659.24 L777.40 697.85 L885.31 749.08 L993.09 805.64 L1100.88 867.51 L1208.67 929.64 L1316.45 995.72 L1424.24 1058.59 L1532.03 1116.75 L1639.81 1169.72 L1747.60 1220.71 L1855.38 1265.14 L1963.17 1302.14 L2070.96 1335.92 L2178.74 1360.30 L2286.53 1379.24 L2394.32 1395.94 L2502.10 1412.77 L2609.89 1423.66 L2717.67 1432.95 L2825.58 1438.76 L2933.37 1444.08 L3041.16 1448.54 L3148.94 1452.50 L3256.73 1453.61 L3364.52 1455.72 L3472.30 1458.56 L3580.09 1459.68 L3687.87 1459.92 L3795.66 1461.53" stroke-linejoin="round" style="fill:none;stroke:#1A476F;stroke-width:12.96"/>
+	<path d=" M561.83 2123.86 L669.61 2107.28 L777.40 2080.30 L885.31 2042.93 L993.09 2011.00 L1100.88 1974.25 L1208.67 1942.32 L1316.45 1909.52 L1424.24 1886.75 L1532.03 1871.16 L1639.81 1861.13 L1747.60 1854.33 L1855.38 1853.21 L1963.17 1866.21 L2070.96 1877.47 L2178.74 1893.06 L2286.53 1910.02 L2394.32 1929.57 L2502.10 1951.60 L2609.89 1977.71 L2717.67 1998.01 L2825.58 2019.17 L2933.37 2039.83 L3041.16 2053.08 L3148.94 2068.05 L3256.73 2084.26 L3364.52 2097.13 L3472.30 2106.91 L3580.09 2114.83 L3687.87 2123.86 L3795.66 2128.07" stroke-linejoin="round" style="fill:none;stroke:#C10534;stroke-width:12.96"/>
+	<path d=" M561.83 2170.40 L669.61 2162.23 L777.40 2150.59 L885.31 2136.86 L993.09 2112.23 L1100.88 2087.11 L1208.67 2056.79 L1316.45 2023.50 L1424.24 1983.53 L1532.03 1940.96 L1639.81 1897.89 L1747.60 1853.71 L1855.38 1810.40 L1963.17 1760.40 L2070.96 1715.48 L2178.74 1675.38 L2286.53 1639.61 L2394.32 1603.36 L2502.10 1564.50 L2609.89 1527.49 L2717.67 1497.92 L2825.58 1470.94 L2933.37 1444.83 L3041.16 1427.13 L3148.94 1408.32 L3256.73 1390.87 L3364.52 1375.90 L3472.30 1363.40 L3580.09 1354.36 L3687.87 1344.96 L3795.66 1339.14" stroke-linejoin="round" style="fill:none;stroke:#55752F;stroke-width:12.96"/>
+	<line x1="390.80" y1="2233.63" x2="390.80" y2="245.40" style="stroke:#000000;stroke-width:5.76"/>
+	<line x1="390.80" y1="2170.27" x2="350.83" y2="2170.27" style="stroke:#000000;stroke-width:5.76"/>
+	<text x="300.72" y="2170.27" style="font-family:'Helvetica';font-size:99.99px;fill:#000000" transform="rotate(-90 300.72,2170.27)" text-anchor="middle">0</text>
+	<line x1="390.80" y1="1704.96" x2="350.83" y2="1704.96" style="stroke:#000000;stroke-width:5.76"/>
+	<text x="300.72" y="1704.96" style="font-family:'Helvetica';font-size:99.99px;fill:#000000" transform="rotate(-90 300.72,1704.96)" text-anchor="middle">10</text>
+	<line x1="390.80" y1="1239.52" x2="350.83" y2="1239.52" style="stroke:#000000;stroke-width:5.76"/>
+	<text x="300.72" y="1239.52" style="font-family:'Helvetica';font-size:99.99px;fill:#000000" transform="rotate(-90 300.72,1239.52)" text-anchor="middle">20</text>
+	<line x1="390.80" y1="774.08" x2="350.83" y2="774.08" style="stroke:#000000;stroke-width:5.76"/>
+	<text x="300.72" y="774.08" style="font-family:'Helvetica';font-size:99.99px;fill:#000000" transform="rotate(-90 300.72,774.08)" text-anchor="middle">30</text>
+	<line x1="390.80" y1="308.77" x2="350.83" y2="308.77" style="stroke:#000000;stroke-width:5.76"/>
+	<text x="300.72" y="308.77" style="font-family:'Helvetica';font-size:99.99px;fill:#000000" transform="rotate(-90 300.72,308.77)" text-anchor="middle">40</text>
+	<text x="190.71" y="1239.52" style="font-family:'Helvetica';font-size:99.99px;fill:#000000" transform="rotate(-90 190.71,1239.52)" text-anchor="middle">Number of nodes</text>
+	<line x1="390.80" y1="2233.63" x2="3859.02" y2="2233.63" style="stroke:#000000;stroke-width:5.76"/>
+	<line x1="454.16" y1="2233.63" x2="454.16" y2="2273.73" style="stroke:#000000;stroke-width:5.76"/>
+	<text x="454.16" y="2363.59" style="font-family:'Helvetica';font-size:99.99px;fill:#000000" text-anchor="middle">0</text>
+	<line x1="1532.03" y1="2233.63" x2="1532.03" y2="2273.73" style="stroke:#000000;stroke-width:5.76"/>
+	<text x="1532.03" y="2363.59" style="font-family:'Helvetica';font-size:99.99px;fill:#000000" text-anchor="middle">10</text>
+	<line x1="2610.01" y1="2233.63" x2="2610.01" y2="2273.73" style="stroke:#000000;stroke-width:5.76"/>
+	<text x="2610.01" y="2363.59" style="font-family:'Helvetica';font-size:99.99px;fill:#000000" text-anchor="middle">20</text>
+	<line x1="3687.87" y1="2233.63" x2="3687.87" y2="2273.73" style="stroke:#000000;stroke-width:5.76"/>
+	<text x="3687.87" y="2363.59" style="font-family:'Helvetica';font-size:99.99px;fill:#000000" text-anchor="middle">30</text>
+	<text x="2124.91" y="2473.60" style="font-family:'Helvetica';font-size:99.99px;fill:#000000" text-anchor="middle">Period</text>
+	<rect x="540.17" y="2558.24" width="3169.48" height="186.37" style="fill:#FFFFFF"/>
+	<rect x="543.05" y="2561.12" width="3163.73" height="180.61" style="fill:none;stroke:#000000;stroke-width:5.76"/>
+	<line x1="583.36" y1="2651.43" x2="957.70" y2="2651.43" style="stroke:#1A476F;stroke-width:12.96"/>
+	<line x1="1700.57" y1="2651.43" x2="2074.92" y2="2651.43" style="stroke:#C10534;stroke-width:12.96"/>
+	<line x1="2724.36" y1="2651.43" x2="3098.70" y2="2651.43" style="stroke:#55752F;stroke-width:12.96"/>
+	<text x="1017.72" y="2686.46" style="font-family:'Helvetica';font-size:99.99px;fill:#000000">Susceptible</text>
+	<text x="2134.94" y="2686.46" style="font-family:'Helvetica';font-size:99.99px;fill:#000000">Infectious</text>
+	<text x="3158.72" y="2686.46" style="font-family:'Helvetica';font-size:99.99px;fill:#000000">Recovered</text>
+	<text x="2124.91" y="195.01" style="font-family:'Helvetica';font-size:110.01px;fill:#000000" text-anchor="middle">SIR epidemic: mean of 200 runs and 10th to 90th percentile</text>
+</svg>

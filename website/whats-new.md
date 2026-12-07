@@ -21,6 +21,37 @@ Last updated 7 December 2026 (nwcommands 3.48.0; the model packages as released 
 | [`nwplot`](../reference/nwplot) with `layout(stress)`, `arc`, `chord`, `hive` | **Four new layouts**: stress majorization (`packing(square)` places the components of a network that is not connected in a square), arc diagram, chord diagram and hive plot, with outside labels and axis names. Above 50 nodes the sizes shrink on their own (`autosize`). `arcstyle(bundle)` bundles the ties, in a native kernel: 5,000 ties take about 2 seconds, 21,000 ties about 30 seconds. | graphlayouts, ggraph, edgebundle |
 | Import, export and centrality commands | **Edge-case testing**: GraphML, GEXF, DOT and VNA files, `nwdiffuse` SIR/SIS, `nwprestige`, `nwsummarize, krackhardt`, `nwmultiplex` and `nwtpath` were tested against independent references; errors are fixed, `nwdiffuse` SIR/SIS and `nwprestige` are much faster, and a few results change (see the [release notes](../releases/#nwcommands-3-48-0)). | igraph, sna, tsna, multinet |
 
+<div class="home-figs">
+  <figure>
+    <a href="{{ '/reference/nwplot' | relative_url }}"><img src="{{ '/assets/images/whats-new/wn_stress.svg' | relative_url }}" alt="Stress layout of the marriage ties among 16 Florentine families, node size by wealth"></a>
+    <figcaption><code>layout(stress)</code>: Florentine families, size by wealth</figcaption>
+  </figure>
+  <figure>
+    <a href="{{ '/reference/nwplot' | relative_url }}"><img src="{{ '/assets/images/whats-new/wn_arc.svg' | relative_url }}" alt="Arc diagram of the Florentine marriage network, families sorted by wealth"></a>
+    <figcaption><code>layout(arc)</code>: families sorted by wealth</figcaption>
+  </figure>
+  <figure>
+    <a href="{{ '/reference/nwplot' | relative_url }}"><img src="{{ '/assets/images/whats-new/wn_chord.svg' | relative_url }}" alt="Chord layout of the Florentine marriage network"></a>
+    <figcaption><code>layout(chord)</code></figcaption>
+  </figure>
+  <figure>
+    <a href="{{ '/reference/nwplot' | relative_url }}"><img src="{{ '/assets/images/whats-new/wn_hive.svg' | relative_url }}" alt="Hive plot of the Florentine marriage network with one axis per wealth group"></a>
+    <figcaption><code>layout(hive, axes(wg))</code>: one axis per wealth group</figcaption>
+  </figure>
+  <figure>
+    <a href="{{ '/reference/nwplot' | relative_url }}"><img src="{{ '/assets/images/whats-new/wn_bundle.png' | relative_url }}" alt="Chord layout of the karate club network with bundled ties"></a>
+    <figcaption><code>arcstyle(bundle)</code>: edge bundling, karate club</figcaption>
+  </figure>
+  <figure>
+    <a href="{{ '/reference/nwtpath' | relative_url }}"><img src="{{ '/assets/images/whats-new/wn_tpath.svg' | relative_url }}" alt="Scatter plot of temporal closeness against the number of colleagues emailed"></a>
+    <figcaption><code>nwtpath</code>: temporal closeness in an email network</figcaption>
+  </figure>
+  <figure>
+    <a href="{{ '/reference/nwdiffuse' | relative_url }}"><img src="{{ '/assets/images/whats-new/wn_sir.svg' | relative_url }}" alt="Mean epidemic curve with percentile band of 200 SIR runs on the karate club network"></a>
+    <figcaption><code>nwdiffuse simulate, model(sir)</code>: 200 runs with a percentile band</figcaption>
+  </figure>
+</div>
+
 ## New in the model packages, December 2026
 
 | Package | What is new | Follows |
@@ -45,7 +76,7 @@ Last updated 7 December 2026 (nwcommands 3.48.0; the model packages as released 
 | [`nwegocomp`](../reference/nwegocomp), `nwegosim`, `nwegotie`, `nwegorecip` | How alike a node and its alters are, and the tie composition and reciprocity of each node. | xucinet |
 | [`nwpncent`](../reference/nwpncent), [`nwhits`](../reference/nwhits), `nwmds`, `nwca` | PN centrality of signed networks, hubs and authorities, multidimensional scaling and correspondence analysis of a network. | xucinet |
 
-`nwupdate` comes with nwcommands 3.47.0. If your installation is older and `nwupdate` is not found, update once the usual way: `net install nwcommands, from(https://nwcommands.org/net/) replace`, then `nwinstall, all` (see [Install](../nwcommands/install/)). Restart Stata afterwards. From then on `nwupdate` tells you when a new release is out.
+`nwupdate` comes with nwcommands 3.47.0. If your installation is older and `nwupdate` is not found, update once with `nwinstall, all` (see [Install](../nwcommands/install/)) and restart Stata. From then on `nwupdate` tells you when a new release is out.
 
 The numbers of every new measure were checked against the R package named in the last column.
 
