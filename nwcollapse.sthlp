@@ -19,6 +19,7 @@
 [{it:{help netname}}]
 [{cmd:,}
 {opth by(varname)} 
+{opth label(varname)} 
 {opth name(newnetname)} 
 {opt replace}
 {it:{help collapse##table_options:options}}]
@@ -31,6 +32,21 @@ This command collapses a network, i.e. it merges network nodes. It works very si
 be merged. The rule for collapsing two nodes are specified with {it:stat}, by default {it:stat} = {bf:max} ({help collapse:see here for possible values}). For example, when nodes
 A and B are collapsed to node Z, Z inherits all the ties from node A and B. A merged node takes the label of the first node of its group with the prefix
 {bf:new_} (e.g. {it:new_A}); a node that is alone in its group keeps its label.
+
+{pstd}
+Option {opth label(varname)} says which node variable gives the label of a merged node. The merged node gets the value of {it:varname}; with {cmd:label(}{it:byvar}{cmd:)},
+the variable of {opt by()} itself, the merged nodes are named by their group (for example the states of a network of airports). If {it:varname} differs
+within a group, the value of the first node of the group (in the order of the nodes of the network) is used. A numeric variable gives its value label,
+or the number if it has none. Every group gets its label from {it:varname}, a group that is alone included; a group whose first node has an empty value keeps the default label described
+above. Two groups must not end up with the same label (this includes a default label such as {it:new_A}): the command stops with r(198) and
+lists the repeated labels, and nothing is changed. Blanks and punctuation in the labels are kept. {opt label()} needs {opt by()}.
+
+{pstd}
+The new network has the new labels as its only node data: the node variables of the original network are not carried over (the variable of {opt by()} is not kept
+as a node variable). With {opt label()} set to the {opt by()} variable, the labels are the values of that variable, so {cmd:nwload} the new network and generate
+what you need from {cmd:_nwnode} (see the example). Ties inside a group (a node's tie to another node of the same group, or to itself) do not appear in the collapsed network:
+the diagonal of the collapsed network is empty, also with {it:stat} such as {bf:sum}.
+The collapsed network keeps the directedness of the original network.
 
 {pstd}
 By default, an existing network is replaced, unless option {opt name(newnetname)} is specified; with {opt name()}, an existing network of that name is
@@ -65,6 +81,15 @@ This collapses the first and the second node of a random network. The collapsed 
 	{cmd:. gen att = _n}
 	{cmd:. replace att = 1 in 2}
 	{cmd:. nwcollapse mynet, by(att)}
+
+{pstd}
+Airline routes between US airports (648 airports, each with its {it:state}) added up to the number of routes between the states. The nodes of {cmd:flows} are the 53 states and
+territories, labelled with their codes; the number of routes within a state is dropped.
+
+	{cmd:. nwwebuse usair_full_bts, nwclear}
+	{cmd:. nwcollapse (sum), by(state) label(state) name(flows)}
+	{cmd:. nwload flows}
+	{cmd:. generate str12 region = "West" if inlist(_nwnode, "CA", "OR", "WA")}
 
 
 {title:Compiled plugin, manual and version}
