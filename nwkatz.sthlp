@@ -120,7 +120,9 @@ network. {bf:Signed:} not checked. See {help nwnetworktypes}.{p_end}
 
 {pstd}
 The distance-decay score (without {opt walks}) is summed over breadth-first searches from every node in the plugin, without a
-matrix of distances, unless {it:geodesic_options} are given or the platform has no plugin (then the matrix of {help nwgeodesic} is used, which needs much more memory). {opt walks} solves a dense linear system and needs the matrix.
+matrix of distances, unless {it:geodesic_options} are given or the platform has no plugin (then the matrix of {help nwgeodesic} is used, which needs much more memory). {opt walks} (and {opt bonpow})
+solves a dense linear system and needs the matrix: it takes about 3 minutes at 5,000 nodes, grows with the cube of the number of nodes, and is refused with error 484 when the estimate is above the
+limit of the suite; option {opt force} runs it anyway.
 
 {pstd}
 Without {opt walks} the time grows with the number of nodes times the number of ties like that of {help nwcloseness}: when the estimated time is more than 2 minutes (about 63,000 nodes with 10 ties per node) the command stops at once with r(484) and

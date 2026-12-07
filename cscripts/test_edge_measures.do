@@ -96,5 +96,22 @@ nwclear
 nwrandom 5000, density(0.002) undirected name(bigp)
 capture nwprestige bigp, type(eigrow) generate(zz) silent
 assert _rc == 484
+* nwkatz with walks / bonpow solves a dense system (190 seconds at 5,000 nodes): refused at once
+capture nwkatz bigp, bonpow generate(zz) alpha(0.01)
+assert _rc == 484
+capture nwkatz bigp, walks generate(zz) alpha(0.01)
+assert _rc == 484
+
+* ---- nwkcensus: a long maxlen on a dense network is refused at once (estimated from the number of walks); force and short lengths run
+nwclear
+matrix K14 = J(14, 14, 1) - I(14)
+nwset, mat(K14) name(k14) undirected
+capture nwkcensus k14, generate(kk) maxlen(13) silent
+assert _rc == 484
+nwkcensus k14, generate(kk) maxlen(4) silent replace
+* complete graph on 14 nodes: 14 * 13 * 12 / 6 = 364 triangles
+nwkcensus k14, generate(kk) maxlen(3) type(cycle) silent replace
+matrix KC = r(count)
+nwx_e_assert_close `=KC[2,1]' 364 1e-9
 
 di "test_edge_measures: all checks passed"

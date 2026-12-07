@@ -92,6 +92,8 @@ program nwkatz
 	local rho = .
 	local __nwkatz_havegeo = 0
 	if "`walks'" != "" {
+		// dense linear system and spectral radius: cubic in the number of nodes (measured: 190 seconds at 5,000 nodes)
+		_nwtimeguard, command(nwkatz) nodes(`nodes') model(power) base(12000) exponent(3) alternative(Use {bf:nwevcent} or {bf:nwpagerank}, or the distance form of nwkatz (without {bf:walks} and {bf:bonpow}), for a large network.) `force'
 		// Genuine walk-counting Katz/Bonacich: x = (I - alpha*A)^-1 * 1,
 		// solved directly (lusolve, not an explicit matrix inverse) -
 		// no nwgeodesic call, no symmetrization, no mutation of the

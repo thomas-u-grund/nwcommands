@@ -21,6 +21,7 @@
 [{opt t:ype}({it:type})
 {opt max:len}(#)
 {opt replace}
+{opt force}
 {opt silent}]
 
 {synoptset 25 tabbed}{...}
@@ -30,6 +31,7 @@
 {synopt:{opt t:ype}({it:type})}{bf:path} (the default) or {bf:cycle}{p_end}
 {synopt:{opt max:len}(#)}longest length to count; default 3 (at least 1 for paths, 2 for cycles; at most 100){p_end}
 {synopt:{opt replace}}replace existing variables{p_end}
+{synopt:{opt force}}run although the estimated time is above the limit{p_end}
 {synopt:{opt silent}}suppress the display of results{p_end}
 {synoptline}
 
@@ -70,7 +72,8 @@ shown. Ties from a node to itself are ignored.
 
 {pstd}
 The number of paths grows quickly with the length and the density of the network: the command lists them one by one, so
-that a long {opt maxlen()} on a large dense network takes very long. Start with the default of 3. For all commands at
+that a long {opt maxlen()} on a large dense network takes very long: a network of 60 nodes with 18 ties per node takes 4 seconds with {opt maxlen(4)}, a minute with {opt maxlen(5)} and about 20 minutes with {opt maxlen(6)}.
+The command estimates the time from the number of walks of each length and stops at once with error 484 when it is more than 2 minutes; option {opt force} runs it anyway. Start with the default of 3. For all commands at
 network sizes of 1,000 to 100,000 nodes see the web page
 {browse "https://nwcommands.org/nwcommands/size-limits/":How large a network can I analyze?}
 
