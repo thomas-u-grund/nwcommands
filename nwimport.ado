@@ -459,7 +459,7 @@ program _nwimport_pajek
 				set obs `size'
 				gen _fromid = _n
 				gen _toid = _n
-				gen _value = 0
+				gen double _value = 0
 				file read importfile line
 				local f_star = strpos(`"`line'"', "*")
 				
@@ -842,7 +842,7 @@ program _nwimport_ucinet
 		drop _all
 		gen _fromid = ""
 		gen _toid = ""
-		gen _value = .
+		gen double _value = .
 		local labs ""
 	
 		file open importfile using `anything', read
@@ -1104,7 +1104,7 @@ program _nwimport_gml
 		drop _all
 		gen _fromid = ""
 		gen _toid = ""
-		gen _value = .
+		gen double _value = .
 		local labs ""
 		local nwmodes ""
 		local __haswt 0
@@ -1259,7 +1259,7 @@ program _nwimport_gefx
 		drop _all
 		gen _fromid = ""
 		gen _toid = ""
-		gen _value = .
+		gen double _value = .
 		local labs ""
 		
 		file open importfile using `anything', read
@@ -1393,6 +1393,9 @@ program _nwimport_edgelist
 		}
 	}
  
+	// insheet keeps a column of values like 0.1 as float: new variables are double while the file is read
+	local __nwi_oldtype = c(type)
+	qui set type double
 	local i = 1
 	while (`excel' == 0 & "`delimiter'" == "" & `success' == 0 & `i' <= `pot_delimiters_length'){
 		local use_delimiter : word `i' of `pot_delimiters'
@@ -1436,6 +1439,7 @@ program _nwimport_edgelist
 		}
 	}
 	
+	qui set type `__nwi_oldtype'
 	if `success' == 0 {
 		global NWIMPORT_error "{it:edgelist} could not be loaded"
 		error 6705
@@ -1631,7 +1635,7 @@ program _nwimpdl_nodelist1
 	set obs `nodes'
 	gen _fromid = ""
 	gen _toid = ""
-	gen _value = .
+	gen double _value = .
 	
 	if "`labelsembedded'" != "" {
 		foreach onenode in `labs' {
