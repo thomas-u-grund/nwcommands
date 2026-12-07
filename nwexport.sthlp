@@ -68,7 +68,8 @@ new network file is saved in the working directory. When no {opt fname} is speci
 {pstd}
 {bf:attributes(}{it:varlist}{bf:)} writes the variables of the data in memory (row {it:i} is node {it:i}) with the nodes: as {cmd:data} elements of the nodes in
 GraphML (with a key of type {cmd:int} for variables stored as byte, int or long, {cmd:double} for other numbers, {cmd:string} for text), as {cmd:attvalue}
-elements in GEXF, as attributes of the node in DOT, and as columns of the {cmd:*Node data} block in VNA. Numbers are written as stored (a date as its number of days, a labelled value as its code): value labels and formats are not written. A missing number is left out (GraphML, GEXF, DOT) or
+elements in GEXF, as attributes of the node in DOT, and as columns of the {cmd:*Node data} block in VNA.
+Numbers are written as stored (a date as its number of days, a labelled value as its code): value labels and formats are not written. A missing number is left out (GraphML, GEXF, DOT) or
 written as {cmd:NA} (VNA). The node labels are the node names; the node itself is identified by its position
 ({cmd:n0}, {cmd:n1}, ... in GraphML, {cmd:0}, {cmd:1}, ... in GEXF), and by its name in DOT and VNA.
 The XML characters {cmd:& < > " '} in names and text are written as character entities.
