@@ -68,4 +68,4 @@ Airline routes between US airports (648 airports, each with its *state*) added u
 
 ---
 
-*nwcommands version 3.50.0, 8 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.51.0, 8 December 2026* ([check your installed version](nwversion))

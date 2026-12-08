@@ -113,4 +113,4 @@ One box (five points) is drawn for every pair of nodes, so memory and time grow 
 
 ---
 
-*nwcommands version 3.49.0, 7 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.51.0, 8 December 2026* ([check your installed version](nwversion))

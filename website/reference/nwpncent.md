@@ -84,4 +84,4 @@ The numbers agree with `xucinet::xpncentrality` (Borgatti, Agneessens and Everet
 
 ---
 
-*nwcommands version 3.44.0, 5 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.51.0, 8 December 2026* ([check your installed version](nwversion))

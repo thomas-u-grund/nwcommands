@@ -151,6 +151,7 @@ complete syntax is in each package's own Stata help (`help nwsaom` etc.).
 - [`nw2clustering`](nw2clustering) --- Clustering coefficient (transitivity) of a two-mode network
 - [`nw2motifs`](nw2motifs) --- Bipartite motifs of a two-mode network
 - [`nw2nested`](nw2nested) --- Nestedness of a two-mode network: NODF and C-score
+- [`nw2level`](nw2level) --- Network-level and level-specific indices of a two-mode network (after R's bipartite::networklevel)
 - [`nwassortativity`](nwassortativity) --- Newman's assortativity coefficient
 - [`nwbalance`](nwbalance) --- Structural balance of a signed network
 - [`nwclustering`](nwclustering) --- Clustering coefficient (transitivity) of a network
@@ -223,6 +224,7 @@ complete syntax is in each package's own Stata help (`help nwsaom` etc.).
 - [`nwplot`](nwplot) --- Plot a network
 - [`nwegoplot`](nwegoplot) --- Draw the ego network of one node, ego in the center
 - [`nwplotmatrix`](nwplotmatrix) --- Plot a network as sociomatrix
+- [`nwplotevents`](nwplotevents) --- Plot the sequence of relational events
 
 ## Programming
 

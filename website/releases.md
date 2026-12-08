@@ -13,7 +13,7 @@ The current version of each package and every release, newest first. Each entry 
 
 | Package | Current version | Released | Release notes | Package page |
 |---|---|---|---|---|
-| **nwcommands** | 3.50.0 | 8 December 2026 | [all releases of nwcommands](https://github.com/thomas-u-grund/nwcommands/releases) | [nwcommands](../nwcommands/) |
+| **nwcommands** | 3.51.0 | 8 December 2026 | [all releases of nwcommands](https://github.com/thomas-u-grund/nwcommands/releases) | [nwcommands](../nwcommands/) |
 | **nwsaom** | 1.11.1 | 6 December 2026 | [all releases of nwsaom](https://github.com/thomas-u-grund/nwsaom/releases) | [nwsaom](../nwsaom/) |
 | **nwergm** | 1.18.1 | 7 December 2026 | [all releases of nwergm](https://github.com/thomas-u-grund/nwergm/releases) | [nwergm](../nwergm/) |
 | **nwdynam** | 1.12.0 | 6 December 2026 | [all releases of nwdynam](https://github.com/thomas-u-grund/nwdynam/releases) | [nwdynam](../nwdynam/) |
@@ -23,6 +23,12 @@ The current version of each package and every release, newest first. Each entry 
 | **nwsbm** | 1.3.0 | 7 December 2026 | [all releases of nwsbm](https://github.com/thomas-u-grund/nwsbm/releases) | [nwsbm](../nwsbm/) |
 
 ## All releases
+
+<a id="nwcommands-3-51-0"></a>
+
+### 8 December 2026: nwcommands 3.51.0
+
+**nwcommands 3.51.0** ([release notes](https://github.com/thomas-u-grund/nwcommands/releases/tag/v3.51.0)): a timeline plot of relational events, bipartite network-level indices, self-loops and layers in `nwplot`, and faster layouts. **Results that change:** `nwtoedge, compress` listed one row per node paired with itself, with a missing value, for every network whose diagonal is stored as missing (networks made by `nwrandom`, `nw2project` and others); `compress` now lists only ties, as its help says. The rows of real ties are unchanged, and a node without any tie keeps its row, because that row is the only record of the node. New: `nwplotevents` plots the event log of an event network as an actor-by-time timeline or an arc diagram (options `order()`, `from()`, `to()`, `top()`, `type`, `arc`); `nw2level` gives the indices of R's `bipartite::networklevel()` for a two-mode network read as a web (connectance, NODF, H2', robustness, niche overlap and many more; equal to `bipartite` 2.24 on five test webs); `nwplot, selfloops` draws the ties of a node to itself as small loops; `nwplot, layers()` draws the ties of further networks (the layers of a multiplex network) on the layout of the first, curved apart. Without these options every picture is unchanged. `nwplot, layout(frucht)` and `layout(stress)` run in compiled code when the plugin of this version is installed (100 nodes in 0.7 seconds, 1,000 in 2.5 seconds for `frucht`; 3,000 nodes in 6 seconds for `stress`, before 55 to 60 seconds) and give the same picture as before. Fixed: `nwcompare` counts the parameters of models under `version 15` and older. The compiled plugin changed: install the package again with `nwinstall, all`.
 
 <a id="nwrem-1-9-0"></a>
 

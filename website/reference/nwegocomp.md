@@ -115,4 +115,4 @@ Borgatti, S.P., Everett, M.G. and Johnson, J.C. (2018). *Analyzing Social Networ
 
 ---
 
-*nwcommands version 3.45.0, 5 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.51.0, 8 December 2026* ([check your installed version](nwversion))
