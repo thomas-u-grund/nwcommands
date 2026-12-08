@@ -188,7 +188,7 @@ export function createExercise(spec) {
     if (!fn) return;
     const next = fn(state, { value, el }, ui);
     // Typing a number or dragging a slider must not rebuild the input under the cursor.
-    if (el.type === 'number') { state = next?.state ?? next; return; }
+    if (el.type === 'number') { state = next?.state ?? next; renderProgress(); return; }
     if (el.type === 'range' && e.type === 'input') {
       state = next?.state ?? next;
       const out = el.closest('label')?.querySelector('output');

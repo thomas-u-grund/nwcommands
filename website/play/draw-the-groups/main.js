@@ -83,7 +83,8 @@ function drawPanel(s) {
   const parts = [brief({
     title: 'Draw the groups',
     text: `<p>${L.NODES.length} students, ${L.EDGES.length} friendships. Which groups of friends do you see?</p>
-      <p>Choose a letter, then click the students who belong to that group (or Tab to a student and press Enter). Click a student again to take them out.</p>`,
+      <p>Choose a letter below, then click the students who belong to that group (or Tab to a student and press Enter). Click a student again to take them out. Hover over a student to see their friends.</p>
+      <p>There is no wrong answer yet: draw what you see, then press <strong>These are my groups</strong>.</p>`,
     goal: 'Put everyone into the groups you see: up to four, A to D.',
   })];
   const used = L.usedLabels(s);
@@ -99,7 +100,7 @@ function drawPanel(s) {
 function comparePanel(s, ui) {
   const parts = [brief({
     title: 'Three ways to find groups',
-    text: '<p>Your letters stay on the students. Switch between three methods that a network analyst would use, and compare.</p>',
+    text: '<p>Your letters stay on the students. Use the <strong>Show</strong> buttons to switch between three methods a network analyst would use. The shaded areas show the groups each method finds.</p><p>Look at all three. Once you have looked at <strong>Communities</strong>, a Next button appears at the bottom.</p>',
   })];
   parts.push(card(segmented({ label: 'Show', options: LENSES, value: s.lens, action: 'lens' })));
   const lens = s.lens;
@@ -118,8 +119,9 @@ function comparePanel(s, ui) {
     const r = Math.min(s.round, rounds.length - 1);
     const last = rounds.length - 1;
     const left = rounds[r].left;
-    parts.push(card(`<h3>Peel away the edges</h3>
+    parts.push(card(`<h3>Peel away the outside</h3>
       <p>Remove everyone with fewer than <strong>k</strong> friends among those still there. Repeat until nobody else drops out. What is left is the <strong>k-core</strong>.</p>
+      <p class="small muted">Choose k, then press <strong>Next ▶</strong> (or Play) to peel one round at a time. Students who are out fade.</p>
       ${segmented({ label: 'k =', options: Array.from({ length: L.MAXCORE + 1 }, (_, i) => [i + 1, String(i + 1)]), value: s.k, action: 'k' })}
       ${last ? stepper({ step: r, last, label: 'Round', playing: ui.playing }) : ''}
       <p class="count"><span class="big">${left.length}</span> of ${L.NODES.length} left${last ? ` · round ${r} of ${last}` : ''}</p>
@@ -130,7 +132,7 @@ function comparePanel(s, ui) {
     const { q } = yourScore(s);
     const same = L.samePartition(L.assignMap(s), BEST_MAP);
     parts.push(card(`<h3>Communities</h3>
-      <p>A community has many ties inside and few to the outside. <em>Modularity</em> scores a grouping: the share of ties inside groups minus the share expected by chance. The search tries to make it as high as possible.</p>
+      <p>A community has many ties inside and few to the outside. <em>Modularity</em> scores a grouping: the share of ties inside groups minus the share expected by chance. Higher is better; 0 is no better than chance. A computer search (Louvain) looks for the grouping with the highest score.</p>
       ${table(['Grouping', 'Groups', 'Modularity'], [
         ['Yours', L.groupsOf(L.assignMap(s)).length, L.fmt3(q)],
         ['Best found (Louvain)', L.BEST.length, L.fmt3(L.BEST_Q)],

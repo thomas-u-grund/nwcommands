@@ -75,12 +75,13 @@ function panel(s, ui) {
       title: 'Who is most important?',
       text: `<p>Fourteen people work for a small firm: the office, three new starters and the depot. A line means two people work together often.</p>
         <p>The boss wants to know who matters most, so that this person hears about changes first.</p>`,
-      goal: 'Click the one person you think is the most important.',
+      goal: 'Click the one person on the board you think is the most important.',
     }));
   }
   if (s.stage === 'pick') {
     parts.push(card(`<h3>Your pick</h3>
       <p class="chips">${s.pick != null ? `<span class="chip">${icon(s.pick)}${nm(s.pick)}</span>` : '<span class="muted">nobody yet: click a person on the board</span>'}</p>
+      ${s.pick == null ? '<p class="small muted">There is no trick: go with your first impression. Hover over or Tab to a person to see who they work with. Click again to change your pick.</p>' : ''}
       ${s.pick != null ? `<p>${nm(s.pick)} works with ${plural(L.neighbours(s.pick).length, 'person', 'people')}. Now four ways of measuring “important”.</p>` : ''}
       ${button('Show me the measures', 'reveal', { primary: true, disabled: s.pick == null })}`));
     return parts.join('');
@@ -117,7 +118,7 @@ function panel(s, ui) {
   parts.push(nameIt('Four measures, four questions', `<p>Most people point at ${nm(L.WINNERS.degree)}, because the most lines meet there. That is one kind of importance. All four measures are called <strong>centrality</strong>; choose the one that matches what you want to know.</p>`, [
     { term: 'Degree centrality', text: `The number of ties. Right when direct contact is what counts: who can pass something on by themselves, who is popular. ${nm(L.WINNERS.degree)} has the most (${val('degree', L.WINNERS.degree)}), but ${bilalNew.length} of them are new starters who know hardly anyone else.` },
     { term: 'Closeness centrality', text: `How near someone is to everyone: the number of others divided by the sum of the steps to all of them. Right when one person should reach the whole group quickly. ${nm(L.WINNERS.closeness)} needs ${L.FARNESS.get(L.WINNERS.closeness)} steps in total to reach all ${L.NODES.length - 1} others, the fewest of anyone.` },
-    { term: 'Betweenness centrality', text: `How often someone lies on the shortest routes between two others. Right for control and brokerage: who can pass on, hold back or filter. Every route between the depot and the office runs through ${nm(L.WINNERS.betweenness)}.` },
+    { term: 'Betweenness centrality', text: `How often someone lies on the shortest routes between two others. Right for control and brokerage: who can pass on, hold back or filter. Every route from the rest of the depot to the office runs through ${nm(L.WINNERS.betweenness)}.` },
     { term: 'Eigenvector centrality', text: `Ties to people who are themselves central count more. Right for status and influence “by association”. All ${L.neighbours(L.WINNERS.eigenvector).length} of ${nm(L.WINNERS.eigenvector)}’s colleagues are in the busy office core.` },
   ]));
   parts.push(card(`<h3>Important for what?</h3><ul>
@@ -162,9 +163,9 @@ list name degree closeness between eigen, noobs`,
 function explainMeasure(key) {
   const w = L.WINNERS[key];
   if (key === 'degree') return `<p class="small">Count the lines: ${nm(w)} has ${val(key, w)}.</p>`;
-  if (key === 'closeness') return `<p class="small">${nm(w)} needs ${L.FARNESS.get(w)} steps in total to reach all ${L.NODES.length - 1} others, fewer than anyone else.</p>`;
-  if (key === 'betweenness') return `<p class="small">${nm(w)} is the only link between the depot and the rest: every shortest route from Ines, Jonas or Noah to the office passes ${nm(w)}.</p>`;
-  return `<p class="small">${nm(w)}’s colleagues are well connected themselves; the new starters around ${nm(L.WINNERS.degree)} are not.</p>`;
+  if (key === 'closeness') return `<p class="small">Add up the steps from ${nm(w)} to each of the ${L.NODES.length - 1} others: ${L.FARNESS.get(w)}, fewer than anyone else. The score is ${L.NODES.length - 1} ÷ ${L.FARNESS.get(w)} = ${val(key, w)}; higher means closer.</p>`;
+  if (key === 'betweenness') return `<p class="small">${nm(w)} is the depot’s only link to the rest: every shortest route from Ines, Jonas or Noah to anyone outside the depot passes ${nm(w)}. The score ${val(key, w)} counts the pairs of people whose shortest route runs through ${nm(w)} (a pair with several equally short routes counts in part).</p>`;
+  return `<p class="small">${nm(w)}’s colleagues are well connected themselves; the new starters around ${nm(L.WINNERS.degree)} are not. The score has no simple unit: only the order matters.</p>`;
 }
 
 function inspector(s, id) {

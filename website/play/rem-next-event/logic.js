@@ -55,7 +55,7 @@ export const MODELS = {
 export const CANDIDATES = [
   { key: 'A', from: 1, to: 2, text: 'Ana writes to Ben again' },
   { key: 'B', from: 2, to: 1, text: 'Ben writes back to Ana' },
-  { key: 'C', from: 3, to: 8, text: 'Cleo answers Hana (the last message)' },
+  { key: 'C', from: 3, to: 8, text: 'Cleo replies to Hana, who wrote the last message' },
   { key: 'D', from: 4, to: 2, text: 'Dan writes to Ben' },
 ];
 export const candidate = (key) => CANDIDATES.find((c) => c.key === key);

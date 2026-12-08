@@ -103,7 +103,7 @@ function panel(s, ui) {
       text: s.stage === 'guess'
         ? `<p>Three networks, A, B and C, each with 16 people and about 30 ties (${list(L.LETTERS.map((l) => `${l}: ${FP[ruleOf(l)].ties}`))}). Each grew by a different rule:</p>
           <dl class="gr-rules">${L.RULE_KEYS.map((r) => `<dt>${L.RULES[r].short}</dt><dd>${L.RULES[r].text}</dd>`).join('')}</dl>`
-        : '<p>Three numbers for each network. The number on a person is how many ties they have; bigger people have more.</p>',
+        : '<p>Three numbers for each network. The number on a person is how many ties they have; bigger people have more. Change your guesses below if you like, then press “Reveal the rules”.</p>',
       goal: s.stage === 'guess' ? 'Which rule made which network?' : 'Do the fingerprints change your mind?',
     }));
     parts.push(card(netSwitch(s)));
@@ -112,12 +112,12 @@ function panel(s, ui) {
         <div class="gr-minis">${L.LETTERS.map((l) => `<figure><figcaption>${l}</figcaption>${degreeChart(ruleOf(l), { small: true })}</figure>`).join('')}</div>
         ${printsTable()}
         <dl class="defs small"><dt>Most ties</dt><dd>The largest number of ties one person has. Is there a hub?</dd>
-          <dt>Friends of friends tied</dt><dd>Of all pairs of people with a contact in common, the share who are tied themselves (closed triangles).</dd>
+          <dt>Friends of friends tied</dt><dd>Take a person and two of their contacts: how often are those two tied as well (a closed triangle)? 0 means never, 1 means always.</dd>
           <dt>Steps between two people</dt><dd>On average, the fewest ties you need to get from one person to another.</dd></dl>`));
     }
     parts.push(card(`<h3>${s.stage === 'guess' ? 'Your guess' : 'Your guess (change it if you like)'}</h3>${guessRows(s)}
       ${s.stage === 'guess'
-        ? `${L.allGuessed(s) ? '' : '<p class="muted small">Choose a rule for each network. Hover over or Tab to a person to see their ties.</p>'}${button('Check the fingerprints', 'toPrints', { primary: true, disabled: !L.allGuessed(s) })}`
+        ? `${L.allGuessed(s) ? '' : '<p class="muted small">Switch between the networks with “Show network” above. Hover over or Tab to a person to see their ties. Then choose one rule per network (each rule once) and press “Check the fingerprints”.</p>'}${button('Check the fingerprints', 'toPrints', { primary: true, disabled: !L.allGuessed(s) })}`
         : button('Reveal the rules', 'reveal', { primary: true, disabled: !L.allGuessed(s) })}`));
     return parts.join('');
   }
@@ -127,7 +127,7 @@ function panel(s, ui) {
     parts.push(`<div class="card brief"><h2 tabindex="-1">The rules</h2>
       ${L.LETTERS.map((l) => `<p>${s.guesses[l] === ruleOf(l) ? '<span class="gr-ok" aria-label="right">✓</span>' : '<span class="gr-miss" aria-label="wrong">✗</span>'} <strong>Network ${l}</strong> grew by <strong>${L.RULES[ruleOf(l)].short}</strong>${s.guesses[l] === ruleOf(l) ? '' : ` (you said ${L.RULES[s.guesses[l]].short})`}.</p>`).join('')}</div>`);
     parts.push(result(`<p><strong>${n2} of 3 right</strong>${n1 !== n2 ? ` after the fingerprints (${n1} of 3 before)` : ''}.</p>
-      <p>The hub gives away “${L.RULES.pref.short}”: one person has ${FP.pref.max} ties. The ring keeps friends of friends together (${f2(FP.smallworld.clustering)} against ${f2(FP.random.clustering)} by chance).</p>`, n2 === 3 ? true : null));
+      <p>The hub gives away “${L.RULES.pref.short}”: one person has ${FP.pref.max} ties. The ring keeps friends of friends together (${f2(FP.smallworld.clustering)} against ${f2(FP.random.clustering)} by chance). Steps between two people do not settle it here: with only 16 people, all three are about 2 steps across. What shortcuts do is make the ring’s paths shorter; watch network C below.</p>`, n2 === 3 ? true : null));
     const rule = ruleOf(s.net);
     const steps = L.replay(rule);
     const st = s.step[s.net] ?? steps.length - 1;

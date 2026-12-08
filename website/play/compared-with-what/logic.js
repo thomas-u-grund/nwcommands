@@ -123,7 +123,9 @@ export function expectedTriangles(m) {
 
 // ---------- game state ----------
 // stage: 'friends' -> 'lunch' -> 'name' -> 'stata'; per network: guess, n (draws), shown (index on the board or null), seen (triangles shown)
-export const GUESSES = [['fewer', 'Random networks usually have fewer: 8 is a lot'], ['same', 'About as many'], ['more', 'Random networks usually have more']];
+/** The guesses; {n} is the observed number of triangles. */
+export const GUESSES = [['fewer', 'Fewer than {n}: so {n} is a lot'], ['same', 'About {n}'], ['more', 'More than {n}: so {n} is not a lot']];
+export const guessText = (key, n) => GUESSES.find(([k]) => k === key)[1].replaceAll('{n}', String(n));
 
 export function initialState() {
   const one = () => ({ guess: null, n: 0, shown: null });

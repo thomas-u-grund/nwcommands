@@ -73,14 +73,14 @@ function replayCard(s, ui) {
   const m = L.FRAMES[s.cls][s.step];
   const w = L.waveOf(s.cls, s.step);
   const where = w != null ? L.WAVES[w] : `Between ${L.WAVES[L.periodOf(s.cls, s.step) - 1]} and ${L.WAVES[L.periodOf(s.cls, s.step)]}`;
-  const what = s.step === 0 ? 'September: the same class as everywhere. Press Play or Next.' : L.describeStep(s.cls, s.step);
+  const what = s.step === 0 ? 'September: the same start for both classes. Press Play, or Next ▶ to go one mini-step at a time.' : L.describeStep(s.cls, s.step);
   return card(`<h3>${c.name}: pupils ${c.how}</h3>
     ${classSwitch(s)}
     ${stepper({ step: s.step, last, label: 'Mini-step', playing: ui.playing })}
     ${waveButtons(s)}
     <p class="newly"><strong>${where}.</strong> ${esc(what)}</p>
     ${meter(m, w != null ? where : `after mini-step ${s.step}`)}
-    ${s.step === last ? result(`<p><strong>June in ${c.name}: ${frac(L.alike(m))} friendships alike.</strong> In September it was ${frac(SEPT)}.</p>`, null) : ''}`);
+    ${s.step === last ? result(`<p><strong>June in ${c.name}: ${frac(L.alike(m))} friendships alike.</strong> In September it was ${frac(SEPT)}.</p>${s.seen.length < 2 ? `<p>Now click <strong>${L.CLASSES[s.cls === 'a' ? 'b' : 'a'].name}</strong> above and play its year.</p>` : ''}`, null) : ''}`);
 }
 
 function guessCard(s) {
@@ -103,7 +103,7 @@ function seeCard(s) {
   const said = Object.fromEntries(L.GUESS_OPTIONS)[s.guess];
   const line = verdict === 'right' ? 'Right: the June picture alone cannot tell you.'
     : verdict === 'lucky' ? 'Class A did choose, so you were right about this class. But the June picture alone could not have told you: Class B looks the same.'
-      : 'Not in Class A. Its pupils chose friends like themselves; Class B became alike, and ends with the same picture.';
+      : 'Not in Class A. Its pupils chose friends like themselves; Class B became alike, and ends with the same picture. So the June picture alone could not have told you.';
   return `${result(`<p>You said: <strong>${esc(said)}</strong>. ${line}</p>
       <p><strong>Both classes:</strong> ${frac(SEPT)} friendships alike in September, ${frac(JUNE.a)} in June.</p>`, verdict === 'wrong' ? false : verdict === 'right' ? true : null)}
     ${card(`<h3>What tells them apart: the changes between the waves</h3>${compareTable()}
@@ -128,7 +128,8 @@ function panel(s, ui) {
   if (s.stage === 'guess') {
     parts.push(brief({
       title: 'Class A in June',
-      text: `<p>By June, ${frac(JUNE.a)} friendships (${L.pct(JUNE.a)}%) join pupils who are alike. Some friendships ended, new ones began, and some pupils joined or left a club.</p>`,
+      text: `<p>By June, ${frac(JUNE.a)} friendships (${L.pct(JUNE.a)}%) join pupils who are alike. Some friendships ended, new ones began, and some pupils joined or left a club.</p>
+        <p class="small">You only have this June picture, not the changes that led to it. Choose one answer, then press “Replay the year”.</p>`,
       goal: 'Guess first: why are friends in this class alike now?',
     }));
     parts.push(guessCard(s));
@@ -138,8 +139,9 @@ function panel(s, ui) {
     parts.push(brief({
       title: 'Replay the year, one mini-step at a time',
       text: `<p>In each mini-step <strong>one</strong> pupil makes <strong>one</strong> small change: names a new friend, drops one, or joins or leaves a club. Nobody changes everything at once.</p>
-        <p>The surveys only see three moments: ${list(L.WAVES)}.</p>`,
-      goal: L.bothSeen(s) ? 'You have seen both classes.' : 'Watch Class A to June, then Class B. They start from the same September.',
+        <p>The surveys only see three moments (the <em>waves</em>): ${list(L.WAVES)}.</p>
+        <p class="small">What to look for: does a pupil name a new friend who is <em>already</em> alike (choosing), or does a pupil join or leave a club to match their friends (becoming alike)?</p>`,
+      goal: L.bothSeen(s) ? 'You have seen both classes.' : 'Watch Class A to June, then switch to Class B (the Class buttons below) and watch it to June. Both start from the same September.',
     }));
     parts.push(replayCard(s, ui));
     if (L.bothSeen(s)) parts.push(card(`<p>Two classes, two different years, and the same June: ${frac(JUNE.a)} and ${frac(JUNE.b)}.</p>${button('Next: compare the two years →', 'toSee', { primary: true })}`, 'explain'));
@@ -158,6 +160,8 @@ function panel(s, ui) {
     { term: 'Selection', text: `Choosing friends who are like you (Class A). In <code>nwsaom</code>: the network effect <code>behsim</code>, a preference for friends with a similar behaviour.` },
     { term: 'Influence', text: `Becoming like your friends (Class B). In <code>nwsaom</code>: the behaviour effect <code>avalt</code>, a pull towards the friends’ average (or <code>avsim</code>).` },
     { term: 'Mini-step', text: 'One actor makes one small change: one tie, or one step in the behaviour. A stochastic actor-oriented model (SAOM) imagines the time between two waves as a long chain of such steps.' },
+    { term: 'Rate', text: 'How often, on average, each pupil gets a chance to change a friendship (network rate) or their club (behaviour rate) between two waves. Stata reports one rate per period.' },
+    { term: 'Evaluation function', text: 'The score a pupil gives each possible change, including no change; higher scores are more likely to be chosen. Its parts are the effects: <code>outdegree</code> (the cost of naming a friend), <code>reciprocity</code> (naming someone who names you), <code>behsim</code>, <code>avalt</code> and so on. Their weights are what the model estimates.' },
     { term: 'Co-evolution', text: 'The network and the behaviour change together, each shaping the other. Here a pupil’s club changed what friendships they chose (A), or the friends changed the club (B).' },
     { term: 'What the model adds', text: `Here the two years were simulated with strengths we chose, so we know the answer. With real data the mini-steps are never seen. The SAOM simulates many possible years between the observed waves and finds the strengths of selection and influence (and how often people get to change) that reproduce the waves, with standard errors.` },
   ]));
@@ -196,7 +200,7 @@ nwsaom, waves(big_b1 big_b2 big_b3) outdegree reciprocity behsim ///
     behavior(club_b1 club_b2 club_b3) linear avalt seed(1)`,
     log: ui.text('data/saom-steps_output.log'),
     browser,
-    followUp: `<p>Predict first: in which class will <code>behsim</code> (selection) be positive, and in which <code>avalt</code> (influence)? Then look at the standard errors. In the run above the signs come out as the classes were made (<code>behsim</code> 3.1 in Class A, <code>avalt</code> 2.6 in Class B), but neither is significant at 5%: 45 pupils and two periods with a dozen club changes each are little data for telling selection from influence. How many more changes would you want? Then fit Class A again <em>without</em> <code>behsim</code>. Does <code>avalt</code> take over some of the work that selection did?</p>`,
+    followUp: `<p>Predict first: in which class will <code>behsim</code> (selection) be positive, and in which <code>avalt</code> (influence)? Then look at the standard errors. In the run above the signs come out as the classes were made (<code>behsim</code> 3.1 in Class A, <code>avalt</code> 2.6 in Class B), but neither is significant at 5%: 45 pupils and two periods with a dozen club changes each are little data for telling selection from influence. The other two, <code>avalt</code> −4.0 in Class A and <code>behsim</code> −0.26 in Class B, are far from significant: read them as “no evidence”, not as effects in the other direction. How many more changes would you want? Then fit Class A again <em>without</em> <code>behsim</code>. Does <code>avalt</code> take over some of the work that selection did?</p>`,
   }).replace('</section>', `${readOn}</section>`));
   return parts.join('');
 }

@@ -87,7 +87,7 @@ function histogram(net, ds) {
       <text x="${ox + (right ? -5 : 5)}" y="22" class="cw-obs-label" text-anchor="${right ? 'end' : 'start'}">real: ${obs}</text>
       <text x="${W / 2}" y="${H - 4}" class="cw-tick">triangles in a random network</text>
     </svg>
-    <figcaption class="small muted">${plural(ds.length, 'random network')}. <span class="cw-key" aria-hidden="true"></span> dark bars: ${obs} triangles or more.</figcaption></figure>`;
+    <figcaption class="small muted">${plural(ds.length, 'random network')}. Each bar: how many random networks had that number of triangles. <span class="cw-key" aria-hidden="true"></span> dark bars: ${obs} triangles or more.</figcaption></figure>`;
 }
 
 function drawCard(s, net) {
@@ -108,12 +108,14 @@ function drawCard(s, net) {
     const g = st.guess;
     out = result(`<p><strong>${num(c.atLeast)} of ${num(c.n)} random networks (${pct(c.share)})</strong> have ${OBS[net]} triangles or more. On average they have ${c.mean.toFixed(1)}.</p>
       <p>${v === 'fewer'
-        ? `So ${OBS[net]} is a lot for ${L.N} people and ${m} ties: chance alone rarely closes that many triangles. Friends of friends become friends.`
-        : `So ${OBS[net]} is not a lot for ${L.N} people and ${m} ties: with this many ties, chance alone closes more triangles than that.`}</p>
-      ${g ? `<p class="pred">You guessed: ${L.GUESSES.find(([k]) => k === g)[1].replace(': 8 is a lot', '').toLowerCase()}. ${g === v ? 'Right.' : 'Not quite.'}</p>` : ''}`, v === 'fewer' ? true : null);
+        ? `So ${OBS[net]} is a lot for ${L.N} people and ${m} ties: chance alone rarely closes that many triangles. A likely reason: friends of friends tend to become friends.`
+        : `So ${OBS[net]} is not a lot for ${L.N} people and ${m} ties: with this many ties, chance alone usually closes more triangles than that.`}</p>
+      ${c.atLeast === 0 ? `<p class="small">None so far does not mean never: draw more and a few will reach ${OBS[net]}. It is rare, not impossible.</p>` : ''}
+      ${g ? `<p class="pred">You guessed “${L.guessText(g, OBS[net])}”. ${g === v ? 'Right.' : 'Not quite.'}</p>` : ''}`, g ? g === v : null);
   }
   return card(`<h3>Draw random networks</h3>
     <p>Each one has the same ${L.N} students and ${m} ties, but every pair of students is equally likely to get one.</p>
+    ${st.n < 100 ? '<p class="muted small"><strong>Draw one</strong> puts a random network on the board: count its amber triangles. Then <strong>Draw to 100</strong> to see the pattern; the answer appears after 100.</p>' : ''}
     ${buttons}${cur}${st.n ? histogram(net, ds) : ''}${out}`);
 }
 
@@ -121,7 +123,7 @@ function guessCard(s, net) {
   const st = s.nets[net];
   const m = L.NETS[net].edges.length;
   return card(`<h3>Your guess</h3>
-    ${choice({ legend: `Scatter ${m} ties at random among the same ${L.N} students. How many triangles would you usually get?`, name: `g-${net}`, options: L.GUESSES.map(([k, t]) => [k, t.replace('8', String(OBS[net]))]), value: st.guess, action: 'guess', disabled: st.n > 0 })}
+    ${choice({ legend: `Scatter ${m} ties at random among the same ${L.N} students. How many triangles would you usually get?`, name: `g-${net}`, options: L.GUESSES.map(([k]) => [k, L.guessText(k, OBS[net])]), value: st.guess, action: 'guess', disabled: st.n > 0 })}
     ${st.guess ? '' : '<p class="muted small">Choose one to start drawing.</p>'}`);
 }
 
@@ -131,7 +133,7 @@ function panel(s, ui) {
     parts.push(brief({
       title: 'Compared with what?',
       text: `<p>Fourteen students. Lines are the ${L.NETS.friends.edges.length} friendships among them. Thick amber lines make <strong>triangles</strong>: three students who are all friends with each other. The number on a student is how many triangles they are part of.</p>
-        <p>There are <strong>${OBS.friends} triangles</strong>. Each foursome where everybody knows everybody holds 4.</p>`,
+        <p>There are <strong>${OBS.friends} triangles</strong>: 4 in each of the two foursomes where everybody is friends with everybody.</p>`,
       goal: `Is ${OBS.friends} triangles a lot?`,
     }));
     parts.push(guessCard(s, 'friends'));
@@ -160,9 +162,9 @@ function panel(s, ui) {
   parts.push(card(segmented({ label: 'Board shows', options: [['friends', 'Friends'], ['lunch', 'Lunch']], value: s.pick, action: 'pick' })));
   parts.push(nameIt('What you just saw', `<p>More ties make more triangles by chance alone: random networks with ${L.NETS.friends.edges.length} ties average ${cf.mean.toFixed(1)} triangles, with ${L.NETS.lunch.edges.length} ties ${cl.mean.toFixed(1)}.</p>`, [
     { term: 'Density', text: `The share of possible ties that exist: ${L.NETS.friends.edges.length} of ${L.PAIRS} (${dens('friends')}) for friends, ${L.NETS.lunch.edges.length} of ${L.PAIRS} (${dens('lunch')}) for lunch.` },
-    { term: 'Null model', text: 'The random networks you compare with. Here: the same number of people and of ties, everything else left to chance.' },
+    { term: 'Null model', text: 'The random networks you compare with. Here: the same number of people and of ties (so the same density), everything else left to chance.' },
     { term: 'CUG test', text: 'A <em>conditional uniform graph</em> test compares a network statistic with many such random networks. In Stata: <code>nwcug</code>.' },
-    { term: 'p-value', text: `The share of random networks with a value at least as extreme: ${pct(cf.share)} for friends (unusual), ${pct(cl.share)} for lunch (ordinary).` },
+    { term: 'p-value', text: `The share of random networks with at least as many triangles as the real one: ${pct(cf.share)} for friends (rare, so unusual), ${pct(cl.share)} for lunch (common, so ordinary). A common rule calls a value unusual when this share is below 5%.` },
     { term: 'Transitivity', text: `The same idea as a share: of all pairs of ties that share a person, how many are closed into a triangle. Friends ${L.transitivity(L.NETS.friends.edges).toFixed(2)}, lunch ${L.transitivity(L.NETS.lunch.edges).toFixed(2)}.` },
   ]));
   if (s.stage === 'name') {

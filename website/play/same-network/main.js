@@ -64,14 +64,16 @@ function panel(s, ui) {
       title: 'Same network?',
       text: `<p>Twelve students are putting on a school show: the choir, the band and the stage crew. A line means two of them are friends.</p>
         <p>You will see two drawings, one after the other.</p>`,
-      goal: s.stage === 'look1' ? 'Drawing 1: who looks the most central? Click that person.' : 'Drawing 2: who looks the most central here? Click that person.',
+      goal: s.stage === 'look1' ? 'Drawing 1: who looks the most central? Click that person on the board.' : 'Drawing 2: who looks the most central here? Click that person on the board.',
     }));
     if (s.stage === 'look1') {
       parts.push(card(`<h3>Drawing 1</h3><p class="chips">${s.pick1 != null ? `<span class="chip">${icon(s.pick1)}${nm(s.pick1)}</span>` : '<span class="muted">nobody yet</span>'}</p>
+        <p class="small muted">Go with your first impression. Click again to change your pick, then press Next.</p>
         ${button('Next: drawing 2 →', 'look2', { primary: true, disabled: s.pick1 == null })}`));
     } else {
       parts.push(card(`<h3>Drawing 2</h3><p>In drawing 1 you chose ${nm(s.pick1)}.</p>
         <p class="chips">${s.pick2 != null ? `<span class="chip">${icon(s.pick2)}${nm(s.pick2)}</span>` : '<span class="muted">nobody yet</span>'}</p>
+        <p class="small muted">Click a person, answer the question below, then press Check. Tip: hover over or Tab to a person to see their friends.</p>
         ${choice({ legend: 'And what are the two drawings?', name: 'same', action: 'same', value: s.same, options: Object.entries(SAME) })}
         ${button('Check', 'check', { primary: true, disabled: s.pick2 == null || !s.same })}`));
     }
@@ -89,7 +91,7 @@ function panel(s, ui) {
   if (s.stage === 'reveal') {
     const right = s.same === 'same';
     parts.push(card(`${result(`<p><strong>The same network.</strong> Drawing 2 turned into drawing 1 without adding or removing a single tie: the same ${L.NODES.length} people and the same ${L.EDGES.length} friendships.</p>
-      <p>You said: ${esc(SAME[s.same].toLowerCase())}. ${right ? 'Right.' : s.same === 'cant' ? 'From two pictures alone that is hard to tell; the list of ties settles it.' : 'Not quite.'}</p>`, right)}
+      <p>You said: ${esc(SAME[s.same].toLowerCase())}. ${right ? 'Right.' : s.same === 'cant' ? 'You can tell: compare who is tied to whom, not where they sit. Every person has the same friends in both drawings.' : 'Not quite: every person has the same friends in both drawings; only the positions changed.'}</p>`, right)}
       <p>In drawing 1, ${nm(C1)} sits in the middle; in drawing 2, ${nm(C2)} does. Both have ${ties(C1)}. ${nm(HUB)} has the most, ${L.DEGREE.get(HUB)}, and sits at the edge in both drawings.</p>
       <p class="small">Your picks: ${nm(s.pick1)} (${ties(s.pick1)}) in drawing 1, ${nm(s.pick2)} (${ties(s.pick2)}) in drawing 2.</p>
       ${segmented({ label: 'Show:', value: s.showing, action: 'show', options: [[1, 'Drawing 1'], [2, 'Drawing 2']] })}`));
@@ -108,7 +110,8 @@ function panel(s, ui) {
       ${result(`<p><strong>The ties have not changed.</strong> ${nm(HUB)} still has ${L.DEGREE.get(HUB)}, everyone else 2 or 3, wherever you put them.</p>`, null)}
       <p><strong>Extra:</strong> untangle it. Can you get the crossings down to 0?</p>
       ${c === 0 ? result('<p><strong>No crossings.</strong> Same network, tidier picture.</p>', true) : ''}
-      <p>${button('Back to drawing 1', 'reset', { arg: 1 })} ${button('Show a drawing without crossings', 'reset', { arg: 3 })}</p>`));
+      <p>${button('Back to drawing 1', 'reset', { arg: 1 })} ${button('Show a drawing without crossings', 'reset', { arg: 3 })}</p>
+      <p class="small muted">There is no score to reach. When you have seen enough, press Next below the table.</p>`));
     parts.push(card(degreeTable('Degree, updated after every move') + button('Next: what is going on? →', 'toName', { primary: true })));
     return parts.join('');
   }

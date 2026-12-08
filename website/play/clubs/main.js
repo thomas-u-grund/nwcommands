@@ -76,7 +76,7 @@ function clubButtons(s) {
 }
 
 function lastLine(s) {
-  if (s.lastClub == null) return s.projected.length ? '' : '<p class="muted">Click a club on the board (a square) or below.</p>';
+  if (s.lastClub == null) return s.projected.length ? '' : '<p class="muted">Click a club: a button above or a square on the board. Its members light up and get tied to each other.</p>';
   const before = s.projected.filter((c) => c !== s.lastClub);
   const a = L.addedBy(before, s.lastClub);
   return `<p class="newly"><strong>${nm(s.lastClub)}</strong>: ${plural(L.MEMBERS[s.lastClub].length, 'member')}, so ${plural(a.pairs, 'pair')} of members. ${plural(a.fresh, 'new tie')}${a.stronger ? `, ${a.stronger} ${a.stronger === 1 ? 'tie gets' : 'ties get'} stronger` : ''}.</p>`;
@@ -85,21 +85,19 @@ function lastLine(s) {
 function seeCards(s) {
   const out = [];
   const g = s.guess;
-  out.push(result(`<p><strong>${L.TIES} of the ${L.STUDENT_PAIRS} pairs of students are tied.</strong> The ${L.CLUBS.length} clubs have only ${L.AFFILIATIONS.length} memberships between them, but the Choir alone, with 6 members, ties ${L.CHOIR_TIES} pairs.</p>
+  out.push(result(`<p><strong>${L.TIES} of the ${L.STUDENT_PAIRS} pairs of students are tied.</strong> The ${L.CLUBS.length} clubs have only ${L.AFFILIATIONS.length} memberships between them, but a club ties every pair of its members: the Choir alone, with 6 members, ties 6 × 5 / 2 = ${L.CHOIR_TIES} pairs.</p>
     ${g != null ? `<p class="pred">You guessed <strong>${g}</strong>; ${g === L.TIES ? 'spot on.' : `it is <strong>${L.TIES}</strong>.`}</p>` : ''}`, g == null ? null : Math.abs(g - L.TIES) <= 2));
-  if (s.pairGuess) {
-    out.push(card(`<p class="pred">${PAIR} never met, yet they share ${SV} clubs: theirs is the strongest tie of all (${SV}). You guessed: ${PAIR_GUESS[s.pairGuess].toLowerCase()}. ${s.pairGuess === 'strong' ? 'Right.' : 'Not quite.'}</p>`));
-  } else {
-    out.push(card(`<p>${PAIR} never met, yet they share ${SV} clubs: theirs is the strongest tie of all (${SV}).</p>`));
-  }
+  const pairWhy = `${PAIR} never met, yet they share ${SV} clubs, more than any other pair: theirs is the strongest tie of all (${SV}). A projection only asks who shares a club, not who knows whom.`;
+  out.push(card(`<p>${pairWhy}</p>${s.pairGuess ? `<p class="pred">You guessed “${PAIR_GUESS[s.pairGuess]}”. ${s.pairGuess === 'strong' ? 'Right.' : 'Not quite.'}</p>` : ''}`));
   const { deg, str } = L.degrees(L.FULL);
   const rows = L.STUDENT_IDS.slice().sort((a, b) => deg.get(b) - deg.get(a) || str.get(b) - str.get(a) || a - b)
     .map((id) => [nm(id), L.clubsOf(id).map(nm).join(', '), deg.get(id), str.get(id)]);
   out.push(card(`<h3>Count the ties, or weigh them?</h3>
     ${segmented({ label: 'Lines show', options: [['valued', 'shared clubs'], ['binary', 'just a tie']], value: s.mode, action: 'mode' })}
-    <p>${s.mode === 'binary' ? `Every tie looks the same now. ${nm(BEN)} (Choir only) has as many ties as ${nm(SB)}, who is in three clubs: ${L.DEG.get(BEN)} each.` : `With the values, the tie ${PAIR} (${SV}) stands out, and ${nm(SB)} adds up to ${L.STR.get(SB)} shared clubs against ${nm(BEN)}'s ${L.STR.get(BEN)}.`}</p>
+    <p class="muted small">Switch between the two views and watch the lines on the board.</p>
+    <p>${s.mode === 'binary' ? `Every tie looks the same now. ${nm(BEN)} (Choir only) has as many ties as ${nm(SB)}, who is in three clubs: ${L.DEG.get(BEN)} each.` : `With the values, the tie ${PAIR} (${SV}) stands out. ${nm(SB)} and ${nm(BEN)} both have ${L.DEG.get(BEN)} ties, but ${nm(SB)}'s tie values add up to ${L.STR.get(SB)}, ${nm(BEN)}'s to ${L.STR.get(BEN)}.`}</p>
     ${table(['Student', 'Clubs', 'Ties', 'Sum of values'], rows, 'In the student network')}
-    <p class="muted small">Click the Choir again to take it out: ${L.WITHOUT_CHOIR} ties are left.</p>
+    <p class="muted small">Try it: click the Choir again to take it out. Only ${L.WITHOUT_CHOIR} ties are left. Click it once more to put it back.</p>
     ${button('Next: what is going on? →', 'toName', { primary: true })}`, 'explain'));
   return out.join('');
 }
@@ -116,18 +114,20 @@ function panel(s, ui) {
   }
   if (s.stage === 'guess') {
     parts.push(card(`<h3>Your guesses</h3>
-      ${numberGuess({ label: `How many of the ${L.STUDENT_PAIRS} pairs of students will be tied?`, min: 0, max: L.STUDENT_PAIRS, value: s.guess, action: 'guess' })}
+      <p class="muted small">Type a number and pick an answer. There is no penalty for a wrong guess.</p>
+      ${numberGuess({ label: `${L.STUDENTS.length} students make ${L.STUDENT_PAIRS} possible pairs. How many pairs will be tied?`, min: 0, max: L.STUDENT_PAIRS, value: s.guess, action: 'guess' })}
       ${choice({ legend: `${PAIR} never met. Will they be tied?`, name: 'pg', action: 'pairGuess', value: s.pairGuess, options: Object.entries(PAIR_GUESS) })}
-      ${button('Try it: project the clubs →', 'start', { primary: true })}`));
+      ${button('Try it: turn the clubs into ties →', 'start', { primary: true })}`));
     return parts.join('');
   }
   if (s.stage === 'try') {
     const ties = L.currentTies(s);
     parts.push(card(`<h3>Project the clubs, one by one</h3>
-      <p>Each club ties all its members to each other. A pair that shares a second club gets a stronger tie (the number on the line).</p>
+      <p>Click the clubs one at a time. Each club ties all its members to each other. A pair that shares a second club gets a stronger tie (the number on the line). This is called <em>projecting</em> the club onto the students.</p>
       ${clubButtons(s)}
       <p class="count"><span class="big">${ties.size}</span> of ${L.STUDENT_PAIRS} pairs tied · ${plural(s.projected.length, 'club')} of ${L.CLUBS.length}</p>
-      ${lastLine(s)}`));
+      ${lastLine(s)}
+      ${s.done ? '' : `<p class="muted small">Add all ${L.CLUBS.length} clubs to see the result.</p>`}`));
     if (s.done) parts.push(seeCards(s));
     return parts.join('');
   }
