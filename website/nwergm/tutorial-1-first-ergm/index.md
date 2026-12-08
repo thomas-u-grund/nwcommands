@@ -57,10 +57,6 @@ fixed — the same logic as a logistic regression coefficient, because a dyad-in
 Every `nwergm` model needs an `edges` term — it plays the role of the intercept, and by itself
 gives a model where every potential tie is equally likely:
 
-(The terms are written here as options, `nwergm net, edges nodecov(wealth)`. The same model can be written as one
-R-style termlist, `nwergm net, structural(edges nodecov(wealth))`, which is what [Tutorial 2](../tutorial-2-terms/)
-recommends and uses; both give the same fit.)
-
 ```stata
 . nwwebuse florentine, nwclear
 ```

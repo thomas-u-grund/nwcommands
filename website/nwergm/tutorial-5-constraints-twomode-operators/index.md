@@ -7,9 +7,6 @@ description: "Restrict the sample space with constraints(), model two-mode (bipa
 
 # Tutorial 5: Constraints, two-mode networks and operators
 
-> **Display of the tables.** The coefficient tables on this page were produced before `nwergm` 1.8.0. From 1.8.0 on, a table prints the full term names and leaves out the confidence-interval columns when `linesize` is below 100; the option `ci` brings the intervals back (the names are then cut as before), and `noci` leaves them out. The numbers are the same.
-
-
 **Goal.** Three tools beyond the basic model: **constraints** that restrict the networks the model is
 defined on, **two-mode** terms for networks between two kinds of nodes (people and clubs), and
 **operators** that evaluate terms on a derived network.
@@ -20,7 +17,7 @@ defined on, **two-mode** terms for networks between two kinds of nodes (people a
 
 **Data.** The Florentine marriage network and the Lazega friendship network (both shipped with
 `nwcommands`), and a small two-mode network of 30 people and 12 clubs that is **simulated** in the
-script (so that you can recreate it exactly; it is not a real data set). Run with `nwergm` 1.6.0 and the core 3.22.0; the
+script (so that you can recreate it exactly; it is not a real data set). Run with `nwergm` 1.19.0 and the core 3.52.3; the
 script and log are in [example.do](example.do) and [example.log](example.log).
 Output is shortened to the coefficient table and the log-likelihood line.
 
