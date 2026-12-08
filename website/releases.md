@@ -13,9 +13,9 @@ The current version of each package and every release, newest first. Each entry 
 
 | Package | Current version | Released | Release notes | Package page |
 |---|---|---|---|---|
-| **nwcommands** | 3.52.3 | 8 December 2026 | [all releases of nwcommands](https://github.com/thomas-u-grund/nwcommands/releases) | [nwcommands](../nwcommands/) |
+| **nwcommands** | 3.52.4 | 8 December 2026 | [all releases of nwcommands](https://github.com/thomas-u-grund/nwcommands/releases) | [nwcommands](../nwcommands/) |
 | **nwsaom** | 1.11.3 | 8 December 2026 | [all releases of nwsaom](https://github.com/thomas-u-grund/nwsaom/releases) | [nwsaom](../nwsaom/) |
-| **nwergm** | 1.19.0 | 8 December 2026 | [all releases of nwergm](https://github.com/thomas-u-grund/nwergm/releases) | [nwergm](../nwergm/) |
+| **nwergm** | 1.20.0 | 8 December 2026 | [all releases of nwergm](https://github.com/thomas-u-grund/nwergm/releases) | [nwergm](../nwergm/) |
 | **nwdynam** | 1.12.2 | 8 December 2026 | [all releases of nwdynam](https://github.com/thomas-u-grund/nwdynam/releases) | [nwdynam](../nwdynam/) |
 | **nwrem** | 1.9.2 | 8 December 2026 | [all releases of nwrem](https://github.com/thomas-u-grund/nwrem/releases) | [nwrem](../nwrem/) |
 | **nwalaam** | 1.5.1 | 8 December 2026 | [all releases of nwalaam](https://github.com/thomas-u-grund/nwalaam/releases) | [nwalaam](../nwalaam/) |
@@ -23,6 +23,13 @@ The current version of each package and every release, newest first. Each entry 
 | **nwsbm** | 1.3.1 | 8 December 2026 | [all releases of nwsbm](https://github.com/thomas-u-grund/nwsbm/releases) | [nwsbm](../nwsbm/) |
 
 ## All releases
+
+<a id="nwcommands-3-52-4"></a>
+<a id="nwergm-1-20-0"></a>
+
+### 8 December 2026: nwcommands 3.52.4 and nwergm 1.20.0
+
+**nwergm 1.20.0** ([release notes](https://github.com/thomas-u-grund/nwergm/releases/tag/v1.20.0)), **nwcommands 3.52.4** ([release notes](https://github.com/thomas-u-grund/nwcommands/releases/tag/v3.52.4)). Plain options are the way to write a model: every term works as an option in nwergm and its subcommands, and the dialog takes any term. **Results that change:** `structural(mutual)` now equals the option `mutual` (same coefficient order and, in models where mutual is the only dyad-dependent term, the exact log-likelihood). The nwergm tutorials and the terms page use the option syntax.
 
 <a id="nwcommands-3-52-3"></a>
 <a id="nwergm-1-19-0"></a>

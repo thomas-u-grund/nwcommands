@@ -10,7 +10,7 @@ permalink: /whats-new/
 
 The features added in the last releases, grouped by what you can do with them. Each entry names the command and the R package whose results it matches. Every release, with the fixes and the results that change, is on the [Release notes](../releases/) page. To see which version you have and whether there is a newer one, type `nwupdate` in Stata ([help page](../reference/nwupdate)).
 
-Last updated 8 December 2026 (nwcommands 3.52.3, nwlsm 1.2.0 and nwrem 1.9.0; the other model packages as released on 6 and 7 December, nwsbm 1.3.0 on 7 December).
+Last updated 8 December 2026 (nwcommands 3.52.4, nwlsm 1.2.0 and nwrem 1.9.0; the other model packages as released on 6 and 7 December, nwsbm 1.3.0 on 7 December).
 
 ## New in the core, version 3.52 (8 December 2026)
 
