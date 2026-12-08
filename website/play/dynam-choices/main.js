@@ -13,6 +13,7 @@ const choiceOf = (id) => L.CHOICE.find((r) => r.id === id);
 const TOPC = L.top(L.CHOICE);
 const T = L.THETA;
 const n = L.NODES.length;
+const received = (id) => L.EVENTS.filter(([, b]) => b === id).length;
 
 function chip(id) {
   return `<span class="chip">${groupIcon(L.GROUPS[L.NODES[id - 1].group])}${nm(id)}</span>`;
@@ -84,8 +85,9 @@ function panel(s, ui) {
     parts.push(brief({
       title: 'The 41st message',
       text: `<p>Ten colleagues in a small company. Over two days they sent ${L.EVENTS.length} messages. An arrow from A to B means A has written to B at least once. Shapes show the teams.</p>
-        <p>Almost everyone writes to ${nm(POP)}, the team lead: ${L.indeg(POP)} different people have.</p>`,
-      goal: 'Guess first: who sends the next message? Click a person.',
+        <p>Almost everyone writes to ${nm(POP)}, the team lead: ${L.indeg(POP)} different people have.</p>
+        <p class="small">Hint: hover over or tap a person to see whom they have written to and who has written to them. The messages are listed below.</p>`,
+      goal: 'Guess first: who sends the next message? Click a person on the board, then press the button.',
     }));
     parts.push(card(`<h3>Your guess</h3><p class="chips">${s.rateGuess ? chip(s.rateGuess) : '<span class="muted">nobody yet: click a person on the board</span>'}</p>
       ${button('Show who is likely to write →', 'showRate', { primary: true, disabled: !s.rateGuess })}`));
@@ -97,14 +99,17 @@ function panel(s, ui) {
     const popR = L.rankOf(L.RATE, POP);
     parts.push(brief({
       title: 'Decision 1: who acts?',
-      text: `<p>Who writes next depends on the writer: people who have written to many different colleagues tend to write again.</p>`,
+      text: `<p>A model gives every person a chance of writing next. The chances are now under the names on the board; together they make 100%.</p>
+        <p>Here the chance grows with the number of different colleagues someone has written to, and only a little with how many have written to them. These weights are example values; step 6 shows what Stata estimates from these messages.</p>`,
     }));
     parts.push(result(`<p>You picked ${nm(s.rateGuess)}: ${pc(g.p)}, number ${rank} of ${n}. ${s.rateGuess === S ? 'Spot on.' : ''}</p>
       <p><strong>Most likely: ${nm(S)}, ${pc(rateOf(S).p)}.</strong> ${nm(S)} has written to ${rateOf(S).outdeg} different people, more than anyone.
-      ${nm(POP)} gets mail from ${rateOf(POP).indeg} people but has written to only ${rateOf(POP).outdeg}: ${pc(rateOf(POP).p)}, ${popR === n ? 'the least likely of all' : `number ${popR} of ${n}`}.</p>`, s.rateGuess === S));
+      ${nm(POP)} gets mail from ${rateOf(POP).indeg} people but has written to only ${rateOf(POP).outdeg}: ${pc(rateOf(POP).p)}, ${popR === n ? 'the least likely of all' : `number ${popR} of ${n}`}.</p>
+      <p>Nobody is a sure thing: even ${nm(S)} has less than one chance in five. The model says who is <em>more likely</em> to write, not who will.</p>`, s.rateGuess === S));
     parts.push(card(`<details><summary>How the chances are computed</summary>${rateTableHtml()}</details>`));
     parts.push(card(`<h3>Decision 2: whom do they choose?</h3>
-      <p>Say ${nm(S)} writes the next message. Whom to?</p>
+      <p>Say ${nm(S)} writes the next message. Whom to? Click a person on the board (not ${nm(S)}), then press the button.</p>
+      <p class="small">Green arrows: whom ${nm(S)} has written to before. Hover over ${nm(S)} to see who has written to him.</p>
       <p class="chips">${s.choiceGuess ? chip(s.choiceGuess) : '<span class="muted">click a person on the board</span>'}</p>
       ${button(`Show whom ${nm(S)} is likely to choose →`, 'showChoice', { primary: true, disabled: !s.choiceGuess })}`, 'explain'));
     parts.push(logCard());
@@ -117,8 +122,8 @@ function panel(s, ui) {
       text: `<p>Now the reasons are about the person being chosen, seen from ${nm(S)}: has he written to them before, have they written to him, and how many people write to them.</p>`,
     }));
     parts.push(result(`<p>You picked ${nm(s.choiceGuess)}: ${pc(g.p)}, number ${rank} of ${n - 1}. ${s.choiceGuess === TOPC.id ? 'Spot on.' : ''}</p>
-      <p><strong>Most likely: ${nm(TOPC.id)}, ${pc(TOPC.p)}.</strong> ${nm(TOPC.id)} wrote to ${nm(S)} (message ${L.EVENTS.findIndex(([a, b]) => a === TOPC.id && b === S) + 1}) and has had no reply: answering counts for more than writing to someone again.
-      ${nm(POP)}, the most popular, gets only ${pc(choiceOf(POP).p)}: ${nm(S)} has never written to ${nm(POP)}.</p>`, s.choiceGuess === TOPC.id));
+      <p><strong>Most likely: ${nm(TOPC.id)}, ${pc(TOPC.p)}.</strong> ${nm(TOPC.id)} wrote to ${nm(S)} (message ${L.EVENTS.findIndex(([a, b]) => a === TOPC.id && b === S) + 1}) and has had no reply. With these example values, replying (${T.choice.recip}) counts for more than writing to someone again (${T.choice.inertia}).
+      ${nm(POP)}, the most popular, gets only ${pc(choiceOf(POP).p)}: ${nm(S)} and ${nm(POP)} have never written to each other, and each person writing to ${nm(POP)} adds only ${T.choice.indeg}.</p>`, s.choiceGuess === TOPC.id));
     const who = s.explore;
     parts.push(card(`<h3>${who === S ? `If ${nm(S)} writes` : `If ${nm(who)} writes instead`}</h3>
       ${choiceTableHtml(who)}
@@ -130,7 +135,7 @@ function panel(s, ui) {
   // name + stata
   const ben = L.sent(S, 2);
   parts.push(`<div class="card brief"><h2 tabindex="-1">Two decisions per event</h2>
-    <p>Every message answers two questions: who acts, and whom they choose. The person most often chosen can be the one least likely to act.</p></div>`);
+    <p>Every message answers two questions: who acts, and whom they choose. The person most often chosen can be the one least likely to act: ${nm(POP)} received ${received(POP)} of the ${L.EVENTS.length} messages and sent ${plural(L.messagesBy(POP), 'message')}.</p></div>`);
   parts.push(nameIt('What you just saw', `<p>${nm(POP)} receives the most and writes the least. ${nm(S)} writes the most, and his most likely choice is the colleague waiting for a reply.</p>`, [
     { term: 'Relational event', text: 'One act from one actor to another at a known moment: here a message. The data are a list of events in time order.' },
     { term: 'Dynamic network actor model (DyNAM)', text: 'Splits each event into two sub-models, given everything that happened before.' },
@@ -145,6 +150,11 @@ function panel(s, ui) {
   }
   const browser = `${table(['Person', 'Written to', 'Heard from', 'Writes next'], L.RATE.map((r) => [nm(r.id), r.outdeg, r.indeg, r.p.toFixed(3)]), 'Rate, with the example values 0.30 (outdeg) and 0.03 (indeg)')}
     ${table(['Person', 'inertia', 'recip', 'indeg', `Chosen by ${nm(S)}`], L.CHOICE.map((r) => [nm(r.id), r.inertia, r.recip, r.indeg, r.p.toFixed(3)]), 'Choice, with the example values 1.76, 2.92 and 0.11')}`;
+  parts.push(card(`<h3>Example values and estimates</h3>
+    <p>The browser used example values. Fitted to these ${L.EVENTS.length} messages, <code>nwdynam</code> gives different numbers (see the Stata output below):</p>
+    <ul><li>Choice: <code>recip</code> 1.40 is clearly positive (replies are likely) and <code>indeg</code> 0.19 just so; <code>inertia</code> 0.30 cannot be told apart from zero (p = 0.49).</li>
+    <li>Rate: <code>indeg</code> −0.47 is negative: people who hear from many write less, like ${nm(POP)}. <code>outdeg</code> −0.19 cannot be told apart from zero (p = 0.36).</li></ul>
+    <p class="small">${L.EVENTS.length} messages are few. Read the standard error and p-value before calling something an effect.</p>`));
   const readOn = `<h4>Read on</h4><ul>
     <li><a href="${READ}#the-choice-sub-model" target="_blank" rel="noopener">nwdynam Tutorial 1: A first DyNAM</a> <span class="muted small">the choice and the rate sub-model on 631 company emails</span></li>
     <li><a href="https://nwcommands.org/nwdynam/tutorial-2-effects/" target="_blank" rel="noopener">nwdynam Tutorial 2: Effects</a> <span class="muted small">covariates such as same team, closure, recency</span></li>

@@ -122,17 +122,18 @@ function panel(s, ui) {
       goal: `At the fewest, how many handshakes from ${nm(A)} to ${nm(R)}?`,
     }));
     if (!s.revealed) {
-      parts.push(card(`${numberGuess({ label: 'Your guess: number of handshakes', min: 1, max: 13, value: s.guess, action: 'guess' })}
+      parts.push(card(`<p class="small muted">Follow the lines on the board from ${nm(A)} (far left) to ${nm(R)} (far right) and count the lines along the way. Hover over a person to see whom they know. Type your number, then press the button.</p>
+        ${numberGuess({ label: 'Your guess: number of handshakes', min: 1, max: 13, value: s.guess, action: 'guess' })}
         ${button('Show the shortest path', 'reveal', { primary: true })}`));
       return parts.join('');
     }
     const d = L.distance(A, R);
     const middle = L.distance(A, 4) + L.distance(4, 7) + L.distance(7, R); // Ava -> Dev -> Gil -> Ruth
     parts.push(card(`${result(`<p><strong>${hs(d)}: ${L.shortestPaths(A, R)[0].map(nm).join(' → ')}.</strong></p>
-      <p>Through the middle of town it takes ${middle}. Kit and Lou know each other from work, and that one long tie cuts the trip short.</p>
+      <p>Through the middle of town it takes ${middle}, over the top ${L.distance(A, 13) + L.distance(13, R)}. Kit and Lou know each other from work, and that one long tie along the bottom cuts the trip short.</p>
       ${guessLine(s.guess, d)}`, s.guess != null && s.guess !== '' ? Number(s.guess) === d : null)}`));
     if (s.pair.join() !== `${A},${R}`) parts.push(pairCard(s));
-    else parts.push(card(`<h3>Other pairs</h3><p>Click two people on the board to see how far apart they are. Try ${nm(PAIR_HINT[0])} and ${nm(PAIR_HINT[1])}: they look close.</p>`));
+    else parts.push(card(`<h3>Other pairs</h3><p>Click two people on the board, one after the other, to see how far apart they are. Try ${nm(PAIR_HINT[0])} and ${nm(PAIR_HINT[1])}: they look close.</p>`));
     parts.push(card(`<h3>Now with one-way ties</h3><p>So far a tie works both ways. What if it does not?</p>${button('Next: one-way messages →', 'toReach', { primary: true })}`, 'explain'));
     return parts.join('');
   }
@@ -145,7 +146,8 @@ function panel(s, ui) {
       goal: `Can ${nm(R)} get a message back to ${nm(A)}?`,
     }));
     if (!s.answered) {
-      parts.push(card(`${choice({ legend: 'Your guess', name: 'rg', action: 'reachGuess', value: s.reachGuess, options: [
+      parts.push(card(`<p class="small muted">Start at ${nm(R)} and follow the arrows in the direction they point. Hover over a person to see whom they write to. Choose an answer, then press Check.</p>
+        ${choice({ legend: 'Your guess', name: 'rg', action: 'reachGuess', value: s.reachGuess, options: [
         ['same', `Yes, in ${steps(L.distance(A, R, 'out'))}, the same way back`], ['longer', 'Yes, but by a longer way'], ['no', 'No, not at all']] })}
         ${button('Check', 'answer', { primary: true, disabled: !s.reachGuess })}`));
       return parts.join('');
@@ -158,12 +160,12 @@ function panel(s, ui) {
     const f = s.focus;
     const set = s.mode === 'out' ? L.reachSet(f) : L.reachedBySet(f);
     parts.push(card(`<h3>Who reaches whom?</h3>
-      <p class="muted small">Click anyone on the board.</p>
+      <p class="muted small">Click anyone on the board to see whom they can reach along the arrows; switch to see who can reach them.</p>
       ${segmented({ label: 'Show:', value: s.mode, action: 'mode', options: [['out', `Who ${esc(L.nameOf(f))} can reach`], ['in', `Who can reach ${esc(L.nameOf(f))}`]] })}
       <p class="count"><span class="big">${set.length}</span> of ${L.NODES.length - 1} ${s.mode === 'out' ? `can be reached from ${nm(f)}` : `can reach ${nm(f)}`}</p>
       <p class="small">${set.length < L.NODES.length - 1 ? `Not: ${list(L.IDS.filter((id) => id !== f && !set.includes(id)).map(nm))}.` : 'Everyone.'}
       ${nm(f)} can reach ${L.reachSet(f).length}; ${L.reachedBySet(f).length} can reach ${nm(f)}.</p>`));
-    parts.push(card(`<p>With ties that work both ways, every one of the ${L.ALL_PAIRS} ordered pairs (who → whom) is connected. With one-way ties only ${L.REACH_PAIRS} are.</p>
+    parts.push(card(`<p>With ties that work both ways, every one of the ${L.ALL_PAIRS} ordered pairs (who → whom; Ava → Ruth and Ruth → Ava count separately) is connected. With one-way ties only ${L.REACH_PAIRS} are.</p>
       ${button('Next: one person’s own network →', 'toEgo', { primary: true })}`, 'explain'));
     return parts.join('');
   }
@@ -171,16 +173,17 @@ function panel(s, ui) {
   if (s.stage === 'ego') {
     parts.push(brief({
       title: 'One person’s own network',
-      text: '<p>Back to ties that work both ways. Click a person: the board then shows only that person, the people they know, and the ties among those people.</p>',
+      text: '<p>Back to ties that work both ways. Click a person: the board then shows only that person, the people they know, and the ties among those people. Click other people to compare.</p>',
       goal: 'Find the person whose contacts all know each other.',
     }));
     if (s.ego != null) {
       const e = L.ego(s.ego);
-      const dens = e.density == null ? 'no pairs to compare' : `${e.ties.length} of ${e.possible} possible, density ${e.density.toFixed(2)}`;
+      const dens = e.density == null ? 'no pairs to compare' : `${e.ties.length} of ${e.possible} possible pairs, density ${e.ties.length} ÷ ${e.possible} = ${e.density.toFixed(2)}`;
       parts.push(card(`<h3>${icon(s.ego)} ${nm(s.ego)}</h3>
         <p>${nm(s.ego)} knows <strong>${e.size}</strong>: ${list(e.alters.map(nm))}.</p>
         <p>Ties among them (thick, green): <strong>${dens}</strong>.</p>
-        ${e.density === 1 ? result(`<p><strong>Found it.</strong> Everyone ${nm(s.ego)} knows also knows each other.</p>`, true) : ''}
+        ${e.density === 1 ? result(`<p><strong>Found it.</strong> Everyone ${nm(s.ego)} knows also knows each other: density 1.</p>`, true)
+    : s.egoSeen.length >= 4 && !s.egoSeen.some((id) => L.ego(id).density === 1) ? '<p class="small muted">Hint: with only a few contacts it is easier for all of them to know each other. Try the West End.</p>' : ''}
         ${button('Show everyone again', 'egoClear')}`));
     } else parts.push(card('<p class="muted">Click a person on the board.</p>'));
     parts.push(card(button('Next: what is going on? →', 'toName', { primary: true })));

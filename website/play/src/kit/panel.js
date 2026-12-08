@@ -32,7 +32,7 @@ export function button(label, action, { arg, key, primary = false, disabled = fa
  */
 export function choice({ legend, name, options, value, action, disabled = false }) {
   return `<fieldset${disabled ? ' disabled' : ''}><legend>${legend}</legend>${options.map(([v, t]) =>
-    `<label class="opt"><input type="radio" name="${name}" value="${esc(v)}" data-action="${action}" data-key="${name}-${esc(v)}" ${String(value) === String(v) ? 'checked' : ''}> ${t}</label>`).join('')}</fieldset>`;
+    `<label class="opt"><input type="radio" name="${name}" value="${esc(v)}" data-action="${action}" data-key="${name}-${esc(v)}" ${String(value) === String(v) ? 'checked' : ''}> <span>${t}</span></label>`).join('')}</fieldset>`;
 }
 
 /** A number guess. The app calls the action with { value } on every input. */

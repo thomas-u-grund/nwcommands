@@ -64,7 +64,12 @@ function drawCard(s, model) {
 
 function guessLine(s) {
   const txt = { contagion: 'yes, smoking spreads between friends', chance: 'no, it could easily be chance', cannot: 'not from this picture alone' }[s.guess];
-  return `<p class="pred">You said: ${txt}. ${s.guess === 'cannot' ? 'Right.' : 'Not quite.'}</p>`;
+  const why = {
+    contagion: 'Not quite: the job alone, with nobody copying anybody, gives as many ties between smokers.',
+    chance: `Not quite: with smokers placed at random, ${OBS} or more such ties happen in only ${in100(L.atLeast(DIST.random, OBS))} classes.`,
+    cannot: 'Right.',
+  }[s.guess];
+  return `<p class="pred">You said: ${txt}. ${why}</p>`;
 }
 
 function panel(s, ui) {
@@ -73,8 +78,9 @@ function panel(s, ui) {
     parts.push(brief({
       title: 'Catching it from friends?',
       text: `<p>Sixteen students in one class. Lines are friendships. ${L.K} of them smoke (dark, marked S).</p>
-        <p><strong>${OBS} of the ${L.EDGES.length} friendships join two smokers</strong> (thick amber lines). Smokers seem to stick together.</p>`,
-      goal: 'Does this show that smoking spreads from friend to friend?',
+        <p><strong>${OBS} of the ${L.EDGES.length} friendships join two smokers</strong> (thick amber lines). Smokers seem to stick together.</p>
+        <p class="small">“Spreads” means: a student starts smoking <em>because</em> a friend smokes.</p>`,
+      goal: 'Does this show that smoking spreads from friend to friend? Choose an answer, then press “Test it”.',
     }));
     parts.push(card(`${choice({ legend: 'Your answer', name: 'g', action: 'guess', value: s.guess, options: [
       ['contagion', 'Yes: so many ties between smokers means smoking spreads between friends.'],
@@ -87,7 +93,8 @@ function panel(s, ui) {
   if (s.stage === 'random') {
     parts.push(brief({
       title: 'Take friends out of it: chance',
-      text: `<p>Keep ${L.K} smokers, but place them at random in the class. Nobody copies anybody.</p>`,
+      text: `<p>Keep ${L.K} smokers, but place them at random in the class. Nobody copies anybody.</p>
+        <p class="small">Press “Draw a class”: the board shows a new class with ${L.K} smokers in random places and counts the friendships between two of them. Draw at least ${L.MIN_DRAWS} classes, or 20 at once, and watch the bar chart grow.</p>`,
       goal: `How often do ${OBS} or more friendships join two smokers?`,
     }));
     parts.push(drawCard(s, 'random'));
@@ -102,7 +109,8 @@ function panel(s, ui) {
     parts.push(brief({
       title: 'Take friends out of it: a reason of their own',
       text: `<p>Something the picture did not show: ${list(L.JOB.map(nm))} have a weekend job at the market (shaded). They became friends at work, and ${JOB_SMOKERS.length} of the ${L.JOB.length} smoke on their breaks. Of the other ${L.N - L.JOB.length}, only ${list(NONJOB_SMOKERS.map(nm))} smokes.</p>
-        <p>Now every student decides alone: with a job, a chance of ${JOB_SMOKERS.length} in ${L.JOB.length}; without one, ${NONJOB_SMOKERS.length} in ${L.N - L.JOB.length}. Still nobody copies anybody.</p>`,
+        <p>Now every student decides alone, with the shares of the real class: with a job, a chance of ${JOB_SMOKERS.length} in ${L.JOB.length}; without one, ${NONJOB_SMOKERS.length} in ${L.N - L.JOB.length}. Still nobody copies anybody. The number of smokers now varies from class to class.</p>
+        <p class="small">Draw at least ${L.MIN_DRAWS} classes again.</p>`,
       goal: `How often do ${OBS} or more friendships join two smokers now?`,
     }));
     parts.push(drawCard(s, 'job'));
@@ -115,7 +123,7 @@ function panel(s, ui) {
   if (s.stage === 'see') {
     parts.push(`<div class="card brief"><h2 tabindex="-1">Same picture, two stories</h2>
       <p>The real class had ${OBS} friendships between two smokers.</p></div>`);
-    parts.push(card(result(`${guessLine(s)}<p>Chance does not explain it, but a shared reason does, without any copying. The picture alone cannot tell this apart from smoking spreading between friends.</p>`, s.guess === 'cannot')));
+    parts.push(card(result(`${guessLine(s)}<p>Chance does not explain it: smokers placed at random rarely share so many friendships. A shared reason does explain it, without any copying. Contagion would also explain it. The picture alone cannot tell these two stories apart: you need to know about the job, and even then the data may not decide.</p>`, s.guess === 'cannot')));
     parts.push(card(table(['Without any friend effect', 'Your draws: average', 'Exact average', `${OBS} or more`],
       ['random', 'job'].map((m) => [MODEL[m].short, `${fmt(L.mean(s.draws[m]), 1)} <span class="muted small">(${s.draws[m].length})</span>`, fmt(L.EXPECTED[m], 1), in100(L.atLeast(DIST[m], OBS))]),
       'Ties between two smokers') + `<h4>${MODEL.random.short}</h4>` + histogram('random', s.draws.random) + `<h4>${MODEL.job.short}</h4>` + histogram('job', s.draws.job)));
@@ -126,13 +134,13 @@ function panel(s, ui) {
   // name + stata
   parts.push(`<div class="card brief"><h2 tabindex="-1">Autologistic actor attribute models</h2>
     <p>A person's outcome can depend on their own attributes and on the outcomes of the people they are tied to.</p></div>`);
-  parts.push(nameIt('What you just saw', `<p>Smokers clustered because the market job brought them together <em>and</em> made them smoke. Nobody caught it from anybody, yet the picture looks like contagion.</p>`, [
-    { term: 'ALAAM', text: 'An <em>autologistic actor attribute model</em> explains a yes/no outcome of every person (smokes or not) on a fixed network.' },
+  parts.push(nameIt('What you just saw', `<p>In the job story, smokers cluster because the market job brought them together <em>and</em> made them smoke. Nobody catches it from anybody, yet the picture looks like contagion.</p>`, [
+    { term: 'ALAAM', text: 'An <em>autologistic actor attribute model</em> explains a yes/no outcome of every person (smokes or not) on a fixed network. <em>Logistic</em>: like a logistic regression for a yes/no outcome. <em>Auto</em>: a person’s outcome may depend on the outcomes of others in the same network.' },
     { term: 'density', text: 'The number of people with the outcome: the intercept.' },
     { term: 'contagion', text: 'The number of ties between two people with the outcome: here the thick lines. A positive coefficient says such ties are more common than the other effects explain.' },
     { term: 'ego(job)', text: 'The outcome depends on a person’s own attribute: here, smokers with a job. Leave it out, and the job’s effect shows up as contagion.' },
     { term: 'Influence or not?', text: 'Even a positive contagion effect is a statement about how the outcome lies on the network, not proof that friends influence each other: people may choose friends like themselves, or share a setting (the market). Longitudinal models such as <code>nwsaom</code> separate influence from selection.' },
-    { term: 'What the model adds', text: 'Here the share of smokers was simply counted. An ALAAM estimates all effects together and tests them. In Stata you will see the contagion coefficient shrink once <code>ego(job)</code> is in the model.' },
+    { term: 'What the model adds', text: `Here the share of smokers was simply counted. An ALAAM estimates all effects together and tests them. In Stata, contagion on its own is positive (1.31, standard error 0.63, p = 0.04). Once <code>ego(job)</code> is in the model, contagion shrinks to 0.42 (standard error 1.11), no longer different from zero. The job effect (3.05) is large but not clearly different from zero either (standard error 2.33): with only ${L.N} students, and the job crowd being friends with each other, the data cannot say which of the two explains the clustering.` },
   ]));
   if (s.stage === 'name') {
     parts.push(card(button('Next: the same in Stata →', 'toStata', { primary: true })));

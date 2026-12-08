@@ -38,7 +38,9 @@ nwsync friends, label
 
 * --- 3. Mixing table and E-I index, with a permutation test ---------------
 * The table counts every friendship from both ends (an undirected network),
-* so its numbers are twice the browser's. The E-I index is the same.
+* so a cell inside a group is twice the browser's count, and each friendship
+* between two groups appears once in each of their two cells. The E-I index
+* is the same.
 * The p-value is two-sided: shares of 1,000 shuffles of the network.
 set seed 2026
 nwmixing friends, attribute(course) permutations(1000)

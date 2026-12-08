@@ -9,6 +9,7 @@ const M = L.EDGES.length;
 const fmt = (x) => (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x).toFixed(2);
 const pct = (x) => `${Math.round(x * 100)}%`;
 const num = (n) => n.toLocaleString('en-GB');
+const PC = L.pairCounts('course');
 const REAL = { course: L.mixing(L.realLabels('course')), seminar: L.mixing(L.realLabels('seminar')) };
 
 // The board draws a node's shape and colour from node.group. The group changes with the attribute
@@ -110,13 +111,14 @@ function shuffleCard(s, attr) {
       : (g ? `<p class="pred">You guessed: ${{ course: 'course', seminar: 'seminar group', same: 'both the same' }[g]}. ${g === 'seminar' ? 'Right.' : 'Not quite: the seminars are the surprise.'}</p>` : '');
     out = result(`<p><strong>${num(c.asLow)} of ${num(c.n)} shuffles (${c.share < 0.01 && c.asLow > 0 ? 'under 1%' : pct(c.share)})</strong> keep as many friendships inside as the real ${ATTR_LABEL[attr]}s, or more.</p>
       <p>${attr === 'course'
-        ? `With random courses, on average ${pct(c.meanShare)} of friendships stay inside a course anyway (E-I ${fmt(c.mean)}). The real ${pct(REAL.course.share)} is nothing special: 10 of the 14 study Economics, so most pairs of students are two economists.`
+        ? `With random courses, on average ${pct(c.meanShare)} of friendships stay inside a course anyway (E-I ${fmt(c.mean)}). The real ${pct(REAL.course.share)} is nothing special: 10 of the 14 study Economics, so more than half of all pairs of students (${sameCoursePairs()} of 91) are in the same course anyway.`
         : `With random seminar groups, only ${pct(c.meanShare)} stay inside on average (E-I ${fmt(c.mean)}). The real ${pct(REAL.seminar.share)} is far above that: seminar groups are small, and still friendships cluster in them.`}</p>${guessed}`, attr === 'course' ? null : true);
   }
   return card(`<h3>Shuffle the ${attr === 'course' ? 'course' : 'seminar'} labels</h3>
     <p>${attr === 'course'
       ? 'What if friendships ignored course? Keep the 22 friendships and the 10 economists and 4 sociologists, but deal out who studies what at random. Then count again.'
       : 'Deal out the seminar labels at random (still 5, 5 and 4) and count again.'}</p>
+    ${a.n < 100 ? '<p class="small muted">Shuffle at least 100 times (<strong>Shuffle to 100</strong>). Then the result and the Next button appear.</p>' : ''}
     ${buttons}${cur}${a.n ? histogram(attr, draws) : ''}${out}`);
 }
 
@@ -167,7 +169,7 @@ function panel(s, ui) {
   parts.push(card(segmented({ label: 'Board shows', options: [['course', 'Course'], ['seminar', 'Seminar group']], value: s.pick ?? 'seminar', action: 'pick' })));
   parts.push(nameIt('What you just saw', `<p>Of the 91 pairs of students, ${sameCoursePairs()} are two students of the same course, but only ${sameSeminarPairs()} share a seminar group. Big groups make inside ties likely by chance alone; small groups make them rare.</p>`, [
     { term: 'Homophily', text: 'Ties join similar people more often than chance would. “Birds of a feather flock together.”' },
-    { term: 'Mixing table', text: 'Counts the ties by the groups at both ends. Stata’s <code>nwmixing</code> counts each friendship from both ends, so all its numbers are doubled.' },
+    { term: 'Mixing table', text: `Counts the ties by the groups at both ends. Stata’s <code>nwmixing</code> counts each friendship from both ends: a tie inside a group counts twice in its cell (Economics with Economics: ${2 * PC['eco|eco']}, not ${PC['eco|eco']}), and a tie between groups appears once in each of two cells (${PC['eco|soc']} and ${PC['eco|soc']}).` },
     { term: 'E-I index', text: '(external − internal) / all ties, from −1 (all inside) to +1 (all between) (Krackhardt and Stern 1988). On its own it ignores group sizes.' },
     { term: 'Permutation test', text: `Shuffle the labels many times and count how often chance does as well as the real network. That share is the <em>p-value</em>: about ${pct(cc.share)} for course, about ${cs.share < 0.01 ? `${(cs.share * 100).toFixed(1)}%` : pct(cs.share)} for seminar group. <code>nwmixing</code> does this with <code>permutations()</code>; it shuffles the network instead of the labels, which is the same thing (QAP).` },
   ]));
@@ -191,7 +193,7 @@ nwmixing friends, attribute(seminar) permutations(1000)`,
     browser: table(['', 'Inside', 'E-I index', 'Shuffles as low (of 1,000)', 'Exactly, all labellings'],
       [['Course', REAL.course.I, REAL.course.ei.toFixed(3), cc.asLow, `${num(ec.asLow)} of ${num(ec.total)}`],
         ['Seminar group', REAL.seminar.I, REAL.seminar.ei.toFixed(3), cs.asLow, `${num(es.asLow)} of ${num(es.total)}`]],
-      'Computed in the browser. Stata’s E-I index is the same. Its p-value is two-sided (twice the smaller tail, counting the real network as one more draw), so expect about twice the browser’s share: near .5 for course, near .01 for seminar group. Its draws differ from the browser’s.'),
+      'Computed in the browser. Stata’s E-I index is the same. Its p-value is two-sided (twice the smaller tail, counting the real network as one more draw), so expect about twice the browser’s share: near .5 for course, under .01 for seminar group. Its draws differ from the browser’s.'),
     followUp: `<p>Predict first: if the friendship Eva–Ines (both Sociology, row <code>5,9</code>) were deleted from the edge list, would the E-I index for course go up or down? Would the p-value for course change much? Then delete the row and run the do-file again.</p>`,
     tutorials: [
       { n: 15, anchor: 'a-category-across-ties-mixing-tables-and-the-e-i-index', text: 'Tutorial 15: Mixing tables and the E-I index', note: 'nwmixing on the Glasgow data, the same trap with sport' },

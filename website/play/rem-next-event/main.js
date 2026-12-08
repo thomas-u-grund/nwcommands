@@ -106,7 +106,7 @@ function modelCard(s) {
   const tied = rows.filter((r) => r.rate === top.rate).length;
   const what = {
     none: `<p>If the history did not matter, all ${L.PAIRS} possible messages (8 people × 7 others) would be equally likely: ${pct(1 / L.PAIRS)} each.</p>`,
-    repeat: `<p><strong>Repeat</strong> = the share of the sender's messages that went to this person. Ana sent ${C0.out.get(1)} messages, all to Ben: repeat = 1. Cleo sent ${C0.out.get(3)}, one to Dan: ${share(L.statistics(L.HISTORY, 3, 4).repeat)}.</p>`,
+    repeat: `<p><strong>Repeat</strong> = the share of the sender's messages that went to this person. Ana sent ${C0.out.get(1)} messages, all to Ben: repeat = 1. Cleo sent ${C0.out.get(3)}, one to Dan: ${share(L.statistics(L.HISTORY, 3, 4).repeat)}. Ben has sent nothing yet, so his repeat is 1/7 for each of the 7 others.</p>`,
     reply: `<p><strong>Reply</strong> = the share of the messages the sender <em>received</em> that came from this person. Ben received ${C0.inn.get(2)}, all from Ana: reply = 1. Dan received ${C0.inn.get(4)}, one from Hana: ${share(L.statistics(L.HISTORY, 4, 8).reply)}.</p>`,
     both: `<p>Both count, with weights ${L.WEIGHTS.repeat} for repeat and ${L.WEIGHTS.reply} for reply (example values).</p>`,
   }[s.model];
@@ -135,11 +135,12 @@ function panel(s, ui) {
     parts.push(brief({
       title: 'Give the history a weight',
       text: `<p>Your guess: <strong>${msg(pick.from, pick.to)}</strong>${s.pct != null && s.pct !== '' ? `, ${esc(s.pct)}%` : ''}.</p>
-        <p>A model gives <em>every</em> possible next message a rate. The more the history supports a message, the higher its rate. Its chance is its share of all the rates.</p>`,
-      goal: 'Switch between what counts and watch the chances.',
+        <p>A model gives <em>every</em> possible next message a rate. The more the history supports a message, the higher its rate. Its chance is its share of all the rates.</p>
+        <p class="small">Rate = e (about 2.72) to the power of weight × statistic. With nothing counted every rate is e<sup>0</sup> = 1.</p>`,
+      goal: 'Click Nothing, Repeating, Replying and Both in turn. Watch the chance of your guess in the table, and the most likely messages (#1, #2) on the board.',
     }));
     parts.push(modelCard(s));
-    parts.push(card(`<p>${s.seen.length < 3 ? 'Try at least two of the settings above. ' : ''}Then use both and compare with your guess.</p>${button('Compare with my guess →', 'see', { primary: true })}`));
+    parts.push(card(`<p>${s.seen.length < 3 ? 'Try at least Repeating and Replying first. ' : ''}When you are ready, compare with your guess (this uses Both).</p>${button('Compare with my guess →', 'see', { primary: true })}`));
     return parts.join('');
   }
   if (s.stage === 'see') {
@@ -151,6 +152,7 @@ function panel(s, ui) {
     parts.push(result(`<p><strong>Most likely: ${msg(TOP.from, TOP.to)}, ${pct(TOP.chance)}.</strong></p>
       <p class="pred">You chose ${msg(pick.from, pick.to)}: ${pct(mine.chance)}, ${n ? `${plural(n, 'message')} ${n === 1 ? 'is' : 'are'} more likely` : 'the most likely of all'}.${s.pct != null && s.pct !== '' ? ` You guessed ${esc(s.pct)}%.` : ''}</p>
       <p>Ana wrote to Ben four times, so repeating makes Ana → Ben likely (${pct(a.chance)}). But all four messages Ben received came from Ana, and a reply weighs more than a repeat. Being the last message counts for nothing: the reply Cleo → Hana is only ${pct(L.find(BOTH, 3, 8).chance)}, because only half of what Cleo received came from Hana (reply = ${share(L.statistics(L.HISTORY, 3, 8).reply)}).</p>
+      ${s.pick === 'D' ? '<p>Dan has never written to Ben and never heard from him: nothing in the history supports Dan → Ben, so its rate stays 1.</p>' : ''}
       <p>Even the most likely message has only a ${pct(TOP.chance)} chance: the other ${L.PAIRS - 1} share the rest.</p>`, hit));
     parts.push(modelCard(s));
     if (!s.revealed) parts.push(card(`<p>The data in the Stata files go on: messages ${H + 1} to ${L.TOTAL} were drawn at random from these chances.</p>${button(`Show message ${H + 1}`, 'reveal')}`));
@@ -186,7 +188,7 @@ nwrem chat, frpsndsnd frrecsnd condition(${H})`,
     log: ui.text('data/rem-next-event_output.log'),
     browser: table(['Message after message 18', 'Repeat', 'Reply', 'Rate', 'Chance'],
       L.CANDIDATES.map((c) => { const r = L.find(BOTH, c.from, c.to); return [msg(c.from, c.to), share(r.repeat), share(r.reply), r.rate.toFixed(2), pct(r.chance)]; }),
-      `Computed in the browser with the example weights ${L.WEIGHTS.repeat} (repeat) and ${L.WEIGHTS.reply} (reply). nwrem should estimate weights near these from the ${L.TOTAL - H} messages after message ${H} (<code>condition(${H})</code>: the first ${H} were written by hand and only build the history).`),
+      `Computed in the browser with the example weights ${L.WEIGHTS.repeat} (repeat) and ${L.WEIGHTS.reply} (reply). nwrem should estimate weights near these from the ${L.TOTAL - H} messages after message ${H} (<code>condition(${H})</code>: the first ${H} were written by hand and only build the history). It finds 1.79 (repeat) and 3.25 (reply), each within about one standard error of ${L.WEIGHTS.repeat} and ${L.WEIGHTS.reply}. With these estimates Ben → Ana is 5.5 times as likely as Ana → Ben (log, section 4); with the example weights it is ${(L.find(BOTH, 2, 1).rate / L.find(BOTH, 1, 2).rate).toFixed(1)} times.`),
     followUp: `<p>Before running it, predict: if you fit only <code>frpsndsnd</code> (repeat), will its weight come out larger or smaller than in the model with both? Many repeats are also replies, so one effect can take credit for the other. Then run <code>nwrem chat, frpsndsnd condition(${H})</code> and see.</p>
       <h4>Read on</h4><ul>
         <li><a href="https://nwcommands.org/nwrem/tutorial-1-first-rem/#what-a-rem-does-in-four-sentences" target="_blank" rel="noopener">nwrem Tutorial 1: A first relational event model</a> <span class="muted small">what a REM does, in four sentences</span></li>

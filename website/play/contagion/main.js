@@ -70,8 +70,9 @@ function runCard(s, ui) {
     const total = L.NODES.length;
     const n = cur.count;
     if (run.threshold === 1) {
-      out = result(`<p><strong>All ${total} heard after ${plural(last, 'round')}.</strong> ${last === FASTEST_NEWS ? 'That is as fast as it gets.' : `The fastest pairs need ${FASTEST_NEWS}.`}</p>
-        ${s.guess != null && s.guess !== '' ? `<p class="pred">You guessed <strong>${esc(s.guess)}</strong> ${Number(s.guess) === 1 ? 'round' : 'rounds'}.</p>` : ''}`, true);
+      out = result(`<p><strong>All ${total} heard after ${plural(last, 'round')}.</strong> ${last === FASTEST_NEWS ? 'That is as fast as it gets.' : `The fastest pairs need ${FASTEST_NEWS}: try starters further apart.`}</p>
+        <p>Each round the news moves one step along every friendship, so it takes as many rounds as the student furthest from both starters is steps away.</p>
+        ${s.guess != null && s.guess !== '' ? `<p class="pred">You guessed <strong>${esc(s.guess)}</strong> ${Number(s.guess) === 1 ? 'round' : 'rounds'}; ${Number(s.guess) === last ? 'spot on.' : `it took <strong>${last}</strong>.`}</p>` : ''}`, true);
     } else {
       const stuck = L.GRAPH.nodes.filter((id) => !cur.adopted.includes(id) && [...ADJ.get(id)].some((j) => cur.adopted.includes(j)));
       out = result(`<p><strong>${n} of ${total} go running${last ? ` after ${plural(last, 'round')}` : ''}.</strong> ${n === 2 ? 'Nobody joined the two starters.' : ''}</p>
@@ -88,7 +89,7 @@ function runCard(s, ui) {
 function pickCard(s, what) {
   const chips = s.selection.length ? s.selection.map((id) => `<span class="chip">${groupIcon(L.GROUPS[L.NODES[id - 1].group])}${nm(id)}<button class="x" data-action="toggle" data-arg="${id}" data-key="desel-${id}" aria-label="Remove ${nm(id)}">×</button></span>`).join('') : '<span class="muted">none yet</span>';
   return card(`<h3>Your two starters</h3><p class="chips">${chips}</p>
-    ${s.selection.length < 2 ? `<p class="muted">Choose ${2 - s.selection.length} more on the board.</p>` : what}
+    ${s.selection.length < 2 ? `<p class="muted">Click ${2 - s.selection.length} more ${s.selection.length ? 'student' : 'students'} on the board. Click again to remove one.</p>` : what}
     ${button(s.stage === 'news' ? 'Spread the news' : 'Start the club', 'start', { primary: true, disabled: s.selection.length !== 2 })}`);
 }
 
@@ -99,7 +100,7 @@ function panel(s, ui) {
       title: 'Two friends needed',
       text: `<p>Fourteen students live on three floors of a hall. Lines are friendships. Two things will spread through the hall this week, and you choose who hears about them first.</p>
         <p><strong>First: the party news.</strong> Anyone who hears it tells all their friends in the next round.</p>`,
-      goal: 'Pick two starters. How many rounds until everyone has heard?',
+      goal: 'Pick two starters on the board, then click “Spread the news”. How many rounds until everyone has heard?',
     }));
     if (!s.run) parts.push(pickCard(s, numberGuess({ label: 'Your guess (optional): rounds until all 14 have heard', min: 1, max: 10, value: s.guess, action: 'guess' })));
     else {
@@ -117,7 +118,7 @@ function panel(s, ui) {
     const tries = L.clubTries(s);
     parts.push(brief({
       title: 'The running club',
-      text: '<p>A student joins once at least <strong>two</strong> of their friends go running. The two starters go from the beginning.</p>',
+      text: `<p>A student joins once at least <strong>two</strong> of their friends go running. The two starters go from the beginning. ${s.selection.length === 2 && !L.clubTries(s).length ? 'Your news starters are already chosen: keep them for a first try, or click students to change them.' : ''}</p>`,
       goal: `Get at least ${L.CLUB_GOAL} of the 14 running.`,
     }));
     if (!s.run) {
@@ -136,12 +137,12 @@ function panel(s, ui) {
       }
     }
     if (tries.length && !L.clubWon(s)) {
-      parts.push(s.hint ? card(`<p><strong>Hint.</strong> A student needs two friends who go. Choose two starters who are friends <em>and</em> have friends in common, so that a third person has two of them at once.</p>`, 'hint')
+      parts.push(s.hint ? card(`<p><strong>Hint.</strong> A student needs two friends who go. Choose two starters close together, for example two friends who share a friend, so that a third person has two of them at once.</p>`, 'hint')
         : tries.length >= 2 ? card(button('Show a hint', 'hint', { cls: 'link' })) : '');
     }
     if (L.clubWon(s)) {
       parts.push(card(`<h3>${L.clubBest(s)} running. Why did that work?</h3>
-        <p>Your starters were close together: friends with friends in common. Nobody can get all 14: the best pair reaches ${BEST_CLUB}.</p>
+        <p>Your starters were close together, so somebody had both of them as friends and joined, and the club grew from there. Nobody can get all 14: the best pair reaches ${BEST_CLUB}.</p>
         ${button('Next: what is going on? →', 'toName', { primary: true })}`, 'explain'));
     }
     if (tries.length) {
@@ -218,7 +219,7 @@ createExercise({
   legend: [
     ...Object.values(L.GROUPS).map((g) => ({ html: `${groupIcon(g)} ${g.name}` })),
     { html: '<span class="lg lg-seed" aria-hidden="true">★</span> Starter' },
-    { html: '<span class="lg lg-new" aria-hidden="true">NEW</span> This round' },
+    { html: '<span class="lg lg-new" aria-hidden="true">HEARD</span> / <span class="lg lg-new" aria-hidden="true">JOINS</span> New this round' },
     { html: '<span class="lg lg-informed" aria-hidden="true">✓</span> Earlier' },
   ],
   legendNote: 'Floors are shown by colour and shape; they do not change who passes things on.',

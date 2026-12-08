@@ -324,6 +324,7 @@ function stage1() {
   const parts = [];
   parts.push(`<div class="card brief"><h2 tabindex="-1"><span class="num">1</span> Get the word out</h2>
     <p>The campus festival is on Friday. You can brief <strong>two students</strong> directly. Everyone who hears the message passes it to their contacts in the next round.</p>
+    <p class="small muted">A line means two students know each other. Click two students on the board, then press <em>Send the message</em>.</p>
     <p class="goal">Can you reach all 13 students in ${s.deadline === 1 ? '<mark>one round</mark>' : 'two rounds'}?</p></div>`);
 
   if (s.attempts.length > 0) {
@@ -453,7 +454,9 @@ function stage3() {
   const before = G.droppedGraph();
   const beforeComps = components(before);
   parts.push(`<div class="card brief"><h2 tabindex="-1"><span class="num">3</span> Make one introduction</h2>
-    <p class="goal">You have time to introduce one pair of students. Can you reconnect the festival team?</p></div>`);
+    <p>Introducing two students adds a tie between them.</p>
+    <p class="goal">You have time to introduce one pair of students. Can you reconnect the festival team?</p>
+    <p class="small muted">Click two students on the board who don’t know each other yet, then press <em>Confirm introduction</em>.</p></div>`);
 
   if (!s.reconnected) {
     if (s.tie) {

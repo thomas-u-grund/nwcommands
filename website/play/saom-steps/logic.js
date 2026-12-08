@@ -126,9 +126,12 @@ export function describeStep(cls, k) {
     return `${who} ${s.add ? 'names' : 'drops'} ${other} as ${s.add ? 'a new' : 'a'} friend. ${why}`;
   }
   const fr = friendsOf(before, s.actor);
-  const match = fr.filter((j) => before.z[j - 1] === s.value).length;
+  const inC = fr.filter((j) => inClub(before, j)).length;
   const act = s.value === 2 ? 'joins a sport club' : 'leaves the sport club';
-  return `${who} ${act}. ${fr.length ? `${match} of ${who}’s ${fr.length} ${fr.length === 1 ? 'friend' : 'friends'} ${match === 1 ? 'is' : 'are'}${s.value === 2 ? '' : ' not'} in a club.` : `${who} has no friends named right now.`}`;
+  const friends = fr.length === 0 ? `${who} names no friends right now.`
+    : fr.length === 1 ? `${who}’s only friend is ${inC ? 'in a club' : 'not in a club'}.`
+      : `${inC} of ${who}’s ${fr.length} friends ${inC === 1 ? 'is' : 'are'} in a club.`;
+  return `${who} ${act}. ${friends}`;
 }
 
 // ---------- game state ----------
