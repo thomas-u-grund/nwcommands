@@ -135,4 +135,4 @@ See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands
 {p 4 4 2}{help nwkplex}, {help nwnclique}, {help nwnclan}, {help nwkcomponents}, {help nwkcore}, {help nwcomponents}, {help nwcommunity}, {help nwconcor}{p_end}
 
 {hline}
-{pstd}{it:nwcommands version 3.50.0, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.51.0, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

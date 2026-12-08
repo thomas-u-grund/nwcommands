@@ -6,6 +6,8 @@ versions follow [Semantic Versioning](https://semver.org/). The model families h
 
 ## [Unreleased]
 
+## [3.51.0] - 2026-12-08
+
 ### Results that change
 
 - `nwtoedge, compress` listed one row per node paired with itself, with a missing value, for every network whose diagonal is
