@@ -112,12 +112,6 @@ More in the other packages and elsewhere:
   </a>
 </div>
 
-\* Median over the models of our benchmark: one Linux computer, one thread, default settings, 26 November 2026. For goldfish, its compiled engine, the faster one.
-&dagger; With R's reference linear algebra library; with Intel's MKL, tried on one network, R was faster.
-&Dagger; Measured on 2 December 2026, with later releases: for REM, the median over the cells in which relevent finished (24 of 30; it timed out or was not run in the rest); for ALAAM, stochastic approximation against ALAAMEE, a Python program.
-&sect; Coverage counts what the R package itself documents. nwsaom: 1,107 of the 1,201 effects in the effects table of RSiena 1.6.6. nwergm: 157 of the 171 documented terms of ergm 4.12.0, ergm.multi 0.3.0, tergm 4.2.2 and ergm.count 4.1.3. nwrem: all 27 effects of relevent. nwdynam: all 23 effects of goldfish 1.6.12 in its three DyNAM sub-models (41 combinations); some arguments of an effect are not available (for example transform functions other than sqrt and log1p), and the model for interaction groups covers 22 of 32 effect and sub-model combinations. nwalaam: all 78 change statistics of ALAAMEE 2.4.4. nwlsm: all 4 distribution families of latentnet 2.12.0 (Bernoulli, binomial, Poisson, normal); of the 14 model terms that latentnet documents, 11 are available, seven of them in full, and three are not; 17 of the 32 dyad-independent covariate terms of ergm are available, and the two-mode terms and self-loop terms are not; all 13 models of amen 1.4.5 are available in `nwame`. nwsbm: all simple and bipartite models of sbm 1.0.0 (Bernoulli, Poisson and Gaussian ties, with edge covariates and missing ties) and multiplex models with independent or dependent one-mode layers (Gaussian layers with one variance per layer, a variance for every pair of blocks, as in sbm, or one common variance), 24 of the 28 model configurations of sbm 1.0.0; node covariates for the block membership, multiplex models with bipartite layers and multipartite models are not available. The package pages list what is missing.
-The programs do not always do the same amount of work: [method, all results and limits](nwcommands/speed/).
-{: .fs-2 }
 
 ## Install
 
@@ -130,3 +124,9 @@ Needs Stata 17 or later; Stata BE is enough. New here? [Start here](start/) take
 first network, then to your own data.
 
 {% include video.html key="trailer" %}
+
+\* Median over our benchmark models: one Linux computer, one thread, default settings, 26 November 2026 (goldfish: its compiled engine).
+&dagger; R with its reference linear algebra library; with Intel's MKL, tried on one network, R was faster.
+&Dagger; Measured on 2 December 2026 with later releases. REM: median over the 24 of 30 cells in which relevent finished. ALAAM: against ALAAMEE, a Python program.
+&sect; Coverage counts what the R package documents. nwsaom: 1,107 of the 1,201 effects of RSiena 1.6.6. nwergm: 157 of 171 terms of ergm 4.12.0, ergm.multi, tergm and ergm.count. nwrem: all 27 effects of relevent. nwdynam: all 23 effects of goldfish 1.6.12 (some arguments are not available). nwalaam: all 78 change statistics of ALAAMEE 2.4.4. nwlsm: all 4 distribution families and 11 of the 14 model terms of latentnet 2.12.0, all 13 models of amen 1.4.5. nwsbm: all simple and bipartite models and 24 of 28 configurations of sbm 1.0.0. The package pages list what is missing. The programs do not always do the same amount of work: [method, all results and limits](nwcommands/speed/).
+{: .fs-2 }
