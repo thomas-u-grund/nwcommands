@@ -2,7 +2,7 @@
 
 **Version 3.50.0** (8 December 2026)
 
-Network analysis for Stata — 157 commands for importing, generating, describing,
+Network analysis for Stata — 158 commands for importing, generating, describing,
 analyzing, and visualizing networks, alongside Stata's own regular
 data commands.
 
@@ -48,7 +48,7 @@ The core and the model packages `nwsaom`, `nwergm` and `nwdynam` ship compiled p
   The US airport networks `usair` (the 50 best connected airports) and `usair_full` (648 airports, 7,702 directed
   scheduled passenger routes in 2025) are built from tables of the US Bureau of Transportation Statistics; see NOTICE.md.
 - **Visualization**: static plots and network movies (`nwplot`, `nwmovie`).
-- **Dialog boxes**: 146 dialogs covering nearly every command, reachable via Stata's own
+- **Dialog boxes**: 147 dialogs covering nearly every command, reachable via Stata's own
   "Network Analysis" menu (set up by `nwinstall, all` and `nwinstall, everything`, or later by `nwinstall, gui`; or `db <command>` directly) — for
   users who prefer point-and-click to typing syntax.
 
@@ -67,7 +67,7 @@ variable budget unless you ask it to.
 **Requirements.** Stata 17 or later (Stata/BE is enough). Tested on macOS with Stata 17, 18 and 19 and on Windows with Stata 19. The Mata library is built with Stata 17, the oldest tested version, because a library built by a newer Stata is ignored by older ones; Stata 16 and older have not been tested and are not expected to work.
 
 The first line installs just `nwinstall` itself and the landing help topics; `nwinstall,
-all` then downloads everything else — every command, all help files, and all 146 dialog
+all` then downloads everything else — every command, all help files, and all 147 dialog
 boxes — and sets up a "Network Analysis" menu in Stata's own User menu (one line in your
 `profile.do`, written only once), so every command is reachable through a dialog box, not just
 the command line. Add `nogui` to leave the menu out. `nwinstall, everything` does the same for

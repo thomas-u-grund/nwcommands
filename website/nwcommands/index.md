@@ -68,7 +68,7 @@ Stata BE is enough).
   (`nwtpath`), diffusion models including epidemics (`nwdiffuse simulate`), and multilayer (multiplex) networks
   (`nwmultiplex`).
 - **Visualization**: static plots with force-directed, stress, arc, chord and hive layouts, and network movies.
-- **Dialog boxes**: 146 dialogs for nearly every command.
+- **Dialog boxes**: 147 dialogs for nearly every command.
 - **Staying current**: `nwupdate` lists what has been released since your installed version.
 
 Every command works alongside ordinary Stata variables. Two backends, a sparse native Mata
