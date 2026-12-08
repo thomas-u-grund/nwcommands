@@ -717,6 +717,7 @@ program nwinstall_menu
 	window menu append item "Paths and Ego Networks" "Census of paths and cycles up to a length" "db nwkcensus"
 	window menu append item "Paths and Ego Networks" "Calculate shortest paths between nodes" "db nwgeodesic"
 	window menu append item "Paths and Ego Networks" "Time-respecting paths of a temporal network: reachable sets, closeness, betweenness" "db nwtpath"
+	window menu append item "Paths and Ego Networks" "Statistics of a temporal network in a series of time windows" "db nwtseries"
 	window menu append item "Paths and Ego Networks" "Extract the network neighbors of a node" "db nwneighbor"
 	window menu append item "Paths and Ego Networks" "Calculate paths between nodes" "db nwpath"
 	window menu append item "Paths and Ego Networks" "Calculate reachability network" "db nwreach"

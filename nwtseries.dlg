@@ -1,0 +1,87 @@
+VERSION 10
+INCLUDE _std_small
+SYNCHRONOUS_ONLY
+HELP hlp1, view("help nwtseries")
+OK ok1, label("OK")
+CANCEL can1, label("Cancel")
+SUBMIT sub1, label("Submit")
+RESET res1
+POSITION 10 10 550 360
+
+SCRIPT PREINIT
+BEGIN
+	program initialize
+END
+
+DIALOG main, title("nwtseries - Statistics of a temporal network in a series of time windows")
+BEGIN
+  TEXT tx_net 20 20 260 ., label("Network(s):")
+  COMBOBOX cb_net 290 20 190 ., dropdown contents(netlist) nomem
+  GROUPBOX gb_opt 10 44 520 264, label("Options")
+  TEXT tx_ed_width 20 54 260 ., label("Width of each window")
+  EDIT ed_width 290 54 100 ., numonly nomem option(width)
+  TEXT tx_ed_step 20 82 260 ., label("Step between window starts (default = width)")
+  EDIT ed_step 290 82 100 ., numonly nomem option(step)
+  TEXT tx_ed_from 20 110 260 ., label("Start of the first window")
+  EDIT ed_from 290 110 100 ., numonly nomem option(from)
+  TEXT tx_ed_to 20 138 260 ., label("End of the last window")
+  EDIT ed_to 290 138 100 ., numonly nomem option(to)
+  TEXT tx_ed_stats 20 166 260 ., label("Statistics (default: ties density meandegree components)")
+  EDIT ed_stats 290 166 220 ., nomem option(stats)
+  TEXT tx_cb_agg 20 194 260 ., label("Value of a tie in a window")
+  COMBOBOX cb_agg 290 194 190 ., dropdown contents(agglist) default(binary) nomem option(aggregate)
+  TEXT tx_cb_rule 20 222 260 ., label("Interval network: rule")
+  COMBOBOX cb_rule 290 222 190 ., dropdown contents(rulelist) default(any) nomem option(rule)
+  TEXT tx_ed_nstats 20 250 260 ., label("Node statistics, one row per node and window")
+  EDIT ed_nstats 290 250 220 ., nomem option(nstats)
+  TEXT tx_cx_clear 20 278 260 ., label("Replace the data in memory by the series")
+  CHECKBOX cx_clear 290 278 190 ., label("clear") option(clear)
+END
+
+LIST agglist
+BEGIN
+	binary
+	count
+	first
+	last
+END
+
+LIST rulelist
+BEGIN
+	any
+	all
+END
+
+LIST netlist
+BEGIN
+	// populated at runtime by _nwdialog.ado
+END
+
+PROGRAM initialize
+BEGIN
+	put "_nwdialog nwtseries"
+	stata hidden immediate
+END
+
+PROGRAM command
+BEGIN
+	if main.ed_width.iseq("") {
+		stopbox stop "Enter the width of a window."
+	}
+	if main.ed_stats.iseq("") == 0 & main.ed_nstats.iseq("") == 0 {
+		stopbox stop "Statistics of the network and statistics of the nodes cannot be combined; empty one of the two boxes."
+	}
+	put "nwtseries " main.cb_net
+	beginoptions
+		optionarg main.ed_width
+		optionarg main.ed_step
+		optionarg main.ed_from
+		optionarg main.ed_to
+		optionarg main.ed_stats
+		optionarg main.ed_nstats
+		optionarg main.cb_agg
+		optionarg main.cb_rule
+		option main.cx_clear
+	endoptions
+	stata
+END

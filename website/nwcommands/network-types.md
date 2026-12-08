@@ -9,7 +9,7 @@ permalink: /nwcommands/network-types/
 # Which network types each command supports
 {: .no_toc }
 
-Every network carries a *valued* flag, a *two-mode* flag and a *directed* flag, and the commands treat them differently. This page lists all 157 commands of the core with what each does on a binary, a valued, a two-mode and a directed network, and how it is computed (compiled plug-in or Mata). Each command's help file says the same in its section "Supported network types". The rules are explained on the pages on [valued networks](/nwcommands/valued-networks/) and [two-mode networks](/nwcommands/two-mode/).
+Every network carries a *valued* flag, a *two-mode* flag and a *directed* flag, and the commands treat them differently. This page lists all 158 commands of the core with what each does on a binary, a valued, a two-mode and a directed network, and how it is computed (compiled plug-in or Mata). Each command's help file says the same in its section "Supported network types". The rules are explained on the pages on [valued networks](/nwcommands/valued-networks/) and [two-mode networks](/nwcommands/two-mode/).
 
 1. TOC
 {:toc}
@@ -238,6 +238,7 @@ If a command is slow, update to the latest release (`nwinstall`) so that the plu
 |---|:-:|:-:|:-:|:-:|:-:|:-:|---|
 | `nwcug` | + | I | N | D | only | ● | conditional uniform graph draws; condition(degrees) keeps every degree of a one-mode or two-mode network; two-mode also mode1degree, mode2degree (the plug-in only for the degree conditions and the two-mode form; size, density and census are Mata) |
 | `nwqap` | + | O | R | D |  | ● | QAP regression over the dyads |
+| `nwtseries` | + | I | - | D |  | ● | statistics of a temporal network per time window (ties, density, degree, components, communities), each window cut as in nwattime; the windows are static views, so a valued network is binary unless aggregate() says otherwise; temporal networks only |
 | `nwturnover` | + | N | N | D |  | ● | compares two networks of the same nodes; on a two-mode network only the ties between the modes count |
 | `nwcompare` | - | - | - | - |  |  | compares the fit statistics of stored estimation results; reads no network |
 {: .compact-table .note-table }

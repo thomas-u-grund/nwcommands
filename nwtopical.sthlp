@@ -220,6 +220,7 @@
 {p2col:    {bf:{help nwrandomwalk }}}Mean random-walk hitting time to a target node{p_end}
 {p2col:    {bf:{help nwreach }}}Reachability network{p_end}
 {p2col:    {bf:{help nwtpath }}}Time-respecting paths, reachable sets, temporal closeness and betweenness, and tie durations of a temporal network{p_end}
+{p2col:    {bf:{help nwtseries }}}Statistics of a temporal network in a series of time windows{p_end}
 
 {marker analysis_statmodels}{...}
 {p 11 11 2}{bf:{it:Statistical tests}}{p_end}

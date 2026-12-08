@@ -159,6 +159,7 @@ f nwtomata.sthlp
 f nwtomatafast.sthlp
 f nwtostata.sthlp
 f nwtpath.sthlp
+f nwtseries.sthlp
 f nwtranspose.sthlp
 f nwtriads.sthlp
 f nwturnover.sthlp

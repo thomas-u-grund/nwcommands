@@ -159,6 +159,7 @@
 {p2col:{bf:{help nwtpath }}}Time-respecting paths, reachable sets, temporal closeness and betweenness, and tie durations of a temporal network{p_end}
 {p2col:{bf:{help nwtranspose }}}Transpose a network{p_end}
 {p2col:{bf:{help nwtriads }}}Triad census of a network{p_end}
+{p2col:{bf:{help nwtseries }}}Statistics of a temporal network in a series of time windows{p_end}
 {p2col:{bf:{help nwturnover }}}Tie turnover/stability between two waves of the same network{p_end}
 {p2col:{bf:{help nwunab }}}Unabbreviate network list{p_end}
 {p2col:{bf:{help nwupdate }}}What has been released since your installed version{p_end}
