@@ -354,8 +354,34 @@ program nwtoedge
 			replace `t' = `t' + abs(`net')
 		}
 		drop if `t' == 0
-		// the diagonal of a network without self-loops is stored as missing: it is not a tie
-		drop if `ego' == `alter' & `t' >= .
+		// the diagonal of a network without self-loops is stored as missing: it is not a tie. The row is dropped for a node that
+		// has a tie in another row; an isolate keeps its row (it is the only place that records the node)
+		tempvar offd
+		gen byte `offd' = (`ego' != `alter')
+		count if `offd' == 1
+		if r(N) > 0 {
+			tempvar nid hasties
+			tempfile withties e1
+			preserve
+			keep if `offd' == 1
+			gen `nid' = `ego'
+			keep `nid'
+			save `e1'
+			restore, preserve
+			keep if `offd' == 1
+			gen `nid' = `alter'
+			keep `nid'
+			append using `e1'
+			duplicates drop `nid', force
+			save `withties'
+			restore
+			gen `nid' = `ego'
+			merge m:1 `nid' using `withties', keep(master match) generate(`hasties')
+			drop if `ego' == `alter' & `t' >= . & `hasties' == 3
+			drop `nid' `hasties'
+			sort `ego' `alter'
+		}
+		drop `offd'
 	}
 	
 	qui foreach net in `nets' {

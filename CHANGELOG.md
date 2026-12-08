@@ -6,11 +6,30 @@ versions follow [Semantic Versioning](https://semver.org/). The model families h
 
 ## [Unreleased]
 
+## [3.51.0] - 2026-12-08
+
 ### Results that change
 
 - `nwtoedge, compress` listed one row per node paired with itself, with a missing value, for every network whose diagonal is
   stored as missing (networks made by `nwrandom`, `nw2project` and others). `compress` lists only ties, as its help says; the
-  diagonal rows are gone. The rows of real ties are unchanged.
+  diagonal rows are gone. The rows of real ties are unchanged. A node without any tie (an isolate) keeps its row, because that row is the only
+  place that records the node: without it a network with isolates, or a network of one node, lost nodes in `nwtoedge` followed by `nwfromedge`.
+
+### Added
+
+- `nwplotevents`: plots the event log of an event network (`nwset, eventtime()`), so that it can be inspected before and after fitting `nwrem` or `nwdynam`. Default: an actor-by-time timeline (actors as rows, each event a vertical line from the sender to the receiver at its time, a filled dot for the sender, a ring and an arrowhead for the receiver; readable from about 100 to about 5,000 events, connecting lines are left out above 1,500 events unless `lines`). `arc`: an arc diagram with the actors on a line and one arc per event, early to late in colour; direction is above or below the line. Options `order()` (activity, first, name, id), `from()` and `to()` (window), `top()` (most active actors), `type` (colour by the value of the event), `eventorder`, `lines`, `dotsonly`, `noarrows`, `maxlabels()`, `name()`, `saving()` and `export()` (SVG, PDF, PNG); returns the numbers of events and actors drawn. It handles undirected and two-mode events and events at the same time. With a dialog, a help file and the test `test_nwplotevents`. The Mata code is in `_nwplotevents_mata.do` (not in the library), so no lockstep release is needed.
+- `nw2level`: the indices of R's `bipartite::networklevel()` for a two-mode network read as a web (tie values are interaction
+  frequencies): connectance, web asymmetry, links per species, compartments, cluster coefficient, NODF and weighted NODF,
+  spectral radius, interaction strength and specialisation asymmetry, linkage density, weighted connectance, Fisher alpha,
+  Shannon diversity, interaction and Alatalo evenness, H2', and for the higher and the lower level separately the number of
+  species, mean number of shared partners, weighted cluster coefficient, niche overlap, togetherness, C score, V ratio,
+  discrepancy, extinction slope, robustness, functional complementarity, partner diversity and generality or vulnerability.
+  Equal to `bipartite` 2.24 to 6 digits on five webs (`cscripts/test_nw2level.do`), except Fisher alpha, extinction slope and
+  robustness, which R computes with solvers of 1e-4 to 1e-5 tolerance (agreement about 1e-5) or by simulation. Not included:
+  modularity Q, nestedness temperature, WINE and the fitted degree distributions. The Mata code is in `_nw2level_mata.do`
+  (not in the library), so no lockstep release is needed.
+- `nwplot, selfloops`: ties of a node to itself are drawn as small loops at the node (width, colour, pattern and, for a directed network, arrowhead follow the tie value like any tie). Without the option loops stay undrawn, so every existing picture is unchanged.
+- `nwplot, layers(netlist)`: ties of further networks (layers of a multiplex network) are drawn on the layout of the first network. Each layer has its own colour and legend entry, and ties of different layers between the same two nodes are curved apart (layer 1 as before, each further layer more curved). Without `layers()` every picture is unchanged. Test `test_nwplot_loops_parallel`.
 
 ### Fixed
 
@@ -24,10 +43,17 @@ versions follow [Semantic Versioning](https://semver.org/). The model families h
 - Tutorial 23, Diffusion and Contagion (`nwdiffuse`), and "Try it first" browser exercises at `/play/`, linked from the
   tutorials.
 
-## [Unreleased]
-
 ### Changed
 - The core no longer ships five files that nothing used: the scratch networks `bla`, `test` and `thomas`, the file `madrid.dat` and `USStateAdjMat.csv` (origin unknown). `nwwebuse` no longer lists the three scratch networks.
+- `nwplot, layout(frucht)` and `layout(stress)` run in compiled code when the plugin of this version is installed (plugin generation 16);
+  without it, or with an older plugin, the Mata code runs as before and gives the same picture. `layout(frucht)`, which was far too
+  slow beyond a few dozen nodes, takes 0.7 s (100 nodes), 1 s (300), 2.5 s (1,000) and 15 s (3,000) for the layout itself, against
+  29 s, 233 s and more than 4 minutes for 100, 300 and 1,000 nodes before; a valued network (tie values as strengths) uses the same routine.
+  `layout(stress)` takes 1.7 s for 1,000 nodes and 6 s for 3,000 (before: 7 s and 55 to 60 s). The coordinates are those of the Mata
+  code up to rounding (stress: 1e-15; frucht: 1e-16 per iteration, which the force-directed iteration amplifies to about 1e-8 after
+  60 iterations), from the same random-number seed. The remaining time of a plot of a large network is drawing: Stata's graph engine
+  needs about 1 s per 1,000 ties for the lines and, for a directed network, the arrowheads (3,000 nodes with 18,000 arcs: 7 s, plus
+  1.5 s to write an SVG file); `layout(mds)` runs Stata's `mdsmat` and is not affected. Test: `cscripts/test_nwplot_layout_native.do`.
 
 ## [3.50.0] - 2026-12-08
 

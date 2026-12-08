@@ -737,6 +737,7 @@ program nwinstall_menu
 	window menu append submenu "Network Analysis" "Cohesion and Subgroups"
 	window menu append item "Cohesion and Subgroups" "Bipartite motifs of a two-mode network" "db nw2motifs"
 	window menu append item "Cohesion and Subgroups" "Nestedness (NODF, C-score) of a two-mode network" "db nw2nested"
+	window menu append item "Cohesion and Subgroups" "Network-level and level-specific indices of a two-mode network" "db nw2level"
 	window menu append item "Cohesion and Subgroups" "Calculate bridges" "db nwbridges"
 	window menu append item "Cohesion and Subgroups" "Maximal clique enumeration" "db nwclique"
 	window menu append item "Cohesion and Subgroups" "Calculate network components / largest component" "db nwcomponents"
@@ -892,6 +893,7 @@ program nwinstall_menu
 	window menu append item "Visualize Networks" "Draw the ego network of one node" "db nwegoplot"
 	window menu append item "Visualize Networks" "Plot a network" "db nwplot"
 	window menu append item "Visualize Networks" "Plot a network as sociomatrix" "db nwplotmatrix"
+	window menu append item "Visualize Networks" "Plot the sequence of relational events" "db nwplotevents"
 
 	window menu append separator "Network Analysis"
 	window menu append item "Network Analysis" "Help NWCOMMANDS" "help nwcommands"

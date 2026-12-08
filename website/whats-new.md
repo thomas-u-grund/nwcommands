@@ -10,7 +10,16 @@ permalink: /whats-new/
 
 The features added in the last releases, grouped by what you can do with them. Each entry names the command and the R package whose results it matches. Every release, with the fixes and the results that change, is on the [Release notes](../releases/) page. To see which version you have and whether there is a newer one, type `nwupdate` in Stata ([help page](../reference/nwupdate)).
 
-Last updated 8 December 2026 (nwcommands 3.50.0, nwlsm 1.2.0 and nwrem 1.9.0; the other model packages as released on 6 and 7 December, nwsbm 1.3.0 on 7 December).
+Last updated 8 December 2026 (nwcommands 3.51.0, nwlsm 1.2.0 and nwrem 1.9.0; the other model packages as released on 6 and 7 December, nwsbm 1.3.0 on 7 December).
+
+## New in the core, version 3.51 (8 December 2026)
+
+| Command | What it does | Follows |
+|---|---|---|
+| [`nwplotevents`](../reference/nwplotevents) | **Timeline of relational events**: actors as rows, each event a vertical line from the sender to the receiver at its time; `arc` gives an arc diagram. Windows (`from()`, `to()`), the most active actors (`top()`), colour by event type, undirected and two-mode events. Use it to inspect an event log before fitting `nwrem` or `nwdynam`. | |
+| [`nw2level`](../reference/nw2level) | **Network-level indices of a two-mode network read as a web**: connectance, NODF, H2', interaction evenness, robustness, niche overlap, generality and vulnerability and more, for the whole web and for each level. | bipartite (`networklevel`) |
+| [`nwplot`](../reference/nwplot) with `selfloops` and `layers()` | **Self-loops and layers**: ties of a node to itself as small loops; ties of further networks (layers of a multiplex network) on the layout of the first, each layer in its own colour and curved apart. Without the options every picture is unchanged. | |
+| [`nwplot`](../reference/nwplot) with `layout(frucht)` and `layout(stress)` | **Faster layouts** in compiled code: 1,000 nodes in 2.5 seconds (`frucht`) and 1.7 seconds (`stress`), 3,000 nodes with `stress` in 6 seconds instead of about a minute. | |
 
 ## New in the core, version 3.50 (8 December 2026)
 

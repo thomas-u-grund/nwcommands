@@ -97,6 +97,13 @@ values are categories, one color each; a continuous network (non-integer or nega
 keep the default width) and the layouts {cmd:kk} and {cmd:frucht} use them as strengths; {opt binary} draws all edges with the same width and lays the nodes out as for an unvalued network{p_end}
 {p2col:{opt nosign}}on a signed network (valued, with negative ties) positive ties are drawn solid in navy and negative ties dashed in cranberry, with a legend (the line pattern keeps them apart in
 black and white); {opt nosign} switches that off. {opt edgecolor()} given by you takes the place of the sign colours{p_end}
+{p2col:{opt selfloops}}draw the ties of a node to itself as small loops at the node; width, colour, pattern and (for a directed network) arrowhead follow the tie value as for every other tie. Without
+{opt selfloops} loops are not drawn, as the analysis commands ignore them by default. The network must have been set with self-loops allowed ({cmd:nwset, selfloop}); not for {cmd:layout(arc)},
+{cmd:chord}, {cmd:hive}, {cmd:arcstyle(bundle)} or {opt interactive}{p_end}
+{p2col:{opt layers}({it:netlist})}draw the ties of further networks (the layers of a multiplex network, see {help nwmultiplex}) on the layout of {it:netname}. The networks need the same nodes as
+{it:netname}. The first network is layer 1; every layer has its own colour and a legend entry. Ties of different layers between the same two nodes do not overlap: layer 1 keeps its usual shape, each
+further layer is curved by a larger amount than the one before. Arrowheads stand on the ties of directed layers only. Not with {opt edgecolor()}, {opt interactive}, {cmd:arcstyle(bundle)} or
+{cmd:layout(arc)}, {cmd:chord}, {cmd:hive}; the layout is computed from {it:netname} alone, and the widths follow the tie values of every layer when the first network is valued{p_end}
 {p2col:{opth edgefactor(float)}}multiply all edge sizes by a factor{p_end}
 {p2col:{opth edgeforeground(int...)}}top-level counterpart to the {opt foreground()} sub-option of {opt edgecolor()}/{opt edgesize()} - values to be plotted in the foreground{p_end}
 
@@ -535,6 +542,18 @@ Another example that changes the size and color of edges.
 	{cmd:. nwplot gang, edgesize(gang) edgecolor(blood)}
 
 {pstd}
+Draw self-loops, and draw two layers of one set of nodes on one picture.{p_end}
+
+{phang2}
+{cmd:. nwset, mat((1,1,0,1\0,0,1,0\1,0,2,1\0,1,0,1)) name(withloops) directed valued selfloop}{p_end}
+{phang2}
+{cmd:. nwplot withloops, selfloops}{p_end}
+{phang2}
+{cmd:. nwwebuse florentine, nwclear}{p_end}
+{phang2}
+{cmd:. nwplot flomarriage, layers(flobusiness)}{p_end}
+
+{pstd}
 This is how to control the legend of the plot. All options that can be used for twoway legends are valid.{p_end}
 	{phang2}
 	{cmd:. nwplot gang, size(Arrests, forcekeys(5 10 20)) legendopt(on pos(3) cols(1))}
@@ -825,7 +844,7 @@ Then read {browse "https://nwcommands.org/tutorials/06-visualization/":Tutorial 
 {* try-it-first: end}{...}
 
 {title:Also see}
-		{help nwplotmatrix}, {help nwegoplot}, {help nwmovie}, {help netexample}
+		{help nwplotmatrix}, {help nwplotevents}, {help nwegoplot}, {help nwmovie}, {help netexample}
 
 {hline}
-{pstd}{it:nwcommands version 3.50.0, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.51.0, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

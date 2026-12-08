@@ -12,6 +12,7 @@ f nodeid.sthlp
 f nw2clustering.sthlp
 f nw2degree.sthlp
 f nw2fromedge.sthlp
+f nw2level.sthlp
 f nw2motifs.sthlp
 f nw2nested.sthlp
 f nw2project.sthlp
@@ -120,6 +121,7 @@ f nwpermute.sthlp
 f nwplot.sthlp
 f nwegoplot.sthlp
 f nwplotmatrix.sthlp
+f nwplotevents.sthlp
 f nwpref.sthlp
 f nwpreserve.sthlp
 f nwproject.sthlp

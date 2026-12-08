@@ -458,4 +458,4 @@ To see what the collection holds, list all data sets, or describe one:
 
 ---
 
-*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.51.0, 8 December 2026* ([check your installed version](nwversion))

@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 3.50.0  08dec2026}{...}
+{* *! version 3.51.0  08dec2026}{...}
 {phang}
 {help nwcommands:NW-3 alphabetical} {hline 2} Alphabetical list of network commands
 
@@ -9,6 +9,7 @@
 {p2col:{bf:{help nw2clustering }}}Clustering coefficient (transitivity) of a two-mode network{p_end}
 {p2col:{bf:{help nw2degree }}}Two-mode (bipartite) degree centrality{p_end}
 {p2col:{bf:{help nw2fromedge }}}Import two-mode network data from an edge list{p_end}
+{p2col:{bf:{help nw2level }}}Network-level and level-specific indices of a two-mode network (after R's bipartite::networklevel){p_end}
 {p2col:{bf:{help nw2motifs }}}Bipartite motifs of a two-mode network{p_end}
 {p2col:{bf:{help nw2nested }}}Nestedness of a two-mode network: NODF and C-score{p_end}
 {p2col:{bf:{help nw2project }}}One-mode projection of a two-mode network{p_end}
@@ -101,7 +102,7 @@
 {p2col:{bf:{help nwmotifs }}}4-node undirected motif/graphlet census{p_end}
 {p2col:{bf:{help nwmovie }}}Interactive, animated network movie (panel waves or a relational-event timeline){p_end}
 {p2col:{bf:{help nwmoviexy }}}Animate a sequence of networks (alias for nwmovie){p_end}
-{p2col:{bf:{help nwmultiplex }}}Multilayer networks: layer overlap, correlation, multiplex degree and neighbours, flattening{p_end}
+{p2col:{bf:{help nwmultiplex }}}Multilayer (multiplex) networks: layer overlap, correlation, multiplex degree, neighbours and flattening{p_end}
 {p2col:{bf:{help nwname }}}Obtain and change meta-information of a network{p_end}
 {p2col:{bf:{help nwnclan }}}Maximal n-clan enumeration{p_end}
 {p2col:{bf:{help nwnclique }}}Maximal n-clique enumeration{p_end}
@@ -114,6 +115,7 @@
 {p2col:{bf:{help nwpath }}}Paths between nodes{p_end}
 {p2col:{bf:{help nwpermute }}}Generate a permutation of a network{p_end}
 {p2col:{bf:{help nwplot }}}Plot a network{p_end}
+{p2col:{bf:{help nwplotevents }}}Plot the sequence of relational events{p_end}
 {p2col:{bf:{help nwplotmatrix }}}Plot a network as sociomatrix{p_end}
 {p2col:{bf:{help nwpncent }}}PN centrality of signed networks{p_end}
 {p2col:{bf:{help nwpref }}}Generate a preferential-attachment network{p_end}
@@ -176,4 +178,4 @@ Which package do you need? See {browse "https://nwcommands.org/which-package/"}.
 {p_end}
 
 {hline}
-{pstd}{it:nwcommands version 3.50.0, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.51.0, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

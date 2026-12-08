@@ -57,4 +57,4 @@ This evaluates whatever is in *netexp* and generates a new mata matrix *matatrix
 
 ---
 
-*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.51.0, 8 December 2026* ([check your installed version](nwversion))

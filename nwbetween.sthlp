@@ -214,4 +214,4 @@ Then read {browse "https://nwcommands.org/tutorials/09-centrality/":Tutorial 9: 
 {p 4 4 2}{help nwpath}, {help nwgeodesic}, {help nwcloseness}, {help nwkatz}, {help nwdegree}, {help nwevcent}, {help nwcentral}, {help nwprestige}{p_end}
 
 {hline}
-{pstd}{it:nwcommands version 3.50.0, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.51.0, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

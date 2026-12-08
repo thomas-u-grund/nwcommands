@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 3.50.0  08dec2026}{...}
+{* *! version 3.51.0  08dec2026}{...}
 {phang}
 {help nwcommands:NW-2 topical} {hline 2} Topical list of network commands
 
@@ -194,6 +194,7 @@
 {p 11 11 2}{bf:{it:Clustering, mixing and balance}}{p_end}
 {p2colset 12 35 36 2}
 {p2col:    {bf:{help nw2clustering }}}Clustering coefficient (transitivity) of a two-mode network{p_end}
+{p2col:    {bf:{help nw2level }}}Network-level and level-specific indices of a two-mode network (after R's bipartite::networklevel){p_end}
 {p2col:    {bf:{help nw2motifs }}}Bipartite motifs of a two-mode network{p_end}
 {p2col:    {bf:{help nw2nested }}}Nestedness of a two-mode network: NODF and C-score{p_end}
 {p2col:    {bf:{help nwassortativity }}}Newman's assortativity coefficient{p_end}
@@ -236,7 +237,7 @@
 {p2colset 12 35 36 2}
 {p2col:    {bf:{help nwcontext }}}Create a context variable{p_end}
 {p2col:    {bf:{help nwdiffuse }}}Diffusion and contagion on a network: exposure, thresholds, adoption curve, hazard data, simulation of diffusion and SIR/SIS epidemics{p_end}
-{p2col:    {bf:{help nwmultiplex }}}Multilayer networks: layer overlap, correlation, multiplex degree and neighbours, flattening{p_end}
+{p2col:    {bf:{help nwmultiplex }}}Multilayer (multiplex) networks: layer overlap, correlation, multiplex degree, neighbours and flattening{p_end}
 {p2col:    {bf:{help nwnode }}}Check whether a node exists in a network{p_end}
 {p2col:    {bf:{help nwturnover }}}Tie turnover/stability between two waves of the same network{p_end}
 {p2col:    {bf:{help nwvalue }}}Return a tie value{p_end}
@@ -268,6 +269,7 @@
 {p2col:    {bf:{help nwmovie }}}Interactive, animated network movie (panel waves or a relational-event timeline){p_end}
 {p2col:    {bf:{help nwmoviexy }}}Animate a sequence of networks (alias for nwmovie){p_end}
 {p2col:    {bf:{help nwplot }}}Plot a network{p_end}
+{p2col:    {bf:{help nwplotevents }}}Plot the sequence of relational events{p_end}
 {p2col:    {bf:{help nwplotmatrix }}}Plot a network as sociomatrix{p_end}
 
 {marker programming}{...}
@@ -306,4 +308,4 @@ Which package do you need? See {browse "https://nwcommands.org/which-package/"}.
 {p2colreset}{...}
 
 {hline}
-{pstd}{it:nwcommands version 3.50.0, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.51.0, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

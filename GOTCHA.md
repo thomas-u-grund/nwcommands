@@ -1009,3 +1009,11 @@ Used by nwuse so that `save, replace' cannot overwrite the .nwdta file (checked 
 ## Mata `atan2(x, y)` takes the arguments in this order; `syntax` shares one macro for `foo` and `nofoo`
 
 `atan2(x, y)` in Mata is the arctangent of y/x (the opposite of C's `atan2(y, x)`): `atan2(dx, dy)` is the usual angle from the x axis, `atan2(dy, dx)` the angle from the top, clockwise. Swapping them silently turns a horizontal axis into a vertical one (found in the hive label thinning and the chord clock positions of `nwplot`). Two options declared as `AUTOsize NOAUTOsize` in one `syntax` line share the macro `autosize`, so only one of them can be seen; `nwplot` takes `autosize` and `noautosize` out of the command line itself. Also: the helper programs and Mata functions defined after the main program of an ado file are dropped when the command ends, so a test that wants them calls the ado by `run` first.
+
+## Mata code that must not go into the library (nw2level)
+
+A `mata: ... end` block after the program in an `.ado` file is NOT executed when Stata loads the ado (the functions never exist, r(3499)).
+Mata code outside `lnwcommands.mlib` lives in a `.do` file that the command runs with `findfile` + `run` when `mata which <fn>()` fails
+(`nw2level.ado`, `_nw2level_mata.do`); `nwclear`/`clear mata` removes the functions, hence the check at every call. Mata reserved words
+(for example `throw`) cannot be variable names; a matrix cannot be indexed by one subscript (`X[k]`, use `X[i, j]`); a matrix literal of
+about 250 numbers is too many tokens, fill it row by row.

@@ -72,4 +72,4 @@ The measures follow Network | Ego Networks | Egonet Reciprocity of UCINET (Borga
 
 ---
 
-*nwcommands version 3.45.0, 5 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.51.0, 8 December 2026* ([check your installed version](nwversion))

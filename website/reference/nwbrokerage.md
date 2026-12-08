@@ -71,4 +71,4 @@ Gould, R.V., Fernandez, R.M. (1989). Structures of mediation: A formal approach 
 
 ---
 
-*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.51.0, 8 December 2026* ([check your installed version](nwversion))

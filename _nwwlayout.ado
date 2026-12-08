@@ -46,6 +46,7 @@ capture mata: mata drop nw_wkklayout()
 capture mata: mata drop nw_wfruchtrein()
 capture mata: mata drop nw_wbox()
 capture mata: mata drop nw_wkk_native()
+capture mata: mata drop nw_wfrucht_native()
 mata:
 
 // P: raw tie matrix.  S: symmetric strength matrix (mean tie strength 1, zero diagonal) when the code is 0.
@@ -192,6 +193,7 @@ real matrix nw_wfruchtrein(real matrix M, real scalar Iter)
 	Disp = J(V, 2, 0)
 	temperature = W / 3
 	k = sqrt(area / V)
+	if (nw_wfrucht_native(M, Pos, Iter, 1)) return(Pos)
 	for (i = 1; i <= Iter; i++) {
 		for (v = 1; v <= V; v++) {
 			for (u = 1; u <= V; u++) {
@@ -217,6 +219,54 @@ real matrix nw_wfruchtrein(real matrix M, real scalar Iter)
 		temperature = temperature - temperature / 10
 	}
 	return(Pos)
+}
+// The iterations of the force-directed layout in kernel 62 of the nwgraph plugin (generation 16 or newer).  Pos holds the start; when
+// the plugin did the work (returns 1) it holds the result, otherwise (returns 0: no plugin, an older one, two nodes coincide) it is untouched
+// and the interpreted loop runs.  wt = 1: the attraction along a tie is multiplied by the tie value.
+real scalar nw_wfrucht_native(real matrix M, real matrix Pos, real scalar Iter, real scalar wt)
+{
+	real scalar n, m, j, junk, nobs, ok
+	real colvector nz
+	real matrix T, R
+	string scalar origframe
+
+	if (st_global("NW_NOFASTKERNELS") != "") return(0)
+	if (nwg_comb_version() < 16) return(0)
+	n = rows(M)
+	if (n < 2 | n > 40000) return(0)
+	// the pairs e1 < e2 with a tie (a missing value counts as a tie, as in the interpreted `M[e1,e2] != 0')
+	nz = selectindex(vec((M :!= 0) :& (lowertriangle(J(n, n, 1), 0)' :== 1) :& (J(n, n, 1) :- diag(J(n, 1, 1)) :== 1)))
+	m = length(nz)
+	T = (mod(nz :- 1, n) :+ 1, floor((nz :- 1) :/ n) :+ 1, J(m, 1, 1))
+	if (wt & m > 0) T[., 3] = vec(M)[nz]
+	nz = .
+	// the interpreted loop takes the ties row by row (e1 ascending, then e2 ascending)
+	if (m > 0) T = T[order(T[., 1..2], (1, 2)), .]
+	origframe = st_framecurrent()
+	stata("capture frame drop __nwgraph_comb")
+	stata("frame create __nwgraph_comb")
+	st_framecurrent("__nwgraph_comb")
+	nobs = max((2 * n, m, 1))
+	st_addobs(nobs)
+	junk = st_addvar("double", ("v1", "v2", "v3", "v4"))
+	if (m > 0) st_store((1::m), ("v1", "v2", "v3"), T)
+	st_store((1::(2 * n)), "v4", (Pos[., 1] \ Pos[., 2]))
+	st_numscalar("__nwg_status", .)
+	stata("capture program nwgraph_native, plugin using(" + char(34) + NativeGraphPluginPath() + char(34) + ")")
+	R = J(0, 0, .)
+	if (_stata("plugin call nwgraph_native v1 v2 v3 v4, " + char(34) + "62 " + strofreal(n) + " " + strofreal(m) + " " + strofreal(Iter) + char(34), 1) == 0) {
+		if (st_numscalar("__nwg_status") == 0) {
+			junk = st_addvar("double", ("v5", "v6"))
+			if (_stata("plugin call nwgraph_native v1 v2 v3 v4 v5 v6, " + char(34) + "99 0 0 2" + char(34), 1) == 0) R = st_data((1::n), ("v5", "v6"))
+		}
+	}
+	st_framecurrent(origframe)
+	stata("capture frame drop __nwgraph_comb")
+	if (rows(R) == n & cols(R) == 2) {
+		Pos = R
+		return(1)
+	}
+	return(0)
 }
 // The sweeps of nw_wkklayout() in kernel 54 of the nwgraph plugin.  Returns 1 and the new coordinates in Pos when the plugin did them.
 real scalar nw_wkk_native(real matrix S, real matrix Pos, real scalar Iter)

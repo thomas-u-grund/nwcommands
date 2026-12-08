@@ -30,21 +30,21 @@ for all seven model packages at once (`nwinstall, everything` installs the core 
 
 ```stata
 . nwsaom version
-nwsaom version 1.9.3, 29nov2026
+nwsaom version 1.11.1, 06dec2026
 ```
 
 ```stata
 . nwrem version
-nwrem version 1.7.2, 23nov2026
+nwrem version 1.9.0, 08dec2026
 ```
 
 ```stata
 . nwdynam version
-nwdynam version 1.11.2, 26nov2026
+nwdynam version 1.12.0, 06dec2026
 ```
 
 
-The examples below were run with nwsaom 1.9.3, nwrem 1.7.2, nwdynam 1.11.2 and the core `nwcommands` 3.40.0.
+The examples below were run with nwsaom 1.11.1, nwrem 1.9.0, nwdynam 1.12.0 and the core `nwcommands` 3.50.0.
 
 ## Stochastic actor-oriented models (SAOM)
 

@@ -210,6 +210,21 @@ Another example that changes the size and color of edges.
 . nwplot blood
 . nwplot gang, edgesize(gang) edgecolor(blood)
 ```
+
+Draw self-loops, and draw two layers of one set of nodes on one picture.
+
+```stata
+. nwset, mat((1,1,0,1\0,0,1,0\1,0,2,1\0,1,0,1)) name(withloops) directed valued selfloop
+```
+```stata
+. nwplot withloops, selfloops
+```
+```stata
+. nwwebuse florentine, nwclear
+```
+```stata
+. nwplot flomarriage, layers(flobusiness)
+```
 This is how to control the legend of the plot. All options that can be used for twoway legends are valid.
 
 ```stata
@@ -361,8 +376,8 @@ A short exercise in the browser introduces the idea before the command (about fi
 
 ## Also see
 
-- [nwplotmatrix](nwplotmatrix), [nwegoplot](nwegoplot), [nwmovie](nwmovie), [netexample](netexample)
+- [nwplotmatrix](nwplotmatrix), [nwplotevents](nwplotevents), [nwegoplot](nwegoplot), [nwmovie](nwmovie), [netexample](netexample)
 
 ---
 
-*nwcommands version 3.49.0, 7 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.51.0, 8 December 2026* ([check your installed version](nwversion))

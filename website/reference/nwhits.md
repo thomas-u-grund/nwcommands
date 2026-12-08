@@ -80,4 +80,4 @@ The numbers follow `xucinet::xhubsauthorities` (Borgatti, Agneessens and Everett
 
 ---
 
-*nwcommands version 3.44.0, 5 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.51.0, 8 December 2026* ([check your installed version](nwversion))

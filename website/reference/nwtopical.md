@@ -174,6 +174,7 @@ search_exclude: false
 - **[nw2clustering](nw2clustering)** --- Clustering coefficient (transitivity) of a two-mode network
 - **[nw2motifs](nw2motifs)** --- Bipartite motifs of a two-mode network
 - **[nw2nested](nw2nested)** --- Nestedness of a two-mode network: NODF and C-score
+- **[nw2level](nw2level)** --- Network-level and level-specific indices of a two-mode network (after R's bipartite::networklevel)
 - **[nwassortativity](nwassortativity)** --- Newman's assortativity coefficient
 - **[nwbalance](nwbalance)** --- Structural balance of a signed network
 - **[nwclustering](nwclustering)** --- Clustering coefficient (transitivity) of a network
@@ -238,6 +239,7 @@ search_exclude: false
 - **[nwmoviexy](nwmoviexy)** --- Animate a sequence of networks (alias for nwmovie)
 - **[nwplot](nwplot)** --- Plot a network
 - **[nwplotmatrix](nwplotmatrix)** --- Plot a network as sociomatrix
+- **[nwplotevents](nwplotevents)** --- Plot the sequence of relational events
 
 ### Programming
 
@@ -264,4 +266,4 @@ The statistical network models are separate packages that need the core. Install
 
 ---
 
-*nwcommands version 3.48.0, 7 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.51.0, 8 December 2026* ([check your installed version](nwversion))

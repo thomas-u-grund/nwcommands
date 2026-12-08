@@ -27,7 +27,7 @@
 {title:Overview}
 
 {pstd}
-Alongside the roughly 130 documented {cmd:nw*} commands, this package ships a number of
+Alongside the documented {cmd:nw*} commands (157), this package ships a number of
 leading-underscore files (e.g. {cmd:_nwsyntax.ado}) that are installed but not meant to be
 called by name directly. They exist purely to share logic between the real, documented
 commands - the same role Stata's own official commands use a leading underscore for
@@ -121,4 +121,4 @@ commonly-needed locals, rather than each command redefining the same table itsel
 See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
 
 {hline}
-{pstd}{it:nwcommands version 3.50.0, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.51.0, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

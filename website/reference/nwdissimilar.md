@@ -99,4 +99,4 @@ The result is a dense *n*-by-*n* valued network. About 8 matrices of that size a
 
 ---
 
-*nwcommands version 3.43.1, 1 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.51.0, 8 December 2026* ([check your installed version](nwversion))

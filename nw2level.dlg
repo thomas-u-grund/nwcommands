@@ -1,0 +1,65 @@
+VERSION 10
+INCLUDE _std_small
+SYNCHRONOUS_ONLY
+HELP hlp1, view("help nw2level")
+OK ok1, label("OK")
+CANCEL can1, label("Cancel")
+SUBMIT sub1, label("Submit")
+RESET res1
+POSITION 10 10 550 290
+
+SCRIPT PREINIT
+BEGIN
+	program initialize
+END
+
+DIALOG main, title("nw2level - Network-level indices of a two-mode network")
+BEGIN
+  TEXT tx_net 20 20 260 ., label("Network:")
+  COMBOBOX cb_net 290 20 190 ., dropdown contents(netlist) nomem
+  GROUPBOX gb_opt 10 44 520 200, label("Options")
+  TEXT tx_ed_index 20 54 260 ., label("Indices (empty = all)")
+  EDIT ed_index 290 54 230 ., option(index)
+  TEXT tx_sp_higher 20 82 260 ., label("Mode that is the higher level (1 or 2)")
+  SPINNER sp_higher 290 82 70 ., default(2) max(2) min(1) nomem option(higher)
+  CHECKBOX cx_binary 20 110 500 ., label("binary: weight the levels' nodes equally (R: weighted = FALSE)") option(binary)
+  CHECKBOX cx_nonorm 20 138 500 ., label("nonormalise: raw C score and togetherness") option(nonormalise)
+  TEXT tx_cb_ext 20 166 260 ., label("Extinction sequence")
+  COMBOBOX cb_ext 290 166 120 ., dropdown contents(extlist) option(extinct) nomem
+  TEXT tx_sp_reps 20 194 260 ., label("Repetitions of the random sequence")
+  SPINNER sp_reps 290 194 70 ., default(100) max(100000) min(1) nomem option(reps)
+  TEXT tx_cx_silent 20 222 260 ., label("Suppress display of results")
+  CHECKBOX cx_silent 290 222 190 ., label("silent") option(silent)
+END
+
+LIST netlist
+BEGIN
+	// populated at runtime by _nwdialog.ado
+END
+
+LIST extlist
+BEGIN
+	random
+	degree
+END
+
+PROGRAM initialize
+BEGIN
+	put "_nwdialog nw2level"
+	stata hidden immediate
+END
+
+PROGRAM command
+BEGIN
+	put "nw2level " main.cb_net
+	beginoptions
+		optionarg main.ed_index
+		optionarg main.sp_higher
+		option main.cx_binary
+		option main.cx_nonorm
+		optionarg main.cb_ext
+		optionarg main.sp_reps
+		option main.cx_silent
+	endoptions
+	stata
+END

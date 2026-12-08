@@ -172,4 +172,4 @@ This imports networks in compressed edgelist format. As delimiter "," is allowed
 
 ---
 
-*nwcommands version 3.48.0, 7 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.51.0, 8 December 2026* ([check your installed version](nwversion))
