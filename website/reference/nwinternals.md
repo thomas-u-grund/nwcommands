@@ -20,7 +20,7 @@ search_exclude: false
 
 ## Overview
 
-Alongside the roughly 130 documented `nw*` commands, this package ships a number of leading-underscore files (e.g. `_nwsyntax.ado`) that are installed but not meant to be called by name directly. They exist purely to share logic between the real, documented commands - the same role Stata's own official commands use a leading underscore for throughout `ado/base/`.
+Alongside the documented `nw*` commands (157), this package ships a number of leading-underscore files (e.g. `_nwsyntax.ado`) that are installed but not meant to be called by name directly. They exist purely to share logic between the real, documented commands - the same role Stata's own official commands use a leading underscore for throughout `ado/base/`.
 
 This page exists so that a curious user finds an explanation somewhere, rather than these files turning up unexplained in an installed-file listing; it is not a tutorial for using them. If you are writing your own command against this package's own API (rather than just using the documented `nw*` commands), see [nwprogramming](nwprogramming) instead - several of the files below are exactly the shared helpers that page's own worked example uses.
 

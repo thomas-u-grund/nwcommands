@@ -13,17 +13,17 @@ Network-level and level-specific indices of a two-mode network (after R's bipart
 ## Syntax
 
 ```stata
-nw2level [netname] [, ind:ex(list) high:er(#) bin:ary nonorm:alise ext:inct(random|degree) rep:s(#) seed(#) silent]
+nw2level [netname] [, index(list) higher(#) binary nonormalise extinct(random|degree) reps(#) seed(#) silent]
 ```
 
 | | |
 |---|---|
-| `ind:ex(list)` | the indices to compute, by the keys of the table below, or `all`; the default is every index of the table except `meanlinks` |
-| `high:er(#)` | the mode whose nodes form the higher level (the columns of the web), 1 or 2; default `higher(2)` |
-| `bin:ary` | weight the nodes of a level equally in the level-specific means (R: `weighted = FALSE`) |
-| `nonorm:alise` | raw instead of normalised C score and togetherness (R: `normalise = FALSE`) |
-| `ext:inct(random\|degree)` | order of the primary extinctions for `extslope` and `robustness`; default `random` |
-| `rep:s(#)` | number of random extinction sequences averaged; default 100 |
+| `index(list)` | the indices to compute, by the keys of the table below, or `all`; the default is every index of the table except `meanlinks` |
+| `higher(#)` | the mode whose nodes form the higher level (the columns of the web), 1 or 2; default `higher(2)` |
+| `binary` | weight the nodes of a level equally in the level-specific means (R: `weighted = FALSE`) |
+| `nonormalise` | raw instead of normalised C score and togetherness (R: `normalise = FALSE`) |
+| `extinct(random\|degree)` | order of the primary extinctions for `extslope` and `robustness`; default `random` |
+| `reps(#)` | number of random extinction sequences averaged; default 100 |
 | `seed(#)` | random-number seed for the extinction sequences |
 | `silent` | suppress the output |
 
@@ -51,41 +51,45 @@ A network made with `nw2set, mat()` gets the columns of the matrix as mode 1 and
 
 Keys of `index()`, the name in R's `networklevel()`, and the stored result. Level-specific indices are stored with the suffixes `_hl` (higher level) and `_ll` (lower level).
 
-- ***key*** --- *R name; remark*
+| Key | R name; remark |
+|:---|:---|
+| `connectance` | connectance |
+| `webasym` | web asymmetry; (columns - rows) / (columns + rows) |
+| `linksper` | links per species |
+| `ncompart` | number of compartments |
+| `compdiv` | compartment diversity; missing with one compartment |
+| `clustcoef` | cluster coefficient of `bipartite::networklevel()` (network: median over the columns; levels: weighted mean). It is not the coefficient of [nwclustering](nwclustering) on a two-mode network (Opsahl 2013, `tnet::clustering_tm`); the two measures differ |
+| `nodf` | NODF, percent (the same number as [nw2nested](nw2nested)) |
+| `wnodf` | weighted NODF, percent |
+| `specrad` | spectral radius of the full adjacency matrix |
+| `isa` | interaction strength asymmetry (Bluethgen's method) |
+| `sa` | specialisation asymmetry (Bluethgen's method) |
+| `linkdens` | linkage density, quantitative |
+| `wconn` | weighted connectance |
+| `fisher` | Fisher alpha (missing when every cell is a singleton) |
+| `shannon` | Shannon diversity of the interactions |
+| `interevenness` | interaction evenness |
+| `alatalo` | Alatalo interaction evenness |
+| `h2` | H2' (Bluethgen et al. 2006; needs integer tie values for R's integer search; other values use the real-valued form) |
 
-- **`connectance`** --- connectance
-- **`webasym`** --- web asymmetry; (columns - rows) / (columns + rows)
-- **`linksper`** --- links per species
-- **`ncompart`** --- number of compartments
-- **`compdiv`** --- compartment diversity; missing with one compartment
-- **`clustcoef`** --- cluster coefficient of `bipartite::networklevel()` (network: median over the columns; levels: weighted mean). It is not the coefficient of [nwclustering](nwclustering) on a two-mode network (Opsahl 2013, `tnet::clustering_tm`); the two measures differ
-- **`nodf`** --- NODF, percent (the same number as [nw2nested](nw2nested))
-- **`wnodf`** --- weighted NODF, percent
-- **`specrad`** --- spectral radius of the full adjacency matrix
-- **`isa`** --- interaction strength asymmetry (Bluethgen's method)
-- **`sa`** --- specialisation asymmetry (Bluethgen's method)
-- **`linkdens`** --- linkage density, quantitative
-- **`wconn`** --- weighted connectance
-- **`fisher`** --- Fisher alpha (missing when every cell is a singleton)
-- **`shannon`** --- Shannon diversity of the interactions
-- **`interevenness`** --- interaction evenness
-- **`alatalo`** --- Alatalo interaction evenness
-- **`h2`** --- H2' (Bluethgen et al. 2006; needs integer tie values for R's integer search; other values use the real-valued form)
+Level-specific indices:
 
-- **`nspecies`** --- number of species of the level
-- **`meanlinks`** --- mean number of links (not in R's `networklevel()` output; weighted mean of the degrees)
-- **`shared`** --- mean number of shared partners
-- **`wclustcoef`** --- weighted cluster coefficient (Opsahl 2013, arithmetic-mean weights)
-- **`nicheoverlap`** --- niche overlap (Horn-Morisita)
-- **`togetherness`** --- togetherness (Stone and Roberts)
-- **`cscore`** --- C score, mean over pairs of nodes of the level
-- **`vratio`** --- V ratio
-- **`discrepancy`** --- discrepancy
-- **`extslope`** --- extinction slope
-- **`robustness`** --- robustness
-- **`fc`** --- functional complementarity (total branch length of the average-linkage tree of the Euclidean distances)
-- **`partnerdiv`** --- partner diversity
-- **`generality`** --- generality of the higher level (`_hl`) and vulnerability of the lower level (`_ll`)
+| Key | R name; remark |
+|:---|:---|
+| `nspecies` | number of species of the level |
+| `meanlinks` | mean number of links (not in R's `networklevel()` output; weighted mean of the degrees) |
+| `shared` | mean number of shared partners |
+| `wclustcoef` | weighted cluster coefficient (Opsahl 2013, arithmetic-mean weights) |
+| `nicheoverlap` | niche overlap (Horn-Morisita) |
+| `togetherness` | togetherness (Stone and Roberts) |
+| `cscore` | C score, mean over pairs of nodes of the level |
+| `vratio` | V ratio |
+| `discrepancy` | discrepancy |
+| `extslope` | extinction slope |
+| `robustness` | robustness |
+| `fc` | functional complementarity (total branch length of the average-linkage tree of the Euclidean distances) |
+| `partnerdiv` | partner diversity |
+| `generality` | generality of the higher level (`_hl`) and vulnerability of the lower level (`_ll`) |
 
 *Not computed:* modularity Q (`computeModules()` is a stochastic search), nestedness temperature, the weighted nestedness WINE and the fitted degree distributions of R.
 
@@ -122,14 +126,16 @@ A weighted web as a matrix: rows are plants, columns pollinators; for a network 
 
 `nw2level` stores in `r()`, for every index asked for:
 
-- **Scalars**
-- **`r(`*key*`)`** --- each network-level index
-- **`r(`*key*`_hl)`, `r(`*key*`_ll)`** --- each level-specific index
-- **`r(n_higher)`, `r(n_lower)`** --- number of nodes of the higher and the lower level after the empty ones are dropped
-- **`r(higher)`** --- the mode chosen as higher level
+| Scalars | |
+|:---|:---|
+| `r(`*key*`)` | each network-level index |
+| `r(`*key*`_hl)`, `r(`*key*`_ll)` | each level-specific index |
+| `r(n_higher)`, `r(n_lower)` | number of nodes of the higher and the lower level after the empty ones are dropped |
+| `r(higher)` | the mode chosen as higher level |
 
-- **Macros**
-- **`r(netname)`** --- name of the network
+| Macros | |
+|:---|:---|
+| `r(netname)` | name of the network |
 
 ## Network types
 
@@ -149,7 +155,6 @@ Stone, L., and A. Roberts. 1990. The checkerboard score and species distribution
 
 ## Also see
 
-- psee
 - [nw2nested](nw2nested), [nw2set](nw2set), [nw2degree](nw2degree), [nw2clustering](nw2clustering), [nw2motifs](nw2motifs), [nw2project](nw2project), [nwnetworktypes](nwnetworktypes)
 
 ---

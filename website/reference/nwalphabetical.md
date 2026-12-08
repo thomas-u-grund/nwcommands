@@ -105,7 +105,7 @@ search_exclude: false
 - [`nwmotifs`](nwmotifs) --- 4-node undirected motif/graphlet census
 - [`nwmovie`](nwmovie) --- Interactive, animated network movie (panel waves or a relational-event timeline)
 - [`nwmoviexy`](nwmoviexy) --- Animate a sequence of networks (alias for nwmovie)
-- [`nwmultiplex`](nwmultiplex) --- Multilayer networks: layer overlap, correlation, multiplex degree and neighbours, flattening
+- [`nwmultiplex`](nwmultiplex) --- Multilayer (multiplex) networks: layer overlap, correlation, multiplex degree, neighbours and flattening
 - [`nwname`](nwname) --- Obtain and change meta-information of a network
 - [`nwnclan`](nwnclan) --- Maximal n-clan enumeration
 - [`nwnclique`](nwnclique) --- Maximal n-clique enumeration
