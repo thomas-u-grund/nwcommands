@@ -197,6 +197,7 @@ search_exclude: false
 - **[nwrandomwalk](nwrandomwalk)** --- Mean random-walk hitting time to a target node
 - **[nwreach](nwreach)** --- Reachability network
 - **[nwtpath](nwtpath)** --- Time-respecting paths, reachable sets, temporal closeness and betweenness, and tie durations of a temporal network
+- **[nwtseries](nwtseries)** --- Statistics of a temporal network in a series of time windows
 
 #### Statistical tests
 

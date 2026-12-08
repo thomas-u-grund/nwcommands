@@ -162,6 +162,7 @@ search_exclude: false
 - [`nwtpath`](nwtpath) --- Time-respecting paths, reachable sets, temporal closeness and betweenness, and tie durations of a temporal network
 - [`nwtranspose`](nwtranspose) --- Transpose a network
 - [`nwtriads`](nwtriads) --- Triad census of a network
+- [`nwtseries`](nwtseries) --- Statistics of a temporal network in a series of time windows
 - [`nwturnover`](nwturnover) --- Tie turnover/stability between two waves of the same network
 - [`nwunab`](nwunab) --- Unabbreviate network list
 - [`nwupdate`](nwupdate) --- What has been released since your installed version
