@@ -193,7 +193,7 @@ program nwtseries, rclass
 			mata: __nwts_R[(`__a'::`__b'), 4..(3 + `__k')] = __nwts_V
 			mata: mata drop __nwts_V
 		}
-		capture quietly nwdrop `__v'
+		capture quietly _nwdropexact `__v'
 		quietly {
 			clear
 			set obs `=`nwin' * `__nn''
@@ -289,7 +289,7 @@ program nwtseries, rclass
 			matrix `M'[`w', `col'] = `val'
 		}
 	}
-	capture quietly nwdrop `__v'
+	capture quietly _nwdropexact `__v'
 
 	clear
 	quietly set obs `nwin'
