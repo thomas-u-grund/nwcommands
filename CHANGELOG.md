@@ -6,6 +6,12 @@ versions follow [Semantic Versioning](https://semver.org/). The model families h
 
 ## [Unreleased]
 
+## [3.52.5] - 2026-12-08
+
+### Fixed
+
+- `nw2level` and `nwplotevents` stopped with `file "_nw2level_mata.do" not found` (r(601)) after `net install`: `net install` does not install `.do` files. The two Mata files are now `_nw2level_mata.ado` and `_nwplotevents_mata.ado` (run by the commands as before, never called as commands); `tools/check_pkg_complete.py` fails when a `.pkg` lists a `.do` file. The example of `nw2level` loads the data with `nwwebuse davis`. Found by a Windows test of the released packages.
+
 ## [3.52.4] - 2026-12-08
 
 ### Changed

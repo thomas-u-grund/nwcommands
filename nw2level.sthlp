@@ -149,7 +149,7 @@ of its integer search at random and returns one of two values on some webs; {cmd
 {title:Examples}
 
 {pstd}Setup: the Southern women (18 women, 14 events); the women are mode 1, the events the higher level{p_end}
-{phang2}{cmd:. nwuse davis, nwclear}{p_end}
+{phang2}{cmd:. nwwebuse davis, nwclear}{p_end}
 
 {pstd}All indices{p_end}
 {phang2}{cmd:. nw2level davis}{p_end}
@@ -223,4 +223,4 @@ See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands
 {help nw2nested}, {help nw2set}, {help nw2degree}, {help nw2clustering}, {help nw2motifs}, {help nw2project}, {help nwnetworktypes}
 
 {hline}
-{pstd}{it:nwcommands version 3.52.4, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.52.5, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

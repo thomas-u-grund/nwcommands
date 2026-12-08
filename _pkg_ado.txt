@@ -59,8 +59,8 @@ f _nwdefaultname.ado
 f _nwtimesnames.ado
 f _nwlibcheck.ado
 f _nwtemporal.ado
-f _nw2level_mata.do
-f _nwplotevents_mata.do
+f _nw2level_mata.ado
+f _nwplotevents_mata.ado
 f _nwtomata.ado
 f nwaddnodes.ado
 f nwaltergen.ado

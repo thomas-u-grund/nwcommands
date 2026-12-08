@@ -87,7 +87,7 @@ program nwplotevents, rclass
 		capture mata: mata which nwpe_prep()
 		if _rc {
 			capture mata: mata drop nwpe_*()
-			quietly findfile _nwplotevents_mata.do
+			quietly findfile _nwplotevents_mata.ado
 			quietly run `"`r(fn)'"'
 		}
 		mata: nwpe_prep(`__oc', `__topk', `maxlabels', __nwpe_nm)

@@ -100,7 +100,7 @@ Level-specific indices:
 Setup: the Southern women (18 women, 14 events); the women are mode 1, the events the higher level
 
 ```stata
-. nwuse davis, nwclear
+. nwwebuse davis, nwclear
 ```
 All indices
 

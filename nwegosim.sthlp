@@ -182,4 +182,4 @@ See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands
 	{help nwegocomp}, {help nwegotie}, {help nwegorecip}, {help nwhomophily}, {help nwmixing}, {help nwassortativity}, {help nwego}
 
 {hline}
-{pstd}{it:nwcommands version 3.52.4, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.52.5, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

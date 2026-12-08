@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 3.52.4  08dec2026}{...}
+{* *! version 3.52.5  08dec2026}{...}
 {marker topic}
 {helpb nwtopical##utilities:[NW-2.7] Utilities}
 
@@ -47,4 +47,4 @@ See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands
 {pstd}Thomas U. Grund, RWTH Aachen University{p_end}
 
 {hline}
-{pstd}{it:nwcommands version 3.52.4, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.52.5, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
