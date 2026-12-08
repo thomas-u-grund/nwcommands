@@ -2,7 +2,7 @@
 . * Requires the core nwcommands and the package nwergm.
 . 
 . nwergm version
-nwergm version 1.16.1, 24nov2026
+nwergm version 1.18.3, 08dec2026
   core package nwcommands : installed (development copy, no distribution date)
   native plugin           : .../nwergm/lib/plugins/macos/ergm_mcmc_macos.plugin (ships with the package, no separate version number)
   compared with           : R ergm 4.12.0
@@ -57,7 +57,7 @@ West Africa |         12       22.22      100.00
       Total |         54      100.00
 
 . 
-. nwergm gang, edges
+. nwergm gang, structural(edges)
 
 Exponential-family random graph model
 
@@ -81,7 +81,7 @@ dyad-independent.
 
 Log-likelihood:  -442.5971 (df = 1)   AIC:     887.2   BIC:     892.5
 
-. nwergm gang, edges nodematch(Birthplace)
+. nwergm gang, structural(edges nodematch(Birthplace))
 
 Exponential-family random graph model
 
@@ -106,7 +106,7 @@ dyad-independent.
 
 Log-likelihood:  -432.2406 (df = 2)   AIC:     868.5   BIC:     879.0
 
-. nwergm gang, edges nodematch(Birthplace Residence Prison)
+. nwergm gang, structural(edges nodematch(Birthplace Residence Prison))
 
 Exponential-family random graph model
 
@@ -133,7 +133,7 @@ dyad-independent.
 
 Log-likelihood:  -431.4483 (df = 4)   AIC:     870.9   BIC:     892.0
 
-. nwergm gang, edges nodematchdiff(Birthplace)
+. nwergm gang, structural(edges nodematchdiff(Birthplace))
 
 Exponential-family random graph model
 
@@ -161,7 +161,7 @@ dyad-independent.
 
 Log-likelihood:  -418.0698 (df = 5)   AIC:     846.1   BIC:     872.5
 
-. nwergm gang, edges nodematch(Birthplace) nodefactor(Birthplace) nodemix(Prison)
+. nwergm gang, structural(edges nodematch(Birthplace) nodefactor(Birthplace) nodemix(Prison))
 
 Exponential-family random graph model
 
@@ -318,4 +318,41 @@ Evaluating log-likelihood at the estimate (bridge sampling with 16 bridges) ...
 Log-likelihood: -1667.0506 (df = 6)   AIC:    3346.1   BIC:    3385.2
 Monte Carlo standard error of the log-likelihood:  .30686
 
-.
+. 
+. * ---- the same model, the terms of the first part in structural(), the others as options: the fit
+>  is the same
+. nwergm lazega_fr, edges mutual structural(nodematch(prac) nodeicov(seniority) gwesp(decay=0.5 fixe
+> d)) seed(1)
+
+Exponential-family random graph model
+
+Network:               =  lazega_fr
+Nodes:                 =  71
+Ties:                  =  575
+Directed:              =  Yes
+Estimation:            =  MCMLE
+MCMC sample size:      =  593
+
+------------------------------------------------------------------------------------
+         lazega_fr | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
+-------------------+----------------------------------------------------------------
+             edges |  -3.318445   .1335225   -24.85   0.000    -3.580144   -3.056746
+            mutual |   .8058073   .1547052     5.21   0.000     .5025907    1.109024
+    nodematch_prac |   .7113241   .0808705     8.80   0.000     .5528208    .8698274
+nodeicov_seniority |  -.0044112   .0017983    -2.45   0.014    -.0079358   -.0008866
+         gwesp_0.5 |   .4896686   .0639934     7.65   0.000     .3642438    .6150933
+------------------------------------------------------------------------------------
+
+MCMLE converged after 6 iteration(s).
+Evaluating log-likelihood at the estimate (bridge sampling with 16 bridges) ...
+
+             Null Deviance:    6889.9  on 4970 degrees of freedom
+         Residual Deviance:    3335.1  on 4965 degrees of freedom
+
+Log-likelihood: -1667.5431 (df = 5)   AIC:    3345.1   BIC:    3377.6
+Monte Carlo standard error of the log-likelihood:  .31731
+
+. 
+end of do-file
+
+. 

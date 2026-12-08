@@ -19,7 +19,7 @@ and triad terms (`gwesp`, with its decay parameter).
 among 54 members of a London youth gang (undirected, with attributes such as `Birthplace`, `Residence` and
 `Prison`; collected by Grund and Densley, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), and
 `lazega`, the friendship network among 71 lawyers of a law firm (directed, with `practice`, `seniority` and
-others). The commands below were run with `nwergm` 1.16.1 and the core 3.40.0; the complete script and log
+others). The commands below were run with `nwergm` 1.19.0 and the core 3.52.2; the complete script and log
 are in [example.do](example.do) and [example.log](example.log). Models fitted by Monte Carlo involve
 simulation, so a repetition with another `seed()` gives slightly different numbers.
 Output is shortened to the coefficient table and the log-likelihood line; `...` marks what is left out.
@@ -27,13 +27,23 @@ Output is shortened to the coefficient table and the log-likelihood line; `...` 
 ## How a model is written
 
 ```stata
-nwergm netname, edges term1 term2(...) ... [options]
+nwergm netname, structural(edges term1 term2(...) ...) [options]
 ```
 
-`edges` is required (it is the intercept). Every other term is an option named after the term of R's
-`ergm`. Each coefficient is the change in the log-odds of a tie when the statistic of the term grows by
-one, given everything else in the model. One restriction: nodal attributes must be **numeric**, so a
-string variable has to be encoded first.
+A model is a list of terms written as in R's `ergm`, inside `structural()`. `edges` is required (it
+is the intercept). Each coefficient is the change in the log-odds of a tie when the statistic of the
+term grows by one, given everything else in the model. Arguments are written as in R:
+`gwesp(decay=0.5 fixed)` is a fixed decay, and without `fixed` the decay is estimated (the curved
+term). One restriction: nodal attributes must be **numeric**, so a string variable has to be encoded
+first (the categorical terms such as `nodematch()` also take a string variable, which is encoded for
+the duration of the command).
+
+The terms can equally be written as options of `nwergm`: `nwergm netname, edges nodematch(x) gwesp(0.5)`
+is the same model as `nwergm netname, structural(edges nodematch(x) gwesp(decay=0.5 fixed))`, with the same
+coefficients and output, and the two ways can be mixed in one call (a term is given once, in either
+place). The first part of this tutorial uses `structural()`; the models of the Lazega network use the
+options, as the other tutorials do, and the last model is fitted with a mixture of both. The table in
+[Terms](../terms/) lists every term in both forms.
 
 ## Covariate terms on the gang network
 
@@ -48,7 +58,7 @@ string variable has to be encoded first.
 log-odds of the density of the network:
 
 ```stata
-. nwergm gang, edges
+. nwergm gang, structural(edges)
 
 Exponential-family random graph model
 
@@ -76,7 +86,7 @@ Log-likelihood:  -442.5971 (df = 1)   AIC:     887.2   BIC:     892.5
 `nodematch(Birthplace)` adds one statistic: the number of ties between members born in the same place.
 
 ```stata
-. nwergm gang, edges nodematch(Birthplace)
+. nwergm gang, structural(edges nodematch(Birthplace))
 ...
 --------------------------------------------------------------------------------------
                 gang | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
@@ -93,7 +103,7 @@ The coefficient is 0.85: the odds of a tie between two members born in the same 
 coefficient per variable:
 
 ```stata
-. nwergm gang, edges nodematch(Birthplace Residence Prison)
+. nwergm gang, structural(edges nodematch(Birthplace Residence Prison))
 ...
 --------------------------------------------------------------------------------------
                 gang | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
@@ -118,7 +128,7 @@ for such a model is the maximum likelihood estimate, and no simulation is needed
 coefficient per level, so you can see whether homophily is equally strong for every birthplace:
 
 ```stata
-. nwergm gang, edges nodematchdiff(Birthplace)
+. nwergm gang, structural(edges nodematchdiff(Birthplace))
 ...
 ----------------------------------------------------------------------------------------
                   gang | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
@@ -144,7 +154,7 @@ first level being the reference, as in R. `nodemix()` gives one coefficient per 
 matrix, again with the first cell as the reference:
 
 ```stata
-. nwergm gang, edges nodematch(Birthplace) nodefactor(Birthplace) nodemix(Prison)
+. nwergm gang, structural(edges nodematch(Birthplace) nodefactor(Birthplace) nodemix(Prison))
 ...
 -----------------------------------------------------------------------------------------
                    gang | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
@@ -278,6 +288,33 @@ Monte Carlo standard error of the log-likelihood:   .30686
 
 The coefficient of the in-degree term (1.58) is small relative to its standard error (1.93), so it adds
 nothing here. Keep a term only if it answers your question or improves the model.
+
+### The same model with both ways of writing
+
+The terms of the model with `gwesp(0.5)` above can be split between the options and `structural()` in any
+way; the model, and the numbers, do not change. Here `mutual` stays an option and the other terms are in
+`structural()`:
+
+```stata
+. nwergm lazega_fr, edges mutual structural(nodematch(prac) nodeicov(seniority) gwesp(decay=0.5 fixed)) seed(1)
+...
+------------------------------------------------------------------------------------
+         lazega_fr | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
+-------------------+----------------------------------------------------------------
+             edges |  -3.318445   .1335225   -24.85   0.000    -3.580144   -3.056746
+            mutual |   .8058073   .1547052     5.21   0.000     .5025907    1.109024
+    nodematch_prac |   .7113241   .0808705     8.80   0.000     .5528208    .8698274
+nodeicov_seniority |  -.0044112   .0017983    -2.45   0.014    -.0079358   -.0008866
+         gwesp_0.5 |   .4896686   .0639934     7.65   0.000     .3642438    .6150933
+------------------------------------------------------------------------------------
+
+MCMLE converged after 6 iteration(s).
+...
+```
+
+These are the coefficients of the `gwesp(0.5)` model above, digit for digit. In `structural()` the term
+`gwesp(decay=0.5 fixed)` has a fixed decay; `gwesp(decay=0.5)` without `fixed` would be the curved term with
+an estimated decay, as in R.
 
 ## Things to try
 
