@@ -64,4 +64,4 @@ For example, density, the largest degree and the number of components of a conta
 
 ---
 
-*nwcommands version 3.50.0, 8 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.52.0, 8 December 2026* ([check your installed version](nwversion))

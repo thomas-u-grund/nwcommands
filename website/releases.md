@@ -13,7 +13,7 @@ The current version of each package and every release, newest first. Each entry 
 
 | Package | Current version | Released | Release notes | Package page |
 |---|---|---|---|---|
-| **nwcommands** | 3.51.0 | 8 December 2026 | [all releases of nwcommands](https://github.com/thomas-u-grund/nwcommands/releases) | [nwcommands](../nwcommands/) |
+| **nwcommands** | 3.52.0 | 8 December 2026 | [all releases of nwcommands](https://github.com/thomas-u-grund/nwcommands/releases) | [nwcommands](../nwcommands/) |
 | **nwsaom** | 1.11.1 | 6 December 2026 | [all releases of nwsaom](https://github.com/thomas-u-grund/nwsaom/releases) | [nwsaom](../nwsaom/) |
 | **nwergm** | 1.18.1 | 7 December 2026 | [all releases of nwergm](https://github.com/thomas-u-grund/nwergm/releases) | [nwergm](../nwergm/) |
 | **nwdynam** | 1.12.0 | 6 December 2026 | [all releases of nwdynam](https://github.com/thomas-u-grund/nwdynam/releases) | [nwdynam](../nwdynam/) |
@@ -23,6 +23,12 @@ The current version of each package and every release, newest first. Each entry 
 | **nwsbm** | 1.3.0 | 7 December 2026 | [all releases of nwsbm](https://github.com/thomas-u-grund/nwsbm/releases) | [nwsbm](../nwsbm/) |
 
 ## All releases
+
+<a id="nwcommands-3-52-0"></a>
+
+### 8 December 2026: nwcommands 3.52.0
+
+**nwcommands 3.52.0** ([release notes](https://github.com/thomas-u-grund/nwcommands/releases/tag/v3.52.0)): statistics of a temporal network in time windows, windows in `nwattime`, and faster work with many stored networks. This is a lockstep release: the model packages are released together with this version, see their entries. **Results that change:** none. New: `nwtseries` cuts a temporal network into moving or consecutive windows (`width()`, `step()`, `from()`, `to()`) and gives the number of ties, density, mean and maximum degree, centralization, components, largest component, communities and modularity per window (checked against R, networkDynamic `network.extract` and sna); with `nodes` it gives a node-level series, one row per node and window (degree, closeness, harmonic, betweenness, component). `nwattime, from() to()` slices a window of a temporal network (`rule(any|all)`, `aggregate()`), as `network.extract` does; `nwattime, at()` is unchanged. Working with many stored networks is faster (at 1,000 stored networks `nwset, mat() name()` takes 3.1 ms instead of 7.6 ms, `nwrandom, ntimes(400)` 0.12 s instead of 1.27 s), and Mata functions for programmers register many networks in one call. Fixed: `nwdegree` stopped with r(3301) on a directed network without any arc, for example a window without events; every degree is 0 now. The Mata library changed: install the package again with `nwinstall, all`.
 
 <a id="nwcommands-3-51-0"></a>
 
