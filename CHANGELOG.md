@@ -6,6 +6,13 @@ versions follow [Semantic Versioning](https://semver.org/). The model families h
 
 ## [Unreleased]
 
+## [3.52.1] - 2026-12-08
+
+### Fixed
+
+- `nw2level`, `nwplotevents` and `nwtseries`, with their dialogs and help files and the Mata do-files `_nw2level_mata.do` and `_nwplotevents_mata.do`, were missing from the `nwcommands*.pkg` install packages (3.50.0 to 3.52.0): they ran from a repository folder but not after `net install` or `nwinstall`, which stopped with `command nwtseries is unrecognized`, r(199). The packages are regenerated; nothing else changed (no library change, no lockstep).
+- `tools/check_pkg_complete.py` (part of `release_preflight.py`) stops a release when a command, dialog or help file of the repository root is in no `.pkg`.
+
 ## [3.52.0] - 2026-12-08
 
 ### Added

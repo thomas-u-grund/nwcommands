@@ -13,7 +13,7 @@ The current version of each package and every release, newest first. Each entry 
 
 | Package | Current version | Released | Release notes | Package page |
 |---|---|---|---|---|
-| **nwcommands** | 3.52.0 | 8 December 2026 | [all releases of nwcommands](https://github.com/thomas-u-grund/nwcommands/releases) | [nwcommands](../nwcommands/) |
+| **nwcommands** | 3.52.1 | 8 December 2026 | [all releases of nwcommands](https://github.com/thomas-u-grund/nwcommands/releases) | [nwcommands](../nwcommands/) |
 | **nwsaom** | 1.11.2 | 8 December 2026 | [all releases of nwsaom](https://github.com/thomas-u-grund/nwsaom/releases) | [nwsaom](../nwsaom/) |
 | **nwergm** | 1.18.2 | 8 December 2026 | [all releases of nwergm](https://github.com/thomas-u-grund/nwergm/releases) | [nwergm](../nwergm/) |
 | **nwdynam** | 1.12.1 | 8 December 2026 | [all releases of nwdynam](https://github.com/thomas-u-grund/nwdynam/releases) | [nwdynam](../nwdynam/) |
@@ -23,6 +23,12 @@ The current version of each package and every release, newest first. Each entry 
 | **nwsbm** | 1.3.0 | 7 December 2026 | [all releases of nwsbm](https://github.com/thomas-u-grund/nwsbm/releases) | [nwsbm](../nwsbm/) |
 
 ## All releases
+
+<a id="nwcommands-3-52-1"></a>
+
+### 8 December 2026: nwcommands 3.52.1
+
+**nwcommands 3.52.1** ([release notes](https://github.com/thomas-u-grund/nwcommands/releases/tag/v3.52.1)). Fixes the installation: `nwtseries`, `nwplotevents` and `nw2level` (with their dialogs and help files) were missing from the install packages of 3.50.0 to 3.52.0 and could not be installed with `net install` or `nwinstall`. They install now.
 
 <a id="nwcommands-3-52-0"></a>
 <a id="nwsaom-1-11-2"></a>

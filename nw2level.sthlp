@@ -213,4 +213,4 @@ See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands
 {help nw2nested}, {help nw2set}, {help nw2degree}, {help nw2clustering}, {help nw2motifs}, {help nw2project}, {help nwnetworktypes}
 
 {hline}
-{pstd}{it:nwcommands version 3.52.0, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.52.1, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
