@@ -12,6 +12,10 @@ has_toc: false
 
 Announcements about workshops, talks, the book and teaching material, newest first. They also go to the [nwcommands mailing list](https://groups.google.com/g/nwcommands). New versions of the software are listed on the [Release notes](../releases/) page, with the current version of every package.
 
+## 8 December 2026: Try it first, exercises for learning the idea before the command
+
+[Try it first](../play/) is a set of short network exercises that teach the intuition before any command. Each one takes about five minutes and needs no Stata: it starts with a question, asks for your guess, lets you try the idea on a small network, and only then gives it a name. Many exercises are about the idea and concept behind a measure: what makes someone important in a network, what distance means, why triangles matter, what like-with-like means. The model packages have exercises as well, on what each model asks of a network. The last step of every exercise shows the same network in Stata, with a do-file to download and a link to the tutorial that goes further. The exercises also suit a class: let students play them in pairs and compare their guesses before the reveal.
+
 ## 30 November 2026: Video tutorials
 
 Video tutorials on network analysis in Stata are on YouTube, in two playlists:
