@@ -87,4 +87,4 @@ A term list inside `structural()` is accepted as well.
 - [Tutorial 2](../tutorial-2-terms/): `nodematch`, `nodematchdiff`, `nodefactor`, `nodemix`, `mutual`, `nodeicov`, `gwesp`, `gwidegree`.
 - [Tutorial 5](../tutorial-5-constraints-twomode-operators/): two-mode terms and operators.
 
-Version 1.18.0 covers 157 of the 171 documented terms of `ergm` 4.12.0, `ergm.multi` 0.3.0, `tergm` 4.2.2 and `ergm.count` 4.1.3 (91.8%). Not available: the bipartite layer terms of `ergm.multi` (`b1dspL`, `b2dspL` and their geometrically weighted forms) and the ten edge-age terms of `tergm`. What `nwergm` does not have is listed in [nwergm and R's ergm](../rergm/).
+Version 1.20.0 covers 157 of the 171 documented terms of `ergm` 4.12.0, `ergm.multi` 0.3.0, `tergm` 4.2.2 and `ergm.count` 4.1.3 (91.8%); all 139 terms of `ergm` are there, two only in part (`Curve` with linear maps only and `altkstar` with an estimated decay for `method(mple)` only). Not available: the bipartite layer terms of `ergm.multi` (`b1dspL`, `b2dspL` and their geometrically weighted forms) and the ten edge-age terms of `tergm`. What `nwergm` does not have is listed in [nwergm and R's ergm](../rergm/).
