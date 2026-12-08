@@ -57,7 +57,7 @@ method.
 | Agreement with goldfish | coefficients and log likelihoods compared with goldfish 1.6.12 on its bundled Social Evolution data, on the manufacturing email data of the tutorials, on interaction groups (`nwdynami`) and on small hand-built examples; the new statistics also against independent conditional-logit fits |
 | Engine | a compiled plugin for the likelihood, gradient and Hessian of every fit (macOS, Linux, Windows); the optimization runs in Mata |
 | Speed | Faster than goldfish in all 30 timed cases: 20 to 249 times against its compiled engine `default_c` and 38 to 1,991 times against its default engine (the largest in a case where goldfish did not converge); see [Speed compared with goldfish](speed/) |
-| Version | 1.12.0 (6 December 2026) |
+| Version | 1.12.1 (8 December 2026) |
 | License | GNU General Public License, version 3 |
 
 ## Tutorials and reference

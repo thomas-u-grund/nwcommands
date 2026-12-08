@@ -14,10 +14,10 @@ The current version of each package and every release, newest first. Each entry 
 | Package | Current version | Released | Release notes | Package page |
 |---|---|---|---|---|
 | **nwcommands** | 3.52.0 | 8 December 2026 | [all releases of nwcommands](https://github.com/thomas-u-grund/nwcommands/releases) | [nwcommands](../nwcommands/) |
-| **nwsaom** | 1.11.1 | 6 December 2026 | [all releases of nwsaom](https://github.com/thomas-u-grund/nwsaom/releases) | [nwsaom](../nwsaom/) |
-| **nwergm** | 1.18.1 | 7 December 2026 | [all releases of nwergm](https://github.com/thomas-u-grund/nwergm/releases) | [nwergm](../nwergm/) |
-| **nwdynam** | 1.12.0 | 6 December 2026 | [all releases of nwdynam](https://github.com/thomas-u-grund/nwdynam/releases) | [nwdynam](../nwdynam/) |
-| **nwrem** | 1.9.0 | 8 December 2026 | [all releases of nwrem](https://github.com/thomas-u-grund/nwrem/releases) | [nwrem](../nwrem/) |
+| **nwsaom** | 1.11.2 | 8 December 2026 | [all releases of nwsaom](https://github.com/thomas-u-grund/nwsaom/releases) | [nwsaom](../nwsaom/) |
+| **nwergm** | 1.18.2 | 8 December 2026 | [all releases of nwergm](https://github.com/thomas-u-grund/nwergm/releases) | [nwergm](../nwergm/) |
+| **nwdynam** | 1.12.1 | 8 December 2026 | [all releases of nwdynam](https://github.com/thomas-u-grund/nwdynam/releases) | [nwdynam](../nwdynam/) |
+| **nwrem** | 1.9.1 | 8 December 2026 | [all releases of nwrem](https://github.com/thomas-u-grund/nwrem/releases) | [nwrem](../nwrem/) |
 | **nwalaam** | 1.5.0 | 6 December 2026 | [all releases of nwalaam](https://github.com/thomas-u-grund/nwalaam/releases) | [nwalaam](../nwalaam/) |
 | **nwlsm** | 1.2.1 | 8 December 2026 | [all releases of nwlsm](https://github.com/thomas-u-grund/nwlsm/releases) | [nwlsm](../nwlsm/) |
 | **nwsbm** | 1.3.0 | 7 December 2026 | [all releases of nwsbm](https://github.com/thomas-u-grund/nwsbm/releases) | [nwsbm](../nwsbm/) |
@@ -25,10 +25,14 @@ The current version of each package and every release, newest first. Each entry 
 ## All releases
 
 <a id="nwcommands-3-52-0"></a>
+<a id="nwsaom-1-11-2"></a>
+<a id="nwergm-1-18-2"></a>
+<a id="nwdynam-1-12-1"></a>
+<a id="nwrem-1-9-1"></a>
 
-### 8 December 2026: nwcommands 3.52.0
+### 8 December 2026: nwcommands 3.52.0, nwsaom 1.11.2, nwergm 1.18.2, nwdynam 1.12.1 and nwrem 1.9.1
 
-**nwcommands 3.52.0** ([release notes](https://github.com/thomas-u-grund/nwcommands/releases/tag/v3.52.0)): statistics of a temporal network in time windows, windows in `nwattime`, and faster work with many stored networks. This is a lockstep release: the model packages are released together with this version, see their entries. **Results that change:** none. New: `nwtseries` cuts a temporal network into moving or consecutive windows (`width()`, `step()`, `from()`, `to()`) and gives the number of ties, density, mean and maximum degree, centralization, components, largest component, communities and modularity per window (checked against R, networkDynamic `network.extract` and sna); with `nodes` it gives a node-level series, one row per node and window (degree, closeness, harmonic, betweenness, component). `nwattime, from() to()` slices a window of a temporal network (`rule(any|all)`, `aggregate()`), as `network.extract` does; `nwattime, at()` is unchanged. Working with many stored networks is faster (at 1,000 stored networks `nwset, mat() name()` takes 3.1 ms instead of 7.6 ms, `nwrandom, ntimes(400)` 0.12 s instead of 1.27 s), and Mata functions for programmers register many networks in one call. Fixed: `nwdegree` stopped with r(3301) on a directed network without any arc, for example a window without events; every degree is 0 now. The Mata library changed: install the package again with `nwinstall, all`.
+**nwcommands 3.52.0** ([release notes](https://github.com/thomas-u-grund/nwcommands/releases/tag/v3.52.0)), **nwsaom 1.11.2** ([release notes](https://github.com/thomas-u-grund/nwsaom/releases/tag/v1.11.2)), **nwergm 1.18.2** ([release notes](https://github.com/thomas-u-grund/nwergm/releases/tag/v1.18.2)), **nwdynam 1.12.1** ([release notes](https://github.com/thomas-u-grund/nwdynam/releases/tag/v1.12.1)) and **nwrem 1.9.1** ([release notes](https://github.com/thomas-u-grund/nwrem/releases/tag/v1.9.1)): statistics of a temporal network in time windows, windows in `nwattime`, and faster work with many stored networks. This is a lockstep release: the four model packages are rebuilt for this core and released with it as patches (nwsaom 1.11.2, nwergm 1.18.2, nwdynam 1.12.1, nwrem 1.9.1; each requires core 3.52.0 or later). **Results that change:** none. New: `nwtseries` cuts a temporal network into moving or consecutive windows (`width()`, `step()`, `from()`, `to()`) and gives the number of ties, density, mean and maximum degree, centralization, components, largest component, communities and modularity per window (checked against R, networkDynamic `network.extract` and sna); with `nodes` it gives a node-level series, one row per node and window (degree, closeness, harmonic, betweenness, component). `nwattime, from() to()` slices a window of a temporal network (`rule(any|all)`, `aggregate()`), as `network.extract` does; `nwattime, at()` is unchanged. Working with many stored networks is faster (at 1,000 stored networks `nwset, mat() name()` takes 3.1 ms instead of 7.6 ms, `nwrandom, ntimes(400)` 0.12 s instead of 1.27 s), and Mata functions for programmers register many networks in one call. Fixed: `nwdegree` stopped with r(3301) on a directed network without any arc, for example a window without events; every degree is 0 now. The Mata library changed: install the package again with `nwinstall, all`. **Model packages:** rebuilt for nwcommands 3.52.0, no estimate changes. Fixed in nwsaom 1.11.2 (`ml`, `nwsaom bayes` also `hierarchical`, the multinet `estat` subcommands, `estat mems`, `estat timetest` and the fit of several groups), nwergm 1.18.2 (simulating from given coefficients with `coef()`) and nwdynam 1.12.1 (`nwdynam`, `nwdynami` and `estat ic`): they stopped with r(509) when the calling do-file had set `version 15` or older, and now run under any version. nwrem 1.9.1 has no other change.
 
 <a id="nwcommands-3-51-0"></a>
 

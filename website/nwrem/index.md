@@ -47,7 +47,7 @@ the sister package that splits each event into the choice of the actor and the c
 | Postestimation | `estat residuals` (Schoenfeld residuals, a correlation test over the events and a plot), `estat simulate` (event sequences from the fitted model) and `estat rank`, `estat actors` and `estat time`: the rank of the observed event among all pairs of the risk set, observed against expected events by actor and over time, with graphs (from version 1.6.0; extensions, relevent has no such methods) |
 | Not implemented | the HMC sampler of remstimate (`nwrem` uses random-walk Metropolis and SIR); typed events cannot be combined with the effects of `relevent` or with `actor()`, because remstats has no typed version |
 | Engine | a compiled plugin for the likelihood, gradient and Hessian (macOS, Linux, Windows); the optimization runs in Mata |
-| Version | 1.9.0 (8 December 2026) |
+| Version | 1.9.1 (8 December 2026) |
 | License | GNU General Public License, version 3 |
 
 ## Tutorials and reference
