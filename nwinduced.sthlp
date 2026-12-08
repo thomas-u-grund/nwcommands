@@ -83,7 +83,8 @@ being aware of before running this against a large network with {opt measure(bet
 {helpb nwbetween}, {helpb nwcloseness} and {helpb nwevcent} do (shortest paths and distances follow the direction of the
 ties; {opt evcent} uses the in-ties), for the full network and for every network without one node; the endogenous
 centrality equals the result of the command itself. Option {opt sym} symmetrizes a directed network first (the larger
-of the two directions of a tie). {cmd:measure(degree)} stops with an error on a directed network. {bf:Valued:} {opt betweenness}, {opt closeness} and {opt evcent} use the tie values, as the commands do;
+of the two directions of a tie). {cmd:measure(degree)} stops with an error on a directed network. {bf:Valued:} {opt betweenness}, {opt closeness} and {opt evcent} use the tie values, as the commands
+do;
 {opt degree} counts ties; {opt binary} ignores the values. {bf:Two-mode:} not supported (error 6088; use
 {help nwproject} first). {bf:Signed:} as in the chosen measure. See {help nwnetworktypes}.{p_end}
 

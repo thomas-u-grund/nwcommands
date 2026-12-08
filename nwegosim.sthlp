@@ -32,10 +32,14 @@
 {synopt:{opt att:ribute}({it:varname})}{bf:Required.} The node attribute, a variable of the data set (row {it:i} is node {it:i}){p_end}
 {synopt:{opt gen:erate}({it:newvarname})}{bf:Required.} Start of the names of the new variables, see {help nwegosim##variables:New variables}{p_end}
 {synopt:{opt type(string)}}{opt categorical} or {opt continuous}; default: categorical for a string variable, continuous for a numeric variable{p_end}
-{synopt:{opt ties(string)}}which ties of ego are used: {opt out} (ties it sends; the default), {opt in} (ties it receives), {opt any} (a tie in either direction) or {opt reciprocated} (ties in both directions){p_end}
-{synopt:{opt corr:ection(#)}}categorical attribute: a number added to each cell of ego's 2 x 2 table before Yule's Q, the odds ratio and the log odds; default 0; 0.5 is the Haldane-Anscombe correction{p_end}
-{synopt:{opt m:ethod(methodlist)}}continuous attribute: any of {opt zegers}, {opt minovermax}, {opt absdiff}, {opt sqdiff}, {opt product}, {opt negabsdiff}, or {opt all}; default {opt negabsdiff}{p_end}
-{synopt:{opt norm:alize(string)}}continuous attribute: rescale it first: {opt none} (default), {opt additive} (subtract the mean), {opt ratio} (divide by the root of the sum of squares around the mean) or {opt interval} (z-scores){p_end}
+{synopt:{opt ties(string)}}which ties of ego are used: {opt out} (ties it sends; the default), {opt in} (ties it receives), {opt any} (a tie in either direction) or {opt reciprocated} (ties in both
+directions){p_end}
+{synopt:{opt corr:ection(#)}}categorical attribute: a number added to each cell of ego's 2 x 2 table before Yule's Q, the odds ratio and the log odds; default 0; 0.5 is the Haldane-Anscombe
+correction{p_end}
+{synopt:{opt m:ethod(methodlist)}}continuous attribute: any of {opt zegers}, {opt minovermax}, {opt absdiff}, {opt sqdiff}, {opt product}, {opt negabsdiff}, or {opt all}; default
+{opt negabsdiff}{p_end}
+{synopt:{opt norm:alize(string)}}continuous attribute: rescale it first: {opt none} (default), {opt additive} (subtract the mean), {opt ratio} (divide by the root of the sum of squares around the
+mean) or {opt interval} (z-scores){p_end}
 {synopt:{opt replace}}replace existing variables with these names{p_end}
 {synoptline}
 
@@ -103,7 +107,8 @@ The attribute has to be known for ego.
 {bf:Directed:} {opt ties()} chooses the direction; {opt any} takes the larger of the two values of a pair, {opt reciprocated} the smaller. An
 {bf:undirected} network gives the same result for every {opt ties()}. {bf:Valued:} the categorical measures dichotomize (a value above 0 is a tie); the continuous
 measures use the values. {bf:Two-mode:} refused (error 6088). {bf:Signed:} a negative value is not a tie for the categorical measures and enters the correlation of the
-continuous ones. {bf:Missing ties:} a pair with a missing tie value needed by {opt ties()} is left out for ego, as a case of the 2 x 2 table and of the correlation; the output gives the number of missing ties.
+continuous ones. {bf:Missing ties:} a pair with a missing tie value needed by {opt ties()} is left out for ego, as a case of the 2 x 2 table and of the correlation; the output gives the number of
+missing ties.
 See {help nwnetworktypes}.{p_end}
 
 

@@ -17,7 +17,8 @@
 {cmd:nwcoefplot} [{it:namelist}] [{cmd:,} {it:options}]
 
 {pstd}
-{it:namelist} holds names of results saved with {helpb estimates store}; a period ({cmd:.}) stands for the active estimation results, which is also what is plotted without a list. Up to eight models are drawn side by side.
+{it:namelist} holds names of results saved with {helpb estimates store}; a period ({cmd:.}) stands for the active estimation results, which is also what is plotted without a list. Up to eight models
+are drawn side by side.
 
 {synoptset 24 tabbed}{...}
 {synopthdr}
@@ -31,7 +32,8 @@
 {synopt:{opt mixeq}}all equations on one axis, labelled {it:eq}{cmd::}{it:name}{p_end}
 {synopt:{opt common}}with several models: only the coefficients that all models have{p_end}
 {synopt:{opt skip:missing}}leave out models without {cmd:e(b)} and {cmd:e(V)} instead of stopping{p_end}
-{synopt:{opt msy:mbol(symbols)}}marker symbol for each model, in the order of the models (for example {cmd:msymbol(O D T)}); symbols are used again from the start when there are fewer than models; default is a circle for all{p_end}
+{synopt:{opt msy:mbol(symbols)}}marker symbol for each model, in the order of the models (for example {cmd:msymbol(O D T)}); symbols are used again from the start when there are fewer than
+models; default is a circle for all{p_end}
 {synopt:{opt ti:tle(string)}}title of the graph{p_end}
 {synopt:{opt name(name[, replace])}}name of the graph in memory; default {cmd:coefplot}; an existing graph is replaced{p_end}
 {synopt:{opt sav:ing(filename[, replace])}}save the graph to a {cmd:.gph} file; an existing file is replaced{p_end}
@@ -44,23 +46,31 @@
 {title:Description}
 
 {pstd}
-{cmd:nwcoefplot} draws point estimates with confidence intervals of the coefficients in {cmd:e(b)} and {cmd:e(V)} of the last estimation or of stored results. It works after {helpb nwsaom}, {helpb nwergm},
-{helpb nwdynam}, {helpb nwrem}, {helpb nwalaam}, {helpb nwlsm} and after any other command that leaves {cmd:e(b)} and {cmd:e(V)}. The coefficients are labelled with their names. The intervals are {it:b}
-+/- {it:z} se, with a {it:t} quantile when the command stores {cmd:e(df_r)}. For {cmd:nwlsm} the coefficients are posterior means with posterior standard deviations, so the intervals are normal approximations;
+{cmd:nwcoefplot} draws point estimates with confidence intervals of the coefficients in {cmd:e(b)} and {cmd:e(V)} of the last estimation or of stored results. It works after {helpb nwsaom},
+{helpb nwergm},
+{helpb nwdynam}, {helpb nwrem}, {helpb nwalaam}, {helpb nwlsm} and after any other command that leaves {cmd:e(b)} and {cmd:e(V)}. The coefficients are labelled with their names. The intervals are
+{it:b}
++/- {it:z} se, with a {it:t} quantile when the command stores {cmd:e(df_r)}. For {cmd:nwlsm} the coefficients are posterior means with posterior standard deviations, so the intervals are normal
+approximations;
 the credible intervals of the fit are in the output of {helpb nwlsm}. Coefficients that were omitted or have no variance are not drawn.
 
 {pstd}
-Equations are never mixed on one axis unless {opt mixeq} is given: a model with several equations (for example the network and outcome equations of {cmd:nwlsm} with {opt influence()}) gets one panel for
-each, with its own scale. The axis of a panel always contains all intervals and the reference line (0, or 1 with {opt eform}), with a margin; with {opt eform} the axis is logarithmic and labelled at 1,
+Equations are never mixed on one axis unless {opt mixeq} is given: a model with several equations (for example the network and outcome equations of {cmd:nwlsm} with {opt influence()}) gets one panel
+for
+each, with its own scale. The axis of a panel always contains all intervals and the reference line (0, or 1 with {opt eform}), with a margin; with {opt eform} the axis is logarithmic and labelled at
+1,
 2, 5 times powers of ten.
 
 {pstd}
-{opt eform} gives odds ratios after {cmd:nwergm}, {cmd:nwalaam} and {cmd:nwlsm} with the Bernoulli or binomial family, and rate ratios after {cmd:nwdynam} and {cmd:nwrem} (and after {cmd:nwlsm} with the
-Poisson family). It is refused for {cmd:nwsaom} and {cmd:nwsbm}, whose parameters are not log odds or log rates; in the outcome equation of {cmd:nwlsm} the coefficients stay on their own scale. For other
+{opt eform} gives odds ratios after {cmd:nwergm}, {cmd:nwalaam} and {cmd:nwlsm} with the Bernoulli or binomial family, and rate ratios after {cmd:nwdynam} and {cmd:nwrem} (and after {cmd:nwlsm} with
+the
+Poisson family). It is refused for {cmd:nwsaom} and {cmd:nwsbm}, whose parameters are not log odds or log rates; in the outcome equation of {cmd:nwlsm} the coefficients stay on their own scale. For
+other
 commands the axis reads "Exponentiated coefficient".
 
 {pstd}
-{opt keep()} and {opt drop()} take coefficient names or patterns with {cmd:*} and {cmd:?}. A pattern is compared with the name ({cmd:edges}, {cmd:gwesp*}) and with {it:eq}{cmd::}{it:name} ({cmd:network:*}).
+{opt keep()} and {opt drop()} take coefficient names or patterns with {cmd:*} and {cmd:?}. A pattern is compared with the name ({cmd:edges}, {cmd:gwesp*}) and with {it:eq}{cmd::}{it:name}
+({cmd:network:*}).
 The order of the {opt keep()} patterns is the order of the coefficients from top to bottom.
 
 {pstd}

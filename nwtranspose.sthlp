@@ -23,7 +23,8 @@
 {synoptset 25 tabbed}{...}
 {synopthdr}
 {synoptline}
-{synopt:{opt name}({it:{help newnetname}})}Save the transpose as a new network; the original stays as it was. {opt generate()} is the older spelling of {opt name()} and still works; see {help nwoptions##name:nwoptions}{p_end}
+{synopt:{opt name}({it:{help newnetname}})}Save the transpose as a new network; the original stays as it was. {opt generate()} is the older spelling of {opt name()} and still works; see
+{help nwoptions##name:nwoptions}{p_end}
 {synopt:{opt replace}}with {opt name()}: overwrite a network of that name if it exists{p_end}
 
 {synoptline}

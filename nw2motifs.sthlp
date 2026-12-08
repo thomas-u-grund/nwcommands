@@ -64,7 +64,8 @@ listed in the table below. The motif table equals {cmd:bmotif::mcount} and the p
 directors, a subsample of them and 34 random networks.
 
 {pstd}
-The counting runs in the compiled plugin of nwcommands and needs no matrices of the size of the network. The time with {opt sixnode} grows quickly with the density and the number of nodes of the smaller mode. Counts are held as doubles, so they are
+The counting runs in the compiled plugin of nwcommands and needs no matrices of the size of the network. The time with {opt sixnode} grows quickly with the density and the number of nodes of the
+smaller mode. Counts are held as doubles, so they are
 exact up
 to 9 x 10^15. The command stops with a message when the plugin of the installed copy is older than the command or missing for the platform: update the installation
 ({cmd:net install nwcommands, replace}) and restart Stata.

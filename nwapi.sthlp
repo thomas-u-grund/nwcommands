@@ -139,8 +139,10 @@ the receivers in its columns.
 {p2col:{cmd:nwapi_edgelist()}}real matrix, {it:m} x 3: sender, receiver and value of every tie, see below{p_end}
 {p2col:{cmd:nwapi_outdegree()}}real colvector, {it:n} x 1: the number of ties each node sends (a self-loop counts once){p_end}
 {p2col:{cmd:nwapi_indegree()}}real colvector, {it:n} x 1: the number of ties each node receives; in an undirected network the same as the outdegree{p_end}
-{p2col:{cmd:nwapi_neighbors(}{it:name}{cmd:,} {it:node}{cmd:)}}real colvector: the numbers of the nodes that {it:node} sends ties to, in ascending order ({cmd:0 x 1} if none); in an undirected network all neighbors{p_end}
-{p2col:{cmd:nwapi_inneighbors(}{it:name}{cmd:,} {it:node}{cmd:)}}real colvector: the numbers of the nodes that send ties to {it:node}, in ascending order; in an undirected network the same as {cmd:nwapi_neighbors()}{p_end}
+{p2col:{cmd:nwapi_neighbors(}{it:name}{cmd:,} {it:node}{cmd:)}}real colvector: the numbers of the nodes that {it:node} sends ties to, in ascending order ({cmd:0 x 1} if none); in an undirected network
+all neighbors{p_end}
+{p2col:{cmd:nwapi_inneighbors(}{it:name}{cmd:,} {it:node}{cmd:)}}real colvector: the numbers of the nodes that send ties to {it:node}, in ascending order; in an undirected network the same as
+{cmd:nwapi_neighbors()}{p_end}
 {p2col:{cmd:nwapi_nodeid(}{it:name}{cmd:,} {it:label}{cmd:)}}real scalar: the number of the node with this label (error 485 if there is none){p_end}
 {p2colreset}{...}
 

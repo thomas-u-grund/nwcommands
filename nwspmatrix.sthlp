@@ -158,7 +158,8 @@ that depends on the neighbours see the separate package nwalaam.
 Butts, C. T. 2008. Social network analysis with sna. {it:Journal of Statistical Software} 24(6): 1-51.
 
 {phang}
-Doreian, P. 1989. Network autocorrelation models: problems and prospects. In {it:Spatial Statistics: Past, Present, and Future}, ed. D. A. Griffith, 369-389. Ann Arbor: Institute of Mathematical Geography.
+Doreian, P. 1989. Network autocorrelation models: problems and prospects. In {it:Spatial Statistics: Past, Present, and Future}, ed. D. A. Griffith, 369-389. Ann Arbor: Institute of Mathematical
+Geography.
 
 {phang}
 Leenders, R. T. A. J. 2002. Modeling social influence through network autocorrelation: constructing the weight matrix. {it:Social Networks} 24: 21-47.

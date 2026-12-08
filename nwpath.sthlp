@@ -34,7 +34,8 @@
 {synopt:{opth alter(nodename)}}Name of destination node{p_end}
 {synopt:{opth egoid(nodeid)}}Nodeid of start node{p_end}
 {synopt:{opth alterid(nodeid)}}Nodeid of destination node{p_end}
-{synopt:{opth name(newnetnamestub)}}Save paths as networks beginning with {it:newnetnamestub}. {opt generate()} is the older spelling of {opt name()} and still works; see {help nwoptions##name:nwoptions}{p_end}
+{synopt:{opth name(newnetnamestub)}}Save paths as networks beginning with {it:newnetnamestub}. {opt generate()} is the older spelling of {opt name()} and still works; see
+{help nwoptions##name:nwoptions}{p_end}
 {synopt:{opt sym}}Symmetrize network for calculation; cannot be combined with {opt name()}{p_end}
 {synopt:{opt replace}}Overwrite networks with {it:newnetnamestub} ({opt nwreplace} is an older spelling){p_end}
 {synopt:{opt nopaths}}Do not print the list of paths; the results in {cmd:r()} are still returned{p_end}

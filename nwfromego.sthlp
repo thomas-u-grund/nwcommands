@@ -38,7 +38,8 @@ The data in memory are the {bf:alters}: one row for each person named by a respo
 {synopthdr}
 {synoptline}
 {synopt:{opt aa:ties(source)}}the alter-alter ties, one row for each tie: the ego id (a variable with the name {it:egoid}) and the ids of the two alters{p_end}
-{synopt:{opt aaf:rom(varname)}, {opt aat:o(varname)}}{bf:Required} with {opt aaties()}: the variables of the alter-alter data that hold the ids of the two alters of a tie (values of {it:alterid}){p_end}
+{synopt:{opt aaf:rom(varname)}, {opt aat:o(varname)}}{bf:Required} with {opt aaties()}: the variables of the alter-alter data that hold the ids of the two alters of a tie (values of
+{it:alterid}){p_end}
 {synopt:{opt aav:alue(varname)}}variable of the alter-alter data with the value of the tie; default: every tie has the value 1{p_end}
 {synopt:{opt ego:s(source)}}the data of the egos, one row for each ego, with a variable {it:egoid}; needs {opt includeego}{p_end}
 {synopt:{opt inc:ludeego}}add a node for each ego, tied to each of its alters{p_end}

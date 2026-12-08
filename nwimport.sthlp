@@ -381,14 +381,16 @@ value, 1 where an edge has none; a network whose values are all 1 is binary, and
 of keys and attributes fill the nodes that have no value. Edge variables other than the tie value, nested graphs, the
 times of dynamic GEXF graphs and visual attributes (colours, sizes, positions) are not read. The variables follow the rules of
 {help nwimport##data:data in memory};
-a key named like a reserved word of Stata (for example {cmd:if}) or like the name variable of the data gets a trailing underscore. A node variable {cmd:nwmode} (written by {help nwexport} for two-mode networks) declares the modes, and the graph
+a key named like a reserved word of Stata (for example {cmd:if}) or like the name variable of the data gets a trailing underscore. A node variable {cmd:nwmode} (written by {help nwexport} for two-mode
+networks) declares the modes, and the graph
 keys {cmd:nwmodelabel1} and {cmd:nwmodelabel2} (GraphML) the level labels.
 
 {pstd}
 {bf:VNA} ({cmd:type(vna)}) is the text format of UCINET and NetDraw: a block {cmd:*Node data} (first line the variable names, the first
 column the node name, one line per node), possibly {cmd:*Node properties} (not read), and a block {cmd:*Tie data} with {it:from to strength}. Fields are
 separated by blanks or tabs; a field with blanks is written in double quotes (a quote that is not closed stops the import). The columns of {cmd:*Node data} become variables (a column with any
-non-numeric entry is text; {cmd:NA} and a dot are missing numbers). A tie of strength 0 or {cmd:NA} is no tie; a tie without a strength has value 1; a strength that is not a number stops the import. Nodes that only occur in the tie data are added. If the
+non-numeric entry is text; {cmd:NA} and a dot are missing numbers). A tie of strength 0 or {cmd:NA} is no tie; a tie without a strength has value 1; a strength that is not a number stops the
+import. Nodes that only occur in the tie data are added. If the
 tie block holds several relations, the first is read and a note says so. A VNA file does not say whether the network is directed: the rule for UCINET DL files
 applies (a symmetric network is undirected; specify {opt forcedirected} otherwise). A file of E-Net ({cmd:*ego data}) is refused.
 

@@ -92,7 +92,8 @@ graph read as a one-mode network. {bf:Signed:} not checked. See {help nwnetworkt
 {title:Limits}
 
 {pstd}
-The utility is computed from the matrix of shortest paths and holds about 4 matrices of {it:n}-by-{it:n} (10,000 nodes: 3.3 GB). Above about 19,300 nodes the command stops at once with r(484) and a message with the memory needed (12.8 GB at 20,000 nodes);
+The utility is computed from the matrix of shortest paths and holds about 4 matrices of {it:n}-by-{it:n} (10,000 nodes: 3.3 GB). Above about 19,300 nodes the command stops at once with r(484) and a
+message with the memory needed (12.8 GB at 20,000 nodes);
 option {opt force} runs it anyway.
 
 

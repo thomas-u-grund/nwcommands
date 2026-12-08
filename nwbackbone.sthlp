@@ -19,7 +19,8 @@
 {synoptset 28 tabbed}{...}
 {synopthdr}
 {synoptline}
-{p2coldent:* {opt m:ethod(method)}}{cmd:global}, {cmd:disparity}, {cmd:lans}, {cmd:mlf} (valued one-mode network) or {cmd:sdsm}, {cmd:fdsm}, {cmd:fixedrow}, {cmd:fixedcol}, {cmd:fixedfill} (two-mode network){p_end}
+{p2coldent:* {opt m:ethod(method)}}{cmd:global}, {cmd:disparity}, {cmd:lans}, {cmd:mlf} (valued one-mode network) or {cmd:sdsm}, {cmd:fdsm}, {cmd:fixedrow}, {cmd:fixedcol}, {cmd:fixedfill} (two-mode
+network){p_end}
 {synopt:{opt al:pha(#)}}significance level; default {cmd:0.05}{p_end}
 {synopt:{opt mtc(adjustment)}}multiple-testing correction: {cmd:none} (default), {cmd:bonferroni}, {cmd:holm}, {cmd:hochberg}, {cmd:hommel}, {cmd:BH} (= {cmd:fdr}), {cmd:BY}{p_end}
 {synopt:{opt thr:eshold(# [#])}}for {cmd:method(global)}: keep ties with a value above #{p_end}
@@ -29,7 +30,8 @@
 {synopt:{opt p:roject(1|2)}}two-mode network: the mode whose projection is filtered; default {cmd:1}{p_end}
 {synopt:{opt tri:als(#)}}{cmd:method(fdsm)}: number of random networks{p_end}
 {synopt:{opt seed(#)}}random-number seed ({cmd:method(fdsm)}){p_end}
-{synopt:{opt name(newname)}}name of the backbone network; default {cmd:backbone}, or the next free name when that is taken. {opt gen:erate()} is the older spelling and still works; see {help nwoptions##name:nwoptions}{p_end}
+{synopt:{opt name(newname)}}name of the backbone network; default {cmd:backbone}, or the next free name when that is taken. {opt gen:erate()} is the older spelling and still works; see
+{help nwoptions##name:nwoptions}{p_end}
 {synopt:{opt replace}}overwrite the network named in {opt name()}, or the default {cmd:backbone}{p_end}
 {synopt:{opt silent}}do not show the summary{p_end}
 {synoptline}
@@ -69,7 +71,8 @@ sender and the receiver) and the smaller p-value counts.{p_end}
 ties of its node (nonparametric; ranks of the shares of the node's strength).{p_end}
 {synopt:{cmd:mlf}}Marginal likelihood filter (Dianati 2016): tie values are counts whose total is distributed over the dyads in proportion to the
 strengths of the nodes; each tie is tested with a binomial distribution. Needs integer tie values.{p_end}
-{synopt:{cmd:sdsm}}Stochastic degree sequence model (Neal 2014; compared with the other models by Neal, Domagalski and Sagan 2021): the probability of a tie of the two-mode network is modelled from the degrees of
+{synopt:{cmd:sdsm}}Stochastic degree sequence model (Neal 2014; compared with the other models by Neal, Domagalski and Sagan 2021): the probability of a tie of the two-mode network is modelled from
+the degrees of
 both nodes (the bipartite configuration model, maximum likelihood); the number of shared affiliations of two nodes is then a
 Poisson-binomial variable. Its tail is computed with the refined normal approximation of the R package, not exactly.{p_end}
 {synopt:{cmd:fdsm}}Fixed degree sequence model (Zweig and Kaufmann 2011; Neal, Domagalski and Sagan 2021): the p-value is the share of random two-mode networks with the
@@ -143,7 +146,8 @@ memory runs out first. {cmd:fdsm} needs one projection per random network and
 becomes slow beyond a few hundred nodes at the default number of networks.
 
 {pstd}
-{bf:Direction.} A directed network is filtered as directed; an undirected network as undirected (a pair is tested once). The disparity filter of a directed network uses the out-strength of the sender and the in-strength of the receiver and
+{bf:Direction.} A directed network is filtered as directed; an undirected network as undirected (a pair is tested once). The disparity filter of a directed network uses the out-strength of the sender
+and the in-strength of the receiver and
 keeps the smaller p-value, as in R.
 
 {pstd}
@@ -210,7 +214,8 @@ Neal, Z. P. 2026. backbone: an R package to extract network backbones. {it:PLOS 
 Serrano, M. A., M. Boguna and A. Vespignani. 2009. Extracting the multiscale backbone of complex weighted networks. {it:Proceedings of the National Academy of Sciences} 106: 6483-6488.
 
 {phang}
-Strona, G., D. Nappo, F. Boccacci, S. Fattorini and J. San-Miguel-Ayanz. 2014. A fast and unbiased procedure to randomize ecological binary matrices with fixed row and column totals. {it:Nature Communications} 5: 4114.
+Strona, G., D. Nappo, F. Boccacci, S. Fattorini and J. San-Miguel-Ayanz. 2014. A fast and unbiased procedure to randomize ecological binary matrices with fixed row and column
+totals. {it:Nature Communications} 5: 4114.
 
 {phang}
 Zweig, K. A. and M. Kaufmann. 2011. A systematic approach to the one-mode projection of bipartite graphs. {it:Social Network Analysis and Mining} 1: 187-218.

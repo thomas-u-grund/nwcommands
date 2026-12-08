@@ -31,9 +31,11 @@
 {synopt:{opt att:ribute}({it:varname})}{bf:Required.} The node attribute, a variable of the data set (row {it:i} is node {it:i}){p_end}
 {synopt:{opt gen:erate}({it:newvarname})}{bf:Required.} Start of the names of the new variables, see {help nwegocomp##variables:New variables}{p_end}
 {synopt:{opt type(string)}}{opt categorical} or {opt continuous}; default: categorical for a string variable, continuous for a numeric variable{p_end}
-{synopt:{opt ties(string)}}which ties define the alters of a node: {opt any} (a tie in either direction; the default), {opt out} (ties the node sends), {opt in} (ties it receives) or {opt reciprocated} (ties in both directions){p_end}
+{synopt:{opt ties(string)}}which ties define the alters of a node: {opt any} (a tie in either direction; the default), {opt out} (ties the node sends), {opt in} (ties it receives) or
+{opt reciprocated} (ties in both directions){p_end}
 {synopt:{opt ignoreown}}categorical attribute: leave out the alters that are in the category of ego{p_end}
-{synopt:{opt weight:ing(string)}}continuous attribute: {opt analytic} (tie values are analytic weights; the default), {opt none} (every alter counts once) or {opt multiply} (the attribute value of an alter is multiplied by the tie value){p_end}
+{synopt:{opt weight:ing(string)}}continuous attribute: {opt analytic} (tie values are analytic weights; the default), {opt none} (every alter counts once) or {opt multiply} (the attribute value of an
+alter is multiplied by the tie value){p_end}
 {synopt:{opt replace}}replace existing variables with these names{p_end}
 {synoptline}
 

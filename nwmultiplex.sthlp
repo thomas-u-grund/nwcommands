@@ -62,7 +62,8 @@ multinet's other layer comparisons (actors, triangles, degree distributions) and
 {pstd}
 {cmd:nwmultiplex overlap} compares the sets of ties of the layers, for every pair of layers: the number of ties both layers share, the Jaccard index of the two
 sets of ties (shared ties divided by ties in either layer) and the simple matching coefficient (the share of pairs of nodes on which the two
-layers agree, tied in both or in neither). Undirected layers count every pair of nodes once, directed layers every ordered pair, two-mode layers every pair of a node of the first mode and one of the second.
+layers agree, tied in both or in neither). Undirected layers count every pair of nodes once, directed layers every ordered pair, two-mode layers every pair of a node of the first mode and one of the
+second.
 Self-loops are not counted. The command also gives the number of ties that are present in at least one layer and in all layers.
 
 {pstd}
@@ -85,20 +86,24 @@ For directed layers {opt mode(all)} (default) counts ties sent plus ties receive
 0 for a node without ties, as in multinet),
 {it:stem}{cmd:_x1}, {it:stem}{cmd:_x2}, ... (the exclusive neighbours of each layer: nodes that are neighbours in that layer and in no other),
 {it:stem}{cmd:_rel1}, ... (the relevance of each layer: its neighbours divided by {it:stem}{cmd:_nbrs}) and
-{it:stem}{cmd:_xrel1}, ... (the exclusive relevance: the exclusive neighbours of the layer divided by {it:stem}{cmd:_nbrs}). For a node without ties {it:stem}{cmd:_redund}, {it:stem}{cmd:_rel1}, ... and {it:stem}{cmd:_xrel1}, ... are 0, as
+{it:stem}{cmd:_xrel1}, ... (the exclusive relevance: the exclusive neighbours of the layer divided by {it:stem}{cmd:_nbrs}). For a node without ties {it:stem}{cmd:_redund}, {it:stem}{cmd:_rel1},
+... and {it:stem}{cmd:_xrel1}, ... are 0, as
 in multinet. The numbers 1, 2, ... are the positions of the layers in the {it:netlist}.
 The new variables go on the rows of the first layer's nodes, as for the other commands that create node variables.
 
 {pstd}
 {cmd:nwmultiplex flatten} makes one network from all layers (the aggregated or flattened network): with {cmd:rule(union)} (default) a tie is present when it is present in any layer,
-with {cmd:rule(intersection)} when it is present in all layers, with {opt atleast(k)} when it is present in at least {it:k} layers, with {cmd:rule(count)} the tie value is the number of layers that have the tie
-and with {cmd:rule(sum)} the sum of the tie values of the layers ({opt binary}: of the indicators). The result takes the node names and the direction of the layers and, for two-mode layers, their two modes; {cmd:count} and {cmd:sum} give a valued network.
+with {cmd:rule(intersection)} when it is present in all layers, with {opt atleast(k)} when it is present in at least {it:k} layers, with {cmd:rule(count)} the tie value is the number of layers that
+have the tie
+and with {cmd:rule(sum)} the sum of the tie values of the layers ({opt binary}: of the indicators). The result takes the node names and the direction of the layers and, for two-mode layers, their two
+modes; {cmd:count} and {cmd:sum} give a valued network.
 
 
 {title:Network types}
 
 {pstd}
-{bf:Directed:} supported (all layers directed). {bf:Valued:} {cmd:overlap}, {cmd:degree} and {cmd:neighbors} are binary measures: they treat every non-zero value as a tie (and print a note); {cmd:correlate} and {cmd:flatten, rule(sum)} use the values
+{bf:Directed:} supported (all layers directed). {bf:Valued:} {cmd:overlap}, {cmd:degree} and {cmd:neighbors} are binary measures: they treat every non-zero value as a tie (and print a
+note); {cmd:correlate} and {cmd:flatten, rule(sum)} use the values
 unless {opt binary} is given; the other rules of {cmd:flatten} use the presence of ties. {bf:Two-mode:} {cmd:overlap}, {cmd:correlate} and {cmd:flatten} are supported;
 {cmd:degree} and {cmd:neighbors} stop with error 6088. {bf:Missing values} are treated as no tie. See {help nwnetworktypes}.{p_end}
 
@@ -167,7 +172,8 @@ The measures hold about 4 {it:K} + 8 dense {it:n}-by-{it:n} matrices for {it:K} 
 Battiston, F., Nicosia, V., Latora, V. (2014). Structural measures for multiplex networks. {it:Physical Review E} 89, 032804.
 
 {pstd}
-Berlingerio, M., Coscia, M., Giannotti, F., Monreale, A., Pedreschi, D. (2011). Foundations of multidimensional network analysis. {it:International Conference on Advances in Social Networks Analysis and Mining (ASONAM)}, 485-489.
+Berlingerio, M., Coscia, M., Giannotti, F., Monreale, A., Pedreschi, D. (2011). Foundations of multidimensional network
+analysis. {it:International Conference on Advances in Social Networks Analysis and Mining (ASONAM)}, 485-489.
 
 {pstd}
 Magnani, M., Rossi, L. (2011). The ML-model for multi-layer social networks. {it:ASONAM}, 5-12.

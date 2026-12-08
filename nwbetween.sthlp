@@ -121,9 +121,12 @@ in fractions. As {cmd:sna::loadcent} counts it, the packets sent and
 received by the node itself are included, and every node holds one packet of its own: a node without ties has load 1, and in an undirected network every pair is counted in both directions.
 
 {pstd}
-Both use the shortest paths of the network without tie values (as {cmd:sna} does; a valued network is read as binary and the output says so), follow the direction of the ties on a directed network ({opt sym} symmetrizes
-first), and read missing ties as 0. The options {opt standardize}, {opt weighted}, {opt twomode} and {opt onemode} belong to betweenness and are refused with {opt type(stress)} and {opt type(load)}; a two-mode network is
-refused with error 6088 (project it with {help nw2project} first); {cmd:r(bw_central)} is stored for betweenness only. The searches run in Mata (about 3 million tie visits per second for stress and 2 million for load):
+Both use the shortest paths of the network without tie values (as {cmd:sna} does; a valued network is read as binary and the output says so), follow the direction of the ties on a directed network
+({opt sym} symmetrizes
+first), and read missing ties as 0. The options {opt standardize}, {opt weighted}, {opt twomode} and {opt onemode} belong to betweenness and are refused with {opt type(stress)} and {opt type(load)}; a
+two-mode network is
+refused with error 6088 (project it with {help nw2project} first); {cmd:r(bw_central)} is stored for betweenness only. The searches run in Mata (about 3 million tie visits per second for stress and 2
+million for load):
 a network with 2,000 nodes and 10 ties per node takes about 13 and 17 seconds, and the time guard stops a longer run unless {opt force} is given.
 
 
@@ -133,7 +136,8 @@ a network with 2,000 nodes and 10 ties per node takes about 13 and 17 seconds, a
 The default (unweighted) mode of {cmd:nwbetween} transparently uses a compiled native (C)
 implementation of the same algorithm when one is available for the current platform (currently:
 macOS), falling back to an identical, fully-supported Mata implementation everywhere else -
-there is nothing to configure and no difference in the result, only in how fast it is computed. The weighted mode (valued networks) has its own native kernel (Dijkstra's search inside Brandes' algorithm) with the same
+there is nothing to configure and no difference in the result, only in how fast it is computed. The weighted mode (valued networks) has its own native kernel (Dijkstra's search inside Brandes'
+algorithm) with the same
 result as the Mata routine; the Mata routine
 needs a dense work space of n x n cells for every node and is not usable above a few hundred nodes.
 
@@ -141,7 +145,8 @@ needs a dense work space of n x n cells for every node and is not usable above a
 {title:Network types}
 
 {pstd}
-{bf:Directed:} shortest paths follow the direction of the ties (the directed betweenness of igraph and sna); {opt sym} symmetrizes first (the larger of the two directions of a tie); {opt nosym} is the default and is accepted for backward
+{bf:Directed:} shortest paths follow the direction of the ties (the directed betweenness of igraph and sna); {opt sym} symmetrizes first (the larger of the two directions of a tie); {opt nosym} is the
+default and is accepted for backward
 compatibility. The output says whether the network was analysed as directed, undirected or symmetrized. {bf:Valued:} used by default (paths of
 least cost 1/w^alpha, {opt alpha(1)} by default); {opt binary} counts steps; {opt weighted} is redundant. {bf:Two-mode:}
 two-mode form by default (option {opt onemode} for the one-mode computation). {bf:Signed:} ties of value zero or less,
@@ -151,7 +156,8 @@ including negative ties, count as absent. {bf:Missing ties:} treated as 0; the o
 {title:Limits}
 
 {pstd}
-Betweenness needs one shortest-path search from every node, so the time grows with the number of nodes times the number of ties. When the estimated time is more than 2 minutes (about 36,000 nodes with 10 ties per node) the
+Betweenness needs one shortest-path search from every node, so the time grows with the number of nodes times the number of ties. When the estimated time is more than 2 minutes (about 36,000 nodes with
+10 ties per node) the
 command stops at once with r(484) and a message; option {opt force} runs it anyway.
 
 

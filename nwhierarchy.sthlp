@@ -117,7 +117,8 @@ first). See {help nwnetworktypes}.{p_end}
 {title:Limits}
 
 {pstd}
-The hierarchical clustering is Stata's {cmd:clustermat} on the dense dissimilarity matrix. The time grows quickly with the number of nodes. Above 2,000 nodes the command prints a note; above 6,000 nodes it stops with r(484)
+The hierarchical clustering is Stata's {cmd:clustermat} on the dense dissimilarity matrix. The time grows quickly with the number of nodes. Above 2,000 nodes the command prints a note; above 6,000
+nodes it stops with r(484)
 unless {opt force} is given (Stata keeps the dissimilarity matrix as a Stata matrix, at most 11,000 rows in Stata/BE).
 {help nwdendrogram} of such a clustering adds the time of the plot.
 

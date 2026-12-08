@@ -20,7 +20,8 @@
 {cmd:nwdiffuse threshold} [{it:{help netlist}}]{cmd:,} {it:when} {c -(}{opth gen:erate(newvar)} | {opth cou:nt(newvar)}{c )-} [{it:options}]
 
 {p 8 17 2}
-{cmd:nwdiffuse curve} [{it:{help netname}}]{cmd:,} {it:when} [{opt graph} {opt plot}[{opt (cumulative|new|both)}] {opt mat:rix(name)} {opt silent} {opt name(string)} {opt saving(filename)} {opt export(filename[, options])} {it:twoway_options}]
+{cmd:nwdiffuse curve} [{it:{help netname}}]{cmd:,} {it:when} [{opt graph} {opt plot}[{opt (cumulative|new|both)}] {opt mat:rix(name)} {opt silent} {opt name(string)} {opt saving(filename)}
+{opt export(filename[, options])} {it:twoway_options}]
 
 {p 8 17 2}
 {cmd:nwdiffuse long} [{it:{help netlist}}]{cmd:,} {it:when} {opt clear} [{opth keep(varlist)} {opt lag(#)} {it:options}]
@@ -81,12 +82,15 @@ a network. It follows the definitions of the R package netdiffuseR (Vega Yon and
 In {cmd:simulate}, by default a node is influenced by the nodes it sends ties to (the nodes it has ties to), which is the reverse of the usual
 independent-cascade convention that a node passes the behaviour on along its outgoing ties; specify {opt incoming} for that direction.
 In {cmd:curve}, the {it:Rate} column is the growth of the cumulative number of adopters from the previous period to this one (new adopters divided by
-the cumulative number of adopters before them), not a hazard rate; it is 0 in the first period (there is no earlier period to compare with), and missing ({cmd:.}) in a later period with new adopters when nobody had adopted before.
+the cumulative number of adopters before them), not a hazard rate; it is 0 in the first period (there is no earlier period to compare with), and missing ({cmd:.}) in a later period with new adopters
+when nobody had adopted before.
 Observation {it:i} of the data set must hold node {it:i}, as everywhere in nwcommands. Periods are whole numbers.
 The network may be the same in all periods (give one network) or change (give one network for each period,
 in the order of the periods). Directed and undirected, binary and valued networks are allowed; two-mode networks are not.
-Self-loops are ignored unless {opt self} is given. Every call of {cmd:exposure}, {cmd:threshold}, {cmd:long} and {cmd:simulate} says how the network was read: directed (exposure from the nodes a node sends ties to, or from those it
-receives ties from with {opt incoming}) or undirected; for a valued network that the tie values are ignored (or weighted with {opt valued}); that self-loops were ignored when the network has some; and how many missing ties were treated as
+Self-loops are ignored unless {opt self} is given. Every call of {cmd:exposure}, {cmd:threshold}, {cmd:long} and {cmd:simulate} says how the network was read: directed (exposure from the nodes a node
+sends ties to, or from those it
+receives ties from with {opt incoming}) or undirected; for a valued network that the tie values are ignored (or weighted with {opt valued}); that self-loops were ignored when the network has some; and
+how many missing ties were treated as
 0.
 
 {pstd}
@@ -151,7 +155,8 @@ are the means of the final size and of the peak.
 
 {pstd}
 With one network, {cmd:sir} and {cmd:sis} read the ties from the stored tie list and need no matrix of all pairs: an epidemic of 30 steps in a network of 10,000 nodes and 100,000 ties takes about
-0.07 seconds a run (1,000 runs: about a minute), and 100,000 nodes with 500,000 ties about half a second a run. Give one network for each step and the matrices of all pairs are used. The other models always use the matrix.
+0.07 seconds a run (1,000 runs: about a minute), and 100,000 nodes with 500,000 ties about half a second a run. Give one network for each step and the matrices of all pairs are used. The other models
+always use the matrix.
 
 {pstd}
 With {opt spont()}, every node that has not adopted also adopts with that probability in each step, apart from the
@@ -167,9 +172,12 @@ single network). The default direction is that a node is influenced by the nodes
 {opt new} is a bar chart of the new adopters in each period (whole numbers on the y axis) and {opt both} draws the two side by side in one graph (the options then go to {helpb graph combine}).
 
 {pstd}
-{cmd:nwdiffuse curve} {opt graph} (or its synonym {opt plot}) draws the cumulative proportion of adopters. {opt name()} names the graph in memory (it stays unnamed when {opt name()}, {opt saving()} and
-{opt export()} are all absent), {opt saving()} writes a {cmd:.gph} file and {opt export()} writes the graph with {helpb graph export}; the file extension sets the format and {cmd:width()} and the other
-{cmd:graph export} options follow a comma. A graph or file of the same name is replaced. Other options go to {helpb twoway} and come last. {opt saving()} and {opt export()} need {opt graph} or {opt plot}.
+{cmd:nwdiffuse curve} {opt graph} (or its synonym {opt plot}) draws the cumulative proportion of adopters. {opt name()} names the graph in memory (it stays unnamed when {opt name()}, {opt saving()}
+and
+{opt export()} are all absent), {opt saving()} writes a {cmd:.gph} file and {opt export()} writes the graph with {helpb graph export}; the file extension sets the format and {cmd:width()} and the
+other
+{cmd:graph export} options follow a comma. A graph or file of the same name is replaced. Other options go to {helpb twoway} and come last. {opt saving()} and {opt export()} need {opt graph} or
+{opt plot}.
 
 {phang2}{cmd:. nwwebuse glasgow, nwclear}{p_end}
 {phang2}{cmd:. generate toa = cond(smoke1 > 1, 1, cond(smoke2 > 1, 2, cond(smoke3 > 1, 3, .)))}{p_end}
@@ -198,7 +206,8 @@ The simulations are not a port of {cmd:rdiffnet()}; they implement the textbook 
 {bf:Agreement with R for {cmd:sir} and {cmd:sis}.} The mean numbers of susceptible, infectious and recovered nodes in every period equal the exact expectations of the
 discrete-time model on a small network (computed over all states of the chain) within Monte Carlo error. Final size and peak of an {cmd:sir} epidemic equal those of
 {cmd:sir()} of the R package igraph (continuous time, rates {it:b} and {it:g}) on the same 30-node network within Monte Carlo error when the step is small:
-{opt beta()} = 1-exp(-{it:b}h) and {opt gamma()} = 1-exp(-{it:g}h) with h = 0.02. The model is in discrete time, so a step is not a unit of time; for larger probabilities final size and peak differ from the
+{opt beta()} = 1-exp(-{it:b}h) and {opt gamma()} = 1-exp(-{it:g}h) with h = 0.02. The model is in discrete time, so a step is not a unit of time; for larger probabilities final size and peak differ
+from the
 continuous-time model, and the infection and recovery of one node in the same step are independent.
 
 {pstd}
@@ -245,8 +254,10 @@ exactly (no interval censoring); adoption cannot be undone except in {cmd:model(
 All subcommands store the scalars {cmd:r(n)} (nodes) where applicable. {cmd:exposure}: {cmd:r(t0)}, {cmd:r(t1)}, {cmd:r(periods)},
 {cmd:r(lag)}. {cmd:threshold}: {cmd:r(N)} (adopters with a threshold), {cmd:r(mean)}, {cmd:r(lag)}. {cmd:curve}: {cmd:r(t0)}, {cmd:r(t1)}, {cmd:r(adopters)},
 matrix {cmd:r(curve)} (columns period, adopters, proportion, rate, new). {cmd:long}: {cmd:r(rows)}, {cmd:r(events)}, {cmd:r(lag)}.
-{cmd:simulate}: {cmd:r(adopters)}, {cmd:r(share)}, {cmd:r(lastperiod)}, {cmd:r(model)}; with {cmd:sir} and {cmd:sis} also {cmd:r(beta)}, {cmd:r(gamma)}, {cmd:r(peak)} (largest number of infectious nodes),
-{cmd:r(peakperiod)} (the first period with it) and the matrix {cmd:r(curve)} (columns period, S, I, R; one row for each period up to {opt steps()}+1). {cmd:r(adopters)} is the number of nodes ever infected.
+{cmd:simulate}: {cmd:r(adopters)}, {cmd:r(share)}, {cmd:r(lastperiod)}, {cmd:r(model)}; with {cmd:sir} and {cmd:sis} also {cmd:r(beta)}, {cmd:r(gamma)}, {cmd:r(peak)} (largest number of infectious
+nodes),
+{cmd:r(peakperiod)} (the first period with it) and the matrix {cmd:r(curve)} (columns period, S, I, R; one row for each period up to {opt steps()}+1). {cmd:r(adopters)} is the number of nodes ever
+infected.
 With {opt reps()} larger than 1: {cmd:r(reps)}, {cmd:r(mean_adopters)}, {cmd:r(mean_peak)}, and the matrices
 {cmd:r(curve_lo)} and {cmd:r(curve_hi)} (same layout); {cmd:r(curve)} is then the mean over the runs and the single-run scalars
 are those of the last run.

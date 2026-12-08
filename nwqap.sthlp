@@ -257,8 +257,10 @@ time1 (smoke1). There is no effect for both having scored the same on sport1.
 {title:Saving and exporting the graph}
 
 {pstd}
-{opt name()} names the graph in memory, {opt gsaving()} writes it to a {cmd:.gph} file and {opt export()} writes it with {helpb graph export}: the file extension sets the format, and {cmd:width()} and the
-other {cmd:graph export} options follow a comma. A graph or file of the same name is replaced; a trailing {cmd:, replace} is accepted and ignored. Other options go to {helpb twoway} and come last, so they
+{opt name()} names the graph in memory, {opt gsaving()} writes it to a {cmd:.gph} file and {opt export()} writes it with {helpb graph export}: the file extension sets the format, and {cmd:width()} and
+the
+other {cmd:graph export} options follow a comma. A graph or file of the same name is replaced; a trailing {cmd:, replace} is accepted and ignored. Other options go to {helpb twoway} and come last, so
+they
 replace the defaults. 
 
 {phang2}{cmd:. nwwebuse glasgow, nwclear}{p_end}

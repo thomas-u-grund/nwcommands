@@ -52,11 +52,13 @@ each node in a network.
  
 {phang2}{opth between(netname)} [, {opt sym} {opt nosym}]
 {p_end}
-{pmore2}Calculate the betweenness centrality of network nodes (see {help nwbetween}). A directed network is analysed as it is; {opt sym} symmetrizes it first; {opt nosym} is accepted and is the default.
+{pmore2}Calculate the betweenness centrality of network nodes (see {help nwbetween}). A directed network is analysed as it is; {opt sym} symmetrizes it first; {opt nosym} is accepted and is the
+default.
  
 {phang2}{opth closeness(netname)} [, {opth unconnected(integer)} {opt sym} {opt nosym}]
 {p_end}
-{pmore2}Calculate the closeness centrality of network nodes (see {help nwcloseness}). A directed network is analysed as it is; {opt sym} symmetrizes it first; {opt nosym} is accepted and is the default.
+{pmore2}Calculate the closeness centrality of network nodes (see {help nwcloseness}). A directed network is analysed as it is; {opt sym} symmetrizes it first; {opt nosym} is accepted and is the
+default.
 
 {phang2}{opth clustering(netname)}
 {p_end}

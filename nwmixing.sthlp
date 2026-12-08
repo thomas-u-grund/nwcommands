@@ -43,7 +43,8 @@ value marked{p_end}
 {help kdensity}{p_end}
 {synopt:{opt plot}}Plot the ego/alter mixing table as a bar plot in the style of {cmd:tabplot} (built in; see Remarks on plot){p_end}
 {synopt:{opt plotoptions(string)}}Additional options forwarded to {help twoway} for {opt plot}{p_end}
-{synopt:{opt name(string)}}Name of the graphs in memory: {it:name}{bf:_plot} and {it:name}{bf:_eiplot}; the graphs are unnamed when {opt name()}, {opt saving()} and {opt export()} are all absent{p_end}
+{synopt:{opt name(string)}}Name of the graphs in memory: {it:name}{bf:_plot} and {it:name}{bf:_eiplot}; the graphs are unnamed when {opt name()}, {opt saving()} and {opt export()} are all
+absent{p_end}
 {synopt:{opt sav:ing(filename)}}Save the graph; with both plots, the graph name is put before the extension to a {cmd:.gph} file; an existing file is replaced{p_end}
 {synopt:{opt exp:ort(filename[, options])}}Write the graph(s) with {helpb graph export}; the file extension sets the format{p_end}
 {synopt:{opth permutations(int)}}Number of QAP permutations for the E-I index's own null
@@ -51,7 +52,8 @@ distribution and p-value; default = 100. Set to 1 to skip the permutation test e
 observed table/index are reported){p_end}
 {synopt:{opth save(filename)}}Save the QAP permutation draws (variable {it:EI_simulated}) and the
 observed value (variable {it:EI_observed}) to a dataset (an existing file is replaced); only when {opt permutations()} > 1{p_end}
-{synopt:{opt ind:ex(indices)}}Also calculate segregation indices: any of {bf:freeman}, {bf:gamix}, {bf:orwg}, {bf:smi}, {bf:coleman}, or {bf:all} for every index that applies to the network (see below){p_end}
+{synopt:{opt ind:ex(indices)}}Also calculate segregation indices: any of {bf:freeman}, {bf:gamix}, {bf:orwg}, {bf:smi}, {bf:coleman}, or {bf:all} for every index that applies to the network (see
+below){p_end}
 {synopt:{opt gen:erate(newvar)}}Undirected network: new variable with the spectral segregation index of each node{p_end}
 {synopt:{opt replace}}Replace an existing variable of {opt generate()}{p_end}
 {synopt:{it:tab_options}}Any other option is forwarded to the underlying {help tabulate twoway:tab}
@@ -137,8 +139,10 @@ with a non-missing attribute has no mixing table and no E-I index and is refused
 {title:Saving and exporting the graph}
 
 {pstd}
-{opt name()} names the graph in memory, {opt saving()} writes it to a {cmd:.gph} file and {opt export()} writes it with {helpb graph export}: the file extension sets the format, and {cmd:width()} and the
-other {cmd:graph export} options follow a comma. A graph or file of the same name is replaced; a trailing {cmd:, replace} is accepted and ignored. {opt plotoptions()} and {opt eiplotoptions()} remain the
+{opt name()} names the graph in memory, {opt saving()} writes it to a {cmd:.gph} file and {opt export()} writes it with {helpb graph export}: the file extension sets the format, and {cmd:width()} and
+the
+other {cmd:graph export} options follow a comma. A graph or file of the same name is replaced; a trailing {cmd:, replace} is accepted and ignored. {opt plotoptions()} and {opt eiplotoptions()} remain
+the
 way to pass options to the two graphs ({opt twoway_options} cannot be used here: other options go to {helpb tabulate}).
 
 {phang2}{cmd:. nwwebuse florentine, nwclear}{p_end}

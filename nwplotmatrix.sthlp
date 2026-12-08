@@ -44,7 +44,8 @@
 {p2col:{opth label(varname)}}display axis labels from variable{p_end}
 {p2col:{opt labelopt}({it:{help axis_label_options:suboptions}})}suboptions of both axis labels, for example {cmd:labelopt(labsize(tiny))}; {opt ylabel()} and {opt xlabel()} change one axis{p_end}
 {p2col:{opt legend}({it:{help legend_options:legend_options}})}the options of {helpb twoway} {opt legend()}, used instead of the automatic legend (for example {cmd:legend(off)}){p_end}
-{p2col:{opt legendopt}({it:{help legend_options:legend_options}})}options added to the legend, for example {cmd:legendopt(rows(2))}; they replace the default rows(1), position(6) and size(small) of the automatic legend{p_end}
+{p2col:{opt legendopt}({it:{help legend_options:legend_options}})}options added to the legend, for example {cmd:legendopt(rows(2))}; they replace the default rows(1), position(6) and size(small) of
+the automatic legend{p_end}
 
 
 {synoptset 35 tabbed}{...}
@@ -145,7 +146,8 @@ All normal {help connect_options:options for lines} can be applied as well.
 else the order of the nodes), a cell between two nodes of one block has the colour of the block (the colours of {opt colorpalette()}, a list of colours, default the Set2 colours of ColorBrewer),
 a cell between two nodes of different blocks the {opt mixedcolor()} (grey), and the diagonal and the cells without a tie stay empty. The intensity of the colour grows with the tie value
 in {opt levels()} steps from {opt minintensity()} (the smallest value) to 1 (the largest value), so that the picture shows the strength of the ties; there is no legend. {opt grid} draws light lines
-at all cell borders. A colour written as three numbers with commas (102,194,165) is an RGB colour, as in {help nwplot}. The axis labels (names with {opt lab} or {opt label()}) are small; {opt xangle()}
+at all cell borders. A colour written as three numbers with commas (102,194,165) is an RGB colour, as in {help nwplot}. The axis labels (names with {opt lab} or {opt label()}) are
+small; {opt xangle()}
 turns the labels at the bottom and {opt labsize()} sets the size of the text. The option cannot be combined with {opt group()} (the blocks are the groups).
 The left panel of the figure (the same network with the nodes coloured by group) is made by {help nwplot}:
 

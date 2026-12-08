@@ -69,15 +69,18 @@ recommends: %USERPROFILE% on Windows, ~/Documents/Stata on macOS, PERSONAL on Un
 {synopt:{opth dest(string)}}with {opt localcopy}: the local ado directory to copy files into; default: your PERSONAL ado directory (already on Stata's ado path, so nothing further needs to be
 configured for the default case){p_end}
 
-{synopt:{opt model:s}}also install the seven model packages {cmd:nwsaom}, {cmd:nwergm}, {cmd:nwdynam}, {cmd:nwrem}, {cmd:nwalaam}, {cmd:nwsbm} and {cmd:nwlsm} (see below); with {opt remove} they are uninstalled{p_end}
+{synopt:{opt model:s}}also install the seven model packages {cmd:nwsaom}, {cmd:nwergm}, {cmd:nwdynam}, {cmd:nwrem}, {cmd:nwalaam}, {cmd:nwsbm} and {cmd:nwlsm} (see below); with {opt remove} they are
+uninstalled{p_end}
 {synopt:{opt every:thing}}install the core (everything {opt all} installs) and the seven model packages (what {opt models} installs) as one set, set up the menu (as {opt gui}), and show all eight
 versions at the end{p_end}
 {synopt:{opt nogui}}with {opt all} or {opt everything}: do not set up the menu and do not touch {bf:profile.do}{p_end}
 {synopt:{opt dup:check}}report dialog files (.dlg) that exist in more than one folder of the ado path; changes nothing{p_end}
 {synopt:{opth modelp:kg(namelist)}}install only these model packages (any of nwsaom, nwergm, nwdynam, nwrem, nwalaam, nwsbm, nwlsm); can be used alone{p_end}
-{synopt:{opth buildp:lugin(namelist)}}compile the native plugins of these packages on this computer (any of nwcommands, nwsaom, nwergm, nwdynam, nwrem, nwalaam, nwsbm, nwlsm; {cmd:all} for all eight) and install them; macOS and
+{synopt:{opth buildp:lugin(namelist)}}compile the native plugins of these packages on this computer (any of nwcommands, nwsaom, nwergm, nwdynam, nwrem, nwalaam, nwsbm, nwlsm; {cmd:all} for all eight)
+and install them; macOS and
 Linux; used alone{p_end}
-{synopt:{opth buildm:ata(namelist)}}rebuild the Mata libraries of these packages with the Stata that is running (any of nwcommands, nwsaom, nwergm, nwdynam, nwrem, nwalaam, nwsbm, nwlsm; {cmd:all} for the core and every
+{synopt:{opth buildm:ata(namelist)}}rebuild the Mata libraries of these packages with the Stata that is running (any of nwcommands, nwsaom, nwergm, nwdynam, nwrem, nwalaam, nwsbm, nwlsm; {cmd:all} for
+the core and every
 installed package); the repair if the shipped library was built by a newer Stata; used alone{p_end}
 {synopt:{opth buildf:rom(string)}}with {opt buildplugin()} or {opt buildmata()}: a folder or URL with one subfolder per package that holds the source ({cmd:native/} for the plugins, the {cmd:unw_*.do}
 files for the Mata libraries); default: the GitHub repositories{p_end}

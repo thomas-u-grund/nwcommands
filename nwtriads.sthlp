@@ -88,7 +88,8 @@ for the bipartite graph read as a one-mode network (no triangles; transitivity 0
 {pstd}
 The census is counted in the compiled graph plugin (the native kernel of {cmd:nwcommands}) when the plugin of your platform has it,
 and in Mata otherwise; both give the same counts. It follows Batagelj and Mrvar (2001, {it:Social Networks} 23: 237-243): triads with at least two ties are
-enumerated from the neighbours of each node, the empty triads {bf:_003} are obtained by subtraction. A network with self-loops always takes the Mata route. The count of empty triads {bf:r(_003)} is an exact integer.{p_end}
+enumerated from the neighbours of each node, the empty triads {bf:_003} are obtained by subtraction. A network with self-loops always takes the Mata route. The count of empty triads {bf:r(_003)} is an
+exact integer.{p_end}
 {pstd}
 For all commands at network sizes of 1,000 to 100,000 nodes see the web page {browse "https://nwcommands.org/nwcommands/size-limits/":How large a network can I analyze?}
 
@@ -126,8 +127,10 @@ For all commands at network sizes of 1,000 to 100,000 nodes see the web page {br
 {title:Saving and exporting the graph}
 
 {pstd}
-{opt name()} names the graph in memory, {opt saving()} writes it to a {cmd:.gph} file and {opt export()} writes it with {helpb graph export}: the file extension sets the format, and {cmd:width()} and the
-other {cmd:graph export} options follow a comma. A graph or file of the same name is replaced; a trailing {cmd:, replace} is accepted and ignored. Other options go to {helpb twoway} and come last, so they
+{opt name()} names the graph in memory, {opt saving()} writes it to a {cmd:.gph} file and {opt export()} writes it with {helpb graph export}: the file extension sets the format, and {cmd:width()} and
+the
+other {cmd:graph export} options follow a comma. A graph or file of the same name is replaced; a trailing {cmd:, replace} is accepted and ignored. Other options go to {helpb twoway} and come last, so
+they
 replace the defaults. 
 
 {phang2}{cmd:. nwwebuse florentine, nwclear}{p_end}
@@ -142,7 +145,8 @@ the dyad census of the network fixed, and an asymmetric tie points either way wi
 This is the uniform distribution over the networks with the same dyad census (Holland, P. W., and S. Leinhardt. 1976. Local structure in social networks. {it:Sociological Methodology} 7: 1-45), the
 null model of {helpb nwcug} with {opt condition(census)} and of {helpb nwrandom} with {opt census()}. With D = n(n-1)/2 dyads, M mutual, A asymmetric and N null ones, a type with m mutual, a
 asymmetric and k null dyads
-(the digits of its name) and w labelled forms (1, 6, 3, 3, 3, 6, 6, 6, 6, 2, 3, 3, 3, 6, 6, 1 in the order of the table above) has the expected count C(n,3) w (M)m (A)a (N)k / (2^a (D)3), where (x)j = x(x-1)...(x-j+1).
+(the digits of its name) and w labelled forms (1, 6, 3, 3, 3, 6, 6, 6, 6, 2, 3, 3, 3, 6, 6, 1 in the order of the table above) has the expected count C(n,3) w (M)m (A)a (N)k / (2^a (D)3), where (x)j =
+x(x-1)...(x-j+1).
 The formula is exact, not an approximation by simulation. {helpb nwcug} compares one statistic at a time with a null distribution; {opt expected} shows all types at once, without simulation.
 A two-mode and a valued network stop with error 198 ({helpb nwdichotomize} first). {opt expected} needs {opt plot}.
 

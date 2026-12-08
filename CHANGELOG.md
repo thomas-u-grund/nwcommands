@@ -6,6 +6,10 @@ versions follow [Semantic Versioning](https://semver.org/). The model families h
 
 ## [Unreleased]
 
+### Fixed
+
+- Help files: 29 source lines of 240 to 255 characters (and 50 more of 200 to 240) were cut in the Viewer from about column 245; in `nwupdate` the options table ran together with the rest of the page. All help source lines are now at most 200 characters (the text is unchanged: SMCL joins the lines of a paragraph). `tools/check_help_smcl.py` fails above 230 characters; `tools/wrap_long_sthlp.py` breaks long lines.
+
 ## [3.52.1] - 2026-12-08
 
 ### Fixed

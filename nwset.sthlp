@@ -507,7 +507,8 @@ See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands
 
 {title:Also see}
 
-{p 4 4 2}{help nwattributes} (node attributes and the node order), {help nodeid}, {help nwname}, {help nwds}, {help nwload}, {help nwvalidate}, {help nwsummarize}, {help nw2fromedge}, {help nw2project} ({help nwproject}),
+{p 4 4 2}{help nwattributes} (node attributes and the node order), {help nodeid}, {help nwname}, {help nwds}, {help nwload}, {help nwvalidate}, {help nwsummarize}, {help nw2fromedge},
+{help nw2project} ({help nwproject}),
 {help nwattime}, {help nwintro##limits:feasible network sizes}{p_end}
 
 {hline}
