@@ -56,7 +56,7 @@ Not in `nwergm`:
 
 Differences in usage: attributes must be numeric variables in the current dataset; an option name cannot have
 a digit followed by a letter, so R's `b1degree` is `bdegree1()`; the operators and `structural()` take
-R-style terms inside Stata options; a fit is stored in `e()` like any Stata estimation command, so
+R-style terms inside Stata options (`structural()` can hold the whole model as one R-style termlist, version 1.19.0); a fit is stored in `e()` like any Stata estimation command, so
 `estimates store`, `lrtest`, `test` and `predict` work as usual.
 
 ## Translation table
@@ -66,8 +66,10 @@ R-style terms inside Stata options; a fit is stored in `e()` like any Stata esti
 | `net <- network(...)`, `ergm.getnetwork` (the network of the formula) | the network is declared with `nwset` (or loaded with `nwuse` / `nwwebuse`) and named in the command: `nwergm net, ...`; nodal attributes are variables of the current dataset |
 | `ergm(net ~ edges + nodematch("sex"))` | `nwergm net, edges nodematch(sex)` |
 | `nodematch("sex", diff=TRUE)` | `nodematchdiff(sex)` |
+| `ergm(net ~ edges + nodematch("sex") + gwesp(0.5, fixed=TRUE) + twopath)` | `nwergm net, structural(edges nodematch(sex) gwesp(decay=0.5 fixed) twopath)`, or with options only: `nwergm net, edges nodematch(sex) gwesp(0.5) twopath` (version 1.19.0) |
 | `b1degree(0:2)`, `gwb2degree(0.5, fixed=TRUE)` | `bdegree1(0 1 2)`, `bgwdegree2(0.5)` |
 | `gwesp(0.5, fixed=TRUE)`, `gwesp(fixed=FALSE)` | `gwesp(0.5)`, `gwespfree(0.5)` |
+| `gwesp(0.5, fixed=TRUE)`, `gwesp(0.5, fixed=FALSE)` inside `structural()` | `gwesp(decay=0.5 fixed)`, `gwesp(decay=0.5)`: as in R, a term without `fixed` has an estimated decay (version 1.19.0) |
 | `Symmetrize(~triangle, rule="strong")` | `operators(Symmetrize(triangle, rule(strong)))` (version 1.1.0) |
 | `ergm(..., estimate="MPLE")`, `main.method=` | `estimate(mple)`, `mainmethod(mcmle)` or `mainmethod(sa)` |
 | `control.ergm(MCMC.burnin=, MCMC.interval=, MCMC.samplesize=, MCMLE.maxit=)` | `mcmcburnin()`, `mcmcinterval()`, `mcmcsamplesize()`, `mcmleiterations()` |

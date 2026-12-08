@@ -43,10 +43,10 @@ numbers may be newer.
 ```stata
 . nwversion
 
-nwcommands 3.52.2 (08dec2026), core package; Stata 17, MacOSX
+nwcommands 3.52.3 (08dec2026), core package; Stata 17, MacOSX
 Model packages (separate, GPL-3; install with nwinstall, models):
   nwsaom  1.11.3  (08dec2026)
-  nwergm  1.18.3  (08dec2026)
+  nwergm  1.19.0  (08dec2026)
   nwdynam 1.12.2  (08dec2026)
   nwrem   1.9.2  (08dec2026)
   nwalaam 1.5.1  (08dec2026)
