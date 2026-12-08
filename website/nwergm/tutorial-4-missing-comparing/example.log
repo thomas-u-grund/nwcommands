@@ -1,6 +1,6 @@
 . * nwergm tutorial 4: missing data and comparing models
 . * Requires the core nwcommands and the package nwergm.
-. 
+.
 . * ---- missing dyads: blank out three marriages of the Florentine families
 . nwwebuse florentine, nwclear
 
@@ -17,13 +17,13 @@
 . tempfile nodes
 
 . save `nodes'
-file /var/folders/hx/2zp2k5ps2y7d_6hx015fcr1h0000gn/T//S_95699.000001 saved as .dta format
+file /var/folders/hx/2zp2k5ps2y7d_6hx015fcr1h0000gn/T//S_43757.000001 saved as .dta format
 
 . nwset, mat(Am) undirected name(flomiss)
 
 . use `nodes', clear
 
-. 
+.
 . nwergm flomarriage, edges nodecov(wealth)
 
 Exponential-family random graph model
@@ -103,12 +103,12 @@ Evaluating log-likelihood at the estimate (bridge sampling with 16 bridges) ...
          Residual Deviance:      98.3  on 114 degrees of freedom
 
 Log-likelihood:   -49.1518 (df = 3)   AIC:     104.3   BIC:     112.6
-Monte Carlo standard error of the log-likelihood:  .00288
+Monte Carlo standard error of the log-likelihood:  .00393
 
 . display "missing dyads: " e(nmissing) "   informative dyads: " e(N)
 missing dyads: 3   informative dyads: 117
 
-. 
+.
 . * ---- comparing models for the Lazega friendship network
 . nwwebuse lazega, nwclear
 
@@ -134,13 +134,13 @@ nodematch_prac |   .9027794   .0922064     9.79   0.000     .7220581    1.083501
 --------------------------------------------------------------------------------
 
 MCMLE converged after 3 iteration(s).
-Evaluating log-likelihood at the estimate (bridge sampling with 16 bridges) ...
+Evaluating the log-likelihood exactly at the estimate ...
 
              Null Deviance:    6889.9  on 4970 degrees of freedom
-         Residual Deviance:    3404.6  on 4967 degrees of freedom
+         Residual Deviance:    3404.4  on 4967 degrees of freedom
 
-Log-likelihood: -1702.2907 (df = 3)   AIC:    3410.6   BIC:    3430.1
-Monte Carlo standard error of the log-likelihood:  .06401
+Log-likelihood: -1702.2144 (df = 3)   AIC:    3410.4   BIC:    3430.0
+(Exact log-likelihood at the estimate; not a Monte Carlo value.)
 
 . estimates store m1
 
@@ -171,7 +171,7 @@ Evaluating log-likelihood at the estimate (bridge sampling with 16 bridges) ...
          Residual Deviance:    3341.4  on 4966 degrees of freedom
 
 Log-likelihood: -1670.6819 (df = 4)   AIC:    3349.4   BIC:    3375.4
-Monte Carlo standard error of the log-likelihood:  .15369
+Monte Carlo standard error of the log-likelihood:  .36849
 
 . estimates store m2
 
@@ -185,7 +185,7 @@ Akaike's information criterion and Bayesian information criterion
    lazega_fr |     4970      -3444.9      -1670.7     4    3349.4    3375.4
 -----------------------------------------------------------------------------
 Note: BIC uses N = number of informative dyads.
-Monte Carlo standard error of the log-likelihood:  .15369
+Monte Carlo standard error of the log-likelihood:  .36849
 
 . estimates stats m1 m2
 
@@ -194,7 +194,7 @@ Akaike's information criterion and Bayesian information criterion
 -----------------------------------------------------------------------------
        Model |          N   ll(null)  ll(model)      df        AIC        BIC
 -------------+---------------------------------------------------------------
-          m1 |      4,970  -3444.941  -1702.291       3   3410.581   3430.115
+          m1 |      4,970  -3444.941  -1702.214       3   3410.429   3429.962
           m2 |      4,970  -3444.941  -1670.682       4   3349.364   3375.409
 -----------------------------------------------------------------------------
 Note: BIC uses N = number of observations. See [R] BIC note.
@@ -204,10 +204,10 @@ Note: BIC uses N = number of observations. See [R] BIC note.
 Likelihood-ratio test
 Assumption: m1 nested within m2
 
- LR chi2(1) =  63.22
+ LR chi2(1) =  63.06
 Prob > chi2 = 0.0000
 
-. 
+.
 . * ---- predicted tie probabilities
 . predict, frame(pp) pr
 (frame pp contains one row per informative dyad: tail, head, p = conditional tie probability)

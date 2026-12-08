@@ -1,6 +1,6 @@
 . * nwergm tutorial 5: constraints, two-mode networks and operators
 . * Requires the core nwcommands and the package nwergm.
-. 
+.
 . * ---- a constraint: keep the number of ties fixed
 . nwwebuse florentine, nwclear
 
@@ -30,7 +30,7 @@ Evaluating log-likelihood at the estimate (bridge sampling with 16 bridges) ...
          Residual Deviance:     103.1  on 117 degrees of freedom
 
 Log-likelihood:   -51.5534 (df = 3)   AIC:     109.1   BIC:     117.5
-Monte Carlo standard error of the log-likelihood:  .00086
+Monte Carlo standard error of the log-likelihood:  .00088
 
 . nwergm flomarriage, edges nodecov(wealth) gwesp(0.5) constraints(edges) seed(1)
 Note: the constraints hold edges constant; they are dropped from the model.
@@ -59,9 +59,9 @@ Evaluating log-likelihood at the estimate (bridge sampling with 16 bridges) ...
          Residual Deviance:     110.9  on 118 degrees of freedom
 
 Log-likelihood:   -55.4304 (df = 2)   AIC:     114.9   BIC:     120.4
-Monte Carlo standard error of the log-likelihood:  .19034
+Monte Carlo standard error of the log-likelihood:  .19543
 
-. 
+.
 . * ---- a two-mode network: 30 people by 12 clubs (simulated for this tutorial)
 . clear
 
@@ -70,7 +70,7 @@ Monte Carlo standard error of the log-likelihood:  .19034
 . nwclear
 
 . mata:
-------------------------------------------------- mata (type end to exit) -----------------------------------------------
+------------------------------------------------- mata (type end to exit) --------------------------------------------------------
 : g1 = (runiform(30,1) :> 0.5) :+ 1
 
 : g2 = (runiform(12,1) :> 0.5) :+ 1
@@ -83,7 +83,7 @@ Monte Carlo standard error of the log-likelihood:  .19034
 : st_matrix("B", B')
 
 : end
--------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------
 
 . nwset, mat(B) bipartite name(clubs)
 
@@ -166,9 +166,9 @@ Evaluating log-likelihood at the estimate (bridge sampling with 16 bridges) ...
          Residual Deviance:     320.2  on 355 degrees of freedom
 
 Log-likelihood:  -160.1196 (df = 5)   AIC:     330.2   BIC:     349.7
-Monte Carlo standard error of the log-likelihood:   .0943
+Monte Carlo standard error of the log-likelihood:  .25109
 
-. 
+.
 . * ---- operators (development version): terms evaluated on a derived network
 . nwergm clubs, edges nodemix(kind) operators(Proj1(edges triangle)) seed(1)
 
@@ -199,7 +199,7 @@ Evaluating log-likelihood at the estimate (bridge sampling with 16 bridges) ...
          Residual Deviance:     319.0  on 354 degrees of freedom
 
 Log-likelihood:  -159.5072 (df = 6)   AIC:     331.0   BIC:     354.3
-Monte Carlo standard error of the log-likelihood:  .16144
+Monte Carlo standard error of the log-likelihood:   .3066
 
 . nwwebuse lazega, nwclear
 
@@ -232,4 +232,4 @@ Evaluating log-likelihood at the estimate (bridge sampling with 16 bridges) ...
          Residual Deviance:    3401.6  on 4966 degrees of freedom
 
 Log-likelihood: -1700.7989 (df = 4)   AIC:    3409.6   BIC:    3435.6
-Monte Carlo standard error of the log-likelihood:  .10562
+Monte Carlo standard error of the log-likelihood:  .24785

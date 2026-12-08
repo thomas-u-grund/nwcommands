@@ -7,9 +7,6 @@ description: "Fit an ERGM to a network with missing dyads, compare models with A
 
 # Tutorial 4: Missing data and comparing models
 
-> **Display of the tables.** The coefficient tables on this page were produced before `nwergm` 1.8.0. From 1.8.0 on, a table prints the full term names and leaves out the confidence-interval columns when `linesize` is below 100; the option `ci` brings the intervals back (the names are then cut as before), and `noci` leaves them out. The numbers are the same.
-
-
 **Goal.** Fit a model when some dyads were not observed, and choose between models with `estat ic`,
 `estimates stats` and `lrtest`. At the end, `predict` gives the probability of each tie under the model.
 
@@ -17,7 +14,7 @@ description: "Fit an ERGM to a network with missing dyads, compare models with A
 * Needs the core `nwcommands` and `nwergm` (see [Install](../install/)).
 
 **Data.** The Florentine marriage network (16 families, with `wealth`) and the Lazega friendship
-network (71 lawyers). Run with `nwergm` 1.6.0 and core 3.22.0; the script and log are in
+network (71 lawyers). Run with `nwergm` 1.19.0 and core 3.52.3; the script and log are in
 [example.do](example.do) and [example.log](example.log). Output is shortened to the coefficient
 table and the log-likelihood line; `...` marks what is left out.
 
