@@ -18,6 +18,25 @@ nwplotevents
 [, options twoway_options]
 ```
 
+| *options* | Description |
+|:---|:---|
+| `arc` | arc diagram instead of the timeline |
+| `order(string)` | order of the actors: `activity` (default), `first`, `name` or `id` |
+| `from(#)` | draw the events at this time or later |
+| `to(#)` | draw the events at this time or earlier |
+| `top(#)` | draw only the *#* most active actors and the events among them |
+| `type` | colour by the value of the event |
+| `eventorder` | timeline: x axis is the number of the event instead of its time |
+| `lines` | timeline: connect sender and receiver by a line (default up to 1,500 events) |
+| `dotsonly` | timeline: no connecting lines, only the markers |
+| `noarrows` | timeline of a directed network: no arrow heads |
+| `maxlabels(#)` | at most *#* actor names on the axis; 0 for none; default 40 |
+| `name(string)` | name of the graph in memory; default `nwplotevents`; an existing graph is replaced |
+| `saving(filename)` | save the graph to a `.gph` file; an existing file is replaced |
+| `export(filename[, options])` | write the graph with `graph export`; the file extension (`.svg`, `.pdf`, `.png`, ...) sets the format |
+
+*netname* is an event network, declared with the option `eventtime()` of [nwset](nwset); the current network if omitted.
+
 ## Description
 
 `nwplotevents` draws the event log of an event network, so that it can be looked at before and after a model (`nwrem`, `nwdynam`) is fitted. It reads the events straight from the network, so an event network made as in the examples of those packages needs no preparation. It works for directed and undirected events and for events at the same time. A network that is not an event network is refused (error 198).
@@ -107,7 +126,7 @@ The arc diagram holds 22 points for each event, so 5,000 events make 110,000 poi
 
 ## Also see
 
-- [nwset](nwset), [nwattime](nwattime), [nwplot](nwplot), [nwmovie](nwmovie), `nwrem`, `nwdynam`
+- [nwset](nwset), [nwattime](nwattime), [nwplot](nwplot), [nwmovie](nwmovie), [nwrem](nwrem), [nwdynam](nwdynam)
 
 ---
 

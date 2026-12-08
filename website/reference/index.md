@@ -179,7 +179,7 @@ complete syntax is in each package's own Stata help (`help nwsaom` etc.).
 - [`nwcoefplot`](nwcoefplot) --- Coefficient plot of network model results
 - [`nwcompare`](nwcompare) --- Compare the fit statistics of stored network models
 - [`nwcorrelate`](nwcorrelate) --- Correlate networks and variables
-- [`nwmultiplex`](nwmultiplex) --- Multilayer networks: layer overlap, correlation, multiplex degree and neighbours, flattening
+- [`nwmultiplex`](nwmultiplex) --- Multilayer (multiplex) networks: layer overlap, correlation, multiplex degree, neighbours and flattening
 - [`nwcug`](nwcug) --- Conditional Uniform Graph (CUG) test
 - [`nwqap`](nwqap) --- Multivariate QAP regression
 - [`nwspmatrix`](nwspmatrix) --- Spatial weighting matrix from a network, for spregress

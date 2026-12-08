@@ -212,7 +212,7 @@ search_exclude: false
 
 - **[nwcontext](nwcontext)** --- Create a context variable
 - **[nwdiffuse](nwdiffuse)** --- Diffusion and contagion on a network: exposure, thresholds, adoption curve, hazard data, simulation of diffusion and SIR/SIS epidemics
-- **[nwmultiplex](nwmultiplex)** --- Multilayer networks: layer overlap, correlation, multiplex degree and neighbours, flattening
+- **[nwmultiplex](nwmultiplex)** --- Multilayer (multiplex) networks: layer overlap, correlation, multiplex degree, neighbours and flattening
 - **[nwnode](nwnode)** --- Check whether a node exists in a network
 - **[nwturnover](nwturnover)** --- Tie turnover/stability between two waves of the same network
 - **[nwvalue](nwvalue)** --- Return a tie value
