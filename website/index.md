@@ -72,7 +72,7 @@ More in the other packages and elsewhere:
     <span class="pkg-card-logo"><img src="{{ '/assets/images/packages/nwergm.png' | relative_url }}" alt="nwergm" width="140" height="50"></span>
     <span class="pkg-card-text">Exponential random graph models (ERGM)</span>
     <span class="pkg-card-speed">3.5&times; as fast as ergm*</span>
-    <span class="pkg-card-cov">92% of the terms of ergm&sect;</span>
+    <span class="pkg-card-cov">all terms of ergm, 157 of 171 with its extensions&sect;</span>
   </a>
   <a class="pkg-card" href="{{ '/nwsaom/' | relative_url }}">
     <span class="pkg-card-logo"><img src="{{ '/assets/images/packages/nwsaom.png' | relative_url }}" alt="nwsaom" width="167" height="50"></span>
@@ -128,5 +128,5 @@ first network, then to your own data.
 \* Median over our benchmark models: one Linux computer, one thread, default settings, 26 November 2026 (goldfish: its compiled engine).
 &dagger; R with its reference linear algebra library; with Intel's MKL, tried on one network, R was faster.
 &Dagger; Measured on 2 December 2026 with later releases. REM: median over the 24 of 30 cells in which relevent finished. ALAAM: against ALAAMEE, a Python program.
-&sect; Coverage counts what the R package documents. nwsaom: 1,107 of the 1,201 effects of RSiena 1.6.6. nwergm: 157 of 171 terms of ergm 4.12.0, ergm.multi, tergm and ergm.count. nwrem: all 27 effects of relevent. nwdynam: all 23 effects of goldfish 1.6.12 (some arguments are not available). nwalaam: all 78 change statistics of ALAAMEE 2.4.4. nwlsm: all 4 distribution families and 11 of the 14 model terms of latentnet 2.12.0, all 13 models of amen 1.4.5. nwsbm: all simple and bipartite models and 24 of 28 configurations of sbm 1.0.0. The package pages list what is missing. The programs do not always do the same amount of work: [method, all results and limits](nwcommands/speed/).
+&sect; Coverage counts what the R package documents. nwsaom: 1,107 of the 1,201 effects of RSiena 1.6.6. nwergm: all 139 terms of ergm 4.12.0 (Curve with linear maps only and altkstar with an estimated decay for MPLE only are partial), and 157 of the 171 terms of ergm, ergm.multi 0.3.0, tergm 4.2.2 and ergm.count 4.1.3; missing are four bipartite layer terms of ergm.multi and ten edge-age terms of tergm. nwrem: all 27 effects of relevent. nwdynam: all 23 effects of goldfish 1.6.12 (some arguments are not available). nwalaam: all 78 change statistics of ALAAMEE 2.4.4. nwlsm: all 4 distribution families and 11 of the 14 model terms of latentnet 2.12.0, all 13 models of amen 1.4.5. nwsbm: all simple and bipartite models and 24 of 28 configurations of sbm 1.0.0. The package pages list what is missing. The programs do not always do the same amount of work: [method, all results and limits](nwcommands/speed/).
 {: .fs-2 }
