@@ -47,8 +47,10 @@ from {it:i} to {it:j}; the nodes that reach {it:j} are its influence domain. Tie
 ignored, and a tie is present when its value is not 0.
 
 {pstd}
-Prestige is the family of measures of the nodes that are reached, where centrality measures what a node reaches, so that {cmd:nwprestige} does not repeat a command that exists. {help nwcloseness} takes the distances
-from the node to the nodes it reaches, over all of them; the proximity prestige takes the distances from the nodes that reach it, and counts the size of that influence domain, which closeness does not give.
+Prestige is the family of measures of the nodes that are reached, where centrality measures what a node reaches, so that {cmd:nwprestige} does not repeat a command that exists. {help nwcloseness}
+takes the distances
+from the node to the nodes it reaches, over all of them; the proximity prestige takes the distances from the nodes that reach it, and counts the size of that influence domain, which closeness does not
+give.
 {help nwpagerank} needs a damping factor strictly below 1 (a random jump to any node); {bf:eigrow} is the stationary distribution of the undamped walk and is refused where that
 is not unique. {bf:indrow} and {bf:eigrow} divide every row of the matrix by its sum first, which {help nwdegree} and {help nwevcent} do not do.
 
@@ -87,7 +89,8 @@ values are used as they are, which is not the meaning the measures were built fo
 
 {pstd}
 The calculation uses the dense matrix of the network and its distance matrix (about five {it:n} x {it:n} matrices). The distances
-come from one breadth-first search from every node: a network of 5,000 nodes with 10 ties per node takes about 30 seconds (10,000 nodes with 5 ties per node about 80 seconds) with {bf:domain}, {bf:proximity} or {bf:lin}; {bf:eigrow} solves a dense
+come from one breadth-first search from every node: a network of 5,000 nodes with 10 ties per node takes about 30 seconds (10,000 nodes with 5 ties per node about 80 seconds) with {bf:domain},
+{bf:proximity} or {bf:lin}; {bf:eigrow} solves a dense
 eigenproblem and takes about 25 seconds at 2,000 nodes; above about 5,000 nodes it stops at once with error 484 when the estimated time exceeds the limit of the suite, and option {opt force} runs it
 anyway. A
 network whose dense matrices would need more memory than the limit of the suite (12 GB, about 19,000 nodes) is refused
@@ -141,4 +144,4 @@ See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands
 	{help nwdegree}, {help nwevcent}, {help nwpagerank}, {help nwhits}, {help nwcloseness}, {help nwsummarize}
 
 {hline}
-{pstd}{it:nwcommands version 3.52.1, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.52.2, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

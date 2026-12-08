@@ -55,9 +55,11 @@ nodes, the others in random order ({opt seed()}){p_end}
 {it:10}{p_end}
 {synopt:{opt minmodules(#)}}{bf:algorithm(dirtlpa)}: the smallest number of starting modules of the repeated runs (the {bf:mini} of {cmd:bipartite::DIRT_LPA_wb_plus}); default = {it:4}{p_end}
 {synopt:{opt beta(#)}}{bf:algorithm(leiden)}: randomness of the refinement step (the {bf:beta} of {cmd:igraph::cluster_leiden}); must be > 0; default = {it:0.01}{p_end}
-{synopt:{opt iterations(#)}}{bf:algorithm(leiden)}: number of passes of the algorithm, each starting from the partition of the last; a negative number repeats until the partition no longer changes (at most 100
+{synopt:{opt iterations(#)}}{bf:algorithm(leiden)}: number of passes of the algorithm, each starting from the partition of the last; a negative number repeats until the partition no longer changes (at
+most 100
 passes); default = {it:2} (as {bf:n_iterations} of {cmd:igraph::cluster_leiden}){p_end}
-{synopt:{opt trials(#)}}{bf:algorithm(leiden)} and {bf:algorithm(infomap)}: number of independent runs; the partition with the highest modularity (Leiden) or the shortest codelength (Infomap) is kept; default = {it:10}{p_end}
+{synopt:{opt trials(#)}}{bf:algorithm(leiden)} and {bf:algorithm(infomap)}: number of independent runs; the partition with the highest modularity (Leiden) or the shortest codelength (Infomap) is
+kept; default = {it:10}{p_end}
 
 {p2colreset}{...}
 
@@ -86,7 +88,8 @@ systematically collapses even simple, cleanly-separated community structure into
 
 {pstd}
 On dense networks {bf:algorithm(labelprop)} can collapse to a single community; compare the reported modularity with that of {bf:algorithm(louvain)} before relying on it. Louvain is deterministic and
-ignores {opt seed()}. The two-mode search draws its random starting orders from the seed: the same {opt seed()} (or {cmd:set seed}) gives the same communities, whatever the platform; the search runs in the native plugin (a platform without it uses
+ignores {opt seed()}. The two-mode search draws its random starting orders from the seed: the same {opt seed()} (or {cmd:set seed}) gives the same communities, whatever the platform; the search runs
+in the native plugin (a platform without it uses
 Mata code), and the two reach the same modularity up to the luck of the random starts (Southern
 women: identical, 0.3455).
 
@@ -150,7 +153,8 @@ is for two-mode networks only. {bf:Signed:} not checked. See {help nwnetworktype
 
 {pstd}
 Louvain runs in a kernel of the native plugin on the stored ties (a platform without the plugin uses
-the Mata code, which gives the same communities, on the dense matrix). With 10 ties drawn per node, 10,000 nodes need about 0.2 GB. Above 1,000 communities (a sparse network of a few thousand nodes) the table of community sizes is not
+the Mata code, which gives the same communities, on the dense matrix). With 10 ties drawn per node, 10,000 nodes need about 0.2 GB. Above 1,000 communities (a sparse network of a few thousand nodes)
+the table of community sizes is not
 printed; the sizes are in {bf:r(comm_sizeid)}, ordered by size and then by community number.
 
 {pstd}
@@ -239,4 +243,4 @@ Then read {browse "https://nwcommands.org/tutorials/11-cohesion-subgroups/":Tuto
 	{help nwmodularity}, {help nwcomponents}, {help nwclustering}
 
 {hline}
-{pstd}{it:nwcommands version 3.52.1, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.52.2, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

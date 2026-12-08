@@ -154,7 +154,8 @@ Any other value stops the command with error 198. The stored result {cmd:r(direc
 {title:Network types}
 
 {pstd}
-{bf:Directed:} by default both directions of a tie count (z_ij + z_ji; see {opt direction()} for the ties sent or received only), for a valued and for an unvalued network; the measures of a directed network need the compiled plugin of {cmd:nwcommands}.
+{bf:Directed:} by default both directions of a tie count (z_ij + z_ji; see {opt direction()} for the ties sent or received only), for a valued and for an unvalued network; the measures of a directed
+network need the compiled plugin of {cmd:nwcommands}.
 {bf:Valued:} Burt's weighted measures by default; {opt binary} ignores the values. {bf:Two-mode:} same as for the
 bipartite graph read as a one-mode network. {bf:Signed:} negative and missing values stop the command with an error. See
 {help nwnetworktypes}.{p_end}
@@ -224,4 +225,4 @@ See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands
 	{help nwconstraint}, {help nwbridges}
 
 {hline}
-{pstd}{it:nwcommands version 3.52.1, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.52.2, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

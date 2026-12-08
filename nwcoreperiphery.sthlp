@@ -30,12 +30,14 @@
 {synoptset 25 tabbed}{...}
 {synopthdr}
 {synoptline}
-{synopt:{opt sym}}On a directed network, analyse the symmetrized network (a tie counts in both directions, with the larger of its two values); without it a directed network with unreciprocated ties is refused (error 198){p_end}
+{synopt:{opt sym}}On a directed network, analyse the symmetrized network (a tie counts in both directions, with the larger of its two values); without it a directed network with unreciprocated ties is
+refused (error 198){p_end}
 {synopt:{opth generate(newvarname)}}{bf:Required.} Name of the Stata variable that stores core membership{p_end}
 {synopt:{opt replace}}Replace existing variable{p_end}
 {synopt:{opt measure(binary|valued)}}Whether to use tie values ({it:valued}) or only presence/absence of ties ({it:binary}); default = {it:valued} for valued networks, {it:binary} otherwise{p_end}
 {synopt:{opth maxiter(int)}}Maximum number of local-search sweeps before giving up on convergence; default = 100{p_end}
-{synopt:{opt rest:arts(#)}}Number of starts of the local search; default = 1 (the degree-based start only); with more, further searches begin from random partitions and the partition with the highest fitness is kept{p_end}
+{synopt:{opt rest:arts(#)}}Number of starts of the local search; default = 1 (the degree-based start only); with more, further searches begin from random partitions and the partition with the highest
+fitness is kept{p_end}
 {synopt:{opt seed(#)}}Random-number seed for the random starts; needs {opt restarts()} of 2 or more{p_end}
 {synopt:{opt silent}}Suppress display of results{p_end}
 
@@ -76,8 +78,10 @@ unless option {opt sym} asks for the symmetrized network (as {help nwcommunity} 
 {title:Network types}
 
 {pstd}
-{bf:Directed:} refused (error 198) when some ties are not reciprocated, because the measure is defined for an undirected network; option {opt sym} analyses the symmetrized network (a tie counts in both directions, with the larger of its
-two values) and the output says so. A directed network whose ties are all reciprocated is the same as an undirected one and is analysed as such (the output says so). {bf:Valued:} tie values are used by default ({opt measure(valued)});
+{bf:Directed:} refused (error 198) when some ties are not reciprocated, because the measure is defined for an undirected network; option {opt sym} analyses the symmetrized network (a tie counts in
+both directions, with the larger of its
+two values) and the output says so. A directed network whose ties are all reciprocated is the same as an undirected one and is analysed as such (the output says so). {bf:Valued:} tie values are used
+by default ({opt measure(valued)});
 {opt measure(binary)} ignores them. {bf:Two-mode:} not supported (error 6088; use {help nwproject} first). {bf:Signed:}
 not checked. See {help nwnetworktypes}.{p_end}
 
@@ -134,4 +138,4 @@ See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands
 	{help nwconcor}, {help nwcommunity}, {help nwconstraint}
 
 {hline}
-{pstd}{it:nwcommands version 3.52.1, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.52.2, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

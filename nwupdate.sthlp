@@ -25,7 +25,8 @@
 {synoptset 22 tabbed}{...}
 {synopthdr}
 {synoptline}
-{synopt:{opth package(namelist)}}only these packages: {cmd:nwcommands} (or {cmd:core}), {cmd:nwsaom}, {cmd:nwergm}, {cmd:nwdynam}, {cmd:nwrem}, {cmd:nwalaam}, {cmd:nwsbm}, {cmd:nwlsm}; default: the core and every model package that is installed{p_end}
+{synopt:{opth package(namelist)}}only these packages: {cmd:nwcommands} (or {cmd:core}), {cmd:nwsaom}, {cmd:nwergm}, {cmd:nwdynam}, {cmd:nwrem}, {cmd:nwalaam}, {cmd:nwsbm}, {cmd:nwlsm}; default: the
+core and every model package that is installed{p_end}
 {synopt:{opt all}}list every release of the selected packages, not only those newer than the installed version{p_end}
 {synopt:{opt install}}install the packages that are behind (runs {cmd:nwinstall}, see below){p_end}
 {synopt:{opth from(string)}}read the list of releases from this file or address instead of https://nwcommands.org/releases.txt{p_end}
@@ -87,4 +88,4 @@ behind a release that was made minutes ago. Restart Stata, or type {cmd:discard}
 {pstd}Thomas U. Grund, RWTH Aachen University{p_end}
 
 {hline}
-{pstd}{it:nwcommands version 3.52.1, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.52.2, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

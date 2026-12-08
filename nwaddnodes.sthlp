@@ -31,7 +31,8 @@
 {synopt:{opt nodenames}({it:n1, n2, ...})}Node identifiers separated by commas; an identifier may contain spaces ({cmd:nodenames(Thomas Grund, Peter)} adds two nodes){p_end}
 {synopt:{opt mode(numlist)}}Two-mode (bipartite) networks only: the mode (1 or 2) each new node belongs to. Either a SINGLE value (applied to every new node) or one value per node listed in
 {opt nodenames()}, in the same order. Required when {help netname} is two-mode and omitted only for a one-mode network, where it would be meaningless{p_end}
-{synopt:{opt name}({it:{help newnetname}})}Save as a new network and keep the original as it was. {opt generate()} is the older spelling of {opt name()} and still works; see {help nwoptions##name:nwoptions}{p_end}
+{synopt:{opt name}({it:{help newnetname}})}Save as a new network and keep the original as it was. {opt generate()} is the older spelling of {opt name()} and still works; see
+{help nwoptions##name:nwoptions}{p_end}
 {synopt:{opt replace}}with {opt name()}: overwrite a network of that name if it exists{p_end}
 {synopt:{opt xvars}}Generate Stata variables for the network{p_end}
 
@@ -90,4 +91,4 @@ with no memberships, and a mode-2 "institution" with no members):
 See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
 
 {hline}
-{pstd}{it:nwcommands version 3.52.1, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.52.2, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

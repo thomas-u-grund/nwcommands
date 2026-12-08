@@ -92,7 +92,8 @@ graph read as a one-mode network. {bf:Signed:} not checked. See {help nwnetworkt
 {title:Limits}
 
 {pstd}
-The utility is computed from the matrix of shortest paths and holds about 4 matrices of {it:n}-by-{it:n} (10,000 nodes: 3.3 GB). Above about 19,300 nodes the command stops at once with r(484) and a message with the memory needed (12.8 GB at 20,000 nodes);
+The utility is computed from the matrix of shortest paths and holds about 4 matrices of {it:n}-by-{it:n} (10,000 nodes: 3.3 GB). Above about 19,300 nodes the command stops at once with r(484) and a
+message with the memory needed (12.8 GB at 20,000 nodes);
 option {opt force} runs it anyway.
 
 
@@ -108,4 +109,4 @@ Jackson, M. and Wolinsky, A. (1996) A Strategic Model of Social and Economic Net
 See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
 
 {hline}
-{pstd}{it:nwcommands version 3.52.1, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.52.2, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

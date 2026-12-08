@@ -27,7 +27,8 @@
 {synoptset 25 tabbed}{...}
 {synopthdr}
 {synoptline}
-{synopt:{opt attribute(varname)}}Node attribute, numeric or text (see {help nwassortativity##text:Text attributes}); default = each node's own degree (its strength on a valued network unless {opt binary} is given){p_end}
+{synopt:{opt attribute(varname)}}Node attribute, numeric or text (see {help nwassortativity##text:Text attributes}); default = each node's own degree (its strength on a valued network unless
+{opt binary} is given){p_end}
 {synopt:{opt weighted}}Weight the correlation by each tie's own strength (Leung and Chau 2007), instead of every tie counting equally{p_end}
 {synopt:{opt silent}}Suppress display of results{p_end}
 {synopt:{opt binary}}Ignore the tie values of a valued network (by default they are used){p_end}
@@ -114,7 +115,8 @@ out, and a note says so.
 {title:Network types}
 
 {pstd}
-{bf:Directed:} analysed as it is (sender against receiver); {opt sym} symmetrizes first, and the output says which. {bf:Valued:} without {opt attribute()} the node attribute is the strength instead of the
+{bf:Directed:} analysed as it is (sender against receiver); {opt sym} symmetrizes first, and the output says which. {bf:Valued:} without {opt attribute()} the node attribute is the strength instead of
+the
 degree ({opt binary} uses the degree); {opt weighted} also weights each tie by its value (Leung and Chau 2007).
 {bf:Two-mode:} same as for the bipartite graph read as a one-mode network (the degree assortativity is negative by
 construction). {bf:Signed:} negative values would distort the weighted correlation. See {help nwnetworktypes}.{p_end}
@@ -179,4 +181,4 @@ Then read {browse "https://nwcommands.org/tutorials/15-homophily-mixing/":Tutori
 	{help nwdegree}, {help nwclustering}, {help nwmixing}, {help nwcorrelate}
 
 {hline}
-{pstd}{it:nwcommands version 3.52.1, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.52.2, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

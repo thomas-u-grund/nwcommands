@@ -35,7 +35,8 @@
 {synoptset 25 tabbed}{...}
 {synopthdr}
 {synoptline}
-{synopt:{opt sym}}On a directed network, analyse the symmetrized network (a tie counts in both directions, with the larger of its two values); without it a directed network with unreciprocated ties is refused (error 198){p_end}
+{synopt:{opt sym}}On a directed network, analyse the symmetrized network (a tie counts in both directions, with the larger of its two values); without it a directed network with unreciprocated ties is
+refused (error 198){p_end}
 {synopt:{opth gen:erate(newvarname)}}{bf:Required.} Name of the Stata variable that stores each node's own Fiedler-vector entry{p_end}
 {synopt:{opt bipartition}}Also generate a two-way spectral partition (variable {it:generate()}{bf:sign}) from the sign of the Fiedler vector{p_end}
 {synopt:{opt measure(binary|valued)}}Whether to use tie values ({it:valued}) or only presence/absence of ties ({it:binary}); default = {it:valued} for valued networks, {it:binary} otherwise{p_end}
@@ -93,8 +94,10 @@ should not be interpreted as meaningful when {bf:r(algebraic_connectivity)} is (
 {title:Network types}
 
 {pstd}
-{bf:Directed:} refused (error 198) when some ties are not reciprocated, because the measure is defined for an undirected network; option {opt sym} analyses the symmetrized network (a tie counts in both directions, with the larger of its
-two values) and the output says so. A directed network whose ties are all reciprocated is the same as an undirected one and is analysed as such (the output says so). {bf:Valued:} the tie values are used by default ({opt measure(valued)});
+{bf:Directed:} refused (error 198) when some ties are not reciprocated, because the measure is defined for an undirected network; option {opt sym} analyses the symmetrized network (a tie counts in
+both directions, with the larger of its
+two values) and the output says so. A directed network whose ties are all reciprocated is the same as an undirected one and is analysed as such (the output says so). {bf:Valued:} the tie values are
+used by default ({opt measure(valued)});
 {opt measure(binary)} uses only the presence of ties. {bf:Two-mode:} not supported (error 6088; use {help nwproject}
 first); {opt onemode} gives the spectrum of the bipartite graph. {bf:Signed:} with negative values the Laplacian is
 not positive semi-definite and the results are not meaningful. See {help nwnetworktypes}.{p_end}
@@ -164,4 +167,4 @@ See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands
 	{help nwevcent}, {help nwcommunity}, {help nwcomponents}, {help nwkcomponents}
 
 {hline}
-{pstd}{it:nwcommands version 3.52.1, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.52.2, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

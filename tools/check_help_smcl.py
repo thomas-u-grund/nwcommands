@@ -11,7 +11,7 @@ Checks (each one cost a debugging session; see GOTCHA.md, "Help files that rende
      no longer ends paragraphs at blank lines, and the rest of the file runs together with markup printed literally
   4. a directive argument that runs over a line break ({it:... newline ...}); it is printed literally
   5. {help a}/{help b}: the second link is printed literally (write {help a} / {help b})
-  6. source lines longer than 255 characters: the Viewer drops text in them (the console does not)
+  6. source lines longer than 230 characters: the Viewer drops text from about column 245 (nwupdate, 2026-12-08; the console does not); tools/wrap_long_sthlp.py breaks them
   7. tab-indented plain lines wider than 80 columns outside examples: they do not wrap
 """
 import os, re, sys
@@ -63,8 +63,8 @@ def check(f):
         if re.search(r'\}/\{help ', l):
             out.append((i, '{help a}/{help b}: write {help a} / {help b}'))
         # 6
-        if len(l) > 255:
-            out.append((i, 'source line of %d characters (keep below 256)' % len(l)))
+        if len(l) > 230:
+            out.append((i, 'source line of %d characters (keep at most 230; tools/wrap_long_sthlp.py)' % len(l)))
         # 7
         if l.startswith('\t') and not was_inpara and '{cmd:.' not in l and '{bf:.' not in l and not s.startswith('.') and not l.startswith('\t\t') and not any(
                 t in l for t in ('{com}', '{res}', '{txt}', '{col', '{c |}')) and len(vis(l).expandtabs(8)) > 80:

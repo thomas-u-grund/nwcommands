@@ -78,8 +78,10 @@ Following Opsahl et al. (2010) the degree centrality C_i of node i is defined as
 {it:C_i = k_i * ( s_i / k_i ) ^ alpha}
 
 {pstd}
-where {it:k_i} is the number of ties that node {it:i} is involved in (regardless of tie values) and {it:s_i} is the sum of the tie values of these ties. When {it:alpha = 0} (the default for an unvalued network), this generalized
-degree centrality gives the number of ties that a node has. When {it:alpha = 1} (the default for a valued network), it gives the node strength, i.e. the sum of the tie values that a node is involved in. For unvalued networks the
+where {it:k_i} is the number of ties that node {it:i} is involved in (regardless of tie values) and {it:s_i} is the sum of the tie values of these ties. When {it:alpha = 0} (the default for an
+unvalued network), this generalized
+degree centrality gives the number of ties that a node has. When {it:alpha = 1} (the default for a valued network), it gives the node strength, i.e. the sum of the tie values that a node is involved
+in. For unvalued networks the
 value of {it:alpha} does not matter. 
 
 {pstd}
@@ -148,7 +150,8 @@ A directed network gives two panels, outdegree and indegree. {opt standardize} i
 writes a {cmd:.gph} file and {opt export()} writes it with {helpb graph export} (the file extension sets the format; {cmd:width()} and the other {cmd:graph export} options follow a comma).
 With {opt plot}, the options that are not listed here are options of {helpb twoway} (of {helpb graph combine} for a directed network) and come last; without {opt plot} they are the options of the
 table, as always, and {opt name()}, {opt saving()}, {opt export()} and {opt ccdf} give an error.
-{opt plot} needs one network: a two-mode network (use {cmd:histogram} of the variable of {help nw2degree}), a valued network whose degree is the strength (use {opt binary} or {opt alpha(0)}) and a list of networks stop with error 198.
+{opt plot} needs one network: a two-mode network (use {cmd:histogram} of the variable of {help nw2degree}), a valued network whose degree is the strength (use {opt binary} or {opt alpha(0)}) and a
+list of networks stop with error 198.
 
 {phang2}{cmd:. nwdegree glasgow1, generate(myout myin) replace plot export(degree.png, width(1000))}{p_end}
 {phang2}{cmd:. nwdegree glasgow1, generate(myout myin) replace plot ccdf name(ccdf)}{p_end}
@@ -202,4 +205,4 @@ Then read {browse "https://nwcommands.org/tutorials/09-centrality/":Tutorial 9: 
    {help nwbetween}, {help nwcloseness}, {help nwclustering}, {help nwevcent}, {help nwkatz}, {help nwprestige}
 
 {hline}
-{pstd}{it:nwcommands version 3.52.1, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.52.2, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

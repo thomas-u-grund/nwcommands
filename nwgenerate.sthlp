@@ -62,7 +62,8 @@ The command generates a network. It can be used either with a) some function {bf
 
 {phang2}{opth large(netname)}
 {p_end}
-{pmore2}Extract the largest component as a network. For a directed network this is the largest strongly connected component; add the option {opt weak} (for example {cmd:large(net, weak)}) for the largest weakly connected component (see
+{pmore2}Extract the largest component as a network. For a directed network this is the largest strongly connected component; add the option {opt weak} (for example {cmd:large(net, weak)}) for the
+largest weakly connected component (see
 {help nwcomponents}).
 
 {phang2}{opth path(netname)}, {opth ego(nodeid)} {opth alter(nodeid)} [{opth length(int)} {opt sym} {opt xvars}]
@@ -181,4 +182,4 @@ Generate a per-node variable, one value per node, from an existing network:
 See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
 
 {hline}
-{pstd}{it:nwcommands version 3.52.1, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.52.2, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

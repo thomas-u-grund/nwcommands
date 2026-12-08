@@ -14,7 +14,8 @@
 
 {title:Example networks}
 
-{pstd}The datasets listed are in {help nwsave:Stata network file-format} and hosted on the package's website (nwcommands.org/examples; the GitHub repository is the fallback); {cmd:describe} shows the variables of a data set without loading it.
+{pstd}The datasets listed are in {help nwsave:Stata network file-format} and hosted on the package's website (nwcommands.org/examples; the GitHub repository is the fallback); {cmd:describe} shows the
+variables of a data set without loading it.
 {p_end}
 {hline}
 
@@ -875,7 +876,8 @@ To see what the collection holds, list all data sets, or describe one:
 
 {pstd}
 {bf:Source, licence and citation.} The R package networkdata is distributed under the MIT licence (Copyright (c) 2019 David Schoch), which covers
-the package itself. It documents no licence or permission for the individual data sets, which come from many original sources and may have their own terms; please check the original sources. Cite the collection:
+the package itself. It documents no licence or permission for the individual data sets, which come from many original sources and may have their own terms; please check the original sources. Cite the
+collection:
 Schoch, D. (2022), {it:networkdata: Repository of Network Datasets}, doi:10.5281/zenodo.7189928, and the original source of each data set as
 {cmd:nwnetworkdata describe} {it:name} and the page {browse "https://nwcommands.org/datasets/schoch/":nwcommands.org/datasets/schoch} give it. See {help nwnetworkdata}.
 
@@ -886,4 +888,4 @@ Schoch, D. (2022), {it:networkdata: Repository of Network Datasets}, doi:10.5281
 See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
 
 {hline}
-{pstd}{it:nwcommands version 3.52.1, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.52.2, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

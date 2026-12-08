@@ -26,7 +26,8 @@
 {synoptset 25 tabbed}{...}
 {synopthdr}
 {synoptline}
-{synopt:{opth name(newnetname)}}Save the permutation as a new network; one of {opt name()} and {opt replace} is required. {opt generate()} is the older spelling of {opt name()} and still works; see {help nwoptions##name:nwoptions}{p_end}
+{synopt:{opth name(newnetname)}}Save the permutation as a new network; one of {opt name()} and {opt replace} is required. {opt generate()} is the older spelling of {opt name()} and still works; see
+{help nwoptions##name:nwoptions}{p_end}
 {synopt:{opt replace}}Without {opt name()}: replace {it:netname} with the permutation. With {opt name()}: overwrite a network of that name if it exists ({opt nwreplace} is an older spelling){p_end}
 {synopt:{opt xvars}}Generate Stata variables for the network{p_end}
 {synopt:{opt swap}}exchange the partners of two ties at random (Maslov and Sneppen) instead of permuting the labels; keeps every node's degree (directed: out-degree and in-degree; two-mode: both
@@ -136,4 +137,4 @@ See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands
 	{help nwqap}, {help nwcorrelate}
 
 {hline}
-{pstd}{it:nwcommands version 3.52.1, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.52.2, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

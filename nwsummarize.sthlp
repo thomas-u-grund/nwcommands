@@ -86,7 +86,8 @@ directions or not at all, that is, the share of the pairs with exactly one tie.
 
 {pstd}
 A tie counts as present when its value is not 0, so the values of a valued network are ignored; missing ties are treated
-as 0 and their number is shown. The measures need the reachability of every pair of nodes, which is why they are only calculated when asked for. They are defined for directed networks. On an undirected network every tie is read
+as 0 and their number is shown. The measures need the reachability of every pair of nodes, which is why they are only calculated when asked for. They are defined for directed networks. On an
+undirected network every tie is read
 as a tie in both directions, which is also what {cmd:sna} does with a symmetric matrix: hierarchy is then 0.
 
 
@@ -95,8 +96,10 @@ as a tie in both directions, which is also what {cmd:sna} does with a symmetric 
 {pstd}
 {bf:Directed:}, {bf:Valued:} the summaries reflect direction and tie values. {bf:Two-mode:} yes - shows the two levels
 with sizes and labels; the density is the ties over the pairs from different modes. {bf:Signed:} negative values are
-not treated specially. The output says that edges and density count every tie with a non-zero value on a valued network, and how many missing ties there are: they are not counted as ties and not as pairs in the density (the measures of {opt detail}
-treat them as 0). With {opt krackhardt}: the network must be one-mode (a two-mode network is refused with error 6088), a tie is present or absent, and a negative value is a tie. See {help nwnetworktypes}.{p_end}
+not treated specially. The output says that edges and density count every tie with a non-zero value on a valued network, and how many missing ties there are: they are not counted as ties and not as
+pairs in the density (the measures of {opt detail}
+treat them as 0). With {opt krackhardt}: the network must be one-mode (a two-mode network is refused with error 6088), a tie is present or absent, and a negative value is a tie. See
+{help nwnetworktypes}.{p_end}
 
 
 {title:Limits}
@@ -242,4 +245,4 @@ See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands
 	{help nwname}, {help nwdyads}, {help nwtriads}, {help nwkcensus}, {help nwcohesion}
 
 {hline}
-{pstd}{it:nwcommands version 3.52.1, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.52.2, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

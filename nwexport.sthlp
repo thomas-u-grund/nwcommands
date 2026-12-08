@@ -90,8 +90,10 @@ checked. {bf:Temporal:} see below. See {help nwnetworktypes}.{p_end}
 {pstd}
 {bf:What a format cannot hold.} {cmd:type(edgelist)} lists ties only, so isolated nodes are not in the file. In {cmd:pajek}, {cmd:ucinet},
 {cmd:gml}, {cmd:graphml}, {cmd:gexf}, {cmd:dot}, {cmd:vna} and {cmd:edgelist} files a tie with a missing value is not written, so a file read back with {help nwimport} has no tie there (the matrix
-of a two-mode network in UCINET DL holds 0). GraphML, GEXF and DOT declare the direction (an undirected network is written once per tie); a VNA file always lists the ties as directed, so an undirected network
-is written in both directions, and a network whose ties are all reciprocated is read back as undirected. A UCINET DL file and an edge list do not say whether a network is directed: when importing them, specify
+of a two-mode network in UCINET DL holds 0). GraphML, GEXF and DOT declare the direction (an undirected network is written once per tie); a VNA file always lists the ties as directed, so an undirected
+network
+is written in both directions, and a network whose ties are all reciprocated is read back as undirected. A UCINET DL file and an edge list do not say whether a network is directed: when importing
+them, specify
 {opt forceundirected} for an undirected edge list, and {opt forcedirected} for a directed network in which every tie is reciprocated.
 Double quotes in node names are written as apostrophes. Node names read back by {help nwimport} cannot hold commas (they become blanks).
 {help nwsave} keeps the network as it is.{p_end}
@@ -109,7 +111,8 @@ the type option {cmd:eventtime}, {cmd:time} or {cmd:interval}, and every event, 
 state {cmd:directed} or {cmd:undirected} when importing it.{p_end}
 
 {pstd}
-The formats {cmd:pajek}, {cmd:ucinet}, {cmd:gml}, {cmd:graphml}, {cmd:gexf}, {cmd:dot} and {cmd:vna}, and the edge list of a two-mode network, cannot hold times: for a temporal network the command stops with
+The formats {cmd:pajek}, {cmd:ucinet}, {cmd:gml}, {cmd:graphml}, {cmd:gexf}, {cmd:dot} and {cmd:vna}, and the edge list of a two-mode network, cannot hold times: for a temporal network the command
+stops with
 error 198 and writes nothing. Specify {opt aggregate} to write the ties of the network aggregated over all times (a tie that is present at any time), as a network that is not temporal;
 with {cmd:type(edgelist)}, {opt aggregate} writes the aggregated tie list instead of the times. {help nwsave} keeps the temporal network as it is.{p_end}
 
@@ -118,7 +121,8 @@ with {cmd:type(edgelist)}, {opt aggregate} writes the aggregated tie list instea
 
 {pstd}
 Every format is written from the ties only and in blocks. Within a Pajek, UCINET, GML, GraphML, GEXF, DOT or VNA file the ties are
-ordered by the label of the alter, then of the ego. Numbers are written with 15 digits, with 17 where 15 do not read back exactly, and with a leading zero. In a GraphML or GEXF file the nodes are not nested and
+ordered by the label of the alter, then of the ego. Numbers are written with 15 digits, with 17 where 15 do not read back exactly, and with a leading zero. In a GraphML or GEXF file the nodes are not
+nested and
 no ties are grouped; GEXF files carry no dynamics or visual attributes. A DOT file is meant to be read by Graphviz and is not read by {help nwimport}.
 
 
@@ -157,4 +161,4 @@ Write a network with two node variables for Gephi (GEXF) and for R (GraphML, rea
 See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
 
 {hline}
-{pstd}{it:nwcommands version 3.52.1, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.52.2, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

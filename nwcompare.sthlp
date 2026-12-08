@@ -42,12 +42,16 @@ What is shown for each command:
 
 {phang2}{cmd:nwergm}: {cmd:e(ll)}, {cmd:e(aic)}, {cmd:e(bic)} as stored; {it:k} is {cmd:e(df_m)}, the number of coefficients.{p_end}
 {phang2}{cmd:nwergm}, dyad dependence: the log likelihood is estimated by bridge sampling or is a pseudolikelihood; a note under the table says which.{p_end}
-{phang2}{cmd:nwlsm}: the posterior mean of the log likelihood, {cmd:e(ll_mean)}; no AIC or BIC, because the fit is Bayesian; {it:k} is the number of coefficients in {cmd:e(b)} (the latent positions are not counted).{p_end}
+{phang2}{cmd:nwlsm}: the posterior mean of the log likelihood, {cmd:e(ll_mean)}; no AIC or BIC, because the fit is Bayesian; {it:k} is the number of coefficients in {cmd:e(b)} (the latent positions
+are not counted).{p_end}
 {phang2}{cmd:nwsbm}: the expected complete-data log likelihood {cmd:e(PL)} and the integrated classification likelihood {cmd:e(ICL)}; {it:N} is the number of actors; AIC and BIC are not shown.{p_end}
-{phang2}{cmd:nwsbm}, {it:k}: {cmd:e(npar)} (block parameters, covariate coefficients, a Gaussian variance) plus the free membership proportions, {it:Q} - 1 for {it:Q} blocks ({it:Q1} - 1 plus {it:Q2} - 1 for two modes), as in the ICL penalty.{p_end}
-{phang2}{cmd:nwdynam}, {cmd:nwrem}: {cmd:e(ll)}; {it:k} is {cmd:e(df_m)} when the command stores it ({cmd:nwrem}), otherwise the number of coefficients in {cmd:e(b)}; AIC and BIC as stored, or computed from the log likelihood.{p_end}
+{phang2}{cmd:nwsbm}, {it:k}: {cmd:e(npar)} (block parameters, covariate coefficients, a Gaussian variance) plus the free membership proportions, {it:Q} - 1 for {it:Q} blocks ({it:Q1} - 1 plus {it:Q2}
+- 1 for two modes), as in the ICL penalty.{p_end}
+{phang2}{cmd:nwdynam}, {cmd:nwrem}: {cmd:e(ll)}; {it:k} is {cmd:e(df_m)} when the command stores it ({cmd:nwrem}), otherwise the number of coefficients in {cmd:e(b)}; AIC and BIC as stored, or
+computed from the log likelihood.{p_end}
 {phang2}{cmd:nwsaom}, {cmd:nwalaam}: these estimators (method of moments, Monte Carlo) do not store a likelihood, so only {it:N} and {it:k}, the number of coefficients in {cmd:e(b)}, appear.{p_end}
-{phang2}Other estimation commands: {cmd:e(ll)}, {cmd:e(aic)}, {cmd:e(bic)}; {it:k} is {cmd:e(rank)}, else {cmd:e(df_m)}, else the number of coefficients; AIC and BIC are computed from the log likelihood when not stored.{p_end}
+{phang2}Other estimation commands: {cmd:e(ll)}, {cmd:e(aic)}, {cmd:e(bic)}; {it:k} is {cmd:e(rank)}, else {cmd:e(df_m)}, else the number of coefficients; AIC and BIC are computed from the log
+likelihood when not stored.{p_end}
 
 
 {title:Remarks}
@@ -62,7 +66,8 @@ specifications, or several numbers of blocks), and treat a comparison across fam
 the block model last, or call {cmd:nwcompare} again after fitting it.
 
 {pstd}
-With {opt graph}, {cmd:nwcompare} adds a graph of the coefficients (point estimates with confidence intervals, one colour for each model) of the models that have a coefficient vector, restricted to the
+With {opt graph}, {cmd:nwcompare} adds a graph of the coefficients (point estimates with confidence intervals, one colour for each model) of the models that have a coefficient vector, restricted to
+the
 coefficients that all of them share by name; the sample models in the example below share {cmd:edges}. Models of different kinds that share no coefficient give a note instead of a graph.
 
 
@@ -105,4 +110,4 @@ See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands
 {help nwcoefplot}, {help nwergm}, {help nwsaom}, {help nwlsm}, {help nwsbm}, {help nwalaam}, {help estimates}
 
 {hline}
-{pstd}{it:nwcommands version 3.52.1, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.52.2, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

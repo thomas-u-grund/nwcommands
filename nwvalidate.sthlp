@@ -20,7 +20,8 @@
 {opt self(netname)}]
 
 {synoptset 20 tabbed}{...}
-{synopt:{opt self(netname)}}if the checked name equals this name (for example the current name of the network that is renamed), it counts as free: {bf:r(validname)} is the name itself and {bf:r(exists)} is "false"{p_end}
+{synopt:{opt self(netname)}}if the checked name equals this name (for example the current name of the network that is renamed), it counts as free: {bf:r(validname)} is the name itself and
+{bf:r(exists)} is "false"{p_end}
 {p2colreset}{...}
 
 
@@ -60,4 +61,4 @@ The command works the same for every network type (see {help nwnetworktypes}).{p
 See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
 
 {hline}
-{pstd}{it:nwcommands version 3.52.1, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.52.2, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

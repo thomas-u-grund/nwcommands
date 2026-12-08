@@ -57,7 +57,8 @@
 {synoptset 30 tabbed}{...}
 {synopthdr}
 {synoptline}
-{synopt:{opt context}({it:{help nwcontext##context:context})}}Determines whether incoming or outgoing ties should be considered when correlating two nodes: {it:outgoing}, {it:incoming} or {it:both}; default = {it:outgoing}{p_end}
+{synopt:{opt context}({it:{help nwcontext##context:context})}}Determines whether incoming or outgoing ties should be considered when correlating two nodes: {it:outgoing}, {it:incoming} or
+{it:both}; default = {it:outgoing}{p_end}
 {synopt:{opth name(newnetname)}}Name of new network with node correlations; default = {it:_corr}. With two networks, {opt name()} names the graph of the permutations in memory{p_end}
 {synopt:{opt replace}}Node-correlation mode: replace an existing network of the name given in {opt name()}; the default {it:_corr} is overwritten without it (alias: {opt nwreplace}){p_end}
 {synopt:{opt noplot}}Two networks or {opt attribute()}, {opt permutations()} > 1: do not draw the density plot of the permutations (it is drawn by default){p_end}
@@ -259,8 +260,10 @@ friendship ties. Notice that the previous command is equivalent to:
 {title:Saving and exporting the graph}
 
 {pstd}
-{opt name()} names the graph in memory, {opt saving()} writes it to a {cmd:.gph} file and {opt export()} writes it with {helpb graph export}: the file extension sets the format, and {cmd:width()} and the
-other {cmd:graph export} options follow a comma. A graph or file of the same name is replaced; a trailing {cmd:, replace} is accepted and ignored. {opt noplot} switches the plot off; {opt name()} (with
+{opt name()} names the graph in memory, {opt saving()} writes it to a {cmd:.gph} file and {opt export()} writes it with {helpb graph export}: the file extension sets the format, and {cmd:width()} and
+the
+other {cmd:graph export} options follow a comma. A graph or file of the same name is replaced; a trailing {cmd:, replace} is accepted and ignored. {opt noplot} switches the plot off; {opt name()}
+(with
 two networks), {opt saving()} and {opt export()} need the plot.
 
 {phang2}{cmd:. nwwebuse florentine, nwclear}{p_end}
@@ -279,7 +282,8 @@ like any value. See {help nwnetworktypes}.{p_end}
 {title:Limits}
 
 {pstd}
-When the native plugin of your platform has this kernel, the correlations between the nodes of one network are formed from the stored ties; the results agree with those of the Mata code to 1e-13. A network with missing tie values and a platform whose
+When the native plugin of your platform has this kernel, the correlations between the nodes of one network are formed from the stored ties; the results agree with those of the Mata code to 1e-13. A
+network with missing tie values and a platform whose
 plugin lacks this kernel use the Mata code described next.
 
 {pstd}
@@ -349,4 +353,4 @@ See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands
 	{help nwtabulate}, {help nwexpand}
 
 {hline}
-{pstd}{it:nwcommands version 3.52.1, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.52.2, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

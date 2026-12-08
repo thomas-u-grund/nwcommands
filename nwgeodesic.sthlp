@@ -58,7 +58,8 @@ nodes){p_end}
 {synopt:{opt gname(string)}}Name for the graph created by {opt plot}; default = {bf:geodesic} ({opt name()} names the distance network){p_end}
 {synopt:{opt sav:ing(filename)}}Save the graph to a {cmd:.gph} file; an existing file is replaced{p_end}
 {synopt:{opt exp:ort(filename[, options])}}Write the graph with {helpb graph export}; the file extension sets the format{p_end}
-{synopt:{cmd:save(}{it:filename}[{cmd:, replace}]{cmd:)}}Save the results in a Stata data set, one observation per network; an existing file is replaced (with or without {cmd:replace}); see {bf:A list of networks}{p_end}
+{synopt:{cmd:save(}{it:filename}[{cmd:, replace}]{cmd:)}}Save the results in a Stata data set, one observation per network; an existing file is replaced (with or without {cmd:replace}); see
+{bf:A list of networks}{p_end}
 
 
 {title:Description}
@@ -120,16 +121,23 @@ the formula above ignores tie weights.
 {title:A list of networks}
 
 {pstd}
-{cmd:nwgeodesic} takes one network or a list of networks ({it:netlist}; wildcards such as {bf:draw_*} work as in {help nwsummarize}). With a list, every network is analysed with the same options and a table with one row per network is printed
-(nodes, average path length, diameter, radius, share of connected pairs and the average distance over the connected pairs); one line says how the networks were read (directed networks: distances follow the direction of the ties, or the
-symmetrized network with {opt sym}; undirected networks). {bf:r()} holds the results of the last network of the list, exactly as a call for that network alone. The options that make a variable, a network or a graph for one network
-({opt generate()}, {opt name()}, {opt xvars}, {opt plot} with {opt gname()}, {opt saving()} and {opt export()}) are error 198 with a list; call the command once per network for them. The distance network {it:_geodesic} afterwards holds
+{cmd:nwgeodesic} takes one network or a list of networks ({it:netlist}; wildcards such as {bf:draw_*} work as in {help nwsummarize}). With a list, every network is analysed with the same options and a
+table with one row per network is printed
+(nodes, average path length, diameter, radius, share of connected pairs and the average distance over the connected pairs); one line says how the networks were read (directed networks: distances
+follow the direction of the ties, or the
+symmetrized network with {opt sym}; undirected networks). {bf:r()} holds the results of the last network of the list, exactly as a call for that network alone. The options that make a variable, a
+network or a graph for one network
+({opt generate()}, {opt name()}, {opt xvars}, {opt plot} with {opt gname()}, {opt saving()} and {opt export()}) are error 198 with a list; call the command once per network for them. The distance
+network {it:_geodesic} afterwards holds
 the distances of the last network.
 
 {pstd}
-{opt save()} writes a Stata data set with one observation per network (also for one network), in the order of the list, with the variables {bf:name} (network name), {bf:directed} and {bf:valued} (0 or 1), {bf:nodes}, {bf:numpaths},
-{bf:unconnected} (the number of unconnected pairs), {bf:avgpath}, {bf:diameter}, {bf:radius}, {bf:alpha}, {bf:connected} (the share of pairs that are connected), {bf:avgpath_connected} and {bf:diameter_connected} (over the connected
-pairs). {bf:avgpath}, {bf:diameter} and {bf:radius} are missing for a network in which not every pair is connected (the single call stores -1 in {bf:r()}); {bf:avgpath_connected} and {bf:diameter_connected} are missing when
+{opt save()} writes a Stata data set with one observation per network (also for one network), in the order of the list, with the variables {bf:name} (network name), {bf:directed} and {bf:valued} (0 or
+1), {bf:nodes}, {bf:numpaths},
+{bf:unconnected} (the number of unconnected pairs), {bf:avgpath}, {bf:diameter}, {bf:radius}, {bf:alpha}, {bf:connected} (the share of pairs that are connected), {bf:avgpath_connected} and
+{bf:diameter_connected} (over the connected
+pairs). {bf:avgpath}, {bf:diameter} and {bf:radius} are missing for a network in which not every pair is connected (the single call stores -1 in {bf:r()}); {bf:avgpath_connected} and
+{bf:diameter_connected} are missing when
 {opt unconnected()} replaced the distances of the unconnected pairs. All numeric variables are stored as {cmd:double}.
 
 {phang2}{cmd:. nwrandom 30, prob(.12) undirected name(draw) ntimes(20)}{p_end}
@@ -149,7 +157,8 @@ network. {bf:Signed:} not checked. See {help nwnetworktypes}.{p_end}
 {title:Limits}
 
 {pstd}
-The breadth-first searches run in the plugin, 128 sources per call (the ties are read once per call). The result is a dense {it:n}-by-{it:n} network (about 6.4 GB at 20,000 nodes). For the sums of the distances alone use {help nwcloseness} or
+The breadth-first searches run in the plugin, 128 sources per call (the ties are read once per call). The result is a dense {it:n}-by-{it:n} network (about 6.4 GB at 20,000 nodes). For the sums of the
+distances alone use {help nwcloseness} or
 {help nwkatz}, which do
 not build the matrix.
 
@@ -213,7 +222,8 @@ additional line here, and, if {opt generate()} is specified, stores each node's 
 {pstd}
 {opt plot} draws, for the pairs of distinct nodes, how many are at distance 1, 2, 3, ... steps (the whole numbers are on the x axis). In an undirected network each pair counts once, in a directed
 network each ordered pair. Pairs without a path are not distances: their number is in a note under the graph, and {opt unconnected()} does not enter the histogram.
-{opt average} adds the mean distance of the connected pairs, the same number as {bf:r(avgpath)} (or {bf:r(avgpath_connected)} when pairs are unconnected). The network of distances and the displayed table are the same as without {opt plot}.
+{opt average} adds the mean distance of the connected pairs, the same number as {bf:r(avgpath)} (or {bf:r(avgpath_connected)} when pairs are unconnected). The network of distances and the displayed
+table are the same as without {opt plot}.
 {opt gname()} names the graph in memory ({opt name()} is the distance network), {opt saving()} writes a {cmd:.gph} file and {opt export()} writes it with {helpb graph export}. Other options go to
 {helpb twoway} and come last; without {opt plot} they give an error.
 {opt plot} stops with error 198 for a two-mode network and for a valued network whose distances are sums of 1/value^alpha, not step counts ({opt binary} or {opt alpha(0)} count steps).
@@ -278,4 +288,4 @@ Then read {browse "https://nwcommands.org/tutorials/10-paths-ego-networks/":Tuto
 	{help nwcloseness}, {help nwreach}, {help nwpath}, {help nwcomponents}
 
 {hline}
-{pstd}{it:nwcommands version 3.52.1, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.52.2, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

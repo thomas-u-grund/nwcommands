@@ -38,7 +38,8 @@
 {synoptline}
 {synopt:{opt unconnected(#|max)}}defines the length of the (non-existent) path between two unconnected nodes{p_end}
 {synopt:{opt legacy}}on an unconnected network, use (nodes - 1) / farness instead of the number of reachable nodes / farness{p_end}
-{synopt:{opt generate}({it:{help varname:var1 var2 var3}})}{bf:Required.} Exactly 3 variable names to save closeness, farness and nearness scores, in that order; with {opt harmonic} exactly 1 name{p_end}
+{synopt:{opt generate}({it:{help varname:var1 var2 var3}})}{bf:Required.} Exactly 3 variable names to save closeness, farness and nearness scores, in that order; with {opt harmonic} exactly 1
+name{p_end}
 {synopt:{opt sym}}on a directed network, symmetrize first: a tie counts in both directions with the larger of its two values{p_end}
 {synopt:{opt nosym}}the default and accepted for backward compatibility: distances follow the direction of the ties{p_end}
 {synopt:{opt replace}}overwrite existing {it:var1, var2, var3}; required if they already exist{p_end}
@@ -98,10 +99,14 @@ Option {opt harmonic} replaces closeness, farness and nearness by one score, the
 {pstd}
 with 1 / infinity = 0 for a node that {it:i} cannot reach, so that the score is defined on a network that is not connected, where closeness needs a rule for the missing paths. The numbers equal
 {cmd:igraph::harmonic_centrality}. {opt standardize} divides by the number of nodes minus 1
-({it:normalized = TRUE}); a directed network follows the direction of the ties, {opt reverse} turns them around (igraph {it:mode = "in"}) and {opt sym} symmetrizes first. On a valued network the distance of a step is
-1 / value^alpha, with {opt alpha(#)} as for closeness (the only {it:geodesic_option} that {opt harmonic} takes; {opt binary} counts steps); this equals igraph with the weights 1 / value^alpha. A node without ties scores 0.
-{opt generate()} takes one name; for {it:z} networks the number of the network is appended as for closeness. The options {opt twomode}, {opt onemode}, {opt legacy} and {opt unconnected()} do not apply, and a
-two-mode network is refused with error 6088 (project it with {help nw2project} first). The search runs in Mata from every node (about 5 million tie visits per second; a valued network uses a plain distance scan
+({it:normalized = TRUE}); a directed network follows the direction of the ties, {opt reverse} turns them around (igraph {it:mode = "in"}) and {opt sym} symmetrizes first. On a valued network the
+distance of a step is
+1 / value^alpha, with {opt alpha(#)} as for closeness (the only {it:geodesic_option} that {opt harmonic} takes; {opt binary} counts steps); this equals igraph with the weights 1 / value^alpha. A node
+without ties scores 0.
+{opt generate()} takes one name; for {it:z} networks the number of the network is appended as for closeness. The options {opt twomode}, {opt onemode}, {opt legacy} and {opt unconnected()} do not
+apply, and a
+two-mode network is refused with error 6088 (project it with {help nw2project} first). The search runs in Mata from every node (about 5 million tie visits per second; a valued network uses a plain
+distance scan
 and is refused above 5,000 nodes unless {opt force} or {opt binary} is given).
 
 
@@ -117,7 +122,8 @@ network is never reduced to step counts silently: without the native plugin a ne
 {title:Network types}
 
 {pstd}
-{bf:Directed:} distances follow the direction of the ties (distances from the node to the nodes it can reach, as igraph's {cmd:closeness(mode = "out")}); {opt sym} symmetrizes first (the larger of the two directions of a tie); {opt nosym} is the
+{bf:Directed:} distances follow the direction of the ties (distances from the node to the nodes it can reach, as igraph's {cmd:closeness(mode = "out")}); {opt sym} symmetrizes first (the larger of the
+two directions of a tie); {opt nosym} is the
 default and is accepted for backward compatibility. The output says whether the network was analysed as directed, undirected or symmetrized. {bf:Valued:} tie values are used by default
 (least-cost distances of {help nwgeodesic}, cost 1/w); {opt binary} counts steps; options of {help nwgeodesic} such as
 {opt alpha()} are passed on. {bf:Two-mode:} two-mode form by default (option {opt onemode} for the one-mode
@@ -129,7 +135,8 @@ computation), {opt twomode} is a synonym of the default. {bf:Signed:} not checke
 {pstd}
 Without {it:geodesic_options} the sums of the distances come from one breadth-first search per node over the stored ties in
 the plugin (no matrix of distances); a platform whose plugin lacks this kernel, or any {it:geodesic_options}
-({opt alpha()}, {opt unconnected()}, ...), takes the route over the matrix of {help nwgeodesic}, which needs much more memory. Without {it:geodesic_options} the time grows with the number of nodes times the number of ties.
+({opt alpha()}, {opt unconnected()}, ...), takes the route over the matrix of {help nwgeodesic}, which needs much more memory. Without {it:geodesic_options} the time grows with the number of nodes
+times the number of ties.
 
 {pstd}
 A network of 100,000 nodes with 10 ties per node needs about 0.6 GB. When the estimated time is more than 2 minutes (about 63,000 nodes with 10 ties per
@@ -176,4 +183,4 @@ Then read {browse "https://nwcommands.org/tutorials/09-centrality/":Tutorial 9: 
 	{help nwgeodesic}, {help nwpath}, {help nwbetween}, {help nwdegree}, {help nwevcent}, {help nwkatz}, {help nwcentral}, {help nwprestige}
 
 {hline}
-{pstd}{it:nwcommands version 3.52.1, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.52.2, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

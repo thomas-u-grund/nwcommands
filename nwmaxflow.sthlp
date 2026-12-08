@@ -66,7 +66,8 @@ handling.
 
 {pstd}
 {bf:Directed:} directions are used. {bf:Valued:} each tie has capacity 1 by default and the output says so; {opt weighted} uses the tie
-values as capacities (the default of {cmd:igraph::max_flow} is to use a {cmd:capacity} edge attribute when present). {bf:Two-mode:} same as for the bipartite graph read as a one-mode network. {bf:Signed:} a
+values as capacities (the default of {cmd:igraph::max_flow} is to use a {cmd:capacity} edge attribute when present). {bf:Two-mode:} same as for the bipartite graph read as a one-mode
+network. {bf:Signed:} a
 negative capacity has no meaning. See {help nwnetworktypes}.{p_end}
 
 
@@ -117,4 +118,4 @@ See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands
 	{help nwmatching}, {help nwlambda}, {help nwkcomponents}, {help nwbridges}
 
 {hline}
-{pstd}{it:nwcommands version 3.52.1, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.52.2, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

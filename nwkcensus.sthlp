@@ -72,8 +72,10 @@ shown. Ties from a node to itself are ignored.
 
 {pstd}
 The number of paths grows quickly with the length and the density of the network: the command lists them one by one, so
-that a long {opt maxlen()} on a large dense network takes very long: a network of 60 nodes with 18 ties per node takes 4 seconds with {opt maxlen(4)}, a minute with {opt maxlen(5)} and about 20 minutes with {opt maxlen(6)}.
-The command estimates the time from the number of walks of each length and stops at once with error 484 when it is more than 2 minutes; option {opt force} runs it anyway. Start with the default of 3. For all commands at
+that a long {opt maxlen()} on a large dense network takes very long: a network of 60 nodes with 18 ties per node takes 4 seconds with {opt maxlen(4)}, a minute with {opt maxlen(5)} and about 20
+minutes with {opt maxlen(6)}.
+The command estimates the time from the number of walks of each length and stops at once with error 484 when it is more than 2 minutes; option {opt force} runs it anyway. Start with the default of
+3. For all commands at
 network sizes of 1,000 to 100,000 nodes see the web page
 {browse "https://nwcommands.org/nwcommands/size-limits/":How large a network can I analyze?}
 
@@ -104,7 +106,8 @@ network sizes of 1,000 to 100,000 nodes see the web page
 {title:References}
 
 {pstd}
-The numbers follow {cmd:sna::kpath.census} and {cmd:sna::kcycle.census} in R (Butts, 2008, {it:Journal of Statistical Software} 24(6)); the census of the cycles builds on Butts (2006), {it:Sociological Methodology} 36, 253-293.
+The numbers follow {cmd:sna::kpath.census} and {cmd:sna::kcycle.census} in R (Butts, 2008, {it:Journal of Statistical Software} 24(6)); the census of the cycles builds on Butts (2006),
+{it:Sociological Methodology} 36, 253-293.
 
 
 {title:Compiled plugin, manual and version}
@@ -118,4 +121,4 @@ See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands
 	{help nwtriads}, {help nwdyads}, {help nwpath}, {help nwkcore}, {help nwsummarize}
 
 {hline}
-{pstd}{it:nwcommands version 3.52.1, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.52.2, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

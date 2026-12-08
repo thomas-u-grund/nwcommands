@@ -27,7 +27,8 @@
 {synoptline}
 {synopt:{opt mode}({it:{help nwsym##mode:mode}})}Logic for creating an undirected tie{p_end}
 {synopt:{opt check}}Check if network is symmetric (regardless of whether is declared as directed or undirected){p_end}
-{synopt:{opt name}({it:{help newnetname}})}Save the symmetrized network as a new network; the original stays as it was. {opt generate()} is the older spelling of {opt name()} and still works; see {help nwoptions##name:nwoptions}{p_end}
+{synopt:{opt name}({it:{help newnetname}})}Save the symmetrized network as a new network; the original stays as it was. {opt generate()} is the older spelling of {opt name()} and still works; see
+{help nwoptions##name:nwoptions}{p_end}
 {synopt:{opt replace}}With {opt name()}: overwrite a network of that name if it exists. Alone: change {it:netname} itself, which is also what happens without {opt name()}{p_end}
 
 {p2colreset}{...}
@@ -152,4 +153,4 @@ See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands
 	{help nwsymmetrize} (an exact alias for this command)
 
 {hline}
-{pstd}{it:nwcommands version 3.52.1, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.52.2, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

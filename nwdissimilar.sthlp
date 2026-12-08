@@ -142,7 +142,8 @@ dense matrix products. The results are those of the Mata code
 (differences below 1e-13). A network with missing tie values, and a platform whose plugin lacks this kernel, use the Mata code.
 
 {pstd}
-The result is a dense {it:n}-by-{it:n} valued network. About 8 matrices of that size are held at once (10,000 nodes: 6.3 GB). Above about 13,700 nodes the command stops at once with r(484) and a message with the memory needed (25.6 GB at 20,000
+The result is a dense {it:n}-by-{it:n} valued network. About 8 matrices of that size are held at once (10,000 nodes: 6.3 GB). Above about 13,700 nodes the command stops at once with r(484) and a
+message with the memory needed (25.6 GB at 20,000
 nodes); option {opt force} runs it anyway. The node labels of the new network are the labels of the source network at any size.
 
 
@@ -165,4 +166,4 @@ See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands
 	{help nwsimilar}, {help nwcorrelate}, {help nwhierarchy}
 
 {hline}
-{pstd}{it:nwcommands version 3.52.1, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.52.2, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

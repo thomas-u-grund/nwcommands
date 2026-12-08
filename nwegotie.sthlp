@@ -33,7 +33,8 @@
 {synopt:{opt ties(which)}}which ties of ego are counted: {opt any} (a tie in either direction, counted once; the default),
 {opt both} (ties in and out counted separately, so a reciprocated tie counts twice), {opt out}, {opt in}, {opt reciprocated},
 or {opt equal} (reciprocated with the same value in both directions). With {opt values} the default is {opt out} and {opt any} is not allowed{p_end}
-{synopt:{opt op(operator)}}what counts as a tie, together with {opt cutoff()}: the value must satisfy {it:value op cutoff}; one of {opt !=} (the default), {opt >}, {opt >=}, {opt ==}, {opt <=}, {opt <}{p_end}
+{synopt:{opt op(operator)}}what counts as a tie, together with {opt cutoff()}: the value must satisfy {it:value op cutoff}; one of {opt !=} (the default), {opt >}, {opt >=}, {opt ==}, {opt <=},
+{opt <}{p_end}
 {synopt:{opt cutoff(#)}}the value to compare with; default 0. A value of 0 is never a tie, whatever the operator{p_end}
 {synopt:{opt diag:onal}}count ties of a node to itself (the network must allow self-loops); the default leaves them out{p_end}
 {synopt:{opt val:ues}}describe the {it:values} of the ties of one network instead of mixing over a list of networks{p_end}
@@ -142,4 +143,4 @@ See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands
 	{help nwego}, {help nwegocomp}, {help nwegosim}, {help nwegorecip}, {help nwdegree}, {help nwaltergen}, {help nwsummarize}
 
 {hline}
-{pstd}{it:nwcommands version 3.52.1, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.52.2, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

@@ -24,7 +24,8 @@
 {synopthdr}
 {synoptline}
 {synopt:{opt threshold(#)}}cutoff value; dyads with a value {bf:>= #} become 1, all others become 0{p_end}
-{synopt:{opth name(newnetlist)}}save the dichotomized network(s) under new name(s); default is to replace the original network(s) in place. {opt generate()} is the older spelling of {opt name()} and still works; see {help nwoptions##name:nwoptions}{p_end}
+{synopt:{opth name(newnetlist)}}save the dichotomized network(s) under new name(s); default is to replace the original network(s) in place. {opt generate()} is the older spelling of {opt name()} and
+still works; see {help nwoptions##name:nwoptions}{p_end}
 {synopt:{opt replace}}with {opt name()} or {opt prefix()}: overwrite networks of these names if they exist; without it a name in use is an error{p_end}
 {synopt:{opt prefix(str)}}generate new networks with {it:str} prefix, instead of replacing in place{p_end}
 {synoptline}
@@ -102,4 +103,4 @@ Then read {browse "https://nwcommands.org/tutorials/17-valued-networks/":Tutoria
 {* try-it-first: end}{...}
 
 {hline}
-{pstd}{it:nwcommands version 3.52.1, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.52.2, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

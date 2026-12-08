@@ -159,7 +159,8 @@ ties are 0/1. {bf:Two-mode:} not applicable. {bf:Signed:} not applicable. See {h
 
 {pstd}
 The tie probabilities are an {it:n}-by-{it:n} matrix and the ties are drawn with these weights from the list of all dyads
-({help nwdyadprob}), so the time and the memory grow with the square of the number of nodes. At density 0.0001, 5,000 nodes need about 5.3 GB. Above 7,071 nodes the command stops at once with r(484) (more
+({help nwdyadprob}), so the time and the memory grow with the square of the number of nodes. At density 0.0001, 5,000 nodes need about 5.3 GB. Above 7,071 nodes the command stops at once with r(484)
+(more
 than 50,000,000 dyads), before any matrix is built.
 
 
@@ -186,4 +187,4 @@ Then read {browse "https://nwcommands.org/tutorials/15-homophily-mixing/":Tutori
 	{help nwdyadprob}
 
 {hline}
-{pstd}{it:nwcommands version 3.52.1, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.52.2, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

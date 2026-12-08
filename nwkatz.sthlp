@@ -89,13 +89,15 @@ is finite and every {opt alpha()} is valid) the default is 1. Directed networks 
 the same convention the default distance-decay formula already uses.
 
 {pstd}
-{bf:Alpha centrality.} With {opt walks} the variable {it:varname}{bf:_in} of a directed network (and {it:varname} of an undirected one) is the alpha centrality of Bonacich and Lloyd (2001): {opt alpha()} is the attenuation factor {it:beta} of
+{bf:Alpha centrality.} With {opt walks} the variable {it:varname}{bf:_in} of a directed network (and {it:varname} of an undirected one) is the alpha centrality of Bonacich and Lloyd
+(2001): {opt alpha()} is the attenuation factor {it:beta} of
 {cmd:igraph::alpha_centrality}, every node has the exogenous source 1, and the numbers are those of {cmd:igraph::alpha_centrality(graph, alpha = beta)}.
 
 {pstd}
 {bf:Bonacich power centrality.} Option {opt bonpow} gives the power centrality of Bonacich (1987), {cmd:sna::bonpow} (without rescaling) and {cmd:igraph::power_centrality} with {it:rescale = FALSE}:
 {it:c = (I - alpha*A)^-1 * A * 1}, scaled so that the squares of the scores add
-up to the number of nodes. {opt alpha()} can be negative: with a negative {opt alpha()} a node gains from the ties to nodes that have few ties of their own (a position of power in exchange networks), with a positive one from ties to
+up to the number of nodes. {opt alpha()} can be negative: with a negative {opt alpha()} a node gains from the ties to nodes that have few ties of their own (a position of power in exchange networks),
+with a positive one from ties to
 well-connected nodes. {it:varname}{bf:_out} is built from the ties a node sends (the {cmd:sna::bonpow} default), {it:varname}{bf:_in} from the ties it receives (the transposed network); an undirected
 network has one variable. The walk sum converges for
 |{opt alpha()}| smaller than 1 over the largest absolute eigenvalue; as in {cmd:sna} and {cmd:igraph} other values are not refused, they give what the matrix expression gives, and the command stops
@@ -108,7 +110,8 @@ or {cmd:igraph}. A network without any tie gives 0 for every node ({cmd:sna::bon
 {title:Network types}
 
 {pstd}
-{bf:Directed:} {it:_in} and {it:_out} variables; a directed network is analysed as it is in both forms ({it:_out}: distances from a node to the nodes it reaches, or walks that start at it; {it:_in}: those that arrive at it; {opt walks}
+{bf:Directed:} {it:_in} and {it:_out} variables; a directed network is analysed as it is in both forms ({it:_out}: distances from a node to the nodes it reaches, or walks that start at
+it; {it:_in}: those that arrive at it; {opt walks}
 {it:_in} equals {cmd:igraph::alpha_centrality}); {opt sym} symmetrizes first, and the output says which was done. Missing ties count as no tie and the output says how many there are. {bf:Valued:}
 {opt walks} and {opt bonpow} weight the walks by the tie
 values ({opt binary} counts a
@@ -125,7 +128,8 @@ solves a dense linear system and needs the matrix: it takes about 3 minutes at 5
 limit of the suite; option {opt force} runs it anyway.
 
 {pstd}
-Without {opt walks} the time grows with the number of nodes times the number of ties like that of {help nwcloseness}: when the estimated time is more than 2 minutes (about 63,000 nodes with 10 ties per node) the command stops at once with r(484) and
+Without {opt walks} the time grows with the number of nodes times the number of ties like that of {help nwcloseness}: when the estimated time is more than 2 minutes (about 63,000 nodes with 10 ties
+per node) the command stops at once with r(484) and
 a message; option {opt force} runs it anyway. With {opt walks} the matrix is dense and a network of more than 20,000
 nodes is refused.
 
@@ -163,4 +167,4 @@ See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands
 	{help nwcloseness}, {help nwbetween}, {help nwdegree}, {help nwevcent}, {help nwcentral}, {help nwprestige}
 
 {hline}
-{pstd}{it:nwcommands version 3.52.1, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.52.2, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

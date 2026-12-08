@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 3.52.1  08dec2026}{...}
+{* *! version 3.52.2  08dec2026}{...}
 
 {phang}
 {help nwcommands:NW-1 intro} {hline 2} Introduction and concepts
@@ -131,7 +131,8 @@ Many commands work like the Stata commands they are named after. The full list o
 {pstd}
 The statistical models for networks are separate packages that build on {cmd:nwcommands}: {cmd:nwsaom} (stochastic
 actor-oriented models), {cmd:nwergm} (exponential random graph models), {cmd:nwdynam} (dynamic network actor models),
-{cmd:nwrem} (relational event models), {cmd:nwalaam} (autologistic actor attribute models), {cmd:nwlsm} (latent space models) and {cmd:nwsbm} (stochastic block models). Install them with {stata "nwinstall, models":nwinstall, models}; {help nwversion}
+{cmd:nwrem} (relational event models), {cmd:nwalaam} (autologistic actor attribute models), {cmd:nwlsm} (latent space models) and {cmd:nwsbm} (stochastic block models). Install them with
+{stata "nwinstall, models":nwinstall, models}; {help nwversion}
 shows which are installed. Which package you need is explained at
 {browse "https://nwcommands.org/which-package/"}.
 
@@ -267,4 +268,4 @@ These limits do not cover every shape of network; the help file of a command is 
 See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
 
 {hline}
-{pstd}{it:nwcommands version 3.52.1, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.52.2, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

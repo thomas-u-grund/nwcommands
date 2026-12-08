@@ -47,8 +47,10 @@ file without opening the interactive view; the format follows the extension: {bf
 {help nwmovie##export:Remarks}{p_end}
 {synopt:{opt replace}}overwrite an existing {opt export()} file; also write over an {opt fname()} page that {cmd:nwmovie} did not write{p_end}
 {synopt:{opth time:out(int)}}with {opt export()}: seconds to wait for the file; default 600{p_end}
-{synopt:{opt layout}({it:{help nwplot##layout_options:layout}})}{bf:panel mode}: layout algorithm - see {help nwplot}'s own {opt layout()}; any value other than the {bf:kk} default disables the per-wave
-transitioning below and falls back to {opt fixedlayout}'s one-shared-layout behavior, since only {bf:kk} has a "warm start" to relax from. With the layouts {bf:stress}, {bf:arc}, {bf:chord} and {bf:hive} the movie takes the node positions
+{synopt:{opt layout}({it:{help nwplot##layout_options:layout}})}{bf:panel mode}: layout algorithm - see {help nwplot}'s own {opt layout()}; any value other than the {bf:kk} default disables the
+per-wave
+transitioning below and falls back to {opt fixedlayout}'s one-shared-layout behavior, since only {bf:kk} has a "warm start" to relax from. With the layouts {bf:stress}, {bf:arc}, {bf:chord} and
+{bf:hive} the movie takes the node positions
 only: its ties are always straight lines, never arcs, curves or bundles{p_end}
 {synopt:{opt fixedlayout}}{bf:panel mode}: compute one node layout, on the first network only, and reuse it unchanged for every wave, instead of the default per-wave transitioning layout (see
 Description below){p_end}
@@ -189,7 +191,8 @@ followed by {bf:-sine}, {bf:-quad}, {bf:-cubic}, {bf:-quart}, {bf:-quint}, {bf:-
 written (at most {opt timeout()} seconds). The viewer window appears briefly while it works; do not close it. On macOS {cmd:nwmovie} first checks that the screen is not locked, because the viewer
 cannot draw while it is, and stops with r(498) if it is. If the file is not written within {opt timeout()} seconds, or the export fails, {cmd:nwmovie} stops the viewer it started. Nothing beyond
 {cmd:nwcommands} itself needs to be installed on macOS and Windows: the encoding is done by the web engine the viewer uses, the one that comes with the operating system (WebKit
-on macOS, WebView2 on Windows); on Linux, {bf:.mp4} and {bf:.webm} need {cmd:ffmpeg} (below), and a {bf:.gif} file needs nothing on any system. A video has 25 frames per second, and its length follows {opt duration()} (panel mode)
+on macOS, WebView2 on Windows); on Linux, {bf:.mp4} and {bf:.webm} need {cmd:ffmpeg} (below), and a {bf:.gif} file needs nothing on any system. A video has 25 frames per second, and its length follows
+{opt duration()} (panel mode)
 or {opt speed()} (event mode): three waves with the default {cmd:duration(800)} give a movie of 1.6 seconds, so give a larger
 {opt duration()} for a slower one. The size of an exported file does not depend on the screen: with {opt export()} a video is
 1920 x 1200 pixels and a {bf:.gif} 1280 x 800, so the same command gives the same picture on every computer. An export
@@ -198,7 +201,8 @@ started with the buttons of the viewer keeps the framing that is on screen; the 
 {pstd}
 {opt export()} needs the native viewer, which is part of the package for all three platforms. If the web engine of a computer cannot encode
 the requested format (an older WebKitGTK on Linux, for example, may not encode MP4), {cmd:nwmovie} stops with a message saying so; export a
-{bf:.gif} file instead, which every engine can write. On Linux the viewer's web engine cannot encode video reliably, so {opt export()} draws a GIF and {cmd:ffmpeg} makes the {bf:.mp4} or {bf:.webm} from it
+{bf:.gif} file instead, which every engine can write. On Linux the viewer's web engine cannot encode video reliably, so {opt export()} draws a GIF and {cmd:ffmpeg} makes the {bf:.mp4} or {bf:.webm}
+from it
 (25 frames per second); {cmd:ffmpeg} with the libx264 (MP4) or libvpx-vp9 (WebM) encoder must be installed, otherwise {cmd:nwmovie} stops with r(498)
 before anything is launched; a {bf:.gif} file needs nothing. If a Windows or macOS engine can record only WebM, an {bf:.mp4} request is converted with
 {cmd:ffmpeg} when that is installed and otherwise written as {bf:.webm} next to the requested name, with a message. On Linux the viewer needs a
@@ -297,4 +301,4 @@ See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands
 	{help nwset}
 
 {hline}
-{pstd}{it:nwcommands version 3.52.1, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.52.2, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

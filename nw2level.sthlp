@@ -44,10 +44,14 @@
 {title:Description}
 
 {pstd}
-{cmd:nw2level} computes, for a two-mode network, the indices that R's {cmd:bipartite::networklevel()} (Dormann, Fruend, Bluethgen and Gruber 2009) reports for a web: connectance, web asymmetry, links per species, compartments,
-nestedness, specialisation and evenness measures, H2', and, separately for the two levels, shared partners, cluster coefficients, niche overlap, togetherness, the C score, the V ratio, extinction slopes and robustness,
-partner diversity and generality. The network is read as a web: mode 1 nodes are the rows and mode 2 nodes the columns of the tie matrix, and the columns are R's "higher level" (HL), the rows its "lower level" (LL). Use {opt higher(1)}
-when the nodes of mode 1 are the higher level. Tie values are the interaction frequencies of the web; ties of value 0 are absent, and a negative value is refused. Empty rows and columns are dropped first, as
+{cmd:nw2level} computes, for a two-mode network, the indices that R's {cmd:bipartite::networklevel()} (Dormann, Fruend, Bluethgen and Gruber 2009) reports for a web: connectance, web asymmetry, links
+per species, compartments,
+nestedness, specialisation and evenness measures, H2', and, separately for the two levels, shared partners, cluster coefficients, niche overlap, togetherness, the C score, the V ratio, extinction
+slopes and robustness,
+partner diversity and generality. The network is read as a web: mode 1 nodes are the rows and mode 2 nodes the columns of the tie matrix, and the columns are R's "higher level" (HL), the rows its
+"lower level" (LL). Use {opt higher(1)}
+when the nodes of mode 1 are the higher level. Tie values are the interaction frequencies of the web; ties of value 0 are absent, and a negative value is refused. Empty rows and columns are dropped
+first, as
 {cmd:networklevel()} does.
 
 {pstd}
@@ -55,26 +59,30 @@ The numbers equal those of {cmd:bipartite} 2.24 to 6 digits for every index exce
 {help nw2nested} (NODF and C-score, with the C-score of either mode), {help nw2degree}, {help nw2clustering}, {help nw2motifs} (bipartite motifs), {help nw2project}.
 
 {pstd}
-A network made with {cmd:nw2set, mat()} gets the columns of the matrix as mode 1 and the rows as mode 2. To compute for it what R computes for the same matrix as a web (rows = lower level), use {opt higher(1)}.
+A network made with {cmd:nw2set, mat()} gets the columns of the matrix as mode 1 and the rows as mode 2. To compute for it what R computes for the same matrix as a web (rows = lower level), use
+{opt higher(1)}.
 
 
 {marker options}{...}
 {title:Options}
 
 {phang}
-{opt index(list)} keys of the indices wanted (see below), separated by spaces; {cmd:index(all)} adds {cmd:meanlinks}. A key such as {cmd:clustcoef} that exists both for the network and for the levels returns both.
+{opt index(list)} keys of the indices wanted (see below), separated by spaces; {cmd:index(all)} adds {cmd:meanlinks}. A key such as {cmd:clustcoef} that exists both for the network and for the levels
+returns both.
 
 {phang}
 {opt higher(#)} chooses which mode is the higher level. The results with the suffix {cmd:_hl} belong to it, those with {cmd:_ll} to the other mode.
 
 {phang}
-{opt binary} gives every node of a level the same weight in the level-specific means of the cluster coefficient, partner diversity and generality ({cmd:networklevel(weighted = FALSE)}); the ties themselves keep their values.
+{opt binary} gives every node of a level the same weight in the level-specific means of the cluster coefficient, partner diversity and generality ({cmd:networklevel(weighted = FALSE)}); the ties
+themselves keep their values.
 
 {phang}
 {opt nonormalise} reports the mean number of checkerboard units (C score) and the mean togetherness without division by their maximum ({cmd:networklevel(normalise = FALSE)}).
 
 {phang}
-{opt extinct()}, {opt reps()} and {opt seed()} control the simulated extinction ({cmd:second.extinct()} of {cmd:bipartite}): the nodes of the higher level go extinct one by one, in random order or the most connected first (ties
+{opt extinct()}, {opt reps()} and {opt seed()} control the simulated extinction ({cmd:second.extinct()} of {cmd:bipartite}): the nodes of the higher level go extinct one by one, in random order or the
+most connected first (ties
 broken at random), and a node of the other level goes extinct when it has lost all its partners. {cmd:extslope} is the exponent {it:a} of the curve
 {it:y = 1 - x^a} fitted to the survival of the other level and {cmd:robustness} the area under that curve (Burgos et al. 2007). The default
 random sequence is averaged over {opt reps()} runs (R's {cmd:nrep}); two runs of R and of {cmd:nw2level} agree only up to the simulation error.
@@ -129,10 +137,12 @@ It is not the coefficient of {help nwclustering} on a two-mode network (Opsahl 2
 {it:Not computed:} modularity Q ({cmd:computeModules()} is a stochastic search), nestedness temperature, the weighted nestedness WINE and the fitted degree distributions of R.
 
 {pstd}
-{it:Deviations from R.} {cmd:fisher}: R solves with {cmd:uniroot()} and is exact to about 1e-4; {cmd:nw2level} solves to machine precision. {cmd:extslope} and {cmd:robustness}: R fits with {cmd:nls()} (convergence 1e-5) and integrates with
+{it:Deviations from R.} {cmd:fisher}: R solves with {cmd:uniroot()} and is exact to about 1e-4; {cmd:nw2level} solves to machine precision. {cmd:extslope} and {cmd:robustness}: R fits with {cmd:nls()}
+(convergence 1e-5) and integrates with
 {cmd:integrate()} (tolerance 1e-4); {cmd:nw2level} fits and integrates exactly, so the results of a sequence with no random element
 ({cmd:extinct(degree)} on a web without tied degrees) agree to about 1e-5, and random sequences agree up to simulation error. {cmd:h2}: R breaks ties
-of its integer search at random and returns one of two values on some webs; {cmd:nw2level} takes the first candidate. {cmd:wclustcoef}, {cmd:sa} and {cmd:h2} grow quickly with the number of nodes; use {opt index()} to leave them out for large networks.
+of its integer search at random and returns one of two values on some webs; {cmd:nw2level} takes the first candidate. {cmd:wclustcoef}, {cmd:sa} and {cmd:h2} grow quickly with the number of nodes; use
+{opt index()} to leave them out for large networks.
 
 
 {marker examples}{...}
@@ -213,4 +223,4 @@ See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands
 {help nw2nested}, {help nw2set}, {help nw2degree}, {help nw2clustering}, {help nw2motifs}, {help nw2project}, {help nwnetworktypes}
 
 {hline}
-{pstd}{it:nwcommands version 3.52.1, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.52.2, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
