@@ -224,4 +224,4 @@ Then read {browse "https://nwcommands.org/tutorials/19-testing/":Tutorial 19: Te
 	{help nwrandom}, {help nwdyads}, {help nwpermute}, {help nwqap}
 
 {hline}
-{pstd}{it:nwcommands version 3.52.0, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.52.1, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
