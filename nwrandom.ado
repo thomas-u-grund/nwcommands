@@ -83,7 +83,34 @@ program nwrandom
 			local __stem "random"
 		}
 		_nwtimesnames, stem(`__stem') times(`ntimes') given(`name_was_given') `__replace'
-		forvalues i = 1/`ntimes'{
+		// The common case (prob() or density(), plain 0/1 draws of at most 2000 nodes, default node labels, no replace): the draws are
+		// made one after the other as below and all networks are registered by ONE compiled function (nwf_create_many() in
+		// unw_core.do) instead of one nwrandom call each; every Mata statement of the loop costs time proportional to the number of
+		// stored networks. The networks, their names and the random numbers are the same. The function changes nothing and
+		// returns a code when anything is unusual (the random-number state is then put back): the loop below runs.
+		local __bulk 0
+		if `ntimes' > 1 & "`__replace'" == "" & `"`census'`weights'`degree'`outdegree'`indegree'`labs'`nodenamesmata'"' == "" & `nodes' <= 2000 & `nodes' * `nodes' * `ntimes' <= 2e7 & (`"`prob'"' != "") + (`"`density'"' != "") == 1 {
+			local __bpar `"`prob'`density'"'
+			capture mata: `nw'
+			if _rc mata: `nw' = nws_create()
+			mata: st_local("__bulk", strofreal(nwrandom_many(tokens("`__ntnames'"), `nodes', `__bpar', `"`density'"' != "", "`undirected'" != "", "`selfloop'" != "", "`cDftNodepref'", "`nw_nodename'") == 0))
+		}
+		if `__bulk' {
+			forvalues i = 1/`ntimes' {
+				if mod(`i', 25) == 0 {
+					di in smcl as txt "...`i'"
+				}
+			}
+			// what the loop does after each network (nwset's note on the rows, nwload), once, for the last network
+			_nwdatasync, silent declare
+			if "`xvars'" == "" {
+				nwload, xvars
+			}
+			else {
+				nwload, keepuser
+			}
+		}
+		else forvalues i = 1/`ntimes'{
 			if mod(`i', 25) == 0 {
 				di in smcl as txt "...`i'"
 			}
@@ -365,6 +392,7 @@ capture mata: mata drop nw_random_degseq()
 capture mata: mata drop tiesGenerator()
 capture mata: mata drop correctDiagonal()
 capture mata: mata drop dyadcensusGenerator()
+capture mata: mata drop nwrandom_many()
 capture mata: mata drop get_random_prob()
 capture mata: mata drop get_random_density()
 
@@ -386,6 +414,26 @@ real scalar nw_random_degseq(real colvector dv, real scalar n, real scalar direc
 	if (directed) trip = R
 	else trip = R \ (R[., 2], R[., 1], R[., 3])
 	return(0)
+}
+
+// nwrandom, ntimes(): draws one network per name (as the loop of nwrandom calls would) and registers them all with nwf_create_many();
+// returns 0 when done, else nothing has been changed and the random-number state is as it was
+real scalar nwrandom_many(string rowvector names, real scalar nodes, real scalar par, real scalar isdens, real scalar undirected, real scalar selfloop, string scalar prefix, string scalar nodenamevar)
+{
+	pointer(real matrix) rowvector pm
+	real scalar j, rc
+	transmorphic state
+
+	state = rngstate()
+	pm = J(1, cols(names), NULL)
+	for (j = 1; j <= cols(names); j++) {
+		// a pointer to a new matrix each time (the value of a function call), never to one variable
+		if (isdens) pm[j] = &(get_random_density(nodes, par, undirected, selfloop))
+		else pm[j] = &(get_random_prob(nodes, par, undirected, selfloop))
+	}
+	rc = nwf_create_many(names, pm, prefix, !undirected, selfloop, nodenamevar, 0)
+	if (rc != 0) rngstate(state)
+	return(rc)
 }
 
 real matrix get_random_prob(real scalar nodes, real scalar prob, real scalar undirected, real scalar selfloop){
