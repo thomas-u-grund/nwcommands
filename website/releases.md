@@ -13,16 +13,29 @@ The current version of each package and every release, newest first. Each entry 
 
 | Package | Current version | Released | Release notes | Package page |
 |---|---|---|---|---|
-| **nwcommands** | 3.52.1 | 8 December 2026 | [all releases of nwcommands](https://github.com/thomas-u-grund/nwcommands/releases) | [nwcommands](../nwcommands/) |
-| **nwsaom** | 1.11.2 | 8 December 2026 | [all releases of nwsaom](https://github.com/thomas-u-grund/nwsaom/releases) | [nwsaom](../nwsaom/) |
-| **nwergm** | 1.18.2 | 8 December 2026 | [all releases of nwergm](https://github.com/thomas-u-grund/nwergm/releases) | [nwergm](../nwergm/) |
-| **nwdynam** | 1.12.1 | 8 December 2026 | [all releases of nwdynam](https://github.com/thomas-u-grund/nwdynam/releases) | [nwdynam](../nwdynam/) |
-| **nwrem** | 1.9.1 | 8 December 2026 | [all releases of nwrem](https://github.com/thomas-u-grund/nwrem/releases) | [nwrem](../nwrem/) |
-| **nwalaam** | 1.5.0 | 6 December 2026 | [all releases of nwalaam](https://github.com/thomas-u-grund/nwalaam/releases) | [nwalaam](../nwalaam/) |
-| **nwlsm** | 1.2.1 | 8 December 2026 | [all releases of nwlsm](https://github.com/thomas-u-grund/nwlsm/releases) | [nwlsm](../nwlsm/) |
-| **nwsbm** | 1.3.0 | 7 December 2026 | [all releases of nwsbm](https://github.com/thomas-u-grund/nwsbm/releases) | [nwsbm](../nwsbm/) |
+| **nwcommands** | 3.52.2 | 8 December 2026 | [all releases of nwcommands](https://github.com/thomas-u-grund/nwcommands/releases) | [nwcommands](../nwcommands/) |
+| **nwsaom** | 1.11.3 | 8 December 2026 | [all releases of nwsaom](https://github.com/thomas-u-grund/nwsaom/releases) | [nwsaom](../nwsaom/) |
+| **nwergm** | 1.18.3 | 8 December 2026 | [all releases of nwergm](https://github.com/thomas-u-grund/nwergm/releases) | [nwergm](../nwergm/) |
+| **nwdynam** | 1.12.2 | 8 December 2026 | [all releases of nwdynam](https://github.com/thomas-u-grund/nwdynam/releases) | [nwdynam](../nwdynam/) |
+| **nwrem** | 1.9.2 | 8 December 2026 | [all releases of nwrem](https://github.com/thomas-u-grund/nwrem/releases) | [nwrem](../nwrem/) |
+| **nwalaam** | 1.5.1 | 8 December 2026 | [all releases of nwalaam](https://github.com/thomas-u-grund/nwalaam/releases) | [nwalaam](../nwalaam/) |
+| **nwlsm** | 1.2.2 | 8 December 2026 | [all releases of nwlsm](https://github.com/thomas-u-grund/nwlsm/releases) | [nwlsm](../nwlsm/) |
+| **nwsbm** | 1.3.1 | 8 December 2026 | [all releases of nwsbm](https://github.com/thomas-u-grund/nwsbm/releases) | [nwsbm](../nwsbm/) |
 
 ## All releases
+
+<a id="nwcommands-3-52-2"></a>
+<a id="nwsaom-1-11-3"></a>
+<a id="nwergm-1-18-3"></a>
+<a id="nwdynam-1-12-2"></a>
+<a id="nwrem-1-9-2"></a>
+<a id="nwalaam-1-5-1"></a>
+<a id="nwsbm-1-3-1"></a>
+<a id="nwlsm-1-2-2"></a>
+
+### 8 December 2026: nwcommands 3.52.2, nwsaom 1.11.3, nwergm 1.18.3, nwdynam 1.12.2, nwrem 1.9.2, nwalaam 1.5.1, nwsbm 1.3.1 and nwlsm 1.2.2
+
+**nwcommands 3.52.2** ([release notes](https://github.com/thomas-u-grund/nwcommands/releases/tag/v3.52.2)), **nwsaom 1.11.3** ([release notes](https://github.com/thomas-u-grund/nwsaom/releases/tag/v1.11.3)), **nwergm 1.18.3** ([release notes](https://github.com/thomas-u-grund/nwergm/releases/tag/v1.18.3)), **nwdynam 1.12.2** ([release notes](https://github.com/thomas-u-grund/nwdynam/releases/tag/v1.12.2)), **nwrem 1.9.2** ([release notes](https://github.com/thomas-u-grund/nwrem/releases/tag/v1.9.2)), **nwalaam 1.5.1** ([release notes](https://github.com/thomas-u-grund/nwalaam/releases/tag/v1.5.1)), **nwsbm 1.3.1** ([release notes](https://github.com/thomas-u-grund/nwsbm/releases/tag/v1.3.1)), **nwlsm 1.2.2** ([release notes](https://github.com/thomas-u-grund/nwlsm/releases/tag/v1.2.2)). Fixes the help files: lines that the Viewer cut at about column 245 made options tables and paragraphs run together (`help nwupdate` and others). No change to results.
 
 <a id="nwcommands-3-52-1"></a>
 

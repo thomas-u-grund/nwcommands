@@ -9,9 +9,9 @@ description: "How to cite nwrem, and the original paper and software it builds o
 # How to cite
 
 **nwrem.** Cite the package by its repository and report the version that produced your results, as printed by
-`nwrem version` (for example "nwrem 1.9.1"). To cite the software:
+`nwrem version` (for example "nwrem 1.9.2"). To cite the software:
 
-> Grund, T. U. (2026). *nwrem: a Stata package for relational event models (version 1.9.1).* GitHub. [https://github.com/thomas-u-grund/nwrem](https://github.com/thomas-u-grund/nwrem)
+> Grund, T. U. (2026). *nwrem: a Stata package for relational event models (version 1.9.2).* GitHub. [https://github.com/thomas-u-grund/nwrem](https://github.com/thomas-u-grund/nwrem)
 
 Cite the manual, which has a DOI:
 
