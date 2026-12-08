@@ -2,9 +2,62 @@
 capture program drop nwattime
 program nwattime, rclass
 	version 12
-	syntax [anything(name=netname)], AT(real) [name(string) xvars replace]
+	syntax [anything(name=netname)] [, AT(string) FROM(string) TO(string) AGGregate(string) RULE(string) name(string) xvars replace]
 
+	// a single time point (at) or a window (from and/or to); at() alone behaves as in every earlier version
+	local __window = ("`from'" != "" | "`to'" != "")
+	if "`at'" == "" & !`__window' {
+		di "{err}option {bf:at()} required (or a window with {bf:from()} and {bf:to()})"
+		exit 100
+	}
+	if "`at'" != "" & (`__window' | "`aggregate'" != "" | "`rule'" != "") {
+		di "{err}{p 0 0 2}Option {bf:at()} cannot be combined with {bf:from()}, {bf:to()}, {bf:aggregate()} or {bf:rule()}.{p_end}"
+		exit 198
+	}
+	if "`at'" != "" {
+		confirm number `at'
+	}
+	if !`__window' & ("`aggregate'" != "" | "`rule'" != "") {
+		di "{err}Options {bf:aggregate()} and {bf:rule()} need a window ({bf:from()} and/or {bf:to()})."
+		exit 198
+	}
+	local __from = -8e307
+	local __to = 8e307
+	if "`from'" != "" {
+		confirm number `from'
+		local __from = `from'
+	}
+	if "`to'" != "" {
+		confirm number `to'
+		local __to = `to'
+	}
+	if `__window' & `__from' >= `__to' {
+		di "{err}{p 0 0 2}The window is empty: {bf:from()} must be smaller than {bf:to()}.{p_end}"
+		exit 198
+	}
+	local __agg 1
+	if "`aggregate'" != "" {
+		local __aggs binary count first last
+		local __agg : list posof "`aggregate'" in __aggs
+		if `__agg' == 0 {
+			di "{err}{p 0 0 2}Option {bf:aggregate()} takes {bf:binary}, {bf:count}, {bf:first} or {bf:last}.{p_end}"
+			exit 198
+		}
+	}
+	local __rule 1
+	if "`rule'" != "" {
+		if !inlist("`rule'", "any", "all") {
+			di "{err}{p 0 0 2}Option {bf:rule()} takes {bf:any} or {bf:all}.{p_end}"
+			exit 198
+		}
+		local __rule = cond("`rule'" == "all", 2, 1)
+	}
 	_nwsyntax `netname'
+
+	if "`rule'" != "" & "`temporaltype'" != "interval" & "`istemporal'" == "true" {
+		di "{err}{p 0 0 2}Option {bf:rule()} applies to interval networks only.{p_end}"
+		exit 198
+	}
 
 	if "`istemporal'" != "true" {
 		di "{err}{p 0 0 2}Network {bf:`netname'} is not temporal; nwattime requires a network declared via {help nwset}'s {bf:time()}, {bf:interval()}, or {bf:eventtime()} options.{p_end}"
@@ -54,7 +107,15 @@ program nwattime, rclass
 		mata: `__atd2' = `netobj'->get_description_mode2()
 	}
 
-	if "`temporaltype'" == "snapshot" {
+	local __nobs .
+	if `__window' {
+		tempname __nobsm
+		mata: `__nobsm' = 0
+		mata: `__edges' = nwattime_window(`netobj', "`temporaltype'", `__from', `__to', `__agg', `__rule', `srcdirected', `__nobsm')
+		mata: st_local("__nobs", strofreal(`__nobsm', "%18.0g"))
+		mata: mata drop `__nobsm'
+	}
+	else if "`temporaltype'" == "snapshot" {
 		mata: `__edges' = nwattime_slice_snapshot(`netobj', `at')
 	}
 	else if "`temporaltype'" == "interval" {
@@ -87,7 +148,16 @@ program nwattime, rclass
 		mata: `netobj'->set_description_mode2(`__atd2')
 		mata: mata drop `__atmodes' `__atd1' `__atd2'
 	}
-	mata: `netobj'->set_provenance("static graph view of `srcnetname' at t=`at' (`srctemporaltype')")
+	if `__window' {
+		local __wtxt "in the window [`from', `to') (`srctemporaltype')"
+		if "`from'" == "" local __wtxt "before t=`to' (`srctemporaltype')"
+		if "`to'" == "" local __wtxt "from t=`from' on (`srctemporaltype')"
+		if "`from'" != "" & "`to'" != "" local __wtxt "in the window [`from', `to') (`srctemporaltype')"
+		mata: `netobj'->set_provenance("static graph view of `srcnetname' `__wtxt'")
+	}
+	else {
+		mata: `netobj'->set_provenance("static graph view of `srcnetname' at t=`at' (`srctemporaltype')")
+	}
 
 	// displayed count: an undirected tie is stored as two triplet rows
 	// (i,j) and (j,i); r(ties) keeps counting rows (documented convention),
@@ -96,12 +166,21 @@ program nwattime, rclass
 	mata: mata drop `__srcnames' `__edges'
 
 	return scalar ties = `__at_ties'
-	return scalar at = `at'
+	if `__window' {
+		return scalar from = cond("`from'" == "", ., `__from')
+		return scalar to = cond("`to'" == "", ., `__to')
+		return scalar nobs = `__nobs'
+	}
+	else return scalar at = `at'
 
 	di "{hline 40}"
 	di "{txt}  Static graph view: {res}`name'"
 	di "{txt}  Source network: {res}`srcnetname'{txt} ({res}`srctemporaltype'{txt})"
-	di "{txt}  At: {res}`at'"
+	if `__window' {
+		di "{txt}  Window: {res}[`=cond("`from'"=="","-inf","`from'")', `=cond("`to'"=="","inf","`to'")')"
+		di "{txt}  Observations in the window: {res}`__nobs'"
+	}
+	else di "{txt}  At: {res}`at'"
 	di "{txt}  Ties: {res}`tiesshown'"
 
 	if "`xvars'" != "" {

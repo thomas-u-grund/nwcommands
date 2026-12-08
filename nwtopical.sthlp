@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 3.51.0  08dec2026}{...}
+{* *! version 3.52.0  08dec2026}{...}
 {phang}
 {help nwcommands:NW-2 topical} {hline 2} Topical list of network commands
 
@@ -220,6 +220,7 @@
 {p2col:    {bf:{help nwrandomwalk }}}Mean random-walk hitting time to a target node{p_end}
 {p2col:    {bf:{help nwreach }}}Reachability network{p_end}
 {p2col:    {bf:{help nwtpath }}}Time-respecting paths, reachable sets, temporal closeness and betweenness, and tie durations of a temporal network{p_end}
+{p2col:    {bf:{help nwtseries }}}Statistics of a temporal network in a series of time windows{p_end}
 
 {marker analysis_statmodels}{...}
 {p 11 11 2}{bf:{it:Statistical tests}}{p_end}
@@ -308,4 +309,4 @@ Which package do you need? See {browse "https://nwcommands.org/which-package/"}.
 {p2colreset}{...}
 
 {hline}
-{pstd}{it:nwcommands version 3.51.0, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.52.0, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

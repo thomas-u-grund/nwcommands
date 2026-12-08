@@ -6,7 +6,9 @@ syntax [varlist (default=none)][, valued unvalued nodenames(string) overwrite RE
 	local __optvalued "`valued'"
 	// a network name must be a valid Stata name of at most 32 characters (refused before anything is changed)
 	if `"`name'"' != "" _nwreservedname `"`name'"'
-	if `"`name'"' != "" mata: nw_assert_netname(st_local("name"))
+	// (the quick route for mat() below makes this check itself, inside its one compiled function)
+	local __nwset_quick = (`"`mat'"' != "" & `"`name'"' != "" & `"`varlist'`nodenames'`bipartite'`twomode'`biprownames'`labs'`vars'`keeporiginal'`xvars'`clear'`nwclear'`edgelist'`labsfromvar'`edgelabs'`detail'`time'`interval'`eventtime'"' == "")
+	if `"`name'"' != "" & !`__nwset_quick' mata: nw_assert_netname(st_local("name"))
 	local __optunvalued "`unvalued'"
 // `overwrite' was declared here but never actually connected to any
 // check anywhere in this file (confirmed directly: it was the ONLY
@@ -421,21 +423,25 @@ if "`overwrite'" != "" local replace "replace"
 	set more off
 	unw_defs
 
-	// Quick route for the commonest call, nwset, mat(M) name(N) [undirected selfloop valued unvalued] (nwrandom and the
-	// generators use it for every network): registered by one compiled function (nwf_nwset_mat() in unw_core.do) instead of
+	// Quick route for the commonest call, nwset, mat(M) name(N) [undirected selfloop valued unvalued replace] (nwrandom and the
+	// generators use it for every network): registered by one compiled function (nwf_nwset_mat_all() in unw_core.do) instead of
 	// about thirty Mata statements, each of which costs time proportional to the number of stored networks. The function
-	// changes nothing and returns a code when anything is unusual (name in use, not square, ...): then the general route below runs.
-	if `"`mat'"' != "" & `"`name'"' != "" & `"`varlist'`nodenames'`bipartite'`twomode'`biprownames'`labs'`vars'`keeporiginal'`xvars'`clear'`nwclear'`edgelist'`labsfromvar'`edgelabs'`detail'`time'`interval'`eventtime'`replace'"' == "" {
+	// changes nothing and returns a code when anything is unusual (name in use without replace, not square, ...): then the general
+	// route below runs.
+	if `"`mat'"' != "" & `"`name'"' != "" & `"`varlist'`nodenames'`bipartite'`twomode'`biprownames'`labs'`vars'`keeporiginal'`xvars'`clear'`nwclear'`edgelist'`labsfromvar'`edgelabs'`detail'`time'`interval'`eventtime'"' == "" {
 		capture confirm matrix `mat'
 		if _rc != 0 {
 			local __nwset_fast 9
-			mata: st_local("__nwset_fast", strofreal(nwf_nwset_mat(`mat', "`name'", "`cDftNodepref'", "`undirected'" == "", "`selfloop'" == "selfloop", "`nw_nodename'")))
-			if "`__nwset_fast'" == "0" {
-				if "`undirected'" != "" nwsym `name'
-				local __nwset_valmode 0
-				if "`__optvalued'" != "" local __nwset_valmode 1
-				if "`__optunvalued'" != "" local __nwset_valmode 2
-				mata: nwf_create_finish(`id', `__nwset_valmode', 1, "`nw_nodename'")
+			local __nwset_valmode 0
+			if "`__optvalued'" != "" local __nwset_valmode 1
+			if "`__optunvalued'" != "" local __nwset_valmode 2
+			mata: st_local("__nwset_fast", strofreal(nwf_nwset_mat_all(`mat', "`name'", "`cDftNodepref'", "`undirected'" == "", "`selfloop'" == "selfloop", "`nw_nodename'", "`replace'" != "", `__nwset_valmode')))
+			if "`__nwset_fast'" == "0" | "`__nwset_fast'" == "6" {
+				// 6: the data hold variables with the names of the nodes, which nwsym rewrites
+				if "`__nwset_fast'" == "6" {
+					nwsym `name'
+					mata: nwf_create_finish(`id', `__nwset_valmode', 1, "`nw_nodename'")
+				}
 				// the names of this route are made up. Variables of the user get them by position: say so, unless
 				// a generator of the package declares the network (option nwgenerated)
 				if "`nwgenerated'" == "" {
@@ -447,6 +453,8 @@ if "`overwrite'" != "" local replace "replace"
 				exit
 			}
 		}
+		// the quick route declined (a matrix of Stata, name in use, ...): the check that was left to it
+		mata: nw_assert_netname(st_local("name"))
 	}
 
 	// `clear'/`nwclear' used to `exit' unconditionally, even when the

@@ -197,6 +197,7 @@ search_exclude: false
 - **[nwrandomwalk](nwrandomwalk)** --- Mean random-walk hitting time to a target node
 - **[nwreach](nwreach)** --- Reachability network
 - **[nwtpath](nwtpath)** --- Time-respecting paths, reachable sets, temporal closeness and betweenness, and tie durations of a temporal network
+- **[nwtseries](nwtseries)** --- Statistics of a temporal network in a series of time windows
 
 #### Statistical tests
 
@@ -212,7 +213,7 @@ search_exclude: false
 
 - **[nwcontext](nwcontext)** --- Create a context variable
 - **[nwdiffuse](nwdiffuse)** --- Diffusion and contagion on a network: exposure, thresholds, adoption curve, hazard data, simulation of diffusion and SIR/SIS epidemics
-- **[nwmultiplex](nwmultiplex)** --- Multilayer networks: layer overlap, correlation, multiplex degree and neighbours, flattening
+- **[nwmultiplex](nwmultiplex)** --- Multilayer (multiplex) networks: layer overlap, correlation, multiplex degree, neighbours and flattening
 - **[nwnode](nwnode)** --- Check whether a node exists in a network
 - **[nwturnover](nwturnover)** --- Tie turnover/stability between two waves of the same network
 - **[nwvalue](nwvalue)** --- Return a tie value

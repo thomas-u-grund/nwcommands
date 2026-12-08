@@ -105,7 +105,7 @@ search_exclude: false
 - [`nwmotifs`](nwmotifs) --- 4-node undirected motif/graphlet census
 - [`nwmovie`](nwmovie) --- Interactive, animated network movie (panel waves or a relational-event timeline)
 - [`nwmoviexy`](nwmoviexy) --- Animate a sequence of networks (alias for nwmovie)
-- [`nwmultiplex`](nwmultiplex) --- Multilayer networks: layer overlap, correlation, multiplex degree and neighbours, flattening
+- [`nwmultiplex`](nwmultiplex) --- Multilayer (multiplex) networks: layer overlap, correlation, multiplex degree, neighbours and flattening
 - [`nwname`](nwname) --- Obtain and change meta-information of a network
 - [`nwnclan`](nwnclan) --- Maximal n-clan enumeration
 - [`nwnclique`](nwnclique) --- Maximal n-clique enumeration
@@ -162,6 +162,7 @@ search_exclude: false
 - [`nwtpath`](nwtpath) --- Time-respecting paths, reachable sets, temporal closeness and betweenness, and tie durations of a temporal network
 - [`nwtranspose`](nwtranspose) --- Transpose a network
 - [`nwtriads`](nwtriads) --- Triad census of a network
+- [`nwtseries`](nwtseries) --- Statistics of a temporal network in a series of time windows
 - [`nwturnover`](nwturnover) --- Tie turnover/stability between two waves of the same network
 - [`nwunab`](nwunab) --- Unabbreviate network list
 - [`nwupdate`](nwupdate) --- What has been released since your installed version

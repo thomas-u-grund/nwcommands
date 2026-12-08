@@ -192,6 +192,7 @@ f nwtomata.ado
 f nwtomatafast.ado
 f nwtostata.ado
 f nwtpath.ado
+f nwtseries.ado
 f nwtranspose.ado
 f nwtriads.ado
 f nwturnover.ado

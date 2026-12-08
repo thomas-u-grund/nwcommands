@@ -4384,20 +4384,41 @@ class `NWs' {
 	unrelated to whatever fix is actually in progress - noted here so a
 	future reader does not mistake them for the authoritative store.
 */
-class `NWdef' {
-	string scalar 		name
+/*
+	Rarely used members of a network (labels, descriptions, temporal data), kept in one struct that every nw_def instance points to (member `ext').
+	Every interactive Mata statement that touches a non-builtin symbol costs time proportional to the number of declared members of
+	nw_def times the number of stored networks; the members here count as one.
+*/
+struct nw_defx {
 	string scalar 		label
 	string scalar		caption
-	string rowvector 	nodes
 	string scalar 		twomodedescription
 	real scalar         nodesmode1
 	real scalar         nodesmode2
-	string rowvector	nodesvar
-	string rowvector 	modes
 	real colvector		match // holds information about case numbers to which nodes 1,2,3... match
 	string scalar 		description_mode1
 	string scalar 		description_mode2
 	string scalar 		provenance // human-readable origin note, e.g. how a projected network was derived - see set_provenance()/get_provenance()
+	real scalar			istemporal
+	string scalar		temporaltype
+	string scalar		timevar
+	string scalar		startvar
+	string scalar		endvar
+	string scalar		eventtimevar
+	real matrix			edgetime
+	real matrix			edgestart
+	real matrix			edgeend
+	real scalar			timesparse
+	real matrix			eventlist
+	real scalar 		edgetype
+}
+
+class `NWdef' {
+	pointer(struct nw_defx scalar) scalar ext // the rarely used members, see struct nw_defx
+	string scalar 		name
+	string rowvector 	nodes
+	string rowvector	nodesvar
+	string rowvector 	modes
 
 	// Temporal metadata (two-mode/temporal architecture initiative, Part
 	// II) - groundwork only, per the user's own explicit scope limit: no
@@ -4414,17 +4435,6 @@ class `NWdef' {
 	// `eventtimevar' are purely descriptive (the original Stata
 	// variable name(s) time was declared from), mirroring how
 	// `description_mode1'/`description_mode2' work for two-mode.
-	real scalar			istemporal
-	string scalar		temporaltype
-	string scalar		timevar
-	string scalar		startvar
-	string scalar		endvar
-	string scalar		eventtimevar
-	real matrix			edgetime
-	real matrix			edgestart
-	real matrix			edgeend
-	real scalar			timesparse
-	real matrix			eventlist
 
 	real matrix 		edge
 	`BOOL'				isdirect
@@ -4433,8 +4443,6 @@ class `NWdef' {
 	`BOOL'				isselfloop
               
 	
-//!! how edge matrix is stored
-	real scalar 		edgetype
 
 /* -------------------------------------------------------------------- */
 	/*
@@ -4481,6 +4489,7 @@ class `NWdef' {
 
 //!! methods:
 
+	void make_ext()
 	void symmetrize()
 	void create()
 	void create_by_name()
@@ -4817,6 +4826,127 @@ real matrix nwattime_slice_event(pointer(class nw_def scalar) scalar p, real sca
 	out[.,1] = floor(ks :/ (n + 1))
 	out[.,2] = ks :- out[.,1] :* (n + 1)
 	return(out)
+}
+
+/*
+	Window slicing: the static view of a temporal network over the window [from, to). Every observation of a tie
+	(an event, a wave of a snapshot network, an interval of an interval network) that falls in the window is one row
+	(ego, alter, start, end, value); then the rows of a pair become one tie by agg: 1 binary, 2 count (number of
+	observations), 3 first (value of the earliest), 4 last (value of the latest). Windows: event and snapshot rows
+	count when from <= time < to; interval rows count when they overlap the window (rule 1 = any: start < to and
+	end > from) or cover it (rule 2 = all: start <= from and end >= to); a missing end is open-ended. Returns the
+	triplets of the tie list (an undirected tie in both directions); nobs is the number of observations in the window.
+*/
+/* rows (i, j, time, value) of the stored ties el for networks whose times are an n x n matrix M */
+real matrix nwattime_dense_rows(real matrix M, real matrix el)
+{
+	real matrix out
+	real scalar k
+	out = J(rows(el), 4, 0)
+	for (k = 1; k <= rows(el); k++) out[k, .] = (el[k, 1], el[k, 2], M[el[k, 1], el[k, 2]], el[k, 3])
+	return(out)
+}
+
+real matrix nwattime_window(pointer(class nw_def scalar) scalar p, string scalar ttype, real scalar from, real scalar to, real scalar agg, real scalar rule, real scalar directed, real scalar nobs)
+{
+	real matrix R, es, ee, et, el, out
+	real colvector w, key, o, s, f, l, cnt, v, ks
+	real scalar n, m, k
+
+	n = p->get_nodes()
+	R = J(0, 5, 0)
+	if (ttype == "event") {
+		et = *(p->get_eventlist())
+		if (rows(et) > 0) {
+			et = select(et, (et[., 3] :!= .) :& (et[., 3] :>= from) :& (et[., 3] :< to) :& (et[., 1] :> 0) :& (et[., 2] :> 0))
+			if (rows(et) > 0) R = (et[., 1], et[., 2], et[., 3], et[., 3], et[., 4])
+		}
+	}
+	else if (ttype == "snapshot") {
+		et = *(p->get_edge_time())
+		if (!p->get_time_sparse()) {
+			el = p->edgelist()
+			if (rows(el) > 0) {
+				et = nwattime_dense_rows(et, el)
+			}
+			else et = J(0, 4, 0)
+		}
+		if (rows(et) > 0) {
+			et = select(et, (et[., 3] :!= .) :& (et[., 3] :>= from) :& (et[., 3] :< to))
+			if (rows(et) > 0) {
+				if (cols(et) > 3) R = (et[., 1], et[., 2], et[., 3], et[., 3], et[., 4])
+				else {
+					el = p->edgelist()
+					w = nw_triplet_values(el, n, et[., (1, 2)])
+					R = (et[., 1], et[., 2], et[., 3], et[., 3], w)
+				}
+			}
+		}
+	}
+	else {
+		es = *(p->get_edge_start())
+		ee = *(p->get_edge_end())
+		if (!p->get_time_sparse()) {
+			el = p->edgelist()
+			if (rows(el) > 0) {
+				es = nwattime_dense_rows(es, el)
+				ee = nwattime_dense_rows(ee, el)
+			}
+			else {
+				es = J(0, 4, 0)
+				ee = es
+			}
+		}
+		if (rows(es) > 0) {
+			if (rule == 1) f = (es[., 3] :!= .) :& (es[., 3] :< to) :& (ee[., 3] :> from)
+			else f = (es[., 3] :!= .) :& (es[., 3] :<= from) :& (ee[., 3] :>= to)
+			if (any(f)) {
+				es = select(es, f)
+				ee = select(ee, f)
+				if (cols(es) > 3) R = (es[., 1], es[., 2], es[., 3], ee[., 3], es[., 4])
+				else {
+					el = p->edgelist()
+					w = nw_triplet_values(el, n, es[., (1, 2)])
+					R = (es[., 1], es[., 2], es[., 3], ee[., 3], w)
+				}
+			}
+		}
+	}
+	// no loops; an undirected tie is one pair (smaller node first); the two directions that nwset stored for a
+	// snapshot or interval observation are one observation, the repeated events of a pair are not
+	if (rows(R) > 0) R = select(R, R[., 1] :!= R[., 2])
+	if (rows(R) > 0 & !directed) {
+		R = (rowmin(R[., 1..2]), rowmax(R[., 1..2]), R[., 3..5])
+		if (ttype != "event") R = uniqrows(R)
+	}
+	nobs = rows(R)
+	if (nobs == 0) return(J(0, 3, 0))
+	// by pair, then by time (start, end); stable for equal rows
+	o = order((R, (1::rows(R))), (1, 2, 3, 4, 6))
+	R = R[o, .]
+	m = rows(R)
+	key = R[., 1] :* (n + 1) :+ R[., 2]
+	if (m > 1) {
+		f = (1 \ (key[|2 \ m|] :!= key[|1 \ m - 1|]))
+		l = (key[|1 \ m - 1|] :!= key[|2 \ m|]) \ 1
+	}
+	else {
+		f = 1
+		l = 1
+	}
+	s = nw_which(f)
+	k = rows(s)
+	cnt = nw_which(l) :- s :+ 1
+	if (agg == 1) v = J(k, 1, 1)
+	else if (agg == 2) v = cnt
+	else if (agg == 3) v = R[s, 5]
+	else v = R[nw_which(l), 5]
+	out = (R[s, 1], R[s, 2], v)
+	out = select(out, (out[., 3] :< .) :& (out[., 3] :!= 0))
+	if (rows(out) == 0) return(J(0, 3, 0))
+	if (!directed) out = out \ (out[., 2], out[., 1], out[., 3])
+	o = order(out, (1, 2))
+	return(out[o, .])
 }
 
 /*
@@ -10929,32 +11059,48 @@ void `NWdef'::clean_matrix_2mode(){
 	sparse_built = `False'
 }
 
+// the extension struct is allocated by the first call that stores one of its members: while ext is NULL the network costs nothing in
+// every interactive statement (a live struct instance counts per member exactly as a class instance does)
+void `NWdef'::make_ext()
+{
+	struct nw_defx scalar e
+
+	if (ext == NULL) ext = &e
+}
+
 void `NWdef'::set_description_mode1(string scalar description){
-	description_mode1 = description
+	make_ext()
+	ext->description_mode1 = description
 }
 
 void `NWdef'::set_description_mode2(string scalar description){
-	description_mode2 = description
+	make_ext()
+	ext->description_mode2 = description
 }
 
 string scalar `NWdef'::get_description_mode1(){
-	return(description_mode1)
+	if (ext == NULL) return("")
+	return(ext->description_mode1)
 }
 
 string scalar `NWdef'::get_description_mode2(){
-	return(description_mode2)
+	if (ext == NULL) return("")
+	return(ext->description_mode2)
 }
 
 void `NWdef'::set_provenance(string scalar note){
-	provenance = note
+	make_ext()
+	ext->provenance = note
 }
 
 string scalar `NWdef'::get_provenance(){
-	return(provenance)
+	if (ext == NULL) return("")
+	return(ext->provenance)
 }
 
 void `NWdef'::set_temporal(real scalar d){
-	istemporal = d
+	make_ext()
+	ext->istemporal = d
 }
 
 real scalar `NWdef'::is_temporal_boolean(){
@@ -10966,60 +11112,74 @@ real scalar `NWdef'::is_temporal_boolean(){
 	// temporal, since `.' is truthy in Mata. Matches the existing,
 	// already-correct is_2mode()'s own `is2mode == 1' convention -
 	// mirrored here rather than inventing a second pattern.
-	return(istemporal == 1)
+	if (ext == NULL) return(0)
+	return(ext->istemporal == 1)
 }
 
 string scalar `NWdef'::is_temporal(){
-	if (istemporal == 1) return("true")
+	if (ext == NULL) return("false")
+	if (ext->istemporal == 1) return("true")
 	return("false")
 }
 
 void `NWdef'::set_temporal_type(string scalar t){
-	temporaltype = t
+	make_ext()
+	ext->temporaltype = t
 }
 
 string scalar `NWdef'::get_temporal_type(){
-	return(temporaltype)
+	if (ext == NULL) return("")
+	return(ext->temporaltype)
 }
 
 void `NWdef'::set_timevar(string scalar s){
-	timevar = s
+	make_ext()
+	ext->timevar = s
 }
 
 string scalar `NWdef'::get_timevar(){
-	return(timevar)
+	if (ext == NULL) return("")
+	return(ext->timevar)
 }
 
 void `NWdef'::set_startvar(string scalar s){
-	startvar = s
+	make_ext()
+	ext->startvar = s
 }
 
 string scalar `NWdef'::get_startvar(){
-	return(startvar)
+	if (ext == NULL) return("")
+	return(ext->startvar)
 }
 
 void `NWdef'::set_endvar(string scalar s){
-	endvar = s
+	make_ext()
+	ext->endvar = s
 }
 
 string scalar `NWdef'::get_endvar(){
-	return(endvar)
+	if (ext == NULL) return("")
+	return(ext->endvar)
 }
 
 void `NWdef'::set_eventtimevar(string scalar s){
-	eventtimevar = s
+	make_ext()
+	ext->eventtimevar = s
 }
 
 string scalar `NWdef'::get_eventtimevar(){
-	return(eventtimevar)
+	if (ext == NULL) return("")
+	return(ext->eventtimevar)
 }
 
 void `NWdef'::set_edge_time(real matrix m){
-	edgetime = m
+	make_ext()
+	ext->edgetime = m
 }
 
 pointer(real matrix) `NWdef'::get_edge_time(){
-	return(&edgetime)
+	make_ext()
+	return(&(ext->edgetime))
 }
 
 /*
@@ -11027,41 +11187,52 @@ pointer(real matrix) `NWdef'::get_edge_time(){
 	ego, alter, instead of an n x n matrix (large networks; see build_edge_value_triplets())
 */
 real scalar `NWdef'::get_time_sparse(){
-	return(timesparse == 1)
+	if (ext == NULL) return(0)
+	return(ext->timesparse == 1)
 }
 
 void `NWdef'::set_time_sparse(real scalar d){
-	timesparse = d
+	make_ext()
+	ext->timesparse = d
 }
 
 void `NWdef'::set_edge_interval(real matrix s, real matrix e){
-	edgestart = s
-	edgeend = e
+	make_ext()
+	ext->edgestart = s
+	make_ext()
+	ext->edgeend = e
 }
 
 pointer(real matrix) `NWdef'::get_edge_start(){
-	return(&edgestart)
+	make_ext()
+	return(&(ext->edgestart))
 }
 
 pointer(real matrix) `NWdef'::get_edge_end(){
-	return(&edgeend)
+	make_ext()
+	return(&(ext->edgeend))
 }
 
 void `NWdef'::set_eventlist(real matrix m){
-	eventlist = m
+	make_ext()
+	ext->eventlist = m
 }
 
 pointer(real matrix) `NWdef'::get_eventlist(){
-	return(&eventlist)
+	make_ext()
+	return(&(ext->eventlist))
 }
 
 void `NWdef'::set_nodes_mode1(real scalar m1){
-	nodesmode1 = m1
-	nodesmode2 = get_nodes() - m1
+	make_ext()
+	ext->nodesmode1 = m1
+	make_ext()
+	ext->nodesmode2 = get_nodes() - m1
 }
 
 void `NWdef'::set_nodes_mode2(real scalar m2){
-	nodesmode2 = m2
+	make_ext()
+	ext->nodesmode2 = m2
 }
 
 void `NWdef'::set_modes(string rowvector m){
@@ -12082,7 +12253,8 @@ real matrix `NWdef'::get_indegree(real scalar alpha){
 			idx = colshape(selectindex(k :> 0), 1)
 			if (rows(idx) > 0) s[idx, 1] = panelsum(cweight[edgeid_in, 1], (rowptr_in[idx, 1], rowptr_in[idx :+ 1, 1] :- 1))
 		}
-		else {
+		else if (rows(rowptr_in) == n + 1){
+			// (a directed network without any arc has no index: every indegree is 0)
 			for (i=1; i<=n; i++){
 				if (rowptr_in[i+1] > rowptr_in[i]){
 					k[i,1] = rowptr_in[i+1] - rowptr_in[i]
@@ -12139,12 +12311,12 @@ void `NWdef'::data_sync(){
 	}
 	
 	update_match()
-	newobs = sum(match[,2]:==.) - z
+	newobs = sum(ext->match[,2]:==.) - z
 	
 	N = st_nobs()
 	if (newobs > 0){
 		st_addobs(newobs)
-		newnodename = select(nodes,(match[.,2]:==.)')'
+		newnodename = select(nodes,(ext->match[.,2]:==.)')'
 		st_sstore(((N+1)::(N+newobs)),"`nw_nodename'", newnodename)	
 		update_match()
 	}
@@ -12154,7 +12326,8 @@ void `NWdef'::data_sync(){
 	Update matching between nodes 1,2,3... and cases in the dataset.
 */
 void `NWdef'::update_match(){
-	match = match_xy(nodes',st_sdata(.,"`nw_nodename'"))	
+	make_ext()
+	ext->match = match_xy(nodes',st_sdata(.,"`nw_nodename'"))	
 }
 
 /*
@@ -12345,14 +12518,16 @@ real scalar `NWdef'::get_maximum(){
 	Set network label
 */
 void `NWdef'::set_label(string scalar s){
-	label = s
+	make_ext()
+	ext->label = s
 }
 
 /*
 	Set network caption
 */
 void `NWdef'::set_caption(string scalar s){
-	caption = s
+	make_ext()
+	ext->caption = s
 }
 
 /*
@@ -12393,14 +12568,16 @@ void `NWdef'::set_nodes_from_string(string scalar s){
 	Return network label
 */
 string scalar `NWdef'::get_label(){
-	return(label)
+	if (ext == NULL) return("")
+	return(ext->label)
 }
 
 /*
 	Return network caption
 */
 string scalar `NWdef'::get_caption(){
-	return(caption)
+	if (ext == NULL) return("")
+	return(ext->caption)
 }
 
 /*
@@ -13171,8 +13348,10 @@ void `NWdef'::add_node(string scalar s, | string scalar mode) {
 */
 void `NWdef'::zap() {
 	name = ""
-	label = ""
-	caption = ""
+	if (ext != NULL) {
+		ext->label = ""
+		ext->caption = ""
+	}
 	nodes = J(0, 0, "")
 	modes = J(0, 0, "")
 	edge  = J(0, 0, 0)
@@ -13196,7 +13375,7 @@ void `NWdef'::dumper(string scalar prefix) {
 	
 	// label
 	printf(prefix)
-	printf("label: %s\n", label)
+	printf("label: %s\n", get_label())
 
 	// isdirect
 	if(isdirect) {
@@ -13450,13 +13629,9 @@ void `NWsdef'::make_current_from_name(string scalar s){
 	Get string with list of all networks
 */
 string scalar `NWsdef'::get_names(){
-	real scalar i
-	string scalar s
-
-	for(i = 1; i<=get_number(); i++){
-		s = s + " " + names[i]
-	}
-	return(s)
+	// " name1 name2 ..." (with the leading blank every caller expects); invtokens() instead of one concatenation per network
+	if (cols(names) == 0) return("")
+	return(" " + invtokens(names))
 }
 
 /* 
@@ -13815,6 +13990,31 @@ void nwf_nwname_plain(string scalar netname, string scalar sid)
 	nwf_nwname_ret(id)
 }
 
+// nwunab/_nwsyntax: the first word of list that is certainly not a network, else "". Every word before it is the exact name of a
+// stored network; the word is a plain Stata name (no wildcard, range or _all) of which no stored network name begins with it, so
+// unab on the network names would say "not found" (r(111)) and nothing else. "" means: unknown, take the general route (unab).
+string scalar nwf_unab_miss(string scalar list)
+{
+	pointer(class `NWs' scalar) scalar p
+	string rowvector t
+	real scalar i, n
+
+	p = findexternal("__nw")
+	if (p == NULL) return("")
+	if (eltype(*p) != "class") return("")
+	if (cols(p->nws.names) == 0) return("")
+	t = tokens(list)
+	for (i = 1; i <= cols(t); i++) {
+		if (anyof(p->nws.names, t[i])) continue
+		if (strpos(t[i], "*") | strpos(t[i], "?") | strpos(t[i], "~") | strpos(t[i], "-") | strpos(t[i], "$")) return("")
+		if (t[i] == "_all" | !st_isname(t[i])) return("")
+		n = strlen(t[i])
+		if (any(substr(p->nws.names, 1, n) :== t[i])) return("")
+		return(t[i])
+	}
+	return("")
+}
+
 // _nwsyntax.ado, named network: r(id) from the name; when found, also the locals of nwf_syntax_info() (local __nwsx_info is then 1)
 void nwf_syntax_named(string scalar name, | real scalar setlist)
 {
@@ -13824,6 +14024,10 @@ void nwf_syntax_named(string scalar name, | real scalar setlist)
 	p = findexternal("__nw")
 	id = first_index_match(p->nws.names, name)
 	st_numscalar("r(id)", id)
+	if (id == 0) {
+		// local __nwsx_miss is 1 when nwunab would certainly say "not found" (see nwf_unab_miss()): _nwsyntax then stops at once
+		st_local("__nwsx_miss", strofreal(nwf_unab_miss(name) != ""))
+	}
 	if (id > 0) {
 		// the r() values nwunab leaves behind for a single exact name (commands read r(netlist) and r(networks) after _nwsyntax)
 		if (setlist == 1) {
@@ -13944,6 +14148,143 @@ void nwf_create_finish(real scalar id, real scalar valmode, real scalar align, s
 	if (valmode == 2) n->set_valued(0)
 	if (align) nw_align_to_rows(n, nodenamevar, p->nws.pdefs)
 	nw_align_to_networks(n, p->nws.pdefs, nodenamevar)
+}
+
+// nwset.ado, nwset, mat(M) name(N) [undirected] [selfloop] [valued|unvalued] [replace] with default node labels: the whole
+// registration in ONE statement (nwf_nwset_mat() followed by the symmetrisation of an undirected network and nwf_create_finish()).
+// Returns 0 when the network was registered and finished (local id is its index);
+//   6 when it was registered but must be symmetrised by nwsym (the data hold variables named like its nodes, which nwsym
+//     rewrites): the caller runs  nwsym <name>  and then nwf_create_finish(id, valmode, 1, nodenamevar);
+// anything else means that NOTHING has been changed and the caller takes the general route: 9 no registry, 1 matrix not square or
+// empty, 2 name in use (and no replace), 3 labels not unique, 4 replace of the only stored network.
+// valmode: 0 as given by the data (check_valued), 1 valued(), 2 unvalued().
+real scalar nwf_nwset_mat_all(real matrix m, string scalar name, string scalar prefix, real scalar directed, real scalar selfloop, string scalar nodenamevar, real scalar replace, real scalar valmode)
+{
+	pointer(class `NWs' scalar) scalar p
+	pointer(class `NWdef' scalar) scalar n
+	pointer(class `NWdef' scalar) rowvector others
+	string rowvector lab
+	real matrix edge
+	real scalar k, id, inuse, hasvars
+
+	p = findexternal("__nw")
+	if (p == NULL) return(9)
+	if (eltype(*p) != "class") return(9)
+	k = rows(m)
+	if (k != cols(m) | k == 0) return(1)
+	inuse = 0
+	if (rows(p->nws.names) > 0) {
+		inuse = (first_index_match(p->nws.names, name) > 0)
+	}
+	if (inuse & !replace) return(2)
+	if (inuse & cols(p->nws.names) == 1) return(4)
+	nw_assert_netname(name)
+	lab = (J(k, 1, prefix) + get_node_suffix(k))'
+	// with replace, the network about to be replaced does not count
+	if (inuse) others = select(p->nws.pdefs, p->nws.names :!= name)
+	else others = p->nws.pdefs
+	lab = nw_rowlabels_or(lab, nodenamevar, others)
+	if (cols(lab) != rows(uniqrows(vec(lab)))) return(3)
+	edge = m
+	if (inuse) p->nws.drop(name)
+	st_rclear()
+	st_numscalar("r(networks)", p->nws.get_number())
+	st_global("r(names)", p->nws.get_names())
+	p->nws.add(name)
+	id = cols(p->nws.pdefs)
+	st_local("id", strofreal(id))
+	n = p->nws.pdefs[id]
+	n->create_by_name_sparse(lab)
+	n->set_name(name)
+	n->set_edge_take(edge)
+	n->set_directed(directed)
+	n->set_selfloop(selfloop)
+	// replace: the general route ends with the r() values of _nwsyntax <name> (the quick route of a new name never did)
+	if (inuse) {
+		st_numscalar("r(id)", id)
+		st_global("r(netlist)", name)
+		st_global("r(networks)", "1")
+	}
+	if (!directed) {
+		hasvars = (cols(n->get_nodesvar()) > 0 ? all(_st_varindex(n->get_nodesvar()) :!= .) : 0)
+		if (hasvars) return(6)
+		n->symmetrize("max")
+	}
+	nwf_create_finish(id, valmode, 1, nodenamevar)
+	return(0)
+}
+
+// Bulk create: registers k networks that have the same properties in ONE statement, for loops that store many networks (simulation
+// draws, permutations, generators with a number of draws). edges[j] points to the n x n matrix of network j (copied: the caller's
+// matrices are not changed; each j needs a pointer of its own, &(expression), never &x of one variable), names[j] is its name, the node labels
+// are prefix + 1..n (or the row labels of the data, as nwset, mat() does).
+// Each network ends up exactly as after  nwset, mat(M) name(N) [undirected] [selfloop] [valued|unvalued]  (symmetrised by max when
+// undirected). Not done here, left to the caller as after nwset: the note of  _nwdatasync, declare  (once for the batch, on the last
+// name) and  nwload  (variables of the nodes). All names and matrices are checked before the first network is registered.
+// Returns 0 when all are registered (local id is the index of the last one), else NOTHING has been changed: 9 no registry,
+// 1 an edge matrix is not square or empty or sizes differ from names, 2 a name is in use or repeated, 3 labels not unique.
+real scalar nwf_create_many(string rowvector names, pointer(real matrix) rowvector edges, string scalar prefix, real scalar directed, real scalar selfloop, string scalar nodenamevar, real scalar valmode)
+{
+	pointer(class `NWs' scalar) scalar p
+	pointer(class `NWdef' scalar) scalar n
+	string rowvector lab
+	real scalar j, k, id, kk
+
+	p = findexternal("__nw")
+	if (p == NULL) return(9)
+	if (eltype(*p) != "class") return(9)
+	k = cols(names)
+	if (k == 0 | cols(edges) != k) return(1)
+	if (cols(uniqrows(names')') != k) return(2)
+	for (j = 1; j <= k; j++) {
+		kk = rows(*edges[j])
+		if (kk != cols(*edges[j]) | kk == 0) return(1)
+		if (rows(p->nws.names) > 0) {
+			if (first_index_match(p->nws.names, names[j]) > 0) return(2)
+		}
+		nw_assert_netname(names[j])
+	}
+	for (j = 1; j <= k; j++) {
+		kk = rows(*edges[j])
+		lab = (J(kk, 1, prefix) + get_node_suffix(kk))'
+		lab = nw_rowlabels_or(lab, nodenamevar, p->nws.pdefs)
+		if (cols(lab) != rows(uniqrows(vec(lab)))) return(3)
+	}
+	for (j = 1; j <= k; j++) {
+		kk = rows(*edges[j])
+		lab = (J(kk, 1, prefix) + get_node_suffix(kk))'
+		lab = nw_rowlabels_or(lab, nodenamevar, p->nws.pdefs)
+		st_rclear()
+		st_numscalar("r(networks)", p->nws.get_number())
+		st_global("r(names)", p->nws.get_names())
+		p->nws.add(names[j])
+		id = cols(p->nws.pdefs)
+		n = p->nws.pdefs[id]
+		n->create_by_name_sparse(lab)
+		n->set_name(names[j])
+		n->set_edge(*edges[j])
+		n->set_directed(directed)
+		n->set_selfloop(selfloop)
+		if (!directed) n->symmetrize("max")
+		nwf_create_finish(id, valmode, 1, nodenamevar)
+	}
+	st_local("id", strofreal(id))
+	return(0)
+}
+
+// The same for k matrices of one size stacked on top of each other (the j-th is rows (j-1)*n+1 .. j*n of M): the usual shape of the
+// draws of a Mata loop. Returns what nwf_create_many() returns (and 1 when the rows of M are not k times its columns).
+real scalar nwf_create_many_stacked(string rowvector names, real matrix M, string scalar prefix, real scalar directed, real scalar selfloop, string scalar nodenamevar, real scalar valmode)
+{
+	pointer(real matrix) rowvector pm
+	real scalar j, k, nn
+
+	k = cols(names)
+	nn = cols(M)
+	if (k == 0 | nn == 0 | rows(M) != k * nn) return(1)
+	pm = J(1, k, NULL)
+	for (j = 1; j <= k; j++) pm[j] = &(M[((j - 1) * nn + 1)::(j * nn), .])
+	return(nwf_create_many(names, pm, prefix, directed, selfloop, nodenamevar, valmode))
 }
 end
 
