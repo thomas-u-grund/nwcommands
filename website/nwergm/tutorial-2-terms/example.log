@@ -2,7 +2,7 @@
 . * Requires the core nwcommands and the package nwergm.
 . 
 . nwergm version
-nwergm version 1.18.3, 08dec2026
+nwergm version 1.19.0, 08dec2026
   core package nwcommands : installed (development copy, no distribution date)
   native plugin           : .../nwergm/lib/plugins/macos/ergm_mcmc_macos.plugin (ships with the package, no separate version number)
   compared with           : R ergm 4.12.0

@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 3.52.2  08dec2026}{...}
+{* *! version 3.52.3  08dec2026}{...}
 
 {phang}
 {help nwcommands:NW-1 intro} {hline 2} Introduction and concepts
@@ -268,4 +268,4 @@ These limits do not cover every shape of network; the help file of a command is 
 See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
 
 {hline}
-{pstd}{it:nwcommands version 3.52.2, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.52.3, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

@@ -6,6 +6,12 @@ versions follow [Semantic Versioning](https://semver.org/). The model families h
 
 ## [Unreleased]
 
+## [3.52.3] - 2026-12-08
+
+### Changed
+
+- Documentation only: the nwergm tutorials, the terms page and the R translation table present one `structural()` termlist as the recommended syntax (nwergm 1.19.0), with a table of every term in both forms. No command changed.
+
 ## [3.52.2] - 2026-12-08
 
 ### Fixed
