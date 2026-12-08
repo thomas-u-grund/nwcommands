@@ -13,18 +13,18 @@ save `nodes'
 nwset, mat(Am) undirected name(flomiss)
 use `nodes', clear
 
-nwergm flomarriage, structural(edges nodecov(wealth))
-nwergm flomiss, structural(edges nodecov(wealth))
+nwergm flomarriage, edges nodecov(wealth)
+nwergm flomiss, edges nodecov(wealth)
 display "missing dyads: " e(nmissing) "   informative dyads: " e(N)
-nwergm flomiss, structural(edges nodecov(wealth) gwesp(decay=0.5 fixed)) seed(1)
+nwergm flomiss, edges nodecov(wealth) gwesp(0.5) seed(1)
 display "missing dyads: " e(nmissing) "   informative dyads: " e(N)
 
 * ---- comparing models for the Lazega friendship network
 nwwebuse lazega, nwclear
 encode practice, generate(prac)
-nwergm lazega_fr, mutual structural(edges nodematch(prac)) seed(1)
+nwergm lazega_fr, edges mutual nodematch(prac) seed(1)
 estimates store m1
-nwergm lazega_fr, mutual structural(edges nodematch(prac) gwesp(decay=0.5 fixed)) seed(1)
+nwergm lazega_fr, edges mutual nodematch(prac) gwesp(0.5) seed(1)
 estimates store m2
 estat ic
 estimates stats m1 m2

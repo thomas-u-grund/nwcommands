@@ -18,8 +18,6 @@ network (71 lawyers). Run with `nwergm` 1.19.0 and core 3.52.3; the script and l
 [example.do](example.do) and [example.log](example.log). Output is shortened to the coefficient
 table and the log-likelihood line; `...` marks what is left out.
 
-**Syntax.** The models are written with one `structural()` termlist, as in [Tutorial 2](../tutorial-2-terms/), with `mutual` kept as an option. The older option forms (`nodematch(prac)`, `gwesp(0.5)`, ...) still work and give the same fit; [Terms](../terms/) lists every term in both forms.
-
 ## Missing dyads
 
 In survey data a tie can be missing for two quite different reasons: it was not there, or it was not
@@ -45,7 +43,7 @@ a new network `flomiss` from it.
 The complete network first, and then the one with the missing dyads:
 
 ```stata
-. nwergm flomarriage, structural(edges nodecov(wealth))
+. nwergm flomarriage, edges nodecov(wealth)
 ...
 --------------------------------------------------------------------------------
    flomarriage | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
@@ -58,13 +56,13 @@ Log-likelihood:   -51.5543 (df = 2)   AIC:     107.1   BIC:     112.7
 ```
 
 ```stata
-. nwergm flomiss, structural(edges nodecov(wealth))
+. nwergm flomiss, edges nodecov(wealth)
 Note: network flomiss has 3 missing dyad(s); they are left out of the likelihood, as in ergm.
 ...
 ```
 
 ```stata
-. nwergm flomiss, structural(edges nodecov(wealth))
+. nwergm flomiss, edges nodecov(wealth)
 ...
 --------------------------------------------------------------------------------
        flomiss | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
@@ -87,7 +85,7 @@ and the estimates move a little (wealth effect 0.0112 against 0.0105 with the co
 with a dependence term is fitted with the missing-data MCMLE:
 
 ```stata
-. nwergm flomiss, structural(edges nodecov(wealth) gwesp(decay=0.5 fixed)) seed(1)
+. nwergm flomiss, edges nodecov(wealth) gwesp(0.5) seed(1)
 ...
 --------------------------------------------------------------------------------
        flomiss | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
@@ -119,7 +117,7 @@ nested specifications.
 ```
 
 ```stata
-. nwergm lazega_fr, mutual structural(edges nodematch(prac)) seed(1)
+. nwergm lazega_fr, edges mutual nodematch(prac) seed(1)
 ...
 --------------------------------------------------------------------------------
      lazega_fr | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
@@ -135,7 +133,7 @@ Log-likelihood: -1702.2144 (df = 3)   AIC:    3410.4   BIC:    3430.0
 ```
 
 ```stata
-. nwergm lazega_fr, mutual structural(edges nodematch(prac) gwesp(decay=0.5 fixed)) seed(1)
+. nwergm lazega_fr, edges mutual nodematch(prac) gwesp(0.5) seed(1)
 ...
 --------------------------------------------------------------------------------
      lazega_fr | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]

@@ -8,7 +8,7 @@ versions follow [Semantic Versioning](https://semver.org/). The model families h
 
 ### Changed
 
-- Documentation only: nwergm tutorials 3, 4 and 5 use one `structural()` termlist (nwergm 1.19.0); their example logs are regenerated with 1.19.0 (coefficients unchanged; Monte Carlo standard errors of the log-likelihood and the exact log-likelihood in tutorial 4 follow 1.19.0).
+- Documentation only: the nwergm tutorials, the terms page and the R translation table write every term as a plain option (nwergm 1.19.0); the terms page lists every term in its option form; example logs regenerated with 1.19.0 (coefficients unchanged; Monte Carlo standard errors of the log-likelihood and the exact log-likelihood of mutual-only models follow 1.19.0).
 
 ## [3.52.3] - 2026-12-08
 

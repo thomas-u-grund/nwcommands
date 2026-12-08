@@ -17,14 +17,14 @@
 . tempfile nodes
 
 . save `nodes'
-file /var/folders/hx/2zp2k5ps2y7d_6hx015fcr1h0000gn/T//S_42405.000001 saved as .dta format
+file /var/folders/hx/2zp2k5ps2y7d_6hx015fcr1h0000gn/T//S_43757.000001 saved as .dta format
 
 . nwset, mat(Am) undirected name(flomiss)
 
 . use `nodes', clear
 
 .
-. nwergm flomarriage, structural(edges nodecov(wealth))
+. nwergm flomarriage, edges nodecov(wealth)
 
 Exponential-family random graph model
 
@@ -48,7 +48,7 @@ Maximum pseudolikelihood estimate; this is the maximum likelihood estimate only 
 
 Log-likelihood:   -51.5543 (df = 2)   AIC:     107.1   BIC:     112.7
 
-. nwergm flomiss, structural(edges nodecov(wealth))
+. nwergm flomiss, edges nodecov(wealth)
 Note: network flomiss has 3 missing dyad(s); they are left out of the likelihood, as in ergm.
 
 Exponential-family random graph model
@@ -76,7 +76,7 @@ Log-likelihood:   -49.1649 (df = 2)   AIC:     102.3   BIC:     107.9
 . display "missing dyads: " e(nmissing) "   informative dyads: " e(N)
 missing dyads: 3   informative dyads: 117
 
-. nwergm flomiss, structural(edges nodecov(wealth) gwesp(decay=0.5 fixed)) seed(1)
+. nwergm flomiss, edges nodecov(wealth) gwesp(0.5) seed(1)
 Note: network flomiss has 3 missing dyad(s); they are left out of the likelihood, as in ergm.
 
 Exponential-family random graph model
@@ -114,7 +114,7 @@ missing dyads: 3   informative dyads: 117
 
 . encode practice, generate(prac)
 
-. nwergm lazega_fr, mutual structural(edges nodematch(prac)) seed(1)
+. nwergm lazega_fr, edges mutual nodematch(prac) seed(1)
 
 Exponential-family random graph model
 
@@ -144,7 +144,7 @@ Log-likelihood: -1702.2144 (df = 3)   AIC:    3410.4   BIC:    3430.0
 
 . estimates store m1
 
-. nwergm lazega_fr, mutual structural(edges nodematch(prac) gwesp(decay=0.5 fixed)) seed(1)
+. nwergm lazega_fr, edges mutual nodematch(prac) gwesp(0.5) seed(1)
 
 Exponential-family random graph model
 

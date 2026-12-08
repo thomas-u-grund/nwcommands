@@ -20,8 +20,6 @@ network (undirected, 43 workers), both shipped with `nwcommands`. Run with `nwer
 the script and log are in [example.do](example.do) and [example.log](example.log). The output of
 `estat mcmcdiag` and `estat gof` is long, so only the first tables are shown here.
 
-**Syntax.** The models are written with one `structural()` termlist, as in [Tutorial 2](../tutorial-2-terms/), with `mutual` kept as an option. The older option forms (`nodematch(prac)`, `gwesp(0.5)`, ...) still work and give the same fit; [Terms](../terms/) lists every term in both forms.
-
 {% include video.html key="ergm2" %}
 
 ## A fit with a short interval between the draws
@@ -41,7 +39,7 @@ a good example of a chain that mixes badly. The second fit uses the 1.3.0 defaul
 ```
 
 ```stata
-. nwergm lazega_fr, mutual structural(edges nodematch(prac) nodeicov(seniority) gwesp(decay=0.5 fixed)) seed(1) mcmcinterval(50) mcmcburnin(3000) mcmleeffectivesize(0)
+. nwergm lazega_fr, edges mutual nodematch(prac) nodeicov(seniority) gwesp(0.5) seed(1) mcmcinterval(50) mcmcburnin(3000) mcmleeffectivesize(0)
 ...
 ------------------------------------------------------------------------------------
          lazega_fr | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
@@ -108,7 +106,7 @@ R's interval and burn-in, and a sample that is extended until its effective samp
 `mcmcsamplesize()` sets the base number of draws and `mcmleiterations()` the maximum number of MCMLE iterations.
 
 ```stata
-. nwergm lazega_fr, mutual structural(edges nodematch(prac) nodeicov(seniority) gwesp(decay=0.5 fixed)) seed(1)
+. nwergm lazega_fr, edges mutual nodematch(prac) nodeicov(seniority) gwesp(0.5) seed(1)
 ...
 ------------------------------------------------------------------------------------
          lazega_fr | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
@@ -212,7 +210,7 @@ Triangle counts are a classic trap. `triangle` is the plain number of triangles;
 fall into a degenerate region where the simulated networks are almost empty or almost complete.
 
 ```stata
-. capture noisily nwergm kapferer_t2, structural(edges triangle) seed(1) mcmcsamplesize(1000)
+. capture noisily nwergm kapferer_t2, edges triangle seed(1) mcmcsamplesize(1000)
 Warning: MCMLE iter 2 - statistic(s) at column(s) 1 2
 not varying this iteration - this may indicate an extreme point or dead-end configuration.
 Unconstrained MCMC sampling did not mix at all. Optimization cannot continue.
@@ -223,7 +221,7 @@ signal: do not make the settings longer, change the specification. The geometric
 `gwesp()` was designed to avoid this behavior:
 
 ```stata
-. nwergm kapferer_t2, structural(edges gwesp(decay=0.5 fixed)) seed(1)
+. nwergm kapferer_t2, edges gwesp(0.5) seed(1)
 ...
 ------------------------------------------------------------------------------
  kapferer_t2 | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
