@@ -7,22 +7,21 @@ description: "Restrict the sample space with constraints(), model two-mode (bipa
 
 # Tutorial 5: Constraints, two-mode networks and operators
 
-> **Display of the tables.** The coefficient tables on this page were produced before `nwergm` 1.8.0. From 1.8.0 on, a table prints the full term names and leaves out the confidence-interval columns when `linesize` is below 100; the option `ci` brings the intervals back (the names are then cut as before), and `noci` leaves them out. The numbers are the same.
-
-
 **Goal.** Three tools beyond the basic model: **constraints** that restrict the networks the model is
 defined on, **two-mode** terms for networks between two kinds of nodes (people and clubs), and
 **operators** that evaluate terms on a derived network.
 
 * Builds on [Tutorial 2](../tutorial-2-terms/) to [Tutorial 4](../tutorial-4-missing-comparing/).
 * Needs the core `nwcommands` and `nwergm` (see [Install](../install/)).
-* **The operators in the last section need `nwergm` 1.1.0 or later.** The other sections work with 1.0.1 as well.
+* **The operators in the last section need `nwergm` 1.1.0 or later.** The `structural()` syntax used on this page needs `nwergm` 1.19.0; the older option forms work with 1.0.1.
 
 **Data.** The Florentine marriage network and the Lazega friendship network (both shipped with
 `nwcommands`), and a small two-mode network of 30 people and 12 clubs that is **simulated** in the
-script (so that you can recreate it exactly; it is not a real data set). Run with `nwergm` 1.6.0 and the core 3.22.0; the
+script (so that you can recreate it exactly; it is not a real data set). Run with `nwergm` 1.19.0 and the core 3.52.3; the
 script and log are in [example.do](example.do) and [example.log](example.log).
 Output is shortened to the coefficient table and the log-likelihood line.
+
+**Syntax.** The models are written with one `structural()` termlist, as in [Tutorial 2](../tutorial-2-terms/), with `mutual` kept as an option. The two-mode terms (`bgwdegree2()` and the other terms that name a mode) and the operators are options of `nwergm`, so the model with `bgwdegree2()` is written as options, and `operators()` follows `structural()`. The older option forms (`nodematch(prac)`, `gwesp(0.5)`, ...) still work and give the same fit; [Terms](../terms/) lists every term in both forms.
 
 ## Constraints
 
@@ -35,7 +34,7 @@ parameter drops out. Compare the unconstrained and the constrained fit:
 ```
 
 ```stata
-. nwergm flomarriage, edges nodecov(wealth) gwesp(0.5) seed(1)
+. nwergm flomarriage, structural(edges nodecov(wealth) gwesp(decay=0.5 fixed)) seed(1)
 ...
 --------------------------------------------------------------------------------
    flomarriage | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
@@ -52,7 +51,7 @@ Monte Carlo standard error of the log-likelihood:  .00088
 ```
 
 ```stata
-. nwergm flomarriage, edges nodecov(wealth) gwesp(0.5) constraints(edges) seed(1)
+. nwergm flomarriage, structural(edges nodecov(wealth) gwesp(decay=0.5 fixed)) constraints(edges) seed(1)
 ...
 --------------------------------------------------------------------------------
    flomarriage | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
@@ -113,7 +112,7 @@ Terms that name a mode follow R's `b1`/`b2` terms, with the digit moved to the e
 combination of the person's and the club's level; the first cell (1,1) is the reference.
 
 ```stata
-. nwergm clubs, edges nodemix(kind)
+. nwergm clubs, structural(edges nodemix(kind))
 ...
 ----------------------------------------------------------------------------------
            clubs | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
@@ -171,7 +170,7 @@ a club. `edges` and `triangle` of the projection ask whether people who belong t
 unusually often connected, over and above the model for the two-mode ties.
 
 ```stata
-. nwergm clubs, edges nodemix(kind) operators(Proj1(edges triangle)) seed(1)
+. nwergm clubs, structural(edges nodemix(kind)) operators(Proj1(edges triangle)) seed(1)
 ...
 ----------------------------------------------------------------------------------
            clubs | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
@@ -198,7 +197,7 @@ With `rule(strong)`, two lawyers are tied if the friendship is reciprocated, so 
 counts triangles among mutual friendships:
 
 ```stata
-. nwergm lazega_fr, edges mutual nodematch(prac) operators(Symmetrize(triangle, rule(strong))) seed(1)
+. nwergm lazega_fr, mutual structural(edges nodematch(prac)) operators(Symmetrize(triangle, rule(strong))) seed(1)
 ...
 ---------------------------------------------------------------------------------------------
                   lazega_fr | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]

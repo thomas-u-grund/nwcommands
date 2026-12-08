@@ -1,14 +1,14 @@
 . * nwergm tutorial 3: MCMC diagnostics and goodness of fit
 . * Requires the core nwcommands and the package nwergm.
-. 
+.
 . nwwebuse lazega, nwclear
 
 . encode practice, generate(prac)
 
-. 
+.
 . * a fixed-size sample with a short interval between draws (the fits of nwergm up to 1.2): a chain that mixes badly
-. nwergm lazega_fr, edges mutual nodematch(prac) nodeicov(seniority) gwesp(0.5) seed(1) mcmcinterval(50) mcmcburnin(3000)
->  mcmleeffectivesize(0)
+. nwergm lazega_fr, mutual structural(edges nodematch(prac) nodeicov(seniority) gwesp(decay=0.5 fixed)) seed(1) mcmcinterval(50) m
+> cmcburnin(3000) mcmleeffectivesize(0)
 
 Exponential-family random graph model
 
@@ -36,7 +36,7 @@ Evaluating log-likelihood at the estimate (bridge sampling with 16 bridges) ...
          Residual Deviance:    3335.1  on 4965 degrees of freedom
 
 Log-likelihood: -1667.5558 (df = 5)   AIC:    3345.1   BIC:    3377.7
-Monte Carlo standard error of the log-likelihood:  .03905
+Monte Carlo standard error of the log-likelihood:  .35966
 
 . estat mcmcdiag
 
@@ -55,13 +55,13 @@ nodeicov_seniority |  19186.31   1434.38     0.989      17.5      1.77
          gwesp_0.5 |    568.80     73.55     0.988      20.0      1.36
 ------------------------------------------------------------------------
 
-The convergence test of MCMLE was satisfied after 1 iteration. This is necessary but not sufficient for convergence;
-option plot draws the trace plots.
+The convergence test of MCMLE was satisfied after 1 iteration. This is necessary but not sufficient for convergence; option plot
+draws the trace plots.
 If the ESS is low, raise mcmleeffectivesize(); after mcmleeffectivesize(0), raise mcmcsamplesize() or mcmcinterval().
 
-. 
+.
 . * the defaults of nwergm 1.3 (R's interval and burn-in, adaptive sample size)
-. nwergm lazega_fr, edges mutual nodematch(prac) nodeicov(seniority) gwesp(0.5) seed(1)
+. nwergm lazega_fr, mutual structural(edges nodematch(prac) nodeicov(seniority) gwesp(decay=0.5 fixed)) seed(1)
 
 Exponential-family random graph model
 
@@ -89,7 +89,7 @@ Evaluating log-likelihood at the estimate (bridge sampling with 16 bridges) ...
          Residual Deviance:    3335.1  on 4965 degrees of freedom
 
 Log-likelihood: -1667.5431 (df = 5)   AIC:    3345.1   BIC:    3377.6
-Monte Carlo standard error of the log-likelihood:  .16479
+Monte Carlo standard error of the log-likelihood:  .31731
 
 . estat mcmcdiag
 
@@ -109,11 +109,11 @@ nodeicov_seniority |  19563.64   1467.93     0.439     232.1      0.14
 ------------------------------------------------------------------------
 The adaptive sampler raised the interval from 1,024 to 4,096.
 
-The convergence test of MCMLE was satisfied after 6 iterations. This is necessary but not sufficient for convergence;
-option plot draws the trace plots.
+The convergence test of MCMLE was satisfied after 6 iterations. This is necessary but not sufficient for convergence; option
+plot draws the trace plots.
 If the ESS is low, raise mcmleeffectivesize(); after mcmleeffectivesize(0), raise mcmcsamplesize() or mcmcinterval().
 
-. 
+.
 . * goodness of fit
 . estat gof, nsim(50) seed(2)
 
@@ -217,11 +217,11 @@ Goodness of fit: edgewise shared partner (50 simulated networks)
           10 |         0         0      0.02         1        1.00
 ------------------------------------------------------------------
 
-. 
+.
 . * a model that cannot be fitted: triangles in the Kapferer tailor shop network
 . nwwebuse kapferer, nwclear
 
-. capture noisily nwergm kapferer_t2, edges triangle seed(1) mcmcsamplesize(1000)
+. capture noisily nwergm kapferer_t2, structural(edges triangle) seed(1) mcmcsamplesize(1000)
 Warning: MCMLE iter 2 - statistic(s) at column(s) 1 2
 not varying this iteration - this may indicate an extreme point or dead-end configuration.
 Unconstrained MCMC sampling did not mix at all. Optimization cannot continue.
@@ -229,9 +229,9 @@ Unconstrained MCMC sampling did not mix at all. Optimization cannot continue.
 . display "return code: " _rc
 return code: 498
 
-. 
+.
 . * the geometrically weighted version
-. nwergm kapferer_t2, edges gwesp(0.5) seed(1)
+. nwergm kapferer_t2, structural(edges gwesp(decay=0.5 fixed)) seed(1)
 
 Exponential-family random graph model
 
@@ -256,7 +256,7 @@ Evaluating log-likelihood at the estimate (bridge sampling with 16 bridges) ...
          Residual Deviance:     858.0  on 901 degrees of freedom
 
 Log-likelihood:  -429.0194 (df = 2)   AIC:     862.0   BIC:     871.7
-Monte Carlo standard error of the log-likelihood:  .11996
+Monte Carlo standard error of the log-likelihood:  .26288
 
 . estat gof, nsim(50) seed(2)
 

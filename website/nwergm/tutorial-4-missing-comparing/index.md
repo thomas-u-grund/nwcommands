@@ -7,9 +7,6 @@ description: "Fit an ERGM to a network with missing dyads, compare models with A
 
 # Tutorial 4: Missing data and comparing models
 
-> **Display of the tables.** The coefficient tables on this page were produced before `nwergm` 1.8.0. From 1.8.0 on, a table prints the full term names and leaves out the confidence-interval columns when `linesize` is below 100; the option `ci` brings the intervals back (the names are then cut as before), and `noci` leaves them out. The numbers are the same.
-
-
 **Goal.** Fit a model when some dyads were not observed, and choose between models with `estat ic`,
 `estimates stats` and `lrtest`. At the end, `predict` gives the probability of each tie under the model.
 
@@ -17,9 +14,11 @@ description: "Fit an ERGM to a network with missing dyads, compare models with A
 * Needs the core `nwcommands` and `nwergm` (see [Install](../install/)).
 
 **Data.** The Florentine marriage network (16 families, with `wealth`) and the Lazega friendship
-network (71 lawyers). Run with `nwergm` 1.6.0 and core 3.22.0; the script and log are in
+network (71 lawyers). Run with `nwergm` 1.19.0 and core 3.52.3; the script and log are in
 [example.do](example.do) and [example.log](example.log). Output is shortened to the coefficient
 table and the log-likelihood line; `...` marks what is left out.
+
+**Syntax.** The models are written with one `structural()` termlist, as in [Tutorial 2](../tutorial-2-terms/), with `mutual` kept as an option. The older option forms (`nodematch(prac)`, `gwesp(0.5)`, ...) still work and give the same fit; [Terms](../terms/) lists every term in both forms.
 
 ## Missing dyads
 
@@ -46,7 +45,7 @@ a new network `flomiss` from it.
 The complete network first, and then the one with the missing dyads:
 
 ```stata
-. nwergm flomarriage, edges nodecov(wealth)
+. nwergm flomarriage, structural(edges nodecov(wealth))
 ...
 --------------------------------------------------------------------------------
    flomarriage | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
@@ -59,13 +58,13 @@ Log-likelihood:   -51.5543 (df = 2)   AIC:     107.1   BIC:     112.7
 ```
 
 ```stata
-. nwergm flomiss, edges nodecov(wealth)
+. nwergm flomiss, structural(edges nodecov(wealth))
 Note: network flomiss has 3 missing dyad(s); they are left out of the likelihood, as in ergm.
 ...
 ```
 
 ```stata
-. nwergm flomiss, edges nodecov(wealth)
+. nwergm flomiss, structural(edges nodecov(wealth))
 ...
 --------------------------------------------------------------------------------
        flomiss | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
@@ -88,7 +87,7 @@ and the estimates move a little (wealth effect 0.0112 against 0.0105 with the co
 with a dependence term is fitted with the missing-data MCMLE:
 
 ```stata
-. nwergm flomiss, edges nodecov(wealth) gwesp(0.5) seed(1)
+. nwergm flomiss, structural(edges nodecov(wealth) gwesp(decay=0.5 fixed)) seed(1)
 ...
 --------------------------------------------------------------------------------
        flomiss | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
@@ -120,7 +119,7 @@ nested specifications.
 ```
 
 ```stata
-. nwergm lazega_fr, edges mutual nodematch(prac) seed(1)
+. nwergm lazega_fr, mutual structural(edges nodematch(prac)) seed(1)
 ...
 --------------------------------------------------------------------------------
      lazega_fr | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
@@ -136,7 +135,7 @@ Log-likelihood: -1702.2144 (df = 3)   AIC:    3410.4   BIC:    3430.0
 ```
 
 ```stata
-. nwergm lazega_fr, edges mutual nodematch(prac) gwesp(0.5) seed(1)
+. nwergm lazega_fr, mutual structural(edges nodematch(prac) gwesp(decay=0.5 fixed)) seed(1)
 ...
 --------------------------------------------------------------------------------
      lazega_fr | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]

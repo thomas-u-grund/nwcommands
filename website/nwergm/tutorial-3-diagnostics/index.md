@@ -7,9 +7,6 @@ description: "Check a Monte Carlo ERGM fit with estat mcmcdiag, judge it with es
 
 # Tutorial 3: Diagnostics and goodness of fit
 
-> **Display of the tables.** The coefficient tables on this page were produced before `nwergm` 1.8.0. From 1.8.0 on, a table prints the full term names and leaves out the confidence-interval columns when `linesize` is below 100; the option `ci` brings the intervals back (the names are then cut as before), and `noci` leaves them out. The numbers are the same.
-
-
 **Goal.** Know when a Monte Carlo ERGM fit can be trusted. Two questions need two tools:
 *did the simulation behind the estimates behave?* (`estat mcmcdiag`) and *does the fitted model
 reproduce the network?* (`estat gof`). The page also shows a model that cannot be fitted and what to do about it.
@@ -19,9 +16,11 @@ reproduce the network?* (`estat gof`). The page also shows a model that cannot b
   `estat mcmcdiag`; `estat gof` works for every fit.
 
 **Data.** The Lazega lawyers' friendship network (directed, 71 lawyers) and the Kapferer tailor shop
-network (undirected, 43 workers), both shipped with `nwcommands`. Run with `nwergm` 1.6.0 and core 3.22.0;
+network (undirected, 43 workers), both shipped with `nwcommands`. Run with `nwergm` 1.19.0 and core 3.52.3;
 the script and log are in [example.do](example.do) and [example.log](example.log). The output of
 `estat mcmcdiag` and `estat gof` is long, so only the first tables are shown here.
+
+**Syntax.** The models are written with one `structural()` termlist, as in [Tutorial 2](../tutorial-2-terms/), with `mutual` kept as an option. The older option forms (`nodematch(prac)`, `gwesp(0.5)`, ...) still work and give the same fit; [Terms](../terms/) lists every term in both forms.
 
 {% include video.html key="ergm2" %}
 
@@ -34,7 +33,7 @@ effective sample size reaches 64 (`mcmleeffectivesize()`, default 64). `mcmleeff
 fixed-size samples of earlier versions; `mcmcsamplesize()` is then the number of draws, otherwise it is the base size.
 
 The first fit below asks for the old behaviour explicitly (a short interval and a fixed sample of 3,000 draws), because it is
-a good example of a chain that mixes badly. The second fit uses the 1.3.0 defaults. Both are 1.6.0 output.
+a good example of a chain that mixes badly. The second fit uses the 1.3.0 defaults. Both are 1.19.0 output.
 
 ```stata
 . nwwebuse lazega, nwclear
@@ -42,7 +41,7 @@ a good example of a chain that mixes badly. The second fit uses the 1.3.0 defaul
 ```
 
 ```stata
-. nwergm lazega_fr, edges mutual nodematch(prac) nodeicov(seniority) gwesp(0.5) seed(1) mcmcinterval(50) mcmcburnin(3000) mcmleeffectivesize(0)
+. nwergm lazega_fr, mutual structural(edges nodematch(prac) nodeicov(seniority) gwesp(decay=0.5 fixed)) seed(1) mcmcinterval(50) mcmcburnin(3000) mcmleeffectivesize(0)
 ...
 ------------------------------------------------------------------------------------
          lazega_fr | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
@@ -57,7 +56,7 @@ nodeicov_seniority |  -.0052748   .0020911    -2.52   0.012    -.0093732   -.001
 MCMLE converged after 1 iteration(s).
 ...
 Log-likelihood: -1667.5558 (df = 5)   AIC:    3345.1   BIC:    3377.7
-Monte Carlo standard error of the log-likelihood:  .03905
+Monte Carlo standard error of the log-likelihood:  .35966
 ```
 
 The table looks reasonable, and `nwergm` says that the fit converged after one iteration. That sentence
@@ -109,7 +108,7 @@ R's interval and burn-in, and a sample that is extended until its effective samp
 `mcmcsamplesize()` sets the base number of draws and `mcmleiterations()` the maximum number of MCMLE iterations.
 
 ```stata
-. nwergm lazega_fr, edges mutual nodematch(prac) nodeicov(seniority) gwesp(0.5) seed(1)
+. nwergm lazega_fr, mutual structural(edges nodematch(prac) nodeicov(seniority) gwesp(decay=0.5 fixed)) seed(1)
 ...
 ------------------------------------------------------------------------------------
          lazega_fr | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
@@ -124,7 +123,7 @@ nodeicov_seniority |  -.0044112   .0017983    -2.45   0.014    -.0079358   -.000
 MCMLE converged after 6 iteration(s).
 ...
 Log-likelihood: -1667.5431 (df = 5)   AIC:    3345.1   BIC:    3377.6
-Monte Carlo standard error of the log-likelihood:  .16479
+Monte Carlo standard error of the log-likelihood:  .31731
 ```
 
 ```stata
@@ -213,7 +212,7 @@ Triangle counts are a classic trap. `triangle` is the plain number of triangles;
 fall into a degenerate region where the simulated networks are almost empty or almost complete.
 
 ```stata
-. capture noisily nwergm kapferer_t2, edges triangle seed(1) mcmcsamplesize(1000)
+. capture noisily nwergm kapferer_t2, structural(edges triangle) seed(1) mcmcsamplesize(1000)
 Warning: MCMLE iter 2 - statistic(s) at column(s) 1 2
 not varying this iteration - this may indicate an extreme point or dead-end configuration.
 Unconstrained MCMC sampling did not mix at all. Optimization cannot continue.
@@ -224,7 +223,7 @@ signal: do not make the settings longer, change the specification. The geometric
 `gwesp()` was designed to avoid this behavior:
 
 ```stata
-. nwergm kapferer_t2, edges gwesp(0.5) seed(1)
+. nwergm kapferer_t2, structural(edges gwesp(decay=0.5 fixed)) seed(1)
 ...
 ------------------------------------------------------------------------------
  kapferer_t2 | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
@@ -236,7 +235,7 @@ signal: do not make the settings longer, change the specification. The geometric
 MCMLE converged after 6 iteration(s).
 ...
 Log-likelihood:  -429.0194 (df = 2)   AIC:     862.0   BIC:     871.7
-Monte Carlo standard error of the log-likelihood:  .11996
+Monte Carlo standard error of the log-likelihood:  .26288
 ```
 
 ```stata
