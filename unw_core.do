@@ -12253,7 +12253,8 @@ real matrix `NWdef'::get_indegree(real scalar alpha){
 			idx = colshape(selectindex(k :> 0), 1)
 			if (rows(idx) > 0) s[idx, 1] = panelsum(cweight[edgeid_in, 1], (rowptr_in[idx, 1], rowptr_in[idx :+ 1, 1] :- 1))
 		}
-		else {
+		else if (rows(rowptr_in) == n + 1){
+			// (a directed network without any arc has no index: every indegree is 0)
 			for (i=1; i<=n; i++){
 				if (rowptr_in[i+1] > rowptr_in[i]){
 					k[i,1] = rowptr_in[i+1] - rowptr_in[i]
