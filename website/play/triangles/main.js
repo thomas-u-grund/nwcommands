@@ -86,7 +86,8 @@ function phase(s) {
 function closurePanel(s) {
   const parts = [brief({
     title: 'Who becomes friends next?',
-    text: `<p>Thirteen students started a course a month ago. Lines are friendships. The dashed lines are four pairs who are <strong>not</strong> friends yet.</p>`,
+    text: `<p>Thirteen students, on two courses, met a month ago. Lines are friendships. The four dashed lines marked ? are pairs who are <strong>not</strong> friends yet.</p>
+      <p class="small muted">Hover over a student to see their friends.</p>`,
     goal: 'Which of the four pairs is most likely to become friends next?',
   })];
   parts.push(card(choice({
@@ -95,7 +96,7 @@ function closurePanel(s) {
   })));
   if (s.guess == null) return parts.join('');
   if (!s.revealed) {
-    parts.push(card(`<h3>Look closer</h3><p>Choose a pair to see the friends they already share.</p>
+    parts.push(card(`<h3>Look closer</h3><p>Choose a pair (or click one of them on the board) to see the friends they already share. You can still change your guess until you press <strong>Show what happened</strong>.</p>
       <div class="seg" role="group" aria-label="Pairs">${L.CANDIDATES.map((p, i) => button(pn(p), 'look', { arg: i, pressed: s.look === i })).join('')}</div>
       ${s.look != null ? `<p class="newly"><strong>${pn(TABLE[s.look].pair)}</strong>: ${TABLE[s.look].common.length ? `${plural(TABLE[s.look].common.length, 'friend')} in common (${list(TABLE[s.look].common.map(nm))}).` : 'no friends in common.'}</p>` : ''}
       ${button('Show what happened', 'reveal', { primary: true })}`));
@@ -110,10 +111,12 @@ function closurePanel(s) {
       [...TABLE].sort((a, b) => b.common.length - a.common.length).map((c) => [pn(c.pair), c.common.length, c.after.closed]), 'The four pairs')}
     <p>Each friend in common is a triangle waiting to close: ${nm(L.NEXT[0])} and ${nm(L.NEXT[1])} both know ${nm(TABLE[NEXT_I].common[0])}, so a party at ${nm(TABLE[NEXT_I].common[0])}'s brings them together.</p>`));
   parts.push(card(`<h3>Open and closed triads</h3>
+    <p>A <em>triad</em> is any three people. It is <em>open</em> when two of the three are tied (two friends of one person who do not know each other) and <em>closed</em> when all three are: a triangle.</p>
     ${table(['', 'Before', `After ${pn(L.NEXT)}`],
       [['Closed triads (triangles)', L.BEFORE.closed, L.AFTER.closed],
         ['Open triads (two ties of three)', L.BEFORE.open, L.AFTER.open],
-        ['Share of closed triples', L.fmt3(L.BEFORE.clustering), L.fmt3(L.AFTER.clustering)]])}
+        ['Share of closed triples (clustering)', L.fmt3(L.BEFORE.clustering), L.fmt3(L.AFTER.clustering)]])}
+    <p class="small">For every person, take each pair of their friends and ask: are those two also friends with each other? The share of yeses is 3 × triangles ÷ (3 × triangles + open triads).</p>
     ${hub ? `<p>Had the two popular ones, ${pn(hub.pair)}, met instead, the share would have <em>dropped</em> to ${L.fmt3(hub.after.clustering)}: their tie closes only ${plural(hub.common.length, 'triangle')} but opens many new two-step paths.</p>` : ''}
     ${button('Next: friends and enemies →', 'toBalance', { primary: true })}`, 'explain'));
   return parts.join('');
@@ -124,7 +127,7 @@ function balancePanel(s) {
   const bad = L.unbalancedNow(s);
   const parts = [brief({
     title: 'Friends and enemies',
-    text: `<p>Seven flatmates. Each tie is either <strong>+</strong> (friends, solid green) or <strong>−</strong> (enemies, dashed red). A triangle is <em>uneasy</em> when, for example, you are friends with two people who hate each other.</p>
+    text: `<p>A new network: seven flatmates. Each tie is either <strong>+</strong> (friends, solid green) or <strong>−</strong> (enemies, dashed red). A triangle is <em>uneasy</em> when, for example, you are friends with two people who hate each other.</p>
       <p>A triangle is fine with three friends, or with two people who share an enemy. It is uneasy with exactly one enemy pair, or with three.</p>`,
     goal: 'Change as few ties as possible (friend ↔ enemy) until no triangle is uneasy.',
   })];
@@ -138,14 +141,15 @@ function balancePanel(s) {
     <p class="small muted">Click two people who are tied (or use the list) to switch their tie between + and −.${s.pick != null ? ` <strong>${nm(s.pick)}</strong> chosen: now click the other person.` : ''}</p>
     <p class="count" aria-live="off"><span class="big">${bad.length}</span> of ${START.closed} triangles uneasy · ${plural(flips.length, 'tie')} changed</p>
     ${bad.length ? `<p class="newly">Uneasy: ${bad.map((t) => triName(t)).join('; ')}.</p>` : ''}
-    ${done ? result(`<p><strong>Every triangle is fine now, with ${plural(flips.length, 'change')}.</strong> ${flips.length === MIN.min ? 'Nobody can do it with fewer.' : `It can be done with ${MIN.min}. Can you find how?`}</p>`, flips.length === MIN.min) : ''}
+    ${done ? result(`<p><strong>Every triangle is fine now, with ${plural(flips.length, 'change')}.</strong> ${flips.length === MIN.min ? 'Nobody can do it with fewer.' : `It can be done with ${MIN.min}. Can you find how? (Undo all changes to start over, or press Show the minimum.)`}</p>`, flips.length === MIN.min) : ''}
     <details class="ties-d"${listOpen ? ' open' : ''}><summary>All ties as a list</summary><ul class="ties">${L.SIGNED_EDGES.map(([a, b]) => {
       const k = edgeKey(a, b);
       const sg = L.signsAfter(flips).get(k);
       return `<li>${button(`${nm(a)}–${nm(b)}: ${sg > 0 ? '+ friends' : '− enemies'}${flips.includes(k) ? ' (changed)' : ''}`, 'flip', { arg: k, pressed: flips.includes(k) })}</li>`;
     }).join('')}</ul></details>
     ${button('Undo all changes', 'resetFlips', { disabled: !flips.length })}
-    ${!s.showMin ? button('Show the minimum', 'showMin', { cls: 'link', disabled: !s.moves }) : ''}`));
+    ${!s.showMin ? button('Show the minimum', 'showMin', { cls: 'link', disabled: !s.moves }) : ''}
+    ${!s.moves ? '<p class="small muted">Make at least one change before you can ask for the minimum.</p>' : ''}`));
   if (s.showMin || (done && flips.length === MIN.min)) {
     const g = Number(s.flipGuess);
     parts.push(card(`<h3>The minimum is ${MIN.min}</h3>
@@ -161,11 +165,11 @@ function namePanel(s) {
   const cp = L.camps(L.signsAfter(BEST_FLIPS));
   const parts = [`<div class="card brief"><h2 tabindex="-1">Triadic closure and structural balance</h2>
     <p>Two ideas about triangles: friends of friends become friends, and triangles of friends and enemies settle into a stable pattern.</p></div>`];
-  parts.push(nameIt('What you just saw', `<p>${pn(L.NEXT)} had the most friends in common, so their triangle closed first. Popularity alone (${pn(L.CANDIDATES[0])}) did not make a tie likely. In the flat, ${MIN.min} changes balanced all ${START.closed} triangles, and the flat split into two camps: ${list(cp[0].map(nm))} against ${list(cp[1].map(nm))} (shown on the board).</p>`, [
+  parts.push(nameIt('What you just saw', `<p>${pn(L.NEXT)} had the most friends in common, so their triangle closed first. The two most popular students (${pn(L.CANDIDATES[0])}) were not the likeliest pair: they share only ${plural(TABLE[0].common.length, 'friend')}. In the flat, ${MIN.min} changes balanced all ${START.closed} triangles, and the flat split into two camps: ${list(cp[0].map(nm))} against ${list(cp[1].map(nm))} (shown on the board).</p>`, [
     { term: 'Open and closed triad', text: 'Three people with two ties among them form an <em>open</em> triad; with all three ties, a <em>closed</em> triad or triangle. In <code>nwtriads</code> (undirected) these are the types 201 and 300.' },
     { term: 'Triadic closure', text: 'Open triads tend to close: the more friends two people share, the more likely they meet. It is why friendship networks have so many triangles.' },
     { term: 'Clustering coefficient', text: `The share of connected triples (a person and two of their friends) that are closed: 3 × triangles ÷ connected triples. Here ${L.fmt3(L.BEFORE.clustering)} before and ${L.fmt3(L.AFTER.clustering)} after. <code>nwclustering</code> reports it as the global clustering coefficient.` },
-    { term: 'Structural balance', text: 'A triangle is <em>balanced</em> when the product of its three signs is positive (0 or 2 negative ties): “the friend of my friend is my friend”, “the enemy of my enemy is my friend”. <code>nwbalance</code> counts balanced and unbalanced closed triads.' },
+    { term: 'Structural balance', text: 'A triangle is <em>balanced</em> when the product of its three signs is positive (0 or 2 negative ties): “the friend of my friend is my friend”, “the enemy of my enemy is my friend”. In this exercise, “fine” meant balanced and “uneasy” unbalanced. <code>nwbalance</code> counts balanced and unbalanced closed triads.' },
     { term: 'Two camps', text: 'When every cycle is balanced, the people split into two camps: friends inside each camp, enemies between them (Cartwright and Harary). Here that happens as soon as every triangle is balanced.' },
   ]));
   if (s.stage === 'name') parts.push(card(button('Next: the same in Stata →', 'toStata', { primary: true })));

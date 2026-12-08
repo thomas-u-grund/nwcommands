@@ -64,7 +64,7 @@ function panel(s, ui) {
     parts.push(brief({
       title: 'Sort the matrix',
       text: `<p>Twelve people work in an office, in two teams. A dark square in the matrix under the network means that two people work closely together. Right now the rows are in a scrambled order.</p>
-        <p>Sort the rows (each column moves with its row) and move the line until the matrix splits into rectangles that are either nearly full or nearly empty.</p>`,
+        <p>Sort the rows (each column moves with its row) and move the thick line until the matrix splits into rectangles that are either nearly full or nearly empty. The line cuts the people into two blocks: A above it, B below.</p>`,
       goal: 'When a pattern appears, what kind of groups will it show?',
     }));
   }
@@ -74,11 +74,12 @@ function panel(s, ui) {
     return parts.join('');
   }
   if (s.stage === 'try') {
-    parts.push(card(`<p class="small">Choose a name in the matrix (a button), then move it with the arrows above the matrix. Or try a quick sort:</p>
+    parts.push(card(`<p class="small">Click a name in the matrix (or a person on the board), then move that row with the ▲ and ▼ buttons above the matrix. Move the line with “Line up” and “Line down”. Or try a quick sort:</p>
       <p class="sbm-row">${button('By team', 'sort', { arg: 'team' })} ${button('By number of ties', 'sort', { arg: 'ties' })} ${button('Scramble again', 'sort', { arg: 'scramble' })}</p>
       <p class="small muted">You guessed: <em>${esc(GUESS_TEXT[s.guess])}</em>.</p>`));
     parts.push(splitCard(s));
-    parts.push(card(`${button('Check my blocks', 'check', { primary: true, disabled: s.moves < 1 })}${s.moves < 1 ? '<p class="small muted">Sort something first.</p>' : ''}`));
+    parts.push(card(`<p class="small">Aim for as many pairs that fit as you can. Try both quick sorts and move the line up and down. When you cannot do better, check.</p>
+      ${button('Check my blocks', 'check', { primary: true, disabled: s.moves < 1 })}${s.moves < 1 ? '<p class="small muted">Sort something first.</p>' : ''}`));
     return parts.join('');
   }
   if (s.stage === 'see') {
@@ -87,9 +88,10 @@ function panel(s, ui) {
     const found = L.samePartition(top, L.CORE);
     parts.push(`<div class="card brief"><h2 tabindex="-1">What the matrix shows</h2>
       <p>${found ? 'You found it: ' : 'The best split of all is '}the four busy people (${list(L.CORE.map(nm))}) against the other eight. It is not the two teams.</p></div>`);
-    parts.push(result(`<p class="pred">You guessed: <strong>${esc(GUESS_TEXT[s.guess])}</strong>. ${s.guess === L.ANSWER ? 'Right.' : 'Not quite.'}</p>
+    const why = { core: 'Right.', teams: 'Not quite: the teams are the obvious guess, but they do not split the matrix.', none: 'Not quite: sorted well, the matrix shows full and empty rectangles, far from random.' }[s.guess];
+    parts.push(result(`<p class="pred">You guessed: <strong>${esc(GUESS_TEXT[s.guess])}</strong>. ${why}</p>
       <p>The busy four all work with each other (${L.pct(L.CORE_SPLIT.tt.density)}) and with most of the others (${L.pct(L.CORE_SPLIT.tb.density)}). The other eight hardly work with each other (${L.pct(L.CORE_SPLIT.bb.density)}).</p>
-      <p>Sorted by team, every rectangle is about half full (${L.pct(L.TEAM_SPLIT.tt.density)}, ${L.pct(L.TEAM_SPLIT.tb.density)}, ${L.pct(L.TEAM_SPLIT.bb.density)}): the teams leave no trace in who works with whom.</p>`, s.guess === L.ANSWER));
+      <p>Sorted by team, every rectangle is about half full (${L.pct(L.TEAM_SPLIT.tt.density)}, ${L.pct(L.TEAM_SPLIT.tb.density)}, ${L.pct(L.TEAM_SPLIT.bb.density)}): the teams hardly matter for who works with whom.</p>`, s.guess === L.ANSWER));
     parts.push(table(['Split', 'Rectangles', 'Pairs that fit'], [
       ['No split', L.pct(L.ONE_BLOCK.density), `${L.ONE_BLOCK.fits} of ${L.N_PAIRS}`],
       ['The two teams', [L.TEAM_SPLIT.tt, L.TEAM_SPLIT.tb, L.TEAM_SPLIT.bb].map((r) => L.pct(r.density)).join(' · '), `${L.TEAM_SPLIT.fits}`],
@@ -105,10 +107,10 @@ function panel(s, ui) {
     <p>You sorted a matrix until it fell into rectangles. A stochastic block model does this for you, and it looks for any pattern of rectangles, not only full squares on the diagonal.</p></div>`);
   parts.push(nameIt('What you just saw', `<p>The busy four form one block and the other eight another. That is a <strong>core and a periphery</strong>, not two groups of friends: the periphery is a block because its members tie in the same way to everyone, not because they tie to each other.</p>`, [
     { term: 'Block', text: 'A set of people who are tied to every block in the same way. They need not be tied to each other.' },
-    { term: 'Connectivity matrix', text: `The chance of a tie for each pair of blocks: here ${L.pct(L.CORE_SPLIT.tt.density)} inside the core, ${L.pct(L.CORE_SPLIT.tb.density)} between core and periphery and ${L.pct(L.CORE_SPLIT.bb.density)} inside the periphery. In Stata: <code>e(pi)</code>.` },
+    { term: 'Connectivity matrix', text: `The chance of a tie for each pair of blocks: here ${L.pct(L.CORE_SPLIT.tt.density)} inside the core, ${L.pct(L.CORE_SPLIT.tb.density)} between core and periphery and ${L.pct(L.CORE_SPLIT.bb.density)} inside the periphery. In Stata: <code>e(pi)</code>, which gives nearly the same (0.99, 0.74 and 0.08: it treats each person’s block as uncertain, so its values differ slightly).` },
     { term: 'Stochastic', text: 'Within a rectangle, ties are random with that chance. A rectangle need not be all full or all empty, only the same throughout.' },
     { term: 'Other patterns', text: 'Dense groups (communities), a core and a periphery, or two sides that tie only across (like buyers and sellers) are all block patterns.' },
-    { term: 'How many blocks?', text: '<code>nwsbm</code> fits one, two, three … blocks and picks the number by the ICL, which rewards fit and penalises extra blocks.' },
+    { term: 'How many blocks?', text: '<code>nwsbm</code> fits one, two, three … blocks and picks the number by the ICL, which rewards fit and penalises extra blocks. Here it picks two.' },
   ]));
   parts.push(blockTable(L.CORE_SPLIT, ['Core (busy four)', 'Periphery (other eight)']));
   if (s.stage === 'name') {

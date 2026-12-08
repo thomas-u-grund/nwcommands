@@ -74,14 +74,14 @@ function roundPanel(s) {
     parts.push(brief({
       title: 'Who could replace Kai?',
       text: `<p>A choir of twelve. Lines are friendships. Kai (★, violet ties) is going abroad for a term.</p>
-        <p>Who could step into Kai's place so that, for everyone else, nothing changes: the same people would have a tie to the newcomer as had one to Kai?</p>`,
+        <p>Who could take Kai's place so that, for everyone else, nothing changes? Everyone who had a tie to Kai would have a tie to the replacement, and nobody else would.</p>`,
       goal: 'Click the person who could replace Kai without anyone noticing.',
     }));
   } else {
     parts.push(brief({
       title: 'Nobody is a perfect copy',
-      text: `<p>Now Rui (★) leaves. This time nobody has exactly Rui's ties.</p>`,
-      goal: 'Click the person who comes closest to Rui’s position.',
+      text: `<p>Now Rui (★, violet ties) leaves. This time nobody has exactly Rui's ties.</p>`,
+      goal: 'Click the person whose ties come closest to Rui’s.',
     }));
   }
   if (cur.guess == null) {
@@ -93,7 +93,7 @@ function roundPanel(s) {
     <p class="pred">Your guess: <strong>${nm(cur.guess)}</strong>.${cur.tried.length > 1 ? ` Compared so far: ${list(cur.tried.map(nm))}.` : ''}</p>
     ${similarityLine(target, p)}
     <details><summary>The two tie profiles, person by person</summary>${profileTable(target, p)}</details>
-    ${!cur.revealed ? `<p class="small muted">On the board: = shared friend; “only …” a friend of just one of them. Click other people to compare them with ${nm(target)}.</p>${button('Show the answer', 'reveal', { primary: true })}` : ''}`));
+    ${!cur.revealed ? `<p class="small muted">On the board: = shared friend; “only …” a friend of just one of them. Click other people to compare them with ${nm(target)}; your guess stays. When you are ready, press <strong>Show the answer</strong>.</p>${button('Show the answer', 'reveal', { primary: true })}` : ''}`));
   if (!cur.revealed) return parts.join('');
 
   const rank = L.rankFor(target);
@@ -122,9 +122,9 @@ function roundPanel(s) {
 
 function namePanel(s) {
   const parts = [`<div class="card brief"><h2 tabindex="-1">Structural equivalence</h2>
-    <p>Kai and Mira occupy the same position without ever having met. Being close to someone and being in the same position are different things.</p></div>`];
+    <p>Kai and Mira occupy the same position without being friends. Being close to someone and being in the same position are different things.</p></div>`];
   parts.push(nameIt('What you just saw', '<p>To replace Kai, you need Kai’s ties, not a tie to Kai. Kai’s friends each have other ties, so they sit somewhere else in the network.</p>', [
-    { term: 'Tie profile', text: 'A person’s row of the adjacency matrix: a tie or no tie to each other person.' },
+    { term: 'Tie profile', text: 'A person’s row of the adjacency matrix (the table of who is tied to whom): a tie or no tie to each other person.' },
     { term: 'Structural equivalence', text: 'Two people are structurally equivalent when their tie profiles are the same: the same ties to the same others. They can be replaced by each other without changing anyone else’s ties. Kai and Mira are.' },
     { term: 'Jaccard similarity', text: 'Friends shared ÷ friends of either. 1 means equivalent, 0 no friend in common. Like <code>nwsimilar, type(jaccard)</code>, it leaves out the two people themselves, so their own tie counts neither for nor against them.' },
     { term: 'Approximate equivalence', text: 'Real networks rarely have exact copies, so analysts look for people who are <em>nearly</em> equivalent (Wen and Rui) and group them into <em>positions</em> or <em>roles</em>, with <code>nwhierarchy</code> or <code>nwconcor</code>.' },

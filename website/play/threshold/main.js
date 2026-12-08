@@ -53,7 +53,7 @@ function guessResult(s) {
   const j = L.judgeGuess(s.guess);
   const line = s.guess == null ? '' : `<p class="pred">You guessed <strong>${s.guess}</strong>; ${j === 'right' ? 'spot on.' : `it is <strong>${L.BREAK_AT}</strong>.`}</p>`;
   const why = j === 'late' ? `<p>The strong ties are still there at ${L.BREAK_AT}. What went was a weak one.</p>`
-    : j === 'early' ? `<p>Losing the weakest ties (1 and 2 talks) changed nothing: everyone could still reach everyone.</p>` : '';
+    : j === 'early' ? `<p>Up to ${L.BREAK_AT - 1}, only the weakest ties (1 and 2 talks) are dropped, and everyone can still reach everyone through other ties.</p>` : '';
   return result(`<p><strong>At ${L.BREAK_AT} talks the network falls apart.</strong> Up to ${L.BREAK_AT - 1}, all ${L.N} are linked. At ${L.BREAK_AT}, one tie goes, ${BRIDGE} (${BV} talks), and Team A is cut off.</p>${line}${why}`, j == null ? null : j === 'right');
 }
 
@@ -63,14 +63,14 @@ function panel(s, ui) {
     parts.push(brief({
       title: 'Where do you draw the line?',
       text: `<p>Fourteen people work in three teams. A line means two of them talked last month; the number on it says how many times. Lines are drawn thicker for more talks.</p>
-        <p>Is talking once enough to count as a tie? You set the minimum. Ties below it are dropped.</p>`,
-      goal: 'From which minimum does the network fall apart into separate pieces?',
+        <p>Is talking once enough to count as a tie? You set the minimum number of talks. Lines below it are dropped. At 1, every line counts and everyone is linked to everyone else, directly or through others.</p>`,
+      goal: 'Raise the minimum step by step. At which minimum does the network first fall apart into separate pieces?',
     }));
   }
   if (s.stage === 'guess') {
     parts.push(card(`<h3>Your guess</h3>
-      ${numberGuess({ label: `Smallest number of talks at which not everyone is linked any more (${L.MIN_T}–${L.MAX_T})`, min: L.MIN_T, max: L.MAX_T, value: s.guess, action: 'guess' })}
-      <p class="muted small">Look at the numbers on the lines first. Then commit.</p>
+      ${numberGuess({ label: `The network first splits when a tie needs at least this many talks (${L.MIN_T}–${L.MAX_T}):`, min: L.MIN_T, max: L.MAX_T, value: s.guess, action: 'guess' })}
+      <p class="muted small">Look at the numbers on the lines first, type a number, then click the button.</p>
       ${button('Try it: move the line →', 'start', { primary: true })}`));
     return parts.join('');
   }
@@ -79,7 +79,7 @@ function panel(s, ui) {
       ${slider({ label: 'A tie counts from this many talks:', min: L.MIN_T, max: L.MAX_T, value: s.t, action: 'threshold', key: 'threshold' })}
       <div id="th-live">${statsHtml(s.t)}</div>
       ${s.guess != null ? `<p class="muted small">Your guess: it falls apart at ${s.guess}.</p>` : ''}
-      ${s.sawBreak ? '' : '<p class="muted small">Drag the slider (or use the arrow keys) until the network falls apart.</p>'}`));
+      ${s.sawBreak ? '' : '<p class="muted small">Drag the slider to the right (or use the arrow keys) and watch “Separate pieces”. Stop when it shows more than 1.</p>'}`));
     if (s.sawBreak) {
       parts.push(guessResult(s));
       parts.push(card(`<h3>Look again at ${BRIDGE}</h3>
@@ -94,10 +94,10 @@ function panel(s, ui) {
     <p>The data said how often people talked. The network you analyse depends on where you draw the line.</p></div>`);
   parts.push(nameIt('What you just saw', `<p>Most people expect a network to fall apart when the strong ties go. This one broke at ${L.BREAK_AT}, while ${L.STRONGER_THAN_BRIDGE} stronger ties were still there, because the tie that held two teams together was weak (amber on the board).</p>`, [
     { term: 'Valued network', text: 'Ties carry a number: how often, how much, how strongly. Here, talks per month.' },
-    { term: 'Threshold (dichotomizing)', text: `Keep the ties with a value of at least the threshold as 1, set the rest to 0. In Stata: <code>nwdichotomize talk, threshold(${L.BREAK_AT}) name(talk${L.BREAK_AT})</code>.` },
+    { term: 'Threshold (dichotomising)', text: `Keep the ties with a value of at least the threshold as 1, set the rest to 0. The valued network becomes a binary one (tie or no tie). In Stata: <code>nwdichotomize talk, threshold(${L.BREAK_AT}) name(talk${L.BREAK_AT})</code>.` },
     { term: 'Density', text: `The share of all possible pairs that are tied: ties / (n(n−1)/2), here ties / ${L.PAIRS}. It falls step by step as the threshold rises.` },
-    { term: 'Component', text: 'A piece of the network in which everyone can reach everyone else. A person with no tie left (an isolate) is a component of one.' },
-    { term: 'Bridge', text: `A tie whose loss splits a component. ${BRIDGE} is one at threshold ${L.BREAK_AT - 1}; ${nm(OTHER_CROSS[0])}–${nm(OTHER_CROSS[1])} (${OTHER_CROSS[2]} talks) was the other tie between the teams, and it had gone already.` },
+    { term: 'Component', text: 'A separate piece of the network: everyone in it can reach everyone else in it, and nobody outside it. A person with no tie left (an isolate) is a component of one.' },
+    { term: 'Bridge', text: `A tie whose loss splits a component in two. ${BRIDGE} is one at threshold ${L.BREAK_AT - 1}; ${nm(OTHER_CROSS[0])}–${nm(OTHER_CROSS[1])} (${OTHER_CROSS[2]} talks) was the other tie between the teams, and it had gone already.` },
     { term: 'The strength of weak ties', text: 'The sociologist Mark Granovetter (1973) noticed that acquaintances you see only now and then are often the ones who link you to circles your close friends do not reach. Close friends know the same people, so their ties overlap; a weak tie is more likely to be a bridge. Cut the weak ties and you can cut the network.' },
   ]));
   if (s.stage === 'name') {

@@ -18,6 +18,13 @@ const BEST = FULL[0];
 const WORST = FULL.at(-1);
 const T = L.EXAMPLE_THETA;
 const MAXDEG = Math.max(...L.NODES.map((n) => L.degreeOf(n.id)));
+// Why the guess was right or wrong, for each pair.
+const WHY = {
+  A: 'Ben and Hugo are popular, but this model has no part for popularity. They are in different courses and have no friend in common, so their tie adds nothing but a tie.',
+  B: 'Jack and Lena have one friend in common (Milo), so they would close a triangle. But they are in different courses, and that costs them the same-course points.',
+  C: 'Kai and Nora have few friends, but they are in the same course and have two friends in common (Lena and Milo). Both count.',
+  D: 'A close second: Ada and Eva are in the same course and share one friend (Ben). Kai and Nora share two, so they close more triangles.',
+};
 const MODEL_LABEL = { edges: 'Ties only', match: '+ same course', closure: '+ triangles', full: 'All three' };
 
 function candidateLine(c) {
@@ -84,8 +91,9 @@ function panel(s) {
       title: 'What makes a tie likely?',
       text: `<p>Fifteen first-year students share a hall. They study Maths, History or Biology (colour and shape). Lines are friendships; under each name is how many friends that student has.</p>
         <p>Four pairs, A to D (dashed), are not friends yet.</p>`,
-      goal: 'Which of the four ties is most likely to appear next?',
+      goal: 'Which of the four pairs is most likely to become friends?',
     }));
+    parts.push(card('<p class="small">Go with your instinct: popular students? the same course? a friend in common? Pick A, B, C or D below, then press “Look at the four ties”.</p>'));
     parts.push(card(`${choice({ legend: 'Your guess', name: 'g', action: 'guess', value: s.guess, options: L.CANDIDATES.map((c) => [c.key, candidateLine(c)]) })}
       ${button('Look at the four ties →', 'start', { primary: true, disabled: !s.guess })}`));
     return parts.join('');
@@ -94,8 +102,9 @@ function panel(s) {
     parts.push(brief({
       title: 'What would each tie add?',
       text: `<p>A model of this network gives every possible tie points for what it would <em>add</em> to the network: one more tie (a cost: most pairs are not friends), the triangles it would close, and whether it stays inside a course. More points, more likely.</p>
+        <p class="small">In the table, <strong>Change</strong> is what the tie adds, <strong>Weight</strong> is how much the model cares about it, and <strong>Points</strong> = Change × Weight. The points add up to a chance: 0 points is 50 in 100; above 0 is more likely than not, below 0 less likely.</p>
         <p class="small muted">The weights are example values. In Stata they are estimated from the network.</p>`,
-      goal: 'Look at all four ties: click a letter, or one of the two students on the board.',
+      goal: 'Look at all four ties: click a letter (A to D) below, or one of the two students on the board. A ✓ marks the ones you have seen.',
     }));
     parts.push(card(chooser(s) + (s.current ? addCard(L.candidate(s.current)) : '<p class="muted">Choose a tie to look at.</p>')));
     const left = L.CANDIDATES.filter((c) => !s.tried.includes(c.key)).map((c) => c.key);
@@ -112,13 +121,14 @@ function panel(s) {
       <p>Points and chance of each tie, given all the other ties of the network.</p></div>`);
     parts.push(card(result(`<p class="pred">You guessed <strong>${s.guess}: ${pairName(guessed)}</strong>. ${right ? 'Right.' : 'Not quite.'}</p>
       <p><strong>Most likely: ${BEST.key}, ${pairName(BEST)}</strong> (${pct(BEST.p)}): same course and ${plural(BEST.change.shared.length, 'shared friend')}, although they have only ${friendsOf(BEST.a, BEST.b)}.
-      <strong>Least likely: ${WORST.key}, ${pairName(WORST)}</strong> (${pct(WORST.p)}), the most popular students of ${course(WORST.a)} and ${course(WORST.b)}: their tie would add one tie and nothing else.</p>`, right)));
+      <strong>Least likely: ${WORST.key}, ${pairName(WORST)}</strong> (${pct(WORST.p)}), the most popular students of ${course(WORST.a)} and ${course(WORST.b)}: their tie would add one tie and nothing else.</p>
+      <p>${WHY[s.guess]}</p>`, right)));
     parts.push(card(`<div class="seg" role="radiogroup" aria-label="Which parts count"><span>Count</span>${Object.keys(L.MODELS).map((m) =>
       `<button role="radio" aria-checked="${s.model === m}" data-action="model" data-arg="${m}" data-key="model-${m}">${MODEL_LABEL[m]}</button>`).join('')}</div>
       ${table(['Tie', 'Same course', 'Shared friends', 'Points', 'Chance'], rank.map((r) => [`${r.key}: ${pairName(r)}`, r.change.nodematch ? 'yes' : 'no', r.change.shared.length, signed(r.lo), pct(r.p)]),
         `Counting: ${MODEL_LABEL[s.model].replace('+ ', 'ties + ').toLowerCase()} (example weights)`)}
       <p>${modelNote(s.model, rank)}</p>`));
-    parts.push(card(`<p>Try the switch above: with “Ties only” all four pairs are equally likely. Popularity never counts here.</p>
+    parts.push(card(`<p>Click the four switches above (“Ties only” to “All three”) and watch the ranking change. With “Ties only” all four pairs are equally likely. This model has no part for popularity, so how many friends a student has never counts.</p>
       ${button('Next: what is going on? →', 'toName', { primary: true })}`, 'explain'));
     return parts.join('');
   }
@@ -138,6 +148,9 @@ function panel(s) {
     return parts.join('');
   }
   const m1 = L.mple(L.GRAPH, L.MODELS.match);
+  parts.push(card(`<h3>Reading the Stata output</h3>
+    <p>Stata estimates the weights instead of using the example ones: edges −3.38, same course 2.86, closure (gwesp) 0.59. The order of the four pairs is the same: C (77 in 100), D (63), B (7), A (3).</p>
+    <p>But look at the closure line: its p-value is 0.15 and its 95% interval runs from below 0 to above 1. With only 15 students, the data cannot tell for sure whether closing triangles matters beyond being in the same course. The same-course weight is clearly positive (p &lt; 0.001).</p>`, 'explain'));
   parts.push(stataCard({
     doFile: 'ergm-ties.do',
     files: [
