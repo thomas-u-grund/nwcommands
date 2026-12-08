@@ -9,13 +9,15 @@ description: "An overview of the term families of nwergm: structural, degree, tr
 # Terms
 
 A term is one statistic of the network with one coefficient. In `nwergm` you request a term by naming it
-as an option, in the same way as in R's `ergm`. This page is only a map; the complete lists, with
+as an option, in the same way as in R's `ergm`; or you write all terms in one R-style list,
+`structural(edges nodematch(sex) gwesp(decay=0.5 fixed) twopath)`. The two ways give the same
+model and can be mixed in one call (a term is given once, in either place). This page is only a map; the complete lists, with
 the options and the names that R uses, are in Stata's help files:
 
 | Help file | Content |
 |---|---|
 | `help nwergm` | the command, the main terms, the stored results |
-| `help nwergm_structural` | the terms of `structural()`: `twopath`, `transitive`, `cycle()`, `altkstar()`, `degree()` with `by()`, `isolates`, ... |
+| `help nwergm_structural` | the terms of `structural()`, which takes every term, and a table of which syntax to use: `twopath`, `transitive`, `cycle()`, `altkstar()`, `degree()` with `by()`, `isolates`, ... |
 | `help nwergm_covterms` | node and dyad covariate terms |
 | `help nwergm_bipartite` | terms for two-mode networks |
 | `help nwergm_operators` | operator terms (version 1.1.0) |
@@ -25,6 +27,45 @@ the options and the names that R uses, are in Stata's help files:
 | `help nwergm_valued` | terms, reference measures, constraints, simulation and goodness of fit for valued networks |
 | `help nwergm_stergm`, `help nwergm_temporal`, `help nwergm_multi`, `help nwergm_ergmito` | models for networks over time, samples of networks and layers, and small networks |
 | `help nwergm_estat` | postestimation: `estat gof`, `estat mcmcdiag`, `estat ic` |
+
+## Which syntax do I use?
+
+Every term can be written in two places: as an option of `nwergm`, or inside `structural(termlist)` in
+R's style. The recommended way is one `structural()` termlist for the whole model; the options keep
+working and give the same fit (same coefficients, names and output). A term is given once, in one
+place; giving it in both is an error.
+
+```stata
+nwergm mynet, structural(edges nodematch(sex) gwesp(decay=0.5 fixed) twopath cycle(k=3 4))
+nwergm mynet, edges nodematch(sex) gwesp(0.5) twopath cycle(3 4)       // the same model
+```
+
+| Term | Network | In `structural()` | As an option |
+|---|---|---|---|
+| `edges`, `sender`, `receiver` | both | `edges` | `edges` |
+| covariate terms (`nodematch`, `nodecov`, `edgecov`, `nodemix`, ...) | both | `nodematch(sex, diff)` | `nodematch(sex, diff)` |
+| `esp`, `dsp` | both | `esp(d=1 2)` | `esp(1 2)` |
+| `gwesp`, `gwdsp`, `gwnsp` | both | `gwesp(decay=.5 fixed)`; without `fixed`: curved | `gwesp(.5)`; `gwespfree(.5)` |
+| `density`, `meandeg`, `twopath`, `isolates`, `balance` | both | `twopath` | `twopath` |
+| `cycle` | both | `cycle(k=3 4 semi)` | `cycle(3 4, semi)` |
+| `triangle` | both | `triangle(attr=a diff)` | `triangle`, `triangle(attr=a diff)` |
+| `threetrail`, `threepath`, `triadcensus`, `localtriangle`, `nsp` | both | `nsp(d=1 2 type=OTP)` | `nsp(d=1 2 type=OTP)` |
+| `isolatededges`, `degree1.5`, `degcrossprod`, `degcor`, `opentriad` | undirected | `opentriad` | `opentriad` |
+| `concurrent`, `concurrentties` | undirected | `concurrent(by=a)` | `concurrent`, `concurrent(by=a)` |
+| `altkstar` | undirected | `altkstar(lambda=2 fixed)` | same text |
+| `tripercent` | undirected | `tripercent(attr=a diff)` | same text |
+| `degree`, `degrange`, `kstar` | undirected | `degree(d=1 2 by=a)` | `degree(1 2)`; `degree(d=1 2 by=a)` |
+| `gwdegree` | undirected | `gwdegree(decay=.5 fixed attr=a)` | `gwdegree(.5)`; `gwdegree(decay=.5 fixed attr=a)` |
+| `m2star`, `odegree1.5`, `idegree1.5`, `transitive`, `intransitive`, `nearsimmelian`, `simmelian`, `simmelianties` | directed | `transitive` | `transitive` |
+| `asymmetric`, `ttriple`, `ctriple` | directed | `ttriple(attr=a diff)` | `ttriple(attr=a diff)`; `ctriple` |
+| `mutual` | directed | `mutual(same=a diff)`, `mutual(by=a)` | `mutual`; `mutual(same=a diff)` |
+| `odegree`, `idegree`, `odegrange`, `idegrange`, `ostar`, `istar` | directed | `odegree(d=1 2 by=a)` | `odegree(1 2)`; `odegree(d=1 2 by=a)` |
+| `transitiveties`, `cyclicalties` | directed | `transitiveties(attr=a)` | `transitiveties`; `transitiveties(attr=a)` |
+| `gwodegree`, `gwidegree` | directed | `gwodegree(decay=.5 fixed)` | `gwodegree(.5)`; `gwodegree(decay=.5 fixed attr=a)` |
+
+Two details. As in R, a geometrically weighted term inside `structural()` without `fixed` has an
+estimated decay, so `gwesp(decay=.5)` is `gwespfree(.5)`. The older options such as `degree(1 2)` keep
+their coefficient names (`degree_1`); the R-style form `degree(d=1 2)` gives R's names (`degree1`).
 
 | Family | Examples (options) | Question |
 |---|---|---|
