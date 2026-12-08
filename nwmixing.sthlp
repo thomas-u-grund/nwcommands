@@ -280,4 +280,4 @@ Then read {browse "https://nwcommands.org/tutorials/15-homophily-mixing/":Tutori
 	{help nwassortativity}, {help nwqap}, {help nwcorrelate}, {help nwegocomp}, {help nwclustering}, {help nwcommunity}
 
 {hline}
-{pstd}{it:nwcommands version 3.52.4, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.52.5, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

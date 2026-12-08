@@ -53,7 +53,7 @@ program nw2level, rclass
 	capture mata: mata which nw2l_all()
 	if _rc {
 		capture mata: mata drop nw2l_*()
-		qui findfile _nw2level_mata.do
+		qui findfile _nw2level_mata.ado
 		qui run "`r(fn)'"
 	}
 
