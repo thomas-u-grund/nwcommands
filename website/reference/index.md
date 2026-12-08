@@ -72,6 +72,7 @@ complete syntax is in each package's own Stata help (`help nwsaom` etc.).
 - [`nwbackbone`](nwbackbone) --- Backbone extraction for valued networks and two-mode projections
 - [`nwattime`](nwattime) --- Static graph view of a temporal network at a given time
 - [`nwtpath`](nwtpath) --- Time-respecting paths, reachable sets, temporal closeness and betweenness, and tie durations of a temporal network
+- [`nwtseries`](nwtseries) --- Statistics of a temporal network in a series of time windows
 - [`nwcollapse`](nwcollapse) --- Collapse a network
 - [`nwdichotomize`](nwdichotomize) --- Dichotomize a network at a threshold
 - [`nwdrop`](nwdrop) --- Drop networks or nodes
