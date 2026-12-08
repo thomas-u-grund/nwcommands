@@ -6,6 +6,11 @@ versions follow [Semantic Versioning](https://semver.org/). The model families h
 
 ## [Unreleased]
 
+### Fixed
+
+- `nwdegree` stopped with r(3301) (`get_indegree(): subscript invalid`) on a directed network without any arc, for example the view of a temporal network in a window without events. Every degree is 0 now.
+
+
 ## [3.51.0] - 2026-12-08
 
 ### Results that change

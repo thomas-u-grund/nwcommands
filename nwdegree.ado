@@ -195,7 +195,14 @@ program _nwdegree_main
 		local __gt ""
 		if "`valued'" == "true" local __gt "double"
 		mata: `outdegree' = `netobj'->get_outdegree(`__alpha')
-		mata: `indegree' = `netobj'->get_indegree(`__alpha')
+		// a directed network without any arc has no reverse index: get_indegree() stops with 3301; every indegree is 0 then
+		capture mata: `indegree' = `netobj'->get_indegree(`__alpha')
+		if _rc == 3301 {
+			mata: `indegree' = J(`netobj'->get_nodes(), 1, 0)
+		}
+		else if _rc {
+			exit _rc
+		}
 
 		// BUGFIX (real, severe, silently-wrong-output bug - confirmed
 		// empirically before fixing, not assumed): the default (no
