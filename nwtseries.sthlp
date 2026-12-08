@@ -67,7 +67,7 @@ changes over time. It cuts the time axis into windows [{it:a}, {it:a} + {opt wid
 static view of each window exactly as {help nwattime} with {opt from()} and {opt to()} does, and computes the statistics of {opt stats()} with the
 commands named above on that view. Windows that overlap ({opt step()} smaller than {opt width()}) give a moving window; windows that do not
 ({opt step()} equal to {opt width()}, the default) give a partition of time. A window without any tie has 0 ties, density 0 and every node a component of its own;
-a statistic that cannot be computed for a window (for instance communities on a network without ties) is missing.
+in such a window every degree, {bf:maxdegree} and {bf:centralization} are 0, also for a directed network. A statistic that cannot be computed for a window is missing.
 
 {pstd}
 The result replaces the data in memory: one observation per window with the variables {cmd:tfrom} (start of the window, included), {cmd:tto} (end, excluded) and one

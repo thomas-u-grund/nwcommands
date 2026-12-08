@@ -125,6 +125,9 @@ program nwtseries, rclass
 				mata: __nwts_R = J(`nwin' * `__nn', 3 + `__k', .)
 				mata: __nwts_L = vec(`netobj'->get_nodenames())
 			}
+			// nwdegree fails on a directed window without arcs (subscript invalid): degrees there are 0
+			quietly nwsummarize `__v', silent
+			local __empty = (cond(`isdir', r(arcs), r(edges)) == 0)
 			quietly {
 				clear
 				_nwsetobs `__v'
@@ -133,7 +136,10 @@ program nwtseries, rclass
 					local ++__col
 					generate double `s' = .
 					capture {
-						if "`s'" == "degree" {
+						if `__empty' & inlist("`s'", "degree", "outdegree", "indegree") {
+							replace `s' = 0
+						}
+						else if "`s'" == "degree" {
 							if `isdir' {
 								nwdegree `__v', generate(__nwts_o __nwts_i) replace silent
 								replace `s' = __nwts_o + __nwts_i
@@ -249,7 +255,12 @@ program nwtseries, rclass
 				preserve
 				local __mx .
 				local __ce .
-				capture {
+				if `ties' == 0 {
+					// nwdegree fails on a directed network without arcs: all degrees and the centralization are 0
+					local __ce 0
+					local __mx 0
+				}
+				else capture {
 					if `isdir' quietly nwdegree `__v', generate(nwtso nwtsi) replace silent
 					else quietly nwdegree `__v', generate(nwtso) replace silent
 					local __ce = cond(`isdir', r(outdg_central), r(dg_central))

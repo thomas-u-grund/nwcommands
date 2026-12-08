@@ -445,4 +445,39 @@ end
 nwset ego alter, name(st) edgelist
 capture nwtseries st, width(1) nodes clear
 assert _rc == 198
+* empty leading windows on an event network: nodes that never appear in a window have degree 0 (not missing), directed and undirected
+clear
+input str2 ego str2 alter t
+"a" "b" 3
+"b" "c" 4
+"c" "d" 6
+end
+tempfile evdat
+save `evdat'
+foreach dd in directed undirected {
+	nwclear
+	use `evdat', clear
+	nwset ego alter, `dd' eventtime(t) name(evw)
+	nwtseries evw, from(0) width(1) to(8) nodes nstats(degree betweenness closeness harmonic component compsize) clear
+	assert _N == 8 * 4
+	assert !missing(degree)
+	assert degree == 0 if tfrom <= 2 | tfrom == 5 | tfrom == 7
+	assert harmonic == 0 & betweenness == 0 if tfrom <= 2
+	assert compsize == 1 if tfrom <= 2
+	assert degree == 1 if tfrom == 3 & inlist(label, "a", "b")
+	assert degree == 0 if tfrom == 3 & inlist(label, "c", "d")
+	if "`dd'" == "directed" {
+		nwtseries evw, from(0) width(1) to(8) nodes nstats(outdegree indegree) clear
+		assert !missing(outdegree, indegree)
+		assert outdegree == 0 & indegree == 0 if tfrom <= 2
+		assert outdegree == 1 if tfrom == 3 & label == "a"
+		assert indegree == 1 if tfrom == 3 & label == "b"
+	}
+	nwtseries evw, from(0) width(1) to(8) stats(ties density meandegree maxdegree centralization components lcc) clear
+	assert ties == 0 & density == 0 & meandegree == 0 & maxdegree == 0 & centralization == 0 if tfrom <= 2
+	assert components == 4 & lcc == 1 if tfrom <= 2
+	assert ties == 1 if tfrom == 3
+	assert maxdegree == 1 if tfrom == 3
+	assert !missing(maxdegree, centralization, components, lcc)
+}
 display "test_nwtseries: PASS"
