@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- This is a Stata 17.0 generated SVG file (http://www.stata.com) -->
+
+<svg version="1.1" width="5.500in" height="4.000in" viewBox="0 0 3960 2880" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<desc>Stata Graph - Graph</desc>
+	<rect x="0" y="0" width="3960" height="2880" style="fill:#FFFFFF;stroke:none"/>
+	<rect x="0.00" y="0.00" width="3959.88" height="2880.00" style="fill:#FFFFFF"/>
+	<rect x="2.88" y="2.88" width="3954.12" height="2874.24" style="fill:none;stroke:#FFFFFF;stroke-width:5.76"/>
+	<rect x="369.67" y="103.74" width="3486.47" height="2127.01" style="fill:none;stroke:#000000;stroke-width:5.76"/>
+	<rect x="430.16" y="525.21" width="249.23" height="1645.06" style="fill:#486C8C;fill-opacity:0.60"/>
+	<rect x="433.03" y="528.09" width="243.47" height="1639.30" style="fill:none;stroke:#1A476F;stroke-opacity:0.60;stroke-width:5.76"/>
+	<rect x="741.76" y="913.18" width="249.23" height="1257.09" style="fill:#486C8C;fill-opacity:0.60"/>
+	<rect x="744.64" y="916.06" width="243.47" height="1251.33" style="fill:none;stroke:#1A476F;stroke-opacity:0.60;stroke-width:5.76"/>
+	<rect x="1053.36" y="331.29" width="249.36" height="1838.98" style="fill:#486C8C;fill-opacity:0.60"/>
+	<rect x="1056.24" y="334.17" width="243.60" height="1833.22" style="fill:none;stroke:#1A476F;stroke-opacity:0.60;stroke-width:5.76"/>
+	<rect x="1364.96" y="959.96" width="249.36" height="1210.31" style="fill:#486C8C;fill-opacity:0.60"/>
+	<rect x="1367.84" y="962.84" width="243.60" height="1204.55" style="fill:none;stroke:#1A476F;stroke-opacity:0.60;stroke-width:5.76"/>
+	<rect x="1676.69" y="806.13" width="249.23" height="1364.14" style="fill:#486C8C;fill-opacity:0.60"/>
+	<rect x="1679.57" y="809.01" width="243.47" height="1358.38" style="fill:none;stroke:#1A476F;stroke-opacity:0.60;stroke-width:5.76"/>
+	<rect x="1988.29" y="2103.44" width="249.23" height="66.83" style="fill:#486C8C;fill-opacity:0.60"/>
+	<rect x="1991.17" y="2106.32" width="243.47" height="61.07" style="fill:none;stroke:#1A476F;stroke-opacity:0.60;stroke-width:5.76"/>
+	<rect x="2299.89" y="2163.59" width="249.36" height="6.68" style="fill:#486C8C;fill-opacity:0.60"/>
+	<rect x="2302.77" y="2166.47" width="243.60" height="0.92" style="fill:none;stroke:#1A476F;stroke-opacity:0.60;stroke-width:5.76"/>
+	<rect x="2611.50" y="565.43" width="249.36" height="1604.84" style="fill:#486C8C;fill-opacity:0.60"/>
+	<rect x="2614.38" y="568.31" width="243.60" height="1599.08" style="fill:none;stroke:#1A476F;stroke-opacity:0.60;stroke-width:5.76"/>
+	<rect x="2923.10" y="839.55" width="249.36" height="1330.73" style="fill:#486C8C;fill-opacity:0.60"/>
+	<rect x="2925.98" y="842.43" width="243.60" height="1324.97" style="fill:none;stroke:#1A476F;stroke-opacity:0.60;stroke-width:5.76"/>
+	<rect x="3234.83" y="458.38" width="249.23" height="1711.89" style="fill:#486C8C;fill-opacity:0.60"/>
+	<rect x="3237.70" y="461.26" width="243.47" height="1706.13" style="fill:none;stroke:#1A476F;stroke-opacity:0.60;stroke-width:5.76"/>
+	<rect x="3546.43" y="899.81" width="249.23" height="1270.46" style="fill:#486C8C;fill-opacity:0.60"/>
+	<rect x="3549.31" y="902.69" width="243.47" height="1264.70" style="fill:none;stroke:#1A476F;stroke-opacity:0.60;stroke-width:5.76"/>
+	<path d=" M554.65 1795.92 L866.37 1836.01 L1177.98 1775.87 L1489.58 1862.74 L1801.18 1862.74 L2112.91 2163.71 L2424.51 2163.71 L2736.11 1836.01 L3047.72 1836.01 L3359.32 1815.96 L3671.04 1849.38" stroke-linejoin="round" style="fill:none;stroke:#90353B;stroke-width:8.64"/>
+	<line x1="366.80" y1="2233.63" x2="366.80" y2="100.86" style="stroke:#000000;stroke-width:5.76"/>
+	<line x1="366.80" y1="2170.27" x2="326.70" y2="2170.27" style="stroke:#000000;stroke-width:5.76"/>
+	<text x="276.72" y="2170.27" style="font-family:'Helvetica';font-size:99.99px;fill:#000000" transform="rotate(-90 276.72,2170.27)" text-anchor="middle">0</text>
+	<line x1="366.80" y1="1501.63" x2="326.70" y2="1501.63" style="stroke:#000000;stroke-width:5.76"/>
+	<text x="276.72" y="1501.63" style="font-family:'Helvetica';font-size:99.99px;fill:#000000" transform="rotate(-90 276.72,1501.63)" text-anchor="middle">100</text>
+	<line x1="366.80" y1="832.86" x2="326.70" y2="832.86" style="stroke:#000000;stroke-width:5.76"/>
+	<text x="276.72" y="832.86" style="font-family:'Helvetica';font-size:99.99px;fill:#000000" transform="rotate(-90 276.72,832.86)" text-anchor="middle">200</text>
+	<line x1="366.80" y1="164.22" x2="326.70" y2="164.22" style="stroke:#000000;stroke-width:5.76"/>
+	<text x="276.72" y="164.22" style="font-family:'Helvetica';font-size:99.99px;fill:#000000" transform="rotate(-90 276.72,164.22)" text-anchor="middle">300</text>
+	<text x="190.71" y="1167.25" style="font-family:'Helvetica';font-size:99.99px;fill:#000000" transform="rotate(-90 190.71,1167.25)" text-anchor="middle">Number</text>
+	<line x1="366.80" y1="2233.63" x2="3859.02" y2="2233.63" style="stroke:#000000;stroke-width:5.76"/>
+	<line x1="554.77" y1="2233.63" x2="554.77" y2="2273.73" style="stroke:#000000;stroke-width:5.76"/>
+	<text x="554.77" y="2363.59" style="font-family:'Helvetica';font-size:99.99px;fill:#000000" text-anchor="middle">3</text>
+	<line x1="866.37" y1="2233.63" x2="866.37" y2="2273.73" style="stroke:#000000;stroke-width:5.76"/>
+	<text x="866.37" y="2363.59" style="font-family:'Helvetica';font-size:99.99px;fill:#000000" text-anchor="middle">4</text>
+	<line x1="1177.98" y1="2233.63" x2="1177.98" y2="2273.73" style="stroke:#000000;stroke-width:5.76"/>
+	<text x="1177.98" y="2363.59" style="font-family:'Helvetica';font-size:99.99px;fill:#000000" text-anchor="middle">5</text>
+	<line x1="1489.70" y1="2233.63" x2="1489.70" y2="2273.73" style="stroke:#000000;stroke-width:5.76"/>
+	<text x="1489.70" y="2363.59" style="font-family:'Helvetica';font-size:99.99px;fill:#000000" text-anchor="middle">6</text>
+	<line x1="1801.31" y1="2233.63" x2="1801.31" y2="2273.73" style="stroke:#000000;stroke-width:5.76"/>
+	<text x="1801.31" y="2363.59" style="font-family:'Helvetica';font-size:99.99px;fill:#000000" text-anchor="middle">7</text>
+	<line x1="2112.91" y1="2233.63" x2="2112.91" y2="2273.73" style="stroke:#000000;stroke-width:5.76"/>
+	<text x="2112.91" y="2363.59" style="font-family:'Helvetica';font-size:99.99px;fill:#000000" text-anchor="middle">8</text>
+	<line x1="2424.51" y1="2233.63" x2="2424.51" y2="2273.73" style="stroke:#000000;stroke-width:5.76"/>
+	<text x="2424.51" y="2363.59" style="font-family:'Helvetica';font-size:99.99px;fill:#000000" text-anchor="middle">9</text>
+	<line x1="2736.24" y1="2233.63" x2="2736.24" y2="2273.73" style="stroke:#000000;stroke-width:5.76"/>
+	<text x="2736.24" y="2363.59" style="font-family:'Helvetica';font-size:99.99px;fill:#000000" text-anchor="middle">10</text>
+	<line x1="3047.84" y1="2233.63" x2="3047.84" y2="2273.73" style="stroke:#000000;stroke-width:5.76"/>
+	<text x="3047.84" y="2363.59" style="font-family:'Helvetica';font-size:99.99px;fill:#000000" text-anchor="middle">11</text>
+	<line x1="3359.44" y1="2233.63" x2="3359.44" y2="2273.73" style="stroke:#000000;stroke-width:5.76"/>
+	<text x="3359.44" y="2363.59" style="font-family:'Helvetica';font-size:99.99px;fill:#000000" text-anchor="middle">12</text>
+	<line x1="3671.04" y1="2233.63" x2="3671.04" y2="2273.73" style="stroke:#000000;stroke-width:5.76"/>
+	<text x="3671.04" y="2363.59" style="font-family:'Helvetica';font-size:99.99px;fill:#000000" text-anchor="middle">13</text>
+	<text x="2112.91" y="2473.60" style="font-family:'Helvetica';font-size:99.99px;fill:#000000" text-anchor="middle">Days since 1 January 2010 (3 = Monday 4 January)</text>
+	<rect x="401.32" y="2558.24" width="3423.17" height="186.37" style="fill:#FFFFFF"/>
+	<rect x="404.20" y="2561.12" width="3417.41" height="180.61" style="fill:none;stroke:#000000;stroke-width:5.76"/>
+	<rect x="444.51" y="2601.43" width="342.04" height="99.99" style="fill:#486C8C;fill-opacity:0.60"/>
+	<rect x="447.39" y="2604.31" width="336.29" height="94.23" style="fill:none;stroke:#1A476F;stroke-opacity:0.60;stroke-width:5.76"/>
+	<line x1="2211.41" y1="2651.43" x2="2553.46" y2="2651.43" style="stroke:#90353B;stroke-width:8.64"/>
+	<text x="841.38" y="2686.46" style="font-family:'Helvetica';font-size:99.99px;fill:#000000">Distinct sender-receiver pairs</text>
+	<text x="2608.16" y="2686.46" style="font-family:'Helvetica';font-size:99.99px;fill:#000000">Largest component (nodes)</text>
+</svg>

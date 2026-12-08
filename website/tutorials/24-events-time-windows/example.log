@@ -1,0 +1,366 @@
+. do example.do
+
+. * nwcommands tutorial 24: events and time windows
+. * Requires the core nwcommands.
+. 
+. * 1. An event network: e-mails in a company, first two weeks
+. * (Nurek and Michalski 2020, CC0; time = days since 1 January 2010)
+. nwwebuse manufacturing, nwclear
+(plain Stata dataset loaded - not a saved network file; build a network from it
+directly, e.g. with nwfromedge or nwgenerate)
+
+. keep if t < 14
+(47,495 observations deleted)
+
+. summarize t
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+           t |      2,738    8.184756    3.497382   3.235255   13.66685
+
+. local t0 = r(min)
+
+. nwset sender receiver, directed eventtime(t) name(mail)
+
+. nwsummarize mail
+--------------------------------------------------
+   Network name:  mail
+   Network id:  1
+   Directed: true
+   Valued: false
+   Two-mode: false
+   Nodes: 129
+   Selfloop: false
+   Arcs: 1162
+   Minimum value:  0
+   Maximum value:  1
+   Density:  .0704
+   Mean outdegree:  9.01
+   Temporal: true
+      Temporal type: event
+
+. 
+. * 2. Looking at the events
+. nwplotevents mail, top(25) from(3) to(5) scheme(s1mono) ///
+>     xtitle("Days since 1 January 2010") export(plot_events_timeline.svg)
+
+. nwplotevents mail, arc top(25) from(4) to(5) scheme(s1mono) ///
+>     export(plot_events_arc.svg)
+
+. return list
+
+scalars:
+           r(directed) =  1
+               r(tmax) =  4.629779815673828
+               r(tmin) =  4.271100044250488
+            r(N_loops) =  0
+             r(N_tied) =  0
+            r(N_nodes) =  129
+           r(N_actors) =  25
+           r(N_window) =  263
+            r(N_total) =  2738
+                  r(N) =  114
+
+macros:
+             r(actors) : "E166 E128 E17 E83 E102 E90 E136 E155 E35 E47 E54 E65.."
+              r(graph) : "nwplotevents"
+            r(netname) : "mail"
+              r(order) : "activity"
+             r(layout) : "arc"
+
+. 
+. * 3. Slicing time: a moment, a window, an aggregate
+. display %9.6f `t0'
+ 3.235255
+
+. nwattime mail, at(`t0') name(moment)
+----------------------------------------
+  Static graph view: moment
+  Source network: mail (event)
+  At: 3.235255002975464
+  Ties: 1
+
+. nwattime mail, from(7) to(8) name(friday)
+----------------------------------------
+  Static graph view: friday
+  Source network: mail (event)
+  Window: [7, 8)
+  Observations in the window: 267
+  Ties: 204
+
+. nwsummarize friday
+--------------------------------------------------
+   Network name:  friday
+   Network id:  3
+   Directed: true
+   Valued: false
+   Two-mode: false
+   Nodes: 129
+   Selfloop: false
+   Arcs: 204
+   Minimum value:  0
+   Maximum value:  1
+   Density:  .0124
+   Mean outdegree:  1.58
+   Temporal: false
+   Provenance:  static graph view of mail in the window [7, 8) (event)
+
+. nwattime mail, from(7) to(8) aggregate(count) name(friday_n)
+----------------------------------------
+  Static graph view: friday_n
+  Source network: mail (event)
+  Window: [7, 8)
+  Observations in the window: 267
+  Ties: 204
+
+. nwsummarize friday_n
+--------------------------------------------------
+   Network name:  friday_n
+   Network id:  4
+   Directed: true
+   Valued: true
+   Two-mode: false
+   Nodes: 129
+   Selfloop: false
+   Arcs: 204
+   Minimum value:  0
+   Maximum value:  4
+   Density:  .0124
+   Mean outdegree:  1.58
+   Temporal: false
+   Provenance:  static graph view of mail in the window [7, 8) (event)
+   (valued network: edges and density count every tie with a non-zero value;
+   minimum and maximum are tie values)
+
+. nwattime mail, from(8) to(10) name(weekend)
+----------------------------------------
+  Static graph view: weekend
+  Source network: mail (event)
+  Window: [8, 10)
+  Observations in the window: 25
+  Ties: 11
+
+. nwattime mail, from(10) to(14) name(week2)
+----------------------------------------
+  Static graph view: week2
+  Source network: mail (event)
+  Window: [10, 14)
+  Observations in the window: 1177
+  Ties: 669
+
+. nwsummarize week2
+--------------------------------------------------
+   Network name:  week2
+   Network id:  6
+   Directed: true
+   Valued: false
+   Two-mode: false
+   Nodes: 129
+   Selfloop: false
+   Arcs: 669
+   Minimum value:  0
+   Maximum value:  1
+   Density:  .0405
+   Mean outdegree:  5.19
+   Temporal: false
+   Provenance:  static graph view of mail in the window [10, 14) (event)
+
+. 
+. * a window of a network with durations: rule(any) and rule(all)
+. preserve
+
+. clear
+
+. input str1 a str1 b start end
+
+             a          b      start        end
+  1. "A" "B" 1 4
+  2. "B" "C" 3 6
+  3. "A" "C" 5 9
+  4. "C" "D" 6 8
+  5. end
+
+. nwset a b, interval(start end) name(spells) undirected
+
+. nwattime spells, from(3) to(6) rule(any) name(w_any)
+----------------------------------------
+  Static graph view: w_any
+  Source network: spells (interval)
+  Window: [3, 6)
+  Observations in the window: 3
+  Ties: 3
+
+. nwattime spells, from(3) to(6) rule(all) name(w_all)
+----------------------------------------
+  Static graph view: w_all
+  Source network: spells (interval)
+  Window: [3, 6)
+  Observations in the window: 1
+  Ties: 1
+
+. restore
+
+. 
+. * 4. A series of windows: nwtseries
+. nwtseries mail, width(1) from(3) to(14) stats(ties density meandegree lcc compon
+> ents) clear
+Series of 11 windows of width 1, step 1, for mail (event); the data in memory is
+now the series.
+
+. list tfrom ties density meandegree lcc components, noobs sep(7)
+
+  +-------------------------------------------------------+
+  | tfrom   ties     density   meandeg~e   lcc   compon~s |
+  |-------------------------------------------------------|
+  |     3    246   .01489826   1.9069767    56         72 |
+  |     4    188   .01138566   1.4573643    50         77 |
+  |     5    275   .01665455   2.1317829    59         70 |
+  |     6    181   .01096172   1.4031008    46         79 |
+  |     7    204   .01235465   1.5813953    46         78 |
+  |     8     10   .00060562   .07751938     1        129 |
+  |     9      1   .00006056   .00775194     1        129 |
+  |-------------------------------------------------------|
+  |    10    240   .01453488   1.8604651    50         74 |
+  |    11    199   .01205184   1.5426357    50         76 |
+  |    12    256   .01550388   1.9844961    53         69 |
+  |    13    190   .01150678   1.4728682    48         74 |
+  +-------------------------------------------------------+
+
+. generate day = tfrom
+
+. twoway (bar ties day, barwidth(.8) color(navy%60)) (line lcc day, lcolor(maroon)
+> ), ///
+>     scheme(s1mono) xlabel(3(1)13) xtitle("Days since 1 January 2010 (3 = Monday 
+> 4 January)") ///
+>     ytitle("Number") legend(order(1 "Distinct sender-receiver pairs" 2 "Largest 
+> component (nodes)") rows(1))
+
+. graph export "plot_tseries_ties.svg", replace
+file plot_tseries_ties.svg saved as SVG format
+
+. 
+. * a moving window: two days wide, moved by one day
+. nwtseries mail, width(2) step(1) from(3) to(14) stats(ties density) clear
+Series of 11 windows of width 2, step 1, for mail (event); the data in memory is
+now the series.
+
+. list tfrom tto ties density in 1/6, noobs
+
+  +--------------------------------+
+  | tfrom   tto   ties     density |
+  |--------------------------------|
+  |     3     5    374   .02265019 |
+  |     4     6    398   .02410368 |
+  |     5     7    397   .02404312 |
+  |     6     8    332   .02010659 |
+  |     7     9    214   .01296027 |
+  |--------------------------------|
+  |     8    10     11   .00066618 |
+  +--------------------------------+
+
+. 
+. * 5. Node level: who is active when?
+. nwtseries mail, width(1) from(3) to(14) nstats(degree betweenness) clear
+Node-level series of 11 windows of width 1, step 1, for mail (event): 129 nodes
+in each, 1419 rows; the data in memory is now the series.
+
+. describe
+
+Contains data
+ Observations:         1,419                  
+    Variables:             6                  
+----------------------------------------------------------------------------------
+Variable      Storage   Display    Value
+    name         type    format    label      Variable label
+----------------------------------------------------------------------------------
+tfrom           double  %10.0g                window start (included)
+tto             double  %10.0g                window end (excluded)
+node            double  %10.0g                node (number in the network)
+label           str5    %9s                   node label
+degree          double  %10.0g                
+betweenness     double  %10.0g                
+----------------------------------------------------------------------------------
+Sorted by: 
+     Note: Dataset has changed since last saved.
+
+. summarize degree betweenness
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+      degree |      1,419    2.804792    4.818784          0         90
+ betweenness |      1,419    99.55955    282.6379          0   3341.286
+
+. preserve
+
+. collapse (sum) degree, by(label)
+
+. gsort -degree
+
+. list label degree in 1/5, noobs
+
+  +----------------+
+  | label   degree |
+  |----------------|
+  |  E136      162 |
+  |   E45      145 |
+  |  E152      114 |
+  |   E89      110 |
+  |   E90      101 |
+  +----------------+
+
+. local a1 = label[1]
+
+. local a2 = label[2]
+
+. local a3 = label[3]
+
+. restore
+
+. twoway (line degree tfrom if label == "`a1'", lpattern(solid)) ///
+>     (line degree tfrom if label == "`a2'", lpattern(dash)) ///
+>     (line degree tfrom if label == "`a3'", lpattern(shortdash)), scheme(s1mono) 
+> xlabel(3(1)13) ///
+>     xtitle("Days since 1 January 2010 (3 = Monday 4 January)") ytitle("Degree in
+>  the day") ///
+>     legend(order(1 "`a1'" 2 "`a2'" 3 "`a3'") rows(1))
+
+. graph export "plot_tseries_nodes.svg", replace
+file plot_tseries_nodes.svg saved as SVG format
+
+. list tfrom degree betweenness if label == "`a1'" & tfrom >= 3 & tfrom < 8, noobs
+
+  +----------------------------+
+  | tfrom   degree   between~s |
+  |----------------------------|
+  |     3       22   1405.8321 |
+  |     4       16   948.33333 |
+  |     5       24   711.77458 |
+  |     6       14   738.94405 |
+  |     7       21   2118.7071 |
+  +----------------------------+
+
+. list tfrom degree if label == "`a2'", noobs
+
+  +----------------+
+  | tfrom   degree |
+  |----------------|
+  |     3        5 |
+  |     4        3 |
+  |     5        5 |
+  |     6        4 |
+  |     7       40 |
+  |----------------|
+  |     8        1 |
+  |     9        0 |
+  |    10       64 |
+  |    11       13 |
+  |    12        6 |
+  |----------------|
+  |    13        4 |
+  +----------------+
+
+. 
+end of do-file
+
+. 
+end of do-file
