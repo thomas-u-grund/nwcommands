@@ -29,7 +29,7 @@ What it offers:
 
 - Euclidean and bilinear latent space models for undirected and directed, binary and valued networks, with covariates, random sender, receiver and sociality effects and latent clusters (up to 12), and squared Euclidean distance (`euclidean2`)
 - the social influence model of Sweet and Adhikari (2020)
-- the dyad-independent covariate terms of ergm (`nodecov()`, `nodefactor()`, `nodematch()`, `nodemix()`, `absdiff()`, `diff()`, `attrcov()`, `dyadcov()`, `hamming()` and more), the priors `betavar()`, `priormean()`, `priorvar()`, `zvar()`, `zdf()` and the cluster hyperparameters, maximum likelihood fits (`mle`) and two-mode networks
+- the dyad-independent covariate terms of ergm (`nodecov()`, `nodefactor()`, `nodematch()`, `nodemix()`, `absdiff()`, `diff()`, `attrcov()`, `dyadcov()`, `hamming()`, the two-mode terms, `density`, `meandeg`, self-loop dyads and more; all 32 that ergm documents), the priors `betavar()`, `priormean()`, `priorvar()`, `zvar()`, `zdf()` and the cluster hyperparameters, maximum likelihood fits (`mle`) and two-mode networks
 - minimum Kullback-Leibler positions, convergence diagnostics, goodness of fit (including the statistics of the R package `amen`, `estat gof, gof(amen)`) and plots
 - `nwlsmselect` with the BIC and, with `cv()`, k-fold cross-validation of held-out dyads
 - `nwame`: additive and multiplicative effects models (the R package `amen`), also for symmetric and replicated networks, with a Poisson family for counts

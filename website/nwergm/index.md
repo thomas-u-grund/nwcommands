@@ -46,13 +46,13 @@ than R's `ergm` on every model with default settings: 3.3 to 5.6 times, 3.5 in t
 
 | | |
 |---|---|
-| Terms | 157 of the 171 documented terms of R's `ergm` 4.12.0, `ergm.multi` 0.3.0, `tergm` 4.2.2 and `ergm.count` 4.1.3 (91.8%): all 139 terms of `ergm` (125 on binary networks, the 14 valued-only terms and the operator `B` in `nwergm valued`; two only in part: `Curve` with linear maps only and `altkstar` with an estimated decay for `method(mple)` only) and both of `ergm.count`; the 14 missing are four bipartite layer terms of `ergm.multi` and ten edge-age terms of `tergm`; see [nwergm and R's ergm](rergm/). |
+| Terms | 161 of the 171 documented terms of R's `ergm` 4.12.0, `ergm.multi` 0.3.0, `tergm` 4.2.2 and `ergm.count` 4.1.3 (94.2%): all 139 terms of `ergm` (125 on binary networks, the 14 valued-only terms and the operator `B` in `nwergm valued`; two only in part: `Curve` with linear maps only and `altkstar` with an estimated decay for `method(mple)` only), all 15 of `ergm.multi`, both of `ergm.count` and 5 of the 15 of `tergm`; the 10 missing are the edge-age terms of `tergm`; see [nwergm and R's ergm](rergm/). |
 | Agreement with ergm | for each term, the observed statistics, the maximum pseudolikelihood estimates and the Monte Carlo maximum likelihood estimates were compared with `ergm` 4.12.0 |
 | Estimators | maximum pseudolikelihood (also penalized and other variants), Monte Carlo maximum likelihood, contrastive divergence, stochastic approximation; Bayesian estimation by the exchange algorithm (`estimate(bayes)`, after R's `Bergm`; [Bayesian ERGM](bayesian/)) |
 | Egocentric data | `nwergm ego`: an ERGM fitted to a sample of egos and their alters, after R's `ergm.ego` ([Ego-network ERGM](ego/)) |
 | Networks | directed, undirected and two-mode (bipartite); binary ties, and the values of ties (counts, bounded integers, continuous values) with `nwergm valued` |
 | Valued networks | `nwergm valued`, after R's `ergm.count`: Poisson, geometric, binomial, discrete-uniform, standard-normal and uniform reference measures; covariate, mutual, covariance and transitive and cyclical weights terms; the operators `B`, `Sum`, `Prod`, `Exp`, `Log`, `cdf`, `S`, `Symmetrize` and others; missing ties, offsets, two-mode networks, constraints, simulation and goodness of fit; a native sampler, with `parallel()` chains. The observed statistics equal R's `summary()`, and the fits agree with `ergm` 4.12.0 and `ergm.count` 4.1.3 within Monte Carlo error. One process, Poisson counts, `sum nonzero mutual nodeicovar`: 1.2 seconds for 30 nodes, 15 seconds for 100 nodes, 3 minutes for 300 nodes; with `parallel(8)` 2.6 seconds for 100 nodes and 29 seconds for 300 nodes |
-| Networks over time and samples of networks | `nwergm stergm` (separable temporal ERGM, formation, persistence and dissolution, after `tergm` 4.2.2), `nwergm temporal` (pooled estimation for a sequence of networks, after `btergm`), `nwergm multi` (one model for a sample of networks or for layers of one network, after `ergm.multi` 0.3.0) and `nwergm ergmito` (exact likelihood of small networks, after `ergmito`) |
+| Networks over time and samples of networks | `nwergm stergm` (separable temporal ERGM, formation, persistence and dissolution, after `tergm` 4.2.2), `nwergm temporal` (pooled estimation for a sequence of networks, after `btergm`), `nwergm multi` (one model for a sample of networks or for layers of one network, one-mode or two-mode, after `ergm.multi` 0.3.0) and `nwergm ergmito` (exact likelihood of small networks, after `ergmito`) |
 | Missing data | missing dyads handled as in R (Handcock and Gile); missing covariate values are refused, as in R |
 | Fit statistics | log-likelihood, deviance, AIC, BIC, `estat ic`, `lrtest`, `predict` |
 | Constraints | sampling and observation constraints (`constraints()`, `obsconstraints()`) |
@@ -60,7 +60,7 @@ than R's `ergm` on every model with default settings: 3.3 to 5.6 times, 3.5 in t
 | Postestimation | goodness of fit (`estat gof`), MCMC diagnostics (`estat mcmcdiag`), plots with `saving()`, `export()` and graph options (from version 1.11.0), simulation from a fit (`nwergm simulate`) |
 | Engine | a compiled plugin for the Monte Carlo sampler (macOS, Linux, Windows) |
 | Speed | Faster than R's `ergm` on all eight of our benchmark models (3.3 to 5.6 times, default settings, one thread, version 1.16.1); see [Speed compared with ergm](speed/) |
-| Version | 1.18.2 (8 December 2026) |
+| Version | 1.21.0 (9 December 2026) |
 | License | GNU General Public License, version 3 |
 
 The operator terms (`operators()`), the term `balance`, the curved two-mode terms and `altkstar` with an estimated decay were added in version 1.1.0; earlier releases do not have them.
