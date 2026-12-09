@@ -20,7 +20,7 @@ program nwplot, rclass
 	}
 	local 0_original = `"`0'"'
 	local layout = ""
-	syntax [anything(name=netname)][if/] [in/], [ ignorelgc lab  labelopt(string) _layoutfunction(string) arrows edgesize(string) EDGESIZERAW ASPECTratio(string) components(string) arcstyle(string) arcbend(string) arcsplines(integer 10) BUNDLEopt(string) nodexy(varlist numeric min=2 max=2) edgeforeground(string) GENerate(string) colorpalette(string) edgecolorpalette(string) edgepatternpalette(string) symbolpalette(string) lineopt(string) scatteropt(string) legendopt(string) size(string) color(string) symbol(string) edgecolor(string) label(varname) nodefactor(string) sizebin(string) edgefactor(string) arrowfactor(string) arrowgap(string) arrowbarbfactor(string) layout(string) iterations(integer 1000) scheme(string) EXPORT(string) replace EXPORTOPT(string) interactive PICTOgrams(string) IMPORTCOORDS(string) EDGEIMPORT(string) movieexport(string) fname(string) NOOpen force binary nosign BASEmap(string asis) selfloops LAYers(string) * ]
+	syntax [anything(name=netname)][if/] [in/], [ ignorelgc lab  labelopt(string) _layoutfunction(string) arrows edgesize(string) EDGESIZERAW ASPECTratio(string) components(string) arcstyle(string) arcbend(string) arcsplines(integer 10) BUNDLEopt(string) nodexy(varlist numeric min=2 max=2) edgeforeground(string) GENerate(string) colorpalette(string) edgecolorpalette(string) edgepatternpalette(string) symbolpalette(string) lineopt(string) scatteropt(string) legendopt(string) size(string) color(string) symbol(string) edgecolor(string) label(varname) nodefactor(string) sizebin(string) edgefactor(string) arrowfactor(string) arrowgap(string) arrowbarbfactor(string) layout(string) iterations(integer 1000) scheme(string) EXPORT(string) replace EXPORTOPT(string) interactive PICTOgrams(string) IMPORTCOORDS(string) EDGEIMPORT(string) movieexport(string) fname(string) NOOpen force binary nosign NOFast BASEmap(string asis) selfloops LAYers(string) * ]
 	// interactive/importcoords()/edgeimport() must ALSO be declared here
 	// (not just in the real parse at line ~449) even though this parse is
 	// otherwise a throwaway used only to extract layout() for re-parsing
@@ -84,7 +84,7 @@ program nwplot, rclass
 	}
 	
 	local 0 = `"`0_original'"'
-	syntax [anything(name=netname)][if/] [in/], [ lab  labelopt(string) _layoutfunction(string) arrows edgesize(string) EDGESIZERAW ASPECTratio(string) components(string) arcstyle(string) arcbend(string) arcsplines(integer 10) BUNDLEopt(string) nodexy(varlist numeric min=2 max=2) edgeforeground(string) GENerate(string) colorpalette(string) edgecolorpalette(string) edgepatternpalette(string) symbolpalette(string) lineopt(string) scatteropt(string) legendopt(string) size(string) color(string) symbol(string) edgecolor(string) label(varname) nodefactor(string) sizebin(string) edgefactor(string) arrowfactor(string) arrowgap(string) arrowbarbfactor(string) layout(string) iterations(integer -1) scheme(string) EXPORT(string) replace EXPORTOPT(string) interactive PICTOgrams(string) IMPORTCOORDS(string) EDGEIMPORT(string) movieexport(string) fname(string) NOOpen force binary nosign BASEmap(string asis) selfloops LAYers(string) * ]
+	syntax [anything(name=netname)][if/] [in/], [ lab  labelopt(string) _layoutfunction(string) arrows edgesize(string) EDGESIZERAW ASPECTratio(string) components(string) arcstyle(string) arcbend(string) arcsplines(integer 10) BUNDLEopt(string) nodexy(varlist numeric min=2 max=2) edgeforeground(string) GENerate(string) colorpalette(string) edgecolorpalette(string) edgepatternpalette(string) symbolpalette(string) lineopt(string) scatteropt(string) legendopt(string) size(string) color(string) symbol(string) edgecolor(string) label(varname) nodefactor(string) sizebin(string) edgefactor(string) arrowfactor(string) arrowgap(string) arrowbarbfactor(string) layout(string) iterations(integer -1) scheme(string) EXPORT(string) replace EXPORTOPT(string) interactive PICTOgrams(string) IMPORTCOORDS(string) EDGEIMPORT(string) movieexport(string) fname(string) NOOpen force binary nosign NOFast BASEmap(string asis) selfloops LAYers(string) * ]
 	// iterations() given to nwplot itself; layout(..., iterations()) takes precedence, the default is 1000
 	local __nwp_top_iter = `iterations'
 	// selfloops: _nwsyntax overwrites the macro of that name, so keep the choice under another name
@@ -1834,6 +1834,15 @@ program nwplot, rclass
 	// opposite phases look solid, so every undirected tie is drawn once
 	qui gen byte __nwp_drawonce = 1
 	if `__nwp_autosign' & "`directed'" != "true" & !`__nwp_bundle' qui replace __nwp_drawonce = (sx < ex) | (sx == ex & sy <= ey)
+	// large networks (more than 4,000 tie rows): every tie is drawn once. The first layer left out the segments that the
+	// second layer draws again (the last segment of each tie, with its arrowhead), and a straight undirected tie is in the
+	// list twice, once from each end; the picture is the same, but the renderer of Stata takes time per segment
+	local __nwp_l1if ""
+	qui count if edgesize < .
+	if r(N) > 4000 & !`__nwp_bundle' & "`__nwp_geom'" == "" & "`nofast'" == "" {
+		local __nwp_l1if " & arrow == 0"
+		if "`directed'" != "true" & "`arcstyle'" == "straight" & `__nwp_nlayers' == 0 qui replace __nwp_drawonce = (sx < ex) | (sx == ex & sy <= ey)
+	}
 	// layers(): a tie of an undirected layer is drawn once (the two directions would be two mirrored curves)
 	if "`directed'" != "true" & `__nwp_nlayers' > 0 qui replace __nwp_drawonce = (sx < ex) | (sx == ex & sy <= ey) if edgecolor == 1
 	forvalues __nwp_k = 1/`__nwp_nlayers' {
@@ -2512,6 +2521,7 @@ program nwplot, rclass
 	local scattercmd ""	
 	local scattercmdforeground ""
 	local tempsize_rows = rowsof(__nwp_nsizerow)
+	local _nwp_skipempty = (`tempsize_rows' * `ncols' * `symbs' > 20)
 	
 	// Size of nodes
 	forvalues tempsiz_mat = 1/`tempsize_rows'{
@@ -2522,6 +2532,11 @@ program nwplot, rclass
 			forvalues j = 1/`symbs'{
 				local tempcol = __nwp_ncolorrow[`i', 1]
 				local tempsymb = __nwp_nsymbolrow[`j',1]
+				// many size/colour/symbol classes: the combinations that no node has are not drawn (they are empty layers)
+				if `_nwp_skipempty' {
+					qui count if ncolor == `tempcol' & nsymbol == `tempsymb' & nsize == `tempsiz' in 1/`nodes'
+					if r(N) == 0 continue
+				}
 				_getcolorstyle, i(`tempcol') j(`tempsymb') colorpalette(`colorpalette') symbolpalette(`symbolpalette') scheme(`scheme') mlcolor(`mlcolor_color') mlwidth(`mlwidth_color')
 				local tempsiz_node = `tempsiz' * `nodefactor' * 2
 				local tempcolstyle_fill = r(col_fill)
@@ -2550,6 +2565,43 @@ program nwplot, rclass
 		}
 	}
 	
+	// large networks: the first layer is drawn as one polyline per class of ties (three rows per tie: start, end and a
+	// missing value that breaks the line), which the renderer draws faster than the same number of separate segments
+	// (not in Stata 18: its renderer takes minutes for a few thousand polylines with missing values; Stata 17 and 19 do not)
+	local __nwp_polyok = (c(stata_version) < 18 | c(stata_version) >= 19)
+	local __nwp_fastarr 0
+	local __nwp_hk 0
+	// arrowheads of a large directed network as polylines: only where their size in data units is known (the
+	// default scheme, canvas, aspect ratio and graph size; a legend makes the plot area about 4% smaller)
+	if `__nwp_polyok' & "`__nwp_l1if'" != "" & "`pc'" == "pcarrow" & "`scheme'" == "s1network" & "`lineopt'" == "" & `"`basemap'"' == "" & "`aspectratio'" == ".67" & strpos(`"`twowayopt'"', "size(") == 0 & strpos(`"`twowayopt'"', "region(") == 0 & strpos(`"`twowayopt'"', "aspect") == 0 & strpos(`"`twowayopt'"', "xscale") == 0 & strpos(`"`twowayopt'"', "yscale") == 0 {
+		local __nwp_fastarr 1
+		local __nwp_l1if ""
+		qui gen double __nwp_hx = .
+		qui gen double __nwp_hy = .
+		qui gen double __nwp_hk = .
+	}
+	local __nwp_lines 0
+	if `__nwp_polyok' & ("`__nwp_l1if'" != "" | `__nwp_fastarr') & "`pc'" != "" {
+		mata: __nwp_sel = selectindex(st_data(., "value") :!= 0 :& st_data(., "__nwp_drawonce") :== 1 :& (st_local("__nwp_fastarr") == "1" :| st_data(., "arrow") :== 0) :& st_data(., "edgesize") :< . :& st_data(., "edgecolor") :< .)
+		mata: st_numscalar("r(nsel)", rows(__nwp_sel))
+		local __nwp_nsel = r(nsel)
+		if `__nwp_nsel' > 0 {
+			local __nwp_n0 = _N
+			qui set obs `=`__nwp_n0' + 3 * `__nwp_nsel''
+			qui gen double __nwp_lx = .
+			qui gen double __nwp_ly = .
+			qui gen double __nwp_lval = .
+			qui gen double __nwp_les = .
+			qui gen double __nwp_lec = .
+			mata: __nwp_M = st_data(__nwp_sel, ("sx", "sy", "ex", "ey", "value", "edgesize", "edgecolor"))
+			mata: __nwp_T = J(3 * rows(__nwp_M), 5, .); __nwp_T[3 * (1::rows(__nwp_M)) :- 2, .] = (__nwp_M[., (1, 2, 5, 6, 7)]); __nwp_T[3 * (1::rows(__nwp_M)) :- 1, .] = (__nwp_M[., (3, 4, 5, 6, 7)]); __nwp_T[3 * (1::rows(__nwp_M)), 3..5] = __nwp_M[., 5..7]
+			mata: st_store((`__nwp_n0' + 1 :: `__nwp_n0' + 3 * `__nwp_nsel'), ("__nwp_lx", "__nwp_ly", "__nwp_lval", "__nwp_les", "__nwp_lec"), __nwp_T)
+			mata: mata drop __nwp_M __nwp_T
+			local __nwp_lines 1
+		}
+		capture mata: mata drop __nwp_sel
+	}
+
 	// Prepare pc command to plot arcs/edges
 	local pccmd "||"
 	local pccmdforeground ""
@@ -2626,11 +2678,38 @@ program nwplot, rclass
 				local tempval_barb = min(`tempval_barb', 20)
 				local tempecol_orig = `tempecol' - 1
 				local foregroundcheck : list tempecol_orig in edgeforeground
-				if `foregroundcheck' == 0 {
-					local pccmd `"`pccmd' (pcspike sy sx ey ex if value != 0 & __nwp_drawonce == 1 & reldif(edgesize, `tempval') < 1e-6 & edgecolor == `tempecol', lpattern(`temppattern') lwidth(`tempval_line') lcolor("`tempcolstyle'") mfcolor("`tempcolstyle'") mcolor("`tempcolstyle'") msize(`tempval_arrow') barbsize(`tempval_barb') `lineopt') || (`pc' sy sx ey ex if value != 0 & __nwp_drawonce == 1 & reldif(edgesize, `tempval') < 1e-6  & edgecolor == `tempecol' & arrow == 1,  lpattern(`temppattern') lwidth(`tempval_line') lcolor("`tempcolstyle'") mfcolor("`tempcolstyle'") mcolor("`tempcolstyle'") msize(`tempval_arrow') barbsize(`tempval_barb') `lineopt') ||"'
+				local __nwp_l2c `"(`pc' sy sx ey ex if value != 0 & __nwp_drawonce == 1 & reldif(edgesize, `tempval') < 1e-6  & edgecolor == `tempecol' & arrow == 1,  lpattern(`temppattern') lwidth(`tempval_line') lcolor("`tempcolstyle'") mfcolor("`tempcolstyle'") mcolor("`tempcolstyle'") msize(`tempval_arrow') barbsize(`tempval_barb') `lineopt')"'
+				if `__nwp_fastarr' {
+					// arrowheads of a large directed network: polylines (outline and a fan of spokes) in data coordinates
+					local __nwp_ppu = (17.690 - 0.2693 * `nodefactor' * 3) * cond(`"`legendcmd'"' == "legend(off)", 1, 0.96)
+					// spokes as far apart as their width allows: a few thick lines for a large head (6 pixels is the width .25 in a graph 2800 pixels wide)
+					local __nwp_m = min(max(ceil(9.75 * `tempval_arrow' / 12), 2), 4)
+					local __nwp_hw = max(6, 1.15 * 9.75 * `tempval_arrow' / `__nwp_m')
+					mata: __nwp_H = nwp_heads(st_data(., ("sx", "sy", "ex", "ey", "value", "edgesize", "edgecolor", "arrow", "__nwp_drawonce")), `tempval', `tempecol', `__nwp_ppu', `tempval_arrow', `tempval_barb', `__nwp_m', `__nwp_hw')
+					mata: st_numscalar("r(nh)", rows(__nwp_H))
+					local __nwp_nh = r(nh)
+					if `__nwp_nh' > 0 {
+						local __nwp_n0 = _N
+						qui set obs `=`__nwp_n0' + `__nwp_nh''
+						local __nwp_hk = `__nwp_hk' + 1
+						mata: st_store((`__nwp_n0' + 1 :: `__nwp_n0' + `__nwp_nh'), ("__nwp_hx", "__nwp_hy"), __nwp_H)
+						qui replace __nwp_hk = `__nwp_hk' in `=`__nwp_n0' + 1'/l
+						local __nwp_l2c `"(line __nwp_hy __nwp_hx if __nwp_hk == `__nwp_hk', cmissing(n) lpattern(solid) lwidth(`=`__nwp_hw' / 24') lcolor("`tempcolstyle'"))"'
+					}
+					else local __nwp_l2c "(line __nwp_hy __nwp_hx if __nwp_hk == -1)"
+					capture mata: mata drop __nwp_H
+				}
+				if `__nwp_lines' {
+					local __nwp_l1c `"(line __nwp_ly __nwp_lx if __nwp_lval != 0 & reldif(__nwp_les, `tempval') < 1e-6 & __nwp_lec == `tempecol', cmissing(n) lpattern(`temppattern') lwidth(`tempval_line') lcolor("`tempcolstyle'") `lineopt')"'
 				}
 				else {
-					local pccmdforeground `"`pccmdforeground' (pcspike sy sx ey ex if value != 0 & __nwp_drawonce == 1 & reldif(edgesize, `tempval') < 1e-6 & edgecolor == `tempecol', lpattern(`temppattern') lwidth(`tempval_line') lcolor("`tempcolstyle'") mfcolor("`tempcolstyle'") mcolor("`tempcolstyle'") msize(`tempval_arrow') barbsize(`tempval_barb') `lineopt') || (`pc' sy sx ey ex if value != 0 & __nwp_drawonce == 1 & reldif(edgesize, `tempval') < 1e-6  & edgecolor == `tempecol' & arrow == 1,  lpattern(`temppattern') lwidth(`tempval_line') lcolor("`tempcolstyle'") mfcolor("`tempcolstyle'") mcolor("`tempcolstyle'") msize(`tempval_arrow') barbsize(`tempval_barb') `lineopt') ||"'
+					local __nwp_l1c `"(pcspike sy sx ey ex if value != 0 & __nwp_drawonce == 1 & reldif(edgesize, `tempval') < 1e-6 & edgecolor == `tempecol'`__nwp_l1if', lpattern(`temppattern') lwidth(`tempval_line') lcolor("`tempcolstyle'") mfcolor("`tempcolstyle'") mcolor("`tempcolstyle'") msize(`tempval_arrow') barbsize(`tempval_barb') `lineopt')"'
+				}
+				if `foregroundcheck' == 0 {
+					local pccmd `"`pccmd' `__nwp_l1c' || `__nwp_l2c' ||"'
+				}
+				else {
+					local pccmdforeground `"`pccmdforeground' `__nwp_l1c' || `__nwp_l2c' ||"'
 				}
 			}
 		}
@@ -3441,9 +3520,72 @@ capture mata: mata drop _nwedit_num()
 capture mata: mata drop _nwedit_buildjson()
 capture mata: mata drop _nwedit_slurpfile()
 capture mata: mata drop _nwedit_buildinteractivehtml()
+capture mata: mata drop nwp_heads()
+capture mata: mata drop _nwedit_join()
 capture mata: mata drop _nwedit_jsstr()
 capture mata: mata drop _nwedit_writejson()
 mata:
+// Arrowheads for the ties of one class (value tv, edge colour ec) of a large directed network, as polylines in
+// data coordinates (a fan of spokes from the tip to the back edge), with a missing row after
+// each head. Size and shape follow pcarrow of Stata in the default graph: the head is 17.5 x msize pixels long and
+// 19.5 x msize wide, the notch 17.5 x barbsize deep, in a graph 2800 pixels wide where one unit of the data is ppu
+// pixels. D holds sx, sy, ex, ey, value, edgesize, edgecolor, arrow, drawonce.
+real matrix nwp_heads(real matrix D, real scalar tv, real scalar ec, real scalar ppu, real scalar ms, real scalar bs, real scalar m, real scalar lwpx)
+{
+	real colvector sel, len, ux, uy
+	real matrix S, R, P
+	real scalar i, k, n, L, hw, dp, np
+	real rowvector tip, u, nrm, b1, b2, nt, q
+
+	sel = selectindex(D[., 5] :!= 0 :& D[., 9] :== 1 :& D[., 8] :== 1 :& D[., 7] :== ec :& abs(D[., 6] :- tv) :/ (abs(tv) + 1) :< 1e-6)
+	n = rows(sel)
+	if (n == 0) return(J(0, 2, .))
+	S = D[sel, .]
+	// the lines (lwpx pixels wide in a graph of 2800) add half their width all around: the outline is drawn inside
+	L = 17.5 * ms / ppu - lwpx / 2 / ppu
+	hw = 9.75 * ms / ppu - lwpx / 2 / ppu
+	dp = 17.5 * bs / ppu
+	np = 2 * m + 1
+	R = J(n * (2 * np + 1), 2, .)
+	P = J(np, 2, .)
+	for (i = 1; i <= n; i++) {
+		tip = (S[i, 3], S[i, 4])
+		u = (S[i, 3] - S[i, 1], S[i, 4] - S[i, 2])
+		if (u[1] == 0 & u[2] == 0) u = (1, 0)
+		u = u :/ sqrt(u[1]^2 + u[2]^2)
+		nrm = (-u[2], u[1])
+		b1 = tip - L * u + hw * nrm
+		b2 = tip - L * u - hw * nrm
+		nt = tip - dp * u
+		for (k = 0; k <= m; k++) P[k + 1, .] = b1 + (nt - b1) * k / m
+		for (k = 1; k <= m; k++) P[m + 1 + k, .] = nt + (b2 - nt) * k / m
+		for (k = 1; k <= np; k++) {
+			R[(i - 1) * (2 * np + 1) + 2 * k - 1, .] = tip
+			R[(i - 1) * (2 * np + 1) + 2 * k, .] = P[k, .]
+		}
+	}
+	return(R)
+}
+
+// the pieces joined with commas, in two levels (blocks of 256): appending piece by piece to one growing
+// string copies it every time and is quadratic in the size of the page
+string scalar _nwedit_join(string colvector p)
+{
+	real scalar i, j, n, nb
+	string colvector blk
+	string scalar r
+
+	n = rows(p)
+	if (n == 0) return("")
+	nb = ceil(n / 256)
+	blk = J(nb, 1, "")
+	for (i=1; i<=nb; i++) {
+		j = min((i * 256, n))
+		blk[i] = invtokens(p[|(i-1)*256+1 \ j|]', ",")
+	}
+	return(invtokens(blk', ","))
+}
+
 // a number in the page's data: a missing value (of color(), size() or symbol()) is written as the fallback, never
 // as "." (which is not valid JavaScript)
 string scalar _nwedit_num(real scalar v, real scalar fallback)
@@ -3495,6 +3637,7 @@ string scalar _nwedit_buildjson(real scalar nn, real scalar nties,
 	real rowvector vmap
 	string colvector nlabelv
 	real matrix topology
+	string colvector npieces, epieces
 	string scalar json, lbl, colorstr, shapestr, q, grouplbl, shapelbl, edgegrouplbl, sizelbl
 	real scalar i, cg, sg, ecg, fromidx, toidx, sizepx, nemitted
 	// plotmat is created by ordinary top-level `mata: plotmat = ...` code
@@ -3548,6 +3691,7 @@ string scalar _nwedit_buildjson(real scalar nn, real scalar nties,
 	}
 	json = json + "]," +
 		q + "nodes" + q + ":["
+	npieces = J(nn, 1, "")
 	for (i=1; i<=nn; i++) {
 		cg = ncolorv[i]
 		sg = nsymbolv[i]
@@ -3579,7 +3723,7 @@ string scalar _nwedit_buildjson(real scalar nn, real scalar nties,
 		// *4 gave ~13px, reported as visibly too small once actually
 		// viewed in a real browser rather than just checked numerically).
 		sizepx = nsizev[i] * htmlnodefactor * 2 * 7
-		json = json + "{" +
+		npieces[i] = "{" +
 			q+"id"+q+":"+q+"n"+strofreal(i)+q+"," +
 			q+"label"+q+":"+q+lbl+q+"," +
 			q+"group"+q+":"+q+"grp"+strofreal(cg)+q+"," +
@@ -3594,8 +3738,8 @@ string scalar _nwedit_buildjson(real scalar nn, real scalar nties,
 			q+"x"+q+":"+_nwedit_num(nxv[i], 0)+"," +
 			q+"y"+q+":"+_nwedit_num(nyv[i], 0) +
 			"}"
-		if (i < nn) json = json + ","
 	}
+	json = json + _nwedit_join(npieces) 
 	json = json + "]," + q+"edges"+q+":["
 
 	if (nties > 0) {
@@ -3614,6 +3758,7 @@ string scalar _nwedit_buildjson(real scalar nn, real scalar nties,
 			}
 		}
 		nemitted = 0
+		epieces = J(nties, 1, "")
 		for (i=1; i<=nties; i++) {
 			ecg = edgecolorv[i]
 			fromidx = topology[i,1]
@@ -3641,8 +3786,7 @@ string scalar _nwedit_buildjson(real scalar nn, real scalar nties,
 			if (edgegrouplbl == "") edgegrouplbl = "Group " + strofreal(ecg)
 			edgegrouplbl = subinstr(subinstr(edgegrouplbl, char(92), ""), q, "")
 			nemitted = nemitted + 1
-			if (nemitted > 1) json = json + ","
-			json = json + "{" +
+			epieces[nemitted] = "{" +
 				q+"id"+q+":"+q+"e"+strofreal(nemitted)+q+"," +
 				q+"source"+q+":"+q+"n"+strofreal(fromidx)+q+"," +
 				q+"target"+q+":"+q+"n"+strofreal(toidx)+q+"," +
@@ -3656,6 +3800,7 @@ string scalar _nwedit_buildjson(real scalar nn, real scalar nties,
 				q+"edgecolor_group"+q+":"+_nwedit_num(ecg, 0) +
 				"}"
 		}
+		if (nemitted > 0) json = json + _nwedit_join(epieces[|1 \ nemitted|])
 	}
 	json = json + "]}"
 	return(json)
