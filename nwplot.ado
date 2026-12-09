@@ -1834,6 +1834,15 @@ program nwplot, rclass
 	// opposite phases look solid, so every undirected tie is drawn once
 	qui gen byte __nwp_drawonce = 1
 	if `__nwp_autosign' & "`directed'" != "true" & !`__nwp_bundle' qui replace __nwp_drawonce = (sx < ex) | (sx == ex & sy <= ey)
+	// large networks (more than 4,000 tie rows): every tie is drawn once. The first layer left out the segments that the
+	// second layer draws again (the last segment of each tie, with its arrowhead), and a straight undirected tie is in the
+	// list twice, once from each end; the picture is the same, but the renderer of Stata takes time per segment
+	local __nwp_l1if ""
+	qui count if edgesize < .
+	if r(N) > 4000 & !`__nwp_bundle' & "`__nwp_geom'" == "" {
+		local __nwp_l1if " & arrow == 0"
+		if "`directed'" != "true" & "`arcstyle'" == "straight" & `__nwp_nlayers' == 0 qui replace __nwp_drawonce = (sx < ex) | (sx == ex & sy <= ey)
+	}
 	// layers(): a tie of an undirected layer is drawn once (the two directions would be two mirrored curves)
 	if "`directed'" != "true" & `__nwp_nlayers' > 0 qui replace __nwp_drawonce = (sx < ex) | (sx == ex & sy <= ey) if edgecolor == 1
 	forvalues __nwp_k = 1/`__nwp_nlayers' {
@@ -2512,6 +2521,7 @@ program nwplot, rclass
 	local scattercmd ""	
 	local scattercmdforeground ""
 	local tempsize_rows = rowsof(__nwp_nsizerow)
+	local _nwp_skipempty = (`tempsize_rows' * `ncols' * `symbs' > 20)
 	
 	// Size of nodes
 	forvalues tempsiz_mat = 1/`tempsize_rows'{
@@ -2522,6 +2532,11 @@ program nwplot, rclass
 			forvalues j = 1/`symbs'{
 				local tempcol = __nwp_ncolorrow[`i', 1]
 				local tempsymb = __nwp_nsymbolrow[`j',1]
+				// many size/colour/symbol classes: the combinations that no node has are not drawn (they are empty layers)
+				if `_nwp_skipempty' {
+					qui count if ncolor == `tempcol' & nsymbol == `tempsymb' & nsize == `tempsiz' in 1/`nodes'
+					if r(N) == 0 continue
+				}
 				_getcolorstyle, i(`tempcol') j(`tempsymb') colorpalette(`colorpalette') symbolpalette(`symbolpalette') scheme(`scheme') mlcolor(`mlcolor_color') mlwidth(`mlwidth_color')
 				local tempsiz_node = `tempsiz' * `nodefactor' * 2
 				local tempcolstyle_fill = r(col_fill)
@@ -2550,6 +2565,30 @@ program nwplot, rclass
 		}
 	}
 	
+	// large networks: the first layer is drawn as one polyline per class of ties (three rows per tie: start, end and a
+	// missing value that breaks the line), which the renderer draws faster than the same number of separate segments
+	local __nwp_lines 0
+	if "`__nwp_l1if'" != "" & "`pc'" != "" {
+		mata: __nwp_sel = selectindex(st_data(., "value") :!= 0 :& st_data(., "__nwp_drawonce") :== 1 :& st_data(., "arrow") :== 0 :& st_data(., "edgesize") :< . :& st_data(., "edgecolor") :< .)
+		mata: st_numscalar("r(nsel)", rows(__nwp_sel))
+		local __nwp_nsel = r(nsel)
+		if `__nwp_nsel' > 0 {
+			local __nwp_n0 = _N
+			qui set obs `=`__nwp_n0' + 3 * `__nwp_nsel''
+			qui gen double __nwp_lx = .
+			qui gen double __nwp_ly = .
+			qui gen double __nwp_lval = .
+			qui gen double __nwp_les = .
+			qui gen double __nwp_lec = .
+			mata: __nwp_M = st_data(__nwp_sel, ("sx", "sy", "ex", "ey", "value", "edgesize", "edgecolor"))
+			mata: __nwp_T = J(3 * rows(__nwp_M), 5, .); __nwp_T[3 * (1::rows(__nwp_M)) :- 2, .] = (__nwp_M[., (1, 2, 5, 6, 7)]); __nwp_T[3 * (1::rows(__nwp_M)) :- 1, .] = (__nwp_M[., (3, 4, 5, 6, 7)]); __nwp_T[3 * (1::rows(__nwp_M)), 3..5] = __nwp_M[., 5..7]
+			mata: st_store((`__nwp_n0' + 1 :: `__nwp_n0' + 3 * `__nwp_nsel'), ("__nwp_lx", "__nwp_ly", "__nwp_lval", "__nwp_les", "__nwp_lec"), __nwp_T)
+			mata: mata drop __nwp_M __nwp_T
+			local __nwp_lines 1
+		}
+		capture mata: mata drop __nwp_sel
+	}
+
 	// Prepare pc command to plot arcs/edges
 	local pccmd "||"
 	local pccmdforeground ""
@@ -2626,11 +2665,17 @@ program nwplot, rclass
 				local tempval_barb = min(`tempval_barb', 20)
 				local tempecol_orig = `tempecol' - 1
 				local foregroundcheck : list tempecol_orig in edgeforeground
-				if `foregroundcheck' == 0 {
-					local pccmd `"`pccmd' (pcspike sy sx ey ex if value != 0 & __nwp_drawonce == 1 & reldif(edgesize, `tempval') < 1e-6 & edgecolor == `tempecol', lpattern(`temppattern') lwidth(`tempval_line') lcolor("`tempcolstyle'") mfcolor("`tempcolstyle'") mcolor("`tempcolstyle'") msize(`tempval_arrow') barbsize(`tempval_barb') `lineopt') || (`pc' sy sx ey ex if value != 0 & __nwp_drawonce == 1 & reldif(edgesize, `tempval') < 1e-6  & edgecolor == `tempecol' & arrow == 1,  lpattern(`temppattern') lwidth(`tempval_line') lcolor("`tempcolstyle'") mfcolor("`tempcolstyle'") mcolor("`tempcolstyle'") msize(`tempval_arrow') barbsize(`tempval_barb') `lineopt') ||"'
+				if `__nwp_lines' {
+					local __nwp_l1c `"(line __nwp_ly __nwp_lx if __nwp_lval != 0 & reldif(__nwp_les, `tempval') < 1e-6 & __nwp_lec == `tempecol', cmissing(n) lpattern(`temppattern') lwidth(`tempval_line') lcolor("`tempcolstyle'") `lineopt')"'
 				}
 				else {
-					local pccmdforeground `"`pccmdforeground' (pcspike sy sx ey ex if value != 0 & __nwp_drawonce == 1 & reldif(edgesize, `tempval') < 1e-6 & edgecolor == `tempecol', lpattern(`temppattern') lwidth(`tempval_line') lcolor("`tempcolstyle'") mfcolor("`tempcolstyle'") mcolor("`tempcolstyle'") msize(`tempval_arrow') barbsize(`tempval_barb') `lineopt') || (`pc' sy sx ey ex if value != 0 & __nwp_drawonce == 1 & reldif(edgesize, `tempval') < 1e-6  & edgecolor == `tempecol' & arrow == 1,  lpattern(`temppattern') lwidth(`tempval_line') lcolor("`tempcolstyle'") mfcolor("`tempcolstyle'") mcolor("`tempcolstyle'") msize(`tempval_arrow') barbsize(`tempval_barb') `lineopt') ||"'
+					local __nwp_l1c `"(pcspike sy sx ey ex if value != 0 & __nwp_drawonce == 1 & reldif(edgesize, `tempval') < 1e-6 & edgecolor == `tempecol'`__nwp_l1if', lpattern(`temppattern') lwidth(`tempval_line') lcolor("`tempcolstyle'") mfcolor("`tempcolstyle'") mcolor("`tempcolstyle'") msize(`tempval_arrow') barbsize(`tempval_barb') `lineopt')"'
+				}
+				if `foregroundcheck' == 0 {
+					local pccmd `"`pccmd' `__nwp_l1c' || (`pc' sy sx ey ex if value != 0 & __nwp_drawonce == 1 & reldif(edgesize, `tempval') < 1e-6  & edgecolor == `tempecol' & arrow == 1,  lpattern(`temppattern') lwidth(`tempval_line') lcolor("`tempcolstyle'") mfcolor("`tempcolstyle'") mcolor("`tempcolstyle'") msize(`tempval_arrow') barbsize(`tempval_barb') `lineopt') ||"'
+				}
+				else {
+					local pccmdforeground `"`pccmdforeground' `__nwp_l1c' || (`pc' sy sx ey ex if value != 0 & __nwp_drawonce == 1 & reldif(edgesize, `tempval') < 1e-6  & edgecolor == `tempecol' & arrow == 1,  lpattern(`temppattern') lwidth(`tempval_line') lcolor("`tempcolstyle'") mfcolor("`tempcolstyle'") mcolor("`tempcolstyle'") msize(`tempval_arrow') barbsize(`tempval_barb') `lineopt') ||"'
 				}
 			}
 		}
@@ -3441,9 +3486,29 @@ capture mata: mata drop _nwedit_num()
 capture mata: mata drop _nwedit_buildjson()
 capture mata: mata drop _nwedit_slurpfile()
 capture mata: mata drop _nwedit_buildinteractivehtml()
+capture mata: mata drop _nwedit_join()
 capture mata: mata drop _nwedit_jsstr()
 capture mata: mata drop _nwedit_writejson()
 mata:
+// the pieces joined with commas, in two levels (blocks of 256): appending piece by piece to one growing
+// string copies it every time and is quadratic in the size of the page
+string scalar _nwedit_join(string colvector p)
+{
+	real scalar i, j, n, nb
+	string colvector blk
+	string scalar r
+
+	n = rows(p)
+	if (n == 0) return("")
+	nb = ceil(n / 256)
+	blk = J(nb, 1, "")
+	for (i=1; i<=nb; i++) {
+		j = min((i * 256, n))
+		blk[i] = invtokens(p[|(i-1)*256+1 \ j|]', ",")
+	}
+	return(invtokens(blk', ","))
+}
+
 // a number in the page's data: a missing value (of color(), size() or symbol()) is written as the fallback, never
 // as "." (which is not valid JavaScript)
 string scalar _nwedit_num(real scalar v, real scalar fallback)
@@ -3495,6 +3560,7 @@ string scalar _nwedit_buildjson(real scalar nn, real scalar nties,
 	real rowvector vmap
 	string colvector nlabelv
 	real matrix topology
+	string colvector npieces, epieces
 	string scalar json, lbl, colorstr, shapestr, q, grouplbl, shapelbl, edgegrouplbl, sizelbl
 	real scalar i, cg, sg, ecg, fromidx, toidx, sizepx, nemitted
 	// plotmat is created by ordinary top-level `mata: plotmat = ...` code
@@ -3548,6 +3614,7 @@ string scalar _nwedit_buildjson(real scalar nn, real scalar nties,
 	}
 	json = json + "]," +
 		q + "nodes" + q + ":["
+	npieces = J(nn, 1, "")
 	for (i=1; i<=nn; i++) {
 		cg = ncolorv[i]
 		sg = nsymbolv[i]
@@ -3579,7 +3646,7 @@ string scalar _nwedit_buildjson(real scalar nn, real scalar nties,
 		// *4 gave ~13px, reported as visibly too small once actually
 		// viewed in a real browser rather than just checked numerically).
 		sizepx = nsizev[i] * htmlnodefactor * 2 * 7
-		json = json + "{" +
+		npieces[i] = "{" +
 			q+"id"+q+":"+q+"n"+strofreal(i)+q+"," +
 			q+"label"+q+":"+q+lbl+q+"," +
 			q+"group"+q+":"+q+"grp"+strofreal(cg)+q+"," +
@@ -3594,8 +3661,8 @@ string scalar _nwedit_buildjson(real scalar nn, real scalar nties,
 			q+"x"+q+":"+_nwedit_num(nxv[i], 0)+"," +
 			q+"y"+q+":"+_nwedit_num(nyv[i], 0) +
 			"}"
-		if (i < nn) json = json + ","
 	}
+	json = json + _nwedit_join(npieces) 
 	json = json + "]," + q+"edges"+q+":["
 
 	if (nties > 0) {
@@ -3614,6 +3681,7 @@ string scalar _nwedit_buildjson(real scalar nn, real scalar nties,
 			}
 		}
 		nemitted = 0
+		epieces = J(nties, 1, "")
 		for (i=1; i<=nties; i++) {
 			ecg = edgecolorv[i]
 			fromidx = topology[i,1]
@@ -3641,8 +3709,7 @@ string scalar _nwedit_buildjson(real scalar nn, real scalar nties,
 			if (edgegrouplbl == "") edgegrouplbl = "Group " + strofreal(ecg)
 			edgegrouplbl = subinstr(subinstr(edgegrouplbl, char(92), ""), q, "")
 			nemitted = nemitted + 1
-			if (nemitted > 1) json = json + ","
-			json = json + "{" +
+			epieces[nemitted] = "{" +
 				q+"id"+q+":"+q+"e"+strofreal(nemitted)+q+"," +
 				q+"source"+q+":"+q+"n"+strofreal(fromidx)+q+"," +
 				q+"target"+q+":"+q+"n"+strofreal(toidx)+q+"," +
@@ -3656,6 +3723,7 @@ string scalar _nwedit_buildjson(real scalar nn, real scalar nties,
 				q+"edgecolor_group"+q+":"+_nwedit_num(ecg, 0) +
 				"}"
 		}
+		if (nemitted > 0) json = json + _nwedit_join(epieces[|1 \ nemitted|])
 	}
 	json = json + "]}"
 	return(json)
