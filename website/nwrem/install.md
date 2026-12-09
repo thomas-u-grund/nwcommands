@@ -38,7 +38,7 @@ If you used `nwinstall, everything` above, the model packages are already instal
 
 ### A specific release
 
-Every release is tagged on GitHub and each tag has its own address. For version 1.9.1:
+Every release is tagged on GitHub and each tag has its own address. For version 1.9.2:
 
 ```stata
 . net install nwrem, from(https://raw.githubusercontent.com/thomas-u-grund/nwrem/v1.9.2/) replace

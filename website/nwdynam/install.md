@@ -38,7 +38,7 @@ If you used `nwinstall, everything` above, the model packages are already instal
 
 ### A specific release
 
-Every release is tagged on GitHub and each tag has its own address. For version 1.12.1:
+Every release is tagged on GitHub and each tag has its own address. For version 1.13.0:
 
 ```stata
 . net install nwdynam, from(https://raw.githubusercontent.com/thomas-u-grund/nwdynam/v1.13.0/) replace

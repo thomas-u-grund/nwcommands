@@ -38,7 +38,7 @@ If you used `nwinstall, everything` above, the model packages are already instal
 
 ### A specific release
 
-Every release is tagged on GitHub and each tag has its own address. For version 1.3.0:
+Every release is tagged on GitHub and each tag has its own address. For version 1.4.0:
 
 ```stata
 . net install nwsbm, from(https://raw.githubusercontent.com/thomas-u-grund/nwsbm/v1.4.0/) replace

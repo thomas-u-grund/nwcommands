@@ -38,7 +38,7 @@ If you used `nwinstall, everything` above, the model packages are already instal
 
 ### A specific release
 
-Every release is tagged on GitHub and each tag has its own address. For version 1.11.2:
+Every release is tagged on GitHub and each tag has its own address. For version 1.12.1:
 
 ```stata
 . net install nwsaom, from(https://raw.githubusercontent.com/thomas-u-grund/nwsaom/v1.12.1/) replace
