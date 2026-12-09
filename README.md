@@ -9,13 +9,40 @@ data commands.
 ```stata
 . nwwebuse florentine, nwclear
 . nwplot flomarriage, label(_nwnode)
-. nwbetween flomarriage
-. sum _between
+. nwbetween flomarriage, generate(between)
 ```
+
+```
+    Betweenness centrality
+    (undirected network)
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+     between |         16        9.75    12.30056          0       47.5
+```
+
+That is the marriage network of the Florentine families (16 families, 20 ties) and the betweenness of each family.
+
+The core is the base of a family of seven statistical-model packages (table below), which follow established R packages.
+
+## The nwcommands family
+
+| Package | Models | Follows | Repository |
+|---|---|---|---|
+| nwcommands | core: networks, import/export, descriptives, centrality, community detection, QAP, plots | | this repository |
+| nwsaom | stochastic actor-oriented models | RSiena | [nwsaom](https://github.com/thomas-u-grund/nwsaom) |
+| nwergm | exponential random graph models | ergm | [nwergm](https://github.com/thomas-u-grund/nwergm) |
+| nwdynam | dynamic network actor models | goldfish | [nwdynam](https://github.com/thomas-u-grund/nwdynam) |
+| nwrem | relational event models | relevent | [nwrem](https://github.com/thomas-u-grund/nwrem) |
+| nwalaam | autologistic actor attribute models | ALAAMEE, MPNet | [nwalaam](https://github.com/thomas-u-grund/nwalaam) |
+| nwsbm | stochastic block models | sbm, blockmodels, greed | [nwsbm](https://github.com/thomas-u-grund/nwsbm) |
+| nwlsm | latent space models | latentnet | [nwlsm](https://github.com/thomas-u-grund/nwlsm) |
+
+Every model package is a separate repository with its own README, manual and tests. It needs the core, never another model package; the core needs none of them. Which package suits which question: <https://nwcommands.org/which-package/>.
 
 ## Native plugins
 
-The core and the model packages `nwsaom`, `nwergm` and `nwdynam` ship compiled plugins for macOS, Linux and Windows, and the C source. The full test suites of the core and of all four model packages pass on Windows (347 tests, Stata 19 MP, 9 November 2026); the Linux plugins are built the same way but have not been tested on a Linux machine. The C source: `net get nwcommands, from(https://nwcommands.org/net/)` (or `net get <package>` for a model package) copies it, and it is in `native/` of each repository. If a shipped plugin is missing for a platform, is older than the `.ado` files or does not load, `nwinstall, buildplugin(all)` compiles the plugins on your computer (macOS, Linux and Windows; needs a C compiler, and on Windows the free Build Tools for Visual Studio, which the command finds by itself). The Mata libraries are built with Stata 17; if one of them does not load in your Stata (r(3499), for example after a library was built by a newer Stata), `nwinstall, buildmata(all)` rebuilds them with your own Stata (fallback and repair; it clears the data and the Mata objects in memory).
+The core and the model packages ship compiled plugins for macOS, Linux and Windows, built by the GitHub Actions workflow `.github/workflows/build-plugins.yml`, and the C source. The C source: `net get nwcommands, from(https://nwcommands.org/net/)` (or `net get <package>` for a model package) copies it, and it is in `native/` of each repository. If a shipped plugin is missing for a platform, is older than the `.ado` files or does not load, `nwinstall, buildplugin(all)` compiles the plugins on your computer (macOS, Linux and Windows; needs a C compiler, and on Windows the free Build Tools for Visual Studio, which the command finds by itself). The Mata libraries are built with Stata 17; if one of them does not load in your Stata (r(3499), for example after a library was built by a newer Stata), `nwinstall, buildmata(all)` rebuilds them with your own Stata (fallback and repair; it clears the data and the Mata objects in memory).
 
 ## What's here
 
@@ -26,14 +53,14 @@ The core and the model packages `nwsaom`, `nwergm` and `nwdynam` ship compiled p
 - **Structural analysis**: centrality, components, cliques/k-plexes/k-cores, cohesive
   subgroups, community detection, structural equivalence, QAP, and more (see
   `help nwtopical` once installed for the full, organized command index).
-- **No external packages.** The core commands need nothing but Stata (17 or later; tested on macOS with Stata 17, 18 and 19 and on Windows with Stata 19, see the Installation section) and this package: no SSC
+- **No external packages.** The core commands need nothing but Stata (17 or later, see the Installation section) and this package: no SSC
   packages (`gsample`, `moremata`, `labellist` and `tabplot` are replaced by built-in code; they used to be
   installed silently on first use), no internet after installation, and nothing is written to your PLUS directory.
 - **Statistical network models** live in separate packages that build on this one (all GPL-3):
   `nwergm` (exponential-family random graph models), `nwsaom` (stochastic actor-oriented
   models), `nwrem` (relational event models), `nwdynam` (Dynamic Network Actor Models), `nwalaam`
   (autologistic actor attribute models), `nwlsm` (latent space models) and `nwsbm` (stochastic block models).
-  Install each with `net install <name>, from(https://raw.githubusercontent.com/thomas-u-grund/<name>/main/)`.
+  Install each with `net install <name>, from(https://raw.githubusercontent.com/thomas-u-grund/<name>/main/)` after the core.
   They are separate packages, so they are not part of the core: installing or updating `nwcommands`
   never replaces them.
 - **Example data**: real networks to try the commands on, loaded with `nwwebuse` (list: `help netexample`;
@@ -44,9 +71,9 @@ The core and the model packages `nwsaom`, `nwergm` and `nwdynam` ship compiled p
   There are also three signed networks (positive and negative ties): `senate114` and `senate93` (US Senate
   co-sponsorship networks of the 114th and 93rd Congress, Neal 2020, doi:10.6084/m9.figshare.8096429, CC BY 4.0;
   the signs are inferred by a statistical model, not observed likes) and `gahuku` (Read 1954: alliances and
-  enmities among 16 tribes of New Guinea; no licence stated for the data
+  enmities among 16 tribes of New Guinea; no licence stated for the data).
   The US airport networks `usair` (the 50 best connected airports) and `usair_full` (648 airports, 7,702 directed
-  scheduled passenger routes in 2025) are built from tables of the US Bureau of Transportation Statistics; see NOTICE.md.
+  scheduled passenger routes in 2025) are built from tables of the US Bureau of Transportation Statistics; sources and licences are on the website page "Data sets".
 - **Visualization**: static plots and network movies (`nwplot`, `nwmovie`).
 - **Dialog boxes**: 147 dialogs covering nearly every command, reachable via Stata's own
   "Network Analysis" menu (set up by `nwinstall, all` and `nwinstall, everything`, or later by `nwinstall, gui`; or `db <command>` directly) — for
@@ -64,14 +91,14 @@ variable budget unless you ask it to.
 . nwinstall, all
 ```
 
-**Requirements.** Stata 17 or later (Stata/BE is enough). Tested on macOS with Stata 17, 18 and 19 and on Windows with Stata 19. The Mata library is built with Stata 17, the oldest tested version, because a library built by a newer Stata is ignored by older ones; Stata 16 and older have not been tested and are not expected to work.
+**Requirements.** Stata 17 or later (Stata/BE is enough). Tested on macOS with Stata 17, 18 and 19. The Mata library is built with Stata 17, the oldest tested version, because a library built by a newer Stata is ignored by older ones; Stata 16 and older have not been tested and are not expected to work.
 
 The first line installs just `nwinstall` itself and the landing help topics; `nwinstall,
 all` then downloads everything else — every command, all help files, and all 147 dialog
 boxes — and sets up a "Network Analysis" menu in Stata's own User menu (one line in your
 `profile.do`, written only once), so every command is reachable through a dialog box, not just
 the command line. Add `nogui` to leave the menu out. `nwinstall, everything` does the same for
-the core and the seven model packages. See `help nwinstall` for the full option reference.
+the core and the seven model packages (the commands `nwinstall, models` and `nwinstall, modelpkg(<name>)` add them to an installed core). See `help nwinstall` for the full option reference.
 
 **No internet access or admin rights?** `nwinstall, localcopy` installs by copying files
 directly from an nwcommands folder you already have (zip, USB drive, shared network drive) into
@@ -144,7 +171,7 @@ evidence-based summary of what to expect at various network sizes.
 
 ## Development
 
-- `cscripts/` — 140+ regression tests, one per command family, run in both "dev mode" (against
+- `cscripts/` — more than 300 regression test do-files (`test_*.do`), one per command family, run in both "dev mode" (against
   the Mata source directly, `do unw_core.do`) and "production mode" (against the compiled
   `lib/lnwcommands.mlib`, mirrored under `lib/cscripts_prod/`, a gitignored build artifact).
 - `native/` — C sources for the native plugin `nwgraph.c` and the `nwedit_viewer` launcher, with
@@ -152,6 +179,19 @@ evidence-based summary of what to expect at various network sizes.
   platforms' binaries on push.
 - `lib/build.do` — rebuilds `lib/lnwcommands.mlib` from `unw_core.do` (run from the repository root).
 
-## License
+## Documentation
 
-nwcommands is free software under the GNU General Public License, version 3 (see `LICENSE` and `NOTICE.md`). The model packages nwsaom, nwergm, nwdynam, nwrem, nwalaam, nwlsm and nwsbm are separate packages under the same license.
+- In Stata: `help nwcommands`, `help nwtopical` (the organized command index), `help nwintro` (concepts, conventions, feasible network sizes), `help nwinstall`.
+- Website: <https://nwcommands.org> with tutorials (<https://nwcommands.org/tutorials/>), a reference page for every command (<https://nwcommands.org/reference/>), the example data sets (<https://nwcommands.org/datasets/>) and the pages of every model package.
+
+## How to cite
+
+See `CITATION.cff` (GitHub shows a "Cite this repository" box) and <https://nwcommands.org/citing/>, which also lists the manuals of the model packages. Report the version printed by `nwversion`.
+
+## Contributing and issues
+
+Bug reports, questions and suggestions are welcome as [GitHub issues](https://github.com/thomas-u-grund/nwcommands/issues); please include the output of `nwversion` and a small example that reproduces the problem. Changes go to the `develop` branch.
+
+## License and author
+
+nwcommands is free software under the GNU General Public License, version 3 (see `LICENSE` and `NOTICE.md`). The model packages nwsaom, nwergm, nwdynam, nwrem, nwalaam, nwlsm and nwsbm are separate packages under the same license. Author: Thomas U. Grund, RWTH Aachen University, <https://www.grund.co.uk>.
