@@ -13,7 +13,7 @@ The current version of each package and every release, newest first. Each entry 
 
 | Package | Current version | Released | Release notes | Package page |
 |---|---|---|---|---|
-| **nwcommands** | 3.52.5 | 8 December 2026 | [all releases of nwcommands](https://github.com/thomas-u-grund/nwcommands/releases) | [nwcommands](../nwcommands/) |
+| **nwcommands** | 3.53.0 | 9 December 2026 | [all releases of nwcommands](https://github.com/thomas-u-grund/nwcommands/releases) | [nwcommands](../nwcommands/) |
 | **nwsaom** | 1.12.1 | 9 December 2026 | [all releases of nwsaom](https://github.com/thomas-u-grund/nwsaom/releases) | [nwsaom](../nwsaom/) |
 | **nwergm** | 1.21.0 | 9 December 2026 | [all releases of nwergm](https://github.com/thomas-u-grund/nwergm/releases) | [nwergm](../nwergm/) |
 | **nwdynam** | 1.13.0 | 9 December 2026 | [all releases of nwdynam](https://github.com/thomas-u-grund/nwdynam/releases) | [nwdynam](../nwdynam/) |
@@ -23,6 +23,12 @@ The current version of each package and every release, newest first. Each entry 
 | **nwsbm** | 1.4.0 | 9 December 2026 | [all releases of nwsbm](https://github.com/thomas-u-grund/nwsbm/releases) | [nwsbm](../nwsbm/) |
 
 ## All releases
+
+<a id="nwcommands-3-53-0"></a>
+
+### 9 December 2026: nwcommands 3.53.0
+
+**nwcommands 3.53.0** ([release notes](https://github.com/thomas-u-grund/nwcommands/releases/tag/v3.53.0)). `nwplot` is much faster for large networks: the interactive view (`interactive`) builds its page about 40 times faster (10,000 ties: 86 s to 1.9 s), and static plots of large networks (more than 4,000 tie rows) draw 2 to 4 times faster, 20,000 directed ties with arrowheads 8.3 s to 2.0 s in Stata 17. In Stata 18 only part of the gain remains. New option `nofast` draws large networks as before. The picture of large networks differs from the earlier one in 0.2% to 0.7% of the pixels (anti-aliasing); below the threshold and with `nofast` it is unchanged. No estimate changes.
 
 <a id="nwergm-1-21-0"></a>
 <a id="nwlsm-1-3-0"></a>
