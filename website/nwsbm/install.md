@@ -41,7 +41,7 @@ If you used `nwinstall, everything` above, the model packages are already instal
 Every release is tagged on GitHub and each tag has its own address. For version 1.3.0:
 
 ```stata
-. net install nwsbm, from(https://raw.githubusercontent.com/thomas-u-grund/nwsbm/v1.3.1/) replace
+. net install nwsbm, from(https://raw.githubusercontent.com/thomas-u-grund/nwsbm/v1.4.0/) replace
 ```
 
 Use a tagged release when you want an analysis to be reproducible: you can then say exactly which
@@ -51,7 +51,7 @@ version produced the results.
 
 ```stata
 . nwsbm version
-nwsbm version 1.3.1, 08dec2026
+nwsbm version 1.4.0, 09dec2026
   native plugin           : .../s/sbm_vem_macos.plugin (ships with the package)
   reference               : R packages blockmodels, sbm and greed
   license                 : GNU GPL-3
@@ -102,7 +102,7 @@ The build **clears the data and the Mata objects in memory** (save first), and i
 ## Requirements
 
 - Stata 17 or later; Stata/BE is enough. Tested on macOS with Stata 17, 18 and 19, and on Linux and Windows with Stata 19 (the Mata libraries are built with Stata 17, the oldest tested version; Stata 16 and older are untested).
-- The core `nwcommands`, as above. To compile the plugin on your own computer (`nwinstall, buildplugin(nwsbm)`, see above), `nwsbm` 1.3.1 needs `nwcommands` 3.50.0 or later; update the core first. No R and no other software (not even for the networkdata reader of the core, `nwwebuse karate`).
+- The core `nwcommands`, as above. To compile the plugin on your own computer (`nwinstall, buildplugin(nwsbm)`, see above), `nwsbm` 1.4.0 needs `nwcommands` 3.50.0 or later; update the core first. No R and no other software (not even for the networkdata reader of the core, `nwwebuse karate`).
 
 ## Next
 

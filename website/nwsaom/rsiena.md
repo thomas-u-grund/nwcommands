@@ -18,7 +18,7 @@ and the more complete program.
 ## What is the same
 
 - **The model and the effects.** The effect library follows RSiena's table of effects. In the effects table of
-  RSiena 1.6.6 (`getEffects()` over twelve data configurations) 1,201 rows, `nwsaom` implements 1,107 of them and two more in part, and every implemented effect was compared with `siena07` (three by the observed statistic only).
+  RSiena 1.6.6 (`getEffects()` over twelve data configurations) 1,201 rows, `nwsaom` implements 1,159 of them and one more in part, and every implemented effect was compared with `siena07` (three by the observed statistic only).
   The effects that RSiena 1.6.7 to 1.6.14 added or changed (for example WXZX and the two-mode
   toU) are implemented and compared with RSiena 1.6.14 but are not part of these counts; the counts
   change with RSiena releases.
@@ -38,7 +38,7 @@ Not implemented in `nwsaom`:
   non-directed model types other than the forcing model are refused, because RSiena's own maximum likelihood does not
   evaluate them;
 - with `groups()`, structural zeros and ones and time-varying dyadic covariates;
-- generalized method of moments statistics of changing covariates, and, for a non-directed network, statistics other than those of a covariate (RSiena offers none either);
+- generalized method of moments statistics of changing covariates;
 - inside `nwsaom multinet`: composition change and missing ties for some designs, and some `estat` commands after fits of a two-mode
   network (see the help for the exact list);
 - a behavior on the second node set of a two-mode network coupled to the networks (RSiena cannot do this either).

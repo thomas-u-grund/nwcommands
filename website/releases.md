@@ -14,15 +14,29 @@ The current version of each package and every release, newest first. Each entry 
 | Package | Current version | Released | Release notes | Package page |
 |---|---|---|---|---|
 | **nwcommands** | 3.52.5 | 8 December 2026 | [all releases of nwcommands](https://github.com/thomas-u-grund/nwcommands/releases) | [nwcommands](../nwcommands/) |
-| **nwsaom** | 1.11.3 | 8 December 2026 | [all releases of nwsaom](https://github.com/thomas-u-grund/nwsaom/releases) | [nwsaom](../nwsaom/) |
+| **nwsaom** | 1.12.1 | 9 December 2026 | [all releases of nwsaom](https://github.com/thomas-u-grund/nwsaom/releases) | [nwsaom](../nwsaom/) |
 | **nwergm** | 1.20.0 | 8 December 2026 | [all releases of nwergm](https://github.com/thomas-u-grund/nwergm/releases) | [nwergm](../nwergm/) |
-| **nwdynam** | 1.12.2 | 8 December 2026 | [all releases of nwdynam](https://github.com/thomas-u-grund/nwdynam/releases) | [nwdynam](../nwdynam/) |
+| **nwdynam** | 1.13.0 | 9 December 2026 | [all releases of nwdynam](https://github.com/thomas-u-grund/nwdynam/releases) | [nwdynam](../nwdynam/) |
 | **nwrem** | 1.9.2 | 8 December 2026 | [all releases of nwrem](https://github.com/thomas-u-grund/nwrem/releases) | [nwrem](../nwrem/) |
 | **nwalaam** | 1.5.1 | 8 December 2026 | [all releases of nwalaam](https://github.com/thomas-u-grund/nwalaam/releases) | [nwalaam](../nwalaam/) |
 | **nwlsm** | 1.2.2 | 8 December 2026 | [all releases of nwlsm](https://github.com/thomas-u-grund/nwlsm/releases) | [nwlsm](../nwlsm/) |
-| **nwsbm** | 1.3.1 | 8 December 2026 | [all releases of nwsbm](https://github.com/thomas-u-grund/nwsbm/releases) | [nwsbm](../nwsbm/) |
+| **nwsbm** | 1.4.0 | 9 December 2026 | [all releases of nwsbm](https://github.com/thomas-u-grund/nwsbm/releases) | [nwsbm](../nwsbm/) |
 
 ## All releases
+
+<a id="nwsaom-1-12-1"></a>
+<a id="nwdynam-1-13-0"></a>
+<a id="nwsbm-1-4-0"></a>
+
+### 9 December 2026: nwsaom 1.12.1, nwdynam 1.13.0 and nwsbm 1.4.0
+
+**nwsaom 1.12.1** ([release notes](https://github.com/thomas-u-grund/nwsaom/releases/tag/v1.12.1)), **nwdynam 1.13.0** ([release notes](https://github.com/thomas-u-grund/nwdynam/releases/tag/v1.13.0)) and **nwsbm 1.4.0** ([release notes](https://github.com/thomas-u-grund/nwsbm/releases/tag/v1.4.0)). Closer to RSiena, goldfish and sbm: more effects and options in three model packages. Results that change are marked below.
+
+**nwsaom 1.12.1.** 1,159 of the 1,201 effects of RSiena 1.6.6 are implemented. New: relational history effects (`history`, `historygwesp()`, `historydecay()`, `historystatic`, `historybuild()`, `historysimweight()`; they work with structural codes 10 and 11 and with `groups()`); the generalized method of moments for non-directed and two-mode networks in `nwsaom multinet` and for a non-directed network with a behavior; `nwsaom continuous` with 36 more network effects, more triad and ties effects, interactions of effects (`zeffects(avalt indeg avalt#indeg)`) and `zeffects(wiener)`; `cross1(samewxclosure:behavior)` with a two-mode network. **Results that change:** unconditional estimation with structural codes 10 and 11 in which some actors cannot act in a period (whole rows of 10) gave wrong rate estimates and no convergence before; and `estat gof`, `estat simulate` and `estat mems` after a fit with a changing covariate now use the covariate values of each period (the estimates are unchanged). Version 1.12.0, released a few hours earlier the same day, lacked a helper file in the package; 1.12.1 corrects this, so use 1.12.1. The manual is for version 1.12.
+
+**nwdynam 1.13.0.** `nwdynami` offers all 32 combinations of effect and sub-model of the DyNAMi model of goldfish (14 for the choice and 18 for the rate sub-model): new `dyadXdiff`, `dyadXego`, `sizeXdiff` and `sizeXego` in both sub-models, and `dyad` and `inertia` in the rate sub-model; effect names are case-insensitive; `transform()` takes `square` and `cube`. Estimates, standard errors and log likelihoods agree with goldfish 1.6.12 on its RFID data for 12 models. **Results that change:** a rate model of `nwdynami` with `window()` on `egopop`, `egodeg`, `alterpop`, `alterdeg` or `inertia`: the interval between two events is now split at every expiry of a window, as in goldfish (before, the statistics of the interval were taken at its end), so estimates, standard errors and the log likelihood change; re-run such models. Choice models and rate models without a window are unchanged.
+
+**nwsbm 1.4.0.** Node covariates of the block memberships (`nodecovariates()`, `nodecovariates2()`, `noconstant`; one-mode and two-mode networks, as `nodesCovariates` of R `sbm`), multipartite block models (`nwsbm net1 net2 ..., groups(...)`; Bernoulli, Poisson and Gaussian), multiplex fits with two-mode layers, `dependent` with two-mode layers, and `nodisplay` in multiplex, dependent and dynamic fits. A Gaussian multiplex fit with one variance for all layers no longer stops with r(509) under `version 15` or older. nwsbm now fits the model configurations of `sbm` 1.0.0 that its manual lists. No result of an earlier fit changes; the options are new.
 
 <a id="nwcommands-3-52-5"></a>
 
