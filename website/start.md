@@ -45,12 +45,12 @@ numbers may be newer.
 
 nwcommands 3.52.5 (08dec2026), core package; Stata 17, MacOSX
 Model packages (separate, GPL-3; install with nwinstall, models):
-  nwsaom  1.11.3  (08dec2026)
+  nwsaom  1.12.1  (09dec2026)
   nwergm  1.20.0  (08dec2026)
-  nwdynam 1.12.2  (08dec2026)
+  nwdynam 1.13.0  (09dec2026)
   nwrem   1.9.2  (08dec2026)
   nwalaam 1.5.1  (08dec2026)
-  nwsbm   1.3.1  (08dec2026)
+  nwsbm   1.4.0  (09dec2026)
   nwlsm   1.2.2  (08dec2026)
 ```
 

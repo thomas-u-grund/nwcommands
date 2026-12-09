@@ -53,7 +53,7 @@ network models, from the Stata command line or from dialog boxes.
 
 More in the other packages and elsewhere:
 
-- **Models:** valued and temporal ERGMs, Bayesian relational event models, SAOMs with missing data, additive and multiplicative effects models, and more: see [What's new](whats-new/).
+- **Models:** valued and temporal ERGMs, Bayesian relational event models, SAOMs with relational history effects, DyNAMs for interaction groups, multipartite block models, additive and multiplicative effects models, and more: see [What's new](whats-new/).
 - **Videos:** [short video tutorials](videos/), from installation to testing hypotheses, and on the statistical models.
 - **Workshops:** two workshops are planned for Sunbelt 2027 in Montreal. To organize one elsewhere, get in touch: see [Teaching and workshops](teaching/).
 - **For readers of the book:** [do-files and an exercise bank](book/).
@@ -78,7 +78,7 @@ More in the other packages and elsewhere:
     <span class="pkg-card-logo"><img src="{{ '/assets/images/packages/nwsaom.png' | relative_url }}" alt="nwsaom" width="167" height="50"></span>
     <span class="pkg-card-text">Stochastic actor-oriented models (SAOM)</span>
     <span class="pkg-card-speed">3.9&times; as fast as RSiena*</span>
-    <span class="pkg-card-cov">92% of the effects of RSiena&sect;</span>
+    <span class="pkg-card-cov">97% of the effects of RSiena&sect;</span>
   </a>
   <a class="pkg-card" href="{{ '/nwdynam/' | relative_url }}">
     <span class="pkg-card-logo"><img src="{{ '/assets/images/packages/nwdynam.png' | relative_url }}" alt="nwdynam" width="203" height="50"></span>
@@ -108,7 +108,7 @@ More in the other packages and elsewhere:
     <span class="pkg-card-logo"><img src="{{ '/assets/images/packages/nwsbm.png' | relative_url }}" alt="nwsbm" width="140" height="50"></span>
     <span class="pkg-card-text">Stochastic block models</span>
     <span class="pkg-card-speed">3.3&times; as fast as sbm*&dagger;</span>
-    <span class="pkg-card-cov">all simple and bipartite models of sbm, plus dependent multiplex layers&sect;</span>
+    <span class="pkg-card-cov">the model configurations of sbm: multiplex, multipartite, node covariates&sect;</span>
   </a>
 </div>
 
@@ -128,5 +128,5 @@ first network, then to your own data.
 \* Median over our benchmark models: one Linux computer, one thread, default settings, 26 November 2026 (goldfish: its compiled engine).
 &dagger; R with its reference linear algebra library; with Intel's MKL, tried on one network, R was faster.
 &Dagger; Measured on 2 December 2026 with later releases. REM: median over the 24 of 30 cells in which relevent finished. ALAAM: against ALAAMEE, a Python program.
-&sect; Coverage counts what the R package documents. nwsaom: 1,107 of the 1,201 effects of RSiena 1.6.6. nwergm: all 139 terms of ergm 4.12.0 (Curve with linear maps only and altkstar with an estimated decay for MPLE only are partial), and 157 of the 171 terms of ergm, ergm.multi 0.3.0, tergm 4.2.2 and ergm.count 4.1.3; missing are four bipartite layer terms of ergm.multi and ten edge-age terms of tergm. nwrem: all 27 effects of relevent. nwdynam: all 23 effects of goldfish 1.6.12 (some arguments are not available). nwalaam: all 78 change statistics of ALAAMEE 2.4.4. nwlsm: all 4 distribution families and 11 of the 14 model terms of latentnet 2.12.0, all 13 models of amen 1.4.5. nwsbm: all simple and bipartite models and 24 of 28 configurations of sbm 1.0.0. The package pages list what is missing. The programs do not always do the same amount of work: [method, all results and limits](nwcommands/speed/).
+&sect; Coverage counts what the R package documents. nwsaom: 1,159 of the 1,201 effects of RSiena 1.6.6. nwergm: all 139 terms of ergm 4.12.0 (Curve with linear maps only and altkstar with an estimated decay for MPLE only are partial), and 157 of the 171 terms of ergm, ergm.multi 0.3.0, tergm 4.2.2 and ergm.count 4.1.3; missing are four bipartite layer terms of ergm.multi and ten edge-age terms of tergm. nwrem: all 27 effects of relevent. nwdynam: all 23 effects of goldfish 1.6.12 and all 32 combinations of effect and sub-model of its interaction-group model (some arguments are not available). nwalaam: all 78 change statistics of ALAAMEE 2.4.4. nwlsm: all 4 distribution families and 11 of the 14 model terms of latentnet 2.12.0, all 13 models of amen 1.4.5. nwsbm: the model configurations of sbm 1.0.0 (simple, bipartite, multiplex, multipartite, with node covariates, dynamic), with the limits named in the manual. The package pages list what is missing. The programs do not always do the same amount of work: [method, all results and limits](nwcommands/speed/).
 {: .fs-2 }
