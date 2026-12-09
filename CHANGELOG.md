@@ -6,6 +6,17 @@ versions follow [Semantic Versioning](https://semver.org/). The model families h
 
 ## [Unreleased]
 
+## [3.53.0] - 2026-12-09
+
+### Added
+
+- `nwplot`: option `nofast` switches off the drawing path for large networks (below) and draws as before.
+
+### Changed
+
+- `nwplot` is much faster for large networks. The interactive view (`interactive`) builds its page about 40 times faster (10,000 ties: 86 s to 1.9 s; 50,000 ties in about 6 s, which did not finish before). Static plots of large networks (more than 4,000 tie rows, about 2,000 undirected ties) draw each tie once, skip empty node layers and draw the ties as polylines: 2 to 4 times faster (10,000 ties 3.8 s to 1.4 s; 25,000 ties 9.8 s to 3.0 s in Stata 17). The arrowheads of large directed networks are also drawn as polylines (20,000 directed ties: 8.3 s to 2.0 s in Stata 17, about 0.5 s in Stata 19). In Stata 18 the polyline and arrowhead path is switched off because Stata 18 draws such polylines very slowly, so only part of the gain remains there (20,000 directed ties 8.6 s to 6.8 s; 10,000 undirected ties 4.3 s to 1.5 s).
+- Picture of large networks: 0.2% to 0.7% of the pixels differ from the earlier drawing (anti-aliasing; ties that used to be drawn twice looked slightly darker). The arrowheads of large directed networks are close to, but not exactly, Stata's `pcarrow` heads (blockier at high zoom) and are drawn this way only with the default scheme `s1network` and the default aspect ratio. Below the threshold, and with `nofast`, the output is unchanged. No estimate or other result changes.
+
 ## [3.52.5] - 2026-12-08
 
 ### Fixed

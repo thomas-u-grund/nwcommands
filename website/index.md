@@ -31,8 +31,9 @@ network models, from the Stata command line or from dialog boxes.
 
 ## What's new
 
-**Version 3.52 (8 December 2026).** The latest additions to the core:
+**Version 3.53 (9 December 2026).** The latest additions to the core:
 
+- **Plots of large networks:** `nwplot` is much faster for large networks, in the interactive view about 40 times.
 - **Temporal networks:** statistics of a temporal network in a series of time windows, for the network and for each node (`nwtseries`), and windows in `nwattime, from() to()` ([tutorial 24](tutorials/24-events-time-windows/)).
 - **Speed:** much faster work with many stored networks.
 - **Events and webs:** a timeline plot of relational events (`nwplotevents`) and the bipartite network-level indices of a two-mode web (`nw2level`, after `bipartite`).

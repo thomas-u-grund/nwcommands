@@ -111,4 +111,4 @@ Then read {browse "https://nwcommands.org/tutorials/11-cohesion-subgroups/":Tuto
 	{help nwcomponents}, {help nwcommunity}, {help nwdegree}
 
 {hline}
-{pstd}{it:nwcommands version 3.52.5, 8 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.53.0, 9 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
