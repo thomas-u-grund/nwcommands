@@ -70,4 +70,14 @@ confirm file "`png'_2.png"
 erase "`png'.png"
 erase "`png'_2.png"
 graph describe
+* directed network with arrowheads: the fast drawing (heads as lines) and nofast both draw; the page is the same
+quietly nwplot gd, arrows export("`png'_3.png") replace
+confirm file "`png'_3.png"
+quietly nwplot gd, arrows nofast export("`png'_4.png") replace
+confirm file "`png'_4.png"
+erase "`png'_3.png"
+erase "`png'_4.png"
+quietly nwplot gd, arrows nofast interactive noopen fname("`f'")
+mata: st_numscalar("nties", nwtestcnt(st_local("f")))
+assert scalar(nties) == `td'
 display "PASS nwplot_large"
