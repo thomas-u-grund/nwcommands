@@ -15,14 +15,25 @@ The current version of each package and every release, newest first. Each entry 
 |---|---|---|---|---|
 | **nwcommands** | 3.52.5 | 8 December 2026 | [all releases of nwcommands](https://github.com/thomas-u-grund/nwcommands/releases) | [nwcommands](../nwcommands/) |
 | **nwsaom** | 1.12.1 | 9 December 2026 | [all releases of nwsaom](https://github.com/thomas-u-grund/nwsaom/releases) | [nwsaom](../nwsaom/) |
-| **nwergm** | 1.20.0 | 8 December 2026 | [all releases of nwergm](https://github.com/thomas-u-grund/nwergm/releases) | [nwergm](../nwergm/) |
+| **nwergm** | 1.21.0 | 9 December 2026 | [all releases of nwergm](https://github.com/thomas-u-grund/nwergm/releases) | [nwergm](../nwergm/) |
 | **nwdynam** | 1.13.0 | 9 December 2026 | [all releases of nwdynam](https://github.com/thomas-u-grund/nwdynam/releases) | [nwdynam](../nwdynam/) |
 | **nwrem** | 1.9.2 | 8 December 2026 | [all releases of nwrem](https://github.com/thomas-u-grund/nwrem/releases) | [nwrem](../nwrem/) |
 | **nwalaam** | 1.5.1 | 8 December 2026 | [all releases of nwalaam](https://github.com/thomas-u-grund/nwalaam/releases) | [nwalaam](../nwalaam/) |
-| **nwlsm** | 1.2.2 | 8 December 2026 | [all releases of nwlsm](https://github.com/thomas-u-grund/nwlsm/releases) | [nwlsm](../nwlsm/) |
+| **nwlsm** | 1.3.0 | 9 December 2026 | [all releases of nwlsm](https://github.com/thomas-u-grund/nwlsm/releases) | [nwlsm](../nwlsm/) |
 | **nwsbm** | 1.4.0 | 9 December 2026 | [all releases of nwsbm](https://github.com/thomas-u-grund/nwsbm/releases) | [nwsbm](../nwsbm/) |
 
 ## All releases
+
+<a id="nwergm-1-21-0"></a>
+<a id="nwlsm-1-3-0"></a>
+
+### 9 December 2026: nwergm 1.21.0 and nwlsm 1.3.0
+
+**nwergm 1.21.0** ([release notes](https://github.com/thomas-u-grund/nwergm/releases/tag/v1.21.0)) and **nwlsm 1.3.0** ([release notes](https://github.com/thomas-u-grund/nwlsm/releases/tag/v1.3.0)). Closer to ergm.multi and latentnet: two-mode layers and two-mode terms for multiple networks, and every covariate term of latentnet and ergm for latent space models. No result of an earlier fit changes in either package.
+
+**nwergm 1.21.0.** `nwergm multi, layers` takes two-mode layers: `b1dspL`, `b2dspL`, `gwb1dspL` and `gwb2dspL` of ergm.multi, so that nwergm implements all 15 terms of ergm.multi; statistics and fits equal ergm.multi 0.3.0. Two terms that R does not have, for two-mode networks with two kinds of affiliations: `structural(tpstarcov(...))` and `structural(tpcoloc(...))`, in the native plugin (the statistics equal brute-force counts and, for a covariate between the two kinds, R's `b1twostar`). `constraints(degrees + bd(...))` and `constraints(b1degrees + b2degrees + bd(...))` work on two-mode networks (a swap of two affiliations of the same `bd` group keeps every degree), and `estimate(cd)` runs in the plugin for the new terms. Under dyad-dependent constraints `method(mcmle)` and `method(cd)` skip the pseudolikelihood fit that they do not use, which is faster. On a one-mode network `degrees + bd` keeps the bounds of `bd` as a check on every proposal; the sample space is the same. Coverage: 161 of the 171 documented terms of `ergm` 4.12.0, `ergm.multi` 0.3.0, `tergm` 4.2.2 and `ergm.count` 4.1.3 (94.2%): all 139 terms of `ergm` (two in part), all of `ergm.multi` and `ergm.count`, five of the 15 terms of `tergm`. The manual is for version 1.21.
+
+**nwlsm 1.3.0.** All 32 dyad-independent covariate terms of ergm and all 14 model terms of latentnet 2.12.0 are available. New: self-loop dyads (`loops`, `loopcov()`, `loopfactor()`, `loopdyads`) in the sampler, the minimum Kullback-Leibler fit, `mle`, `estat waic` and `estat dic`; `density` and `meandeg`, which replace the intercept as in latentnet; `mm()`, `asymmetric`, `dyadcov()` for directed networks, `fixsender`, `fixreceiver` and `fixsociality`; for two-mode networks `b1cov()`, `b2cov()`, `b1factor()`, `b2factor()`, `b1nodematch()`, `b2nodematch()` (also with `diff`), `b1sociality`, `b2sociality`, and `nodecov()`, `nodefactor()`, `nodematch()`, `nodematchdiff()`, `absdiff()`, `absdiffcat()`, `diff()` and `smalldiff()`. With self-loops `influence()`, `estat gof`, `estat ppcheck`, `estat bic`, `estat impute`, `estat influence` and `nwlsmselect` are not available. The dialog has a tab "More ergm terms". The design matrices equal those of ergm; latentnet 2.12.0 cannot fit covariates of a two-mode network, so these fits were checked by recovering simulated coefficients. The manual is for version 1.3.
 
 <a id="nwsaom-1-12-1"></a>
 <a id="nwdynam-1-13-0"></a>
