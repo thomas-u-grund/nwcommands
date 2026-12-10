@@ -4,6 +4,13 @@ All notable changes to the nwcommands core package. The format follows [Keep a C
 versions follow [Semantic Versioning](https://semver.org/). The model families have their own packages and changelogs
 (`nwsaom`, `nwergm`, `nwdynam`, `nwrem`, `nwalaam`, `nwsbm`, `nwlsm`).
 
+## [Unreleased]
+
+### Fixed
+
+- `nwcorrelate` (the correlation of the nodes of one network) and `nwsimilar, type(pearson)`: a pair of nodes in which the tie vector of one node, without the two cells of the pair, is constant now has a missing correlation, as R's `cor()` gives NA. Before, such a pair got -1, +1 or 0 from a fallback rule (for example a node whose only tie is to the other node). Networks with isolates or with nodes of degree 1 are affected; the other cells are unchanged. The average correlation of `r(avg_corr)` is taken over the cells that are not missing.
+- `nwsimilar, type(pearson)` of a network of more than 7,000 nodes stopped with r(484) and no message; it now says that the correlation of the nodes is refused above 7,000 nodes and names the alternatives.
+
 ## [3.53.2] - 2026-12-10
 
 ### Fixed

@@ -15,11 +15,12 @@ nwcorrelate
 assert `"`r(context)'"'  == `"outgoing"'
 assert `"`r(corrname)'"' == `"_corr"'
 assert `"`r(name)'"'     == `"netfromvar1"'
-assert reldif( r(avg_corr)  , -.3333333333333333) <  1E-8
+* only the pair (1,2) has two non-constant profiles (cor = 1, as in R); every other pair has a constant profile and is missing
+assert reldif( r(avg_corr)  , 1) <  1E-8
 
 nwsummarize _corr
 
-assert `"`r(valued)'"'   == `"true"'
+assert `"`r(valued)'"'   == `"false"'
 assert `"`r(mode2)'"'    == `"false"'
 assert `"`r(netname)'"'  == `"_corr"'
 assert `"`r(name)'"'     == `"_corr"'
@@ -33,11 +34,10 @@ assert _N == 4
 
 assert         r(nodes)         == 4
 assert         r(density)       == 1
-assert         r(arcs_value)    == -4
-assert         r(arcs)          == 12
+assert         r(arcs)          == 2
 assert         r(maxval)        == 1
-assert         r(minval)        == -1
-assert         r(missing_edges) == 4
+assert         r(minval)        == 1
+assert         r(missing_edges) == 14
 assert         r(selfloops)     == 0
 assert         r(id)            == 2
 
@@ -88,7 +88,8 @@ assert reldif( r(corr)  , .2581988897471612 ) <  1E-8
 * network confirms context() genuinely changes the result (rather
 * than e.g. all three silently computing the same thing).
 nwclear
-nwset, mat((0,1,1,0\0,0,1,0\0,0,0,1\1,0,0,0)) name(dircorr) directed labs(A,B,C,D)
+* (seven nodes: with four nodes most pairs have a constant profile after the cells of the pair are removed, and their correlation is missing)
+nwset, mat((0,1,1,0,1,0,0\0,0,1,0,0,1,0\0,0,0,1,1,0,1\1,0,0,0,0,1,0\0,1,0,1,0,0,1\1,0,1,0,0,0,0\0,0,0,1,1,1,0)) name(dircorr) directed labs(A,B,C,D,E,F,G)
 
 nwcorrelate dircorr, context(outgoing) name(_cout)
 assert _rc == 0
@@ -154,7 +155,7 @@ nwclear
 nwset, mat((0,0,0,1\0,0,0,1\0,0,0,1\1,0,0,0)) directed name(sinktest) labs(A,B,C,D)
 _nwsyntax sinktest
 mata: st_matrix("Cin", `netobj'->correlate_nodes(2))
-mata: st_numscalar("__c_ad", Cin[1,4])
+mata: st_numscalar("__c_ad", st_matrix("Cin")[1,4])
 assert __c_ad == -1
 di "=== correlate_nodes() zero-variance fallback direction-consistency REGRESSION VERIFIED ==="
 

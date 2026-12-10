@@ -97,6 +97,8 @@ program nwcorrelate_nodes
 	if !`__fast' {
 		mata: `__nwcor' = `netobj'->correlate_nodes(`neighborhood')
 	}
+	// a pair in which the profile of a node, without the cells of the pair, is constant has no correlation (missing, as in R)
+	mata: `__nwcor' = nw_corrconst(`netobj', `neighborhood', `__nwcor')
 	// the correlations between the nodes: the new network carries their names
 	tempname __nwcor_nm
 	mata: `__nwcor_nm' = `netobj'->get_nodenames()
@@ -343,6 +345,44 @@ unw_defs
 		}
 	}
 	_return restore r1
+end
+
+capture mata: mata drop nw_corrconst()
+mata:
+// The correlation of two profiles is undefined when one of them is constant (zero variance) after the cells of the pair are
+// removed; the result matrix C gets a missing value there, as R's cor() does (off-diagonal cells only).
+real matrix nw_corrconst(pointer(class nw_def scalar) scalar p, real scalar nb, real matrix C)
+{
+	real matrix A, V, Z
+	real colvector od, id, so, si
+	real scalar n, m
+
+	n = rows(C)
+	if (n < 3 | rows(C) != cols(C)) return(C)
+	A = *p->get_matrix()
+	_diag(A, J(n, 1, 0))
+	od = rowsum(A); so = rowsum(A:^2)
+	id = colsum(A)'; si = colsum(A:^2)'
+	if (nb == 1) {
+		m = n - 2
+		V = m :* (so :- A:^2) :- (od :- A):^2
+		Z = abs(V) :<= 1e-12 :* m :* (so :- A:^2)
+	}
+	else if (nb == 2) {
+		m = n - 2
+		V = m :* (si :- (A'):^2) :- (id :- A'):^2
+		Z = abs(V) :<= 1e-12 :* m :* (si :- (A'):^2)
+	}
+	else {
+		m = 2 * (n - 2)
+		V = m :* ((so :- A:^2) :+ (si :- (A'):^2)) :- ((od :- A) :+ (id :- A')):^2
+		Z = abs(V) :<= 1e-12 :* m :* ((so :- A:^2) :+ (si :- (A'):^2))
+	}
+	A = .; V = .
+	Z = Z :| Z'
+	_diag(Z, J(n, 1, 0))
+	return(C :/ (1 :- Z))
+}
 end
 
 capture mata: mata drop nw_corrnative()
