@@ -23,7 +23,8 @@
 {opt maxiter(int)}
 {opt tol(real)}
 {opt silent}
-{opt bin:ary}]
+{opt bin:ary}
+{opth pers:onalized(varname)}]
 
 {synoptset 25 tabbed}{...}
 {synopthdr}
@@ -35,6 +36,8 @@
 {synopt:{opt tol(real)}}Convergence tolerance; default 1e-10{p_end}
 {synopt:{opt silent}}Suppress display of results{p_end}
 {synopt:{opt bin:ary}}Ignore the tie values of a valued network (by default they are used){p_end}
+{synopt:{opth pers:onalized(varname)}}personalised PageRank (igraph {it:personalized}): the surfer jumps, and leaves a node without outgoing ties, to the nodes in proportion to this nonnegative
+variable (one value per node, row {it:i} for node {it:i}) instead of uniformly{p_end}
 
 {p2colreset}{...}
 

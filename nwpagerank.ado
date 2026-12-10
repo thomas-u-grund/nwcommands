@@ -2,7 +2,7 @@
 capture program drop nwpagerank
 program nwpagerank, rclass
 	version 12
-	syntax [anything(name=netname)][, GENerate(string) replace DAMPing(real 0.85) maxiter(int 1000) tol(real 1e-10) silent BINary]
+	syntax [anything(name=netname)][, GENerate(string) replace DAMPing(real 0.85) maxiter(int 1000) tol(real 1e-10) silent BINary PERSonalized(varname numeric)]
 
 	if `damping' <= 0 | `damping' >= 1 {
 		di "{err}damping() must be strictly between 0 and 1."
@@ -50,7 +50,23 @@ program nwpagerank, rclass
 	// binary ignores the values.  The native kernel is the binary walk.
 	local __wtd = ("`valued'" == "true" & "`binary'" == "")
 	local __fast 0
-	if !`__wtd' {
+	if "`personalized'" != "" {
+		// personalised PageRank (igraph page_rank(personalized = )): the surfer restarts, and leaves a node without ties, at the nodes in
+		// proportion to the variable; computed on the stored ties
+		capture assert `personalized' >= 0 & `personalized' < . in 1/`nodes'
+		if _rc {
+			di "{err}{bf:personalized()}: the variable {bf:`personalized'} must be nonnegative and without missing values in the rows of the nodes."
+			exit 198
+		}
+		qui count if `personalized' > 0 in 1/`nodes'
+		if r(N) == 0 {
+			di "{err}{bf:personalized()}: the variable {bf:`personalized'} is zero for every node."
+			exit 198
+		}
+		mata: `__nw_pr' = nwpr_personal(`netobj'->edgelist(), `nodes', `damping', `maxiter', `tol', `__wtd', st_data((1::`nodes'), "`personalized'"))
+		local __fast 1
+	}
+	else if !`__wtd' {
 	mata: `__nw_pr' = nw2_fastpr(`netobj'->edgelist(), `nodes', `damping', `maxiter', `tol')
 	mata: st_local("__fast", strofreal(rows(`__nw_pr') == `nodes'))
 	}
@@ -75,6 +91,7 @@ program nwpagerank, rclass
 		di "{txt}  Network: {res}`netname'"
 		di "{txt}  Damping: {res}`damping'"
 		if `__nmiss' > 0 di "{txt}{p 2 2 2}(`__nmiss' missing ties treated as 0){p_end}"
+		if "`personalized'" != "" di "{txt}{p 2 2 2}(personalised: restart in proportion to {bf:`personalized'}){p_end}"
 		if `__wtd' di "{txt}{p 2 2 2}(valued network: ties followed in proportion to their values; {bf:binary} ignores the values){p_end}"
 		di "{hline 40}"
 		summarize `generate'
@@ -83,7 +100,60 @@ end
 
 capture mata: mata drop nw2_fastprw()
 capture mata: mata drop nw2_fastpr()
+capture mata: mata drop nwpr_personal()
+capture mata: mata drop _nwpr_sum()
 mata:
+// PageRank with a restart distribution v (igraph page_rank(personalized = v)): x = d (P'x + (mass of the nodes without ties) v) + (1 - d) v,
+// power iteration on the stored ties el (rows i, j, w; weighted: the surfer follows a tie in proportion to w, else every tie of a node equally).
+// Stops when the sum of the changes is below tol or after maxiter steps.
+real colvector nwpr_personal(real matrix el, real scalar n, real scalar d, real scalar mi, real scalar tol, real scalar wtd, real colvector v)
+{
+	real matrix info
+	real colvector x, y, s, dang, w
+	real scalar it
+
+	v = v :/ sum(v)
+	if (rows(el) > 0) el = select(el, (el[., 3] :< .) :& (el[., 3] :> 0))
+	if (rows(el) > 0) el = el[order(el[., (1, 2)], (1, 2)), .]
+	s = J(n, 1, 0)
+	if (rows(el) > 0) {
+		w = (wtd ? el[., 3] : J(rows(el), 1, 1))
+		info = panelsetup(el[., 1], 1)
+		s[el[info[., 1], 1]] = panelsum(w, info)
+	}
+	dang = (s :== 0)
+	x = v
+	for (it = 1; it <= mi; it++) {
+		y = J(n, 1, 0)
+		if (rows(el) > 0) {
+			// the share of every tie: the sender's score times w / strength, added up by receiver
+			w = (wtd ? el[., 3] : J(rows(el), 1, 1)) :/ s[el[., 1]] :* x[el[., 1]]
+			y = _nwpr_sum(el[., 2], w, n)
+		}
+		y = d :* (y :+ sum(x :* dang) :* v) :+ (1 - d) :* v
+		y = y :/ sum(y)
+		if (sum(abs(y - x)) < tol) {
+			x = y
+			break
+		}
+		x = y
+	}
+	return(x)
+}
+
+// the sum of the values w by the node numbers k (1..n)
+real colvector _nwpr_sum(real colvector k, real colvector w, real scalar n)
+{
+	real colvector o, out
+	real matrix info
+
+	out = J(n, 1, 0)
+	o = order(k, 1)
+	info = panelsetup(k[o], 1)
+	out[k[o][info[., 1]]] = panelsum(w[o], info)
+	return(out)
+}
+
 // Native PageRank (kernel 34 of the nwgraph plugin): the iteration of calculate_pagerank() on the stored ties
 // el = edgelist(). Returns the n x 1 scores, or a 0 x 1 vector when the kernel is not available.
 real colvector nw2_fastpr(real matrix el, real scalar n, real scalar d, real scalar mi, real scalar tol)
