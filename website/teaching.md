@@ -20,6 +20,9 @@ description: "Teaching material for network analysis with Stata: slides for work
 
 Everything you need to teach network analysis with Stata and the nwcommands packages, in one place. The slides are
 PowerPoint files with speaker notes (and PDFs); instructors are free to use, adapt and share them.
+Most decks carry short *In class* slides built on the [Try it first](/play/) exercises: each has a QR code that
+sends students straight to the exercise, a task for pairs of 5 to 10 minutes, and, in the speaker notes, what to look
+for and how to run it. The outline of each week and day names the exercise to open with.
 
 ## Slides
 

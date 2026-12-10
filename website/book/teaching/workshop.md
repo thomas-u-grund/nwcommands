@@ -68,6 +68,8 @@ Send participants this list:
 
 ## Session 1: the nwcommands core (3 hours)
 
+**Open with:** the Try it first exercises [Same network?](/play/same-network/) and [Compared with what?](/play/compared-with-what/) (5 to 10 minutes each in pairs; the deck has an In class slide with a QR code for each).
+
 | Time | Block |
 |---|---|
 | 0:00–0:15 | 1. Networks next to the data |
@@ -174,6 +176,8 @@ Send participants this list:
 - **Read afterwards:** Chapter 30; Appendix C for the full table of commands with R and Python equivalents.
 
 ## Session 2: ERGMs and SAOMs (3 hours)
+
+**Open with:** the Try it first exercises [What makes a tie likely?](/play/ergm-ties/) and [Chose them, or became like them?](/play/saom-steps/) (5 to 10 minutes each in pairs; the deck has an In class slide with a QR code for each).
 
 | Time | Block |
 |---|---|
@@ -300,6 +304,8 @@ Send participants this list:
 - **Read afterwards:** Chapters 23, 24 and 26 to 29.
 
 ## Session 3 (optional): relational events with nwrem and nwdynam (3 hours)
+
+**Open with:** the Try it first exercises [Who writes next?](/play/rem-next-event/) and [Who acts, and whom do they choose?](/play/dynam-choices/) (5 to 10 minutes each in pairs; the deck has an In class slide with a QR code for each).
 
 An optional third session for groups that work with time-stamped data (e-mails, calls, messages). It needs
 Session 1 and no part of Session 2. It uses the e-mail log of the manufacturing company, the first 14 days
