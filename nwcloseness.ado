@@ -375,6 +375,13 @@ program nwcloseness
 		mata: st_store((1::`nodes'),"`_nearness'`k'",__nwcloseness_nearness)
 	
 		local generate_all "`generate_all' `_closeness'`k' `_farness'`k' `_nearness'`k'"
+		// Freeman's closeness centralization (igraph centr_clo) is stored for the plain closeness of a one-mode network without tie values
+		local __clcen ""
+		if !`__tm' & "`legacy'" == "" & `cutoff' == 0 & `"`options'"' == "" & ("`valued'" != "true" | "`binary'" != "") {
+			local __clcen "`_closeness'`k'"
+			local __cldir = ("`directed'" == "true" & "`symopt'" == "")
+			local __clnodes = `nodes'
+		}
 		capture drop `included'
 		mata: mata drop __nwcloseness_closeness __nwcloseness_far __nwcloseness_nearness __nwcloseness_reach
 		
@@ -409,7 +416,16 @@ program nwcloseness
 		}
 		sum `generate_all'
 	}
+	// Freeman's closeness centralization of the last network: the sum of the differences between the largest closeness and every
+	// closeness (nodes without a closeness left out) divided by its largest possible value, (n - 1) (n - 2) / (2 n - 3) for an
+	// undirected network and (n - 1)^2 / n for a directed one
+	local __clnodes = real("`__clnodes'")
+	if "`harmonic'" == "" & "`__clcen'" != "" & `__clnodes' > 2 {
+		mata: __nwcl_x = st_data((1::`__clnodes'), "`__clcen'"); __nwcl_x = select(__nwcl_x, __nwcl_x :< .)
+		mata: st_numscalar("r(cl_central)", rows(__nwcl_x) == 0 ? . : sum(max(__nwcl_x) :- __nwcl_x) / (`__cldir' ? (`__clnodes' - 1)^2 / `__clnodes' : (`__clnodes' - 1) * (`__clnodes' - 2) / (2 * `__clnodes' - 3)))
+	}
 	capture mata: mata drop __nwcloseness_*
+	capture mata: mata drop __nwcl_x
 	capture confirm number 0
 end
 *! v1.5.0 __ 17 Sep 2015 __ 13:09:53

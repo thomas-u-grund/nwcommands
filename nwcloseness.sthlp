@@ -164,6 +164,15 @@ Boldi, P. and Vigna, S. (2014). Axioms for centrality. {it:Internet Mathematics}
 Marchiori, M. and Latora, V. (2000). Harmony in the small-world. {it:Physica A} 285, 539-546.
 
 
+{title:Stored results}
+
+{synoptset 20 tabbed}{...}
+{p2col 5 20 24 2: Scalars}{p_end}
+{synopt:{bf:r(cl_central)}}Freeman's closeness centralization (igraph {it:centr_clo}): the sum of the differences between the largest closeness and every closeness, divided by its largest possible
+value; stored for the closeness (not {opt harmonic}, {opt legacy}, {opt cutoff()}, {opt twomode}, not for tie values) of the last network in a {help netlist}{p_end}
+{p2colreset}{...}
+
+
 {title:Compiled plugin, manual and version}
 
 {pstd}
