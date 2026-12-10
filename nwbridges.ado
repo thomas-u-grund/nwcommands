@@ -71,7 +71,18 @@ program nwbridges
 		}
 	}
 	else {
-		mata: `netobj'->set_edge(`netobj'->calculate_distances_without())
+		// the alternative path of every tie (native kernel 66, plugin generation 17 or later) for a network held as stored ties;
+		// an older plugin keeps the Mata code (one search per tie, with the n x n matrix)
+		mata: st_local("__brnat", strofreal(nwb1_ok()))
+		mata: st_local("__brsparse", strofreal(`__brnat' & nw_ties_only(`netobj')))
+		if `__brnat' {
+			// a network held as stored ties gets the final result as ties; a network held as a matrix gets the matrix that
+			// calculate_distances_without() makes (0 where there is no tie, -1 without alternative path, else the length)
+			mata: nwb1_altties(`netobj', "`type'", `__brsparse')
+		}
+		else {
+			mata: `netobj'->set_edge(`netobj'->calculate_distances_without())
+		}
 	}
 	if "`type'" == "global" {
 		if !`__brsparse' {
@@ -80,7 +91,7 @@ program nwbridges
 		local type "global"
 	}
 	if "`type'" == "local"{
-		nwreplace `generate' = (`generate' == -1 | `generate' > 2)
+		if !`__brsparse' nwreplace `generate' = (`generate' == -1 | `generate' > 2)
 		local type "local"
 	}
 	if "`type'" == "distance" {
@@ -114,5 +125,45 @@ program nwbridges
 	
 end
 
+capture mata: mata drop nwb1_ok()
+capture mata: mata drop nwb1_altties()
+mata:
+// true when the plugin of this platform has kernel 66 (generation 17 or later) and the fast kernels are not switched off
+real scalar nwb1_ok()
+{
+	if (st_global("NW_NOFASTKERNELS") != "") return(0)
+	return(nwg_comb_version() >= 17)
+}
 
+// The result network of nwbridges as ties, from kernel 66: for every tie (i, j) the length of the shortest path from i to j without
+// this tie (-1: none). global: value 1 on the ties without such a path; local: value 1 where there is none of two steps (no common
+// neighbour) or none at all; distance: the length itself.
+void nwb1_altties(pointer(class nw_def scalar) scalar p, string scalar type, real scalar final)
+{
+	real matrix el, r, M
+	real rowvector aux
+	real colvector v
+	real scalar st, n
 
+	n = p->get_nodes()
+	el = p->edgelist()
+	if (rows(el) == 0) {
+		if (final) nw_set_ties(p, J(0, 3, 0))
+		else p->set_edge(J(n, n, 0))
+		return
+	}
+	r = nwg_comb(66, p->get_nodes(), el[., (1, 2)], J(0, 1, .), (type == "local" ? 2 : 0), aux, st)
+	if (st != 0 | rows(r) != rows(el) | cols(r) != 1) nwg_fail(st, "nwbridges")
+	v = r[., 1]
+	if (!final) {
+		M = J(n, n, 0)
+		for (st = 1; st <= rows(el); st++) M[el[st, 1], el[st, 2]] = v[st]
+		p->set_edge(M)
+		return
+	}
+	if (type == "global") v = (v :== -1)
+	else if (type == "local") v = (v :!= 2)
+	el = select((el[., 1], el[., 2], v), v :!= 0)
+	nw_set_ties(p, el)
+}
+end

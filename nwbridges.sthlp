@@ -64,7 +64,9 @@ not applicable. See {help nwnetworktypes}.{p_end}
 {title:Limits}
 
 {pstd}
-{cmd:type(global)} of an undirected network writes the bridges as ties (one depth-first search, no matrix). {cmd:type(local)} and {cmd:type(distance)} work on the matrix.
+{cmd:type(global)} of an undirected network writes the bridges as ties (one depth-first search, no matrix). {cmd:type(local)}, {cmd:type(distance)} and {cmd:type(global)} of a directed network search
+for every tie a path between its ends without it: in the native plugin, when the platform has it, on the stored ties (10,000 nodes with 10 ties per node take about 4 seconds for {cmd:type(distance)}
+and {cmd:type(global)} of a directed network, 0.2 seconds for {cmd:type(local)}); otherwise in Mata on the matrix, which takes minutes beyond a few thousand nodes.
 
 
 {title:Examples}

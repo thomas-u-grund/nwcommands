@@ -18,11 +18,16 @@
 	               equal shares between the successors that are one step closer to the target (Goh et al. 2001; sna::loadcent),
 	               all ordered pairs, endpoints included.
 	               Arcs must not repeat (a repeated arc counts as a second path).
+	66  arcalt     par: p3 cutoff (0 = none).  For every arc (i -> j) given: the length of the shortest path from i to j that
+	               does not use this arc (the other arcs, also j -> i, stay); a self-loop (i -> i) gets the length of the
+	               shortest cycle through i that does not use it.  -1 = there is no such path (the arc is a bridge in the
+	               sense of nwbridges), or none of at most cutoff steps.  Result nties x 1, in the order of the arcs.
 	Status 2 = out of memory.
 */
 
 #define ALG_BFSSTATS 64
 #define ALG_BTWFAMILY 65
+#define ALG_ARCALT 66
 
 typedef struct {
 	nwint n, m;
@@ -204,5 +209,51 @@ static int comb_btwfamily(nwint n, nwint nties, const nwint *ei, const nwint *ej
 	for (i = 0; i < nres; i++) g_res[i] = res[i];
 	free(queue); free(dist); free(sigma); free(delta); free(res); b1_free(&g);
 	pub_result(0, nres, 1);
+	return 0;
+}
+
+static int comb_arcalt(nwint n, nwint nties, const nwint *ei, const nwint *ej, const double *p) {
+	nwint *fp, *fc, *cur, *queue, *dist, *mark, k, v, w, a, stamp = 0, cutoff = (nwint)p[3], h, t, lvl, found;
+	fp = (nwint *)calloc((size_t)n + 3, sizeof(nwint));
+	fc = (nwint *)malloc((size_t)(nties > 0 ? nties : 1) * sizeof(nwint));
+	cur = (nwint *)malloc((size_t)(n + 3) * sizeof(nwint));
+	queue = (nwint *)malloc((size_t)(n + 1) * sizeof(nwint));
+	dist = (nwint *)malloc((size_t)(n + 1) * sizeof(nwint));
+	mark = (nwint *)calloc((size_t)n + 1, sizeof(nwint));
+	if (!fp || !fc || !cur || !queue || !dist || !mark || res_alloc(nties, 1)) {
+		free(fp); free(fc); free(cur); free(queue); free(dist); free(mark); return 2;
+	}
+	for (k = 0; k < nties; k++) if (ei[k] >= 1 && ei[k] <= n && ej[k] >= 1 && ej[k] <= n) fp[ei[k] + 1]++;
+	fp[1] = 0;
+	for (v = 1; v <= n; v++) fp[v + 1] += fp[v];
+	for (v = 1; v <= n; v++) cur[v] = fp[v];
+	for (k = 0; k < nties; k++) if (ei[k] >= 1 && ei[k] <= n && ej[k] >= 1 && ej[k] <= n) fc[cur[ei[k]]++] = ej[k];
+	for (a = 0; a < nties; a++) {
+		nwint s = ei[a], tg = ej[a];
+		g_res[a] = -1;
+		if (s < 1 || s > n || tg < 1 || tg > n) continue;
+		stamp++;
+		if (s != tg) mark[s] = stamp;
+		h = 0; t = 0;
+		for (k = fp[s]; k < fp[s + 1]; k++) {
+			w = fc[k];
+			if (w == tg) continue;
+			if (mark[w] != stamp) { mark[w] = stamp; dist[w] = 1; queue[t++] = w; }
+		}
+		found = -1;
+		while (h < t && found < 0) {
+			v = queue[h++];
+			lvl = dist[v] + 1;
+			if (cutoff > 0 && lvl > cutoff) break;
+			for (k = fp[v]; k < fp[v + 1]; k++) {
+				w = fc[k];
+				if (w == tg) { found = lvl; break; }
+				if (mark[w] != stamp) { mark[w] = stamp; dist[w] = lvl; queue[t++] = w; }
+			}
+		}
+		g_res[a] = (double)found;
+	}
+	free(fp); free(fc); free(cur); free(queue); free(dist); free(mark);
+	pub_result(0, nties, 1);
 	return 0;
 }
