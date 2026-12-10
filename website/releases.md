@@ -14,15 +14,35 @@ The current version of each package and every release, newest first. Each entry 
 | Package | Current version | Released | Release notes | Package page |
 |---|---|---|---|---|
 | **nwcommands** | 3.53.1 | 10 December 2026 | [all releases of nwcommands](https://github.com/thomas-u-grund/nwcommands/releases) | [nwcommands](../nwcommands/) |
-| **nwsaom** | 1.12.1 | 9 December 2026 | [all releases of nwsaom](https://github.com/thomas-u-grund/nwsaom/releases) | [nwsaom](../nwsaom/) |
-| **nwergm** | 1.21.0 | 9 December 2026 | [all releases of nwergm](https://github.com/thomas-u-grund/nwergm/releases) | [nwergm](../nwergm/) |
-| **nwdynam** | 1.13.0 | 9 December 2026 | [all releases of nwdynam](https://github.com/thomas-u-grund/nwdynam/releases) | [nwdynam](../nwdynam/) |
-| **nwrem** | 1.9.2 | 8 December 2026 | [all releases of nwrem](https://github.com/thomas-u-grund/nwrem/releases) | [nwrem](../nwrem/) |
-| **nwalaam** | 1.5.1 | 8 December 2026 | [all releases of nwalaam](https://github.com/thomas-u-grund/nwalaam/releases) | [nwalaam](../nwalaam/) |
-| **nwlsm** | 1.3.0 | 9 December 2026 | [all releases of nwlsm](https://github.com/thomas-u-grund/nwlsm/releases) | [nwlsm](../nwlsm/) |
-| **nwsbm** | 1.4.0 | 9 December 2026 | [all releases of nwsbm](https://github.com/thomas-u-grund/nwsbm/releases) | [nwsbm](../nwsbm/) |
+| **nwsaom** | 1.12.2 | 10 December 2026 | [all releases of nwsaom](https://github.com/thomas-u-grund/nwsaom/releases) | [nwsaom](../nwsaom/) |
+| **nwergm** | 1.21.1 | 10 December 2026 | [all releases of nwergm](https://github.com/thomas-u-grund/nwergm/releases) | [nwergm](../nwergm/) |
+| **nwdynam** | 1.13.1 | 10 December 2026 | [all releases of nwdynam](https://github.com/thomas-u-grund/nwdynam/releases) | [nwdynam](../nwdynam/) |
+| **nwrem** | 1.9.3 | 10 December 2026 | [all releases of nwrem](https://github.com/thomas-u-grund/nwrem/releases) | [nwrem](../nwrem/) |
+| **nwalaam** | 1.5.2 | 10 December 2026 | [all releases of nwalaam](https://github.com/thomas-u-grund/nwalaam/releases) | [nwalaam](../nwalaam/) |
+| **nwlsm** | 1.3.1 | 10 December 2026 | [all releases of nwlsm](https://github.com/thomas-u-grund/nwlsm/releases) | [nwlsm](../nwlsm/) |
+| **nwsbm** | 1.4.1 | 10 December 2026 | [all releases of nwsbm](https://github.com/thomas-u-grund/nwsbm/releases) | [nwsbm](../nwsbm/) |
 
 ## All releases
+
+<a id="nwsaom-1-12-2"></a>
+<a id="nwergm-1-21-1"></a>
+<a id="nwdynam-1-13-1"></a>
+<a id="nwrem-1-9-3"></a>
+<a id="nwalaam-1-5-2"></a>
+<a id="nwlsm-1-3-1"></a>
+<a id="nwsbm-1-4-1"></a>
+
+### 10 December 2026: nwsaom 1.12.2, nwergm 1.21.1, nwdynam 1.13.1, nwrem 1.9.3, nwalaam 1.5.2, nwlsm 1.3.1 and nwsbm 1.4.1
+
+**nwsaom 1.12.2** ([release notes](https://github.com/thomas-u-grund/nwsaom/releases/tag/v1.12.2)), **nwergm 1.21.1** ([release notes](https://github.com/thomas-u-grund/nwergm/releases/tag/v1.21.1)), **nwdynam 1.13.1** ([release notes](https://github.com/thomas-u-grund/nwdynam/releases/tag/v1.13.1)), **nwrem 1.9.3** ([release notes](https://github.com/thomas-u-grund/nwrem/releases/tag/v1.9.3)), **nwalaam 1.5.2** ([release notes](https://github.com/thomas-u-grund/nwalaam/releases/tag/v1.5.2)), **nwlsm 1.3.1** ([release notes](https://github.com/thomas-u-grund/nwlsm/releases/tag/v1.3.1)) and **nwsbm 1.4.1** ([release notes](https://github.com/thomas-u-grund/nwsbm/releases/tag/v1.4.1)). Patch releases: a clearer message when the compiled plugin is missing or cannot be loaded, and Linux plugins that load on more systems. No change to estimates, syntax or the manuals.
+
+**nwsaom 1.12.2** ([release notes](https://github.com/thomas-u-grund/nwsaom/releases/tag/v1.12.2)). The Linux plugin is built on Ubuntu 22.04 and loads on glibc 2.34 or newer (it failed on Ubuntu 22.04 before). A plugin that cannot be loaded is reported with the system's own error and the advice to build it locally with `nwinstall, buildplugin(nwsaom)`, instead of "plugin too old".
+
+**nwergm 1.21.1** ([release notes](https://github.com/thomas-u-grund/nwergm/releases/tag/v1.21.1)), **nwdynam 1.13.1** ([release notes](https://github.com/thomas-u-grund/nwdynam/releases/tag/v1.13.1)). The Linux plugin is built on Ubuntu 22.04 and needs glibc 2.14 or newer, so it loads on Ubuntu 22.04 and similar systems (it could fail there before). When the plugin is missing or cannot be loaded, the message quotes the system's own load error and says to compile the plugin with `nwinstall, buildplugin(nwergm)` or `nwinstall, buildplugin(nwdynam)`; "too old" stays for a true version mismatch.
+
+**nwrem 1.9.3** ([release notes](https://github.com/thomas-u-grund/nwrem/releases/tag/v1.9.3)). When the plugin is missing or cannot be loaded, the message quotes the system's own load error and says to compile the plugin with `nwinstall, buildplugin(nwrem)`; "too old" stays for a true version mismatch.
+
+**nwalaam 1.5.2** ([release notes](https://github.com/thomas-u-grund/nwalaam/releases/tag/v1.5.2)), **nwlsm 1.3.1** ([release notes](https://github.com/thomas-u-grund/nwlsm/releases/tag/v1.3.1)) and **nwsbm 1.4.1** ([release notes](https://github.com/thomas-u-grund/nwsbm/releases/tag/v1.4.1)). The Linux plugin now loads on older Linux distributions (Ubuntu 18.04 and 20.04, Debian 10 and 11, RHEL 7 and 8, and later); the previous plugin needed glibc 2.34. When the plugin is missing or cannot be loaded, the error shows Stata's own message and how to compile the plugin (`nwinstall, buildplugin(nwalaam)`, `buildplugin(nwlsm)` or `buildplugin(nwsbm)`). `nwinstall, buildplugin(nwsbm)` works from core 3.53.1.
 
 <a id="nwcommands-3-53-1"></a>
 

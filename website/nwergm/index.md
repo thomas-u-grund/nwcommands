@@ -60,7 +60,7 @@ than R's `ergm` on every model with default settings: 3.3 to 5.6 times, 3.5 in t
 | Postestimation | goodness of fit (`estat gof`), MCMC diagnostics (`estat mcmcdiag`), plots with `saving()`, `export()` and graph options (from version 1.11.0), simulation from a fit (`nwergm simulate`) |
 | Engine | a compiled plugin for the Monte Carlo sampler (macOS, Linux, Windows) |
 | Speed | Faster than R's `ergm` on all eight of our benchmark models (3.3 to 5.6 times, default settings, one thread, version 1.16.1); see [Speed compared with ergm](speed/) |
-| Version | 1.21.0 (9 December 2026) |
+| Version | 1.21.1 (10 December 2026) |
 | License | GNU General Public License, version 3 |
 
 The operator terms (`operators()`), the term `balance`, the curved two-mode terms and `altkstar` with an estimated decay were added in version 1.1.0; earlier releases do not have them.
