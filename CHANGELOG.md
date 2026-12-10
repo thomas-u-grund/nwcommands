@@ -4,6 +4,33 @@ All notable changes to the nwcommands core package. The format follows [Keep a C
 versions follow [Semantic Versioning](https://semver.org/). The model families have their own packages and changelogs
 (`nwsaom`, `nwergm`, `nwdynam`, `nwrem`, `nwalaam`, `nwsbm`, `nwlsm`).
 
+## [Unreleased]
+
+### Added
+
+- `nwcomponents, cutpoints(name)`: articulation points as a 0/1 variable and the number of biconnected components in `r(biconnected)` (igraph `articulation_points()`, `biconnected_components()`).
+- `nwbetween, edge(name)`: edge betweenness stored as the values of a new network (igraph `edge_betweenness()`), also with `cutoff()`; native kernel.
+- `nwcommunity, compare(var1 var2)`: compares two partitions held in variables (adjusted Rand index, Rand index, normalized mutual information, variation of information, split-join distance; igraph `compare()`); no network is needed.
+- `nwcloseness` stores `r(cl_central)` and `nwevcent` stores `r(ev_central)`, Freeman's closeness and eigenvector centralization (igraph `centr_clo`, `centr_eigen`); the betweenness centralization `r(bw_central)` of `nwbetween` was there already and is now tested against `centr_betw`.
+- `nwkcore, mode(all|in|out)`: in-cores and out-cores of a directed network, as igraph `coreness(mode=)`. The default `all` is unchanged.
+- `nwpagerank, personalized(varname)`: personalised PageRank, the surfer jumps (and leaves nodes without ties) to the nodes in proportion to a variable, as igraph `page_rank(personalized=)`.
+- `nwcloseness, reverse` for the plain closeness: in-distances on a directed network (igraph `closeness(mode = "in")`); until now `reverse` belonged to `harmonic` only.
+- `nwcloseness, cutoff(#)`, also with `harmonic`: only paths of at most # steps count (igraph `closeness(cutoff=)`).
+- `nwbetween, cutoff(#)`: only shortest paths of at most # steps count, as in igraph `betweenness(cutoff=)` (needs the native plugin).
+
+### Changed
+
+- `nwbridges, type(local)`, `type(distance)` and `type(global)` of a directed network search the alternative path of every tie in the native plugin (plugin generation 17): 1,000 nodes 0.1 to 0.2 s (before 7 to 11 s), 10,000 nodes 0.1 to 4 s (before: no result in five minutes). The result networks are the same as those of the Mata code, and the alternative path of every tie equals the distance of its ends in igraph after the tie is deleted.
+- `nwpncent` solves its system by iteration on the stored ties instead of a dense LU decomposition: 10,000 nodes with 10 ties per node 0.15 s (before 53 s). The scores agree with the dense solution to 1e-9 and with the solution of the defining system in R; networks whose ties are too strong for the iteration to converge are still solved with the dense matrix.
+- `nwprestige` (types `domain`, `proximity`, `lin`) and `nwcloseness, harmonic` on an unvalued network run on the stored ties in the native plugin (plugin generation 17): 10,000 nodes with 10 ties per node 2.8 s each (before about 100 s and 90 s), 1,000 nodes 0.1 s (before 1 s). The results are those of the Mata code (1e-9), of `sna::prestige` and of igraph `harmonic_centrality`. Platforms whose plugin is older keep the Mata code.
+- `nwbetween, type(stress)` and `type(load)` run in the native plugin when the platform has it (plugin generation 17): 1,000 nodes 0.15 s (before 2.4 s and 2.9 s), 10,000 nodes with 10 ties per node 10 s and 7.5 s (before: refused by the time guard, estimated 11 minutes). The results are the same as those of the Mata code (1e-9) and of `sna::stresscent` and `sna::loadcent`; platforms whose plugin is older keep the Mata code.
+- `nwhits` finds the hub and authority scores by power iteration on the stored ties instead of a dense eigendecomposition: 10,000 nodes with 100,000 ties 1.3 s (before: more than 300 s), 1,000 nodes 0.2 s (before: 3.1 s). The scores agree with the former computation to 1e-13 and with igraph `hits_scores` to 1e-9; the guard against large networks is gone.
+
+### Fixed
+
+- `nwcorrelate` (the correlation of the nodes of one network) and `nwsimilar, type(pearson)`: a pair of nodes in which the tie vector of one node, without the two cells of the pair, is constant now has a missing correlation, as R's `cor()` gives NA. Before, such a pair got -1, +1 or 0 from a fallback rule (for example a node whose only tie is to the other node). Networks with isolates or with nodes of degree 1 are affected; the other cells are unchanged. The average correlation of `r(avg_corr)` is taken over the cells that are not missing.
+- `nwsimilar, type(pearson)` of a network of more than 7,000 nodes stopped with r(484) and no message; it now says that the correlation of the nodes is refused above 7,000 nodes and names the alternatives.
+
 ## [3.53.2] - 2026-12-10
 
 ### Fixed

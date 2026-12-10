@@ -2,7 +2,7 @@
 capture program drop nwcomponents
 program nwcomponents, rclass
 	version 9
-	syntax [anything(name=netname)][, lgc GENerate(string) replace silent listall WEAK]
+	syntax [anything(name=netname)][, lgc GENerate(string) replace silent listall WEAK CUTPoints(string)]
 	set more off
 
 	_nwsyntax `netname', max(9999)
@@ -21,6 +21,13 @@ program nwcomponents, rclass
 
 	if `networks' > 1 {
 		local k = 1
+	}
+	if "`cutpoints'" != "" {
+		capture confirm name `cutpoints'
+		if _rc {
+			di "{err}Option {bf:cutpoints()} needs a valid variable name."
+			exit 198
+		}
 	}
 	
 	local __vnquiet = cond(c(noisily) == 0 | "`silent'" != "", "quiet", "")
@@ -128,6 +135,26 @@ program nwcomponents, rclass
 			if `__nmiss' > 0 noi di "{txt}{p 4 4 2}(`__nmiss' missing ties treated as 0){p_end}"
 		}
 
+		// cutpoints(): articulation points (cut vertices) and biconnected components of the network with its directions ignored
+		// (Hopcroft and Tarjan 1973; igraph articulation_points(), biconnected_components())
+		if "`cutpoints'" != "" {
+			capture confirm variable `cutpoints'`k', exact
+			if _rc == 0 & "`replace'" == "" {
+				noi di "{err}Variable {bf:`cutpoints'`k'} already exists; specify {bf:replace}"
+				exit 110
+			}
+			capture drop `cutpoints'`k'
+			qui gen byte `cutpoints'`k' = .
+			mata: nwcc_cutpoints(`netobj'->edgelist(), `nodes', "`cutpoints'`k'")
+			qui count if `cutpoints'`k' == 1
+			return scalar n_cutpoints = r(N)
+			return scalar biconnected = scalar(__nwcc_nbic)
+			if "`silent'" == "" {
+				noi di "{txt}  Articulation points: {res}" r(N) "{txt}   Biconnected components (with at least one tie): {res}" scalar(__nwcc_nbic)
+			}
+			scalar drop __nwcc_nbic
+		}
+
 		qui if "`lgc'" != "" {
 			local comps_lgc = scalar(__nwcc_lgc)
 			replace `generate'`k' = 0 if `generate'`k' != `comps_lgc' & `generate'`k' != .
@@ -213,5 +240,64 @@ real colvector nw_strongcomp(pointer(class nw_def scalar) scalar p)
 	}
 	for (v = 1; v <= n; v++) comp[v] = lab[comp[v] ]
 	return(comp)
+}
+end
+
+capture mata: mata drop nwcc_cutpoints()
+mata:
+// Articulation points (stored 0/1 in the variable vn, rows 1..n) and the number of biconnected components (blocks with at least one tie,
+// the scalar __nwcc_nbic) of the network with the directions of el ignored; iterative depth-first search, low-point method.
+void nwcc_cutpoints(real matrix el, real scalar n, string scalar vn)
+{
+	real matrix a
+	real colvector fp, adj, disc, low, par, it, isart, stk, ord, kids
+	real scalar m, i, k, v, u, t, nb, sp, root, time, nbic
+	real scalar e
+
+	if (rows(el) > 0) el = select(el, (el[., 1] :!= el[., 2]) :& (el[., 3] :< .) :& (el[., 3] :!= 0))
+	m = rows(el)
+	a = m > 0 ? uniqrows((el[., (1, 2)] \ el[., (2, 1)])) : J(0, 2, .)
+	m = rows(a)
+	fp = J(n + 2, 1, 0)
+	for (k = 1; k <= m; k++) fp[a[k, 1] + 1] = fp[a[k, 1] + 1] + 1
+	for (k = 1; k <= n; k++) fp[k + 1] = fp[k + 1] + fp[k]
+	adj = m > 0 ? a[., 2] : J(0, 1, .)
+	disc = J(n, 1, 0); low = J(n, 1, 0); par = J(n, 1, 0); it = J(n, 1, 0); isart = J(n, 1, 0); kids = J(n, 1, 0)
+	stk = J(n, 1, 0)
+	time = 0; nbic = 0
+	for (root = 1; root <= n; root++) {
+		if (disc[root] > 0) continue
+		time = time + 1; disc[root] = time; low[root] = time; it[root] = fp[root]
+		sp = 1; stk[1] = root
+		while (sp > 0) {
+			v = stk[sp]
+			if (it[v] < fp[v + 1]) {
+				it[v] = it[v] + 1
+				u = adj[it[v]]
+				if (disc[u] == 0) {
+					par[u] = v; time = time + 1; disc[u] = time; low[u] = time; it[u] = fp[u]
+					kids[v] = kids[v] + 1
+					sp = sp + 1; stk[sp] = u
+				}
+				else if (u != par[v]) {
+					if (disc[u] < low[v]) low[v] = disc[u]
+				}
+			}
+			else {
+				sp = sp - 1
+				if (sp > 0) {
+					t = stk[sp]
+					if (low[v] < low[t]) low[t] = low[v]
+					if (low[v] >= disc[t]) {
+						nbic = nbic + 1
+						if (par[t] != 0) isart[t] = 1
+					}
+				}
+			}
+		}
+		if (kids[root] > 1) isart[root] = 1
+	}
+	st_store((1::n), vn, isart)
+	st_numscalar("__nwcc_nbic", nbic)
 }
 end

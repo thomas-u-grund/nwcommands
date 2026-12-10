@@ -100,6 +100,15 @@ Bonacich, P. (1972). Factoring and weighting approaches to status scores and cli
 {it:Journal of Mathematical Sociology} 2(1), 113-120.
 
 
+{title:Stored results}
+
+{synoptset 20 tabbed}{...}
+{p2col 5 20 24 2: Scalars}{p_end}
+{synopt:{bf:r(ev_central)}}Freeman's eigenvector centralization (igraph {it:centr_eigen}): the sum of the differences between the largest score and every score, scores scaled to a maximum of 1,
+divided by n - 2 (undirected) or n - 1 (directed){p_end}
+{p2colreset}{...}
+
+
 {title:Compiled plugin, manual and version}
 
 {pstd}

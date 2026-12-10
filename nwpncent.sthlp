@@ -73,8 +73,9 @@ bipartite graph. {bf:Missing ties:} treated as 0. See {help nwnetworktypes}.{p_e
 {title:Limits}
 
 {pstd}
-The calculation solves a dense system of {it:n} equations. A network whose dense matrices would need more memory
-than the limit of the suite (12 GB, about 22,000 nodes) is refused with error 484. For all commands at network sizes
+The system of {it:n} equations is solved by iteration on the stored ties (10,000 nodes with 10 ties per node take under a second). Only a network whose
+ties are so strong that the iteration cannot converge is solved with the dense matrix; if its dense matrices would need more memory
+than the limit of the suite (12 GB, about 22,000 nodes) it is refused with error 484. For all commands at network sizes
 of 1,000 to 100,000 nodes see the web page {browse "https://nwcommands.org/nwcommands/size-limits/":How large a network can I analyze?}
 
 

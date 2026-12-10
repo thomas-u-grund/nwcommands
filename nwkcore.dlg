@@ -6,7 +6,7 @@ OK ok1, label("OK")
 CANCEL can1, label("Cancel")
 SUBMIT sub1, label("Submit")
 RESET res1
-POSITION 10 10 550 198
+POSITION 10 10 550 228
 
 SCRIPT PREINIT
 BEGIN
@@ -17,13 +17,22 @@ DIALOG main, title("nwkcore - k-core decomposition")
 BEGIN
   TEXT tx_net 20 20 260 ., label("Network(s):")
   COMBOBOX cb_net 290 20 190 ., dropdown contents(netlist) nomem
-  GROUPBOX gb_opt 10 44 520 104, label("Options")
+  GROUPBOX gb_opt 10 44 520 134, label("Options")
   TEXT tx_ed_generate 20 54 260 ., label("Required. Variable for each node's coreness")
   EDIT ed_generate 290 54 190 ., nomem option(generate)
   TEXT tx_cx_replace 20 82 260 ., label("Replace existing variable")
   CHECKBOX cx_replace 290 82 190 ., label("replace") option(replace)
   TEXT tx_cx_silent 20 110 260 ., label("Suppress display of results")
   CHECKBOX cx_silent 290 110 190 ., label("silent") option(silent)
+  TEXT tx_cb_mode 20 138 260 ., label("Directed network: neighbours counted")
+  COMBOBOX cb_mode 290 138 190 ., dropdownlist contents(list_mode) nomem option(mode)
+END
+
+LIST list_mode
+BEGIN
+	all
+	in
+	out
 END
 
 LIST netlist
@@ -45,6 +54,7 @@ BEGIN
 		optionarg main.ed_generate
 		option main.cx_replace
 		option main.cx_silent
+		optionarg main.cb_mode
 	endoptions
 	stata
 END

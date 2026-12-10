@@ -29,7 +29,8 @@
 {opt onemode}
 {opt starts(#)}
 {opt reps(#)}
-{opt minmodules(#)}]
+{opt minmodules(#)}
+{opt comp:are(var1 var2)}]
 
 
 {synoptset 25 tabbed}{...}
@@ -54,6 +55,9 @@ nodes, the others in random order ({opt seed()}){p_end}
 {synopt:{opt reps(#)}}{bf:algorithm(dirtlpa)}: the number of repeated runs of the label propagation for every number of starting modules (the {bf:reps} of {cmd:bipartite::DIRT_LPA_wb_plus}); default =
 {it:10}{p_end}
 {synopt:{opt minmodules(#)}}{bf:algorithm(dirtlpa)}: the smallest number of starting modules of the repeated runs (the {bf:mini} of {cmd:bipartite::DIRT_LPA_wb_plus}); default = {it:4}{p_end}
+{synopt:{opt comp:are(var1 var2)}}compare two partitions held in two variables instead of detecting communities (no network is needed): the adjusted Rand index, the Rand index, the normalized mutual
+information, the variation of information and the split-join distance, as igraph {cmd:compare()}; rows with a missing value in either variable are left out; results in {cmd:r(ari)}, {cmd:r(rand)},
+{cmd:r(nmi)}, {cmd:r(vi)}, {cmd:r(splitjoin)}, {cmd:r(N)}, {cmd:r(k1)} and {cmd:r(k2)}{p_end}
 {synopt:{opt beta(#)}}{bf:algorithm(leiden)}: randomness of the refinement step (the {bf:beta} of {cmd:igraph::cluster_leiden}); must be > 0; default = {it:0.01}{p_end}
 {synopt:{opt iterations(#)}}{bf:algorithm(leiden)}: number of passes of the algorithm, each starting from the partition of the last; a negative number repeats until the partition no longer changes (at
 most 100

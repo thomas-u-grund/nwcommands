@@ -30,7 +30,8 @@
 {opt legacy}
 {opt harm:onic}
 {opt rev:erse}
-{opt stand:ardize}]
+{opt stand:ardize}
+{opt cut:off(#)}]
 
 
 {synoptset 30 tabbed}{...}
@@ -50,8 +51,10 @@ name{p_end}
 1997){p_end}
 {synopt:{opt onemode}}Two-mode network: the closeness of the bipartite graph read as a one-mode graph, without the normalisation of Borgatti and Everett{p_end}
 {synopt:{opt harm:onic}}calculate harmonic centrality, the sum of 1 / distance to the other nodes, instead of closeness; {opt generate()} takes one name{p_end}
-{synopt:{opt rev:erse}}{opt harmonic}, directed network: the distances to the node instead of the distances from it{p_end}
+{synopt:{opt rev:erse}}directed network: the distances to the node (from the nodes that reach it) instead of the distances from it (igraph {it:mode = "in"}); on a valued network with
+{opt binary}{p_end}
 {synopt:{opt stand:ardize}}{opt harmonic}: divide by the number of nodes minus 1{p_end}
+{synopt:{opt cut:off(#)}}count only the paths of at most # steps (igraph {it:cutoff}); 0, the default, counts all; on a valued network with {opt binary}; needs the native plugin{p_end}
 
 
 {title:Description}
@@ -105,9 +108,10 @@ distance of a step is
 without ties scores 0.
 {opt generate()} takes one name; for {it:z} networks the number of the network is appended as for closeness. The options {opt twomode}, {opt onemode}, {opt legacy} and {opt unconnected()} do not
 apply, and a
-two-mode network is refused with error 6088 (project it with {help nw2project} first). The search runs in Mata from every node (about 5 million tie visits per second; a valued network uses a plain
-distance scan
-and is refused above 5,000 nodes unless {opt force} or {opt binary} is given).
+two-mode network is refused with error 6088 (project it with {help nw2project} first). The search runs from every node in the native plugin when the platform has it (10,000 nodes with 10 ties per node
+take about 3 seconds); otherwise in Mata (about 5 million tie visits per second). A valued network uses a plain
+distance scan in Mata
+and is refused above 5,000 nodes unless {opt force} or {opt binary} is given.
 
 
 {title:Valued networks of any size}
@@ -158,6 +162,15 @@ Boldi, P. and Vigna, S. (2014). Axioms for centrality. {it:Internet Mathematics}
 
 {pstd}
 Marchiori, M. and Latora, V. (2000). Harmony in the small-world. {it:Physica A} 285, 539-546.
+
+
+{title:Stored results}
+
+{synoptset 20 tabbed}{...}
+{p2col 5 20 24 2: Scalars}{p_end}
+{synopt:{bf:r(cl_central)}}Freeman's closeness centralization (igraph {it:centr_clo}): the sum of the differences between the largest closeness and every closeness, divided by its largest possible
+value; stored for the closeness (not {opt harmonic}, {opt legacy}, {opt cutoff()}, {opt twomode}, not for tie values) of the last network in a {help netlist}{p_end}
+{p2colreset}{...}
 
 
 {title:Compiled plugin, manual and version}
