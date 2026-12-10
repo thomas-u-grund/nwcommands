@@ -336,6 +336,10 @@ On a valued network (one-mode, all tie values positive) the default layout `kk` 
 
 `layers(`*`netlist`*`)` draws the ties of further networks (the layers of a multiplex network, see [nwmultiplex](nwmultiplex)) on the layout of *netname*. The networks need the same nodes as *netname*. The first network is layer 1; every layer has its own colour and a legend entry. Ties of different layers between the same two nodes do not overlap: layer 1 keeps its usual shape, each further layer is curved by a larger amount than the one before. Arrowheads stand on the ties of directed layers only. Not with `edgecolor()`, `interactive`, `arcstyle(bundle)` or `layout(arc)`, `chord`, `hive`; the layout is computed from *netname* alone, and the widths follow the tie values of every layer when the first network is valued.
 
+## Large networks
+
+A network with more than 4,000 rows of ties (about 2,000 undirected or 4,000 directed ties) is drawn faster: every tie once, as one polyline for each class of ties, and, for a directed network in the default scheme, arrowheads drawn as lines in the data coordinates, which look like those of Stata but are not identical; combinations of size, color and symbol that no node has are left out. The picture differs from the one of the ordinary drawing only by anti-aliasing and the shape of the heads. `nofast` draws every tie as a separate segment, as for a small network.
+
 ## Network types
 
 **Directed:** arrows; mutual dyads are curved apart (`arcstyle()`). **Valued:** edge widths and the `kk` / `frucht` layouts follow the tie values; `binary` switches this off. **Two-mode:** yes - each mode gets its own symbol and colour with a legend; `layout(bipartite)` puts the modes in two rows. **Signed:** negative ties dashed cranberry, positive solid navy (`nosign`). See [nwnetworktypes](nwnetworktypes).
@@ -386,4 +390,4 @@ A short exercise in the browser introduces the idea before the command (about fi
 
 ---
 
-*nwcommands version 3.53.0, 9 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.53.1, 10 December 2026* ([check your installed version](nwversion))

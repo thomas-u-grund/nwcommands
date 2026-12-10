@@ -4,7 +4,12 @@ All notable changes to the nwcommands core package. The format follows [Keep a C
 versions follow [Semantic Versioning](https://semver.org/). The model families have their own packages and changelogs
 (`nwsaom`, `nwergm`, `nwdynam`, `nwrem`, `nwalaam`, `nwsbm`, `nwlsm`).
 
-## [Unreleased]
+## [3.53.1] - 2026-12-10
+
+### Fixed
+
+- The Linux plugin of the core now loads on Ubuntu 22.04 and other systems with an older C library (glibc 2.34 or older). The 3.53.0 plugin was built on a newer system and stopped with a `GLIBC_2.38 not found` error there. The build now runs on Ubuntu 22.04 and checks the library version it needs.
+- `nwinstall, buildplugin(nwsbm)` could not compile the plugin on your computer: two source files were missing from the list it fetches. It builds now. The lists of all packages were checked against their sources.
 
 ### Changed
 

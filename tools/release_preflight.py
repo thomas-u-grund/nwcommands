@@ -93,7 +93,7 @@ def main():
     rec("PASS" if p.returncode == 0 else "FAIL", "release list for nwupdate (tools/make_releases_txt.py --check)", out[-1] if out else "")
 
     # 3 version displays, 4 help index
-    for name, script in (("version displays (tools/check_version.py)", "check_version.py"), ("help index (tools/check_help_index.py)", "check_help_index.py"), ("command and dialog counts (tools/check_counts.py)", "check_counts.py"), ("every command file is in a .pkg (tools/check_pkg_complete.py)", "check_pkg_complete.py")):
+    for name, script in (("version displays (tools/check_version.py)", "check_version.py"), ("help index (tools/check_help_index.py)", "check_help_index.py"), ("command and dialog counts (tools/check_counts.py)", "check_counts.py"), ("every command file is in a .pkg (tools/check_pkg_complete.py)", "check_pkg_complete.py"), ("buildplugin source lists match native/ (tools/check_buildplugin_lists.py)", "check_buildplugin_lists.py")):
         p = subprocess.run([sys.executable, os.path.join("tools", script)], capture_output=True, text=True)
         out = (p.stdout + p.stderr).strip().splitlines()
         if p.returncode == 0:

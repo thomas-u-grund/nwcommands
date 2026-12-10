@@ -179,4 +179,4 @@ Then read {browse "https://nwcommands.org/tutorials/13-triads-motifs/":Tutorial 
 	{help nw2clustering}, {help nwtriads}, {help nwbrokerage}
 
 {hline}
-{pstd}{it:nwcommands version 3.53.0, 9 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.53.1, 10 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
