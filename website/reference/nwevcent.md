@@ -63,11 +63,10 @@ For all commands at network sizes of 1,000 to 100,000 nodes see the web page [Ho
 . nwevcent gang, generate(_evcent_w) weighted
 ```
 
-## References
+## Stored results
 
-Newman, M.E.J. (2004). Analysis of weighted networks. *Physical Review E* 70, 056131.
-
-Bonacich, P. (1972). Factoring and weighting approaches to status scores and clique identification. *Journal of Mathematical Sociology* 2(1), 113-120.
+- **Scalars**
+- **r(ev_central)** --- Freeman's eigenvector centralization (igraph *centr_eigen*): the sum of the differences between the largest score and every score, scores scaled to a maximum of 1, divided by n - 2 (undirected) or n - 1 (directed)
 
 <!-- try-it-first: begin -->
 ## Try it first
@@ -77,10 +76,16 @@ A short exercise in the browser introduces the idea before the command (about fi
 - [Who is most important?](/play/most-important/): Point at the most important person. Then see four measures disagree. Then read [Tutorial 9: Centrality](/tutorials/09-centrality/).
 <!-- try-it-first: end -->
 
+## References
+
+Newman, M.E.J. (2004). Analysis of weighted networks. *Physical Review E* 70, 056131.
+
+Bonacich, P. (1972). Factoring and weighting approaches to status scores and clique identification. *Journal of Mathematical Sociology* 2(1), 113-120.
+
 ## Also see
 
 - [nwcloseness](nwcloseness), [nwbetween](nwbetween), [nwdegree](nwdegree), [nwpagerank](nwpagerank), [nwkatz](nwkatz), [nwcentral](nwcentral), [nwprestige](nwprestige)
 
 ---
 
-*nwcommands version 3.51.0, 8 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.54.0, 11 December 2026* ([check your installed version](nwversion))

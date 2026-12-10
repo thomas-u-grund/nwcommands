@@ -47,7 +47,7 @@ A valued network is analysed with its tie values (a tie of 3 counts three times 
 
 ## Limits
 
-The calculation uses the dense matrix of the network (a few *n* x *n* matrices at once). A network whose dense matrices would need more memory than the limit of the suite (12 GB, about 19,000 nodes) is refused with error 484; for the leading eigenvector of a large sparse network use [nwevcent](nwevcent). For all commands at network sizes of 1,000 to 100,000 nodes see the web page [How large a network can I analyze?](https://nwcommands.org/nwcommands/size-limits/)
+The scores are found by power iteration on the stored ties, so the memory needed grows with the number of ties and not with the square of the number of nodes (a directed network of 10,000 nodes with 100,000 ties takes about a second). For all commands at network sizes of 1,000 to 100,000 nodes see the web page [How large a network can I analyze?](https://nwcommands.org/nwcommands/size-limits/)
 
 ## Examples
 
@@ -80,4 +80,4 @@ The numbers follow `xucinet::xhubsauthorities` (Borgatti, Agneessens and Everett
 
 ---
 
-*nwcommands version 3.51.0, 8 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.54.0, 11 December 2026* ([check your installed version](nwversion))

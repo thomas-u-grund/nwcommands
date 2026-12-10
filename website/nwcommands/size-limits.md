@@ -91,7 +91,7 @@ the same. On 20,000 nodes and 199,918 ties each took under half a second. The ot
 
 These commands were not part of the audit above. The sizes are those named in their help files, not measurements of the whole range. Every refusal is error 484, and the option `force` runs the command anyway.
 
-- `nwhits` and `nwprestige` use dense matrices and are refused at about 19,000 nodes; `nwpncent` at about 22,000 nodes. For the leading eigenvector of a large sparse network use `nwevcent`.
+- `nwhits` and `nwpncent` work on the stored ties: 10,000 nodes take about a second (`nwhits`, 100,000 ties) and under a second (`nwpncent`, 10 ties per node). `nwprestige` with `domain`, `proximity` or `lin` takes about 3 seconds for 10,000 nodes with 10 ties per node; the other types use dense matrices and are refused at about 19,000 nodes. A network whose ties are so strong that the iteration of `nwpncent` cannot converge is solved with the dense matrix and refused at about 22,000 nodes. For the leading eigenvector of a large sparse network use `nwevcent`.
 - `nwcentral` uses dense matrices and refuses a network that would need too much memory or more than a few minutes (2,000 nodes: information centrality about 3 seconds, subgraph centrality 18 seconds).
 - `nwkcensus` lists the paths one by one: a long `maxlen()` on a large dense network takes very long, so start with the default of 3.
 - `nwmultiplex` holds about 4 K + 8 dense matrices for K layers and stops with r(484) when they would not fit.

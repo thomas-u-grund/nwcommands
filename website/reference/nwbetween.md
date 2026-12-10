@@ -29,7 +29,9 @@ force
 binary
 twomode
 onemode
-type(type)]
+type(type)
+cut:off(#)
+edge(name)]
 ```
 
 | | |
@@ -47,6 +49,8 @@ type(type)]
 | `twomode` | Two-mode network: the default; accepted as a synonym of the default (betweenness divided by the largest value a node of its mode can reach, Borgatti and Everett 1997; `standardize` is this standardisation on a two-mode network) |
 | `onemode` | Two-mode network: the betweenness of the bipartite graph read as a one-mode graph, not divided by the largest possible value (`standardize` then divides as for any graph) |
 | `type(type)` | **betweenness** (the default), **stress** or **load**: the path-counting centrality to calculate |
+| `edge(name)` | store the betweenness of the *ties* (Brandes 2001; igraph `edge_betweenness()`) as the values of a new network *name*; no `generate()`, `type()`, `standardize`, `weighted`, `twomode` or `onemode`; unvalued (or `binary`) one-mode network; `symmetrize` and `cutoff()` may be used; needs the native plugin |
+| `cut:off(#)` | betweenness only: count the shortest paths of at most # steps (igraph `betweenness(cutoff=)`); 0, the default, counts all; needs the native plugin |
 
 ## Description
 
@@ -80,7 +84,7 @@ The stored result **r(bw_central)** is Freeman's betweenness centralization, com
 
 **load**. The load of Goh, Kahng and Kim (2001) as in `sna::loadcent`: every node sends one packet to every node it can reach; at each node on the way the packet divides in equal shares among the next nodes on shortest paths to its destination (in a directed network this depends on the destination), so that load, unlike stress, shares a pair of nodes with several shortest paths out in fractions. As `sna::loadcent` counts it, the packets sent and received by the node itself are included, and every node holds one packet of its own: a node without ties has load 1, and in an undirected network every pair is counted in both directions.
 
-Both use the shortest paths of the network without tie values (as `sna` does; a valued network is read as binary and the output says so), follow the direction of the ties on a directed network (`sym` symmetrizes first), and read missing ties as 0. The options `standardize`, `weighted`, `twomode` and `onemode` belong to betweenness and are refused with `type(stress)` and `type(load)`; a two-mode network is refused with error 6088 (project it with [nw2project](nw2project) first); `r(bw_central)` is stored for betweenness only. The searches run in Mata (about 3 million tie visits per second for stress and 2 million for load): a network with 2,000 nodes and 10 ties per node takes about 13 and 17 seconds, and the time guard stops a longer run unless `force` is given.
+Both use the shortest paths of the network without tie values (as `sna` does; a valued network is read as binary and the output says so), follow the direction of the ties on a directed network (`sym` symmetrizes first), and read missing ties as 0. The options `standardize`, `weighted`, `twomode` and `onemode` belong to betweenness and are refused with `type(stress)` and `type(load)`; a two-mode network is refused with error 6088 (project it with [nw2project](nw2project) first); `r(bw_central)` is stored for betweenness only. The searches run in the native plugin when the platform has it (a network with 10,000 nodes and 10 ties per node takes about 10 seconds) and in Mata otherwise (about 3 million tie visits per second for stress and 2 million for load: a network with 2,000 nodes takes about 13 and 17 seconds); the time guard stops a longer run unless `force` is given.
 
 ## Examples
 
@@ -134,4 +138,4 @@ Short exercises in the browser introduce the idea before the command (about five
 
 ---
 
-*nwcommands version 3.51.0, 8 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.54.0, 11 December 2026* ([check your installed version](nwversion))

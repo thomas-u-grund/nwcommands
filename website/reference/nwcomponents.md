@@ -22,7 +22,8 @@ generate(newvarname)
 replace
 silent
 listall
-weak]
+weak
+cutp:oints(name)]
 ```
 
 | | |
@@ -31,6 +32,7 @@ weak]
 | `replace` | Replace existing variable |
 | `lgc` | Calculate membership to largest component |
 | `weak` | On a directed network, ignore the direction of the ties (weakly connected components); the default is strongly connected components |
+| `cutp:oints(name)` | Also store the articulation points (cut vertices) in the 0/1 variable *name*; the network is read with the direction of its ties ignored; the number of biconnected components (blocks with at least one tie) is returned; as igraph `articulation_points()` and `biconnected_components()` |
 | `silent` | Suppress display of results |
 | `listall` | Print the full table of components; by default at most the first 30 rows are printed, with a note. Results in `r()` are unchanged |
 
@@ -84,6 +86,8 @@ The components are found from the stored ties. A network with more than 1,000 co
 - **r(components)** --- number of components
 
 - **Macros**
+- **r(n_cutpoints)** --- number of articulation points (with `cutpoints()`)
+- **r(biconnected)** --- number of biconnected components (with `cutpoints()`)
 - **r(connected)** --- **strong** (directed network, default), **weak** (directed network with `weak`) or **undirected**
 
 - **Matrices**
@@ -100,4 +104,4 @@ Short exercises in the browser introduce the idea before the command (about five
 
 ---
 
-*nwcommands version 3.51.0, 8 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.54.0, 11 December 2026* ([check your installed version](nwversion))

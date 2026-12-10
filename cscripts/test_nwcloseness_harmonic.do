@@ -106,7 +106,8 @@ capture nwcloseness dirbin, harmonic generate(zz) legacy
 assert _rc == 198
 capture nwcloseness dirbin, harmonic generate(zz) unconnected(5)
 assert _rc == 198
-capture nwcloseness dirbin, generate(a b c) reverse
+// reverse on the plain closeness is allowed since 3.54 (see test_batch1_dist); with another geodesic option it is refused
+capture nwcloseness dirbin, generate(a b c) reverse alpha(2)
 assert _rc == 198
 capture nwcloseness dirbin, generate(a b c) standardize
 assert _rc == 198

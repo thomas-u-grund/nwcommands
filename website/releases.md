@@ -13,7 +13,7 @@ The current version of each package and every release, newest first. Each entry 
 
 | Package | Current version | Released | Release notes | Package page |
 |---|---|---|---|---|
-| **nwcommands** | 3.53.2 | 10 December 2026 | [all releases of nwcommands](https://github.com/thomas-u-grund/nwcommands/releases) | [nwcommands](../nwcommands/) |
+| **nwcommands** | 3.54.0 | 11 December 2026 | [all releases of nwcommands](https://github.com/thomas-u-grund/nwcommands/releases) | [nwcommands](../nwcommands/) |
 | **nwsaom** | 1.13.0 | 10 December 2026 | [all releases of nwsaom](https://github.com/thomas-u-grund/nwsaom/releases) | [nwsaom](../nwsaom/) |
 | **nwergm** | 1.21.1 | 10 December 2026 | [all releases of nwergm](https://github.com/thomas-u-grund/nwergm/releases) | [nwergm](../nwergm/) |
 | **nwdynam** | 1.13.2 | 10 December 2026 | [all releases of nwdynam](https://github.com/thomas-u-grund/nwdynam/releases) | [nwdynam](../nwdynam/) |
@@ -23,6 +23,12 @@ The current version of each package and every release, newest first. Each entry 
 | **nwsbm** | 1.4.1 | 10 December 2026 | [all releases of nwsbm](https://github.com/thomas-u-grund/nwsbm/releases) | [nwsbm](../nwsbm/) |
 
 ## All releases
+
+<a id="nwcommands-3-54-0"></a>
+
+### 11 December 2026: nwcommands 3.54.0
+
+**nwcommands 3.54.0** ([release notes](https://github.com/thomas-u-grund/nwcommands/releases/tag/v3.54.0)). Results that change: `nwcorrelate` and `nwsimilar, type(pearson)` now give a missing correlation, as R's `cor()` does, for a pair of nodes in which one node's tie vector (without the two cells of the pair) is constant. New: `nwcomponents, cutpoints()` (articulation points and biconnected components), `nwbetween, edge()` (edge betweenness as a network) and `cutoff()`, `nwcommunity, compare()` (adjusted Rand index, NMI, variation of information and more for two partitions), `nwkcore, mode()`, `nwpagerank, personalized()`, `nwcloseness, reverse` and `cutoff()`, and Freeman's centralization in `r(cl_central)` and `r(ev_central)`. Much faster on large networks: `nwhits`, `nwpncent`, `nwprestige`, `nwcloseness, harmonic`, `nwbetween, type(stress)` and `type(load)`, and `nwbridges` (10,000 nodes in seconds instead of minutes); all agree with igraph and sna.
 
 <a id="nwsaom-1-13-0"></a>
 

@@ -10,7 +10,20 @@ permalink: /whats-new/
 
 The features added in the last releases, grouped by what you can do with them. Each entry names the command and the R package whose results it matches. Every release, with the fixes and the results that change, is on the [Release notes](../releases/) page. To see which version you have and whether there is a newer one, type `nwupdate` in Stata ([help page](../reference/nwupdate)).
 
-Last updated 10 December 2026 (nwsaom 1.13.0; new teaching slides with In class activities, nwcommands 3.53.2; nwcommands 3.53 and nwergm 1.21, nwlsm 1.3, nwsaom 1.12, nwdynam 1.13 and nwsbm 1.4 on 9 December; nwcommands 3.52.5 and nwrem 1.9.0 on 8 December; the other model packages as released on 6 and 7 December).
+Last updated 11 December 2026 (nwcommands 3.54.0; nwsaom 1.13.0 on 10 December; new teaching slides with In class activities, nwcommands 3.53.2; nwcommands 3.53 and nwergm 1.21, nwlsm 1.3, nwsaom 1.12, nwdynam 1.13 and nwsbm 1.4 on 9 December; nwcommands 3.52.5 and nwrem 1.9.0 on 8 December; the other model packages as released on 6 and 7 December).
+
+## New in the core, version 3.54 (11 December 2026)
+
+| Command | What it does | Follows |
+|---|---|---|
+| [`nwcomponents`](../reference/nwcomponents) | **Articulation points**: `cutpoints(name)` stores a 0/1 variable and the number of biconnected components in `r(biconnected)`. | igraph `articulation_points()`, `biconnected_components()` |
+| [`nwbetween`](../reference/nwbetween) | **Edge betweenness** as a network (`edge(name)`), a limit on the path length (`cutoff(#)`), and `type(stress)` and `type(load)` in the compiled plugin (10,000 nodes in seconds). | igraph `edge_betweenness()`, `betweenness(cutoff=)`; sna `stresscent`, `loadcent` |
+| [`nwcommunity`](../reference/nwcommunity) | **Compare two partitions** held in variables: `compare(var1 var2)` gives the adjusted Rand index, Rand index, normalized mutual information, variation of information and split-join distance. | igraph `compare()` |
+| [`nwcloseness`](../reference/nwcloseness) | `reverse` and `cutoff(#)` for closeness too; Freeman's closeness centralization in `r(cl_central)`; `harmonic` on the compiled plugin. [`nwevcent`](../reference/nwevcent) stores `r(ev_central)`. | igraph `closeness(mode, cutoff)`, `centr_clo`, `centr_eigen` |
+| [`nwkcore`](../reference/nwkcore) | **In-cores and out-cores** of a directed network: `mode(all\|in\|out)`. | igraph `coreness(mode=)` |
+| [`nwpagerank`](../reference/nwpagerank) | **Personalised PageRank**: `personalized(varname)` sets where the surfer jumps. | igraph `page_rank(personalized=)` |
+| [`nwhits`](../reference/nwhits), [`nwpncent`](../reference/nwpncent), [`nwprestige`](../reference/nwprestige), [`nwbridges`](../reference/nwbridges) | **Much faster on large networks**: 10,000 nodes in a few seconds instead of minutes (`nwhits` and `nwpncent` have no size limit from dense matrices any more); results unchanged. | igraph `hits_scores`; sna `prestige` |
+| [`nwcorrelate`](../reference/nwcorrelate), [`nwsimilar`](../reference/nwsimilar) | **Result change**: a missing correlation, as R's `cor()` gives, where the tie vector of one node (without the pair's two cells) is constant; before, such a pair got -1, +1 or 0. | R `cor()` |
 
 ## New teaching slides (10 December 2026, nwcommands 3.53.2)
 

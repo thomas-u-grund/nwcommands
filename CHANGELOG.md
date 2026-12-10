@@ -4,7 +4,11 @@ All notable changes to the nwcommands core package. The format follows [Keep a C
 versions follow [Semantic Versioning](https://semver.org/). The model families have their own packages and changelogs
 (`nwsaom`, `nwergm`, `nwdynam`, `nwrem`, `nwalaam`, `nwsbm`, `nwlsm`).
 
-## [Unreleased]
+## [3.54.0] - 2026-12-11
+
+### Results that change
+
+- `nwcorrelate` and `nwsimilar, type(pearson)`: a pair of nodes in which the tie vector of one node, without the two cells of the pair, is constant now has a missing correlation (as R's `cor()` gives NA), where it got -1, +1 or 0 before. See Fixed.
 
 ### Added
 

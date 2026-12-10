@@ -23,7 +23,8 @@ damp:ing(real)
 maxiter(int)
 tol(real)
 silent
-bin:ary]
+bin:ary
+pers:onalized(varname)]
 ```
 
 | | |
@@ -35,6 +36,7 @@ bin:ary]
 | `tol(real)` | Convergence tolerance; default 1e-10 |
 | `silent` | Suppress display of results |
 | `bin:ary` | Ignore the tie values of a valued network (by default they are used) |
+| `pers:onalized(varname)` | personalised PageRank (igraph *personalized*): the surfer jumps, and leaves a node without outgoing ties, to the nodes in proportion to this nonnegative variable (one value per node, row *i* for node *i*) instead of uniformly |
 
 ## Description
 
@@ -78,4 +80,4 @@ Page, L., Brin, S., Motwani, R., Winograd, T. (1998). The PageRank Citation Rank
 
 ---
 
-*nwcommands version 3.51.0, 8 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.54.0, 11 December 2026* ([check your installed version](nwversion))
