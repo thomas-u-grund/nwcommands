@@ -4,6 +4,12 @@ All notable changes to the nwcommands core package. The format follows [Keep a C
 versions follow [Semantic Versioning](https://semver.org/). The model families have their own packages and changelogs
 (`nwsaom`, `nwergm`, `nwdynam`, `nwrem`, `nwalaam`, `nwsbm`, `nwlsm`).
 
+## [Unreleased]
+
+### Fixed
+
+- `nwload ..., xvars` (and `nwload` itself) left the node rows of a network that was declared before in the data when no row belonged to a node of the loaded network: after declaring a small event network and then loading a larger one, the data had the rows of the larger network plus the rows of the small one (132 rows for 129 actors). The data now have one row per node. Data with variables of your own, and data in which some rows match the nodes, are left as they were. A command that took the number of rows from the data, such as `nwrem ..., covevent()` with a network made by `nwexpand`, then stopped with an error about different numbers of actors.
+
 ## [3.53.1] - 2026-12-10
 
 ### Fixed

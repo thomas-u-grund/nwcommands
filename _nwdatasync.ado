@@ -32,7 +32,7 @@ end
 
 capture program drop _nwdatasync_work
 program _nwdatasync_work
-	syntax [anything(name=netname)] [, force overwrite generate(string) on off silent declare]
+	syntax [anything(name=netname)] [, force overwrite generate(string) on off silent declare droprows]
 	unw_defs
 	if "`on'" != "" {
 		di "{txt}Switching datasync on."
@@ -202,6 +202,8 @@ program _nwdatasync_work
 	// whether the data hold variables of the user, which the two notes below are about
 	mata: st_local("__nwds_uservars", strofreal(nw_sync_uservars(`netobj'->get_nodesvar())))
 	local __nwds_rows = _N
+	// 1 when the data hold nothing but node names (no variable of the user)
+	mata: st_local("__nwds_novars", strofreal(nw_sync_onlynames()))
 	local __nwds_bypos 0
 	// set by nw_name_rows() when the rows got their names before the new network was reordered
 	if "$NW_BYPOS" == "`netname'" local __nwds_bypos 1
@@ -319,6 +321,14 @@ program _nwdatasync_work
 		}
 	}
 
+	// Data that hold node names only and no row of which belongs to a node of this network (they are the rows of another
+	// network that was synced before) are not kept: the rows would be appended to the nodes of this network, which
+	// would then have more rows than nodes. When some rows match, the others are kept (two networks in one dataset).
+	// Only for nwload (option droprows); the commands that build networks from the data keep their rows.
+	if "`droprows'" != "" & `__nwds_novars' & `__nwds_rows' > 0 {
+		qui count if `current' == 3
+		if r(N) == 0 qui drop if `current' == 1
+	}
 	qui replace `current' = (`current' != 1)
 	gsort -`current' +`nodeindex' +`__order'
 	drop `__order'
@@ -367,6 +377,7 @@ end
 capture mata: mata drop nw_sync_state()
 capture mata: mata drop nw_sync_duplicate()
 capture mata: mata drop nw_sync_uservars()
+capture mata: mata drop nw_sync_onlynames()
 capture mata: mata drop check_signatures()
 mata:
 // 1 when the dataset has exactly n rows and the string variable v holds, row by row, the n node names (none blank);
@@ -423,6 +434,20 @@ real scalar nw_sync_uservars(string rowvector nodesvar) {
 		return(1)
 	}
 	return(0)
+}
+
+// 1 when the data hold no variable but those of the package (_nw*, temporary variables, copies that nwload made);
+// a variable of the user, whatever its name (also one named like a node variable), makes it 0
+real scalar nw_sync_onlynames() {
+	real scalar i
+	string scalar v
+	for (i = 1; i <= st_nvar(); i++) {
+		v = st_varname(i)
+		if (substr(v, 1, 3) == "_nw" | substr(v, 1, 2) == "__") continue
+		if (st_global(v + "[nwload]") != "") continue
+		return(0)
+	}
+	return(1)
 }
 
 void check_signatures(real scalar nodes, string matrix nodenames, string scalar nwnode, string scalar is2mode) {
