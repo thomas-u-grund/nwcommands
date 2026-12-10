@@ -29,7 +29,8 @@
 {opt binary}
 {opt twomode}
 {opt onemode}
-{opt type(type)}]
+{opt type(type)}
+{opt cut:off(#)}]
 
 {synoptset 25 tabbed}{...}
 {synopthdr}
@@ -49,6 +50,7 @@
 {synopt:{opt onemode}}Two-mode network: the betweenness of the bipartite graph read as a one-mode graph, not divided by the largest possible value ({opt standardize} then divides as for any
 graph){p_end}
 {synopt:{opt type(type)}}{bf:betweenness} (the default), {bf:stress} or {bf:load}: the path-counting centrality to calculate{p_end}
+{synopt:{opt cut:off(#)}}betweenness only: count the shortest paths of at most # steps (igraph {cmd:betweenness(cutoff=)}); 0, the default, counts all; needs the native plugin{p_end}
 
 
 {title:Description}
@@ -125,9 +127,10 @@ Both use the shortest paths of the network without tie values (as {cmd:sna} does
 ({opt sym} symmetrizes
 first), and read missing ties as 0. The options {opt standardize}, {opt weighted}, {opt twomode} and {opt onemode} belong to betweenness and are refused with {opt type(stress)} and {opt type(load)}; a
 two-mode network is
-refused with error 6088 (project it with {help nw2project} first); {cmd:r(bw_central)} is stored for betweenness only. The searches run in Mata (about 3 million tie visits per second for stress and 2
-million for load):
-a network with 2,000 nodes and 10 ties per node takes about 13 and 17 seconds, and the time guard stops a longer run unless {opt force} is given.
+refused with error 6088 (project it with {help nw2project} first); {cmd:r(bw_central)} is stored for betweenness only. The searches run in the native plugin when the platform has it (a network with
+10,000 nodes and 10 ties per node takes about 10 seconds) and in Mata
+otherwise (about 3 million tie visits per second for stress and 2 million for load: a network with 2,000 nodes takes about 13 and 17 seconds); the time guard stops a longer run unless {opt force} is
+given.
 
 
 {title:Performance}

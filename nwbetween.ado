@@ -1,7 +1,7 @@
 
 capture program drop nwbetween
 program nwbetween
-	syntax [anything(name=netname)], [replace GENerate(string) SYMmetrize nosym standardize silent weighted BINary alpha(real 1) force TWOmode ONEmode Type(string)]
+	syntax [anything(name=netname)], [replace GENerate(string) SYMmetrize nosym standardize silent weighted BINary alpha(real 1) force TWOmode ONEmode Type(string) CUToff(integer 0)]
 	_nwreservedvar `generate'
 
 	// This command's own doc has always described netlist (multi-network)
@@ -65,6 +65,14 @@ program nwbetween
 		di "{err}type() must be {bf:betweenness}, {bf:stress} or {bf:load}."
 		exit 198
 	}
+	if `cutoff' < 0 {
+		di "{err}Option {bf:cutoff()} must be 0 (no limit) or a positive number of steps."
+		exit 198
+	}
+	if `cutoff' > 0 & (`__kind' > 1 | "`weighted'" != "" | "`twomode'`onemode'" != "") {
+		di "{err}Option {bf:cutoff()} belongs to type(betweenness) on shortest paths counted in steps; it cannot be combined with {bf:type(stress)}, {bf:type(load)}, {bf:weighted}, {bf:twomode} or {bf:onemode}."
+		exit 198
+	}
 	if `__kind' > 1 & "`standardize'`weighted'`twomode'`onemode'" != "" {
 		di "{err}With type(`type') the options {bf:standardize}, {bf:weighted}, {bf:twomode} and {bf:onemode} do not apply."
 		exit 198
@@ -91,6 +99,8 @@ program nwbetween
 		else {
 			// stress and load run in Mata (about 3 and 2 million tie visits per second)
 			local __srate = cond(`__kind' == 2, 3e6, 2e6)
+			mata: st_local("__nat", strofreal(nwb1_ok()))
+			if `__nat' local __srate 2.2e8
 			_nwtimeguard, command(nwbetween) nodes(`nodes') model(bfs) netobj(`netobj') rate(`__srate') alternative(Stress and load need one shortest-path search from every node. Compute it for a part of the network (nwsubset), or use nwdegree, nwpagerank or nwevcent, which scale to millions of ties.) `force'
 		}
 		local oldnetname `netname_temp'
@@ -129,7 +139,17 @@ program nwbetween
 			// the direction of the ties unless sym is given
 			local __wasdir = ("`directed'" == "true")
 			local __symdo = (`__sym' & `__wasdir')
-			mata: __nw_sl = nwx_stressload(`netobj', `__kind', `__wasdir', `__symdo')
+			// native kernel 65 (plugin generation 17 or later) on the stored ties; an older plugin keeps the Mata code
+			mata: __nw_sl = nwb1_btw(`netobj', `__kind' - 1, `__wasdir', `__symdo', `cutoff')
+			mata: st_local("__fast", strofreal(rows(__nw_sl) == `nodes'))
+			if !`__fast' {
+				if `cutoff' > 0 {
+					mata: mata drop __nw_sl
+					di as err "{p 0 0 2}Option {bf:cutoff()} needs the native plugin of the current version, which this platform does not have.{p_end}"
+					exit 198
+				}
+				mata: __nw_sl = nwx_stressload(`netobj', `__kind', `__wasdir', `__symdo')
+			}
 			mata: st_store((1::`nodes'), "`netgenerate'", __nw_sl)
 			mata: mata drop __nw_sl
 			label variable `netgenerate' "`=proper("`type'")' centrality (`netname_temp')"
@@ -192,7 +212,21 @@ program nwbetween
 			// compiled nwgraph.plugin/nwgraph_unix.plugin (currently:
 			// everywhere except macOS) - see docs/NATIVE_GRAPH_LIBRARIES.md
 			// and native/nwgraph.c's own header for the full account.
-			mata: st_store((1::`nodes'),"`netgenerate'", NativeGraphAvailable() ? `netobj'->calculate_betweenness_native() : `netobj'->calculate_betweenness())
+			if `cutoff' > 0 {
+				// only shortest paths of at most cutoff() steps count (igraph betweenness(cutoff=)); native kernel 65
+				mata: __nw_bw = nwb1_btw(`netobj', 0, ("`directed'" == "true"), 0, `cutoff')
+				mata: st_local("__fast", strofreal(rows(__nw_bw) == `nodes'))
+				if !`__fast' {
+					mata: mata drop __nw_bw
+					di as err "{p 0 0 2}Option {bf:cutoff()} needs the native plugin of the current version, which this platform does not have.{p_end}"
+					exit 198
+				}
+				mata: st_store((1::`nodes'),"`netgenerate'", __nw_bw)
+				mata: mata drop __nw_bw
+			}
+			else {
+				mata: st_store((1::`nodes'),"`netgenerate'", NativeGraphAvailable() ? `netobj'->calculate_betweenness_native() : `netobj'->calculate_betweenness())
+			}
 		}
 
 		// a two-mode network gets the standardisation of Borgatti and Everett (1997) by default; onemode gives the one-mode betweenness
@@ -267,6 +301,41 @@ program nwbetween
 	}
 end
 
+
+capture mata: mata drop nwb1_ok()
+capture mata: mata drop nwb1_btw()
+mata:
+// true when the plugin of this platform has kernel 65 (generation 17 or later) and the fast kernels are not switched off
+real scalar nwb1_ok()
+{
+	if (st_global("NW_NOFASTKERNELS") != "") return(0)
+	return(nwg_comb_version() >= 17)
+}
+
+// Native betweenness (kind 0), stress (kind 1) or load (kind 2) from the stored ties, kernel 65: n x 1, or a 0 x 1 vector when the
+// kernel is not available. Ties of value 0 or missing and self-loops are not followed; tie values are ignored. A directed
+// network follows the direction of the ties unless sym is 1 (the larger of the two directions); an undirected network's
+// ties are stored in both directions. cutoff = longest path in steps that counts (0 = no limit).
+real colvector nwb1_btw(pointer(class nw_def scalar) scalar p, real scalar kind, real scalar directed, real scalar sym, real scalar cutoff)
+{
+	real matrix el, arcs, r
+	real rowvector aux
+	real scalar n, st
+
+	if (!nwb1_ok()) return(J(0, 1, .))
+	n = p->get_nodes()
+	el = p->edgelist()
+	if (rows(el) == 0) return(J(n, 1, 0) :+ (kind == 2))
+	el = select(el, (el[., 1] :!= el[., 2]) :& (el[., 3] :!= 0) :& (el[., 3] :< .))
+	if (rows(el) == 0) return(J(n, 1, 0) :+ (kind == 2))
+	arcs = el[., (1, 2)]
+	if (!directed | sym) arcs = arcs \ arcs[., (2, 1)]
+	arcs = uniqrows(arcs)
+	r = nwg_comb(65, n, arcs, J(0, 1, .), (kind, directed & !sym, cutoff, 0), aux, st)
+	if (st != 0 | rows(r) != n | cols(r) != 1) return(J(0, 1, .))
+	return(r)
+}
+end
 
 capture mata: mata drop nw2_fastbtw()
 mata:

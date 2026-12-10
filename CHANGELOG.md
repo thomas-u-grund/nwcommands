@@ -6,8 +6,13 @@ versions follow [Semantic Versioning](https://semver.org/). The model families h
 
 ## [Unreleased]
 
+### Added
+
+- `nwbetween, cutoff(#)`: only shortest paths of at most # steps count, as in igraph `betweenness(cutoff=)` (needs the native plugin).
+
 ### Changed
 
+- `nwbetween, type(stress)` and `type(load)` run in the native plugin when the platform has it (plugin generation 17): 1,000 nodes 0.15 s (before 2.4 s and 2.9 s), 10,000 nodes with 10 ties per node 10 s and 7.5 s (before: refused by the time guard, estimated 11 minutes). The results are the same as those of the Mata code (1e-9) and of `sna::stresscent` and `sna::loadcent`; platforms whose plugin is older keep the Mata code.
 - `nwhits` finds the hub and authority scores by power iteration on the stored ties instead of a dense eigendecomposition: 10,000 nodes with 100,000 ties 1.3 s (before: more than 300 s), 1,000 nodes 0.2 s (before: 3.1 s). The scores agree with the former computation to 1e-13 and with igraph `hits_scores` to 1e-9; the guard against large networks is gone.
 
 ### Fixed
