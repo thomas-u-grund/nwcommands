@@ -31,6 +31,7 @@ Each week has a deck with speaker notes, a hands-on slide for each block and the
 
 ### Week 1. Relations and their vocabulary
 - **Slides:** [PowerPoint](/book/teaching/slides/courseA_week01_relations.pptx) · [PDF](/book/teaching/slides/courseA_week01_relations.pdf)
+- **Open with:** the Try it first exercise [Two friends needed](/play/contagion/) (5 to 10 minutes in pairs; the deck has an In class slide with a QR code to it, and a second one for the do-file in Stata).
 - **Chapters:** 1 *Why networks?*; 2 *What is a network?*
 - **Core idea:** a relational question needs data on pairs. A tie is directed or undirected, binary or valued,
   signed or not, and each choice keeps some information and discards other information. A network can be a cause,
@@ -58,6 +59,7 @@ Each week has a deck with speaker notes, a hands-on slide for each block and the
 
 ### Week 3. Pictures of networks
 - **Slides:** [PowerPoint](/book/teaching/slides/courseA_week03_pictures.pptx) · [PDF](/book/teaching/slides/courseA_week03_pictures.pdf)
+- **Open with:** the Try it first exercise [Same network?](/play/same-network/) (5 to 10 minutes in pairs; the deck has an In class slide with a QR code to it, and a second one for the do-file in Stata).
 - **Chapters:** 5 *Seeing networks*
 - **Core idea:** in most layouts the ties are data and the node positions are not. A claim about structure needs a
   measure defined on the ties. Fixed coordinates are needed to compare pictures; a matrix plot avoids the
@@ -71,6 +73,7 @@ Each week has a deck with speaker notes, a hands-on slide for each block and the
 
 ### Week 4. Describing a whole network
 - **Slides:** [PowerPoint](/book/teaching/slides/courseA_week04_describing_a_whole_network.pptx) · [PDF](/book/teaching/slides/courseA_week04_describing_a_whole_network.pdf)
+- **Open with:** the Try it first exercise [Close the triangle](/play/triangles/) (5 to 10 minutes in pairs; the deck has an In class slide with a QR code to it, and a second one for the do-file in Stata).
 - **Chapters:** 6 *Describing networks*
 - **Core idea:** density is hard to compare across sizes, so report mean degree with it. Reciprocity, transitivity
   and the triad census describe closure; the E-I index and assortativity are read against the value the group sizes
@@ -83,6 +86,7 @@ Each week has a deck with speaker notes, a hands-on slide for each block and the
 
 ### Week 5. Paths and reachability
 - **Slides:** [PowerPoint](/book/teaching/slides/courseA_week05_paths_reachability.pptx) · [PDF](/book/teaching/slides/courseA_week05_paths_reachability.pdf)
+- **Open with:** the Try it first exercise [How many handshakes?](/play/how-far/) (5 to 10 minutes in pairs; the deck has an In class slide with a QR code to it, and a second one for the do-file in Stata).
 - **Chapters:** 7 *Paths, distance, and reachability*
 - **Core idea:** reachability asks whether anything can flow; distance asks how far. A network that is not
   connected needs a stated convention for unreachable pairs. In a directed network distance need not be
@@ -96,6 +100,7 @@ Each week has a deck with speaker notes, a hands-on slide for each block and the
 
 ### Week 6. Centrality and brokerage
 - **Slides:** [PowerPoint](/book/teaching/slides/courseA_week06_centrality_brokerage.pptx) · [PDF](/book/teaching/slides/courseA_week06_centrality_brokerage.pdf)
+- **Open with:** the Try it first exercises [Who is most important?](/play/most-important/) and [The Missing Link](/play/missing-link/) (5 to 10 minutes each in pairs; the deck has an In class slide with a QR code for each).
 - **Chapters:** 8 *Centrality, brokerage, and structural holes*
 - **Core idea:** name the mechanism (activity, access, control, prestige) before choosing the measure. Say whether
   ties are counted in their direction. A score measures position, not power or influence.
@@ -107,6 +112,7 @@ Each week has a deck with speaker notes, a hands-on slide for each block and the
 
 ### Week 7. Cohesive groups and communities
 - **Slides:** [PowerPoint](/book/teaching/slides/courseA_week07_cohesion_communities.pptx) · [PDF](/book/teaching/slides/courseA_week07_cohesion_communities.pdf)
+- **Open with:** the Try it first exercise [Draw the groups](/play/draw-the-groups/) (5 to 10 minutes in pairs; the deck has an In class slide with a QR code to it, and a second one for the do-file in Stata).
 - **Chapters:** 9 *Cohesion, subgroups, and communities*
 - **Core idea:** "hard to separate" has three meanings: local density (cliques, k-plexes, n-cliques, k-cores),
   robustness (k-components, the cohesion hierarchy) and separation (communities). A detected community is not by
@@ -121,6 +127,7 @@ Each week has a deck with speaker notes, a hands-on slide for each block and the
 
 ### Week 8. Positions and roles
 - **Slides:** [PowerPoint](/book/teaching/slides/courseA_week08_positions_roles.pptx) · [PDF](/book/teaching/slides/courseA_week08_positions_roles.pdf)
+- **Open with:** the Try it first exercise [Who could replace whom?](/play/who-could-replace/) (5 to 10 minutes in pairs; the deck has an In class slide with a QR code to it, and a second one for the do-file in Stata).
 - **Chapters:** 10 *Positions, roles, and structural equivalence*
 - **Core idea:** two actors can occupy the same position without being tied. Similar tie profiles, blocks,
   regular equivalence and core and periphery are different answers to "who could replace whom?"
@@ -134,6 +141,7 @@ Each week has a deck with speaker notes, a hands-on slide for each block and the
 
 ### Week 9. Ego networks
 - **Slides:** [PowerPoint](/book/teaching/slides/courseA_week09_ego_networks.pptx) · [PDF](/book/teaching/slides/courseA_week09_ego_networks.pdf)
+- **Open with:** the Try it first exercise [How many handshakes?](/play/how-far/) (5 to 10 minutes in pairs; the deck has an In class slide with a QR code to it, and a second one for the do-file in Stata).
 - **Chapters:** 11 *Ego networks*. Chapters 12 (two-mode), 13 (valued, signed, multiplex) or 14 (over time) can
   replace it, or Chapter 10, if the students' own data call for them.
 - **Core idea:** an ego network is a unit of analysis in its own right. Size, density, effective size and
@@ -151,6 +159,7 @@ Each week has a deck with speaker notes, a hands-on slide for each block and the
 
 ### Week 10. Baselines
 - **Slides:** [PowerPoint](/book/teaching/slides/courseA_week10_baselines.pptx) · [PDF](/book/teaching/slides/courseA_week10_baselines.pdf) (the deck is shared with Course B, Week 3)
+- **Open with:** the Try it first exercise [Compared with what?](/play/compared-with-what/) (5 to 10 minutes in pairs; the deck has an In class slide with a QR code to it, and a second one for the do-file in Stata).
 - **Chapters:** 15 *Random and structured network generators* (the sections on density and random graphs);
   18 *Random networks and null models*
 - **Core idea:** size and density alone set the chance level of many statistics. A null model holds some features
@@ -164,6 +173,7 @@ Each week has a deck with speaker notes, a hands-on slide for each block and the
 
 ### Week 11. Permutation tests and QAP regression
 - **Slides:** [PowerPoint](/book/teaching/slides/courseA_week11_permutation_qap.pptx) · [PDF](/book/teaching/slides/courseA_week11_permutation_qap.pdf) (the deck is shared with Course B, Week 4)
+- **Open with:** the Try it first exercise [Like with like](/play/like-with-like/) (5 to 10 minutes in pairs; the deck has an In class slide with a QR code to it, and a second one for the do-file in Stata).
 - **Chapters:** 19 *Permutation inference and comparing networks*; 20 *QAP regression*
 - **Core idea:** relabeling the nodes keeps the structure and breaks the link between identity and position. QAP
   keeps a regression's point estimates and replaces its inference with permutation p-values. Significance and
@@ -205,6 +215,7 @@ Each week has a deck with speaker notes, a hands-on slide for each block and the
 
 ### Week 1. Random graphs and generators
 - **Slides:** [PowerPoint](/book/teaching/slides/courseB_week01_random_graphs_generators.pptx) · [PDF](/book/teaching/slides/courseB_week01_random_graphs_generators.pdf)
+- **Open with:** the Try it first exercise [How did it grow?](/play/growing/) (5 to 10 minutes in pairs; the deck has an In class slide with a QR code to it, and a second one for the do-file in Stata).
 - **Chapters:** 15 *Random and structured network generators*
 - **Core idea:** a random graph fixes only size and density; other generators add one idea each (geometry,
   shortcuts, growth). A resemblance shows that a mechanism could produce a pattern, not that it did. One draw is
@@ -217,6 +228,7 @@ Each week has a deck with speaker notes, a hands-on slide for each block and the
 
 ### Week 2. Networks from attributes
 - **Slides:** [PowerPoint](/book/teaching/slides/courseB_week02_networks_from_attributes.pptx) · [PDF](/book/teaching/slides/courseB_week02_networks_from_attributes.pdf)
+- **Open with:** the Try it first exercise [Like with like](/play/like-with-like/) (5 to 10 minutes in pairs; the deck has an In class slide with a QR code to it, and a second one for the do-file in Stata).
 - **Chapters:** 16 *Generating networks from attributes and tie probabilities*
 - **Core idea:** tie probabilities can come from group membership or from a homophily coefficient, which is a
   log-odds ratio. Group sizes and opportunity can produce the same sorting as preference. A logit on the edge list
@@ -229,6 +241,7 @@ Each week has a deck with speaker notes, a hands-on slide for each block and the
 
 ### Week 3. Null models
 - **Slides:** [PowerPoint](/book/teaching/slides/courseA_week10_baselines.pptx) · [PDF](/book/teaching/slides/courseA_week10_baselines.pdf) (the same deck as Course A, Week 10)
+- **Open with:** the Try it first exercise [Compared with what?](/play/compared-with-what/) (5 to 10 minutes in pairs; the deck has an In class slide with a QR code to it, and a second one for the do-file in Stata).
 - **Chapters:** 18 *Random networks and null models*
 - **Core idea:** the conditional uniform graph test compares an observed statistic with networks that share some of
   its features. Conditioning on density, the dyad census or the degrees answers different questions. Rejecting a
@@ -241,6 +254,7 @@ Each week has a deck with speaker notes, a hands-on slide for each block and the
 
 ### Week 4. Permutation tests and QAP regression
 - **Slides:** [PowerPoint](/book/teaching/slides/courseA_week11_permutation_qap.pptx) · [PDF](/book/teaching/slides/courseA_week11_permutation_qap.pdf) (the same deck as Course A, Week 11)
+- **Open with:** the Try it first exercise [Like with like](/play/like-with-like/) (5 to 10 minutes in pairs; the deck has an In class slide with a QR code to it, and a second one for the do-file in Stata).
 - **Chapters:** 19 *Permutation inference and comparing networks*; 20 *QAP regression*
 - **Core idea:** permutation keeps the observed structure and relabels it; the p-value concerns the data in hand.
   QAP regression adds several predictors, and turns logit coefficients into odds ratios and fitted probabilities.
@@ -254,6 +268,7 @@ Each week has a deck with speaker notes, a hands-on slide for each block and the
 
 ### Week 5. ERGM I: dependence and change statistics
 - **Slides:** [PowerPoint](/book/teaching/slides/courseB_week05_ergm1_dependence.pptx) · [PDF](/book/teaching/slides/courseB_week05_ergm1_dependence.pdf)
+- **Open with:** the Try it first exercise [What makes a tie likely?](/play/ergm-ties/) (5 to 10 minutes in pairs; the deck has an In class slide with a QR code to it, and a second one for the do-file in Stata).
 - **Chapters:** 21 *Exponential random graph models*, from the start through the reciprocity step and the check of
   the MCMC simulation
 - **Core idea:** a model of a whole network lets ties depend on other ties. An ERGM coefficient is a change in the
@@ -266,6 +281,7 @@ Each week has a deck with speaker notes, a hands-on slide for each block and the
 
 ### Week 6. ERGM II: closure, comparison and fit
 - **Slides:** [PowerPoint](/book/teaching/slides/courseB_week06_ergm2_closure_fit.pptx) · [PDF](/book/teaching/slides/courseB_week06_ergm2_closure_fit.pdf)
+- **Open with:** the Try it first exercise [Close the triangle](/play/triangles/) (5 to 10 minutes in pairs; the deck has an In class slide with a QR code to it, and a second one for the do-file in Stata).
 - **Chapters:** 21, from the transitivity step to the end
 - **Core idea:** homophily, status, reciprocity and closure compete for the same ties. Convergence of MCMLE is not
   a verdict on the model. Fit is judged on statistics the model does not contain.
@@ -276,6 +292,7 @@ Each week has a deck with speaker notes, a hands-on slide for each block and the
 
 ### Week 7. ERGM III: simulation, degeneracy and missing data
 - **Slides:** [PowerPoint](/book/teaching/slides/courseB_week07_ergm3_simulation_degeneracy.pptx) · [PDF](/book/teaching/slides/courseB_week07_ergm3_simulation_degeneracy.pdf)
+- **Open with:** the Try it first exercises [Catching it from friends?](/play/alaam-contagion/) and [Sort the matrix](/play/sbm-sort/) (5 to 10 minutes each in pairs; the deck has an In class slide with a QR code for each).
 - **Chapters:** 22 *Advanced exponential random graph models* (Section 22.7, a Bayesian ERGM, can be left as
   reading)
 - **Core idea:** simulating from a model shows what it implies. A coefficient does not move only its own
@@ -315,6 +332,7 @@ Each week has a deck with speaker notes, a hands-on slide for each block and the
 
 ### Week 9. Stochastic actor-oriented models
 - **Slides:** [PowerPoint](/book/teaching/slides/courseB_week09_saom.pptx) · [PDF](/book/teaching/slides/courseB_week09_saom.pdf)
+- **Open with:** the Try it first exercise [Chose them, or became like them?](/play/saom-steps/) (5 to 10 minutes in pairs; the deck has an In class slide with a QR code to it, and a second one for the do-file in Stata).
 - **Chapters:** 25, from building up a model on Glasgow to the end
 - **Core idea:** convergence t-ratios check the estimation; the z statistics test effects. Goodness of fit shows
   where a model fails. A co-evolution model separates selection from influence, given its assumptions and a
@@ -342,6 +360,7 @@ Each week has a deck with speaker notes, a hands-on slide for each block and the
 
 ### Week 11. Event models
 - **Slides:** [PowerPoint](/book/teaching/slides/courseB_week11_event_models.pptx) · [PDF](/book/teaching/slides/courseB_week11_event_models.pdf)
+- **Open with:** the Try it first exercises [Who writes next?](/play/rem-next-event/) and [Who acts, and whom do they choose?](/play/dynam-choices/) (5 to 10 minutes each in pairs; the deck has an In class slide with a QR code for each).
 - **Chapters:** 27 *Relational event models*; 28 *The Dynamic Network Actor Model*
 - **Core idea:** with a time-stamped log the unit is the event. The relational event model compares, at every
   event, the pair that fired with all pairs at risk, so it has no intercept. Frequency and recency of past contact
@@ -380,6 +399,7 @@ afternoon the next.
 
 ### Day 1. Networks as data
 - **Slides:** [PowerPoint](/book/teaching/slides/courseC_day1_networks_as_data.pptx) · [PDF](/book/teaching/slides/courseC_day1_networks_as_data.pdf)
+- **Open with:** the Try it first exercise [Same network?](/play/same-network/) (5 to 10 minutes in pairs; the deck has an In class slide with a QR code to it, and a second one for the do-file in Stata).
 - **Chapters:** 1 *Why networks?*; 2 *What is a network?*; 3 *From a research question to a network and a
   method* (the reporting checklist); 4 *Working with networks in Stata*; 5 *Seeing networks*
 - **Core idea:** a relational question needs data on pairs, and every construction decision changes the network.
@@ -392,6 +412,7 @@ afternoon the next.
 
 ### Day 2. Describing networks and positions in them
 - **Slides:** [PowerPoint](/book/teaching/slides/courseC_day2_describing_positions.pptx) · [PDF](/book/teaching/slides/courseC_day2_describing_positions.pdf)
+- **Open with:** the Try it first exercises [Like with like](/play/like-with-like/) and [How many handshakes?](/play/how-far/) (5 to 10 minutes each in pairs; the deck has an In class slide with a QR code for each).
 - **Chapters:** 6 *Describing networks*; 7 *Paths, distance, and reachability*; 8 *Centrality, brokerage, and
   structural holes*
 - **Core idea:** each statistic describes one named relation in one network and is read against what chance and
@@ -403,6 +424,7 @@ afternoon the next.
 
 ### Day 3. Groups, positions and ego networks
 - **Slides:** [PowerPoint](/book/teaching/slides/courseC_day3_groups_positions_ego.pptx) · [PDF](/book/teaching/slides/courseC_day3_groups_positions_ego.pdf)
+- **Open with:** the Try it first exercises [Draw the groups](/play/draw-the-groups/) and [Who could replace whom?](/play/who-could-replace/) (5 to 10 minutes each in pairs; the deck has an In class slide with a QR code for each).
 - **Chapters:** 9 *Cohesion, subgroups, and communities*; 10 *Positions, roles, and structural equivalence*;
   11 *Ego networks*. Participants with affiliation or valued data can take Chapter 12 or 13 in place of 10 or 11.
 - **Core idea:** a cohesive group, a community, a position and an ego network answer different questions about
@@ -414,6 +436,7 @@ afternoon the next.
 
 ### Day 4. Inference for one network
 - **Slides:** [PowerPoint](/book/teaching/slides/courseC_day4_inference.pptx) · [PDF](/book/teaching/slides/courseC_day4_inference.pdf)
+- **Open with:** the Try it first exercise [Compared with what?](/play/compared-with-what/) (5 to 10 minutes in pairs; the deck has an In class slide with a QR code to it, and a second one for the do-file in Stata).
 - **Chapters:** 15 *Random and structured network generators* (the sections on density and random graphs);
   18 *Random networks and null models*; 19 *Permutation inference and comparing networks*; 20 *QAP regression*
 - **Core idea:** dyads are not independent observations. A conditional uniform graph test compares a statistic with

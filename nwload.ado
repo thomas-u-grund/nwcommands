@@ -7,7 +7,7 @@ program nwload
 	nwname `netname'
 
 	if "`xvars'" != "" {
-		_nwdatasync `netname'
+		_nwdatasync `netname', droprows
 		exit
 	}
 	
@@ -120,7 +120,7 @@ program nwload
 		mata: `nws'.make_current_from_name("`netname'")
 	}
 	
-	_nwdatasync `netname', generate(`generate') `overwrite'
+	_nwdatasync `netname', generate(`generate') `overwrite' droprows
 	
 	if "`labelonly'" == "" {	
 		mata: `nws'.generate_current_nodesvar()

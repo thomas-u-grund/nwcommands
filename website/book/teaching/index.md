@@ -22,6 +22,10 @@ nothing on their computers beyond Stata and the software (installation is descri
 > that quotes the book's exercises by number, and the numbers from real runs. Instructors are free to use, adapt
 > and share them. Find them in the [course outlines](outlines/) (a *Slides* line under each week and day), and the
 > three three-hour sessions of the [six-hour workshop](workshop/) have their own decks.
+>
+> Most decks also carry *In class* slides: an exercise from [Try it first](/play/) with a QR code that opens it
+> on a phone or laptop, a task for pairs (5 to 10 minutes) and facilitation notes in the speaker notes. The outlines
+> give an *Open with* line for each week and day.
 
 1. TOC
 {:toc}

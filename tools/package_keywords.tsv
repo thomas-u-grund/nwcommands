@@ -1,0 +1,48 @@
+# Rules of tools/package_colours.py: which package a slide is about.
+# Columns separated by a TAB. Lines starting with # are comments.
+#
+# 1. Keywords: package <TAB> regular expression (case-insensitive). Every match scores 3 in the slide title, 2 in the
+#    code panel and 1 in the other text of the slide. The package with the highest score wins when the score is at
+#    least 2; with a tie the package named first on the slide wins (slides that compare two packages take the
+#    primary one). Slides that score nothing are generic and get nwcommands (purple).
+nwergm	\bn?w?ergm\b
+nwergm	exponential random graph
+nwergm	ergm-ties
+nwsaom	nwsaom
+nwsaom	\bsaoms?\b
+nwsaom	siena
+nwsaom	saom-steps
+nwsaom	actor-oriented
+nwrem	nwrem
+nwrem	\brems?\b
+nwrem	relational event
+nwrem	rem-next-event
+nwdynam	nwdynam
+nwdynam	dynam\b
+nwdynam	goldfish
+nwdynam	dynam-choices
+nwalaam	alaam
+nwalaam	alaam-contagion
+nwlsm	nwlsm
+nwlsm	latent space
+nwlsm	\blsm\b
+nwlsm	lsm-map
+nwsbm	nwsbm
+nwsbm	stochastic block
+nwsbm	\bsbm\b
+nwsbm	sbm-sort
+# characteristic terms and options of the packages
+nwergm	gwesp|gwdsp|gwdegree|mcmc|nodematch|nodeofactor|nodeifactor|edgecov|nodemix
+nwsaom	transtrip|\bwaves?\(|wave1\(|co-?evolution|score tests?
+nwrem	nodsnd|nidrec|frpsndsnd|rsndsnd|covevent
+nwdynam	submodel\(|choice sub-?model|rate sub-?model|estat (outliers|changepoints|eventprob)
+#
+# 2. Context rules for slides that score nothing, by slide title (regular expression, case-insensitive):
+#    @deck = the primary package of the deck, @prev = the package of the previous slide,
+#    @next = the package of the next slide that has one. Title slides take the primary package of the deck (the
+#    package with the highest total score over the deck; nwcommands when no package reaches 4);
+#    section slides take the package of the slides that follow them.
+@deck	^(today|agenda|plan|outline|overview|the plan)\b
+@deck	^(break|to read after|further tools|what next|where to go)
+@prev	^hands-on
+@prev	^break\b

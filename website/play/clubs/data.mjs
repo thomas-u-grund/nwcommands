@@ -42,7 +42,8 @@ nwsummarize students students01 clubnet
 * nwtoedge replaces the data with the list of ties; the value is in "students".
 nwtoedge students, compress
 rename students shared
-* The projection leaves the diagonal (each student with themselves) missing; it is not a tie.
+* compress keeps only the pairs that have a tie; the diagonal (each student with themselves) is not a tie.
+* Safeguard: drops any pair without a value (here it deletes nothing).
 drop if missing(shared)
 gsort -shared _ego _alter
 list _ego _alter shared, noobs sep(0)

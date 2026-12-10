@@ -40,7 +40,7 @@ C10 the preflight script) | D Checklists | E Known traps | F Index of related do
 | core | `.github/workflows/sync-master.yml` | Keep master in sync with main | On a push to `main`: fast-forwards `master` to `main` (stops with an error if `master` has commits that `main` lacks) |
 | core | `.github/workflows/deploy-site.yml` | Deploy documentation site | On a push to `main` that touches `website/**`: builds the Jekyll site and publishes it (nwcommands.org) |
 | nwsaom, nwergm, nwdynam, nwrem | `.github/workflows/build-plugins.yml` | Build native plugins | Same idea for `saom_sim` / `ergm_mcmc` / `dynam_sim` / `rem_sim`; these repos use `main` only, so the bot commits to **`main`** (and `develop`, `master` if such branches exist) |
-| nwrem | none | none | nwrem has no native code and no workflow |
+| nwrem | `.github/workflows/build-plugins.yml` | Build native plugins | Builds the `rem_sim` plugin (`native/rem_sim.c`) like the other models; the Linux plugin is built on ubuntu-22.04 with a glibc check |
 
 Only the macOS binary can be built locally (`make -C native macos`); the Linux and Windows binaries exist only after the CI run.
 
@@ -247,7 +247,7 @@ Preconditions: owner has said to release; nothing is pushed or tagged before ste
 15. **Post-release:** `python3 tools/release_preflight.py --post`; fresh-install smoke test from GitHub (C8), including a call of every command added in this release (`net install nwcommands, from(https://nwcommands.org/net/)`, `nwinstall, everything` into an empty PLUS: a command missing from the `.pkg` files only shows here; `tools/check_pkg_complete.py` catches it before); book harness (C7); mailing-list announcement if user-visible (owner posts); update the clone `nwcommands_main` (`git pull --ff-only`, owner's working tree) so that it can serve as `NWCORE`.
 
 ### C2. Model package release (nwsaom, nwergm, nwdynam, nwrem)
-The package-specific facts are in each repo's `RELEASING.md`. Steps (all four packages are alike; nwrem has no plugin and no workflow):
+The package-specific facts are in each repo's `RELEASING.md`. Steps (all four packages are alike; nwrem has a plugin, `native/rem_sim.c`, and its own `build-plugins.yml`, which builds the Linux plugin on ubuntu-22.04 with a glibc check):
 
 1. **Branch in a worktree:** `git -C <clone> worktree add <dir> -b release-X.Y.Z main`; merge the finished feature branches (`git merge --no-ff`, "Merge ordfix" style).
 2. **Core requirement:** if this release needs a newer core, raise `d Requires nwcommands (core), version A.B.C or later` in `<pkg>.pkg` and the statement in `README.md`. Otherwise leave it.

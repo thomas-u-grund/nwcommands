@@ -1,0 +1,6 @@
+# Per-slide overrides of tools/package_colours.py: deck (file name without .pptx) <TAB> slide position (1 = first slide,
+# as PowerPoint numbers them) <TAB> package <TAB> comment. Lines starting with # are comments.
+courseA_week12_complete_analysis	0	nwcommands	Course A: the title, agenda and section slides stay core (the ERGM slides keep nwergm)
+courseB_week09_saom	13	nwsaom	Method of Moments slide that mentions ERGM only in passing
+courseC_day4_inference	69	nwcommands	section of the core course; the following slides only mention ERGM
+session2_ergm_saom	13	nwergm	Reading the office coefficient: an ERGM slide without the package name in its text

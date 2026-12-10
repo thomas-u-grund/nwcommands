@@ -13,7 +13,7 @@ The current version of each package and every release, newest first. Each entry 
 
 | Package | Current version | Released | Release notes | Package page |
 |---|---|---|---|---|
-| **nwcommands** | 3.53.1 | 10 December 2026 | [all releases of nwcommands](https://github.com/thomas-u-grund/nwcommands/releases) | [nwcommands](../nwcommands/) |
+| **nwcommands** | 3.53.2 | 10 December 2026 | [all releases of nwcommands](https://github.com/thomas-u-grund/nwcommands/releases) | [nwcommands](../nwcommands/) |
 | **nwsaom** | 1.12.2 | 10 December 2026 | [all releases of nwsaom](https://github.com/thomas-u-grund/nwsaom/releases) | [nwsaom](../nwsaom/) |
 | **nwergm** | 1.21.1 | 10 December 2026 | [all releases of nwergm](https://github.com/thomas-u-grund/nwergm/releases) | [nwergm](../nwergm/) |
 | **nwdynam** | 1.13.1 | 10 December 2026 | [all releases of nwdynam](https://github.com/thomas-u-grund/nwdynam/releases) | [nwdynam](../nwdynam/) |
@@ -23,6 +23,12 @@ The current version of each package and every release, newest first. Each entry 
 | **nwsbm** | 1.4.1 | 10 December 2026 | [all releases of nwsbm](https://github.com/thomas-u-grund/nwsbm/releases) | [nwsbm](../nwsbm/) |
 
 ## All releases
+
+<a id="nwcommands-3-53-2"></a>
+
+### 10 December 2026: nwcommands 3.53.2
+
+**nwcommands 3.53.2** ([release notes](https://github.com/thomas-u-grund/nwcommands/releases/tag/v3.53.2)). `nwload ..., xvars` no longer leaves the rows of a small data set in memory after a larger network is loaded, so the number of rows matches the number of actors. The teaching slides have a new look (package colours and logos, a footer band), new In class slides with QR codes to the Try it first exercises, and updated versions and outputs.
 
 <a id="nwsaom-1-12-2"></a>
 <a id="nwergm-1-21-1"></a>
