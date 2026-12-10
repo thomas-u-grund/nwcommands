@@ -16,13 +16,27 @@ The current version of each package and every release, newest first. Each entry 
 | **nwcommands** | 3.53.2 | 10 December 2026 | [all releases of nwcommands](https://github.com/thomas-u-grund/nwcommands/releases) | [nwcommands](../nwcommands/) |
 | **nwsaom** | 1.12.2 | 10 December 2026 | [all releases of nwsaom](https://github.com/thomas-u-grund/nwsaom/releases) | [nwsaom](../nwsaom/) |
 | **nwergm** | 1.21.1 | 10 December 2026 | [all releases of nwergm](https://github.com/thomas-u-grund/nwergm/releases) | [nwergm](../nwergm/) |
-| **nwdynam** | 1.13.1 | 10 December 2026 | [all releases of nwdynam](https://github.com/thomas-u-grund/nwdynam/releases) | [nwdynam](../nwdynam/) |
-| **nwrem** | 1.9.3 | 10 December 2026 | [all releases of nwrem](https://github.com/thomas-u-grund/nwrem/releases) | [nwrem](../nwrem/) |
-| **nwalaam** | 1.5.2 | 10 December 2026 | [all releases of nwalaam](https://github.com/thomas-u-grund/nwalaam/releases) | [nwalaam](../nwalaam/) |
+| **nwdynam** | 1.13.2 | 10 December 2026 | [all releases of nwdynam](https://github.com/thomas-u-grund/nwdynam/releases) | [nwdynam](../nwdynam/) |
+| **nwrem** | 1.9.4 | 10 December 2026 | [all releases of nwrem](https://github.com/thomas-u-grund/nwrem/releases) | [nwrem](../nwrem/) |
+| **nwalaam** | 1.5.3 | 10 December 2026 | [all releases of nwalaam](https://github.com/thomas-u-grund/nwalaam/releases) | [nwalaam](../nwalaam/) |
 | **nwlsm** | 1.3.1 | 10 December 2026 | [all releases of nwlsm](https://github.com/thomas-u-grund/nwlsm/releases) | [nwlsm](../nwlsm/) |
 | **nwsbm** | 1.4.1 | 10 December 2026 | [all releases of nwsbm](https://github.com/thomas-u-grund/nwsbm/releases) | [nwsbm](../nwsbm/) |
 
 ## All releases
+
+<a id="nwalaam-1-5-3"></a>
+<a id="nwdynam-1-13-2"></a>
+<a id="nwrem-1-9-4"></a>
+
+### 10 December 2026: nwalaam 1.5.3, nwdynam 1.13.2 and nwrem 1.9.4
+
+**nwalaam 1.5.3** ([release notes](https://github.com/thomas-u-grund/nwalaam/releases/tag/v1.5.3)), **nwdynam 1.13.2** ([release notes](https://github.com/thomas-u-grund/nwdynam/releases/tag/v1.13.2)) and **nwrem 1.9.4** ([release notes](https://github.com/thomas-u-grund/nwrem/releases/tag/v1.9.4)). Patch releases: a stray header line removed from nwalaam fits and `estat ic` made to run under any `version`, a note in `nwdynami` output when a collinear term is left out of the fit, and a checked Linux plugin build for nwrem. No change to estimates.
+
+**nwalaam 1.5.3** ([release notes](https://github.com/thomas-u-grund/nwalaam/releases/tag/v1.5.3)). A fit by stochastic approximation or equilibrium expectation no longer prints a stray line "matrix e(draws) not found" in its header; nothing else in the output or the results changes. `estat ic` after `nwalaam`, and the output of a Bayesian fit, stopped with r(509) when the calling do-file had set `version 15` or older; they now run under any version.
+
+**nwdynam 1.13.2** ([release notes](https://github.com/thomas-u-grund/nwdynam/releases/tag/v1.13.2)). When `nwdynami` leaves a term out of the fit because of collinearity (it shows as omitted with a zero coefficient), the output now says so and why. For example, in a rate model with `inertia window(50)` together with `intercept 1`, the effect `inertia_w50` was shown as omitted without a word: in data where every actor in a group has already interacted with all members of the group (for instance groups that consist of one pair), `inertia` equals the indicator of being in a group, so it cannot be told apart from the intercept terms. Estimates, standard errors and log likelihoods are unchanged.
+
+**nwrem 1.9.4** ([release notes](https://github.com/thomas-u-grund/nwrem/releases/tag/v1.9.4)). The Linux plugin is built on Ubuntu 22.04 with a check of its glibc requirement. No change for users: the plugin loads on the same systems as in 1.9.3, and nothing in the output or the results changes.
 
 <a id="nwcommands-3-53-2"></a>
 
