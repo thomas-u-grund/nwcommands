@@ -1,7 +1,7 @@
 
 capture program drop nwbetween
 program nwbetween
-	syntax [anything(name=netname)], [replace GENerate(string) SYMmetrize nosym standardize silent weighted BINary alpha(real 1) force TWOmode ONEmode Type(string) CUToff(integer 0)]
+	syntax [anything(name=netname)], [replace GENerate(string) SYMmetrize nosym standardize silent weighted BINary alpha(real 1) force TWOmode ONEmode Type(string) CUToff(integer 0) EDGE(string)]
 	_nwreservedvar `generate'
 
 	// This command's own doc has always described netlist (multi-network)
@@ -47,6 +47,15 @@ program nwbetween
 	// there is no default name to silently fall back to; a hidden
 	// default is exactly how an existing variable gets unexpectedly
 	// clobbered.
+	// edge(): the betweenness of the ties, as a network
+	if "`edge'" != "" {
+		if "`generate'" != "" | "`type'" != "" | "`standardize'`weighted'`twomode'`onemode'" != "" {
+			di "{err}Option {bf:edge()} cannot be combined with {bf:generate()}, {bf:type()}, {bf:standardize}, {bf:weighted}, {bf:twomode} or {bf:onemode}."
+			exit 198
+		}
+		nwbetween_edge `netname', edge(`edge') `replace' `symmetrize' `binary' cutoff(`cutoff') `silent'
+		exit
+	}
 	if "`generate'" == "" {
 		di "{err}option {bf:generate()} required."
 		exit 198
@@ -301,7 +310,62 @@ program nwbetween
 	}
 end
 
+// The betweenness of the ties (Brandes 2001; igraph edge_betweenness): for every tie the number of shortest paths that run along it,
+// each path weighted by the share of the shortest paths between its ends; a tie of an undirected network (or of a symmetrized one)
+// counts the paths of both ends once. The result is a network with the ties of the source and these values.
+capture program drop nwbetween_edge
+program nwbetween_edge
+	syntax [anything(name=netname)], edge(string) [replace SYMmetrize BINary CUToff(integer 0) silent]
+	_nwsyntax `netname', max(1)
+	local __src `netname'
+	local __wasdir = ("`directed'" == "true")
+	if `cutoff' < 0 {
+		di "{err}Option {bf:cutoff()} must be 0 (no limit) or a positive number of steps."
+		exit 198
+	}
+	if "`valued'" == "true" & "`binary'" == "" {
+		di "{err}{p 0 0 2}{bf:edge()} counts shortest paths in steps: on a valued network add {bf:binary}.{p_end}"
+		exit 198
+	}
+	if "`is2mode'" == "true" {
+		di "{err}{p 0 0 2}{bf:edge()} needs a one-mode network; project the two-mode network first (nw2project).{p_end}"
+		exit 6088
+	}
+	_nwtargetcheck `edge', source(`__src') given(1) `replace'
+	_nwexists `edge'
+	if `__nwexists' & "`replace'" == "" {
+		di "{err}Network {bf:`edge'} already exists; specify option {bf:replace} or a different name."
+		exit 483
+	}
+	_nwdropexact `edge'
+	nwduplicate `__src', name(`edge')
+	_nwsyntax `edge'
+	local __sym = ("`symmetrize'" != "" & `__wasdir')
+	mata: nwb1_edgebtw(`netobj', `__wasdir', `__sym', `cutoff')
+	if `__wasdir' & `__sym' {
+		nwsym `edge', mode(max)
+	}
+	if "`silent'" == "" {
+		di "{hline 40}"
+		di "{txt}  Network name: {res}`__src'"
+		di "{hline 40}"
+		di "{txt}    Edge betweenness stored in the network {res}`edge'"
+		if `__sym' {
+			di "{txt}{p 4 4 2}(directed network symmetrized: the larger of the two directions of a tie){p_end}"
+		}
+		else if `__wasdir' {
+			di "{txt}{p 4 4 2}(directed network: shortest paths follow the direction of the ties){p_end}"
+		}
+		else {
+			di "{txt}{p 4 4 2}(undirected network){p_end}"
+		}
+		if `cutoff' > 0 di "{txt}{p 4 4 2}(only shortest paths of at most `cutoff' steps){p_end}"
+	}
+	nwcurrent `__src'
+end
 
+
+capture mata: mata drop nwb1_edgebtw()
 capture mata: mata drop nwb1_ok()
 capture mata: mata drop nwb1_btw()
 mata:
@@ -339,6 +403,51 @@ end
 
 capture mata: mata drop nw2_fastbtw()
 mata:
+// Edge betweenness from kernel 65 written as the ties of the network p (self-loops and ties of value 0 are dropped)
+void nwb1_edgebtw(pointer(class nw_def scalar) scalar p, real scalar directed, real scalar sym, real scalar cutoff)
+{
+	real matrix el, arcs, r, M, T
+	real rowvector aux
+	real colvector v, o, k2
+	real scalar n, st, m, k
+
+	if (!nwb1_ok()) {
+		errprintf("{p 0 2 2}nwbetween, edge(): needs the native plugin of the current version, which this platform does not have.{p_end}\n")
+		exit(198)
+	}
+	n = p->get_nodes()
+	el = p->edgelist()
+	if (rows(el) > 0) el = select(el, (el[., 1] :!= el[., 2]) :& (el[., 3] :< .) :& (el[., 3] :!= 0))
+	if (rows(el) == 0) {
+		T = J(0, 3, 0)
+	}
+	else {
+		arcs = el[., (1, 2)]
+		if (!directed | sym) arcs = arcs \ arcs[., (2, 1)]
+		arcs = uniqrows(arcs)
+		r = nwg_comb(65, n, arcs, J(0, 1, .), (0, 0, cutoff, 1), aux, st)
+		if (st != 0 | rows(r) != rows(arcs) | cols(r) != 1) nwg_fail(st, "nwbetween")
+		v = r[., 1]
+		if (!directed | sym) {
+			// both arcs of a tie: sorted by (smaller, larger) the two arcs of a tie are neighbours; the tie gets the mean of the two
+			k2 = rowmin(arcs) :* (n + 1) :+ rowmax(arcs)
+			o = order((k2, arcs[., 1]), (1, 2))
+			m = rows(arcs)
+			for (k = 1; k < m; k = k + 2) {
+				v[o[k]] = (v[o[k]] + v[o[k + 1]]) / 2
+				v[o[k + 1]] = v[o[k]]
+			}
+		}
+		T = (arcs, v)
+	}
+	if (nw_ties_only(p)) nw_set_ties(p, T)
+	else {
+		M = J(n, n, 0)
+		for (k = 1; k <= rows(T); k++) M[T[k, 1], T[k, 2]] = T[k, 3]
+		p->set_edge(M)
+	}
+}
+
 // Native weighted betweenness (kernel 47 of the nwgraph plugin); a 0 x 1 vector when the kernel is not available
 real colvector nw2_fastbtw(pointer(class nw_def scalar) scalar p, real scalar alpha)
 {

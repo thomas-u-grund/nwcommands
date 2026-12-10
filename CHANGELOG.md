@@ -8,6 +8,7 @@ versions follow [Semantic Versioning](https://semver.org/). The model families h
 
 ### Added
 
+- `nwbetween, edge(name)`: edge betweenness stored as the values of a new network (igraph `edge_betweenness()`), also with `cutoff()`; native kernel.
 - `nwcommunity, compare(var1 var2)`: compares two partitions held in variables (adjusted Rand index, Rand index, normalized mutual information, variation of information, split-join distance; igraph `compare()`); no network is needed.
 - `nwcloseness` stores `r(cl_central)` and `nwevcent` stores `r(ev_central)`, Freeman's closeness and eigenvector centralization (igraph `centr_clo`, `centr_eigen`); the betweenness centralization `r(bw_central)` of `nwbetween` was there already and is now tested against `centr_betw`.
 - `nwkcore, mode(all|in|out)`: in-cores and out-cores of a directed network, as igraph `coreness(mode=)`. The default `all` is unchanged.

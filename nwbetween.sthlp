@@ -30,7 +30,8 @@
 {opt twomode}
 {opt onemode}
 {opt type(type)}
-{opt cut:off(#)}]
+{opt cut:off(#)}
+{opt edge(name)}]
 
 {synoptset 25 tabbed}{...}
 {synopthdr}
@@ -50,6 +51,8 @@
 {synopt:{opt onemode}}Two-mode network: the betweenness of the bipartite graph read as a one-mode graph, not divided by the largest possible value ({opt standardize} then divides as for any
 graph){p_end}
 {synopt:{opt type(type)}}{bf:betweenness} (the default), {bf:stress} or {bf:load}: the path-counting centrality to calculate{p_end}
+{synopt:{opt edge(name)}}store the betweenness of the {it:ties} (Brandes 2001; igraph {cmd:edge_betweenness()}) as the values of a new network {it:name}; no {opt generate()}, {opt type()},
+{opt standardize}, {opt weighted}, {opt twomode} or {opt onemode}; unvalued (or {opt binary}) one-mode network; {opt symmetrize} and {opt cutoff()} may be used; needs the native plugin{p_end}
 {synopt:{opt cut:off(#)}}betweenness only: count the shortest paths of at most # steps (igraph {cmd:betweenness(cutoff=)}); 0, the default, counts all; needs the native plugin{p_end}
 
 
