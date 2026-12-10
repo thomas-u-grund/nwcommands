@@ -4,11 +4,18 @@ All notable changes to the nwcommands core package. The format follows [Keep a C
 versions follow [Semantic Versioning](https://semver.org/). The model families have their own packages and changelogs
 (`nwsaom`, `nwergm`, `nwdynam`, `nwrem`, `nwalaam`, `nwsbm`, `nwlsm`).
 
-## [Unreleased]
+## [3.53.2] - 2026-12-10
 
 ### Fixed
 
 - `nwload ..., xvars` (and `nwload` itself) left the node rows of a network that was declared before in the data when no row belonged to a node of the loaded network: after declaring a small event network and then loading a larger one, the data had the rows of the larger network plus the rows of the small one (132 rows for 129 actors). The data now have one row per node. Data with variables of your own, and data in which some rows match the nodes, are left as they were. A command that took the number of rows from the data, such as `nwrem ..., covevent()` with a network made by `nwexpand`, then stopped with an error about different numbers of actors.
+
+### Teaching
+
+- The teaching slides (31 decks) have a new look: every slide has the colours and the logo of the package it is about, the title and section slides are white on top and in the package colour below, and the footer is a band in the package colour with the logo, the course line and the slide number.
+- New In class slides with a QR code to the matching Try it first exercise (https://nwcommands.org/play/), with the questions to discuss in pairs; the outlines and the workshop page say where to open with them.
+- Versions, numbers and outputs on the slides are brought in line with the current packages, and missing command lines were added to the code panels so that every deck runs from top to bottom. The PDFs were regenerated.
+- The Try it first exercise on clubs: a comment of the do-file and its log were updated.
 
 ## [3.53.1] - 2026-12-10
 
