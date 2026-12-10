@@ -64,7 +64,7 @@ close to it. [Tutorial 1](tutorial-1-first-alaam/) shows the numbers; `method(ee
 | Agreement with exact maximum likelihood | karate club (2^34 outcome vectors) and a network of 16 actors (2^16): stochastic approximation reproduces the exact estimates |
 | Not available | continuous or categorical outcomes and multilevel networks (only MPNet has them); `nwalaam multi` offers no `predict`, `simulate`, `bootstrap` or `estat gof` afterwards; `method(exact)` needs at most 24 actors and no missing outcomes |
 | Engine | a compiled plugin for the sampler (macOS, Linux, Windows); there is no slower fallback |
-| Version | 1.5.1 (8 December 2026) |
+| Version | 1.5.2 (10 December 2026) |
 | License | GNU General Public License, version 3 |
 
 ## Tutorials and reference

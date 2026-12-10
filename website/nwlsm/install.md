@@ -38,10 +38,10 @@ If you used `nwinstall, everything` above, the model packages are already instal
 
 ### A specific release
 
-Every release is tagged on GitHub and each tag has its own address. For version 1.3.0:
+Every release is tagged on GitHub and each tag has its own address. For version 1.3.1:
 
 ```stata
-. net install nwlsm, from(https://raw.githubusercontent.com/thomas-u-grund/nwlsm/v1.3.0/) replace
+. net install nwlsm, from(https://raw.githubusercontent.com/thomas-u-grund/nwlsm/v1.3.1/) replace
 ```
 
 Use a tagged release when you want an analysis to be reproducible: you can then say exactly which
@@ -51,7 +51,7 @@ version produced the results.
 
 ```stata
 . nwlsm version
-nwlsm version 1.3.0, 09dec2026
+nwlsm version 1.3.1, 10dec2026
   native plugin           : .../l/lsm_sim_macos.plugin (ships with the package)
   reference               : latentnet (Krivitsky and Handcock)
   license                 : GNU GPL-3
@@ -102,6 +102,7 @@ The build **clears the data and the Mata objects in memory** (save first), and i
 ## Requirements
 
 - Stata 17 or later; Stata/BE is enough. Tested on macOS with Stata 17, 18 and 19, and on Linux and Windows with Stata 19 (the Mata libraries are built with Stata 17, the oldest tested version; Stata 16 and older are untested).
+- Linux: the plugin loads on Ubuntu 18.04 and 20.04, Debian 10 and 11, RHEL 7 and 8, and later distributions. If it cannot be loaded, the error message shows the system's own error; compile it on your computer with `nwinstall, buildplugin(nwlsm)`.
 - The core `nwcommands`, as above. No R and no other software (not even for the networkdata reader of the core, `nwwebuse karate`).
 
 ## Next

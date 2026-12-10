@@ -38,10 +38,10 @@ If you used `nwinstall, everything` above, the model packages are already instal
 
 ### A specific release
 
-Every release is tagged on GitHub and each tag has its own address. For version 1.4.0:
+Every release is tagged on GitHub and each tag has its own address. For version 1.4.1:
 
 ```stata
-. net install nwsbm, from(https://raw.githubusercontent.com/thomas-u-grund/nwsbm/v1.4.0/) replace
+. net install nwsbm, from(https://raw.githubusercontent.com/thomas-u-grund/nwsbm/v1.4.1/) replace
 ```
 
 Use a tagged release when you want an analysis to be reproducible: you can then say exactly which
@@ -51,7 +51,7 @@ version produced the results.
 
 ```stata
 . nwsbm version
-nwsbm version 1.4.0, 09dec2026
+nwsbm version 1.4.1, 10dec2026
   native plugin           : .../s/sbm_vem_macos.plugin (ships with the package)
   reference               : R packages blockmodels, sbm and greed
   license                 : GNU GPL-3
@@ -102,7 +102,8 @@ The build **clears the data and the Mata objects in memory** (save first), and i
 ## Requirements
 
 - Stata 17 or later; Stata/BE is enough. Tested on macOS with Stata 17, 18 and 19, and on Linux and Windows with Stata 19 (the Mata libraries are built with Stata 17, the oldest tested version; Stata 16 and older are untested).
-- The core `nwcommands`, as above. To compile the plugin on your own computer (`nwinstall, buildplugin(nwsbm)`, see above), `nwsbm` 1.4.0 needs `nwcommands` 3.50.0 or later; update the core first. No R and no other software (not even for the networkdata reader of the core, `nwwebuse karate`).
+- Linux: the plugin loads on Ubuntu 18.04 and 20.04, Debian 10 and 11, RHEL 7 and 8, and later distributions. If it cannot be loaded, the error message shows the system's own error; compile it on your computer with `nwinstall, buildplugin(nwsbm)`.
+- The core `nwcommands`, as above. To compile the plugin on your own computer (`nwinstall, buildplugin(nwsbm)`, see above), `nwsbm` 1.4.1 needs `nwcommands` 3.53.1 or later; update the core first. No R and no other software (not even for the networkdata reader of the core, `nwwebuse karate`).
 
 ## Next
 

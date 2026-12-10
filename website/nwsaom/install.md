@@ -38,10 +38,10 @@ If you used `nwinstall, everything` above, the model packages are already instal
 
 ### A specific release
 
-Every release is tagged on GitHub and each tag has its own address. For version 1.12.1:
+Every release is tagged on GitHub and each tag has its own address. For version 1.12.2:
 
 ```stata
-. net install nwsaom, from(https://raw.githubusercontent.com/thomas-u-grund/nwsaom/v1.12.1/) replace
+. net install nwsaom, from(https://raw.githubusercontent.com/thomas-u-grund/nwsaom/v1.12.2/) replace
 ```
 
 Use a tagged release when you want an analysis to be reproducible: you can then say exactly which
@@ -51,7 +51,7 @@ version produced the results.
 
 ```stata
 . nwsaom version
-nwsaom version 1.12.1, 09dec2026
+nwsaom version 1.12.2, 10dec2026
   core package nwcommands : installed (development copy, no distribution date)
   native plugin           : .../saom_sim_macos.plugin (plugin build 156)
   compared with           : R RSiena 1.6.14
@@ -136,6 +136,7 @@ libraries are the better choice when they load; a build with your own Stata is t
 
 - Stata 17 or later; Stata/BE is enough. Tested on macOS with Stata 17, 18 and 19; Linux and Windows with Stata 19 passed the full suite of 1.8.0 (the Mata libraries are built with Stata 17, the oldest tested
   version; Stata 16 and older are untested). The plugin exchanges data with Mata through frames. The examples used Stata/BE 18.
+- Linux: the plugin is built on Ubuntu 22.04 and needs glibc 2.34 or newer (Ubuntu 22.04 and later, Debian 12 and later, RHEL 9 and later). On an older distribution compile it on your computer with `nwinstall, buildplugin(nwsaom)`; if the plugin cannot be loaded, the error message quotes the system's own error.
 - The core `nwcommands`, as above.
 - No R and no other software (not even for the networkdata reader of the core, `nwwebuse karate`).
 

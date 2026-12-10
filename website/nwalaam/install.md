@@ -38,10 +38,10 @@ If you used `nwinstall, everything` above, the model packages are already instal
 
 ### A specific release
 
-Every release is tagged on GitHub and each tag has its own address. For version 1.5.1:
+Every release is tagged on GitHub and each tag has its own address. For version 1.5.2:
 
 ```stata
-. net install nwalaam, from(https://raw.githubusercontent.com/thomas-u-grund/nwalaam/v1.5.1/) replace
+. net install nwalaam, from(https://raw.githubusercontent.com/thomas-u-grund/nwalaam/v1.5.2/) replace
 ```
 
 Use a tagged release when you want an analysis to be reproducible: you can then say exactly which
@@ -51,7 +51,7 @@ version produced the results.
 
 ```stata
 . nwalaam version
-nwalaam version 1.5.1, 08dec2026
+nwalaam version 1.5.2, 10dec2026
   native plugin           : .../a/alaam_sim_macos.plugin (ships with the package)
   reference               : ALAAMEE (Stivala, Wang and Lomi) and MPNet
   license                 : GNU GPL-3
@@ -117,6 +117,7 @@ libraries are the better choice when they load; a build with your own Stata is t
 ## Requirements
 
 - Stata 17 or later; Stata/BE is enough. Tested on macOS with Stata 17, 18 and 19 and on Linux and Windows with Stata 19 (the Mata libraries are built with Stata 17, the oldest tested version; Stata 16 and older are untested). The examples on this site used Stata/BE 17.
+- Linux: the plugin loads on Ubuntu 18.04 and 20.04, Debian 10 and 11, RHEL 7 and 8, and later distributions. If it cannot be loaded, the error message shows the system's own error; compile it on your computer with `nwinstall, buildplugin(nwalaam)`.
 - The core `nwcommands`, as above. No Python and no other software.
 
 ## Next
