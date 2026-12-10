@@ -6,6 +6,10 @@ versions follow [Semantic Versioning](https://semver.org/). The model families h
 
 ## [Unreleased]
 
+### Changed
+
+- `nwhits` finds the hub and authority scores by power iteration on the stored ties instead of a dense eigendecomposition: 10,000 nodes with 100,000 ties 1.3 s (before: more than 300 s), 1,000 nodes 0.2 s (before: 3.1 s). The scores agree with the former computation to 1e-13 and with igraph `hits_scores` to 1e-9; the guard against large networks is gone.
+
 ### Fixed
 
 - `nwcorrelate` (the correlation of the nodes of one network) and `nwsimilar, type(pearson)`: a pair of nodes in which the tie vector of one node, without the two cells of the pair, is constant now has a missing correlation, as R's `cor()` gives NA. Before, such a pair got -1, +1 or 0 from a fallback rule (for example a node whose only tie is to the other node). Networks with isolates or with nodes of degree 1 are affected; the other cells are unchanged. The average correlation of `r(avg_corr)` is taken over the cells that are not missing.

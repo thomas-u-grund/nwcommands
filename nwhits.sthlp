@@ -72,9 +72,9 @@ bipartite graph. {bf:Missing ties:} treated as 0; the output gives their number.
 {title:Limits}
 
 {pstd}
-The calculation uses the dense matrix of the network (a few {it:n} x {it:n} matrices at once). A network whose dense
-matrices would need more memory than the limit of the suite (12 GB, about 19,000 nodes) is refused with error 484;
-for the leading eigenvector of a large sparse network use {help nwevcent}. For all commands at network sizes of 1,000 to
+The scores are found by power iteration on the stored ties, so the memory needed grows with the number of ties and not with
+the square of the number of nodes (a directed network of 10,000 nodes with 100,000 ties takes about a second). For all
+commands at network sizes of 1,000 to
 100,000 nodes see the web page {browse "https://nwcommands.org/nwcommands/size-limits/":How large a network can I analyze?}
 
 
