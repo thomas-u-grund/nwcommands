@@ -82,7 +82,7 @@ method are on the page [Speed compared with RSiena](../speed/).
 | `includeInteraction` | `interact()` |
 | effect type `endow`, `creation` | `endow()`, `creation()` |
 | `includeEffects(fix, test)`, `score.Test` | `fix()` and `estat score` |
-| `sienaAlgorithmCreate` (`n1`, `n3`, `seed`, `firstg`, `cond`, `maxlike`, cores) | `k0()`, `k3()`, `seed()`, `firstg()`, `unconditional`, `ml`, `cores()` |
+| `sienaAlgorithmCreate` (`n1`, `n3`, `seed`, `firstg`, `nsub`, `n2start`, `reduceg`, `truncation`, `doubleaveraging`, `diagonalize`, `standardizevar`, `cond`, `maxlike`, cores) | `k0()`, `k3()`, `seed()`, `firstg()`, `rmoptions()`, `unconditional`, `ml`, `cores()` |
 | `siena07` | `nwsaom` |
 | `siena07(gmm = TRUE)`, `includeGMoMStatistics` | `gmm()` (also with missing data, composition change, groups and, with covariate statistics, a non-directed network) |
 | `allowOnly` of `sienaDependent` | the default; `noallowonly` simulates both directions |
