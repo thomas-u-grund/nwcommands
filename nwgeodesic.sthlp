@@ -288,4 +288,4 @@ Then read {browse "https://nwcommands.org/tutorials/10-paths-ego-networks/":Tuto
 	{help nwcloseness}, {help nwreach}, {help nwpath}, {help nwcomponents}
 
 {hline}
-{pstd}{it:nwcommands version 3.53.0, 9 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.53.1, 10 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

@@ -4,7 +4,16 @@ All notable changes to the nwcommands core package. The format follows [Keep a C
 versions follow [Semantic Versioning](https://semver.org/). The model families have their own packages and changelogs
 (`nwsaom`, `nwergm`, `nwdynam`, `nwrem`, `nwalaam`, `nwsbm`, `nwlsm`).
 
-## [Unreleased]
+## [3.53.1] - 2026-12-10
+
+### Fixed
+
+- The Linux plugin of the core now loads on Ubuntu 22.04 and other systems with an older C library (glibc 2.34 or older). The 3.53.0 plugin was built on a newer system and stopped with a `GLIBC_2.38 not found` error there. The build now runs on Ubuntu 22.04 and checks the library version it needs.
+- `nwinstall, buildplugin(nwsbm)` could not compile the plugin on your computer: two source files were missing from the list it fetches. It builds now. The lists of all packages were checked against their sources.
+
+### Changed
+
+- `nwplot`, Stata 18: large directed networks draw their arrowheads as short segments (three per head, one layer per class of ties) instead of one `pcarrow` per tie, because Stata 18 draws polylines slowly. 20,000 directed ties: 7.0 s to 5.2 s to draw, and 9.4 s to 6.7 s with `export()`; the picture stays within 0.3% of the pixels of the `nofast` drawing. Stata 17 and 19 and all smaller networks are unchanged.
 
 ## [3.53.0] - 2026-12-09
 

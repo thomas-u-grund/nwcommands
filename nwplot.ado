@@ -2573,12 +2573,17 @@ program nwplot, rclass
 	local __nwp_hk 0
 	// arrowheads of a large directed network as polylines: only where their size in data units is known (the
 	// default scheme, canvas, aspect ratio and graph size; a legend makes the plot area about 4% smaller)
-	if `__nwp_polyok' & "`__nwp_l1if'" != "" & "`pc'" == "pcarrow" & "`scheme'" == "s1network" & "`lineopt'" == "" & `"`basemap'"' == "" & "`aspectratio'" == ".67" & strpos(`"`twowayopt'"', "size(") == 0 & strpos(`"`twowayopt'"', "region(") == 0 & strpos(`"`twowayopt'"', "aspect") == 0 & strpos(`"`twowayopt'"', "xscale") == 0 & strpos(`"`twowayopt'"', "yscale") == 0 {
+	local __nwp_segarr = (`__nwp_polyok' == 0)
+	if "`__nwp_l1if'" != "" & "`pc'" == "pcarrow" & "`scheme'" == "s1network" & "`lineopt'" == "" & `"`basemap'"' == "" & "`aspectratio'" == ".67" & strpos(`"`twowayopt'"', "size(") == 0 & strpos(`"`twowayopt'"', "region(") == 0 & strpos(`"`twowayopt'"', "aspect") == 0 & strpos(`"`twowayopt'"', "xscale") == 0 & strpos(`"`twowayopt'"', "yscale") == 0 {
 		local __nwp_fastarr 1
 		local __nwp_l1if ""
 		qui gen double __nwp_hx = .
 		qui gen double __nwp_hy = .
 		qui gen double __nwp_hk = .
+		if `__nwp_segarr' {
+			qui gen double __nwp_hx2 = .
+			qui gen double __nwp_hy2 = .
+		}
 	}
 	local __nwp_lines 0
 	if `__nwp_polyok' & ("`__nwp_l1if'" != "" | `__nwp_fastarr') & "`pc'" != "" {
@@ -2684,17 +2689,26 @@ program nwplot, rclass
 					local __nwp_ppu = (17.690 - 0.2693 * `nodefactor' * 3) * cond(`"`legendcmd'"' == "legend(off)", 1, 0.96)
 					// spokes as far apart as their width allows: a few thick lines for a large head (6 pixels is the width .25 in a graph 2800 pixels wide)
 					local __nwp_m = min(max(ceil(9.75 * `tempval_arrow' / 12), 2), 4)
+					if `__nwp_segarr' local __nwp_m = 1
 					local __nwp_hw = max(6, 1.15 * 9.75 * `tempval_arrow' / `__nwp_m')
 					mata: __nwp_H = nwp_heads(st_data(., ("sx", "sy", "ex", "ey", "value", "edgesize", "edgecolor", "arrow", "__nwp_drawonce")), `tempval', `tempecol', `__nwp_ppu', `tempval_arrow', `tempval_barb', `__nwp_m', `__nwp_hw')
+					if `__nwp_segarr' mata: __nwp_H = nwp_spokes(__nwp_H)
 					mata: st_numscalar("r(nh)", rows(__nwp_H))
 					local __nwp_nh = r(nh)
 					if `__nwp_nh' > 0 {
 						local __nwp_n0 = _N
 						qui set obs `=`__nwp_n0' + `__nwp_nh''
 						local __nwp_hk = `__nwp_hk' + 1
+						if `__nwp_segarr' {
+							mata: st_store((`__nwp_n0' + 1 :: `__nwp_n0' + `__nwp_nh''), ("__nwp_hx", "__nwp_hy", "__nwp_hx2", "__nwp_hy2"), __nwp_H)
+							qui replace __nwp_hk = `__nwp_hk' in `=`__nwp_n0' + 1'/l
+							local __nwp_l2c `"(pcspike __nwp_hy __nwp_hx __nwp_hy2 __nwp_hx2 if __nwp_hk == `__nwp_hk', lpattern(solid) lwidth(`=`__nwp_hw' / 24') lcolor("`tempcolstyle'"))"'
+						}
+						else {
 						mata: st_store((`__nwp_n0' + 1 :: `__nwp_n0' + `__nwp_nh'), ("__nwp_hx", "__nwp_hy"), __nwp_H)
 						qui replace __nwp_hk = `__nwp_hk' in `=`__nwp_n0' + 1'/l
 						local __nwp_l2c `"(line __nwp_hy __nwp_hx if __nwp_hk == `__nwp_hk', cmissing(n) lpattern(solid) lwidth(`=`__nwp_hw' / 24') lcolor("`tempcolstyle'"))"'
+						}
 					}
 					else local __nwp_l2c "(line __nwp_hy __nwp_hx if __nwp_hk == -1)"
 					capture mata: mata drop __nwp_H
@@ -3521,10 +3535,23 @@ capture mata: mata drop _nwedit_buildjson()
 capture mata: mata drop _nwedit_slurpfile()
 capture mata: mata drop _nwedit_buildinteractivehtml()
 capture mata: mata drop nwp_heads()
+capture mata: mata drop nwp_spokes()
 capture mata: mata drop _nwedit_join()
 capture mata: mata drop _nwedit_jsstr()
 capture mata: mata drop _nwedit_writejson()
 mata:
+// the spokes of nwp_heads() as segments (x1, y1, x2, y2), for the renderer of Stata 18 (polylines are slow there)
+real matrix nwp_spokes(real matrix R)
+{
+	real colvector sel
+	real matrix P
+
+	sel = selectindex(R[., 1] :< .)
+	P = R[sel, .]
+	P = (P[(1::rows(P) / 2) :* 2 :- 1, .], P[(1::rows(P) / 2) :* 2, .])
+	return(P)
+}
+
 // Arrowheads for the ties of one class (value tv, edge colour ec) of a large directed network, as polylines in
 // data coordinates (a fan of spokes from the tip to the back edge), with a missing row after
 // each head. Size and shape follow pcarrow of Stata in the default graph: the head is 17.5 x msize pixels long and
