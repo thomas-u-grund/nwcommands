@@ -6,6 +6,10 @@ versions follow [Semantic Versioning](https://semver.org/). The model families h
 
 ## [Unreleased]
 
+### Changed
+
+- `nwplot`, Stata 18: large directed networks draw their arrowheads as short segments (three per head, one layer per class of ties) instead of one `pcarrow` per tie, because Stata 18 draws polylines slowly. 20,000 directed ties: 7.0 s to 5.2 s to draw, and 9.4 s to 6.7 s with `export()`; the picture stays within 0.3% of the pixels of the `nofast` drawing. Stata 17 and 19 and all smaller networks are unchanged.
+
 ## [3.53.0] - 2026-12-09
 
 ### Added
