@@ -6,7 +6,7 @@ OK ok1, label("OK")
 CANCEL can1, label("Cancel")
 SUBMIT sub1, label("Submit")
 RESET res1
-POSITION 10 10 550 394
+POSITION 10 10 550 424
 
 SCRIPT PREINIT
 BEGIN
@@ -17,7 +17,7 @@ DIALOG main, title("nwcloseness - Calculate closeness centrality")
 BEGIN
   TEXT tx_net 20 20 260 ., label("Network(s):")
   COMBOBOX cb_net 290 20 190 ., dropdown contents(netlist) nomem
-  GROUPBOX gb_opt 10 44 520 328, label("Options")
+  GROUPBOX gb_opt 10 44 520 358, label("Options")
   TEXT tx_ed_generate 20 54 260 ., label("Required. 3 vars: closeness farness nearness (harmonic: 1 var)")
   EDIT ed_generate 290 54 190 ., nomem option(generate)
   TEXT tx_cx_sym 20 82 260 ., label("Symmetrize first (larger of the two tie values)")
@@ -38,10 +38,12 @@ BEGIN
   CHECKBOX cx_onemode 290 278 190 ., label("onemode") option(onemode)
   TEXT tx_cx_harmonic 20 306 260 ., label("Harmonic centrality instead of closeness")
   CHECKBOX cx_harmonic 290 306 190 ., label("harmonic") option(harmonic)
-  TEXT tx_cx_reverse 20 334 260 ., label("Harmonic, directed: distances to the node")
+  TEXT tx_cx_reverse 20 334 260 ., label("Directed: distances to the node (in-distances)")
   CHECKBOX cx_reverse 290 334 190 ., label("reverse") option(reverse)
   TEXT tx_cx_standardize 20 362 260 ., label("Harmonic: divide by nodes - 1")
   CHECKBOX cx_standardize 290 362 190 ., label("standardize") option(standardize)
+  TEXT tx_ed_cutoff 20 390 260 ., label("Longest path that counts (steps; 0 = none)")
+  EDIT ed_cutoff 290 390 100 ., numonly nomem option(cutoff)
 END
 
 LIST netlist
@@ -72,6 +74,7 @@ BEGIN
 		option main.cx_harmonic
 		option main.cx_reverse
 		option main.cx_standardize
+		optionarg main.ed_cutoff
 	endoptions
 	stata
 END
