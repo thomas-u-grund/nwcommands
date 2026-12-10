@@ -97,6 +97,11 @@ program nwsimilar
 	}
 
 	if "`type'" == "pearson" {
+		// the correlation of the nodes is computed by nwcorrelate, which holds about 25 dense matrices and refuses above 7,000 nodes
+		if `nodes' > 7000 {
+			di as err "{p 0 0 2}{bf:nwsimilar, type(pearson)} of the nodes of network {bf:`netname'} needs about 25 dense `nodes' x `nodes' matrices (about `=round(`nodes'^2*205/1e9, .1)' GB) and is refused above 7,000 nodes. Use {bf:type(jaccard)}, {bf:type(matches)} or a part of the network (nwsubset, nwego).{p_end}"
+			exit 484
+		}
 		if "`__replace'" != "" {
 			_nwdropexact `name'
 		}

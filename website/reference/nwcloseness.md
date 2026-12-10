@@ -30,7 +30,8 @@ onemode
 legacy
 harm:onic
 rev:erse
-stand:ardize]
+stand:ardize
+cut:off(#)]
 ```
 
 | | |
@@ -47,8 +48,9 @@ stand:ardize]
 | `twomode` | Two-mode network: the default; accepted as a synonym of the default (closeness is the smallest possible farness of a node of its mode divided by its farness, Borgatti and Everett 1997) |
 | `onemode` | Two-mode network: the closeness of the bipartite graph read as a one-mode graph, without the normalisation of Borgatti and Everett |
 | `harm:onic` | calculate harmonic centrality, the sum of 1 / distance to the other nodes, instead of closeness; `generate()` takes one name |
-| `rev:erse` | `harmonic`, directed network: the distances to the node instead of the distances from it |
+| `rev:erse` | directed network: the distances to the node (from the nodes that reach it) instead of the distances from it (igraph *mode = "in"*); on a valued network with `binary` |
 | `stand:ardize` | `harmonic`: divide by the number of nodes minus 1 |
+| `cut:off(#)` | count only the paths of at most # steps (igraph *cutoff*); 0, the default, counts all; on a valued network with `binary`; needs the native plugin |
 
 ## Description
 
@@ -74,7 +76,7 @@ Option `harmonic` replaces closeness, farness and nearness by one score, the har
 
 - *harmonic_i = sum(1 / dist_ik), over all k other than i*
 
-with 1 / infinity = 0 for a node that *i* cannot reach, so that the score is defined on a network that is not connected, where closeness needs a rule for the missing paths. The numbers equal `igraph::harmonic_centrality`. `standardize` divides by the number of nodes minus 1 (*normalized = TRUE*); a directed network follows the direction of the ties, `reverse` turns them around (igraph *mode = "in"*) and `sym` symmetrizes first. On a valued network the distance of a step is 1 / value^alpha, with `alpha(#)` as for closeness (the only *geodesic_option* that `harmonic` takes; `binary` counts steps); this equals igraph with the weights 1 / value^alpha. A node without ties scores 0. `generate()` takes one name; for *z* networks the number of the network is appended as for closeness. The options `twomode`, `onemode`, `legacy` and `unconnected()` do not apply, and a two-mode network is refused with error 6088 (project it with [nw2project](nw2project) first). The search runs in Mata from every node (about 5 million tie visits per second; a valued network uses a plain distance scan and is refused above 5,000 nodes unless `force` or `binary` is given).
+with 1 / infinity = 0 for a node that *i* cannot reach, so that the score is defined on a network that is not connected, where closeness needs a rule for the missing paths. The numbers equal `igraph::harmonic_centrality`. `standardize` divides by the number of nodes minus 1 (*normalized = TRUE*); a directed network follows the direction of the ties, `reverse` turns them around (igraph *mode = "in"*) and `sym` symmetrizes first. On a valued network the distance of a step is 1 / value^alpha, with `alpha(#)` as for closeness (the only *geodesic_option* that `harmonic` takes; `binary` counts steps); this equals igraph with the weights 1 / value^alpha. A node without ties scores 0. `generate()` takes one name; for *z* networks the number of the network is appended as for closeness. The options `twomode`, `onemode`, `legacy` and `unconnected()` do not apply, and a two-mode network is refused with error 6088 (project it with [nw2project](nw2project) first). The search runs from every node in the native plugin when the platform has it (10,000 nodes with 10 ties per node take about 3 seconds); otherwise in Mata (about 5 million tie visits per second). A valued network uses a plain distance scan in Mata and is refused above 5,000 nodes unless `force` or `binary` is given.
 
 ## Valued networks of any size
 
@@ -99,11 +101,10 @@ A network of 100,000 nodes with 10 ties per node needs about 0.6 GB. When the es
 . nwcloseness gang, harmonic generate(_harmonic) standardize
 ```
 
-## References
+## Stored results
 
-Boldi, P. and Vigna, S. (2014). Axioms for centrality. *Internet Mathematics* 10(3-4), 222-262.
-
-Marchiori, M. and Latora, V. (2000). Harmony in the small-world. *Physica A* 285, 539-546.
+- **Scalars**
+- **r(cl_central)** --- Freeman's closeness centralization (igraph *centr_clo*): the sum of the differences between the largest closeness and every closeness, divided by its largest possible value; stored for the closeness (not `harmonic`, `legacy`, `cutoff()`, `twomode`, not for tie values) of the last network in a [netlist](netlist)
 
 <!-- try-it-first: begin -->
 ## Try it first
@@ -113,10 +114,16 @@ A short exercise in the browser introduces the idea before the command (about fi
 - [Who is most important?](/play/most-important/): Point at the most important person. Then see four measures disagree. Then read [Tutorial 9: Centrality](/tutorials/09-centrality/).
 <!-- try-it-first: end -->
 
+## References
+
+Boldi, P. and Vigna, S. (2014). Axioms for centrality. *Internet Mathematics* 10(3-4), 222-262.
+
+Marchiori, M. and Latora, V. (2000). Harmony in the small-world. *Physica A* 285, 539-546.
+
 ## Also see
 
 - [nwgeodesic](nwgeodesic), [nwpath](nwpath), [nwbetween](nwbetween), [nwdegree](nwdegree), [nwevcent](nwevcent), [nwkatz](nwkatz), [nwcentral](nwcentral), [nwprestige](nwprestige)
 
 ---
 
-*nwcommands version 3.51.0, 8 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.54.0, 11 December 2026* ([check your installed version](nwversion))

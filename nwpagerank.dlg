@@ -6,7 +6,7 @@ OK ok1, label("OK")
 CANCEL can1, label("Cancel")
 SUBMIT sub1, label("Submit")
 RESET res1
-POSITION 10 10 550 310
+POSITION 10 10 550 340
 
 SCRIPT PREINIT
 BEGIN
@@ -17,7 +17,7 @@ DIALOG main, title("nwpagerank - PageRank centrality")
 BEGIN
   TEXT tx_net 20 20 260 ., label("Network(s):")
   COMBOBOX cb_net 290 20 190 ., dropdown contents(netlist) nomem
-  GROUPBOX gb_opt 10 44 520 216, label("Options")
+  GROUPBOX gb_opt 10 44 520 246, label("Options")
   TEXT tx_ed_damping 20 54 260 ., label("Probability of following a tie (0-1); default 0.85")
   EDIT ed_damping 290 54 100 ., numonly nomem option(damping)
   TEXT tx_ed_generate 20 82 260 ., label("Required. Variable for the PageRank scores")
@@ -32,6 +32,8 @@ BEGIN
   EDIT ed_tol 290 194 100 ., nomem option(tol)
   TEXT tx_cx_binary 20 222 260 ., label("Ignore tie values (default: use them)")
   CHECKBOX cx_binary 290 222 190 ., label("binary") option(binary)
+  TEXT tx_vn_pers 20 250 260 ., label("Personalised: variable with the restart weights")
+  VARNAME vn_pers 290 250 190 ., option(personalized)
 END
 
 LIST netlist
@@ -67,6 +69,7 @@ BEGIN
 		optionarg main.ed_maxiter
 		optionarg main.ed_tol
 		option main.cx_binary
+		optionarg main.vn_pers
 	endoptions
 	stata
 END

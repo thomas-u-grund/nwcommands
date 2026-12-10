@@ -88,9 +88,9 @@ values are used as they are, which is not the meaning the measures were built fo
 {title:Limits}
 
 {pstd}
-The calculation uses the dense matrix of the network and its distance matrix (about five {it:n} x {it:n} matrices). The distances
-come from one breadth-first search from every node: a network of 5,000 nodes with 10 ties per node takes about 30 seconds (10,000 nodes with 5 ties per node about 80 seconds) with {bf:domain},
-{bf:proximity} or {bf:lin}; {bf:eigrow} solves a dense
+With {bf:domain}, {bf:proximity} or {bf:lin} the distances come from one breadth-first search from every node over the stored ties
+in the plugin, without a matrix of distances (10,000 nodes with 10 ties per node take about 3 seconds). A platform whose plugin lacks this kernel
+uses Mata and the dense matrix of the network and its distance matrix (about five {it:n} x {it:n} matrices; about 80 seconds for 10,000 nodes with 5 ties per node). {bf:eigrow} solves a dense
 eigenproblem and takes about 25 seconds at 2,000 nodes; above about 5,000 nodes it stops at once with error 484 when the estimated time exceeds the limit of the suite, and option {opt force} runs it
 anyway. A
 network whose dense matrices would need more memory than the limit of the suite (12 GB, about 19,000 nodes) is refused
@@ -144,4 +144,4 @@ See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands
 	{help nwdegree}, {help nwevcent}, {help nwpagerank}, {help nwhits}, {help nwcloseness}, {help nwsummarize}
 
 {hline}
-{pstd}{it:nwcommands version 3.53.2, 10 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.54.0, 11 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

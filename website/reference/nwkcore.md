@@ -19,7 +19,8 @@ nwkcore
 ,
 gen:erate(newvarname)
 [replace
-silent]
+silent
+mode(all|in|out)]
 ```
 
 | | |
@@ -27,6 +28,7 @@ silent]
 | `gen:erate(newvarname)` | **Required.** Name of the Stata variable that stores each node's coreness |
 | `replace` | Replace existing variable |
 | `silent` | Suppress display of results |
+| `mode(all\|in\|out)` | directed network: **all**, the default, uses the in- and out-neighbours together; **in** the in-cores (every node has in-degree at least *k* within the core), **out** the out-cores; as igraph `coreness(mode=)`; no effect on an undirected network |
 
 ## Description
 
@@ -38,7 +40,7 @@ All calculations are performed on the undirected version of the network: for dir
 
 ## Network types
 
-**Directed:** a node's neighbours are its out- and in-neighbours together. **Valued:** tie values are ignored (the command prints a note on a valued network). **Two-mode:** same as for the bipartite graph read as a one-mode network. **Signed:** not applicable. See [nwnetworktypes](nwnetworktypes).
+**Directed:** a node's neighbours are its out- and in-neighbours together (a mutual pair is one tie); `mode(in)` and `mode(out)` use the in-degree and the out-degree. **Valued:** tie values are ignored (the command prints a note on a valued network). **Two-mode:** same as for the bipartite graph read as a one-mode network. **Signed:** not applicable. See [nwnetworktypes](nwnetworktypes).
 
 ## Examples
 
@@ -76,4 +78,4 @@ A short exercise in the browser introduces the idea before the command (about fi
 
 ---
 
-*nwcommands version 3.51.0, 8 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.54.0, 11 December 2026* ([check your installed version](nwversion))

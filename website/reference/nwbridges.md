@@ -42,7 +42,7 @@ The command saves all bridges as a new network *newnetname*.
 
 ## Limits
 
-`type(global)` of an undirected network writes the bridges as ties (one depth-first search, no matrix). `type(local)` and `type(distance)` work on the matrix.
+`type(global)` of an undirected network writes the bridges as ties (one depth-first search, no matrix). `type(local)`, `type(distance)` and `type(global)` of a directed network search for every tie a path between its ends without it: in the native plugin, when the platform has it, on the stored ties (10,000 nodes with 10 ties per node take about 4 seconds for `type(distance)` and `type(global)` of a directed network, 0.2 seconds for `type(local)`); otherwise in Mata on the matrix, which takes minutes beyond a few thousand nodes.
 
 ## Examples
 
@@ -78,4 +78,4 @@ A short exercise in the browser introduces the idea before the command (about fi
 
 ---
 
-*nwcommands version 3.51.0, 8 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.54.0, 11 December 2026* ([check your installed version](nwversion))

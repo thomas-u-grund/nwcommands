@@ -199,6 +199,8 @@ There is hardly any correlation. Similarity on doing sports does not seem to mat
 
 ## Limits
 
+A pair of nodes in which the tie vector of one node, without the two cells of the pair, is constant (for example a node whose only tie is to the other node) has no correlation: the cell of the result is missing, as in R's `cor()`.
+
 When the native plugin of your platform has this kernel, the correlations between the nodes of one network are formed from the stored ties; the results agree with those of the Mata code to 1e-13. A network with missing tie values and a platform whose plugin lacks this kernel use the Mata code described next.
 
 The Mata code computes the correlations between the nodes of one network (`nwcorrelate` *netname*) with about 25 dense node-by-node matrices at once (about 5.1 GB at 5,000 nodes); the command stops with r(484) above 7,000 nodes (10,000 nodes need more than 12 GB). The correlation of two networks (with `permutations()`) needs about 7 GB at 10,000 nodes.
@@ -245,4 +247,4 @@ Zachary, W. (1977). An information flow model for conflict and fission in small 
 
 ---
 
-*nwcommands version 3.51.0, 8 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.54.0, 11 December 2026* ([check your installed version](nwversion))

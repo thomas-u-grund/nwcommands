@@ -31,7 +31,7 @@ program nwcloseness
 	// `nosym' itself, always empty, before catching the error and
 	// fixing it to check `sym' instead, matching nwbetween's own
 	// working pattern exactly).
-	syntax [anything(name=netname)] [, GENerate(string) SYMmetrize nosym replace force silent BINary TWOmode ONEmode legacy HARMonic REVerse STANdardize *]
+	syntax [anything(name=netname)] [, GENerate(string) SYMmetrize nosym replace force silent BINary TWOmode ONEmode legacy HARMonic REVerse STANdardize CUToff(integer 0) *]
 	_nwreservedvar `generate'
 	// `nosym' (accepted so that old scripts run; it is the default) stores "nosym" in the local `sym'
 	if "`sym'" != "" & "`symmetrize'" != "" {
@@ -79,8 +79,17 @@ program nwcloseness
 			exit 198
 		}
 	}
-	else if "`reverse'`standardize'" != "" {
-		di "{err}{p 0 0 2}Options {bf:reverse} and {bf:standardize} belong to {bf:harmonic}.{p_end}"
+	else if "`standardize'" != "" {
+		di "{err}{p 0 0 2}Option {bf:standardize} belongs to {bf:harmonic}.{p_end}"
+		exit 198
+	}
+	if `cutoff' < 0 {
+		di "{err}{p 0 0 2}Option {bf:cutoff()} must be 0 (no limit) or a positive number of steps.{p_end}"
+		exit 198
+	}
+	// reverse (in-distances) and cutoff() on the plain closeness need the hop-count searches of the native plugin: no further geodesic options
+	if "`harmonic'" == "" & ("`reverse'" != "" | `cutoff' > 0) & `"`options'"' != "" {
+		di "{err}{p 0 0 2}With {bf:reverse} or {bf:cutoff()} no other geodesic options are allowed.{p_end}"
 		exit 198
 	}
 	if "`harmonic'" == "" & (`gencount' == 0) {
@@ -141,6 +150,10 @@ program nwcloseness
 			}
 			local __hrate = 5e6
 			if `__hval' local __hrate = 4e5
+			else {
+				mata: st_local("__nat", strofreal(nwb1_ok()))
+				if `__nat' local __hrate = 2e8
+			}
 			_nwtimeguard, command(nwcloseness) nodes(`nodes') model(bfs) netobj(`netobj') rate(`__hrate') alternative(Compute it for a part of the network (nwsubset), or use nwdegree, nwpagerank or nwevcent, which scale to millions of ties.) `force'
 			if `__hval' & `nodes' > 5000 & "`force'" == "" {
 				noi di "{err}Harmonic centrality of a valued network on `nodes' nodes needs a weighted search from every node and is refused above 5000 nodes; option {bf:force} runs it anyway, {bf:binary} ignores the tie values."
@@ -159,7 +172,21 @@ program nwcloseness
 			capture drop `_harm'`k'
 			qui gen double `_harm'`k' = .
 			local __hdir = ("`directed'" == "true")
-			mata: __nwcloseness_h = nwx_harmonic(`netobj', `__hdir', `__hval', ("`symopt'" != ""), ("`reverse'" != ""), `__ha')
+			if `cutoff' > 0 & `__hval' {
+				noi di "{err}{p 0 0 2}Option {bf:cutoff()} counts steps: with {bf:harmonic} on a valued network add {bf:binary}.{p_end}"
+				exit 198
+			}
+			// unvalued searches: native kernel 64 (plugin generation 17 or later); valued ones and older plugins: the Mata code
+			mata: __nwcloseness_h = J(0, 1, .)
+			if !`__hval' mata: __nwcloseness_h = nwb1_harm(`netobj', `__hdir', ("`symopt'" != ""), ("`reverse'" != ""), `cutoff')
+			mata: st_local("__fast", strofreal(rows(__nwcloseness_h) == `nodes'))
+			if !`__fast' {
+				if `cutoff' > 0 {
+					noi di "{err}{p 0 0 2}Option {bf:cutoff()} needs the native plugin of the current version, which this platform does not have.{p_end}"
+					exit 198
+				}
+				mata: __nwcloseness_h = nwx_harmonic(`netobj', `__hdir', `__hval', ("`symopt'" != ""), ("`reverse'" != ""), `__ha')
+			}
 			if "`standardize'" != "" mata: __nwcloseness_h = __nwcloseness_h :/ (`nodes' - 1)
 			mata: st_store((1::`nodes'), "`_harm'`k'", __nwcloseness_h)
 			mata: mata drop __nwcloseness_h
@@ -199,7 +226,30 @@ program nwcloseness
 				}
 			}
 		}
-		if `__fastcl' | `__wcl' {
+		// in-distances (reverse) and cutoff(): hop counts from the native kernels (25 with a reverse search; 64 with a limit on the steps)
+		local __k64 0
+		if "`reverse'" != "" | `cutoff' > 0 {
+			if `"`options'"' != "" | ("`valued'" == "true" & "`binary'" == "") | `__wcl' {
+				noi di "{err}{p 0 0 2}Options {bf:reverse} and {bf:cutoff()} count steps: on a valued network add {bf:binary}.{p_end}"
+				exit 198
+			}
+			if `cutoff' > 0 {
+				mata: st_local("__k64", strofreal(nwb1_ok()))
+				if !`__k64' {
+					noi di "{err}{p 0 0 2}Option {bf:cutoff()} needs the native plugin of the current version, which this platform does not have.{p_end}"
+					exit 198
+				}
+				local __fastcl 0
+			}
+			else {
+				mata: st_local("__fastcl", strofreal(nwg_comb_version() >= 5 & st_global("NW_NOFASTKERNELS") == ""))
+				if !`__fastcl' {
+					noi di "{err}{p 0 0 2}Option {bf:reverse} needs the native plugin of this version, which this platform does not have.{p_end}"
+					exit 198
+				}
+			}
+		}
+		if `__fastcl' | `__wcl' | `__k64' {
 			tempname __symnet
 			local __src `netname_temp'
 			if "`symopt'" != "" {
@@ -210,8 +260,11 @@ program nwcloseness
 			if `__wcl' {
 				mata: __nwcloseness_reach = nw2_wsums(`netobj', `__wa')
 			}
+			else if `__k64' {
+				mata: __nwcloseness_reach = nwb1_dist(`netobj', ("`reverse'" != ""), `cutoff')
+			}
 			else {
-				mata: __nwcloseness_reach = nw_distance_sums(`netobj', 0, 0)
+				mata: __nwcloseness_reach = nw_distance_sums(`netobj', ("`reverse'" != ""), 0)
 			}
 			mata: __nwcloseness_far = __nwcloseness_reach[., 1]
 			mata: __nwcloseness_reach = __nwcloseness_reach[., 2]
@@ -279,7 +332,7 @@ program nwcloseness
 		local _closeness : word 1 of `generate'
 		local _farness : word 2 of `generate'
 		local _nearness : word 3 of `generate'
-		if !`__fastcl' & !`__wcl' {
+		if !`__fastcl' & !`__wcl' & !`__k64' {
 			nwdrop `__geonet'
 		}
 		restore
@@ -322,6 +375,13 @@ program nwcloseness
 		mata: st_store((1::`nodes'),"`_nearness'`k'",__nwcloseness_nearness)
 	
 		local generate_all "`generate_all' `_closeness'`k' `_farness'`k' `_nearness'`k'"
+		// Freeman's closeness centralization (igraph centr_clo) is stored for the plain closeness of a one-mode network without tie values
+		local __clcen ""
+		if !`__tm' & "`legacy'" == "" & `cutoff' == 0 & `"`options'"' == "" & ("`valued'" != "true" | "`binary'" != "") {
+			local __clcen "`_closeness'`k'"
+			local __cldir = ("`directed'" == "true" & "`symopt'" == "")
+			local __clnodes = `nodes'
+		}
 		capture drop `included'
 		mata: mata drop __nwcloseness_closeness __nwcloseness_far __nwcloseness_nearness __nwcloseness_reach
 		
@@ -356,7 +416,16 @@ program nwcloseness
 		}
 		sum `generate_all'
 	}
+	// Freeman's closeness centralization of the last network: the sum of the differences between the largest closeness and every
+	// closeness (nodes without a closeness left out) divided by its largest possible value, (n - 1) (n - 2) / (2 n - 3) for an
+	// undirected network and (n - 1)^2 / n for a directed one
+	local __clnodes = real("`__clnodes'")
+	if "`harmonic'" == "" & "`__clcen'" != "" & `__clnodes' > 2 {
+		mata: __nwcl_x = st_data((1::`__clnodes'), "`__clcen'"); __nwcl_x = select(__nwcl_x, __nwcl_x :< .)
+		mata: st_numscalar("r(cl_central)", rows(__nwcl_x) == 0 ? . : sum(max(__nwcl_x) :- __nwcl_x) / (`__cldir' ? (`__clnodes' - 1)^2 / `__clnodes' : (`__clnodes' - 1) * (`__clnodes' - 2) / (2 * `__clnodes' - 3)))
+	}
 	capture mata: mata drop __nwcloseness_*
+	capture mata: mata drop __nwcl_x
 	capture confirm number 0
 end
 *! v1.5.0 __ 17 Sep 2015 __ 13:09:53
@@ -375,6 +444,58 @@ real matrix nw2_wsums(pointer(class nw_def scalar) scalar p, real scalar alpha)
 	r = nwg_comb(48, p->get_nodes(), p->edgelist(), J(0, 1, .), (alpha), aux, st)
 	if (st != 0 | rows(r) != p->get_nodes() | cols(r) != 2) nwg_fail(st, "nwcloseness")
 	return(r)
+}
+end
+
+capture mata: mata drop nwx_harmonic()
+capture mata: mata drop nwb1_ok()
+capture mata: mata drop nwb1_dist()
+capture mata: mata drop nwb1_harm()
+mata:
+// true when the plugin of this platform has kernel 64 (generation 17 or later) and the fast kernels are not switched off
+real scalar nwb1_ok()
+{
+	if (st_global("NW_NOFASTKERNELS") != "") return(0)
+	return(nwg_comb_version() >= 17)
+}
+
+// kernel 64 on the stored ties (every tie above 0 is a step, self-loops are not): n x 4 = sum of the distances, number of nodes
+// reached, sum of 0.5^distance, sum of 1/distance; reverse = distances from the other nodes to the node; cutoff = longest path in
+// steps (0 = none). A 0 x 0 matrix when the kernel is not available.
+real matrix nwb1_dist(pointer(class nw_def scalar) scalar p, real scalar reverse, real scalar cutoff)
+{
+	real matrix el, r
+	real rowvector aux
+	real scalar n, st
+
+	if (!nwb1_ok()) return(J(0, 0, .))
+	n = p->get_nodes()
+	el = p->edgelist()
+	if (rows(el) > 0) el = select(el, (el[., 1] :!= el[., 2]) :& (el[., 3] :< .) :& (el[., 3] :> 0))
+	if (rows(el) == 0) return(J(n, 4, 0))
+	r = nwg_comb(64, n, uniqrows(el[., (1, 2)]), J(0, 1, .), (reverse, cutoff, 0.5), aux, st)
+	if (st != 0 | rows(r) != n | cols(r) != 4) return(J(0, 0, .))
+	return(r)
+}
+
+// harmonic centrality of an unvalued network from kernel 64: the sum of 1 / distance to the nodes a node reaches (directed networks
+// follow the ties unless sym is 1: the larger of the two directions; reverse = distances from the nodes that reach it)
+real colvector nwb1_harm(pointer(class nw_def scalar) scalar p, real scalar directed, real scalar sym, real scalar reverse, real scalar cutoff)
+{
+	real matrix el, arcs, r
+	real rowvector aux
+	real scalar n, st
+
+	if (!nwb1_ok()) return(J(0, 1, .))
+	n = p->get_nodes()
+	el = p->edgelist()
+	if (rows(el) > 0) el = select(el, (el[., 1] :!= el[., 2]) :& (el[., 3] :< .) :& (el[., 3] :!= 0))
+	if (rows(el) == 0) return(J(n, 1, 0))
+	arcs = el[., (1, 2)]
+	if (!directed | sym) arcs = arcs \ arcs[., (2, 1)]
+	r = nwg_comb(64, n, uniqrows(arcs), J(0, 1, .), (reverse, cutoff, 0.5), aux, st)
+	if (st != 0 | rows(r) != n | cols(r) != 4) return(J(0, 1, .))
+	return(r[., 4])
 }
 end
 

@@ -282,6 +282,10 @@ like any value. See {help nwnetworktypes}.{p_end}
 {title:Limits}
 
 {pstd}
+A pair of nodes in which the tie vector of one node, without the two cells of the pair, is constant (for example a node
+whose only tie is to the other node) has no correlation: the cell of the result is missing, as in R's {cmd:cor()}.
+
+{pstd}
 When the native plugin of your platform has this kernel, the correlations between the nodes of one network are formed from the stored ties; the results agree with those of the Mata code to 1e-13. A
 network with missing tie values and a platform whose
 plugin lacks this kernel use the Mata code described next.
@@ -353,4 +357,4 @@ See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands
 	{help nwtabulate}, {help nwexpand}
 
 {hline}
-{pstd}{it:nwcommands version 3.53.2, 10 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.54.0, 11 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

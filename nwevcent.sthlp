@@ -100,6 +100,15 @@ Bonacich, P. (1972). Factoring and weighting approaches to status scores and cli
 {it:Journal of Mathematical Sociology} 2(1), 113-120.
 
 
+{title:Stored results}
+
+{synoptset 20 tabbed}{...}
+{p2col 5 20 24 2: Scalars}{p_end}
+{synopt:{bf:r(ev_central)}}Freeman's eigenvector centralization (igraph {it:centr_eigen}): the sum of the differences between the largest score and every score, scores scaled to a maximum of 1,
+divided by n - 2 (undirected) or n - 1 (directed){p_end}
+{p2colreset}{...}
+
+
 {title:Compiled plugin, manual and version}
 
 {pstd}
@@ -123,4 +132,4 @@ Then read {browse "https://nwcommands.org/tutorials/09-centrality/":Tutorial 9: 
 	{help nwcloseness}, {help nwbetween}, {help nwdegree}, {help nwpagerank}, {help nwkatz}, {help nwcentral}, {help nwprestige}
 
 {hline}
-{pstd}{it:nwcommands version 3.53.2, 10 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.54.0, 11 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

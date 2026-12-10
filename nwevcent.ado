@@ -89,6 +89,13 @@ program nwevcent
 	qui nwcurrent `netname'
 	mata: st_rclear()
 	sum `generate'
+	// Freeman's eigenvector centralization (igraph centr_eigen): the scores scaled to a maximum of 1, the sum of the differences to the
+	// largest, divided by its largest possible value, n - 2 for an undirected network and n - 1 for a directed one
+	if `nodes' > 2 {
+		mata: __nwev_x = st_data((1::`nodes'), "`generate'")
+		mata: st_numscalar("r(ev_central)", (min(__nwev_x) < . & max(__nwev_x) > 0) ? sum(1 :- __nwev_x :/ max(__nwev_x)) / (`nodes' - (`__wasdir' & `__symdo' == 0 ? 1 : 2)) : .)
+		mata: mata drop __nwev_x
+	}
 
 end
 

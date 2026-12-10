@@ -19,7 +19,8 @@
 {cmd:,}
 {opth gen:erate(newvarname)}
 [{opt replace}
-{opt silent}]
+{opt silent}
+{opt mode(all|in|out)}]
 
 {synoptset 25 tabbed}{...}
 {synopthdr}
@@ -27,6 +28,8 @@
 {synopt:{opth gen:erate(newvarname)}}{bf:Required.} Name of the Stata variable that stores each node's coreness{p_end}
 {synopt:{opt replace}}Replace existing variable{p_end}
 {synopt:{opt silent}}Suppress display of results{p_end}
+{synopt:{opt mode(all|in|out)}}directed network: {bf:all}, the default, uses the in- and out-neighbours together; {bf:in} the in-cores (every node has in-degree at least {it:k} within the core),
+{bf:out} the out-cores; as igraph {cmd:coreness(mode=)}; no effect on an undirected network{p_end}
 
 {p2colreset}{...}
 
@@ -56,7 +59,8 @@ stored results are those of the last network.
 {title:Network types}
 
 {pstd}
-{bf:Directed:} a node's neighbours are its out- and in-neighbours together. {bf:Valued:} tie values are ignored (the
+{bf:Directed:} a node's neighbours are its out- and in-neighbours together (a mutual pair is one tie); {opt mode(in)} and {opt mode(out)} use the in-degree and the out-degree. {bf:Valued:} tie values
+are ignored (the
 command prints a note on a valued network). {bf:Two-mode:} same as for the bipartite graph read as a one-mode network.
 {bf:Signed:} not applicable. See {help nwnetworktypes}.{p_end}
 
@@ -111,4 +115,4 @@ Then read {browse "https://nwcommands.org/tutorials/11-cohesion-subgroups/":Tuto
 	{help nwcomponents}, {help nwcommunity}, {help nwdegree}
 
 {hline}
-{pstd}{it:nwcommands version 3.53.2, 10 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.54.0, 11 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

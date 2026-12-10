@@ -22,7 +22,8 @@
 {opt replace}
 {opt silent}
 {opt listall}
-{opt weak}]
+{opt weak}
+{opt cutp:oints(name)}]
 
 
 {synoptset 25 tabbed}{...}
@@ -33,6 +34,8 @@ given){p_end}
 {synopt:{opt replace}}Replace existing variable{p_end}
 {synopt:{opt lgc}}Calculate membership to largest component{p_end}
 {synopt:{opt weak}}On a directed network, ignore the direction of the ties (weakly connected components); the default is strongly connected components{p_end}
+{synopt:{opt cutp:oints(name)}}Also store the articulation points (cut vertices) in the 0/1 variable {it:name}; the network is read with the direction of its ties ignored; the number of biconnected
+components (blocks with at least one tie) is returned; as igraph {cmd:articulation_points()} and {cmd:biconnected_components()}{p_end}
 {synopt:{opt silent}}Suppress display of results{p_end}
 {synopt:{opt listall}}Print the full table of components; by default at most the first 30 rows are printed, with a note. Results in {cmd:r()} are unchanged{p_end}
 
@@ -110,6 +113,8 @@ present; the command prints a note). {bf:Two-mode:} same as for the bipartite gr
 {synopt:{bf:r(components)}}number of components{p_end}
 	  
 {p2col 5 20 24 2: Macros}{p_end}
+{synopt:{bf:r(n_cutpoints)}}number of articulation points (with {opt cutpoints()}){p_end}
+{synopt:{bf:r(biconnected)}}number of biconnected components (with {opt cutpoints()}){p_end}
 {synopt:{bf:r(connected)}}{bf:strong} (directed network, default), {bf:weak} (directed network with {opt weak}) or {bf:undirected}{p_end}
 
 {p2col 5 20 24 2: Matrices}{p_end}
@@ -137,4 +142,4 @@ Then read {browse "https://nwcommands.org/tutorials/11-cohesion-subgroups/":Tuto
 {* try-it-first: end}{...}
 
 {hline}
-{pstd}{it:nwcommands version 3.53.2, 10 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.54.0, 11 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

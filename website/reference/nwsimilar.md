@@ -68,6 +68,8 @@ Calculates the cross-product of the tie vectors of nodes *i* and *j*
 
 *D_ij = (sum(i_outvec :* j_outvec) + sum(i_invec :* j_invec))*
 
+For `pearson`, a pair of nodes in which the tie vector of one node, without the two cells of the pair, is constant (for example a node whose only tie is to the other node) has no correlation: the cell is missing, as in R's `cor()`.
+
 The similarity network has a non-missing diagonal (a node is maximally similar to itself) and the node labels of its source network, so it can be compared with the source network node for node.
 
 ## Network types
@@ -75,6 +77,8 @@ The similarity network has a non-missing diagonal (a node is maximally similar t
 **Directed:** `context()` restricts the comparison to incoming or outgoing ties. **Valued:** `pearson` and `crossproduct` use the tie values; `hamming`, `jaccard` and `matches` use only the presence of ties. **Two-mode:** yes - a node is compared with the nodes of its own mode over the other mode; pairs from different modes are missing. **Signed:** negative values are not treated specially. See [nwnetworktypes](nwnetworktypes).
 
 ## Limits
+
+`type(pearson)` is refused above 7,000 nodes (it forms about 25 dense matrices); the other types are limited by the memory check only.
 
 When the native plugin of your platform has this kernel, the cells are formed from the stored ties and not from dense matrix products. The results are those of the Mata code (differences below 1e-13). A network with missing tie values, and a platform whose plugin lacks this kernel, use the Mata code.
 
@@ -103,4 +107,4 @@ A short exercise in the browser introduces the idea before the command (about fi
 
 ---
 
-*nwcommands version 3.51.0, 8 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.54.0, 11 December 2026* ([check your installed version](nwversion))

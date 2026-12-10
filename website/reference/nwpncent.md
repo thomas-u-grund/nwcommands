@@ -45,7 +45,7 @@ The *degree* of the negative ties of a node is not a separate command: build the
 
 ## Limits
 
-The calculation solves a dense system of *n* equations. A network whose dense matrices would need more memory than the limit of the suite (12 GB, about 22,000 nodes) is refused with error 484. For all commands at network sizes of 1,000 to 100,000 nodes see the web page [How large a network can I analyze?](https://nwcommands.org/nwcommands/size-limits/)
+The system of *n* equations is solved by iteration on the stored ties (10,000 nodes with 10 ties per node take under a second). Only a network whose ties are so strong that the iteration cannot converge is solved with the dense matrix; if its dense matrices would need more memory than the limit of the suite (12 GB, about 22,000 nodes) it is refused with error 484. For all commands at network sizes of 1,000 to 100,000 nodes see the web page [How large a network can I analyze?](https://nwcommands.org/nwcommands/size-limits/)
 
 ## Examples
 
@@ -84,4 +84,4 @@ The numbers agree with `xucinet::xpncentrality` (Borgatti, Agneessens and Everet
 
 ---
 
-*nwcommands version 3.51.0, 8 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.54.0, 11 December 2026* ([check your installed version](nwversion))

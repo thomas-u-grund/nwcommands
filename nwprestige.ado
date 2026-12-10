@@ -35,7 +35,9 @@ program nwprestige, rclass
 	_nwmissnote `__net', quiet
 	local __nmiss = r(nmissing)
 	// the dense matrix, the reachability or distance matrix and working copies: about five matrices
-	_nwdenseguard, command(nwprestige) nodes(`nodes') copies(5)
+	// (types domain, proximity and lin run on the stored ties in the native plugin when the platform has it)
+	mata: st_local("__nat", strofreal(nwb1_ok()))
+	if !(`__nat' & `__code' <= 3) _nwdenseguard, command(nwprestige) nodes(`nodes') copies(5)
 	// type(eigrow) solves a dense eigenproblem (cubic in the number of nodes; measured seconds at 20,000 nodes)
 	if `__code' == 5 _nwtimeguard, command(nwprestige) nodes(`nodes') model(power) base(25000) exponent(3) `force' alternative(Use {bf:nwpagerank} (damped random walk) or {bf:nwevcent} for a large network.)
 
@@ -97,7 +99,43 @@ program nwprestige, rclass
 end
 
 capture mata: mata drop nwx_prestige()
+capture mata: mata drop nwb1_ok()
+capture mata: mata drop nwb1_prestige()
 mata:
+// true when the plugin of this platform has kernel 64 (generation 17 or later) and the fast kernels are not switched off
+real scalar nwb1_ok()
+{
+	if (st_global("NW_NOFASTKERNELS") != "") return(0)
+	return(nwg_comb_version() >= 17)
+}
+
+// types domain (1), proximity (2) and lin (3) of nwx_prestige() from kernel 64; a 0 x 1 vector when the kernel fails
+real colvector nwb1_prestige(pointer(class nw_def scalar) scalar p, real scalar code)
+{
+	real matrix el, r
+	real rowvector aux
+	real colvector res, nr, sd
+	real scalar n, st
+
+	n = p->get_nodes()
+	res = J(n, 1, 0)
+	el = p->edgelist()
+	if (rows(el) == 0) return(res)
+	el = select(el, (el[., 1] :!= el[., 2]) :& (el[., 3] :< .) :& (el[., 3] :!= 0))
+	if (rows(el) == 0) return(res)
+	r = nwg_comb(64, n, uniqrows(el[., (1, 2)]), J(0, 1, .), (1, 0, 0.5), aux, st)
+	if (st != 0 | rows(r) != n | cols(r) != 4) return(J(0, 1, .))
+	sd = r[., 1]
+	nr = r[., 2]
+	if (code == 1) return(nr)
+	if (code == 2) {
+		// sna: 0 * Inf is NaN, set to 0, for every node that some other node cannot reach
+		res = (nr :== n - 1) :* (sd :> 0) :* (nr:^2 :/ (sd :* (n - 1) :+ (sd :== 0)))
+		return(res)
+	}
+	return((nr :> 0) :* (nr:^2 :/ (sd :* (n - 1) :+ (sd :== 0))))
+}
+
 // Prestige scores (sna::prestige). code 1 domain, 2 proximity (sna), 3 proximity (Lin), 4 indegree.rownorm,
 // 5 eigenvector.rownorm. Returns an n x 1 vector. The local __nwx_pr_undef is set to 1 when code 5 is not defined.
 real colvector nwx_prestige(pointer(class nw_def scalar) scalar p, real scalar code, real scalar rescale)
@@ -109,10 +147,19 @@ real colvector nwx_prestige(pointer(class nw_def scalar) scalar p, real scalar c
 	complex rowvector LC
 	complex matrix XC
 
+	st_local("__nwx_pr_undef", "0")
+	if (code <= 3 & nwb1_ok()) {
+		// native breadth-first search from every node along the in-ties (kernel 64): the number of nodes that reach the node and
+		// the sum of their distances to it; no distance matrix
+		res = nwb1_prestige(p, code)
+		if (rows(res) > 0) {
+			if (rescale) res = res / sum(res)
+			return(res)
+		}
+	}
 	A = editmissing(*(p->get_matrix()), 0)
 	n = rows(A)
 	for (i = 1; i <= n; i++) A[i, i] = 0
-	st_local("__nwx_pr_undef", "0")
 	res = J(n, 1, 0)
 	if (code <= 3) {
 		B = (A :!= 0)

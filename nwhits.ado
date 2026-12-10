@@ -26,8 +26,10 @@ program nwhits, rclass
 	local __net "`netname'"
 	_nwmissnote `__net', quiet
 	local __nmiss = r(nmissing)
-	// a dense n x n matrix, its product with its transpose and the eigenvectors: about four matrices at the peak
-	_nwdenseguard, command(nwhits) nodes(`nodes') copies(4) alternative(Use {bf:nwevcent} for the leading eigenvector of a large network.)
+	// the scores come from the stored ties by power iteration; the dense eigendecomposition (global NW_HITSDENSE, for tests) holds about four n x n matrices
+	if "$NW_HITSDENSE" != "" {
+		_nwdenseguard, command(nwhits) nodes(`nodes') copies(4) alternative(Use {bf:nwevcent} for the leading eigenvector of a large network.)
+	}
 
 	foreach v in `__vhub' `__vaut' {
 		capture confirm variable `v', exact
@@ -101,11 +103,119 @@ program nwhits, rclass
 end
 
 capture mata: mata drop nwx_hits()
+capture mata: mata drop nwx_hits_mv()
+capture mata: mata drop nwx_hits_dense()
 mata:
 // Hub and authority scores. Returns an n x 2 matrix (hub, authority). The leading eigenvalue of A A' goes to
 // the local __nwx_lambda, a flag for a leading eigenvalue that is not unique to __nwx_degen, and __nwx_noties is
 // set to 1 when the network has no ties (the returned matrix is then n x 2 of missing values).
 real matrix nwx_hits(pointer(class nw_def scalar) scalar p, real scalar binary, real scalar maxone)
+{
+	real matrix el, E, Et, res
+	real colvector h, a, g, x, y, w
+	real scalar n, it, lam, lam2, nrm, d, mx, degen, prev, ok
+	real matrix info, infot
+
+	if (st_global("NW_HITSDENSE") != "") return(nwx_hits_dense(p, binary, maxone))
+	n = p->get_nodes()
+	el = p->edgelist()
+	if (rows(el) > 0) {
+		el = select(el, (el[., 3] :< .) :& (el[., 3] :!= 0))
+		if (binary) el[., 3] = J(rows(el), 1, 1)
+	}
+	if (rows(el) == 0) {
+		st_local("__nwx_noties", "1")
+		st_local("__nwx_lambda", "."); st_local("__nwx_degen", "0")
+		return(J(n, 2, .))
+	}
+	st_local("__nwx_noties", "0")
+	// E: ties sorted by sender (rows i, columns j), Et: the same ties sorted by receiver
+	E = el[order(el[., (1, 2)], (1, 2)), .]
+	Et = (E[., 2], E[., 1], E[., 3])
+	Et = Et[order(Et[., (1, 2)], (1, 2)), .]
+	info = panelsetup(E[., 1], 1)
+	infot = panelsetup(Et[., 1], 1)
+
+	// hub scores: leading eigenvector of A A' by power iteration on A A' (positive semidefinite: no oscillation); the start vector is positive, so the iteration finds the nonnegative eigenvector
+	x = J(n, 1, 1) :/ sqrt(n)
+	lam = 0
+	for (it = 1; it <= 100000; it++) {
+		y = nwx_hits_mv(E, info, nwx_hits_mv(Et, infot, x, n), n)
+		nrm = sqrt(sum(y:^2))
+		if (nrm == 0) break
+		lam = nrm
+		y = y :/ nrm
+		d = max(abs(y - x))
+		x = y
+		if (d < 1e-14) break
+	}
+	// Rayleigh quotient of the converged vector
+	h = x
+	g = nwx_hits_mv(Et, infot, h, n)
+	lam = sum(g:^2)
+	a = g
+	if (lam > 0) a = a :/ sqrt(lam)
+
+	// a second eigenvalue equal to the first (relative 1e-9) leaves the eigenvector undetermined: deflated power iteration
+	// from a start vector that is not symmetric, with the Rayleigh quotient of its last iterate as the second eigenvalue
+	degen = 0
+	if (n >= 2) {
+		x = (1::n) :/ n :- 0.5
+		x = x - h :* sum(x :* h)
+		nrm = sqrt(sum(x:^2))
+		if (nrm > 0) {
+			x = x :/ nrm
+			lam2 = 0
+			prev = -1
+			for (it = 1; it <= 400; it++) {
+				y = nwx_hits_mv(E, info, nwx_hits_mv(Et, infot, x, n), n)
+				y = y - h :* sum(y :* h)
+				lam2 = sum(x :* y)
+				nrm = sqrt(sum(y:^2))
+				if (nrm == 0) {
+					lam2 = 0
+					break
+				}
+				x = y :/ nrm
+				// the Rayleigh quotient never exceeds the second eigenvalue: reaching the first one settles it
+				if (abs(lam2 - lam) <= 1e-9 * lam) break
+				if (it > 10 & abs(lam2 - prev) <= 1e-11 * lam) break
+				prev = lam2
+			}
+			if (abs(lam2 - lam) <= 1e-9 * lam) degen = 1
+		}
+	}
+
+	res = J(n, 2, .)
+	res[., 1] = h
+	res[., 2] = a
+	for (it = 1; it <= 2; it++) {
+		w = res[., it]
+		if (sum(w) < 0) w = -w
+		// components that are zero in exact arithmetic come out as rounding noise
+		w = w :* (abs(w) :>= 1e-12)
+		if (maxone) {
+			mx = max(w)
+			if (mx > 0) w = w / mx
+		}
+		res[., it] = w
+	}
+	st_local("__nwx_lambda", strofreal(lam, "%20.15g"))
+	st_local("__nwx_degen", strofreal(degen))
+	return(res)
+}
+
+// sparse matrix-vector product: rows of E are (i, j, w) sorted by i, info = panelsetup(E[.,1], 1)
+real colvector nwx_hits_mv(real matrix E, real matrix info, real colvector v, real scalar n)
+{
+	real colvector out
+	out = J(n, 1, 0)
+	out[E[info[., 1], 1]] = panelsum(E[., 3] :* v[E[., 2]], info)
+	return(out)
+}
+
+// the dense eigendecomposition (the reference implementation; used with the global NW_HITSDENSE)
+real matrix nwx_hits_dense(pointer(class nw_def scalar) scalar p, real scalar binary, real scalar maxone)
 {
 	real matrix A, X, res
 	real rowvector L

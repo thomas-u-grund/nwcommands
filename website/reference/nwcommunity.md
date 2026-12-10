@@ -29,7 +29,8 @@ listall
 onemode
 starts(#)
 reps(#)
-minmodules(#)]
+minmodules(#)
+comp:are(var1 var2)]
 ```
 
 | | |
@@ -47,6 +48,7 @@ minmodules(#)]
 | `starts(#)` | Two-mode network: the number of starting orders of the search for the partition with the largest bipartite modularity; default = *30*; the first starts in the order of the nodes, the others in random order (`seed()`) |
 | `reps(#)` | **algorithm(dirtlpa)**: the number of repeated runs of the label propagation for every number of starting modules (the **reps** of `bipartite::DIRT_LPA_wb_plus`); default = *10* |
 | `minmodules(#)` | **algorithm(dirtlpa)**: the smallest number of starting modules of the repeated runs (the **mini** of `bipartite::DIRT_LPA_wb_plus`); default = *4* |
+| `comp:are(var1 var2)` | compare two partitions held in two variables instead of detecting communities (no network is needed): the adjusted Rand index, the Rand index, the normalized mutual information, the variation of information and the split-join distance, as igraph `compare()`; rows with a missing value in either variable are left out; results in `r(ari)`, `r(rand)`, `r(nmi)`, `r(vi)`, `r(splitjoin)`, `r(N)`, `r(k1)` and `r(k2)` |
 | `beta(#)` | **algorithm(leiden)**: randomness of the refinement step (the **beta** of `igraph::cluster_leiden`); must be > 0; default = *0.01* |
 | `iterations(#)` | **algorithm(leiden)**: number of passes of the algorithm, each starting from the partition of the last; a negative number repeats until the partition no longer changes (at most 100 passes); default = *2* (as **n_iterations** of `igraph::cluster_leiden`) |
 | `trials(#)` | **algorithm(leiden)** and **algorithm(infomap)**: number of independent runs; the partition with the highest modularity (Leiden) or the shortest codelength (Infomap) is kept; default = *10* |
@@ -133,4 +135,4 @@ A short exercise in the browser introduces the idea before the command (about fi
 
 ---
 
-*nwcommands version 3.51.0, 8 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.54.0, 11 December 2026* ([check your installed version](nwversion))

@@ -187,4 +187,4 @@ Then read {browse "https://nwcommands.org/tutorials/15-homophily-mixing/":Tutori
 	{help nwdyadprob}
 
 {hline}
-{pstd}{it:nwcommands version 3.53.2, 10 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.54.0, 11 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

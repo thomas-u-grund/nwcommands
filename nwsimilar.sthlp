@@ -119,6 +119,10 @@ Calculates the cross-product of the tie vectors of nodes {it:i} and {it:j}
 {it:D_ij = (sum(i_outvec :* j_outvec) + sum(i_invec :* j_invec))}
 
 {pstd}
+For {opt pearson}, a pair of nodes in which the tie vector of one node, without the two cells of the pair, is constant (for
+example a node whose only tie is to the other node) has no correlation: the cell is missing, as in R's {cmd:cor()}.
+
+{pstd}
 The similarity network has a non-missing diagonal (a node is maximally similar to itself) and the node labels of
 its source network, so it can be compared with the source network node for node.
 
@@ -133,6 +137,10 @@ are missing. {bf:Signed:} negative values are not treated specially. See {help n
 
 
 {title:Limits}
+
+{pstd}
+{opt type(pearson)} is refused above 7,000 nodes (it forms about 25 dense matrices); the other types are limited by the
+memory check only.
 
 {pstd}
 When the native plugin of your platform has this kernel, the cells are formed from the stored ties and not from
@@ -176,4 +184,4 @@ Then read {browse "https://nwcommands.org/tutorials/14-positions-equivalence/":T
 	{help nwdissimilar}, {help nwcorrelate}, {help nwhierarchy}, {help nwregular}
 
 {hline}
-{pstd}{it:nwcommands version 3.53.2, 10 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.54.0, 11 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

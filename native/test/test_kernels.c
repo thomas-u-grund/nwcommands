@@ -1290,6 +1290,58 @@ static void test_native390(void) {
 		else result("frucht", 0, "%s", why);
 	}
 
+	/* distance statistics (64) and betweenness, stress, load, edge betweenness (65, plugin generation 17) on a path of five nodes */
+	if (selected("batch1")) {
+		static int64_t ei[8] = {1, 2, 2, 3, 3, 4, 4, 5}, ej[8] = {2, 1, 3, 2, 4, 3, 5, 4};
+		kres_t r;
+		int ok = 1, i;
+		char why[200];
+		const double btw[5] = {0, 3, 4, 3, 0};
+		why[0] = 0;
+		r = run_comb(64, 5, 8, ei, ej, NULL, NULL, "0 0 0.5");
+		if (r.rc != 0 || r.status != 0 || r.rows != 5 || r.cols != 4) { ok = 0; snprintf(why, sizeof why, "64: status %d rc %d size %lld x %lld", r.status, r.rc, (long long)r.rows, (long long)r.cols); }
+		else if (fabs(r.res[0] - 10) > 1e-12 || fabs(r.res[1] - 4) > 1e-12 || fabs(r.res[2] - (0.5 + 0.25 + 0.125 + 0.0625)) > 1e-12 || fabs(r.res[3] - (1 + 0.5 + 1.0 / 3 + 0.25)) > 1e-12 || fabs(r.res[2 * 4] - 6) > 1e-12) { ok = 0; snprintf(why, sizeof why, "64: sums of the distances wrong"); }
+		kres_free(&r);
+		if (ok) {
+			r = run_comb(64, 5, 8, ei, ej, NULL, NULL, "0 2 0.5");
+			if (r.rc != 0 || r.status != 0 || fabs(r.res[0] - 3) > 1e-12 || fabs(r.res[1] - 2) > 1e-12 || fabs(r.res[3] - 1.5) > 1e-12) { ok = 0; snprintf(why, sizeof why, "64: cutoff 2 wrong"); }
+			kres_free(&r);
+		}
+		if (ok) {
+			static int64_t di[4] = {1, 2, 3, 4}, dj[4] = {2, 3, 4, 5};
+			r = run_comb(64, 5, 4, di, dj, NULL, NULL, "1 0 0.5");   /* directed path 1>2>3>4>5, searching along the in-ties: node 5 reaches 4 nodes */
+			if (r.rc != 0 || r.status != 0 || fabs(r.res[4 * 4 + 1] - 4) > 1e-12 || fabs(r.res[4 * 4] - 10) > 1e-12 || fabs(r.res[1]) > 1e-12) { ok = 0; snprintf(why, sizeof why, "64: reverse search wrong"); }
+			kres_free(&r);
+		}
+		if (ok) {
+			r = run_comb(65, 5, 8, ei, ej, NULL, NULL, "0 0 0 0");
+			if (r.rc != 0 || r.status != 0 || r.rows != 5 || r.cols != 1) { ok = 0; snprintf(why, sizeof why, "65: status %d rc %d", r.status, r.rc); }
+			else for (i = 0; i < 5; i++) if (fabs(r.res[i] - btw[i]) > 1e-12) { ok = 0; snprintf(why, sizeof why, "65: betweenness of node %d is %g", i + 1, r.res[i]); }
+			kres_free(&r);
+		}
+		if (ok) {
+			r = run_comb(65, 5, 8, ei, ej, NULL, NULL, "1 0 0 0");
+			if (r.rc != 0 || r.status != 0 || r.rows != 5) { ok = 0; snprintf(why, sizeof why, "65: stress status %d", r.status); }
+			else for (i = 0; i < 5; i++) if (fabs(r.res[i] - btw[i]) > 1e-12) { ok = 0; snprintf(why, sizeof why, "65: stress of node %d is %g", i + 1, r.res[i]); }
+			kres_free(&r);
+		}
+		if (ok) {
+			/* on a tree the paths are unique: load = ordered intermediate pairs (twice the stress of the undirected count) plus a constant */
+			r = run_comb(65, 5, 8, ei, ej, NULL, NULL, "2 0 0 0");
+			if (r.rc != 0 || r.status != 0 || r.rows != 5) { ok = 0; snprintf(why, sizeof why, "65: load status %d", r.status); }
+			else for (i = 0; i < 5; i++) if (fabs(r.res[i] - (2 * btw[i] + 9)) > 1e-12) { ok = 0; snprintf(why, sizeof why, "65: load of node %d is %g", i + 1, r.res[i]); }
+			kres_free(&r);
+		}
+		if (ok) {
+			r = run_comb(65, 5, 8, ei, ej, NULL, NULL, "0 0 0 1");
+			if (r.rc != 0 || r.status != 0 || r.rows != 8 || r.cols != 1) { ok = 0; snprintf(why, sizeof why, "65: edge status %d rows %lld", r.status, (long long)r.rows); }
+			else if (fabs(r.res[2] - 6) > 1e-12 || fabs(r.res[3] - 6) > 1e-12 || fabs(r.res[0] - 4) > 1e-12) { ok = 0; snprintf(why, sizeof why, "65: edge betweenness wrong"); }
+			kres_free(&r);
+		}
+		if (ok) result("batch1", 1, "(path of five nodes: distance sums, betweenness, stress, load, edge betweenness)");
+		else result("batch1", 0, "%s", why);
+	}
+
 	/* stress majorization (63) against a plain Jacobi loop over the full distance matrix (a ring with chords, 70 nodes, 30 sweeps,
 	   tolerance 0 so that every sweep runs); two components give status 1 */
 	if (selected("stress")) {

@@ -2,8 +2,15 @@
 capture program drop nwcommunity
 program nwcommunity, rclass
 	version 12
-	syntax [anything(name=netname)][, GENerate(string) replace measure(string) SYMmetrize resolution(real 1) algorithm(string) seed(int -1) silent listall ONEmode STARTs(int 30) REPs(int 10) MINModules(int 4) BETA(real 0.01) ITERations(int 2) TRIals(int 10)]
+	syntax [anything(name=netname)][, GENerate(string) replace measure(string) SYMmetrize resolution(real 1) algorithm(string) seed(int -1) silent listall ONEmode STARTs(int 30) REPs(int 10) MINModules(int 4) BETA(real 0.01) ITERations(int 2) TRIals(int 10) COMPare(varlist min=2 max=2)]
 	set more off
+
+	// compare(): two partitions held in variables are compared (no network needed)
+	if "`compare'" != "" {
+		nwcommunity_compare `compare', `silent'
+		return add
+		exit
+	}
 
 	// resolution() had no input validation at all - zero or negative
 	// values run without error but push the reported r(modularity) well
@@ -259,6 +266,45 @@ program nwcommunity, rclass
 	capture confirm number 0
 end
 
+// Comparison of two partitions (membership variables): adjusted Rand index, Rand index, normalized mutual information (2 I / (H1 + H2)),
+// variation of information (natural logarithms) and the split-join distance of van Dongen, as igraph::compare(); rows with a missing value
+// in either variable are left out.
+capture program drop nwcommunity_compare
+program nwcommunity_compare, rclass
+	syntax varlist(min=2 max=2) [, silent]
+	tokenize `varlist'
+	tempvar g1 g2
+	qui egen long `g1' = group(`1') if !missing(`1') & !missing(`2')
+	qui egen long `g2' = group(`2') if !missing(`1') & !missing(`2')
+	qui count if `g1' < . & `g2' < .
+	if r(N) == 0 {
+		di "{err}no observations with both partitions defined"
+		exit 2000
+	}
+	mata: st_matrix("__nwcmp", nw_cm_compare(st_data(., "`g1' `g2'")))
+	return scalar N = __nwcmp[1, 8]
+	return scalar k1 = __nwcmp[1, 6]
+	return scalar k2 = __nwcmp[1, 7]
+	return scalar ari = __nwcmp[1, 1]
+	return scalar rand = __nwcmp[1, 2]
+	return scalar nmi = __nwcmp[1, 3]
+	return scalar vi = __nwcmp[1, 4]
+	return scalar splitjoin = __nwcmp[1, 5]
+	if "`silent'" == "" {
+		di "{hline 40}"
+		di "{txt}  Comparison of the partitions {res}`1'{txt} and {res}`2'"
+		di "{hline 40}"
+		di "{txt}  Observations: {res}" __nwcmp[1, 8] "{txt}   Groups: {res}" __nwcmp[1, 6] "{txt} and {res}" __nwcmp[1, 7]
+		di "{txt}  Adjusted Rand index:                {res}" %9.6f __nwcmp[1, 1]
+		di "{txt}  Rand index:                         {res}" %9.6f __nwcmp[1, 2]
+		di "{txt}  Normalized mutual information:     {res}" %9.6f __nwcmp[1, 3]
+		di "{txt}  Variation of information:          {res}" %9.6f __nwcmp[1, 4]
+		di "{txt}  Split-join distance:               {res}" __nwcmp[1, 5]
+	}
+	capture matrix drop __nwcmp
+end
+
+capture mata: mata drop nw_cm_compare()
 capture mata: mata drop nw_cm_dense()
 capture mata: mata drop nw_cm_first()
 capture mata: mata drop nw_cm_aggregate()
@@ -277,6 +323,36 @@ capture mata: mata drop nw_cm_run()
 capture mata: mata drop nw2_fastbip()
 capture mata: mata drop nw2_fastdirt()
 mata:
+// (ari, rand, nmi, vi, splitjoin, k1, k2, N) of two partitions given as the columns of g (group numbers 1..k)
+real rowvector nw_cm_compare(real matrix g)
+{
+	real matrix C
+	real colvector a, b
+	real scalar n, k1, k2, i, j, sc, sa, sb, nc2, h1, h2, mi, ari, ri, den, ex, s12, s21
+
+	g = select(g, (g[., 1] :< .) :& (g[., 2] :< .))
+	n = rows(g)
+	k1 = max(g[., 1]); k2 = max(g[., 2])
+	C = J(k1, k2, 0)
+	for (i = 1; i <= n; i++) C[g[i, 1], g[i, 2]] = C[g[i, 1], g[i, 2]] + 1
+	a = rowsum(C); b = colsum(C)'
+	nc2 = n * (n - 1) / 2
+	sc = sum(C :* (C :- 1)) / 2
+	sa = sum(a :* (a :- 1)) / 2
+	sb = sum(b :* (b :- 1)) / 2
+	ri = n < 2 ? 1 : (nc2 + 2 * sc - sa - sb) / nc2
+	ex = n < 2 ? 0 : sa * sb / nc2
+	den = (sa + sb) / 2 - ex
+	ari = (den == 0) ? 1 : (sc - ex) / den
+	h1 = -sum((a :/ n) :* ln(a :/ n))
+	h2 = -sum((b :/ n) :* ln(b :/ n))
+	mi = 0
+	for (i = 1; i <= k1; i++) for (j = 1; j <= k2; j++) if (C[i, j] > 0) mi = mi + (C[i, j] / n) * ln(C[i, j] * n / (a[i] * b[j]))
+	s12 = n - sum(rowmax(C))
+	s21 = n - sum(colmax(C))
+	return((ari, ri, (h1 + h2 == 0 ? 1 : 2 * mi / (h1 + h2)), h1 + h2 - 2 * mi, s12 + s21, k1, k2, n))
+}
+
 // Native bipartite Louvain (kernel 43 of the nwgraph plugin); a 0 x 1 vector when the kernel is not available
 real colvector nw2_fastbip(pointer(class nw_def scalar) scalar p, real scalar val, real scalar res, real scalar starts)
 {
