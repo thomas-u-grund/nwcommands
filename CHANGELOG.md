@@ -8,6 +8,7 @@ versions follow [Semantic Versioning](https://semver.org/). The model families h
 
 ### Added
 
+- `nwkcore, mode(all|in|out)`: in-cores and out-cores of a directed network, as igraph `coreness(mode=)`. The default `all` is unchanged.
 - `nwpagerank, personalized(varname)`: personalised PageRank, the surfer jumps (and leaves nodes without ties) to the nodes in proportion to a variable, as igraph `page_rank(personalized=)`.
 - `nwcloseness, reverse` for the plain closeness: in-distances on a directed network (igraph `closeness(mode = "in")`); until now `reverse` belonged to `harmonic` only.
 - `nwcloseness, cutoff(#)`, also with `harmonic`: only paths of at most # steps count (igraph `closeness(cutoff=)`).

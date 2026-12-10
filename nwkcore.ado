@@ -2,10 +2,17 @@
 capture program drop nwkcore
 program nwkcore, rclass
 	version 12
-	syntax [anything(name=netname)][, GENerate(string) replace silent]
+	syntax [anything(name=netname)][, GENerate(string) replace silent MODE(string)]
 	set more off
 
 	_nwsyntax `netname', max(9999)
+	// mode(): all (the default: in- and out-neighbours together), in (the in-degree must be at least k) or out (the out-degree)
+	if "`mode'" == "" local mode "all"
+	local mode = lower("`mode'")
+	if !inlist("`mode'", "all", "in", "out") {
+		di "{err}mode() must be {bf:all}, {bf:in} or {bf:out}."
+		exit 198
+	}
 
 	if `networks' > 1 {
 		local k = 1
@@ -61,7 +68,12 @@ program nwkcore, rclass
 		_nwsyntax `netname_temp'
 
 		tempname __nw_core
-		mata: `__nw_core' = `netobj'->calculate_kcore()
+		if "`mode'" != "all" & "`directed'" == "true" {
+			mata: `__nw_core' = nwkc_mode(`netobj'->edgelist(), `nodes', ("`mode'" == "in"))
+		}
+		else {
+			mata: `__nw_core' = `netobj'->calculate_kcore()
+		}
 		mata: st_store((1::`nodes'),"`netgenerate'`k'", `__nw_core')
 		tempname __t1 __t2 __t3 __t4 __t5
 		mata: st_numscalar("`__t1'", max(`__nw_core'))
@@ -99,7 +111,13 @@ program nwkcore, rclass
 		if "`silent'" == "" {
 			noi di "{hline 40}"
 			noi di "{txt}  Network name: {res}`netname_temp'"
-			if "`directed'" == "true" {
+			if "`directed'" == "true" & "`mode'" == "in" {
+				noi di "{txt}{p 4 4 2}(directed network, mode(in): the in-degree of a node within the core is at least k){p_end}"
+			}
+			else if "`directed'" == "true" & "`mode'" == "out" {
+				noi di "{txt}{p 4 4 2}(directed network, mode(out): the out-degree of a node within the core is at least k){p_end}"
+			}
+			else if "`directed'" == "true" {
 				noi di "{txt}{p 4 4 2}(directed network: the neighbours of a node are the nodes it sends ties to and the nodes it receives ties from){p_end}"
 			}
 			else {
@@ -116,4 +134,74 @@ program nwkcore, rclass
 	}
 	capture mata: mata drop __nwkcore_*
 	capture confirm number 0
+end
+
+capture mata: mata drop nwkc_mode()
+mata:
+// Coreness of a directed network by in-degree (inmode = 1) or out-degree (inmode = 0): the largest k such that the node lies in a
+// subgraph in which every node has in-degree (out-degree) at least k within it (igraph coreness(mode = "in" / "out")); the peeling of
+// Batagelj and Zaversnik (2003): removing a node lowers the in-degree of the nodes it sends ties to (the out-degree of the nodes
+// that send ties to it). Self-loops are ignored. el = edgelist() (rows i, j, w).
+real colvector nwkc_mode(real matrix el, real scalar n, real scalar inmode)
+{
+	real colvector deg, vert, pos, bin, core, fp, fc, from, to, o
+	real scalar m, k, v, u, du, pw, w, i, d, md, start
+
+	if (rows(el) > 0) el = select(el, (el[., 1] :!= el[., 2]) :& (el[., 3] :< .) :& (el[., 3] :!= 0))
+	m = rows(el)
+	if (m == 0) return(J(n, 1, 0))
+	// the arcs along which a removed node lowers a degree: v -> u for the in-degree, u -> v for the out-degree
+	from = (inmode ? el[., 1] : el[., 2])
+	to = (inmode ? el[., 2] : el[., 1])
+	o = order((from, to), (1, 2))
+	from = from[o]; to = to[o]
+	fp = J(n + 2, 1, 0)
+	for (k = 1; k <= m; k++) fp[from[k] + 1] = fp[from[k] + 1] + 1
+	fp[1] = 0
+	for (k = 1; k <= n; k++) fp[k + 1] = fp[k + 1] + fp[k]
+	// fp[v] arcs before v; the arcs of v are fp[v] + 1 .. fp[v + 1]
+	fc = to
+	deg = J(n, 1, 0)
+	for (k = 1; k <= m; k++) deg[to[k]] = deg[to[k]] + 1
+	md = max(deg)
+	bin = J(md + 1, 1, 0)
+	for (v = 1; v <= n; v++) bin[deg[v] + 1] = bin[deg[v] + 1] + 1
+	start = 1
+	for (d = 0; d <= md; d++) {
+		k = bin[d + 1]
+		bin[d + 1] = start
+		start = start + k
+	}
+	pos = J(n, 1, 0)
+	vert = J(n, 1, 0)
+	for (v = 1; v <= n; v++) {
+		pos[v] = bin[deg[v] + 1]
+		vert[pos[v]] = v
+		bin[deg[v] + 1] = bin[deg[v] + 1] + 1
+	}
+	// bin[d + 1] again the first position of degree d
+	for (d = md; d >= 1; d--) bin[d + 1] = bin[d]
+	bin[1] = 1
+	for (i = 1; i <= n; i++) {
+		v = vert[i]
+		for (k = fp[v] + 1; k <= fp[v + 1]; k++) {
+			u = fc[k]
+			if (deg[u] > deg[v]) {
+				du = deg[u]
+				pw = bin[du + 1]
+				w = vert[pw]
+				if (u != w) {
+					vert[pos[u]] = w
+					pos[w] = pos[u]
+					pos[u] = pw
+					vert[pw] = u
+				}
+				bin[du + 1] = bin[du + 1] + 1
+				deg[u] = deg[u] - 1
+			}
+		}
+	}
+	core = deg
+	return(core)
+}
 end
