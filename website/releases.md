@@ -14,7 +14,7 @@ The current version of each package and every release, newest first. Each entry 
 | Package | Current version | Released | Release notes | Package page |
 |---|---|---|---|---|
 | **nwcommands** | 3.53.2 | 10 December 2026 | [all releases of nwcommands](https://github.com/thomas-u-grund/nwcommands/releases) | [nwcommands](../nwcommands/) |
-| **nwsaom** | 1.12.2 | 10 December 2026 | [all releases of nwsaom](https://github.com/thomas-u-grund/nwsaom/releases) | [nwsaom](../nwsaom/) |
+| **nwsaom** | 1.13.0 | 10 December 2026 | [all releases of nwsaom](https://github.com/thomas-u-grund/nwsaom/releases) | [nwsaom](../nwsaom/) |
 | **nwergm** | 1.21.1 | 10 December 2026 | [all releases of nwergm](https://github.com/thomas-u-grund/nwergm/releases) | [nwergm](../nwergm/) |
 | **nwdynam** | 1.13.2 | 10 December 2026 | [all releases of nwdynam](https://github.com/thomas-u-grund/nwdynam/releases) | [nwdynam](../nwdynam/) |
 | **nwrem** | 1.9.4 | 10 December 2026 | [all releases of nwrem](https://github.com/thomas-u-grund/nwrem/releases) | [nwrem](../nwrem/) |
@@ -23,6 +23,12 @@ The current version of each package and every release, newest first. Each entry 
 | **nwsbm** | 1.4.1 | 10 December 2026 | [all releases of nwsbm](https://github.com/thomas-u-grund/nwsbm/releases) | [nwsbm](../nwsbm/) |
 
 ## All releases
+
+<a id="nwsaom-1-13-0"></a>
+
+### 10 December 2026: nwsaom 1.13.0
+
+**nwsaom 1.13.0** ([release notes](https://github.com/thomas-u-grund/nwsaom/releases/tag/v1.13.0)). New option `rmoptions()`: the algorithm controls of RSiena's `sienaAlgorithmCreate()` for the Method of Moments (also in `nwsaom multinet`): `nsub(#)`, `n2start(#)`, `reduceg(#)`, `truncation(#)`, `doubleaveraging(#)`, `diagonalize(#)` and `standardizevar(#)`, with RSiena's names, meaning and defaults (for example `rmoptions(nsub(3) n2start(100) reduceg(0.4))`). Without the option nothing changes (the numbers are identical for the same seed). Not with `ml` or `gmm()`; `diagonalize(1)` is not offered. The manual lists every `sienaAlgorithmCreate()` argument with its counterpart and is now for version 1.13.
 
 <a id="nwalaam-1-5-3"></a>
 <a id="nwdynam-1-13-2"></a>
