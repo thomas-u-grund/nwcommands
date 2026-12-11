@@ -33,7 +33,7 @@ naming it as an option. This page is only a map; the complete list, with RSiena'
 | Limits and fixed terms | `maxdegree()`, `offset()`, `behmodeltype()` | a degree limit, a fixed term, boundary-absorbing behavior |
 | Other models | `settings`, `nwsaom continuous` | the settings model; a continuous behavior |
 
-In RSiena's table of effects (version 1.6.6, 1,201 rows) `nwsaom` implements 1,159 and one more in part; 37 rows are not implemented and 4 are not planned (placeholders and effects that RSiena itself does not offer for these data). Effects that RSiena 1.6.7 to 1.6.14 added are implemented too but not counted. The accounting of every row is on the page [nwsaom and RSiena](../rsiena/).
+In RSiena's table of effects (version 1.6.6, 1,201 rows) `nwsaom` implements 1,163 and one more in part; the other 37 rows are not implemented (placeholders and effects that RSiena itself does not offer for these data). Effects that RSiena 1.6.7 to 1.6.14 added are implemented too but not counted. The accounting of every row is on the page [nwsaom and RSiena](../rsiena/).
 
 Used in the tutorials: [1](../tutorial-1-first-saom/) (baseline, closure, covariates),
 [3](../tutorial-3-goodness-of-fit/) (degree effects, `gwesp`), [4](../tutorial-4-selection-influence/)
