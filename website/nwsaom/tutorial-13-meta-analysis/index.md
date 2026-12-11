@@ -34,8 +34,33 @@ with exactly the same model (same effects, same order) and that every fit is rea
 
 ## Reading the data and fitting each class
 
-The script reads the matrices of each class from the csv files, makes them into networks with `nwset`, describes each class, fits the model `outdegree reciprocity transtrip`, and stores the
-result with `estimates store`. We show the part for class 1 in detail:
+The script reads the two matrices of each class from the csv files, makes them into networks with `nwset`, describes each class, fits the model `outdegree reciprocity transtrip`, and stores the
+result with `estimates store`. For class 1 the steps are as follows. Each csv file holds one adjacency matrix without a header, one row per pupil. `import delimited` reads it into the data set
+(the columns are called `v1`, `v2`, ...), `mkmat` turns it into a Stata matrix, and the second line of each pair removes the few self-ties on the diagonal:
+
+```stata
+. import delimited using "school1_wave1.csv", clear
+. local n = _N
+. mkmat v1-v`n', matrix(X1)
+. matrix X1 = X1 - diag(vecdiag(X1))
+. import delimited using "school1_wave2.csv", clear
+. mkmat v1-v`n', matrix(X2)
+. matrix X2 = X2 - diag(vecdiag(X2))
+```
+
+Then `nwset` makes a directed network of each matrix, one per wave, and `nwsaom describe` and `nwsaom` take the two networks as the waves of the class:
+
+```stata
+. clear
+. nwclear
+. nwset, mat(X1) directed name(school1_w1)
+. nwset, mat(X2) directed name(school1_w2)
+. nwsaom describe, waves(school1_w1 school1_w2)
+. nwsaom, waves(school1_w1 school1_w2) outdegree reciprocity transtrip seed(5)
+. estimates store school1
+```
+
+The script wraps these steps in two `forvalues` loops over the four classes and the two waves ([example.do](example.do)). The output for class 1 is as follows, first the description:
 
 ```stata
 Network data                        Number of actors  =        45
