@@ -14,7 +14,7 @@ The current version of each package and every release, newest first. Each entry 
 | Package | Current version | Released | Release notes | Package page |
 |---|---|---|---|---|
 | **nwcommands** | 3.54.0 | 11 December 2026 | [all releases of nwcommands](https://github.com/thomas-u-grund/nwcommands/releases) | [nwcommands](../nwcommands/) |
-| **nwsaom** | 1.13.0 | 10 December 2026 | [all releases of nwsaom](https://github.com/thomas-u-grund/nwsaom/releases) | [nwsaom](../nwsaom/) |
+| **nwsaom** | 1.13.1 | 11 December 2026 | [all releases of nwsaom](https://github.com/thomas-u-grund/nwsaom/releases) | [nwsaom](../nwsaom/) |
 | **nwergm** | 1.21.1 | 10 December 2026 | [all releases of nwergm](https://github.com/thomas-u-grund/nwergm/releases) | [nwergm](../nwergm/) |
 | **nwdynam** | 1.13.2 | 10 December 2026 | [all releases of nwdynam](https://github.com/thomas-u-grund/nwdynam/releases) | [nwdynam](../nwdynam/) |
 | **nwrem** | 1.9.4 | 10 December 2026 | [all releases of nwrem](https://github.com/thomas-u-grund/nwrem/releases) | [nwrem](../nwrem/) |
@@ -29,6 +29,12 @@ The current version of each package and every release, newest first. Each entry 
 ### 11 December 2026: nwcommands 3.54.0
 
 **nwcommands 3.54.0** ([release notes](https://github.com/thomas-u-grund/nwcommands/releases/tag/v3.54.0)). Results that change: `nwcorrelate` and `nwsimilar, type(pearson)` now give a missing correlation, as R's `cor()` does, for a pair of nodes in which one node's tie vector (without the two cells of the pair) is constant. New: `nwcomponents, cutpoints()` (articulation points and biconnected components), `nwbetween, edge()` (edge betweenness as a network) and `cutoff()`, `nwcommunity, compare()` (adjusted Rand index, NMI, variation of information and more for two partitions), `nwkcore, mode()`, `nwpagerank, personalized()`, `nwcloseness, reverse` and `cutoff()`, and Freeman's centralization in `r(cl_central)` and `r(ev_central)`. Much faster on large networks: `nwhits`, `nwpncent`, `nwprestige`, `nwcloseness, harmonic`, `nwbetween, type(stress)` and `type(load)`, and `nwbridges` (10,000 nodes in seconds instead of minutes); all agree with igraph and sna.
+
+<a id="nwsaom-1-13-1"></a>
+
+### 11 December 2026: nwsaom 1.13.1
+
+**nwsaom 1.13.1** ([release notes](https://github.com/thomas-u-grund/nwsaom/releases/tag/v1.13.1)). Clearer refusals: `groups()` with a two-mode network, a behavior given for the event nodes only in `nwsaom multinet` with a two-mode network, and `estat convergence` after `nwsaom multinet` now stop with a message that says what is not available. The help files, the manual and these pages now state what `ml`, `nwsaom bayes`, `groups()`, `nwsaom multinet`, `estat` and `gmm()` do and refuse. Nothing else changes.
 
 <a id="nwsaom-1-13-0"></a>
 

@@ -472,12 +472,15 @@ siena07(sienaAlgorithmCreate(projname = NULL, seed = 5), data = gd, effects = ef
 
 RSiena 1.6.14 stops with an error for groups with *different* numbers of waves, although its manual allows them; for that model the comparison above uses the equivalent object in which the first group is split into two groups of the same pupils (waves 1-2 and waves 2-3).
 
-## What is not (yet) available with groups
+## What is not available with groups
 
-`groups()` stops with a message when it is combined with maximum likelihood (`ml`) or Bayesian estimation (`nwsaom bayes`), two-mode or undirected networks, `nwsaom multinet`, several behaviors, `structural()`, `joinat()`/`leaveat()` (`present()` works),
-`behrate()`, or with the effects that use a constant of the whole data set (the centered degree effects `inpopc`, `outpopc`, `outactc`, `inactc`, `degplus`, `degplusc`, and `avdeg`, `transtriads`, structural equivalence). After a fit with groups, `estat gof`, `estat simulate`
-and `estat importance` are not available (`estat timetest` and `estat score` are). With missing behavior values together with the selection effects `behegox` and `behaltx`, `nwsaom` and RSiena give different estimates in groups (in a single group they agree), so
-treat that combination with caution.
+`groups()` stops with a message (r(198)) when it is combined with two-mode networks, `nwsaom multinet`, structural zeros and ones (`structural()` and the codes 10 and 11), time-varying dyadic
+covariates (`tvdyadcov()`, `tvdyadcovrecip()`, `tvdyadx()`). Maximum likelihood (`ml`) and Bayesian estimation (`nwsaom bayes`) work for a directed network without a behavior, also
+with missing ties; with a co-evolving behavior or with `present()`, `joinat()` or `leaveat()` they stop, and `nwsaom bayes, hierarchical` needs data without missing values. Undirected networks, `present()`,
+`joinat()`/`leaveat()`, several behaviors, `behrate()` and the effects that use a constant of the whole data set (the centered degree effects, `ownx()`, structural equivalence) work.
+After a fit with groups, `estat gof`, `estat simulate`, `estat importance` (not after `ratecov()` or `present()`), `estat timetest` and `estat score` are available, `estat mems` is not. After a fit with several
+behaviors and groups only `estat convergence` is available. With missing behavior values together with the selection effects `behegox` and `behaltx`, `nwsaom` and RSiena give different estimates in groups
+(in a single group they agree), so treat that combination with caution.
 
 ## Some cautions
 
