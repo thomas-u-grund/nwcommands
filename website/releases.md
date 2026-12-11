@@ -14,7 +14,7 @@ The current version of each package and every release, newest first. Each entry 
 | Package | Current version | Released | Release notes | Package page |
 |---|---|---|---|---|
 | **nwcommands** | 3.54.0 | 11 December 2026 | [all releases of nwcommands](https://github.com/thomas-u-grund/nwcommands/releases) | [nwcommands](../nwcommands/) |
-| **nwsaom** | 1.13.1 | 11 December 2026 | [all releases of nwsaom](https://github.com/thomas-u-grund/nwsaom/releases) | [nwsaom](../nwsaom/) |
+| **nwsaom** | 1.14.0 | 11 December 2026 | [all releases of nwsaom](https://github.com/thomas-u-grund/nwsaom/releases) | [nwsaom](../nwsaom/) |
 | **nwergm** | 1.21.1 | 10 December 2026 | [all releases of nwergm](https://github.com/thomas-u-grund/nwergm/releases) | [nwergm](../nwergm/) |
 | **nwdynam** | 1.13.2 | 10 December 2026 | [all releases of nwdynam](https://github.com/thomas-u-grund/nwdynam/releases) | [nwdynam](../nwdynam/) |
 | **nwrem** | 1.9.4 | 10 December 2026 | [all releases of nwrem](https://github.com/thomas-u-grund/nwrem/releases) | [nwrem](../nwrem/) |
@@ -29,6 +29,12 @@ The current version of each package and every release, newest first. Each entry 
 ### 11 December 2026: nwcommands 3.54.0
 
 **nwcommands 3.54.0** ([release notes](https://github.com/thomas-u-grund/nwcommands/releases/tag/v3.54.0)). Results that change: `nwcorrelate` and `nwsimilar, type(pearson)` now give a missing correlation, as R's `cor()` does, for a pair of nodes in which one node's tie vector (without the two cells of the pair) is constant. New: `nwcomponents, cutpoints()` (articulation points and biconnected components), `nwbetween, edge()` (edge betweenness as a network) and `cutoff()`, `nwcommunity, compare()` (adjusted Rand index, NMI, variation of information and more for two partitions), `nwkcore, mode()`, `nwpagerank, personalized()`, `nwcloseness, reverse` and `cutoff()`, and Freeman's centralization in `r(cl_central)` and `r(ev_central)`. Much faster on large networks: `nwhits`, `nwpncent`, `nwprestige`, `nwcloseness, harmonic`, `nwbetween, type(stress)` and `type(load)`, and `nwbridges` (10,000 nodes in seconds instead of minutes); all agree with igraph and sna.
+
+<a id="nwsaom-1-14-0"></a>
+
+### 11 December 2026: nwsaom 1.14.0
+
+**nwsaom 1.14.0** ([release notes](https://github.com/thomas-u-grund/nwsaom/releases/tag/v1.14.0)). New: `gmm()` takes the statistics of a changing covariate (`tvcov()`, `egox:name`, `simx:name`; also with `groups()`, a non-directed network, a behavior and composition change); `ml` and `nwsaom bayes` work with `groups()` and a co-evolving behavior and with `groups()` and a non-directed network of the forcing model (needs the new native plugin); missing ties of a two-mode network (Method of Moments, `ml`, `nwsaom bayes`); a behavior of the events of a two-mode network (`linear`, `quadratic`, `behshape()`, `behx()`, `behaltx`, `netbeh(altsqx)`; not with `ml`, `nwsaom bayes`, `estat gof`/`simulate` or `nwsaom multinet`); in `nwsaom multinet` missing tie values and missing behavior values (also under `ml` and `nwsaom bayes`) and composition change with `present()`, `joinat()` and `leaveat()` (Method of Moments). Maximum likelihood and Bayesian estimation with composition change stop, as RSiena stops. The refusals that said "not yet available" now say what is and is not implemented; the help files and the manual use the same wording. 1,163 of the 1,201 effects of RSiena 1.6.6 are implemented; the 37 rows that are not are effects that RSiena itself does not offer for these data.
 
 <a id="nwsaom-1-13-1"></a>
 
