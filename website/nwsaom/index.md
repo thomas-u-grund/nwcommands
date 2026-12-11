@@ -48,7 +48,7 @@ benchmark: 3.9 times in the median, from 2.0 to 14.3 times (`nwsaom` 1.9.2, RSie
 |---|---|
 | Effects | 1,159 of the 1,201 effects in the effects table of RSiena 1.6.6 (1 more in part; effects added in RSiena 1.6.7 to 1.6.14 are implemented too but not counted, and the counts change with RSiena releases); the remaining rows of that table are accounted for in [nwsaom and RSiena](rsiena/) |
 | Agreement with RSiena | every implemented effect was compared with `siena07`, by the observed statistic and by the estimates (three by the statistic only) |
-| Estimators | method of moments (conditional and unconditional), generalized method of moments, maximum likelihood, Bayesian (also with missing data, two-mode networks and several groups; the hierarchical Bayesian analysis of several groups follows the R package multiSiena and is not in the standard RSiena package) |
+| Estimators | method of moments (conditional and unconditional), generalized method of moments, maximum likelihood, Bayesian (for directed networks also with missing data; also two-mode networks, `nwsaom multinet` and several groups without a behavior (groups also with missing ties); the hierarchical Bayesian analysis of several groups follows the R package multiSiena and is not in the standard RSiena package) |
 | Networks | directed, undirected, two-mode, several networks at once, network-behavior co-evolution |
 | Data features | covariates, composition change (also with joiners and leavers inside a period), missing data, structural zeros, several groups, a two-mode network next to a one-mode network and a behavior |
 | Engine | a compiled, multithreaded plugin for macOS, Linux and Windows |

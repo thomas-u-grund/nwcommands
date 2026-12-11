@@ -214,8 +214,8 @@ nwsaom refit: 1 run; largest |t| 0.069, overall ratio 0.182 (converged)
 The refit has converged as well (overall ratio 0.182), and the estimates hardly change. Each
 network is reciprocal (2.3 and 2.1). The two cross-network
 effects are positive, but neither is clearly different from zero in
-this small, artificial example. After `multinet`, `estat score` and `estat timetest` are available;
-`estat gof` is not yet.
+this small, artificial example. After `multinet`, `estat score`, `estat timetest`, `estat gof`, `estat simulate` and `estat importance`
+are available for two one-mode networks (`estat mems` and `estat convergence` are not).
 
 ## Further reading
 
