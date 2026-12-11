@@ -21,7 +21,7 @@ Chris Baerveldt; Houtzager and Baerveldt 1999; Snijders and Baerveldt 2003). The
 statement of their own that we know of; no licence is asserted here: they are facts (who named whom), redistributed with citation of the source, and the terms of use on the
 Siena page apply to anyone who reuses them. They are not part of the `nwwebuse` data sets; the eight comma-separated files are on this website, next to this tutorial
 (`school1_wave1.csv`, `school1_wave2.csv`, ..., `school4_wave2.csv`; download them into the folder in which you run the script). The classes are numbered 1 to 4 here (they are
-schools 1, 3, 4 and 6 of the original study). The commands were run with `nwsaom` 1.6.0 and the core 3.22.0 in Stata 17. The complete script and log
+schools 1, 3, 4 and 6 of the original study). The commands were run with `nwsaom` 1.13.1 and the core 3.54.0 in Stata 17. The complete script and log
 are in [example.do](example.do) and [example.log](example.log).
 
 ## The idea
@@ -34,35 +34,34 @@ with exactly the same model (same effects, same order) and that every fit is rea
 
 ## Reading the data and fitting each class
 
-The script reads the two matrices of each class from the csv files, makes them into networks with `nwset`, describes each class, fits the model `outdegree reciprocity transtrip`, and stores the
-result with `estimates store`. For class 1 the steps are as follows. Each csv file holds one adjacency matrix without a header, one row per pupil. `import delimited` reads it into the data set
-(the columns are called `v1`, `v2`, ...), `mkmat` turns it into a Stata matrix, and the second line of each pair removes the few self-ties on the diagonal:
+Each class is read from two csv files, one adjacency matrix per wave, without a header and with one row per pupil. The script reads the two matrices of a class with `import delimited`
+(the columns are called `v1`, `v2`, ...), turns them into Stata matrices with `mkmat`, removes the few self-ties on the diagonal, makes a directed network of each matrix with `nwset`, fits the
+model `outdegree reciprocity transtrip` with `nwsaom`, and stores the result with `estimates store`. The loop does this for the four classes, and the `quietly` block keeps it from printing four fits at once:
 
 ```stata
-. import delimited using "school1_wave1.csv", clear
-. local n = _N
-. mkmat v1-v`n', matrix(X1)
-. matrix X1 = X1 - diag(vecdiag(X1))
-. import delimited using "school1_wave2.csv", clear
-. mkmat v1-v`n', matrix(X2)
-. matrix X2 = X2 - diag(vecdiag(X2))
-```
-
-Then `nwset` makes a directed network of each matrix, one per wave, and `nwsaom describe` and `nwsaom` take the two networks as the waves of the class:
-
-```stata
-. clear
 . nwclear
-. nwset, mat(X1) directed name(school1_w1)
-. nwset, mat(X2) directed name(school1_w2)
-. nwsaom describe, waves(school1_w1 school1_w2)
-. nwsaom, waves(school1_w1 school1_w2) outdegree reciprocity transtrip seed(5)
-. estimates store school1
+. forvalues s = 1/4 {
+.     quietly {
+.         forvalues w = 1/2 {
+.             import delimited using "school`s'_wave`w'.csv", clear
+.             local n = _N
+.             mkmat v1-v`n', matrix(X`w')
+.             matrix X`w' = X`w' - diag(vecdiag(X`w'))
+.         }
+.         clear
+.         nwset, mat(X1) directed name(school`s'_w1)
+.         nwset, mat(X2) directed name(school`s'_w2)
+.         nwsaom, waves(school`s'_w1 school`s'_w2) outdegree reciprocity transtrip seed(5)
+.         estimates store school`s'
+.     }
+. }
 ```
 
-The script wraps these steps in two `forvalues` loops over the four classes and the two waves ([example.do](example.do)). The output for class 1 is as follows, first the description:
+For each class there are now two networks, `school1_w1` and `school1_w2` for class 1, and a stored fit, `school1`. We look at class 1 in detail: `nwsaom describe` describes the networks, and `estimates replay` prints the stored fit.
 
 ```stata
+. nwsaom describe, waves(school1_w1 school1_w2)
+
 Network data                        Number of actors  =        45
 Directed                            Number of waves   =         2
 
@@ -80,29 +79,33 @@ Directed                            Number of waves   =         2
 ------------------------------------------------------------------
 ```
 
-Class 1 has 45 pupils and 104 ties at the first wave, 142 at the second. The other classes (the log shows them) are of similar size, but class 2 has a Jaccard index of only 0.24 (see the note
-that `nwsaom describe` prints): fewer of its ties are stable. The fit for class 1:
+Class 1 has 45 pupils and 104 ties at the first wave, 142 at the second. The other classes are of similar size, but class 2 has a Jaccard index of only 0.24 (`nwsaom describe, waves(school2_w1 school2_w2)`
+in the script prints it, with a note): fewer of its ties are stable. The fit for class 1:
 
 ```stata
-School 1
+. estimates replay school1
 
-SAOM (Method of Moments, conditional), waves: school1_w1 school1_w2
+----------------------------------------------------------------------------------
+Model school1
+----------------------------------------------------------------------------------
+
+SAOM (Method of Moments, conditional), waves: school1_w1 -> school1_w2
 Actors: 45                             Periods: 1
 
-------------------------------------------------------------------------------
-school1_w1~2 | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
--------------+----------------------------------------------------------------
-   outdegree |  -2.273976   .1219228   -18.65   0.000    -2.512941   -2.035012
- reciprocity |   1.571259   .2381785     6.60   0.000     1.104438     2.03808
-   transtrip |   .4693016   .0662087     7.09   0.000      .339535    .5990683
-------------------------------------------------------------------------------
+-----------------------------------------------------
+        SAOM | Coefficient  Std. err.      z    P>|z|
+-------------+---------------------------------------
+   outdegree |  -2.273976   .1219228   -18.65   0.000
+ reciprocity |   1.571259   .2381785     6.60   0.000
+   transtrip |   .4693016   .0662087     7.09   0.000
+-----------------------------------------------------
 Rate parameters (estimated, one per inter-wave period):
 
 -------------------------
-             |   period1
+             |   period1 
 -------------+-----------
-        rate |    7.1200
-          se |    1.1922
+        rate |    7.1200 
+          se |    1.1922 
 -------------------------
 Overall maximum convergence ratio: 0.103 (criterion: below 0.25; met)
 Convergence t-ratios (criterion: all below 0.1 in absolute value): met

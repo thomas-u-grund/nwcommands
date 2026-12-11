@@ -4,24 +4,31 @@
 * the current folder; they are on the website next to this tutorial.
 
 * Four school classes, each observed twice. For each class: read the two
-* adjacency matrices, remove the (few) self-ties, describe the class, fit
-* the same model, and store the result.
+* adjacency matrices, remove the (few) self-ties, make a network of each,
+* fit the same model, and store the result. The fits print nothing here.
+nwclear
 forvalues s = 1/4 {
-    forvalues w = 1/2 {
-        import delimited using "school`s'_wave`w'.csv", clear
-        local n = _N
-        mkmat v1-v`n', matrix(X`w')
-        matrix X`w' = X`w' - diag(vecdiag(X`w'))
+    quietly {
+        forvalues w = 1/2 {
+            import delimited using "school`s'_wave`w'.csv", clear
+            local n = _N
+            mkmat v1-v`n', matrix(X`w')
+            matrix X`w' = X`w' - diag(vecdiag(X`w'))
+        }
+        clear
+        nwset, mat(X1) directed name(school`s'_w1)
+        nwset, mat(X2) directed name(school`s'_w2)
+        nwsaom, waves(school`s'_w1 school`s'_w2) outdegree reciprocity transtrip seed(5)
+        estimates store school`s'
     }
-    clear
-    nwclear
-    nwset, mat(X1) directed name(school`s'_w1)
-    nwset, mat(X2) directed name(school`s'_w2)
-    nwsaom describe, waves(school`s'_w1 school`s'_w2)
-    display as text _newline "School `s'"
-    nwsaom, waves(school`s'_w1 school`s'_w2) outdegree reciprocity transtrip seed(5)
-    estimates store school`s'
 }
+
+* Look at class 1: describe the networks, replay the stored fit
+nwsaom describe, waves(school1_w1 school1_w2)
+estimates replay school1
+
+* Class 2 has the lowest Jaccard index
+nwsaom describe, waves(school2_w1 school2_w2)
 
 * Combine: the mean effect, the between-class standard deviation,
 * and a test of whether the classes differ
