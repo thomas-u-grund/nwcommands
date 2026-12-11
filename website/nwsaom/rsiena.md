@@ -31,7 +31,7 @@ and the more complete program.
 
 ## What differs
 
-Not implemented in `nwsaom` (all of these but the last stop with an error message):
+Not implemented in `nwsaom` (all of these stop with an error message):
 
 - maximum likelihood and Bayesian estimation with missing data in a non-directed network, in a two-mode network or in
   `nwsaom multinet` (which stops at missing ties whatever the estimator), for a two-mode network together with a behavior,
@@ -43,7 +43,7 @@ Not implemented in `nwsaom` (all of these but the last stop with an error messag
 - inside `nwsaom multinet`: composition change and missing ties, and `estat gof`, `estat simulate` and `estat importance`
   when one network is two-mode (only `estat score` and `estat timetest` work then);
 - a behavior on the second node set of a two-mode network coupled to the networks (RSiena cannot do this either): the
-  behavior always belongs to the actors, and values given on the event rows are ignored.
+  behavior always belongs to the actors, and a behavior given for the events only stops with an error.
 
 The joint estimation of one model in several groups is the option `groups()`, see
 [Tutorial 14](../tutorial-14-several-groups/); groups fitted separately can be combined with `nwsaom meta`, the

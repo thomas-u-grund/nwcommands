@@ -215,7 +215,7 @@ The refit has converged as well (overall ratio 0.182), and the estimates hardly 
 network is reciprocal (2.3 and 2.1). The two cross-network
 effects are positive, but neither is clearly different from zero in
 this small, artificial example. After `multinet`, `estat score`, `estat timetest`, `estat gof`, `estat simulate` and `estat importance`
-are available for two one-mode networks (`estat mems` and `estat convergence` are not).
+are available for two one-mode networks (`estat mems` and `estat convergence` are not: both stop with an error).
 
 ## Further reading
 
