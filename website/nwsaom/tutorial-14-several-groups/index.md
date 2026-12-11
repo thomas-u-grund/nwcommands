@@ -475,9 +475,9 @@ RSiena 1.6.14 stops with an error for groups with *different* numbers of waves, 
 ## What is not available with groups
 
 `groups()` stops with a message (r(198)) when it is combined with two-mode networks, `nwsaom multinet`, structural zeros and ones (`structural()` and the codes 10 and 11), time-varying dyadic
-covariates (`tvdyadcov()`, `tvdyadcovrecip()`, `tvdyadx()`). Maximum likelihood (`ml`) and Bayesian estimation (`nwsaom bayes`) work for a directed network without a behavior, also
-with missing ties; with a co-evolving behavior or with `present()`, `joinat()` or `leaveat()` they stop, and `nwsaom bayes, hierarchical` needs data without missing values. Undirected networks, `present()`,
-`joinat()`/`leaveat()`, several behaviors, `behrate()` and the effects that use a constant of the whole data set (the centered degree effects, `ownx()`, structural equivalence) work.
+covariates (`tvdyadcov()`, `tvdyadcovrecip()`, `tvdyadx()`). Maximum likelihood (`ml`) and Bayesian estimation (`nwsaom bayes`) work for a directed network or a non-directed network of the forcing model, with at most one co-evolving behavior, also
+with missing ties; with `present()`, `joinat()` or `leaveat()` (RSiena does not offer maximum likelihood with composition change) or with several behaviors they stop, and `nwsaom bayes, hierarchical` needs data without missing values and without a behavior. Undirected networks, `present()`,
+`joinat()`/`leaveat()` (for the Method of Moments), several behaviors, `behrate()` and the effects that use a constant of the whole data set (the centered degree effects, `ownx()`, structural equivalence) work.
 After a fit with groups, `estat gof`, `estat simulate`, `estat importance` (not after `ratecov()` or `present()`), `estat timetest` and `estat score` are available, `estat mems` is not. After a fit with several
 behaviors and groups only `estat convergence` is available. With missing behavior values together with the selection effects `behegox` and `behaltx`, `nwsaom` and RSiena give different estimates in groups
 (in a single group they agree), so treat that combination with caution.

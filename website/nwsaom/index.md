@@ -46,16 +46,16 @@ benchmark: 3.9 times in the median, from 2.0 to 14.3 times (`nwsaom` 1.9.2, RSie
 
 | | |
 |---|---|
-| Effects | 1,159 of the 1,201 effects in the effects table of RSiena 1.6.6 (1 more in part; effects added in RSiena 1.6.7 to 1.6.14 are implemented too but not counted, and the counts change with RSiena releases); the remaining rows of that table are accounted for in [nwsaom and RSiena](rsiena/) |
+| Effects | 1,163 of the 1,201 effects in the effects table of RSiena 1.6.6 (1 more in part; effects added in RSiena 1.6.7 to 1.6.14 are implemented too but not counted, and the counts change with RSiena releases); the remaining rows of that table are accounted for in [nwsaom and RSiena](rsiena/) |
 | Agreement with RSiena | every implemented effect was compared with `siena07`, by the observed statistic and by the estimates (three by the statistic only) |
-| Estimators | method of moments (conditional and unconditional), generalized method of moments, maximum likelihood, Bayesian (for directed networks also with missing data; also two-mode networks, `nwsaom multinet` and several groups without a behavior (groups also with missing ties); the hierarchical Bayesian analysis of several groups follows the R package multiSiena and is not in the standard RSiena package) |
+| Estimators | method of moments (conditional and unconditional), generalized method of moments, maximum likelihood, Bayesian (for directed networks also with missing data; also two-mode networks (also with missing ties), `nwsaom multinet` and several groups, with at most one behavior (groups also with missing ties); the hierarchical Bayesian analysis of several groups follows the R package multiSiena and is not in the standard RSiena package) |
 | Networks | directed, undirected, two-mode, several networks at once, network-behavior co-evolution |
-| Data features | covariates, composition change (also with joiners and leavers inside a period), missing data, structural zeros, several groups, a two-mode network next to a one-mode network and a behavior |
+| Data features | covariates, composition change (also with joiners and leavers inside a period), missing data (also missing ties of a two-mode network and of the directed networks of `nwsaom multinet`), structural zeros, several groups (also with a behavior under maximum likelihood and Bayes), a two-mode network next to a one-mode network and a behavior, a behavior of the events of a two-mode network |
 | Engine | a compiled, multithreaded plugin for macOS, Linux and Windows |
 | Postestimation | goodness of fit (also after `nwsaom multinet` with a behavior and after two-mode, settings and continuous-behavior fits; own auxiliary statistics with `estat gof, auxiliary()`), score tests, time-heterogeneity test (with plot), convergence ratios, relative importance, simulation; plots of the time test and of `nwsaom meta` from version 1.9.0 |
 | Dialog boxes | `db nwsaom` (every option and effect), `db nwsaom_multinet`, `db nwsaom_bayes`, `db nwsaom_meta`, `db nwsaom_describe`, `db nwsaom_estat` (from version 1.0.3) |
 | Speed | On one thread faster than RSiena in all 27 benchmark models (median 3.9 times, version 1.9.2); see [Speed compared with RSiena](speed/) |
-| Version | 1.13.1 (11 December 2026) |
+| Version | 1.14.0 (11 December 2026) |
 | License | GNU General Public License, version 3 |
 
 ## Tutorials and reference

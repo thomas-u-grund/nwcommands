@@ -1,31 +1,14 @@
 . * nwsaom tutorial 13: combining several groups with a meta-analysis
 . * Requires the core nwcommands and the package nwsaom.
-. * The eight csv files (school1_wave1.csv ... school4_wave2.csv) must be in
-. * the current folder; they are on the website next to this tutorial.
 . 
-. * Four school classes, each observed twice. For each class: read the two
-. * adjacency matrices, remove the (few) self-ties, describe the class, fit
-. * the same model, and store the result.
-. forvalues s = 1/4 {
-  2.     forvalues w = 1/2 {
-  3.         import delimited using "school`s'_wave`w'.csv", clear
-  4.         local n = _N
-  5.         mkmat v1-v`n', matrix(X`w')
-  6.         matrix X`w' = X`w' - diag(vecdiag(X`w'))
-  7.     }
-  8.     clear
-  9.     nwclear
- 10.     nwset, mat(X1) directed name(school`s'_w1)
- 11.     nwset, mat(X2) directed name(school`s'_w2)
- 12.     nwsaom describe, waves(school`s'_w1 school`s'_w2)
- 13.     display as text _newline "School `s'"
- 14.     nwsaom, waves(school`s'_w1 school`s'_w2) outdegree reciprocity transtrip seed(5)
- 15.     estimates store school`s'
- 16. }
-(encoding automatically selected: UTF-8)
-(45 vars, 45 obs)
-(encoding automatically selected: UTF-8)
-(45 vars, 45 obs)
+. * The example data set baerveldt19 holds 19 school classes from the Dutch
+. * Social Behavior study, each observed twice. We use the first four.
+. nwwebuse baerveldt19, nwclear
+
+. 
+. * Class 1: describe the networks of the two waves, fit the model and store
+. * the result.
+. nwsaom describe, waves(school1_w1 school1_w2)
 
 Network data                        Number of actors  =        45
 Directed                            Number of waves   =         2
@@ -43,32 +26,35 @@ Directed                            Number of waves   =         2
         1->2 |      64        78         40     0.352       118
 ------------------------------------------------------------------
 
-School 1
+. nwsaom, waves(school1_w1 school1_w2) outdegree reciprocity transtrip seed(5)
 
 SAOM (Method of Moments, conditional), waves: school1_w1 school1_w2
 Actors: 45                             Periods: 1
 
-------------------------------------------------------------------------------
-school1_w1~2 | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
--------------+----------------------------------------------------------------
-   outdegree |  -2.273976   .1219228   -18.65   0.000    -2.512941   -2.035012
- reciprocity |   1.571259   .2381785     6.60   0.000     1.104438     2.03808
-   transtrip |   .4693016   .0662087     7.09   0.000      .339535    .5990683
-------------------------------------------------------------------------------
+-----------------------------------------------------
+        SAOM | Coefficient  Std. err.      z    P>|z|
+-------------+---------------------------------------
+   outdegree |  -2.273976   .1219228   -18.65   0.000
+ reciprocity |   1.571259   .2381785     6.60   0.000
+   transtrip |   .4693016   .0662087     7.09   0.000
+-----------------------------------------------------
 Rate parameters (estimated, one per inter-wave period):
 
 -------------------------
              |   period1 
 -------------+-----------
-        rate |    7.1200
-          se |    1.1922
+        rate |    7.1200 
+          se |    1.1922 
 -------------------------
 Overall maximum convergence ratio: 0.103 (criterion: below 0.25; met)
 Convergence t-ratios (criterion: all below 0.1 in absolute value): met
-(encoding automatically selected: UTF-8)
-(37 vars, 37 obs)
-(encoding automatically selected: UTF-8)
-(37 vars, 37 obs)
+
+. estimates store school1
+
+. 
+. * Classes 2 to 4: the same, without the output (class 2 is described,
+. * because it has the lowest Jaccard index)
+. nwsaom describe, waves(school2_w1 school2_w2)
 
 Network data                        Number of actors  =        37
 Directed                            Number of waves   =         2
@@ -85,117 +71,25 @@ Directed                            Number of waves   =         2
 -------------+----------------------------------------------------
         1->2 |      21        48         17     0.244        65
 ------------------------------------------------------------------
-Note: Jaccard < 0.3 in period 1->2; few ties stay, the data say little about change.
+Note: Jaccard < 0.3 in period 1->2; few ties stay, the data say little about
+change.
 
-School 2
+. quietly nwsaom, waves(school2_w1 school2_w2) outdegree reciprocity transtrip see
+> d(5)
 
-SAOM (Method of Moments, conditional), waves: school2_w1 school2_w2
-Actors: 37                             Periods: 1
+. estimates store school2
 
-------------------------------------------------------------------------------
-school2_w1~2 | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
--------------+----------------------------------------------------------------
-   outdegree |  -2.343411   .2139419   -10.95   0.000    -2.762729   -1.924092
- reciprocity |   2.611339   .3845011     6.79   0.000     1.857731    3.364948
-   transtrip |   1.133171   .2840911     3.99   0.000      .576363     1.68998
-------------------------------------------------------------------------------
-Rate parameters (estimated, one per inter-wave period):
+. 
+. quietly nwsaom, waves(school3_w1 school3_w2) outdegree reciprocity transtrip see
+> d(5)
 
--------------------------
-             |   period1 
--------------+-----------
-        rate |    3.6554
-          se |    0.6853
--------------------------
-Overall maximum convergence ratio: 0.095 (criterion: below 0.25; met)
-Convergence t-ratios (criterion: all below 0.1 in absolute value): met
-(encoding automatically selected: UTF-8)
-(33 vars, 33 obs)
-(encoding automatically selected: UTF-8)
-(33 vars, 33 obs)
+. estimates store school3
 
-Network data                        Number of actors  =        33
-Directed                            Number of waves   =         2
+. 
+. quietly nwsaom, waves(school4_w1 school4_w2) outdegree reciprocity transtrip see
+> d(5)
 
-------------------------------------------------------------------
-        Wave |       Ties     Density   Avg. degree
--------------+----------------------------------------------------
-           1 |         45      0.0426         1.364
-           2 |         36      0.0341         1.091
-------------------------------------------------------------------
-
-------------------------------------------------------------------
-      Period |    Kept   Created  Dissolved   Jaccard   Hamming
--------------+----------------------------------------------------
-        1->2 |      22        14         23     0.373        37
-------------------------------------------------------------------
-
-School 3
-
-SAOM (Method of Moments, conditional), waves: school3_w1 school3_w2
-Actors: 33                             Periods: 1
-
-------------------------------------------------------------------------------
-school3_w1~2 | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
--------------+----------------------------------------------------------------
-   outdegree |  -3.330891    .428461    -7.77   0.000    -4.170659   -2.491123
- reciprocity |   2.265572   .6750099     3.36   0.001     .9425773    3.588568
-   transtrip |   1.042932   .2908488     3.59   0.000     .4728784    1.612985
-------------------------------------------------------------------------------
-Rate parameters (estimated, one per inter-wave period):
-
--------------------------
-             |   period1 
--------------+-----------
-        rate |    3.1014
-          se |    0.8383
--------------------------
-Overall maximum convergence ratio: 0.085 (criterion: below 0.25; met)
-Convergence t-ratios (criterion: all below 0.1 in absolute value): met
-(encoding automatically selected: UTF-8)
-(36 vars, 36 obs)
-(encoding automatically selected: UTF-8)
-(36 vars, 36 obs)
-
-Network data                        Number of actors  =        36
-Directed                            Number of waves   =         2
-
-------------------------------------------------------------------
-        Wave |       Ties     Density   Avg. degree
--------------+----------------------------------------------------
-           1 |         59      0.0468         1.639
-           2 |         88      0.0698         2.444
-------------------------------------------------------------------
-
-------------------------------------------------------------------
-      Period |    Kept   Created  Dissolved   Jaccard   Hamming
--------------+----------------------------------------------------
-        1->2 |      32        56         27     0.278        83
-------------------------------------------------------------------
-Note: Jaccard < 0.3 in period 1->2; few ties stay, the data say little about change.
-
-School 4
-
-SAOM (Method of Moments, conditional), waves: school4_w1 school4_w2
-Actors: 36                             Periods: 1
-
-------------------------------------------------------------------------------
-school4_w1~2 | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
--------------+----------------------------------------------------------------
-   outdegree |  -2.010537   .1408387   -14.28   0.000    -2.286575   -1.734498
- reciprocity |   1.554449   .3023496     5.14   0.000     .9618544    2.147043
-   transtrip |   .4937053   .1104646     4.47   0.000     .2771986     .710212
-------------------------------------------------------------------------------
-Rate parameters (estimated, one per inter-wave period):
-
--------------------------
-             |   period1 
--------------+-----------
-        rate |    6.2686
-          se |    1.3316
--------------------------
-Overall maximum convergence ratio: 0.100 (criterion: below 0.25; met)
-Convergence t-ratios (criterion: all below 0.1 in absolute value): met
+. estimates store school4
 
 . 
 . * Combine: the mean effect, the between-class standard deviation,
@@ -266,3 +160,5 @@ school1        0.122        0.238        0.066
 school2        0.214        0.385        0.284
 school3        0.428        0.675        0.291
 school4        0.141        0.302        0.110
+
+. 

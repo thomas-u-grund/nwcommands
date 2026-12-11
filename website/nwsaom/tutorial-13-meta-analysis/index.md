@@ -19,9 +19,7 @@ Chris Baerveldt; Houtzager and Baerveldt 1999; Snijders and Baerveldt 2003). The
 `HN3401`, `HN3403`, `HN3404` and `HN3406` (second wave), and the Siena project distributes them as part of the larger Dutch social behavior data set
 ([www.stats.ox.ac.uk/~snijders/siena/BaerveldtData.html](https://www.stats.ox.ac.uk/~snijders/siena/BaerveldtData.html)). The data have no licence
 statement of their own that we know of; no licence is asserted here: they are facts (who named whom), redistributed with citation of the source, and the terms of use on the
-Siena page apply to anyone who reuses them. They are not part of the `nwwebuse` data sets; the eight comma-separated files are on this website, next to this tutorial
-(`school1_wave1.csv`, `school1_wave2.csv`, ..., `school4_wave2.csv`; download them into the folder in which you run the script). The classes are numbered 1 to 4 here (they are
-schools 1, 3, 4 and 6 of the original study). The commands were run with `nwsaom` 1.6.0 and the core 3.22.0 in Stata 17. The complete script and log
+Siena page apply to anyone who reuses them. They are the first four schools of the example data set `baerveldt19`, which holds all 19 schools and is loaded with `nwwebuse baerveldt19`. There the classes are called `school1` to `school4` (they are schools 1, 3, 4 and 6 of the original study) and the networks of the two waves `school1_w1`, `school1_w2`, and so on. The commands were run with `nwsaom` 1.13.1 and the core 3.54.0 in Stata 17. The complete script and log
 are in [example.do](example.do) and [example.log](example.log).
 
 ## The idea
@@ -34,10 +32,13 @@ with exactly the same model (same effects, same order) and that every fit is rea
 
 ## Reading the data and fitting each class
 
-The script reads the matrices of each class from the csv files, makes them into networks with `nwset`, describes each class, fits the model `outdegree reciprocity transtrip`, and stores the
-result with `estimates store`. We show the part for class 1 in detail:
+The example data set holds all 19 classes, two waves each. `nwwebuse` loads it, and `nwsaom describe` describes the two waves of class 1. Then we fit the model `outdegree reciprocity transtrip` with
+`nwsaom`, where `waves()` names the networks of the two waves, and store the result with `estimates store`:
 
 ```stata
+. nwwebuse baerveldt19, nwclear
+. nwsaom describe, waves(school1_w1 school1_w2)
+
 Network data                        Number of actors  =        45
 Directed                            Number of waves   =         2
 
@@ -53,37 +54,44 @@ Directed                            Number of waves   =         2
 -------------+----------------------------------------------------
         1->2 |      64        78         40     0.352       118
 ------------------------------------------------------------------
-```
 
-Class 1 has 45 pupils and 104 ties at the first wave, 142 at the second. The other classes (the log shows them) are of similar size, but class 2 has a Jaccard index of only 0.24 (see the note
-that `nwsaom describe` prints): fewer of its ties are stable. The fit for class 1:
-
-```stata
-School 1
+. nwsaom, waves(school1_w1 school1_w2) outdegree reciprocity transtrip seed(5)
 
 SAOM (Method of Moments, conditional), waves: school1_w1 school1_w2
 Actors: 45                             Periods: 1
 
-------------------------------------------------------------------------------
-school1_w1~2 | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
--------------+----------------------------------------------------------------
-   outdegree |  -2.273976   .1219228   -18.65   0.000    -2.512941   -2.035012
- reciprocity |   1.571259   .2381785     6.60   0.000     1.104438     2.03808
-   transtrip |   .4693016   .0662087     7.09   0.000      .339535    .5990683
-------------------------------------------------------------------------------
+-----------------------------------------------------
+        SAOM | Coefficient  Std. err.      z    P>|z|
+-------------+---------------------------------------
+   outdegree |  -2.273976   .1219228   -18.65   0.000
+ reciprocity |   1.571259   .2381785     6.60   0.000
+   transtrip |   .4693016   .0662087     7.09   0.000
+-----------------------------------------------------
 Rate parameters (estimated, one per inter-wave period):
 
 -------------------------
-             |   period1
+             |   period1 
 -------------+-----------
-        rate |    7.1200
-          se |    1.1922
+        rate |    7.1200 
+          se |    1.1922 
 -------------------------
 Overall maximum convergence ratio: 0.103 (criterion: below 0.25; met)
 Convergence t-ratios (criterion: all below 0.1 in absolute value): met
+. estimates store school1
 ```
 
-The estimates of all four classes are:
+Class 1 has 45 pupils and 104 ties at the first wave, 142 at the second. With the other effects held fixed, pupils prefer few ties (negative outdegree), reciprocate ties, and close triads (positive reciprocity and
+transtrip). The other three classes are fitted and stored in the same way, each under its own name (`school2`, `school3`, `school4`); `quietly` keeps their fits off the screen:
+
+```stata
+. quietly nwsaom, waves(school2_w1 school2_w2) outdegree reciprocity transtrip seed(5)
+. estimates store school2
+```
+
+and the same for `school3` and `school4` ([example.do](example.do) has all four). Class 2 has a Jaccard index of only 0.24 (`nwsaom describe, waves(school2_w1 school2_w2)` prints it, with a note): fewer
+of its ties are stable than in the other classes. The estimates of all four classes are:
+
+
 
 | class | pupils | outdegree | reciprocity | transtrip | rate |
 |---|---|---|---|---|---|

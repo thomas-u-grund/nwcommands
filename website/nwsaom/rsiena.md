@@ -18,7 +18,7 @@ and the more complete program.
 ## What is the same
 
 - **The model and the effects.** The effect library follows RSiena's table of effects. In the effects table of
-  RSiena 1.6.6 (`getEffects()` over twelve data configurations) 1,201 rows, `nwsaom` implements 1,159 of them and one more in part, and every implemented effect was compared with `siena07` (three by the observed statistic only).
+  RSiena 1.6.6 (`getEffects()` over twelve data configurations) 1,201 rows, `nwsaom` implements 1,163 of them and one more in part, and every implemented effect was compared with `siena07` (three by the observed statistic only).
   The effects that RSiena 1.6.7 to 1.6.14 added or changed (for example WXZX and the two-mode
   toU) are implemented and compared with RSiena 1.6.14 but are not part of these counts; the counts
   change with RSiena releases.
@@ -33,17 +33,26 @@ and the more complete program.
 
 Not implemented in `nwsaom` (all of these stop with an error message):
 
-- maximum likelihood and Bayesian estimation with missing data in a non-directed network, in a two-mode network or in
-  `nwsaom multinet` (which stops at missing ties whatever the estimator), for a two-mode network together with a behavior,
-  and for several groups with a behavior or with composition change. Under these two estimators, non-directed model
-  types other than the forcing model are refused, because RSiena's own maximum likelihood does not evaluate them;
+- maximum likelihood and Bayesian estimation with composition change (`present()`, `joinat()`, `leaveat()`; RSiena does
+  not offer it either, for one group or several), with several co-evolving behaviors, with a behavior of the events of a
+  two-mode network, with missing data in a non-directed network, and in `nwsaom multinet` with a two-mode or
+  non-directed network (which stops at missing ties). The hierarchical Bayesian analysis (`hierarchical random()`) needs
+  data without missing values and without a behavior. Under these two estimators, non-directed model types other than
+  the forcing model are refused, because RSiena's own maximum likelihood does not evaluate them;
 - with `groups()`, structural zeros and ones (`structural()` and the codes 10 and 11), two-mode networks,
   `nwsaom multinet` and time-varying dyadic covariates (`tvdyadcov()`, `tvdyadcovrecip()`, `tvdyadx()`);
-- generalized method of moments statistics of changing covariates (`gmm()` with `tvcov()`);
-- inside `nwsaom multinet`: composition change and missing ties, and `estat gof`, `estat simulate` and `estat importance`
-  when one network is two-mode (only `estat score` and `estat timetest` work then);
-- a behavior on the second node set of a two-mode network coupled to the networks (RSiena cannot do this either): the
-  behavior always belongs to the actors, and a behavior given for the events only stops with an error.
+- inside `nwsaom multinet`: missing ties and composition change when a network is two-mode or non-directed or has
+  structural zeros or ones, a behavior of the events of a two-mode network, and `estat gof`, `estat simulate` and
+  `estat importance` when one network is two-mode (only `estat score` and `estat timetest` work then);
+- a behavior of the events of a two-mode network (RSiena's behavior on the second node set) together with `ml`,
+  `nwsaom bayes`, rate covariates, several behaviors, `estat gof`, `estat simulate` or `nwsaom multinet`; the effects
+  tied to the direction of the network (`avalt`, `avsim`, `behsim`, `behegox`) do not exist for it.
+
+The generalized method of moments takes the statistics of a changing covariate (`gmm(egox:name simx:name)` with a
+covariate of `tvcov()`), also with `groups()`, a non-directed network, a behavior and composition change. RSiena
+evaluates such a statistic with the covariate of the next period and, for the last period of each group, reads past the
+end of the covariate's data (its own targets then differ between runs); `nwsaom` takes the covariate of the period
+itself there.
 
 The joint estimation of one model in several groups is the option `groups()`, see
 [Tutorial 14](../tutorial-14-several-groups/); groups fitted separately can be combined with `nwsaom meta`, the
@@ -51,8 +60,9 @@ counterpart of `siena08`. A hierarchical Bayesian analysis of several groups (`h
 package multiSiena and is not in the standard RSiena package.
 
 Maximum likelihood and Bayesian estimation cover directed networks with missing data (at most one behavior), a
-non-directed network of the forcing model, two-mode networks (without a behavior), two directed networks in
-`nwsaom multinet` (with or without a behavior), and several groups of a directed network without a behavior,
+non-directed network of the forcing model, two-mode networks (without a behavior; also with missing ties), two directed
+networks in `nwsaom multinet` (with or without a behavior, also with missing ties and missing behavior values), and
+several groups of a directed network (at most one behavior) or of a non-directed network of the forcing model,
 also with missing ties. Only binary ties are supported. A few implementation details differ
 and are disclosed in the help: for example `estat gof` simulates fresh networks at the estimates instead
 of reusing those stored during the fit. With composition change, the simulations after a fit (`estat simulate`, `estat gof`, `estat mems`) let the
@@ -87,7 +97,7 @@ method are on the page [Speed compared with RSiena](../speed/).
 | `includeEffects(fix, test)`, `score.Test` | `fix()` and `estat score` |
 | `sienaAlgorithmCreate` (`n1`, `n3`, `seed`, `firstg`, `nsub`, `n2start`, `reduceg`, `truncation`, `doubleaveraging`, `diagonalize`, `standardizevar`, `cond`, `maxlike`, cores) | `k0()`, `k3()`, `seed()`, `firstg()`, `rmoptions()`, `unconditional`, `ml`, `cores()` |
 | `siena07` | `nwsaom` |
-| `siena07(gmm = TRUE)`, `includeGMoMStatistics` | `gmm()` (also with missing data, composition change, groups and, with covariate statistics, a non-directed network) |
+| `siena07(gmm = TRUE)`, `includeGMoMStatistics` | `gmm()` (also with missing data, composition change, groups, changing covariates (`tvcov()`) and, with covariate statistics, a non-directed network) |
 | `allowOnly` of `sienaDependent` | the default; `noallowonly` simulates both directions |
 | constraints between networks (`higher`, `disjoint`, `atLeastOne`) | detected in `nwsaom multinet`; `noconstraints` |
 | `MaxDegree`, `Offset`, `behModelType` of the algorithm and data | `maxdegree()`, `offset()`, `behmodeltype()` |
@@ -100,7 +110,7 @@ method are on the page [Speed compared with RSiena](../speed/).
 | `siena08` | `nwsaom meta` |
 | `sienaCompositionChange` | `present()`, `joinat()`, `leaveat()` |
 | missing data in `sienaDataCreate` | `missnet()`, `missbeh()` |
-| `multi_siena` / `sienaBayes` | `nwsaom bayes` (directed networks, with or without one behavior, also with missing data; two-mode networks and non-directed networks of the forcing model without missing data, `nwsaom multinet` without missing data, and groups without a behavior; `hierarchical random()` for the hierarchical analysis of several groups) |
+| `multi_siena` / `sienaBayes` | `nwsaom bayes` (directed networks, with or without one behavior, also with missing data; two-mode networks (also with missing ties) and non-directed networks of the forcing model (without missing data), `nwsaom multinet` for two directed networks (also with missing data), and groups of a directed or a non-directed network of the forcing model with at most one behavior; `hierarchical random()` for the hierarchical analysis of several groups) |
 | several dependent networks | `nwsaom multinet` |
 | `netmediate` (MEMS) | `estat mems` |
 
