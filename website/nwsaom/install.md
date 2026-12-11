@@ -41,7 +41,7 @@ If you used `nwinstall, everything` above, the model packages are already instal
 Every release is tagged on GitHub and each tag has its own address. For version 1.13.0:
 
 ```stata
-. net install nwsaom, from(https://raw.githubusercontent.com/thomas-u-grund/nwsaom/v1.13.0/) replace
+. net install nwsaom, from(https://raw.githubusercontent.com/thomas-u-grund/nwsaom/v1.13.1/) replace
 ```
 
 Use a tagged release when you want an analysis to be reproducible: you can then say exactly which
@@ -51,7 +51,7 @@ version produced the results.
 
 ```stata
 . nwsaom version
-nwsaom version 1.13.0, 10dec2026
+nwsaom version 1.13.1, 11dec2026
   core package nwcommands : installed (development copy, no distribution date)
   native plugin           : .../saom_sim_macos.plugin (plugin build 156)
   compared with           : R RSiena 1.6.14

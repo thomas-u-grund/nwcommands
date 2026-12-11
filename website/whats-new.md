@@ -10,7 +10,7 @@ permalink: /whats-new/
 
 The features added in the last releases, grouped by what you can do with them. Each entry names the command and the R package whose results it matches. Every release, with the fixes and the results that change, is on the [Release notes](../releases/) page. To see which version you have and whether there is a newer one, type `nwupdate` in Stata ([help page](../reference/nwupdate)).
 
-Last updated 11 December 2026 (nwcommands 3.54.0; nwsaom 1.13.0 on 10 December; new teaching slides with In class activities, nwcommands 3.53.2; nwcommands 3.53 and nwergm 1.21, nwlsm 1.3, nwsaom 1.12, nwdynam 1.13 and nwsbm 1.4 on 9 December; nwcommands 3.52.5 and nwrem 1.9.0 on 8 December; the other model packages as released on 6 and 7 December).
+Last updated 11 December 2026 (nwcommands 3.54.0; nwsaom 1.13.0 on 10 December and 1.13.1 on 11 December; new teaching slides with In class activities, nwcommands 3.53.2; nwcommands 3.53 and nwergm 1.21, nwlsm 1.3, nwsaom 1.12, nwdynam 1.13 and nwsbm 1.4 on 9 December; nwcommands 3.52.5 and nwrem 1.9.0 on 8 December; the other model packages as released on 6 and 7 December).
 
 ## New in the core, version 3.54 (11 December 2026)
 
