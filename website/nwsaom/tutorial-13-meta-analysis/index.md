@@ -34,23 +34,14 @@ with exactly the same model (same effects, same order) and that every fit is rea
 
 ## Reading the data and fitting each class
 
-Each class is in two csv files, one adjacency matrix per wave, without a header and with one row per pupil. `nwimport` with `type(matrix)` reads such a file as a network. `nwappend` adds it to the
-networks already in memory, and `name()` names it. The script then fits the model `outdegree reciprocity transtrip` with `nwsaom` and stores the result with `estimates store`. The loop does this for the four
-classes, and `quietly` keeps it from printing four fits and eight import messages at once:
+Each class is in two csv files, one adjacency matrix per wave, without a header and with one row per pupil. `nwimport` with `type(matrix)` reads such a file as a network: `nwappend`
+adds it to the networks already in memory, and `name()` names it (`quietly` keeps the import message out of the way). We read the two waves of class 1, describe them with `nwsaom describe`, fit the
+model `outdegree reciprocity transtrip` with `nwsaom`, and store the result with `estimates store`:
 
 ```stata
 . nwclear
-. forvalues s = 1/4 {
-.     quietly nwimport school`s'_wave1.csv, type(matrix) nwappend name(school`s'_w1)
-.     quietly nwimport school`s'_wave2.csv, type(matrix) nwappend name(school`s'_w2)
-.     quietly nwsaom, waves(school`s'_w1 school`s'_w2) outdegree reciprocity transtrip seed(5)
-.     estimates store school`s'
-. }
-```
-
-For each class there are now two networks, `school1_w1` and `school1_w2` for class 1, and a stored fit, `school1`. We look at class 1 in detail: `nwsaom describe` describes the networks, and `estimates replay` prints the stored fit.
-
-```stata
+. quietly nwimport school1_wave1.csv, type(matrix) nwappend name(school1_w1)
+. quietly nwimport school1_wave2.csv, type(matrix) nwappend name(school1_w2)
 . nwsaom describe, waves(school1_w1 school1_w2)
 
 Network data                        Number of actors  =        45
@@ -68,19 +59,10 @@ Directed                            Number of waves   =         2
 -------------+----------------------------------------------------
         1->2 |      64        78         40     0.352       118
 ------------------------------------------------------------------
-```
 
-Class 1 has 45 pupils and 104 ties at the first wave, 142 at the second. The other classes are of similar size, but class 2 has a Jaccard index of only 0.24 (`nwsaom describe, waves(school2_w1 school2_w2)`
-in the script prints it, with a note): fewer of its ties are stable. The fit for class 1:
+. nwsaom, waves(school1_w1 school1_w2) outdegree reciprocity transtrip seed(5)
 
-```stata
-. estimates replay school1
-
-----------------------------------------------------------------------------------
-Model school1
-----------------------------------------------------------------------------------
-
-SAOM (Method of Moments, conditional), waves: school1_w1 -> school1_w2
+SAOM (Method of Moments, conditional), waves: school1_w1 school1_w2
 Actors: 45                             Periods: 1
 
 -----------------------------------------------------
@@ -100,9 +82,22 @@ Rate parameters (estimated, one per inter-wave period):
 -------------------------
 Overall maximum convergence ratio: 0.103 (criterion: below 0.25; met)
 Convergence t-ratios (criterion: all below 0.1 in absolute value): met
+. estimates store school1
 ```
 
-The estimates of all four classes are:
+Class 1 has 45 pupils and 104 ties at the first wave, 142 at the second. The fit says that, with the other effects held fixed, pupils prefer few ties (negative outdegree), reciprocate ties, and close triads (positive reciprocity and
+transtrip). The other three classes are read, fitted and stored in the same way, each under its own name (`school2`, `school3`, `school4`); only the file names change, and `quietly` keeps their fits off the screen:
+
+```stata
+. quietly nwimport school2_wave1.csv, type(matrix) nwappend name(school2_w1)
+. quietly nwimport school2_wave2.csv, type(matrix) nwappend name(school2_w2)
+. quietly nwsaom, waves(school2_w1 school2_w2) outdegree reciprocity transtrip seed(5)
+. estimates store school2
+```
+
+and the same for `school3` and `school4` ([example.do](example.do) has all four). Class 2 has a Jaccard index of only 0.24 (`nwsaom describe, waves(school2_w1 school2_w2)` prints it, with a note): fewer
+of its ties are stable than in the other classes. The estimates of all four classes are:
+
 
 | class | pupils | outdegree | reciprocity | transtrip | rate |
 |---|---|---|---|---|---|
