@@ -4,26 +4,19 @@
 . * the current folder; they are on the website next to this tutorial.
 . 
 . * Four school classes, each observed twice. For each class: read the two
-. * adjacency matrices, remove the (few) self-ties, make a network of each,
-. * fit the same model, and store the result. The fits print nothing here.
+. * adjacency matrices (one csv file per wave) as networks, fit the same
+. * model, and store the result. The fits print nothing here.
 . nwclear
 
 . forvalues s = 1/4 {
-  2.     quietly {
-  3.         forvalues w = 1/2 {
-  4.             import delimited using "school`s'_wave`w'.csv", clear
-  5.             local n = _N
-  6.             mkmat v1-v`n', matrix(X`w')
-  7.             matrix X`w' = X`w' - diag(vecdiag(X`w'))
-  8.         }
-  9.         clear
- 10.         nwset, mat(X1) directed name(school`s'_w1)
- 11.         nwset, mat(X2) directed name(school`s'_w2)
- 12.         nwsaom, waves(school`s'_w1 school`s'_w2) outdegree reciprocity transt
-> rip seed(5)
- 13.         estimates store school`s'
- 14.     }
- 15. }
+  2.     quietly nwimport school`s'_wave1.csv, type(matrix) nwappend name(school`s
+> '_w1)
+  3.     quietly nwimport school`s'_wave2.csv, type(matrix) nwappend name(school`s
+> '_w2)
+  4.     quietly nwsaom, waves(school`s'_w1 school`s'_w2) outdegree reciprocity tr
+> anstrip seed(5)
+  5.     estimates store school`s'
+  6. }
 
 . 
 . * Look at class 1: describe the networks, replay the stored fit

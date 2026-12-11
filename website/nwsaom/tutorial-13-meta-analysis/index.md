@@ -34,26 +34,17 @@ with exactly the same model (same effects, same order) and that every fit is rea
 
 ## Reading the data and fitting each class
 
-Each class is read from two csv files, one adjacency matrix per wave, without a header and with one row per pupil. The script reads the two matrices of a class with `import delimited`
-(the columns are called `v1`, `v2`, ...), turns them into Stata matrices with `mkmat`, removes the few self-ties on the diagonal, makes a directed network of each matrix with `nwset`, fits the
-model `outdegree reciprocity transtrip` with `nwsaom`, and stores the result with `estimates store`. The loop does this for the four classes, and the `quietly` block keeps it from printing four fits at once:
+Each class is in two csv files, one adjacency matrix per wave, without a header and with one row per pupil. `nwimport` with `type(matrix)` reads such a file as a network. `nwappend` adds it to the
+networks already in memory, and `name()` names it. The script then fits the model `outdegree reciprocity transtrip` with `nwsaom` and stores the result with `estimates store`. The loop does this for the four
+classes, and `quietly` keeps it from printing four fits and eight import messages at once:
 
 ```stata
 . nwclear
 . forvalues s = 1/4 {
-.     quietly {
-.         forvalues w = 1/2 {
-.             import delimited using "school`s'_wave`w'.csv", clear
-.             local n = _N
-.             mkmat v1-v`n', matrix(X`w')
-.             matrix X`w' = X`w' - diag(vecdiag(X`w'))
-.         }
-.         clear
-.         nwset, mat(X1) directed name(school`s'_w1)
-.         nwset, mat(X2) directed name(school`s'_w2)
-.         nwsaom, waves(school`s'_w1 school`s'_w2) outdegree reciprocity transtrip seed(5)
-.         estimates store school`s'
-.     }
+.     quietly nwimport school`s'_wave1.csv, type(matrix) nwappend name(school`s'_w1)
+.     quietly nwimport school`s'_wave2.csv, type(matrix) nwappend name(school`s'_w2)
+.     quietly nwsaom, waves(school`s'_w1 school`s'_w2) outdegree reciprocity transtrip seed(5)
+.     estimates store school`s'
 . }
 ```
 
