@@ -31,15 +31,10 @@ network models, from the Stata command line or from dialog boxes.
 
 ## What's new
 
-**Version 3.53 (9 December 2026).** The latest additions to the core:
+**Version 3.55 (12 December 2026).** The latest additions to the core:
 
-- **Plots of large networks:** `nwplot` is much faster for large networks, in the interactive view about 40 times.
-- **Temporal networks:** statistics of a temporal network in a series of time windows, for the network and for each node (`nwtseries`), and windows in `nwattime, from() to()` ([tutorial 24](tutorials/24-events-time-windows/)).
-- **Speed:** much faster work with many stored networks.
-- **Events and webs:** a timeline plot of relational events (`nwplotevents`) and the bipartite network-level indices of a two-mode web (`nw2level`, after `bipartite`).
-- **Flows and blocks:** [ribbon diagrams](tutorials/06-visualization/) of flows between groups (`nwplot`, in the style of `circlize` and `migest`) and sociomatrices in block colours (`nwplotmatrix`).
-- **Time and layers:** time-respecting paths in temporal networks (`nwtpath`) and multilayer networks (`nwmultiplex`).
-- **Updates:** `nwupdate` finds and installs new releases (from 3.47.0; older installations update once with `nwinstall, all`).
+- **Node borders:** a ring around every node whose colour and width show two more variables (`nwplot, bordercolor() borderwidth()`).
+- **Semi-transparent ties:** dense networks become readable (`nwplot, edgeopacity()`, [tutorial 6](tutorials/06-visualization/)).
 
 <div class="home-figs">
   <figure>

@@ -228,6 +228,8 @@ let sizeLegendState = [];   // [{ label, size_px }] -- fixed list from nwplot.ad
 // embedded NODE_DATA, set by _nwedit_buildinteractivehtml() in nwplot.ado.
 let hasNodeLegend = true;
 let hasEdgeLegend = true;
+let edgeOpacity = 1;         // nwplot, edgeopacity()
+let borderLegend = [];       // nwplot, bordercolor()/borderwidth(): legend entries { label, color, ratio }
 let hasSizeLegend = true;   // independent of hasNodeLegend -- size and color/shape are separate legend dimensions on the real static plot too (see nwplot.ado's own `_nwedit_hassizelegend' comment)
 let selectedNodeId = null;
 
@@ -421,6 +423,12 @@ function currentSizeLegendPx(baseSizePx) {
   return baseSizePx * factor;
 }
 
+// bordercolor()/borderwidth(): a hollow circle with the ring of the entry
+function borderRingWidth(e) { return Math.min(5, Math.max(1.5, 10 * e.ratio)); }
+function borderSwatchSvg(e, scale = 1) {
+  return `<svg width="${24 * scale}" height="${14 * scale}" viewBox="0 0 24 14"><circle cx="12" cy="7" r="4.5" fill="none" stroke="${rgbStringToHex(e.color)}" stroke-width="${borderRingWidth(e)}"/></svg>`;
+}
+
 function getLegendEntries() {
   const nodeEntries = Object.keys(legendState).map(k => ({
     label: legendState[k].label, shape: legendState[k].shape, color: legendState[k].color
@@ -444,7 +452,7 @@ function getLegendEntries() {
 // `resize: both` on #plotLegend.
 function buildPlotLegend() {
   const box = document.getElementById('plotLegend');
-  if (!hasNodeLegend && !hasEdgeLegend && !hasSizeLegend) {
+  if (!hasNodeLegend && !hasEdgeLegend && !hasSizeLegend && !borderLegend.length) {
     box.style.display = 'none';
     return;
   }
@@ -468,6 +476,12 @@ function buildPlotLegend() {
     html += '<div class="plot-legend-section-title">Sizes</div>';
     for (const e of sizeEntries) {
       html += `<div class="plot-legend-row">${sizeSwatchSvg(e.size_px, legendScale)}<span>${escapeHtml(e.label)}</span></div>`;
+    }
+  }
+  if (borderLegend.length) {
+    html += '<div class="plot-legend-section-title">Borders</div>';
+    for (const e of borderLegend) {
+      html += `<div class="plot-legend-row">${borderSwatchSvg(e, legendScale)}<span>${escapeHtml(e.label)}</span></div>`;
     }
   }
   if (hasEdgeLegend && edgeEntries.length) {
@@ -578,7 +592,7 @@ function drawShapeOnCanvas(ctx, shape, colorHex, cx, cy, r) {
 }
 
 function drawLegendOnCanvas(ctx, x, y, w, h, scale) {
-  if (!hasNodeLegend && !hasEdgeLegend && !hasSizeLegend) return;   // box itself is hidden live (see buildPlotLegend); export matches
+  if (!hasNodeLegend && !hasEdgeLegend && !hasSizeLegend && !borderLegend.length) return;   // box itself is hidden live (see buildPlotLegend); export matches
   const { nodeEntries, shapeEntries, edgeEntries, sizeEntries } = getLegendEntries();
   // scale is the fixed PNG export resolution multiplier (2x); legendScale
   // is the live on-screen "resized bigger" factor from applyLegendScale()
@@ -636,6 +650,13 @@ function drawLegendOnCanvas(ctx, x, y, w, h, scale) {
     // 1.350 is the enlargement drawShapeOnCanvas gives pictograms; undo it to get the node's own scale
     drawShapeOnCanvas(ctx, icon || 'circle', '#888', sx, sy, (icon ? r * ICON_SCALE / 1.350 : r) * s);
   }, e => sizeLegendIcon() ? e.size_px * ICON_SCALE : 0);
+  if (borderLegend.length) section('Borders', borderLegend, (e, sx, sy) => {
+    ctx.strokeStyle = rgbStringToHex(e.color);
+    ctx.lineWidth = borderRingWidth(e) * s;
+    ctx.beginPath();
+    ctx.arc(sx, sy, 4.5 * s, 0, 2 * Math.PI);
+    ctx.stroke();
+  });
   if (hasEdgeLegend) section('Edges', edgeEntries, (e, sx, sy) => {
     ctx.strokeStyle = e.color;
     ctx.lineWidth = 2 * s;
@@ -672,6 +693,8 @@ function render(data) {
   hasNodeLegend = !!data.has_node_legend;
   hasEdgeLegend = !!data.has_edge_legend;
   hasSizeLegend = !!data.has_size_legend;
+  borderLegend = data.border_legend || [];
+  edgeOpacity = (data.edge_opacity === undefined) ? 1 : data.edge_opacity;
   const elements = [
     // node/edge visuals (color, shape, size, edge width/style/arrow) are
     // passed straight through from already-resolved values -- the canvas
@@ -687,6 +710,8 @@ function render(data) {
         group_label: n.group_label || n.group, shape_label: n.shape_label || n.shape,
         color: rgbStringToHex(n.color), shape: n.shape, plainShape: n.plain_shape, size: n.size,
         color_group: n.color_group, shape_group: n.shape_group,
+        borderColor: n.border_color ? rgbStringToHex(n.border_color) : '#000000',
+        borderRatio: n.border_ratio || 0,   // width of the ring / size of the node
         baseSize: n.size,   // undisturbed by the size-factor slider, so factor edits stay reversible
         displayLabel: n.label || ''
       },
@@ -719,8 +744,8 @@ function render(data) {
       {
         selector: 'node',
         style: {
-          'width': nodeDrawSize,
-          'height': nodeDrawSize,
+          'width': ele => nodeDrawSize(ele) * (1 + (ele.data('borderRatio') || 0)),
+          'height': ele => nodeDrawSize(ele) * (1 + (ele.data('borderRatio') || 0)),
           'shape': ele => isIcon(ele.data('shape'))
             ? 'rectangle'
             : (STATA_TO_CY_SHAPE[ele.data('shape')] || 'ellipse'),
@@ -729,7 +754,8 @@ function render(data) {
           'background-image': ele => isIcon(ele.data('shape')) ? iconDataUri(ele.data('shape'), ele.data('color')) : 'none',
           'background-width': '100%',
           'background-height': '100%',
-          'border-width': 0,
+          'border-width': ele => nodeDrawSize(ele) * (ele.data('borderRatio') || 0),
+          'border-color': ele => ele.data('borderColor') || '#000000',
           'label': 'data(displayLabel)',
           'font-size': (data.label_font || 8),   // updateLabelFont() sets the size shown
           'color': '#333',
@@ -749,6 +775,7 @@ function render(data) {
         selector: 'edge',
         style: {
           'width': edgeDrawWidth,
+          'opacity': edgeOpacity,
           'line-color': 'data(color)',
           'line-style': ele => STATA_TO_CY_LINESTYLE[ele.data('style')] || 'solid',
           // matches nwplot's own default arcstyle(automatic): reciprocated

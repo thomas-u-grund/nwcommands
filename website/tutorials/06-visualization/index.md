@@ -82,6 +82,58 @@ distinct by default:
 |---|---|
 | ![s2network scheme](plot_scheme2.svg) | ![s3network scheme](plot_scheme3.svg) |
 
+## Node borders: two more variables
+
+`bordercolor()` and `borderwidth()` draw a ring around every node. The ring's colour shows a category,
+its width a number, so that a plot can carry two variables more than `color()`, `size()` and `symbol()`
+do. Here the size of a Florentine family's node is its wealth, the colour of the ring says whether the
+family also has business ties, and the width of the ring is the number of its priorates (seats on the
+civic council):
+
+```stata
+. nwwebuse florentine, nwclear
+
+. nwdegree flobusiness, generate(bizdeg)
+
+. generate business = bizdeg > 0
+
+. label define business 0 "no" 1 "yes"
+
+. label values business business
+
+. nwplot flomarriage, size(wealth) bordercolor(business) borderwidth(priorates) label(_nwnode) scheme(s1network) export("plot_borders.svg") replace
+```
+
+![Florentine marriage network with node rings for business ties and priorates](plot_borders.svg)
+
+The ring lies outside the node, so the filled part keeps its size and ties end at the ring.
+`bordercolor()` takes its colours from `colorpalette()`, and `borderwidth()` sets the thinnest and widest
+ring with `range()`.
+
+## Dense networks: semi-transparent ties
+
+In a dense network the ties run into one another and hide both the structure and whatever lies
+underneath. `edgeopacity()` makes them semi-transparent: the value is the opacity in percent, from 0
+(invisible) to 100 (solid). Where many ties overlap the picture stays dark, so the busy corridors show
+up by themselves. Here are the air routes between large US airports, placed at their coordinates on a map
+of the states, first with solid ties and then with `edgeopacity(12)`:
+
+```stata
+. nwwebuse usair, nwclear
+
+. nwplot usair if Lat < 50 & Lon > -125, nodexy(Lon Lat) basemap(usmap if !inlist(state, "AK", "HI")) arcstyle(straight) nodefactor(.6) scheme(s1network) export("plot_air_solid.png") replace exportopt(width(1400))
+
+. nwplot usair if Lat < 50 & Lon > -125, nodexy(Lon Lat) basemap(usmap if !inlist(state, "AK", "HI")) arcstyle(straight) nodefactor(.6) edgeopacity(12) scheme(s1network) export("plot_air_opacity.png") replace exportopt(width(1400))
+```
+
+| solid ties | `edgeopacity(12)` |
+|---|---|
+| ![US air routes on a map, solid ties](plot_air_solid.png) | ![US air routes on a map, semi-transparent ties](plot_air_opacity.png) |
+
+The ties keep their colours, also those of `edgecolor()`, of signed ties and of `layers()`, and the legend
+keys stay solid. Values between about 10 and 30 suit dense plots; a network with few ties is usually
+clearer with solid ones.
+
 ## Highlighting a path
 
 Combining `nwpath` with `edgecolor()` highlights a specific route through the network — here,

@@ -4,6 +4,17 @@ All notable changes to the nwcommands core package. The format follows [Keep a C
 versions follow [Semantic Versioning](https://semver.org/). The model families have their own packages and changelogs
 (`nwsaom`, `nwergm`, `nwdynam`, `nwrem`, `nwalaam`, `nwsbm`, `nwlsm`).
 
+## [3.55.0] - 2026-12-12
+
+### Added
+
+- `nwplot, edgeopacity(#)`: semi-transparent ties (0 to 100 percent), also in the interactive view and the dialog box (Edges/Arrows tab).
+- `nwplot, bordercolor(varname)` and `borderwidth(varname)`: a ring around every node whose colour shows a category and whose width shows a number, with legend keys, also in the interactive view and the dialog box (Nodes tab). The ring lies outside the node, so the fill keeps its size. Plots without the options are unchanged.
+
+### Fixed
+
+- The `nwplot` dialog box is wider, so that the titles of its tabs can be read, and tall enough for the fields of the "More options" tab.
+
 ## [3.54.0] - 2026-12-11
 
 ### Results that change
