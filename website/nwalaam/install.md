@@ -41,7 +41,7 @@ If you used `nwinstall, everything` above, the model packages are already instal
 Every release is tagged on GitHub and each tag has its own address. For version 1.5.3:
 
 ```stata
-. net install nwalaam, from(https://raw.githubusercontent.com/thomas-u-grund/nwalaam/v1.5.3/) replace
+. net install nwalaam, from(https://raw.githubusercontent.com/thomas-u-grund/nwalaam/v1.6.0/) replace
 ```
 
 Use a tagged release when you want an analysis to be reproducible: you can then say exactly which
@@ -51,7 +51,7 @@ version produced the results.
 
 ```stata
 . nwalaam version
-nwalaam version 1.5.3, 10dec2026
+nwalaam version 1.6.0, 12dec2026
   native plugin           : .../a/alaam_sim_macos.plugin (ships with the package)
   reference               : ALAAMEE (Stivala, Wang and Lomi) and MPNet
   license                 : GNU GPL-3
