@@ -14,7 +14,7 @@ The current version of each package and every release, newest first. Each entry 
 | Package | Current version | Released | Release notes | Package page |
 |---|---|---|---|---|
 | **nwcommands** | 3.55.0 | 12 December 2026 | [all releases of nwcommands](https://github.com/thomas-u-grund/nwcommands/releases) | [nwcommands](../nwcommands/) |
-| **nwsaom** | 1.15.0 | 12 December 2026 | [all releases of nwsaom](https://github.com/thomas-u-grund/nwsaom/releases) | [nwsaom](../nwsaom/) |
+| **nwsaom** | 1.16.0 | 12 December 2026 | [all releases of nwsaom](https://github.com/thomas-u-grund/nwsaom/releases) | [nwsaom](../nwsaom/) |
 | **nwergm** | 1.22.0 | 12 December 2026 | [all releases of nwergm](https://github.com/thomas-u-grund/nwergm/releases) | [nwergm](../nwergm/) |
 | **nwdynam** | 1.14.1 | 12 December 2026 | [all releases of nwdynam](https://github.com/thomas-u-grund/nwdynam/releases) | [nwdynam](../nwdynam/) |
 | **nwrem** | 1.9.4 | 10 December 2026 | [all releases of nwrem](https://github.com/thomas-u-grund/nwrem/releases) | [nwrem](../nwrem/) |
@@ -29,6 +29,12 @@ The current version of each package and every release, newest first. Each entry 
 ### 12 December 2026: nwcommands 3.55.0
 
 **nwcommands 3.55.0** ([release notes](https://github.com/thomas-u-grund/nwcommands/releases/tag/v3.55.0)). New in `nwplot`: `bordercolor()` and `borderwidth()` draw a ring around every node whose colour shows a category and whose width shows a number, and `edgeopacity()` makes the ties semi-transparent. All three work in the interactive view and the dialog box. Plots without the new options are unchanged. Fixed: the `nwplot` dialog box is wide enough to read the titles of its tabs.
+
+<a id="nwsaom-1-16-0"></a>
+
+### 12 December 2026: nwsaom 1.16.0
+
+**nwsaom 1.16.0** ([release notes](https://github.com/thomas-u-grund/nwsaom/releases/tag/v1.16.0)). New: `groups()` together with changing dyadic covariates (`tvdyadcov()`, `tvdyadcovrecip()`, `tvdyadx()`), with structural zeros and ones (Method of Moments) and with a two-mode network; `ml` and `nwsaom bayes` with structural zeros and ones in a directed one-mode network; in `nwsaom multinet` missing ties and composition change with two-mode and non-directed members (Method of Moments), `estat gof` and `estat simulate` after a fit with a two-mode network, and a behavior of the events of a two-mode network. Fixed: missing ties of the one-mode network next to a two-mode network in `nwsaom multinet`. The new combinations need the current native plugin; combinations that remain unavailable stop with a message that says what is covered.
 
 <a id="nwsaom-1-15-0"></a>
 

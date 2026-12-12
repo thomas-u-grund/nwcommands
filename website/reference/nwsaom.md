@@ -34,6 +34,7 @@ What it offers:
 - periods that only gain (or only lose) ties are simulated in that direction only, as RSiena does by default (`noallowonly` switches this off); constraints between two networks in `nwsaom multinet` are detected as in RSiena (`noconstraints` switches this off)
 - several dependent networks with `nwsaom multinet` (also a two-mode network next to a one-mode network and a behavior), the settings model, a continuous behavior, and meta-analysis of several fits
 - covariate effects on every behavior of a model with several behaviors (up to 16 covariates)
+- several groups together with changing dyadic covariates, structural zeros and ones and two-mode networks; structural zeros and ones with maximum likelihood and Bayes; more of `nwsaom multinet` with two-mode networks (missing ties, composition change, goodness of fit, a behavior of the events)
 - postestimation: `estat gof`, `estat score`, `estat timetest`, `estat importance`, `estat simulate`
 
 A first model:
