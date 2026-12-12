@@ -15,14 +15,29 @@ The current version of each package and every release, newest first. Each entry 
 |---|---|---|---|---|
 | **nwcommands** | 3.54.0 | 11 December 2026 | [all releases of nwcommands](https://github.com/thomas-u-grund/nwcommands/releases) | [nwcommands](../nwcommands/) |
 | **nwsaom** | 1.14.0 | 11 December 2026 | [all releases of nwsaom](https://github.com/thomas-u-grund/nwsaom/releases) | [nwsaom](../nwsaom/) |
-| **nwergm** | 1.21.1 | 10 December 2026 | [all releases of nwergm](https://github.com/thomas-u-grund/nwergm/releases) | [nwergm](../nwergm/) |
-| **nwdynam** | 1.13.2 | 10 December 2026 | [all releases of nwdynam](https://github.com/thomas-u-grund/nwdynam/releases) | [nwdynam](../nwdynam/) |
+| **nwergm** | 1.22.0 | 12 December 2026 | [all releases of nwergm](https://github.com/thomas-u-grund/nwergm/releases) | [nwergm](../nwergm/) |
+| **nwdynam** | 1.14.0 | 12 December 2026 | [all releases of nwdynam](https://github.com/thomas-u-grund/nwdynam/releases) | [nwdynam](../nwdynam/) |
 | **nwrem** | 1.9.4 | 10 December 2026 | [all releases of nwrem](https://github.com/thomas-u-grund/nwrem/releases) | [nwrem](../nwrem/) |
-| **nwalaam** | 1.5.3 | 10 December 2026 | [all releases of nwalaam](https://github.com/thomas-u-grund/nwalaam/releases) | [nwalaam](../nwalaam/) |
-| **nwlsm** | 1.3.1 | 10 December 2026 | [all releases of nwlsm](https://github.com/thomas-u-grund/nwlsm/releases) | [nwlsm](../nwlsm/) |
+| **nwalaam** | 1.6.0 | 12 December 2026 | [all releases of nwalaam](https://github.com/thomas-u-grund/nwalaam/releases) | [nwalaam](../nwalaam/) |
+| **nwlsm** | 1.3.2 | 12 December 2026 | [all releases of nwlsm](https://github.com/thomas-u-grund/nwlsm/releases) | [nwlsm](../nwlsm/) |
 | **nwsbm** | 1.4.1 | 10 December 2026 | [all releases of nwsbm](https://github.com/thomas-u-grund/nwsbm/releases) | [nwsbm](../nwsbm/) |
 
 ## All releases
+
+<a id="nwergm-1-22-0"></a>
+<a id="nwdynam-1-14-0"></a>
+<a id="nwalaam-1-6-0"></a>
+<a id="nwlsm-1-3-2"></a>
+
+### 12 December 2026: nwergm 1.22.0, nwdynam 1.14.0, nwalaam 1.6.0 and nwlsm 1.3.2
+
+**nwergm 1.22.0** ([release notes](https://github.com/thomas-u-grund/nwergm/releases/tag/v1.22.0)). New: a term can be given more than once, each time with its own variables and suboptions, as in ergm: `nodematch(gender, diff) nodematch(office)`, `nodefactor(office, levels(1)) nodefactor(practice, levels(2))`, `nodecov(age) nodecov(seniority)`, `gwesp(.3) gwesp(.8)`. The terms with a fixed decay take several decays in one option, `gwesp(.3 .8)`. Calls that give each term once are unchanged.
+
+**nwdynam 1.14.0** ([release notes](https://github.com/thomas-u-grund/nwdynam/releases/tag/v1.14.0)). New: `same()`, `diff()`, `sim()`, `alter()`, `ego()` and `tertius()` take a list of variables, each its own effect with its own coefficient (`alter_gender`, `alter_status`), as goldfish repeats an effect with another variable: `nwdynam net, inertia alter(gender status) same(country field)`. Calls with one variable per option are unchanged. The Linux and Windows plugins are rebuilt for it.
+
+**nwalaam 1.6.0** ([release notes](https://github.com/thomas-u-grund/nwalaam/releases/tag/v1.6.0)). New: every term of `effects()` that takes a variable, a setting network or a distance matrix accepts a list: `ego(a b)` equals `ego(a) ego(b)`. Before, `ego(a b)` stopped with the message "covariate ab is not a numeric variable".
+
+**nwlsm 1.3.2** ([release notes](https://github.com/thomas-u-grund/nwlsm/releases/tag/v1.3.2)). Help, manual and dialog state that `dyadcov()` takes a list of matrices (also for directed networks), `edgecov()` a list of networks and matrices and `attrcov()` pairs of a variable and a matrix. Wording only.
 
 <a id="nwcommands-3-54-0"></a>
 

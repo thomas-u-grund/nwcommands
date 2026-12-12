@@ -64,8 +64,8 @@ from the dataset of the actors (`nwload ..., xvars`). Changes of an attribute ov
 | `indeg`, `outdeg` | `indeg`, `outdeg` (both sub-models) |
 | `trans`, `cycle`, `commonSender`, `commonReceiver`, `four` | `trans`, `cycle`, `commonsender`, `commonreceiver`, `four` |
 | `nodeTrans` | `nodetrans` |
-| `same(attr)`, `diff(attr)`, `sim(attr)` | `same(var)`, `diff(var)`, `sim(var)` |
-| `ego(attr)` (rate), `alter(attr)` (choice) | `ego(var)`, `alter(var)` |
+| `same(attr)`, `diff(attr)`, `sim(attr)`; the same effect repeated with other attributes | `same(var)`, `diff(var)`, `sim(var)`; a list of variables, one coefficient each |
+| `ego(attr)` (rate), `alter(attr)` (choice); repeated with other attributes | `ego(var)`, `alter(var)`; lists as above |
 | `egoAlterInt(attr)` | `egoalterint(var1 var2)` |
 | `tertius(attr)` | `tertius(var)` |
 | `tie(network)` (also a network that changes over time; `weighted`, `window`, `ignoreRep`) | `tie(netname)`; through another network `netterms(tie(netname) ...)` with the options `window(#)`, `weighted`, `ignorerep` |
