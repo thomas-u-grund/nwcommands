@@ -162,7 +162,7 @@ Overall maximum convergence ratio:  0.082
   centred, so the coefficient of `outdegree` changes a little when covariates are added, but the covariate coefficients
   do not.
 
-(Delinquency can also be modeled as a *behavior* that changes with the network, as in
+(With several behaviors, covariate effects are given inside each behavior's effect list (`from:var`); see `help nwsaom`. Delinquency can also be modeled as a *behavior* that changes with the network, as in
 [Tutorial 4](../tutorial-4-selection-influence/). Use `tvcov()` when you want to treat it as given from outside, or
 when the variable is not something that the network can influence.)
 

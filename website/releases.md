@@ -14,7 +14,7 @@ The current version of each package and every release, newest first. Each entry 
 | Package | Current version | Released | Release notes | Package page |
 |---|---|---|---|---|
 | **nwcommands** | 3.54.0 | 11 December 2026 | [all releases of nwcommands](https://github.com/thomas-u-grund/nwcommands/releases) | [nwcommands](../nwcommands/) |
-| **nwsaom** | 1.14.0 | 11 December 2026 | [all releases of nwsaom](https://github.com/thomas-u-grund/nwsaom/releases) | [nwsaom](../nwsaom/) |
+| **nwsaom** | 1.15.0 | 12 December 2026 | [all releases of nwsaom](https://github.com/thomas-u-grund/nwsaom/releases) | [nwsaom](../nwsaom/) |
 | **nwergm** | 1.22.0 | 12 December 2026 | [all releases of nwergm](https://github.com/thomas-u-grund/nwergm/releases) | [nwergm](../nwergm/) |
 | **nwdynam** | 1.14.1 | 12 December 2026 | [all releases of nwdynam](https://github.com/thomas-u-grund/nwdynam/releases) | [nwdynam](../nwdynam/) |
 | **nwrem** | 1.9.4 | 10 December 2026 | [all releases of nwrem](https://github.com/thomas-u-grund/nwrem/releases) | [nwrem](../nwrem/) |
@@ -23,6 +23,12 @@ The current version of each package and every release, newest first. Each entry 
 | **nwsbm** | 1.4.1 | 10 December 2026 | [all releases of nwsbm](https://github.com/thomas-u-grund/nwsbm/releases) | [nwsbm](../nwsbm/) |
 
 ## All releases
+
+<a id="nwsaom-1-15-0"></a>
+
+### 12 December 2026: nwsaom 1.15.0
+
+**nwsaom 1.15.0** ([release notes](https://github.com/thomas-u-grund/nwsaom/releases/tag/v1.15.0)). New: in a model with several behaviors, every behavior takes its own covariate effects in its effect list (`from:sex`, `avxalt:age`, `avsamexalt:`, `totxalt:`, `totsamexalt:` and the other behavior-by-covariate families), for example `behavior(a1 a2 a3 : linear avalt from:sex | s1 s2 s3 : linear avalt from:sex avxalt:age)`; up to 16 covariates instead of 8 (needs the new native plugin). Estimates agree with RSiena 1.6.14. The options `behfrom()`, `behx()` and the others still mean the first behavior.
 
 <a id="nwdynam-1-14-1"></a>
 
