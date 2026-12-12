@@ -118,6 +118,21 @@ Drag nodes or edit the legend in the browser and save both CSV files. Then this 
 nwplot flomarriage, nodexy(x y) importcoords("nodes.csv")
 > edgeimport("edges.csv") color(wealth)
 ```
+*Node borders.* `bordercolor()` and `borderwidth()` draw a ring around every node, so that two more variables can be shown besides `color()`, `size()` and `symbol()`. The ring lies outside the node: the filled part keeps its size, and ties and arrowheads end at the ring.
+
+`bordercolor(varname)` gives every value of a categorical variable (numeric or string, at most 20 values) its own ring colour. Suboptions: `colorpalette(colorlist)` sets the colours (RGB colours are written *r,g,b*); `width(#)` sets the width of the rings, default 0.5; `legendoff` leaves out the legend keys.
+
+`borderwidth(varname)` makes the ring wider the larger the value of a numeric variable is. The smallest and the largest value get the two ends of `range(# #)`, default 0.25 and 1.5, and the values between them are drawn in eight equal steps. Suboptions: `range(# #)`; `color(colorstyle)` sets the colour of the rings when `bordercolor()` is not given (default gs5); `legendoff`.
+
+Widths are in the units of marker sizes and are multiplied by `nodefactor()`. A node with a missing value in either variable has no ring in `borderwidth()`; with `bordercolor()` alone it has none either, and with both it has a ring in gs5 when only the colour is missing. The two options cannot be combined with the suboptions `mlcolor()` and `mlwidth()` of `color()`, `size()` and `symbol()`, nor with `layout(chord, ribbons)`. The `interactive` view shows the rings.
+
+```stata
+. nwwebuse florentine, nwclear
+. nwplot flomarriage, color(seat) size(wealth) bordercolor(seat) borderwidth(priorates)
+```
+
+*Semi-transparent ties.* `edgeopacity(#)` sets the opacity of all ties and arrowheads in percent, from 0 (invisible) to 100 (solid). The ties keep their colours, also those of `edgecolor()`, of signed ties and of `layers()`, and the legend keys stay solid. Every tie is drawn once, so only the places where ties cross or coincide, and the shaft under an arrowhead, are darker. It also works in the `interactive` view, and cannot be combined with `layout(chord, ribbons)`. See [Tutorial 6](../tutorials/06-visualization/).
+
 *Pictograms.* The shape drop-downs of the interactive view also offer pictograms: people (person, woman, man, child, senior, couple, family, group), places and organisations (house, building, factory, school, hospital, bank, church, shop), work and communication (briefcase, laptop, phone, envelope, document, book, chat), transport and symbols (car, airplane, flag, star, heart, shield, lightbulb) and nature (tree, paw, fish). None is assigned automatically. A pictogram takes the color of its group and follows `size()` and the node size slider; it is drawn somewhat larger than an ordinary shape. When `color()` and `symbol()` group the nodes differently, shapes and pictograms have rows of their own; with a single color group each of these rows has its own color picker. For example, choose *man* and *woman* in the page written by
 
 ```stata
@@ -390,4 +405,4 @@ A short exercise in the browser introduces the idea before the command (about fi
 
 ---
 
-*nwcommands version 3.53.1, 10 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.55.0, 12 December 2026* ([check your installed version](nwversion))

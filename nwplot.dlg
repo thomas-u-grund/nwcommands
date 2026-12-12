@@ -3,7 +3,9 @@ VERSION 10
 
 SYNCHRONOUS_ONLY
 INCLUDE _std_wide
-DEFINE _dlght   300
+DEFINE _dlght   340
+// eleven tabs: the standard width of 600 cuts off their titles
+DEFINE _dlgwd   900
 INCLUDE header
 
 HELP hlp1, view("help nwplot")
@@ -113,6 +115,20 @@ BEGIN
   TEXT    tx_auto	55	180	100	., label("Automatic sizes:")
   COMBOBOX cb_auto	160	180	100	., dropdownlist contents(autosizelist)
   TEXT    tx_autonote	55	205	360	., label("Shrinks nodes, ties, arrows and labels above 50 nodes (layouts stress, arc, chord, hive: on by default).")
+  TEXT    tx_bcolor	20	232	90	., label("Border color:")
+  VARNAME vr_bcolor	115	232	100	., label("BorderColorVar")
+  TEXT    tx_bpal	225	232	50	., label("Palette:")
+  EDIT    ed_bpal	280	232	90	., nomemory
+  TEXT    tx_bwid	380	232	40	., label("Width:")
+  EDIT    ed_bwid	425	232	40	., nomemory
+  CHECKBOX cx_bclegend	115	255	200	., label("No legend for border color")
+  TEXT    tx_bwidth	20	282	90	., label("Border width:")
+  VARNAME vr_bwidth	115	282	100	., label("BorderWidthVar")
+  TEXT    tx_brange	225	282	50	., label("Range:")
+  EDIT    ed_brange	280	282	90	., nomemory
+  TEXT    tx_brcol	380	282	40	., label("Color:")
+  EDIT    ed_brcol	425	282	60	., nomemory
+  CHECKBOX cx_bwlegend	115	305	200	., label("No legend for border width")
 END
 
 DIALOG edges, tabtitle("Edges/Arrows")
@@ -133,6 +149,8 @@ BEGIN
   TEXT    tx_factor2 135 95 5	., label(".") 		
   CHECKBOX cx_sizeraw 190 95 105 ., label("Raw edge sizes")
   SPINNER sp_dig2 140 95 35 ., label("dig2") default(0) nomemory
+  TEXT    tx_opacity 300 95 75	., label("Opacity (%):")
+  EDIT    ed_opacity 380 95 40 ., nomemory
   GROUPBOX gb_arc 10 140 200 130, label("Style")
   GROUPBOX gb_arrow 230 140 200 130, label("Arrows")
   
@@ -558,10 +576,15 @@ BEGIN
 		put " " /program nodes_outputSize
 		put " " /program nodes_outputFactor
 		put " " /program nodes_outputAuto
+		put " " /program nodes_outputBorderColor
+		put " " /program nodes_outputBorderWidth
 		put " " /program edges_outputColor
 		put " " /program edges_outputSize
 		put " " /program edges_outputFactor
 		put " " /program edges_outputStyle
+		if edges.ed_opacity {
+			put " edgeopacity(" edges.ed_opacity ")"
+		}
 		put " " /program edges_outputArrow
 		put " " /program interactive_output
 		put " " /program more_output
@@ -693,6 +716,44 @@ BEGIN
 		if lopt.cx_nogl {
 			put " nogrouplabels"
 		}
+	}
+END
+
+PROGRAM nodes_outputBorderColor
+BEGIN
+	if nodes.vr_bcolor {
+		put " bordercolor("
+		put nodes.vr_bcolor
+		put ","
+		if nodes.ed_bpal {
+			put " colorpalette(" nodes.ed_bpal ")"
+		}
+		if nodes.ed_bwid {
+			put " width(" nodes.ed_bwid ")"
+		}
+		if nodes.cx_bclegend {
+			put " legendoff"
+		}
+		put ")"
+	}
+END
+
+PROGRAM nodes_outputBorderWidth
+BEGIN
+	if nodes.vr_bwidth {
+		put " borderwidth("
+		put nodes.vr_bwidth
+		put ","
+		if nodes.ed_brange {
+			put " range(" nodes.ed_brange ")"
+		}
+		if nodes.ed_brcol {
+			put " color(" nodes.ed_brcol ")"
+		}
+		if nodes.cx_bwlegend {
+			put " legendoff"
+		}
+		put ")"
 	}
 END
 

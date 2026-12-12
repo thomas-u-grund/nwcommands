@@ -17,6 +17,19 @@ nwplot glasgow1, color(smoke1) symbol(sport1) size(alcohol1) scheme(s1network) e
 nwplot glasgow1, color(smoke1) symbol(sport1) size(alcohol1) scheme(s2network) export("plot_scheme2.svg") replace
 nwplot glasgow1, color(smoke1) symbol(sport1) size(alcohol1) scheme(s3network) export("plot_scheme3.svg") replace
 
+* Node borders: ring colour and ring width show two more variables
+nwwebuse florentine, nwclear
+nwdegree flobusiness, generate(bizdeg)
+generate business = bizdeg > 0
+label define business 0 "no" 1 "yes"
+label values business business
+nwplot flomarriage, size(wealth) bordercolor(business) borderwidth(priorates) label(_nwnode) scheme(s1network) export("plot_borders.svg") replace
+
+* Dense networks: semi-transparent ties (the airports of Alaska and Hawaii are left out)
+nwwebuse usair, nwclear
+nwplot usair if Lat < 50 & Lon > -125, nodexy(Lon Lat) basemap(usmap if !inlist(state, "AK", "HI")) arcstyle(straight) nodefactor(.6) scheme(s1network) export("plot_air_solid.png") replace exportopt(width(1400))
+nwplot usair if Lat < 50 & Lon > -125, nodexy(Lon Lat) basemap(usmap if !inlist(state, "AK", "HI")) arcstyle(straight) nodefactor(.6) edgeopacity(12) scheme(s1network) export("plot_air_opacity.png") replace exportopt(width(1400))
+
 * Highlight a shortest path between two nodes
 nwwebuse florentine, nwclear
 nwpath flomarriage, ego(medici) alter(peruzzi) generate(sp)

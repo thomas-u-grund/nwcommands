@@ -20,7 +20,7 @@ program nwplot, rclass
 	}
 	local 0_original = `"`0'"'
 	local layout = ""
-	syntax [anything(name=netname)][if/] [in/], [ ignorelgc lab  labelopt(string) _layoutfunction(string) arrows edgesize(string) EDGESIZERAW ASPECTratio(string) components(string) arcstyle(string) arcbend(string) arcsplines(integer 10) BUNDLEopt(string) nodexy(varlist numeric min=2 max=2) edgeforeground(string) GENerate(string) colorpalette(string) edgecolorpalette(string) edgepatternpalette(string) symbolpalette(string) lineopt(string) scatteropt(string) legendopt(string) size(string) color(string) symbol(string) edgecolor(string) label(varname) nodefactor(string) sizebin(string) edgefactor(string) arrowfactor(string) arrowgap(string) arrowbarbfactor(string) layout(string) iterations(integer 1000) scheme(string) EXPORT(string) replace EXPORTOPT(string) interactive PICTOgrams(string) IMPORTCOORDS(string) EDGEIMPORT(string) movieexport(string) fname(string) NOOpen force binary nosign NOFast BASEmap(string asis) selfloops LAYers(string) * ]
+	syntax [anything(name=netname)][if/] [in/], [ ignorelgc lab  labelopt(string) _layoutfunction(string) arrows edgesize(string) EDGESIZERAW ASPECTratio(string) components(string) arcstyle(string) arcbend(string) arcsplines(integer 10) BUNDLEopt(string) nodexy(varlist numeric min=2 max=2) edgeforeground(string) GENerate(string) colorpalette(string) edgecolorpalette(string) edgepatternpalette(string) symbolpalette(string) lineopt(string) scatteropt(string) legendopt(string) size(string) color(string) symbol(string) edgecolor(string) label(varname) nodefactor(string) sizebin(string) edgefactor(string) arrowfactor(string) arrowgap(string) arrowbarbfactor(string) layout(string) iterations(integer 1000) scheme(string) EXPORT(string) replace EXPORTOPT(string) interactive PICTOgrams(string) IMPORTCOORDS(string) EDGEIMPORT(string) movieexport(string) fname(string) NOOpen force binary nosign NOFast BASEmap(string asis) selfloops LAYers(string) BORDERColor(string) BORDERWidth(string) EDGEOPacity(string) * ]
 	// interactive/importcoords()/edgeimport() must ALSO be declared here
 	// (not just in the real parse at line ~449) even though this parse is
 	// otherwise a throwaway used only to extract layout() for re-parsing
@@ -84,7 +84,7 @@ program nwplot, rclass
 	}
 	
 	local 0 = `"`0_original'"'
-	syntax [anything(name=netname)][if/] [in/], [ lab  labelopt(string) _layoutfunction(string) arrows edgesize(string) EDGESIZERAW ASPECTratio(string) components(string) arcstyle(string) arcbend(string) arcsplines(integer 10) BUNDLEopt(string) nodexy(varlist numeric min=2 max=2) edgeforeground(string) GENerate(string) colorpalette(string) edgecolorpalette(string) edgepatternpalette(string) symbolpalette(string) lineopt(string) scatteropt(string) legendopt(string) size(string) color(string) symbol(string) edgecolor(string) label(varname) nodefactor(string) sizebin(string) edgefactor(string) arrowfactor(string) arrowgap(string) arrowbarbfactor(string) layout(string) iterations(integer -1) scheme(string) EXPORT(string) replace EXPORTOPT(string) interactive PICTOgrams(string) IMPORTCOORDS(string) EDGEIMPORT(string) movieexport(string) fname(string) NOOpen force binary nosign NOFast BASEmap(string asis) selfloops LAYers(string) * ]
+	syntax [anything(name=netname)][if/] [in/], [ lab  labelopt(string) _layoutfunction(string) arrows edgesize(string) EDGESIZERAW ASPECTratio(string) components(string) arcstyle(string) arcbend(string) arcsplines(integer 10) BUNDLEopt(string) nodexy(varlist numeric min=2 max=2) edgeforeground(string) GENerate(string) colorpalette(string) edgecolorpalette(string) edgepatternpalette(string) symbolpalette(string) lineopt(string) scatteropt(string) legendopt(string) size(string) color(string) symbol(string) edgecolor(string) label(varname) nodefactor(string) sizebin(string) edgefactor(string) arrowfactor(string) arrowgap(string) arrowbarbfactor(string) layout(string) iterations(integer -1) scheme(string) EXPORT(string) replace EXPORTOPT(string) interactive PICTOgrams(string) IMPORTCOORDS(string) EDGEIMPORT(string) movieexport(string) fname(string) NOOpen force binary nosign NOFast BASEmap(string asis) selfloops LAYers(string) BORDERColor(string) BORDERWidth(string) EDGEOPacity(string) * ]
 	// iterations() given to nwplot itself; layout(..., iterations()) takes precedence, the default is 1000
 	local __nwp_top_iter = `iterations'
 	// selfloops: _nwsyntax overwrites the macro of that name, so keep the choice under another name
@@ -104,6 +104,19 @@ program nwplot, rclass
 	if "`__nwp_loops'" != "" & "`interactive'" != "" {
 		di "{err}{p 0 0 2}option {bf:selfloops} cannot be combined with option {bf:interactive}: the interactive view draws no self-loops.{p_end}"
 		exit 198
+	}
+
+	// edgeopacity(#): opacity of the ties in percent. Every tie is then drawn once, so that the value is what
+	// is seen; the faster drawing of large networks, which overlaps lines in the arrowheads, is not used
+	local __nwp_eop ""
+	if `"`edgeopacity'"' != "" {
+		capture confirm number `edgeopacity'
+		if !_rc capture assert `edgeopacity' >= 0 & `edgeopacity' <= 100
+		if _rc {
+			di "{err}{p 0 0 2}{bf:edgeopacity()} needs a number from 0 (invisible) to 100 (solid).{p_end}"
+			exit 198
+		}
+		local __nwp_eop = round(`edgeopacity')
 	}
 
 	// syntax names the macro of an option noXXX XXX
@@ -367,6 +380,8 @@ program nwplot, rclass
 	if "`nodefactor'" == "" {
 		local nodefactor = 1
 	}
+	// bordercolor() / borderwidth(): the rings scale with nodefactor()
+	local __nwp_bscale = `nodefactor'
 	local nodefactor = `nodefactor' / 50
 	/*if `nodes' > 20 {
 		local nodefactor = `nodefactor' / 1.5
@@ -643,6 +658,14 @@ program nwplot, rclass
 	}
 	// layout(chord, ribbons): its own picture
 	if "`__nwr_ribbons'" != "" {
+		if "`__nwp_eop'" != "" {
+			di "{err}{p 0 0 2}{bf:edgeopacity()} cannot be combined with layout(chord, ribbons); use its suboption {bf:ribbonalpha()}.{p_end}"
+			exit 198
+		}
+		if `"`bordercolor'`borderwidth'"' != "" {
+			di "{err}{p 0 0 2}{bf:bordercolor()} and {bf:borderwidth()} cannot be combined with layout(chord, ribbons), which draws no node markers.{p_end}"
+			exit 198
+		}
 		local __nwr_more ""
 		if "`label'" != "" local __nwr_more `"`__nwr_more' label(`label')"'
 		if "`layout_sort'" != "" local __nwr_more `"`__nwr_more' sort(`layout_sort')"'
@@ -977,6 +1000,39 @@ program nwplot, rclass
 	}
 	else {
 		local sizekeys = ""
+	}
+	
+	// bordercolor() / borderwidth(): a ring around every node, coloured and/or sized by a variable
+	local __nwp_nb 0
+	local __nwp_bncol 0
+	local __nwp_bnw 0
+	local __nwp_bclg 0
+	local __nwp_bwlg 0
+	if `"`bordercolor'`borderwidth'"' != "" {
+		if `"`mlcolor_color'`mlcolor_symbol'`mlwidth_color'`mlwidth_symbol'"' != "" | `"`mlcolor_size'`mlwidth_size'"' != "" {
+			di "{err}{p 0 0 2}{bf:bordercolor()} and {bf:borderwidth()} cannot be combined with the suboptions {bf:mlcolor()} and {bf:mlwidth()}; use {bf:borderwidth(}{it:var}{bf:, color())} or {bf:bordercolor(}{it:var}{bf:, width())}.{p_end}"
+			exit 198
+		}
+		if !`__nwp_nfgiven' local __nwp_bscale = `__nwp_bscale' * `__nwp_autof'
+		_nwp_border, bordercolor(`bordercolor') borderwidth(`borderwidth') nodes(`nodes') scale(`__nwp_bscale')
+		local __nwp_nb = r(n)
+		forvalues __nwp_b = 1/`__nwp_nb' {
+			local __nwp_bcol`__nwp_b' `"`r(color`__nwp_b')'"'
+			local __nwp_bwid`__nwp_b' = r(width`__nwp_b')
+		}
+		local __nwp_bncol = r(ncol)
+		forvalues __nwp_b = 1/`__nwp_bncol' {
+			local __nwp_bcname`__nwp_b' `"`r(cname`__nwp_b')'"'
+			local __nwp_bclab`__nwp_b' `"`r(clab`__nwp_b')'"'
+		}
+		local __nwp_bnw = r(nw)
+		forvalues __nwp_b = 1/`__nwp_bnw' {
+			local __nwp_bwkey`__nwp_b' = r(wkey`__nwp_b')
+			local __nwp_bwlab`__nwp_b' `"`r(wlab`__nwp_b')'"'
+		}
+		local __nwp_bwcol `"`r(wcolor)'"'
+		local __nwp_bclg = cond(r(clegendoff) == 1, 0, `__nwp_bncol')
+		local __nwp_bwlg = cond(r(wlegendoff) == 1, 0, `__nwp_bnw')
 	}
 	
 	restore
@@ -1711,14 +1767,20 @@ program nwplot, rclass
 	
 	// Obtain tie coordinates
 	if `__nwp_nlayers' > 0 | "`__nwp_loops'" != "" mata: __nwplot_Coord0 = __nwplot_Coord
-	mata: __nwplot_TC = getTieCoordinates(__nwplot_Coord,__nwplot_nsize,NumElist(__nwplot_plotmat), __nwplot_edgecolormat, __nwplot_edgesizemat, `nodefactor', `=cond(`__nwp_nlayers' > 0, `__nwp_da0', `doarrows')', `arrowgap')
+	// borders: ties and arrowheads end at the outer edge of the ring
+	local __nwp_gapsize "__nwplot_nsize"
+	if `__nwp_nb' > 0 {
+		mata: __nwplot_nsizeB = __nwplot_nsize :+ __nwplot_bw :/ `nodefactor'
+		local __nwp_gapsize "__nwplot_nsizeB"
+	}
+	mata: __nwplot_TC = getTieCoordinates(__nwplot_Coord,`__nwp_gapsize',NumElist(__nwplot_plotmat), __nwplot_edgecolormat, __nwplot_edgesizemat, `nodefactor', `=cond(`__nwp_nlayers' > 0, `__nwp_da0', `doarrows')', `arrowgap')
 	// layers(): the ties of the other networks, on the same node coordinates (getTieCoordinates() rescales its Coord argument)
 	forvalues __nwp_k = 1/`__nwp_nlayers' {
 		// the width of a tie follows its own value when the first network's widths follow the tie values; otherwise the plain width
 		if `__nwp_autoes' mata: __nwplot_Le = editmissing(__nwplot_layer`__nwp_k', 1)
 		else mata: __nwplot_Le = J(`nodes', `nodes', 1)
 		mata: __nwplot_Lc = __nwplot_Coord0
-		mata: __nwplot_TC = __nwplot_TC \ getTieCoordinates(__nwplot_Lc, __nwplot_nsize, NumElist(__nwplot_layer`__nwp_k'), J(`nodes', `nodes', `__nwp_k' + 1), __nwplot_Le, `nodefactor', ("`__nwp_ldir_`__nwp_k''" == "true"), `arrowgap')
+		mata: __nwplot_TC = __nwplot_TC \ getTieCoordinates(__nwplot_Lc, `__nwp_gapsize', NumElist(__nwplot_layer`__nwp_k'), J(`nodes', `nodes', `__nwp_k' + 1), __nwplot_Le, `nodefactor', ("`__nwp_ldir_`__nwp_k''" == "true"), `arrowgap')
 	}
 	if `__nwp_nlayers' > 0 capture mata: mata drop __nwplot_Lc __nwplot_Le __nwplot_layer*
 	if `__nwp_bundle' {
@@ -1848,6 +1910,12 @@ program nwplot, rclass
 	forvalues __nwp_k = 1/`__nwp_nlayers' {
 		if "`__nwp_ldir_`__nwp_k''" != "true" qui replace __nwp_drawonce = (sx < ex) | (sx == ex & sy <= ey) if edgecolor == `__nwp_k' + 1
 	}
+	// edgeopacity(): the second layer draws the last segment of each tie, so the first leaves it out, and an
+	// undirected tie, which is in the list from both ends, is drawn once
+	if "`__nwp_eop'" != "" & !`__nwp_bundle' {
+		if "`__nwp_geom'" == "" local __nwp_l1if " & arrow == 0"
+		if "`directed'" != "true" & `__nwp_nlayers' == 0 qui replace __nwp_drawonce = (sx < ex) | (sx == ex & sy <= ey)
+	}
 	
 	if "`__nwp_geom'" != "" {
 		// arc diagram, chord diagram, hive plot: ties as curves (a tie of an undirected network once)
@@ -1879,7 +1947,7 @@ program nwplot, rclass
 	// selfloops: a loop at every node with a tie to itself, as a polygon of short segments (straight, drawn like any tie:
 	// width, colour, pattern by the value; an arrowhead on the last segment of a directed loop)
 	if "`__nwp_loops'" != "" {
-		mata: __nwplot_LP = nwp_loops(__nwplot_plotmat, __nwplot_Coord0, __nwplot_nsize, __nwplot_edgecolormat, __nwplot_edgesizemat, `nodefactor', `doarrows', `arrowgap', ("`edgecolor'" == "" ? 0 : 1), 24)
+		mata: __nwplot_LP = nwp_loops(__nwplot_plotmat, __nwplot_Coord0, `__nwp_gapsize', __nwplot_edgecolormat, __nwplot_edgesizemat, `nodefactor', `doarrows', `arrowgap', ("`edgecolor'" == "" ? 0 : 1), 24)
 		mata: st_numscalar("r(nloop)", rows(__nwplot_LP))
 		if r(nloop) > 0 {
 			local __nwp_n0 = _N
@@ -1929,6 +1997,12 @@ program nwplot, rclass
 	mata: st_store((1::rows(__nwplot_nsize)),("nsize"), __nwplot_nsize[.,.])
 	mata: st_store((1::rows(__nwplot_ncolor)),("ncolor"), __nwplot_ncolor[.,.])
 	mata: st_store((1::rows(__nwplot_ncolor)),("nsymbol"), __nwplot_nsymbol[.,.])
+	if `__nwp_nb' > 0 {
+		qui gen int __nwp_bc = .
+		qui gen double __nwp_bw = .
+		mata: st_store((1::rows(__nwplot_bclass)), ("__nwp_bc", "__nwp_bw"), (__nwplot_bclass, __nwplot_bw))
+		capture mata: mata drop __nwplot_bclass __nwplot_bw __nwplot_nsizeB
+	}
 	// hive plot: thin the labels of crowded axes (layout(hive, alllabels) keeps them all)
 	if "`layout'" == "hive" & "`label'" != "" & "`layout_alllabels'" == "" mata: __nwplot_nlabel = nwp_hivethin(__nwplot_Coord, __nwplot_nlabel)
 	// chord diagram: the labels stand outside the circle (clock position by the angle of the node), the viewport leaves room for them
@@ -2277,6 +2351,52 @@ program nwplot, rclass
 			}
 		}
 
+		// borders: the colours of the ring classes as the browser needs them, and the legend entries
+		local _nwedit_nodefactor_b = `nodefactor'
+		local _nwedit_edgeopacity "`__nwp_eop'"
+		local _nwedit_bl_n 0
+		if `__nwp_nb' > 0 {
+			// every distinct colour once: _nwedit_resolvecolorstylebatch records a colour only where it changes
+			local _nwedit_bnames ""
+			forvalues __nwp_b = 1/`__nwp_nb' {
+				local _nwedit_bnames `"`_nwedit_bnames' "`__nwp_bcol`__nwp_b''" "'
+			}
+			forvalues __nwp_b = 1/`__nwp_bncol' {
+				local _nwedit_bnames `"`_nwedit_bnames' "`__nwp_bcname`__nwp_b''" "'
+			}
+			local _nwedit_bnames `"`_nwedit_bnames' "`__nwp_bwcol'" "'
+			local _nwedit_buniq : list uniq _nwedit_bnames
+			local _nwedit_bn 0
+			local _nwedit_bplots ""
+			foreach __nwp_c of local _nwedit_buniq {
+				local _nwedit_bn = `_nwedit_bn' + 1
+				local _nwedit_bplots `"`_nwedit_bplots' (scatter _nwedit_y _nwedit_x if _n==`_nwedit_bn', mcolor("`__nwp_c'") msymbol(O) msize(large))"'
+			}
+			_nwedit_resolvecolorstylebatch, n(`_nwedit_bn') scheme(`scheme') plots(`"`_nwedit_bplots'"')
+			forvalues __nwp_b = 1/`__nwp_nb' {
+				local __nwp_p : list posof "`__nwp_bcol`__nwp_b''" in _nwedit_buniq
+				local _nwedit_bcolor_`__nwp_b' "`_nwedit_batchrgb`__nwp_p''"
+			}
+			forvalues __nwp_b = 1/`__nwp_bncol' {
+				local __nwp_p : list posof "`__nwp_bcname`__nwp_b''" in _nwedit_buniq
+				local _nwedit_bcrgb`__nwp_b' "`_nwedit_batchrgb`__nwp_p''"
+			}
+			local __nwp_p : list posof "`__nwp_bwcol'" in _nwedit_buniq
+			local _nwedit_bwrgb "`_nwedit_batchrgb`__nwp_p''"
+			forvalues __nwp_b = 1/`__nwp_bclg' {
+				local _nwedit_bl_n = `_nwedit_bl_n' + 1
+				local _nwedit_bl_label_`_nwedit_bl_n' `"`__nwp_bclab`__nwp_b''"'
+				local _nwedit_bl_color_`_nwedit_bl_n' "`_nwedit_bcrgb`__nwp_b''"
+				local _nwedit_bl_ratio_`_nwedit_bl_n' 0.2
+			}
+			forvalues __nwp_b = 1/`__nwp_bwlg' {
+				local _nwedit_bl_n = `_nwedit_bl_n' + 1
+				local _nwedit_bl_label_`_nwedit_bl_n' `"`__nwp_bwlab`__nwp_b''"'
+				local _nwedit_bl_color_`_nwedit_bl_n' "`_nwedit_bwrgb'"
+				local _nwedit_bl_ratio_`_nwedit_bl_n' = `__nwp_bwkey`__nwp_b'' / 3.2 / `__nwp_bscale'
+			}
+		}
+
 		if `"`_nwedit_cmd_net'"' == "" local _nwedit_cmd_net "`netname'"
 		mata: _nwedit_buildinteractivehtml("`_nwedit_template'", "`_nwedit_vendorjs'", "`_nwedit_out'", `nodes', `_nwedit_ties', `doarrows', `nodefactor_html', `_nwedit_isdirected', `_nwedit_hasnodelegend', `_nwedit_hasedgelegend', `_nwedit_hassizelegend', `_nwedit_sizelegend_n')
 
@@ -2325,7 +2445,7 @@ program nwplot, rclass
 	local sizekeys_num : word count `sizekeys'
 	local edgesizekeys_num : word count `edgesizekeys'
 	local edgecolorkeys_num : word count `edgecolorkeys'
-	local columns = max(`symbolkeys_num', `colorkeys_num', `sizekeys_num', `edgesizekeys_num', `edgecolorkeys_num')
+	local columns = max(`symbolkeys_num', `colorkeys_num', `sizekeys_num', `edgesizekeys_num', `edgecolorkeys_num', `__nwp_bclg', `__nwp_bwlg')
 	
 
 	local cols_found =  strpos("`legendopt'", "cols")
@@ -2508,13 +2628,31 @@ program nwplot, rclass
 		local edgesizeident ""
 	}	
 	
+	// bordercolor() / borderwidth(): their keys come after all others
+	local borderorder ""
+	local borderlabels ""
+	forvalues __nwp_b = 1/`__nwp_bclg' {
+		local keysused = `keysused' + 1
+		local borderorder "`borderorder' `keysused'"
+		local borderlabels `"`borderlabels' label(`keysused' "`__nwp_bclab`__nwp_b''")"'
+		local ghostcmd `"`ghostcmd' || (scatter `ghost1' `ghost2' if `ghost1' !=., msymbol(O) msize(2.6) mfcolor("scheme background") mlcolor("`__nwp_bcname`__nwp_b''") mlwidth(.6))"'
+	}
+	forvalues __nwp_b = 1/`__nwp_bwlg' {
+		local keysused = `keysused' + 1
+		local borderorder "`borderorder' `keysused'"
+		local borderlabels `"`borderlabels' label(`keysused' "`__nwp_bwlab`__nwp_b''")"'
+		// the keys keep the ratio of the widths, the widest is never wider than 1.4 (a large nodefactor() would fill the legend)
+		local __nwp_w = `__nwp_bwkey`__nwp_b'' * min(1, 1.4 / `__nwp_bwkey`__nwp_bnw'')
+		local ghostcmd `"`ghostcmd' || (scatter `ghost1' `ghost2' if `ghost1' !=., msymbol(O) msize(`=1.6 + `__nwp_w'') mfcolor("scheme background") mlcolor("`__nwp_bwcol'") mlwidth(`__nwp_w'))"'
+	}
+
 	local arrowgap = `arrowgap' + 1.2
 	if "`legendopt'" == "" | `keysused' == 0 {
 		local legendcmd = "legend(off)"
 		local arrowgap = `arrowgap' - 5.2
 	}
 	else {
-		local legendcmd `"legend(order(`colororder' `colorident' `symbolorder' `symbolident' `sizeorder' `sizeident' `edgesizeorder' `edgesizeident' `edgecolororder' `edgecolorident') `colorlabels' `symbollabels' `sizelabels' `edgesizelabels' `edgecolorlabels' `legendopt')"'
+		local legendcmd `"legend(order(`colororder' `colorident' `symbolorder' `symbolident' `sizeorder' `sizeident' `edgesizeorder' `edgesizeident' `edgecolororder' `edgecolorident' `borderorder') `colorlabels' `symbollabels' `sizelabels' `edgesizelabels' `edgecolorlabels' `borderlabels' `legendopt')"'
 	}
 
 	// Prepare scatter commands to plot nodes
@@ -2555,12 +2693,31 @@ program nwplot, rclass
 				}
 				
 				local foregroundcheck : list tempcol in colorforeground		
+				// one layer per ring class; class 0 (no border options, or a missing value) is the node as it is
+				forvalues __nwp_b = 0/`__nwp_nb' {
+				local __nwp_bcond ""
+				local __nwp_mw `"`tempwidth_line'"'
+				local __nwp_mc `"`tempcolstyle_line'"'
+				local __nwp_ms = `tempsiz_node'
+				if `__nwp_nb' > 0 {
+					qui count if ncolor == `tempcol' & nsymbol == `tempsymb' & nsize == `tempsiz' & __nwp_bc == `__nwp_b' in 1/`nodes'
+					if r(N) == 0 continue
+					local __nwp_bcond "& __nwp_bc == `__nwp_b'"
+					if `__nwp_b' > 0 {
+						// the outline is centred on the edge of the marker: the marker grows by the width, so the
+						// fill keeps its size and the whole ring lies outside it
+						local __nwp_mw = `__nwp_bwid`__nwp_b''
+						local __nwp_mc `"`__nwp_bcol`__nwp_b''"'
+						local __nwp_ms = `tempsiz_node' + `__nwp_bwid`__nwp_b''
+					}
+				}
 				if `foregroundcheck' == 0 {
-					local scattercmd `"`scattercmd' (scatter ny nx if ncolor == `tempcol' & nsymbol == `tempsymb' & nsize == `tempsiz',  mlabcolor("scheme label") msymbol("`tempsymbol'") mlwidth("`tempwidth_line'") mlcolor("`tempcolstyle_line'") mfcolor("`tempcolstyle_fill'") msize(`tempsiz_node') `scatterlabel' `scatteropt') ||"' 
+					local scattercmd `"`scattercmd' (scatter ny nx if ncolor == `tempcol' & nsymbol == `tempsymb' & nsize == `tempsiz' `__nwp_bcond',  mlabcolor("scheme label") msymbol("`tempsymbol'") mlwidth("`__nwp_mw'") mlcolor("`__nwp_mc'") mfcolor("`tempcolstyle_fill'") msize(`__nwp_ms') `scatterlabel' `scatteropt') ||"' 
 				}
 				else {
-					local scattercmdforeground `"`scattercmdforeground' (scatter ny nx if ncolor == `tempcol' & nsymbol == `tempsymb' & nsize == `tempsiz',  mlabcolor("scheme label") msymbol("`tempsymbol'") mlwidth("`tempwidth_line'") mlcolor("`tempcolstyle_line'") mfcolor("`tempcolstyle_fill'") msize(`tempsiz_node') `scatterlabel' `scatteropt') ||"' 
-				}				
+					local scattercmdforeground `"`scattercmdforeground' (scatter ny nx if ncolor == `tempcol' & nsymbol == `tempsymb' & nsize == `tempsiz' `__nwp_bcond',  mlabcolor("scheme label") msymbol("`tempsymbol'") mlwidth("`__nwp_mw'") mlcolor("`__nwp_mc'") mfcolor("`tempcolstyle_fill'") msize(`__nwp_ms') `scatterlabel' `scatteropt') ||"' 
+				}
+				}
 			}
 		}
 	}
@@ -2584,6 +2741,12 @@ program nwplot, rclass
 			qui gen double __nwp_hx2 = .
 			qui gen double __nwp_hy2 = .
 		}
+	}
+	// edgeopacity(): ordinary segments only
+	if "`__nwp_eop'" != "" {
+		local __nwp_fastarr 0
+		local __nwp_polyok 0
+		local __nwp_segarr 0
 	}
 	local __nwp_lines 0
 	if `__nwp_polyok' & ("`__nwp_l1if'" != "" | `__nwp_fastarr') & "`pc'" != "" {
@@ -2641,6 +2804,14 @@ program nwplot, rclass
 			if "`edgeimport'" != "" & "`_nwedit_edgestylemap_`tempecol''" != "" {
 				local temppattern "`_nwedit_edgestylemap_`tempecol''"
 			}
+			// edgeopacity(): takes the place of an opacity written in the colour itself; no outline around
+			// the arrowheads, which would lie on top of their fill
+			local __nwp_nohead ""
+			if "`__nwp_eop'" != "" {
+				local tempcolstyle = regexr(`"`tempcolstyle'"', "%[0-9]+", "")
+				local tempcolstyle `"`tempcolstyle'%`__nwp_eop'"'
+				local __nwp_nohead "mlwidth(none)"
+			}
 			forvalues tempval_mat = 1/`tempvalue_rows'{
 				local tempval = __nwp_valuerow[`tempval_mat',1]
 				if `esscale' {
@@ -2683,7 +2854,7 @@ program nwplot, rclass
 				local tempval_barb = min(`tempval_barb', 20)
 				local tempecol_orig = `tempecol' - 1
 				local foregroundcheck : list tempecol_orig in edgeforeground
-				local __nwp_l2c `"(`pc' sy sx ey ex if value != 0 & __nwp_drawonce == 1 & reldif(edgesize, `tempval') < 1e-6  & edgecolor == `tempecol' & arrow == 1,  lpattern(`temppattern') lwidth(`tempval_line') lcolor("`tempcolstyle'") mfcolor("`tempcolstyle'") mcolor("`tempcolstyle'") msize(`tempval_arrow') barbsize(`tempval_barb') `lineopt')"'
+				local __nwp_l2c `"(`pc' sy sx ey ex if value != 0 & __nwp_drawonce == 1 & reldif(edgesize, `tempval') < 1e-6  & edgecolor == `tempecol' & arrow == 1,  lpattern(`temppattern') lwidth(`tempval_line') lcolor("`tempcolstyle'") mfcolor("`tempcolstyle'") mcolor("`tempcolstyle'") msize(`tempval_arrow') barbsize(`tempval_barb') `__nwp_nohead' `lineopt')"'
 				if `__nwp_fastarr' {
 					// arrowheads of a large directed network: polylines (outline and a fan of spokes) in data coordinates
 					local __nwp_ppu = (17.690 - 0.2693 * `nodefactor' * 3) * cond(`"`legendcmd'"' == "legend(off)", 1, 0.96)
@@ -2971,6 +3142,126 @@ program nwplot, rclass
 	capture confirm number 0
 end
 	
+// bordercolor() and borderwidth(): one ring class per combination of colour and width. Runs on the node data
+// (rows 1..nodes). Leaves the Mata vectors __nwplot_bclass (0 = no ring) and __nwplot_bw (width in marker-size
+// units) and returns the classes and the legend keys.
+capture program drop _nwp_border
+program _nwp_border, rclass
+	syntax , nodes(integer) scale(real) [ bordercolor(string asis) borderwidth(string asis) ]
+
+	tempvar cg w cls tag
+	qui gen long `cg' = 0 in 1/`nodes'
+	qui gen double `w' = .
+	local ncol 0
+	local nw 0
+	local wcolor "gs5"
+	local clegendoff 0
+	local wlegendoff 0
+	local width = 0.5
+
+	if `"`bordercolor'"' != "" {
+		local 0 `"`bordercolor'"'
+		syntax varname [, COlorpalette(string) width(real 0.5) legendoff ]
+		local cvar "`varlist'"
+		local clegendoff = ("`legendoff'" != "")
+		if `width' <= 0 {
+			di "{err}{bf:bordercolor(, width())} needs a positive number"
+			exit 198
+		}
+		if `"`colorpalette'"' == "" local colorpalette "black gold forest_green magenta midblue orange purple gs9"
+		tempvar grp first
+		qui egen long `grp' = group(`cvar') in 1/`nodes'
+		qui replace `cg' = cond(`grp' < ., `grp', 0) in 1/`nodes'
+		qui sum `cg' in 1/`nodes', meanonly
+		local ncol = r(max)
+		if `ncol' > 20 {
+			di "{err}{p 0 0 2}{bf:bordercolor()} takes a categorical variable with at most 20 values; {bf:`cvar'} has `ncol'. Use {bf:borderwidth()} for a continuous variable.{p_end}"
+			exit 198
+		}
+		local npal : word count `colorpalette'
+		local isstr = substr("`: type `cvar''", 1, 3) == "str"
+		forvalues i = 1/`ncol' {
+			local col : word `=mod(`i' - 1, `npal') + 1' of `colorpalette'
+			// a colour written as r,g,b
+			local col = subinstr("`col'", ",", " ", .)
+			return local cname`i' "`col'"
+			local cname`i' "`col'"
+			qui gen long `first' = _n if `cg' == `i' in 1/`nodes'
+			qui sum `first', meanonly
+			local r = r(min)
+			drop `first'
+			if `isstr' local lab = `cvar'[`r']
+			else {
+				local val = `cvar'[`r']
+				local lab : label (`cvar') `val'
+			}
+			return local clab`i' `"`cvar' = `lab'"'
+		}
+		qui replace `w' = `width' * `scale' if `cg' > 0 in 1/`nodes'
+	}
+
+	if `"`borderwidth'"' != "" {
+		local 0 `"`borderwidth'"'
+		syntax varname(numeric) [, range(numlist min=2 max=2 >0 sort) color(string) legendoff ]
+		local wvar "`varlist'"
+		local wlegendoff = ("`legendoff'" != "")
+		if "`range'" == "" local range "0.25 1.5"
+		local lo : word 1 of `range'
+		local hi : word 2 of `range'
+		if "`color'" != "" {
+			if "`cvar'" != "" {
+				di "{err}{p 0 0 2}{bf:borderwidth(, color())} cannot be combined with {bf:bordercolor()}, which sets the colours.{p_end}"
+				exit 198
+			}
+			local wcolor = subinstr("`color'", ",", " ", .)
+		}
+		qui sum `wvar' in 1/`nodes', meanonly
+		if r(N) == 0 {
+			di "{err}{bf:borderwidth()}: {bf:`wvar'} has no nonmissing values"
+			exit 2000
+		}
+		local vmin = r(min)
+		local vmax = r(max)
+		// at most 9 widths, so that the number of graph layers stays small
+		if `vmax' > `vmin' qui replace `w' = `scale' * (`lo' + (`hi' - `lo') * round((`wvar' - `vmin') / (`vmax' - `vmin') * 8) / 8) in 1/`nodes'
+		else qui replace `w' = `scale' * (`lo' + `hi') / 2 if `wvar' < . in 1/`nodes'
+		// a node with a missing value has no ring
+		qui replace `w' = . if `wvar' >= . in 1/`nodes'
+		local nw = cond(`vmax' > `vmin', 2, 1)
+		return scalar wkey1 = `scale' * cond(`nw' == 2, `lo', (`lo' + `hi') / 2)
+		return local wlab1 "`wvar' = `=strtrim(string(`vmin', "%9.3g"))'"
+		if `nw' == 2 {
+			return scalar wkey2 = `scale' * `hi'
+			return local wlab2 "`wvar' = `=strtrim(string(`vmax', "%9.3g"))'"
+		}
+	}
+
+	// classes: every combination of colour group and width that a node has
+	qui egen long `cls' = group(`cg' `w') if `w' < . in 1/`nodes'
+	qui replace `cls' = 0 if `cls' >= . in 1/`nodes'
+	qui sum `cls' in 1/`nodes', meanonly
+	local n = r(max)
+	qui egen byte `tag' = tag(`cls') in 1/`nodes'
+	forvalues i = 1/`nodes' {
+		if `tag'[`i'] != 1 continue
+		local k = `cls'[`i']
+		if `k' == 0 continue
+		local g = `cg'[`i']
+		return scalar width`k' = `w'[`i']
+		if "`cvar'" == "" return local color`k' "`wcolor'"
+		else if `g' > 0 return local color`k' "`cname`g''"
+		else return local color`k' "`wcolor'"
+	}
+	mata: __nwplot_bclass = st_data((1, `nodes'), "`cls'")
+	mata: __nwplot_bw = editmissing(st_data((1, `nodes'), "`w'"), 0)
+	return scalar n = `n'
+	return scalar ncol = `ncol'
+	return scalar nw = `nw'
+	return scalar clegendoff = `clegendoff'
+	return scalar wlegendoff = `wlegendoff'
+	return local wcolor "`wcolor'"
+end
+
 capture program drop _getvaluelabel
 program _getvaluelabel
 	syntax varlist(min=1 max=1), key(string)
@@ -3655,6 +3946,41 @@ real rowvector _nwedit_viewmap(real scalar nn)
 // vendored-JS/file-output concern at all, so nwmovie's movieexport()
 // path (_nwedit_writejson() below) can reuse it directly without paying
 // for or depending on the interactive HTML page's own assembly.
+// bordercolor() / borderwidth(): the JSON fields of node i ("" without a ring); ratio = width of the ring / size of the node
+string scalar _nwedit_border(real scalar i)
+{
+	real scalar cls, ratio
+	string scalar q, col
+
+	if (_st_varindex("__nwp_bc") >= .) return("")
+	cls = st_data(i, "__nwp_bc")
+	if (cls <= 0 | cls >= .) return("")
+	q = char(34)
+	col = st_local("_nwedit_bcolor_" + strofreal(cls))
+	if (col == "") col = "#444444"
+	ratio = st_data(i, "__nwp_bw") / (st_data(i, "nsize") * strtoreal(st_local("_nwedit_nodefactor_b")) * 2)
+	if (ratio >= .) return("")
+	return(q + "border_color" + q + ":" + q + col + q + "," + q + "border_ratio" + q + ":" + _nwedit_num(ratio, 0) + ",")
+}
+
+string scalar _nwedit_borderlegend()
+{
+	real scalar i, n
+	string scalar q, out, lbl
+
+	n = strtoreal(st_local("_nwedit_bl_n"))
+	if (n >= . | n <= 0) return("")
+	q = char(34)
+	out = ""
+	for (i = 1; i <= n; i++) {
+		lbl = subinstr(subinstr(st_local("_nwedit_bl_label_" + strofreal(i)), char(92), ""), q, "")
+		out = out + (i > 1 ? "," : "") + "{" + q + "label" + q + ":" + q + lbl + q + "," +
+			q + "color" + q + ":" + q + st_local("_nwedit_bl_color_" + strofreal(i)) + q + "," +
+			q + "ratio" + q + ":" + _nwedit_num(strtoreal(st_local("_nwedit_bl_ratio_" + strofreal(i))), 0) + "}"
+	}
+	return(q + "border_legend" + q + ":[" + out + "],")
+}
+
 string scalar _nwedit_buildjson(real scalar nn, real scalar nties,
 		real scalar doarrows, real scalar htmlnodefactor, real scalar isdirected,
 		real scalar hasnodelegend, real scalar hasedgelegend,
@@ -3703,6 +4029,8 @@ string scalar _nwedit_buildjson(real scalar nn, real scalar nties,
 		q+"has_node_legend"+q+":"+(hasnodelegend==1 ? "true" : "false")+"," +
 		q+"has_edge_legend"+q+":"+(hasedgelegend==1 ? "true" : "false")+"," +
 		q+"has_size_legend"+q+":"+(hassizelegend==1 ? "true" : "false")+"," +
+		_nwedit_borderlegend() +
+		(st_local("_nwedit_edgeopacity") == "" ? "" : q+"edge_opacity"+q+":"+_nwedit_num(strtoreal(st_local("_nwedit_edgeopacity")) / 100, 0)+",") +
 		q+"size_legend"+q+":["
 	// Independent of the per-node loop below -- a fixed, small list of
 	// {label, size_px} entries built from the `_nwedit_sizelegend_*' locals
@@ -3750,7 +4078,7 @@ string scalar _nwedit_buildjson(real scalar nn, real scalar nties,
 		// *4 gave ~13px, reported as visibly too small once actually
 		// viewed in a real browser rather than just checked numerically).
 		sizepx = nsizev[i] * htmlnodefactor * 2 * 7
-		npieces[i] = "{" +
+		npieces[i] = "{" + _nwedit_border(i) +
 			q+"id"+q+":"+q+"n"+strofreal(i)+q+"," +
 			q+"label"+q+":"+q+lbl+q+"," +
 			q+"group"+q+":"+q+"grp"+strofreal(cg)+q+"," +

@@ -55,6 +55,8 @@
 {synopt:{opt size}({it:{help varname}} [,{it:{help nwplot##node_sub:node_sub}}])}size of the nodes{p_end}
 {p2col:{opt color}({it:{help varname}} [,{it:{help nwplot##node_sub:node_sub}}])}color of the nodes{p_end}
 {p2col:{opt symbol}({it:{help varname}} [,{it:{help nwplot##node_sub:node_sub}}])}symbol of the nodes{p_end}
+{p2col:{opt borderc:olor}({it:{help varname}} [,{it:opts}])}colour of a ring around each node; see {help nwplot##borders:Node borders}{p_end}
+{p2col:{opt borderw:idth}({it:{help varname}} [,{it:opts}])}width of a ring around each node{p_end}
 {p2col:{opth nodefactor(float)}}multiply all node sizes by a factor{p_end}
 {p2col:{opt autosize}}shrink nodes, ties, arrows and labels when there are more than 50 nodes (the default for layouts stress, arc, chord and hive); see {help nwplot##autosize:Automatic sizes}{p_end}
 {p2col:{opt noautosize}}keep the sizes whatever the number of nodes (the default for the other layouts){p_end}
@@ -108,6 +110,11 @@ The picture differs from the one of the ordinary drawing only by anti-aliasing a
 further layer is curved by a larger amount than the one before. Arrowheads stand on the ties of directed layers only. Not with {opt edgecolor()}, {opt interactive}, {cmd:arcstyle(bundle)} or
 {cmd:layout(arc)}, {cmd:chord}, {cmd:hive}; the layout is computed from {it:netname} alone, and the widths follow the tie values of every layer when the first network is valued{p_end}
 {p2col:{opth edgefactor(float)}}multiply all edge sizes by a factor{p_end}
+{p2col:{opt edgeop:acity(#)}}semi-transparent ties: opacity in percent, from 0 (invisible) to 100 (solid). It applies to every tie
+and arrowhead and keeps their colours (also those of {opt edgecolor()}, signed ties and {opt layers()}); legend keys stay solid. Every tie is
+drawn once, so that the value is what is seen; only the places where ties cross or coincide, and the shaft under an arrowhead, are darker.
+Curved and bundled ties are made of short segments, whose joints can show on thick ties. It takes the place of an opacity written in a colour ({it:gs8%40}), and large networks are drawn as with {opt nofast}. Not with
+{cmd:layout(chord, ribbons)}, which has {opt ribbonalpha()}{p_end}
 {p2col:{opth edgeforeground(int...)}}top-level counterpart to the {opt foreground()} sub-option of {opt edgecolor()}/{opt edgesize()} - values to be plotted in the foreground{p_end}
 
 
@@ -409,6 +416,33 @@ files, draws the graph in Stata. It needs the saved files, so it does not run be
 	{cmd:> edgeimport("edges.csv") color(wealth)}
 
 {pstd}
+{marker borders}{...}
+{pstd}
+{it:Node borders.} {opt bordercolor()} and {opt borderwidth()} draw a ring around every node, so that two more
+variables can be shown besides {opt color()}, {opt size()} and {opt symbol()}. The ring lies outside the node:
+the filled part keeps its size, and ties and arrowheads end at the ring.
+
+{pmore}
+{opt bordercolor(varname)} gives every value of a categorical variable (numeric or string, at most 20 values) its
+own ring colour. Suboptions: {opt colorpalette(colorlist)} sets the colours (RGB colours are written
+{it:r,g,b}); {opt width(#)} sets the width of the rings, default 0.5; {opt legendoff} leaves out the legend keys.
+
+{pmore}
+{opt borderwidth(varname)} makes the ring wider the larger the value of a numeric variable is. The smallest and
+the largest value get the two ends of {opt range(# #)}, default 0.25 and 1.5, and the values between them are
+drawn in eight equal steps. Suboptions: {opt range(# #)}; {opt color(colorstyle)} sets the colour of the rings
+when {opt bordercolor()} is not given (default gs5); {opt legendoff}.
+
+{pmore}
+Widths are in the units of marker sizes and are multiplied by {opt nodefactor()}. A node with a missing value in
+either variable has no ring in {opt borderwidth()}; with {opt bordercolor()} alone it has none either, and with
+both it has a ring in gs5 when only the colour is missing. The two options cannot be combined with the
+suboptions {opt mlcolor()} and {opt mlwidth()} of {opt color()}, {opt size()} and {opt symbol()}, nor with
+{cmd:layout(chord, ribbons)}. The {opt interactive} view shows the rings.
+
+	{cmd:. nwwebuse florentine, nwclear}
+	{cmd:. nwplot flomarriage, color(seat) size(wealth) bordercolor(seat) borderwidth(priorates)}
+
 {marker pictograms}{...}
 {it:Pictograms.} The shape drop-downs of the interactive view also offer pictograms: people (person,
 woman, man, child, senior, couple, family, group), places and organisations (house, building, factory,
@@ -871,4 +905,4 @@ Then read {browse "https://nwcommands.org/tutorials/06-visualization/":Tutorial 
 		{help nwplotmatrix}, {help nwplotevents}, {help nwegoplot}, {help nwmovie}, {help netexample}
 
 {hline}
-{pstd}{it:nwcommands version 3.54.0, 11 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.55.0, 12 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
