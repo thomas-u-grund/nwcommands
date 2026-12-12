@@ -305,7 +305,7 @@ nodecov_seniority |  -.0045871   .0021686    -2.12   0.034    -.0088375   -.0003
 Log-likelihood: -1663.8466 (df = 9)   AIC:    3345.7   BIC:    3404.3
 ```
 
-Lawyers of the same practice are more likely to be friends, and women are more likely to be friends with each other than the pooled model would suggest for men (`nodematch_gend_2`, 0.38, against `nodematch_gend_1`, 0.11). Only the longer decay picks up closure here. This section was run with `nwergm` 1.22.0 and the core 3.54.0; the output above it comes from the run named at the top.
+Lawyers of the same practice are more likely to be friends, and the preference for the own gender is larger among women (`nodematch_gend_2`, 0.38) than among men (`nodematch_gend_1`, 0.11), although both are small next to the practice effect. Only the longer decay picks up closure here. This section was run with `nwergm` 1.22.0 and the core 3.54.0; the output above it comes from the run named at the top.
 
 ## Things to try
 
