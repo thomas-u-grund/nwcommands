@@ -61,3 +61,8 @@ nwsummarize samplike
 nwlsm samplike, family(binomial) trials(3) dim(2) clusters(3) seed(12)
 estat gof, gof(distance values) nsim(100) seed(1)
 estat gof, gof(distance) nsim(100) seed(1) cutoff(1)
+
+* --- several variables at once: edgecov() takes a list of networks (here the choices at the two earlier time points) ---
+nwgen choice1 = samplk1 > 0
+nwgen choice2 = samplk2 > 0
+nwlsm choice3, dim(2) edgecov(choice1 choice2) seed(12)

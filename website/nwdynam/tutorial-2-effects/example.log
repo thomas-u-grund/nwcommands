@@ -296,3 +296,65 @@ Assumption: rate0 nested within rate1
 Prob > chi2 = 0.0044
 
 . 
+
+. * --- several variables at once: the number of direct reports as a second charac
+> teristic of the candidate ---
+. set linesize 100
+
+. preserve
+
+. use `actors', clear
+(Manufacturing company: reporting hierarchy (Nurek and Michalski 2020; CC0))
+
+. drop if supervisor == ""
+(1 observation deleted)
+
+. contract supervisor, freq(span)
+
+. rename supervisor label
+
+. tempfile spans
+
+. save `spans'
+file /var/folders/hx/2zp2k5ps2y7d_6hx015fcr1h0000gn/T//S_32151.000003 saved as .dta format
+
+. restore
+
+. merge m:1 label using `spans', keep(master match) nogenerate
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                           120
+        from master                       120  
+        from using                          0  
+
+    Matched                                34  
+    -----------------------------------------
+
+. replace span = 0 if missing(span)
+(120 real changes made)
+
+. sort row
+
+. nwdynam mail, inertia recip indeg alter(level span)
+------------------------------------------------------------
+Dynamic Network Actor Model - choice sub-model (MLE)
+Network: mail                          Actors: 154
+Events: 631                            Log likelihood: -2.31e+03
+Note: 3 events share a time point with an earlier event; events with equal times are simultaneous
+(as in goldfish).
+------------------------------------------------------------
+------------------------------------------------------------------------------
+        mail | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+     inertia |   1.762256   .1422158    12.39   0.000     1.483518    2.040994
+       recip |   2.920755   .1405502    20.78   0.000     2.645282    3.196229
+       indeg |   .1073418   .0084257    12.74   0.000     .0908276    .1238559
+ alter_level |  -.0686311   .0497295    -1.38   0.168    -.1660992    .0288369
+  alter_span |   .0048729   .0170772     0.29   0.775    -.0285978    .0383436
+------------------------------------------------------------------------------
+
+. 
+end of do-file
+
+. 

@@ -31,3 +31,6 @@ summarize simsmoke
 * --- a different quantity: the exposure regression on the share of friends who smoke ---
 nwaltergen frsmoke = proportion(alter.smoker1==1), net(glasgow1)
 logit smoker1 frsmoke
+
+* --- several variables at once: ego(a b) is ego(a) ego(b) ---
+nwalaam smoker1 glasgow1, effects(density contagion sender receiver ego(alc_c sport_c)) seed(20261118)
