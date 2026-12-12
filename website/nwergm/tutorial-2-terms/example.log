@@ -317,3 +317,49 @@ Evaluating log-likelihood at the estimate (bridge sampling with 16 bridges) ...
 
 Log-likelihood: -1667.0506 (df = 6)   AIC:    3346.1   BIC:    3385.2
 Monte Carlo standard error of the log-likelihood:  .30686
+
+. * ---- several variables at once: terms given more than once, each with its own 
+> arguments, and two decays in one gwesp
+. encode gender, generate(gend)
+
+. set linesize 100
+
+. nwergm lazega_fr, edges mutual nodematch(gend, diff) nodematch(prac) nodecov(age) nodecov(seniorit
+> y) gwesp(0.3 0.8) seed(1)
+
+Exponential-family random graph model
+
+Network:               =  lazega_fr
+Nodes:                 =  71
+Ties:                  =  575
+Directed:              =  Yes
+Estimation:            =  MCMLE
+MCMC sample size:      =  399
+
+-----------------------------------------------------------------------------------
+        lazega_fr | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
+------------------+----------------------------------------------------------------
+            edges |   -2.65286    .520786    -5.09   0.000    -3.673581   -1.632138
+           mutual |   .7778586   .1676569     4.64   0.000      .449257     1.10646
+ nodematch_gend_1 |    .105556   .0759301     1.39   0.164    -.0432642    .2543762
+ nodematch_gend_2 |   .3776451   .1826028     2.07   0.039     .0197502    .7355401
+   nodematch_prac |   .7113058   .0836729     8.50   0.000       .54731    .8753015
+      nodecov_age |  -.0057177   .0040992    -1.39   0.163    -.0137519    .0023165
+nodecov_seniority |  -.0045871   .0021686    -2.12   0.034    -.0088375   -.0003368
+        gwesp_0.3 |  -.0220049   .2115554    -0.10   0.917    -.4366458    .3926359
+        gwesp_0.8 |   .3906201   .1311532     2.98   0.003     .1335646    .6476756
+-----------------------------------------------------------------------------------
+
+MCMLE converged after 8 iteration(s).
+Evaluating log-likelihood at the estimate (bridge sampling with 16 bridges) ...
+
+             Null Deviance:    6889.9  on 4970 degrees of freedom
+         Residual Deviance:    3327.7  on 4961 degrees of freedom
+
+Log-likelihood: -1663.8466 (df = 9)   AIC:    3345.7   BIC:    3404.3
+Monte Carlo standard error of the log-likelihood:  .21984
+
+. 
+end of do-file
+
+. 

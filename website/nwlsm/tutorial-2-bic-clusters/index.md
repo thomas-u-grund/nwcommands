@@ -281,6 +281,25 @@ with a value above 1.
 
 With `cutoff(1)` the network has only the strong likes, the 50 pairs with a value of 2 or 3, and the table of distances shows no cell with a p-value below 0.08. The model reproduces the structure of the strong ties well even though it misses the distribution of the values (the full table is in [example.log](example.log)).
 
+## Several variables at once
+
+`edgecov()`, `dyadcov()` and `attrcov()` take lists, and every element gets its own coefficient. As covariates we use the choices of the monks at the two earlier time points, which describe who chose whom before the choices we model:
+
+```stata
+. nwgen choice1 = samplk1 > 0
+. nwgen choice2 = samplk2 > 0
+. nwlsm choice3, dim(2) edgecov(choice1 choice2) seed(12)
+...
+                              Mean        Sd   MC s.e.  Lower 95% Upper 95%
+------------------------------------------------------------------------------
+_cons                      -0.6986    0.6154    0.0335    -1.7819    0.6125
+edgecov_choice1             2.4519    0.6179    0.0173     1.2676    3.7482
+edgecov_choice2             3.3456    0.5987    0.0155     2.2177    4.5672
+------------------------------------------------------------------------------
+```
+
+The coefficients are named `edgecov_choice1` and `edgecov_choice2`, as if the term had been written twice. A choice at either earlier time point raises the log odds of the same choice later (posterior means 2.45 and 3.35, intervals far from zero); the more recent time point has the larger coefficient. This section was run with `nwlsm` 1.3.2 and the core 3.54.0; the output of the other sections comes from the run named at the top.
+
 ## What to remember
 
 - `estat bic` splits the BIC into a part for the ties given the positions, a part for the positions and a part for each random effect. Compare models of the same network only, and read the parts, not only the sum.

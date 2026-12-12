@@ -60,3 +60,18 @@ estimates store rate0
 nwdynam mail, submodel(rate) indeg outdeg ego(level)
 estimates store rate1
 lrtest rate1 rate0
+
+* --- several variables at once: the number of direct reports as a second characteristic of the candidate ---
+set linesize 100
+preserve
+use `actors', clear
+drop if supervisor == ""
+contract supervisor, freq(span)
+rename supervisor label
+tempfile spans
+save `spans'
+restore
+merge m:1 label using `spans', keep(master match) nogenerate
+replace span = 0 if missing(span)
+sort row
+nwdynam mail, inertia recip indeg alter(level span)

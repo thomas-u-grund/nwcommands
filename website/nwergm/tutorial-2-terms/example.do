@@ -22,3 +22,8 @@ nwergm lazega_fr, edges mutual nodematch(prac) nodeicov(seniority)
 nwergm lazega_fr, edges mutual nodematch(prac) nodeicov(seniority) gwesp(0.5) seed(1)
 nwergm lazega_fr, edges mutual nodematch(prac) nodeicov(seniority) gwesp(1) seed(1)
 nwergm lazega_fr, edges mutual nodematch(prac) nodeicov(seniority) gwesp(0.5) gwidegree(0.5) seed(1)
+
+* ---- several variables at once: terms given more than once, each with its own arguments, and two decays in one gwesp
+encode gender, generate(gend)
+set linesize 100
+nwergm lazega_fr, edges mutual nodematch(gend, diff) nodematch(prac) nodecov(age) nodecov(seniority) gwesp(0.3 0.8) seed(1)

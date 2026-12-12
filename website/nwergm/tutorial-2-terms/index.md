@@ -280,6 +280,33 @@ Monte Carlo standard error of the log-likelihood:   .30686
 The coefficient of the in-degree term (1.58) is small relative to its standard error (1.93), so it adds
 nothing here. Keep a term only if it answers your question or improves the model.
 
+## Several variables at once
+
+A term can be written more than once, each time with its own arguments, and a `gw` term takes several decays. Every copy gets its own coefficient, named after the term and the variable (or the decay). Here `nodematch(gend, diff)` gives one coefficient for each gender, `nodematch(prac)` a pooled one for practice, `nodecov()` is repeated for two variables, and `gwesp(0.3 0.8)` fits both decays at once (`gend` is `gender` encoded to numbers, 1 = man, 2 = woman):
+
+```stata
+. encode gender, generate(gend)
+. nwergm lazega_fr, edges mutual nodematch(gend, diff) nodematch(prac) nodecov(age) nodecov(seniority) gwesp(0.3 0.8) seed(1)
+...
+-----------------------------------------------------------------------------------
+        lazega_fr | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
+------------------+----------------------------------------------------------------
+            edges |   -2.65286    .520786    -5.09   0.000    -3.673581   -1.632138
+           mutual |   .7778586   .1676569     4.64   0.000      .449257     1.10646
+ nodematch_gend_1 |    .105556   .0759301     1.39   0.164    -.0432642    .2543762
+ nodematch_gend_2 |   .3776451   .1826028     2.07   0.039     .0197502    .7355401
+   nodematch_prac |   .7113058   .0836729     8.50   0.000       .54731    .8753015
+      nodecov_age |  -.0057177   .0040992    -1.39   0.163    -.0137519    .0023165
+nodecov_seniority |  -.0045871   .0021686    -2.12   0.034    -.0088375   -.0003368
+        gwesp_0.3 |  -.0220049   .2115554    -0.10   0.917    -.4366458    .3926359
+        gwesp_0.8 |   .3906201   .1311532     2.98   0.003     .1335646    .6476756
+-----------------------------------------------------------------------------------
+...
+Log-likelihood: -1663.8466 (df = 9)   AIC:    3345.7   BIC:    3404.3
+```
+
+Lawyers of the same practice are more likely to be friends, and the preference for the own gender is larger among women (`nodematch_gend_2`, 0.38) than among men (`nodematch_gend_1`, 0.11), although both are small next to the practice effect. Only the longer decay picks up closure here. This section was run with `nwergm` 1.22.0 and the core 3.54.0; the output above it comes from the run named at the top.
+
 ## Things to try
 
 - Replace `nodematch(prac)` by `nodematchdiff(prac)` and see whether homophily differs between the

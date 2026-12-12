@@ -11,7 +11,7 @@ description: "Fit contagion and covariate effects for smoking in a school friend
 
 **Data.** The Teenage Friends and Lifestyle Study excerpt: 50 girls in a school in the West of Scotland, directed friendship nominations (`glasgow1` is the first wave) and smoking, alcohol use and sport (see the
 [data sets page](../../datasets/)). The outcome is whether a pupil smokes occasionally or regularly at the first wave: 12 of the 50. You need the core `nwcommands` and the `nwalaam` package (see [Install](../install/));
-the commands were run with `nwalaam` 1.2.0. The complete script and log are in [example.do](example.do) and [example.log](example.log).
+the commands were run with `nwalaam` 1.6.0. The complete script and log are in [example.do](example.do) and [example.log](example.log).
 
 ## The outcome and the network
 
@@ -100,6 +100,19 @@ All convergence t-ratios are within .1 in absolute value.
 
 Pupils who drink more are more likely to smoke (`ego(alc_c)`, z = 2.66). Once alcohol use is in the model the contagion coefficient falls to 0.42 and its z-value to 1.20: with 50 pupils and 12 smokers the data cannot separate the tie pattern from the
 shared habits of friends. That is the usual reading problem of a cross-sectional model, not a defect of the estimator.
+
+## Several variables at once
+
+Every covariate term of `effects()` takes a list: `ego(alc_c sport_c)` is the same as `ego(alc_c) ego(sport_c)`, and each variable gets its own coefficient (`ego_alc_c`, `ego_sport_c`). The same holds for the other covariate terms. With the same seed the model reproduces the table above to the last digit:
+
+```stata
+. nwalaam smoker1 glasgow1, effects(density contagion sender receiver ego(alc_c sport_c)) seed(20261118)
+...
+   ego_alc_c |   1.859464   .6992444     2.66   0.008
+ ego_sport_c |   .2146388   .9961019     0.22   0.829
+-----------------------------------------------------
+All convergence t-ratios are within .1 in absolute value.
+```
 
 ## Does the model reproduce the data?
 
