@@ -500,3 +500,32 @@ with a value above 1.
 . 
 
 
+
+. * --- several variables at once: edgecov() takes a list of networks (here the 
+> choices at the two earlier time points) ---
+. nwgen choice1 = samplk1 > 0
+
+. nwgen choice2 = samplk2 > 0
+
+. nwlsm choice3, dim(2) edgecov(choice1 choice2) seed(12)
+------------------------------------------------------------------------------
+Latent space model (Euclidean distance; bernoulli family), posterior by MCMC
+Network: choice3 (18 actors, directed)             Latent dimensions: 2
+Draws: 4000  burn-in: 10000  interval: 10          Seed: 12
+Posterior mean log likelihood:   -70.177 (sd  6.048)
+------------------------------------------------------------------------------
+                              Mean        Sd   MC s.e.  Lower 95% Upper 95%
+------------------------------------------------------------------------------
+_cons                      -0.6986    0.6154    0.0335    -1.7819    0.6125
+edgecov_choice1             2.4519    0.6179    0.0173     1.2676    3.7482
+edgecov_choice2             3.3456    0.5987    0.0155     2.2177    4.5672
+------------------------------------------------------------------------------
+Variance parameters (posterior):
+sigma2                      3.2563    2.0306    0.1058     0.9469    8.3107
+------------------------------------------------------------------------------
+Acceptance rate of the latent positions: 0.216
+Positions: minimum Kullback-Leibler estimate e(Z) (also estat positions); mean
+of the draws aligned to it e(Zmean); posterior mean distances e(D); posterior
+mean tie probabilities e(P). Positions are identified up to rotation,
+reflection and translation only.
+
