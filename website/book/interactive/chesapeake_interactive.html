@@ -40,7 +40,9 @@ var is=function(){function e(e){return-e.tension*e.x-e.friction*e.v}function t(t
 </script>
 <style>
   html, body { margin: 0; padding: 0; height: 100%; font-family: -apple-system, Helvetica, Arial, sans-serif; }
-  #cy { position: absolute; top: 58px; left: 0; right: 260px; bottom: 0; }
+  :root { --ui: 1; }
+  #topbar, #panel { zoom: var(--ui); }
+  #cy { position: absolute; top: calc(58px * var(--ui)); left: 0; right: calc(260px * var(--ui)); bottom: 0; }
   /* Space Invaders Easter egg overlay (setupSpaceInvadersEasterEgg) -- sits
      exactly over #cy's own box so node.renderedPosition() lines up with
      this canvas's pixel space, but pointer-events:none so it never blocks
@@ -48,7 +50,7 @@ var is=function(){function e(e){return-e.tension*e.x-e.friction*e.v}function t(t
      default; the game itself toggles display:block/none, never removes
      the element). z-index kept below #plotLegend's 50 so the draggable
      legend still shows on top if it happens to overlap the game area. */
-  #siCanvas { position: absolute; top: 58px; left: 0; right: 260px; bottom: 0; z-index: 45; pointer-events: none; display: none; }
+  #siCanvas { position: absolute; top: calc(58px * var(--ui)); left: 0; right: calc(260px * var(--ui)); bottom: 0; z-index: 45; pointer-events: none; display: none; }
   /* Mirrors Stata's own Graph window toolbar (icon-over-label buttons on a
      light gray strip, a thin ruled bottom edge, dark-gray glyphs) rather
      than an ordinary web app's dark navbar with pill buttons -- since this
@@ -66,10 +68,10 @@ var is=function(){function e(e){return-e.tension*e.x-e.friction*e.v}function t(t
   #topbar .toolbtn {
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     gap: 2px; background: none; border: 1px solid transparent; color: #333;
-    padding: 4px 10px; border-radius: 4px; cursor: pointer; font-size: 10px;
+    padding: 4px 10px; border-radius: 4px; cursor: pointer; font-size: 12px;
     font-family: inherit; line-height: 1.1;
   }
-  #topbar .toolbtn svg { width: 20px; height: 20px; }
+  #topbar .toolbtn svg { width: 22px; height: 22px; }
   #topbar .toolbtn:hover { background: #fff; border-color: #ccc; }
   #topbar .toolbtn:active { background: #e0e0e0; }
   #topbar .sep { width: 1px; align-self: stretch; margin: 8px 6px; background: #ccc; }
@@ -93,8 +95,8 @@ var is=function(){function e(e){return-e.tension*e.x-e.friction*e.v}function t(t
   .size-legend-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
   .size-legend-row .swatch { flex: 0 0 auto; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; }
   .size-legend-row .key { font-size: 12px; color: #333; }
-  #sizeFactorLabel, #edgeFactorLabel { font-variant-numeric: tabular-nums; color: #555; }
-  #sizeFactor, #edgeFactor { width: 100%; }
+  #sizeFactorLabel, #edgeFactorLabel, #labelFactorLabel { font-variant-numeric: tabular-nums; color: #555; }
+  #sizeFactor, #edgeFactor, #labelFactor { width: 100%; }
   #plotLegend {
     /* Stata's own twoway legend defaults to a horizontally centered band
        below the plot region, not floating over the data -- bottom-center
@@ -109,7 +111,7 @@ var is=function(){function e(e){return-e.tension*e.x-e.friction*e.v}function t(t
        instead - and since exportPng() bakes the legend in at wherever it
        visibly sits on screen, this fixes its default position in an
        exported PNG too, not just the live view. */
-    position: absolute; bottom: 16px; left: calc(50% - 130px); transform: translateX(-50%);
+    position: absolute; bottom: 16px; left: calc(50% - 130px * var(--ui)); transform: translateX(-50%);
     min-width: 130px; min-height: 50px;
     max-width: 90%; max-height: 80%;
     background: rgba(255,255,255,0.95); border: 1px solid #999; border-radius: 3px;
@@ -124,6 +126,7 @@ var is=function(){function e(e){return-e.tension*e.x-e.friction*e.v}function t(t
   .plot-legend-row { display: flex; align-items: center; gap: 0.5em; margin: 0.25em 0; white-space: nowrap; }
   .plot-legend-row svg { flex-shrink: 0; }
   .plot-legend-section-title { font-size: 0.83em; text-transform: uppercase; color: #888; margin: 0.5em 0 0.2em; }
+  @media (max-width: 1150px) { #panel { width: 220px; } #cy { right: calc(220px * var(--ui)); } }
 </style>
 </head>
 <body>
@@ -142,6 +145,12 @@ var is=function(){function e(e){return-e.tension*e.x-e.friction*e.v}function t(t
       <path d="M4 4h13l3 3v13H4z"/><path d="M7 4v6h9V4"/><rect x="7" y="14" width="7" height="6"/>
     </svg>
     <span>Save edges</span>
+  </button>
+  <button id="saveDoBtn" class="toolbtn" title="Save a do-file that redraws this picture in Stata (.do)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M9 12l-2 2 2 2"/><path d="M14 12l2 2-2 2"/>
+    </svg>
+    <span>Save do-file</span>
   </button>
   <div class="sep"></div>
   <button id="exportBtn" class="toolbtn" title="Export PNG">
@@ -165,13 +174,31 @@ var is=function(){function e(e){return-e.tension*e.x-e.friction*e.v}function t(t
 
 <div id="panel">
   <div class="section">
-    <h3>Node legend (color / shape)</h3>
-    <div id="legendRows"></div>
+    <h3>Overall size</h3>
+    <input type="range" id="overallSize" min="0.5" max="3" step="0.05" value="1">
+    <div id="overallSizeLabel">1.00&times; everything</div>
+  </div>
+  <div class="section">
+    <div id="colorRowsBlock">
+      <h3>Node legend (color / shape)</h3>
+      <div id="legendRows"></div>
+    </div>
+    <div id="shapeRowsBlock" hidden>
+      <h3 style="margin-top:12px;">Node shape / pictogram</h3>
+      <div id="shapeRows"></div>
+    </div>
+    <div class="hint">Pictograms exist only on this page and in its PNG export. Stata graphs
+      (Save do-file, Save nodes) use the ordinary node shape instead.</div>
   </div>
   <div class="section">
     <h3>Node size factor</h3>
     <input type="range" id="sizeFactor" min="0.25" max="3" step="0.05" value="1">
     <div id="sizeFactorLabel">1.00&times; (mirrors nwplot's nodefactor())</div>
+  </div>
+  <div class="section">
+    <h3>Label size</h3>
+    <input type="range" id="labelFactor" min="0.5" max="3" step="0.05" value="1">
+    <div id="labelFactorLabel">1.00&times; label size</div>
   </div>
   <div class="section" id="sizeLegendSection" hidden>
     <h3>Node size legend</h3>
@@ -205,8 +232,22 @@ var is=function(){function e(e){return-e.tension*e.x-e.friction*e.v}function t(t
 </div>
 
 <script>
+// The toolbar and the side panel grow with the window: 1 in a window of the starting size or smaller,
+// up to 1.8 in a large one. Display scaling (125%, 150%, Retina) is the viewer's and the browser's job.
+// The smallest size of a node label grows by the same factor.
+let uiScale = 1;
+function setUiScale() {
+  const f = Math.min(1.8, Math.max(1, Math.min(window.innerWidth / 1280, window.innerHeight / 860)));
+  uiScale = f;
+  document.documentElement.style.setProperty('--ui', f.toFixed(3));
+}
+setUiScale();
+window.addEventListener('resize', setUiScale);   // registered first: the graph is refitted afterwards
 let cy = null;
-const NODE_DATA = {"label_font":8,"has_node_legend":false,"has_edge_legend":false,"has_size_legend":false,"size_legend":[],"nodes":[{"id":"n1","label":"Input","group":"grp1","group_label":"Group 1","shape_label":"Group 1","color":"255 0 0","shape":"circle","size":22.4,"color_group":1,"shape_group":1,"x":1.218584,"y":.6088167},{"id":"n2","label":"Output","group":"grp1","group_label":"Group 1","shape_label":"Group 1","color":"255 0 0","shape":"circle","size":22.4,"color_group":1,"shape_group":1,"x":.3398975,"y":.7106094},{"id":"n3","label":"Respiration","group":"grp1","group_label":"Group 1","shape_label":"Group 1","color":"255 0 0","shape":"circle","size":22.4,"color_group":1,"shape_group":1,"x":.6339911,"y":.4606128},{"id":"n4","label":"alewife & blue herri","group":"grp1","group_label":"Group 1","shape_label":"Group 1","color":"255 0 0","shape":"circle","size":22.4,"color_group":1,"shape_group":1,"x":.492433,"y":.9446118},{"id":"n5","label":"bacteria in sediment","group":"grp1","group_label":"Group 1","shape_label":"Group 1","color":"255 0 0","shape":"circle","size":22.4,"color_group":1,"shape_group":1,"x":.5753539,"y":0},{"id":"n6","label":"bacteria in suspende","group":"grp1","group_label":"Group 1","shape_label":"Group 1","color":"255 0 0","shape":"circle","size":22.4,"color_group":1,"shape_group":1,"x":.7656264,"y":.6076077},{"id":"n7","label":"bay anchovy","group":"grp1","group_label":"Group 1","shape_label":"Group 1","color":"255 0 0","shape":"circle","size":22.4,"color_group":1,"shape_group":1,"x":.4983508,"y":.6393861},{"id":"n8","label":"benthic diatoms","group":"grp1","group_label":"Group 1","shape_label":"Group 1","color":"255 0 0","shape":"circle","size":22.4,"color_group":1,"shape_group":1,"x":.996405,"y":.7367477},{"id":"n9","label":"blue crab","group":"grp1","group_label":"Group 1","shape_label":"Group 1","color":"255 0 0","shape":"circle","size":22.4,"color_group":1,"shape_group":1,"x":.6373398,"y":.1629723},{"id":"n10","label":"bluefish","group":"grp1","group_label":"Group 1","shape_label":"Group 1","color":"255 0 0","shape":"circle","size":22.4,"color_group":1,"shape_group":1,"x":.3975982,"y":.5883098},{"id":"n11","label":"catfish","group":"grp1","group_label":"Group 1","shape_label":"Group 1","color":"255 0 0","shape":"circle","size":22.4,"color_group":1,"shape_group":1,"x":.2661566,"y":.3023048},{"id":"n12","label":"ciliates","group":"grp1","group_label":"Group 1","shape_label":"Group 1","color":"255 0 0","shape":"circle","size":22.4,"color_group":1,"shape_group":1,"x":.8957546,"y":.4101229},{"id":"n13","label":"croaker","group":"grp1","group_label":"Group 1","shape_label":"Group 1","color":"255 0 0","shape":"circle","size":22.4,"color_group":1,"shape_group":1,"x":.3487224,"y":.1358408},{"id":"n14","label":"crustacean deposit f","group":"grp1","group_label":"Group 1","shape_label":"Group 1","color":"255 0 0","shape":"circle","size":22.4,"color_group":1,"shape_group":1,"x":.4295064,"y":.2061865},{"id":"n15","label":"ctenophores","group":"grp1","group_label":"Group 1","shape_label":"Group 1","color":"255 0 0","shape":"circle","size":22.4,"color_group":1,"shape_group":1,"x":.7927021,"y":.8321484},{"id":"n16","label":"dissolved organic ca","group":"grp1","group_label":"Group 1","shape_label":"Group 1","color":"255 0 0","shape":"circle","size":22.4,"color_group":1,"shape_group":1,"x":1.25,"y":.2831259},{"id":"n17","label":"fish larvae","group":"grp1","group_label":"Group 1","shape_label":"Group 1","color":"255 0 0","shape":"circle","size":22.4,"color_group":1,"shape_group":1,"x":.3793264,"y":.9097278},{"id":"n18","label":"free bacteria","group":"grp1","group_label":"Group 1","shape_label":"Group 1","color":"255 0 0","shape":"circle","size":22.4,"color_group":1,"shape_group":1,"x":.9077452,"y":.0943996},{"id":"n19","label":"heterotrophic microf","group":"grp1","group_label":"Group 1","shape_label":"Group 1","color":"255 0 0","shape":"circle","size":22.4,"color_group":1,"shape_group":1,"x":.920694,"y":.1520969},{"id":"n20","label":"hogchoker","group":"grp1","group_label":"Group 1","shape_label":"Group 1","color":"255 0 0","shape":"circle","size":22.4,"color_group":1,"shape_group":1,"x":.4935152,"y":.1589683},{"id":"n21","label":"macoma spp.","group":"grp1","group_label":"Group 1","shape_label":"Group 1","color":"255 0 0","shape":"circle","size":22.4,"color_group":1,"shape_group":1,"x":.6541262,"y":.0116097},{"id":"n22","label":"meiofauna","group":"grp1","group_label":"Group 1","shape_label":"Group 1","color":"255 0 0","shape":"circle","size":22.4,"color_group":1,"shape_group":1,"x":.9234995,"y":.8355306},{"id":"n23","label":"menhaden","group":"grp1","group_label":"Group 1","shape_label":"Group 1","color":"255 0 0","shape":"circle","size":22.4,"color_group":1,"shape_group":1,"x":.6407146,"y":.6966355},{"id":"n24","label":"mya arenaria","group":"grp1","group_label":"Group 1","shape_label":"Group 1","color":"255 0 0","shape":"circle","size":22.4,"color_group":1,"shape_group":1,"x":.7474528,"y":.2981141},{"id":"n25","label":"nereis","group":"grp1","group_label":"Group 1","shape_label":"Group 1","color":"255 0 0","shape":"circle","size":22.4,"color_group":1,"shape_group":1,"x":.4555719,"y":.0838473},{"id":"n26","label":"other polychaetes","group":"grp1","group_label":"Group 1","shape_label":"Group 1","color":"255 0 0","shape":"circle","size":22.4,"color_group":1,"shape_group":1,"x":.3119684,"y":.2430661},{"id":"n27","label":"other suspension fee","group":"grp1","group_label":"Group 1","shape_label":"Group 1","color":"255 0 0","shape":"circle","size":22.4,"color_group":1,"shape_group":1,"x":.8701369,"y":.3100535},{"id":"n28","label":"oysters","group":"grp1","group_label":"Group 1","shape_label":"Group 1","color":"255 0 0","shape":"circle","size":22.4,"color_group":1,"shape_group":1,"x":.8995535,"y":.5619109},{"id":"n29","label":"phytoplankton","group":"grp1","group_label":"Group 1","shape_label":"Group 1","color":"255 0 0","shape":"circle","size":22.4,"color_group":1,"shape_group":1,"x":.9486683,"y":.4590497},{"id":"n30","label":"sea nettle","group":"grp1","group_label":"Group 1","shape_label":"Group 1","color":"255 0 0","shape":"circle","size":22.4,"color_group":1,"shape_group":1,"x":.7619456,"y":.9416963},{"id":"n31","label":"sediment particulate","group":"grp1","group_label":"Group 1","shape_label":"Group 1","color":"255 0 0","shape":"circle","size":22.4,"color_group":1,"shape_group":1,"x":.5382622,"y":.4943258},{"id":"n32","label":"shad","group":"grp1","group_label":"Group 1","shape_label":"Group 1","color":"255 0 0","shape":"circle","size":22.4,"color_group":1,"shape_group":1,"x":.5939647,"y":1},{"id":"n33","label":"spot","group":"grp1","group_label":"Group 1","shape_label":"Group 1","color":"255 0 0","shape":"circle","size":22.4,"color_group":1,"shape_group":1,"x":.40164,"y":.3644059},{"id":"n34","label":"striped bass","group":"grp1","group_label":"Group 1","shape_label":"Group 1","color":"255 0 0","shape":"circle","size":22.4,"color_group":1,"shape_group":1,"x":.4790261,"y":.8181994},{"id":"n35","label":"summer flounder","group":"grp1","group_label":"Group 1","shape_label":"Group 1","color":"255 0 0","shape":"circle","size":22.4,"color_group":1,"shape_group":1,"x":.2844443,"y":.6383168},{"id":"n36","label":"suspended particulat","group":"grp1","group_label":"Group 1","shape_label":"Group 1","color":"255 0 0","shape":"circle","size":22.4,"color_group":1,"shape_group":1,"x":.8583672,"y":.5131019},{"id":"n37","label":"weakfish","group":"grp1","group_label":"Group 1","shape_label":"Group 1","color":"255 0 0","shape":"circle","size":22.4,"color_group":1,"shape_group":1,"x":.2644885,"y":.7263214},{"id":"n38","label":"white perch","group":"grp1","group_label":"Group 1","shape_label":"Group 1","color":"255 0 0","shape":"circle","size":22.4,"color_group":1,"shape_group":1,"x":.25,"y":.4583884},{"id":"n39","label":"zooplankton","group":"grp1","group_label":"Group 1","shape_label":"Group 1","color":"255 0 0","shape":"circle","size":22.4,"color_group":1,"shape_group":1,"x":.6940763,"y":.825997}],"edges":[{"id":"e1","source":"n1","target":"n8","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":6.908126,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e2","source":"n1","target":"n16","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":7.056259,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e3","source":"n1","target":"n29","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":7.90736,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e4","source":"n1","target":"n36","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":7.362952,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e5","source":"n4","target":"n2","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":1.850898,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e6","source":"n4","target":"n3","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":2.194737,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e7","source":"n4","target":"n31","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":2.411915,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e8","source":"n4","target":"n34","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":1.09929,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e9","source":"n5","target":"n3","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":7.574869,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e10","source":"n5","target":"n14","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":5.91894,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e11","source":"n5","target":"n21","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":6.655727,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e12","source":"n5","target":"n22","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":6.411031,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e13","source":"n5","target":"n25","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":6.221611,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e14","source":"n5","target":"n26","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":7.196829,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e15","source":"n5","target":"n31","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":7.041439,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e16","source":"n6","target":"n3","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":6.059046,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e17","source":"n6","target":"n7","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":2.397143,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e18","source":"n6","target":"n12","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":4.81674,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e19","source":"n6","target":"n15","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3.533755,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e20","source":"n6","target":"n23","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":1.951357,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e21","source":"n6","target":"n24","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3.243736,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e22","source":"n6","target":"n27","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3.660724,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e23","source":"n6","target":"n28","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3.470282,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e24","source":"n6","target":"n31","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":5.827422,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e25","source":"n6","target":"n36","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":5.374252,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e26","source":"n6","target":"n39","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":4.688921,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e27","source":"n7","target":"n2","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3.400918,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e28","source":"n7","target":"n3","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":4.481791,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e29","source":"n7","target":"n10","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":1.702221,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e30","source":"n7","target":"n31","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":4.721971,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e31","source":"n7","target":"n33","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":2.458114,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e32","source":"n7","target":"n34","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":2.54256,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e33","source":"n7","target":"n35","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":2.377582,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e34","source":"n7","target":"n37","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3.395831,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e35","source":"n7","target":"n38","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":2.461496,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e36","source":"n8","target":"n3","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":6.368842,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e37","source":"n8","target":"n22","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":6.142721,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e38","source":"n8","target":"n31","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":6.44016,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e39","source":"n9","target":"n2","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":4.771964,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e40","source":"n9","target":"n3","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":5.388938,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e41","source":"n9","target":"n31","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":4.822217,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e42","source":"n9","target":"n34","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":1.584288,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e43","source":"n10","target":"n2","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":1.63618,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e44","source":"n10","target":"n3","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":1.931748,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e45","source":"n10","target":"n31","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":2.078606,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e46","source":"n11","target":"n2","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":2.775869,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e47","source":"n11","target":"n3","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3.146134,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e48","source":"n11","target":"n31","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3.393984,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e49","source":"n12","target":"n3","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":6.522279,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e50","source":"n12","target":"n15","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":5.291854,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e51","source":"n12","target":"n24","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3.672579,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e52","source":"n12","target":"n27","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3.996362,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e53","source":"n12","target":"n28","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":4.021016,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e54","source":"n12","target":"n36","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":6.559235,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e55","source":"n12","target":"n39","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":5.704962,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e56","source":"n13","target":"n2","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":1.444727,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e57","source":"n13","target":"n3","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":1.669843,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e58","source":"n13","target":"n31","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":1.853317,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e59","source":"n14","target":"n3","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":5.689634,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e60","source":"n14","target":"n9","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":4.511656,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e61","source":"n14","target":"n11","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":2.893512,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e62","source":"n14","target":"n13","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":1.11714,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e63","source":"n14","target":"n20","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":2.332323,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e64","source":"n14","target":"n31","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":5.254152,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e65","source":"n14","target":"n33","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":1.514792,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e66","source":"n14","target":"n35","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":1.293744,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e67","source":"n15","target":"n3","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":5.621714,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e68","source":"n15","target":"n30","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":4.33226,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e69","source":"n15","target":"n31","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":4.364457,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e70","source":"n15","target":"n36","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":5.596678,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e71","source":"n16","target":"n18","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":7.354013,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e72","source":"n17","target":"n2","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":1.347007,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e73","source":"n17","target":"n3","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":1.254737,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e74","source":"n17","target":"n31","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":1.793939,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e75","source":"n18","target":"n3","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":6.949255,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e76","source":"n18","target":"n19","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":6.990384,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e77","source":"n18","target":"n36","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":5.634401,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e78","source":"n19","target":"n3","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":6.62976,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e79","source":"n19","target":"n12","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":6.44945,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e80","source":"n19","target":"n36","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":5.960962,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e81","source":"n20","target":"n2","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":2.354074,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e82","source":"n20","target":"n3","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":2.744622,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e83","source":"n20","target":"n31","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":2.984681,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e84","source":"n21","target":"n3","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":6.301461,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e85","source":"n21","target":"n9","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":5.322216,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e86","source":"n21","target":"n31","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":6.189742,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e87","source":"n21","target":"n33","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3.018338,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e88","source":"n22","target":"n3","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":6.230591,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e89","source":"n22","target":"n31","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":6.350287,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e90","source":"n23","target":"n2","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":2.133929,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e91","source":"n23","target":"n3","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3.848017,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e92","source":"n23","target":"n10","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":1.686329,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e93","source":"n23","target":"n31","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3.588668,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e94","source":"n23","target":"n34","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":2.303898,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e95","source":"n23","target":"n35","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":2.170278,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e96","source":"n24","target":"n2","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":4.294859,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e97","source":"n24","target":"n3","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":4.969164,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e98","source":"n24","target":"n9","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3.844086,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e99","source":"n24","target":"n20","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":2.229854,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e100","source":"n24","target":"n31","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":4.803622,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e101","source":"n25","target":"n3","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":4.800835,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e102","source":"n25","target":"n9","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3.982635,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e103","source":"n25","target":"n11","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":2.567562,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e104","source":"n25","target":"n13","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":1.530938,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e105","source":"n25","target":"n20","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":2.332322,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e106","source":"n25","target":"n31","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":6.173119,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e107","source":"n25","target":"n33","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3.311117,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e108","source":"n25","target":"n38","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3.054404,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e109","source":"n26","target":"n3","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":6.193901,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e110","source":"n26","target":"n11","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3.547165,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e111","source":"n26","target":"n13","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":2.021171,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e112","source":"n26","target":"n20","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3.054405,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e113","source":"n26","target":"n31","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":7.110597,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e114","source":"n26","target":"n33","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3.922921,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e115","source":"n26","target":"n38","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3.184891,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e116","source":"n27","target":"n3","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":5.274591,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e117","source":"n27","target":"n9","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":4.317043,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e118","source":"n27","target":"n31","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":5.291722,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e119","source":"n28","target":"n2","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":5.223252,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e120","source":"n28","target":"n3","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":5.241341,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e121","source":"n28","target":"n31","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":4.868821,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e122","source":"n29","target":"n3","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":7.498101,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e123","source":"n29","target":"n7","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3.983597,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e124","source":"n29","target":"n12","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":6.468758,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e125","source":"n29","target":"n16","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":6.915036,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e126","source":"n29","target":"n23","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":2.646803,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e127","source":"n29","target":"n24","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":5.086714,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e128","source":"n29","target":"n27","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":5.40813,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e129","source":"n29","target":"n28","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":5.434439,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e130","source":"n29","target":"n36","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":7.132242,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e131","source":"n29","target":"n39","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":6.551721,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e132","source":"n30","target":"n3","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":4.683518,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e133","source":"n30","target":"n31","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3.77051,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e134","source":"n30","target":"n36","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":4.223334,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e135","source":"n31","target":"n5","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":8,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e136","source":"n31","target":"n9","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":4.80735,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e137","source":"n32","target":"n2","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":1.347003,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e138","source":"n32","target":"n3","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":1.51461,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e139","source":"n32","target":"n31","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":1.702119,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e140","source":"n33","target":"n2","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3.119088,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e141","source":"n33","target":"n3","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3.555137,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e142","source":"n33","target":"n10","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":2.18491,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e143","source":"n33","target":"n31","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3.811721,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e144","source":"n34","target":"n2","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":1.905286,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e145","source":"n34","target":"n3","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":2.265319,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e146","source":"n34","target":"n31","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":2.498917,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e147","source":"n35","target":"n2","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":1.86868,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e148","source":"n35","target":"n3","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":2.179676,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e149","source":"n35","target":"n31","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":2.408031,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e150","source":"n36","target":"n6","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":6.451316,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e151","source":"n36","target":"n7","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":4.021352,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e152","source":"n36","target":"n12","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":6.24382,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e153","source":"n36","target":"n15","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":5.266855,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e154","source":"n36","target":"n23","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3.464915,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e155","source":"n36","target":"n24","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":4.821748,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e156","source":"n36","target":"n27","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":5.138285,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e157","source":"n36","target":"n28","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":5.174999,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e158","source":"n36","target":"n31","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":7.595823,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e159","source":"n36","target":"n39","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":6.610311,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e160","source":"n37","target":"n2","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":2.171937,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e161","source":"n37","target":"n3","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":2.827488,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e162","source":"n37","target":"n31","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3.071367,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e163","source":"n37","target":"n35","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":1.892495,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e164","source":"n38","target":"n2","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":2.583979,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e165","source":"n38","target":"n3","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":2.960894,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e166","source":"n38","target":"n31","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3.216045,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e167","source":"n39","target":"n2","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":6.160801,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e168","source":"n39","target":"n3","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":6.567324,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e169","source":"n39","target":"n4","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":2.74386,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e170","source":"n39","target":"n7","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":4.870155,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e171","source":"n39","target":"n15","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":5.65705,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e172","source":"n39","target":"n17","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":1.949061,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e173","source":"n39","target":"n23","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3.916329,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e174","source":"n39","target":"n30","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":4.723202,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e175","source":"n39","target":"n32","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":1.975253,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e176","source":"n39","target":"n36","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":6.266637,"arrow":true,"recip":true,"edgecolor_group":0}]};
+const NODE_DATA = {"directed":true,"label_font":8,"label_scale":1,"has_node_legend":false,"has_edge_legend":false,"has_size_legend":false,"size_legend":[],"nodes":[{"id":"n1","label":"Alewife & Blue Herri","group":"grp1","group_label":"Group 1","shape_label":"Group 1","color":"255 0 0","shape":"circle","pictogram":"","size":22.4,"color_group":1,"shape_group":1,"x":.9131662,"y":1},{"id":"n2","label":"Bacteria in Sediment","group":"grp1","group_label":"Group 1","shape_label":"Group 1","color":"255 0 0","shape":"circle","pictogram":"","size":22.4,"color_group":1,"shape_group":1,"x":.9738495,"y":.008032},{"id":"n3","label":"Bacteria in Suspende","group":"grp1","group_label":"Group 1","shape_label":"Group 1","color":"255 0 0","shape":"circle","pictogram":"","size":22.4,"color_group":1,"shape_group":1,"x":.7156242,"y":.6981302},{"id":"n4","label":"Bay Anchovy","group":"grp1","group_label":"Group 1","shape_label":"Group 1","color":"255 0 0","shape":"circle","pictogram":"","size":22.4,"color_group":1,"shape_group":1,"x":.9660484,"y":.6849431},{"id":"n5","label":"Benthic Diatoms","group":"grp1","group_label":"Group 1","shape_label":"Group 1","color":"255 0 0","shape":"circle","pictogram":"","size":22.4,"color_group":1,"shape_group":1,"x":.6515798,"y":.0667877},{"id":"n6","label":"Blue Crab","group":"grp1","group_label":"Group 1","shape_label":"Group 1","color":"255 0 0","shape":"circle","pictogram":"","size":22.4,"color_group":1,"shape_group":1,"x":.9214126,"y":.2577933},{"id":"n7","label":"Bluefish","group":"grp1","group_label":"Group 1","shape_label":"Group 1","color":"255 0 0","shape":"circle","pictogram":"","size":22.4,"color_group":1,"shape_group":1,"x":1.195054,"y":.6586351},{"id":"n8","label":"Catfish","group":"grp1","group_label":"Group 1","shape_label":"Group 1","color":"255 0 0","shape":"circle","pictogram":"","size":22.4,"color_group":1,"shape_group":1,"x":1.21379,"y":.2735334},{"id":"n9","label":"Ciliates","group":"grp1","group_label":"Group 1","shape_label":"Group 1","color":"255 0 0","shape":"circle","pictogram":"","size":22.4,"color_group":1,"shape_group":1,"x":.5994283,"y":.6201875},{"id":"n10","label":"Croaker","group":"grp1","group_label":"Group 1","shape_label":"Group 1","color":"255 0 0","shape":"circle","pictogram":"","size":22.4,"color_group":1,"shape_group":1,"x":1.25,"y":.4331685},{"id":"n11","label":"Crustacean Deposit F","group":"grp1","group_label":"Group 1","shape_label":"Group 1","color":"255 0 0","shape":"circle","pictogram":"","size":22.4,"color_group":1,"shape_group":1,"x":1.163123,"y":.3836432},{"id":"n12","label":"Ctenophores","group":"grp1","group_label":"Group 1","shape_label":"Group 1","color":"255 0 0","shape":"circle","pictogram":"","size":22.4,"color_group":1,"shape_group":1,"x":.6659761,"y":.8261333},{"id":"n13","label":"Dissolved Organic Ca","group":"grp1","group_label":"Group 1","shape_label":"Group 1","color":"255 0 0","shape":"circle","pictogram":"","size":22.4,"color_group":1,"shape_group":1,"x":.25,"y":.3623532},{"id":"n14","label":"Fish Larvae","group":"grp1","group_label":"Group 1","shape_label":"Group 1","color":"255 0 0","shape":"circle","pictogram":"","size":22.4,"color_group":1,"shape_group":1,"x":.8070323,"y":.0173126},{"id":"n15","label":"Free Bacteria","group":"grp1","group_label":"Group 1","shape_label":"Group 1","color":"255 0 0","shape":"circle","pictogram":"","size":22.4,"color_group":1,"shape_group":1,"x":.5422473,"y":.1679495},{"id":"n16","label":"Heterotrophic Microf","group":"grp1","group_label":"Group 1","shape_label":"Group 1","color":"255 0 0","shape":"circle","pictogram":"","size":22.4,"color_group":1,"shape_group":1,"x":.5476566,"y":.2369119},{"id":"n17","label":"Hogchoker","group":"grp1","group_label":"Group 1","shape_label":"Group 1","color":"255 0 0","shape":"circle","pictogram":"","size":22.4,"color_group":1,"shape_group":1,"x":1.072412,"y":.2848602},{"id":"n18","label":"Input","group":"grp1","group_label":"Group 1","shape_label":"Group 1","color":"255 0 0","shape":"circle","pictogram":"","size":22.4,"color_group":1,"shape_group":1,"x":.2930902,"y":.5756128},{"id":"n19","label":"Macoma spp.","group":"grp1","group_label":"Group 1","shape_label":"Group 1","color":"255 0 0","shape":"circle","pictogram":"","size":22.4,"color_group":1,"shape_group":1,"x":.911494,"y":0},{"id":"n20","label":"Meiofauna","group":"grp1","group_label":"Group 1","shape_label":"Group 1","color":"255 0 0","shape":"circle","pictogram":"","size":22.4,"color_group":1,"shape_group":1,"x":.7114699,"y":.9848994},{"id":"n21","label":"Menhaden","group":"grp1","group_label":"Group 1","shape_label":"Group 1","color":"255 0 0","shape":"circle","pictogram":"","size":22.4,"color_group":1,"shape_group":1,"x":.8526917,"y":.7960827},{"id":"n22","label":"Mya arenaria","group":"grp1","group_label":"Group 1","shape_label":"Group 1","color":"255 0 0","shape":"circle","pictogram":"","size":22.4,"color_group":1,"shape_group":1,"x":.7583718,"y":.4191452},{"id":"n23","label":"Nereis","group":"grp1","group_label":"Group 1","shape_label":"Group 1","color":"255 0 0","shape":"circle","pictogram":"","size":22.4,"color_group":1,"shape_group":1,"x":1.053108,"y":.1504721},{"id":"n24","label":"Other Polychaetes","group":"grp1","group_label":"Group 1","shape_label":"Group 1","color":"255 0 0","shape":"circle","pictogram":"","size":22.4,"color_group":1,"shape_group":1,"x":1.164368,"y":.1901536},{"id":"n25","label":"Other Suspension Fee","group":"grp1","group_label":"Group 1","shape_label":"Group 1","color":"255 0 0","shape":"circle","pictogram":"","size":22.4,"color_group":1,"shape_group":1,"x":.5749468,"y":.6930666},{"id":"n26","label":"Output","group":"grp1","group_label":"Group 1","shape_label":"Group 1","color":"255 0 0","shape":"circle","pictogram":"","size":22.4,"color_group":1,"shape_group":1,"x":1.134801,"y":.7109328},{"id":"n27","label":"Oysters","group":"grp1","group_label":"Group 1","shape_label":"Group 1","color":"255 0 0","shape":"circle","pictogram":"","size":22.4,"color_group":1,"shape_group":1,"x":.6095214,"y":.4483661},{"id":"n28","label":"Phytoplankton","group":"grp1","group_label":"Group 1","shape_label":"Group 1","color":"255 0 0","shape":"circle","pictogram":"","size":22.4,"color_group":1,"shape_group":1,"x":.5485074,"y":.567907},{"id":"n29","label":"Respiration","group":"grp1","group_label":"Group 1","shape_label":"Group 1","color":"255 0 0","shape":"circle","pictogram":"","size":22.4,"color_group":1,"shape_group":1,"x":.8646646,"y":.4650672},{"id":"n30","label":"Sea Nettle","group":"grp1","group_label":"Group 1","shape_label":"Group 1","color":"255 0 0","shape":"circle","pictogram":"","size":22.4,"color_group":1,"shape_group":1,"x":.7300603,"y":.2300594},{"id":"n31","label":"Sediment Particulate","group":"grp1","group_label":"Group 1","shape_label":"Group 1","color":"255 0 0","shape":"circle","pictogram":"","size":22.4,"color_group":1,"shape_group":1,"x":.9626789,"y":.4675966},{"id":"n32","label":"Shad","group":"grp1","group_label":"Group 1","shape_label":"Group 1","color":"255 0 0","shape":"circle","pictogram":"","size":22.4,"color_group":1,"shape_group":1,"x":1.0384,"y":.9787437},{"id":"n33","label":"Spot","group":"grp1","group_label":"Group 1","shape_label":"Group 1","color":"255 0 0","shape":"circle","pictogram":"","size":22.4,"color_group":1,"shape_group":1,"x":1.146759,"y":.4977058},{"id":"n34","label":"Striped Bass","group":"grp1","group_label":"Group 1","shape_label":"Group 1","color":"255 0 0","shape":"circle","pictogram":"","size":22.4,"color_group":1,"shape_group":1,"x":.961337,"y":.8819527},{"id":"n35","label":"Summer Flounder","group":"grp1","group_label":"Group 1","shape_label":"Group 1","color":"255 0 0","shape":"circle","pictogram":"","size":22.4,"color_group":1,"shape_group":1,"x":1.102193,"y":.7894529},{"id":"n36","label":"Suspended Particulat","group":"grp1","group_label":"Group 1","shape_label":"Group 1","color":"255 0 0","shape":"circle","pictogram":"","size":22.4,"color_group":1,"shape_group":1,"x":.6251611,"y":.5279002},{"id":"n37","label":"Weakfish","group":"grp1","group_label":"Group 1","shape_label":"Group 1","color":"255 0 0","shape":"circle","pictogram":"","size":22.4,"color_group":1,"shape_group":1,"x":1.158847,"y":.8357546},{"id":"n38","label":"White Perch","group":"grp1","group_label":"Group 1","shape_label":"Group 1","color":"255 0 0","shape":"circle","pictogram":"","size":22.4,"color_group":1,"shape_group":1,"x":1.098105,"y":.0938444},{"id":"n39","label":"Zooplankton","group":"grp1","group_label":"Group 1","shape_label":"Group 1","color":"255 0 0","shape":"circle","pictogram":"","size":22.4,"color_group":1,"shape_group":1,"x":.7631871,"y":.7669444}],"edges":[{"id":"e1","source":"n1","target":"n26","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":1.850898,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e2","source":"n1","target":"n29","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":2.194737,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e3","source":"n1","target":"n31","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":2.411915,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e4","source":"n1","target":"n34","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":1.09929,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e5","source":"n2","target":"n11","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":5.91894,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e6","source":"n2","target":"n19","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":6.655727,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e7","source":"n2","target":"n20","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":6.411031,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e8","source":"n2","target":"n23","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":6.221611,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e9","source":"n2","target":"n24","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":7.196829,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e10","source":"n2","target":"n29","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":7.574869,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e11","source":"n2","target":"n31","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":7.041439,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e12","source":"n3","target":"n4","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":2.397143,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e13","source":"n3","target":"n9","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":4.81674,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e14","source":"n3","target":"n12","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3.533755,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e15","source":"n3","target":"n21","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":1.951357,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e16","source":"n3","target":"n22","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3.243736,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e17","source":"n3","target":"n25","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3.660724,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e18","source":"n3","target":"n27","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3.470282,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e19","source":"n3","target":"n29","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":6.059046,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e20","source":"n3","target":"n31","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":5.827422,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e21","source":"n3","target":"n36","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":5.374252,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e22","source":"n3","target":"n39","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":4.688921,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e23","source":"n4","target":"n7","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":1.702221,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e24","source":"n4","target":"n26","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3.400918,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e25","source":"n4","target":"n29","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":4.481791,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e26","source":"n4","target":"n31","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":4.721971,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e27","source":"n4","target":"n33","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":2.458114,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e28","source":"n4","target":"n34","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":2.54256,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e29","source":"n4","target":"n35","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":2.377582,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e30","source":"n4","target":"n37","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3.395831,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e31","source":"n4","target":"n38","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":2.461496,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e32","source":"n5","target":"n20","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":6.142721,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e33","source":"n5","target":"n29","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":6.368842,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e34","source":"n5","target":"n31","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":6.44016,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e35","source":"n6","target":"n26","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":4.771964,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e36","source":"n6","target":"n29","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":5.388938,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e37","source":"n6","target":"n31","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":4.822217,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e38","source":"n6","target":"n34","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":1.584288,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e39","source":"n7","target":"n26","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":1.63618,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e40","source":"n7","target":"n29","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":1.931748,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e41","source":"n7","target":"n31","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":2.078606,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e42","source":"n8","target":"n26","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":2.775869,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e43","source":"n8","target":"n29","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3.146134,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e44","source":"n8","target":"n31","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3.393984,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e45","source":"n9","target":"n12","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":5.291854,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e46","source":"n9","target":"n22","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3.672579,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e47","source":"n9","target":"n25","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3.996362,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e48","source":"n9","target":"n27","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":4.021016,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e49","source":"n9","target":"n29","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":6.522279,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e50","source":"n9","target":"n36","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":6.559235,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e51","source":"n9","target":"n39","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":5.704962,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e52","source":"n10","target":"n26","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":1.444727,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e53","source":"n10","target":"n29","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":1.669843,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e54","source":"n10","target":"n31","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":1.853317,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e55","source":"n11","target":"n6","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":4.511656,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e56","source":"n11","target":"n8","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":2.893512,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e57","source":"n11","target":"n10","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":1.11714,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e58","source":"n11","target":"n17","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":2.332323,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e59","source":"n11","target":"n29","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":5.689634,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e60","source":"n11","target":"n31","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":5.254152,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e61","source":"n11","target":"n33","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":1.514792,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e62","source":"n11","target":"n35","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":1.293744,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e63","source":"n12","target":"n29","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":5.621714,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e64","source":"n12","target":"n30","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":4.33226,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e65","source":"n12","target":"n31","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":4.364457,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e66","source":"n12","target":"n36","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":5.596678,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e67","source":"n13","target":"n15","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":7.354013,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e68","source":"n14","target":"n26","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":1.347007,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e69","source":"n14","target":"n29","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":1.254737,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e70","source":"n14","target":"n31","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":1.793939,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e71","source":"n15","target":"n16","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":6.990384,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e72","source":"n15","target":"n29","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":6.949255,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e73","source":"n15","target":"n36","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":5.634401,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e74","source":"n16","target":"n9","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":6.44945,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e75","source":"n16","target":"n29","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":6.62976,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e76","source":"n16","target":"n36","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":5.960962,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e77","source":"n17","target":"n26","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":2.354074,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e78","source":"n17","target":"n29","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":2.744622,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e79","source":"n17","target":"n31","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":2.984681,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e80","source":"n18","target":"n5","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":6.908126,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e81","source":"n18","target":"n13","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":7.056259,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e82","source":"n18","target":"n28","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":7.90736,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e83","source":"n18","target":"n36","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":7.362952,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e84","source":"n19","target":"n6","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":5.322216,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e85","source":"n19","target":"n29","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":6.301461,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e86","source":"n19","target":"n31","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":6.189742,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e87","source":"n19","target":"n33","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3.018338,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e88","source":"n20","target":"n29","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":6.230591,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e89","source":"n20","target":"n31","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":6.350287,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e90","source":"n21","target":"n7","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":1.686329,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e91","source":"n21","target":"n26","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":2.133929,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e92","source":"n21","target":"n29","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3.848017,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e93","source":"n21","target":"n31","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3.588668,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e94","source":"n21","target":"n34","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":2.303898,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e95","source":"n21","target":"n35","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":2.170278,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e96","source":"n22","target":"n6","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3.844086,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e97","source":"n22","target":"n17","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":2.229854,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e98","source":"n22","target":"n26","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":4.294859,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e99","source":"n22","target":"n29","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":4.969164,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e100","source":"n22","target":"n31","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":4.803622,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e101","source":"n23","target":"n6","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3.982635,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e102","source":"n23","target":"n8","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":2.567562,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e103","source":"n23","target":"n10","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":1.530938,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e104","source":"n23","target":"n17","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":2.332322,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e105","source":"n23","target":"n29","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":4.800835,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e106","source":"n23","target":"n31","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":6.173119,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e107","source":"n23","target":"n33","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3.311117,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e108","source":"n23","target":"n38","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3.054404,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e109","source":"n24","target":"n8","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3.547165,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e110","source":"n24","target":"n10","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":2.021171,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e111","source":"n24","target":"n17","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3.054405,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e112","source":"n24","target":"n29","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":6.193901,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e113","source":"n24","target":"n31","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":7.110597,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e114","source":"n24","target":"n33","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3.922921,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e115","source":"n24","target":"n38","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3.184891,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e116","source":"n25","target":"n6","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":4.317043,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e117","source":"n25","target":"n29","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":5.274591,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e118","source":"n25","target":"n31","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":5.291722,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e119","source":"n27","target":"n26","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":5.223252,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e120","source":"n27","target":"n29","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":5.241341,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e121","source":"n27","target":"n31","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":4.868821,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e122","source":"n28","target":"n4","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3.983597,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e123","source":"n28","target":"n9","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":6.468758,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e124","source":"n28","target":"n13","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":6.915036,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e125","source":"n28","target":"n21","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":2.646803,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e126","source":"n28","target":"n22","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":5.086714,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e127","source":"n28","target":"n25","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":5.40813,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e128","source":"n28","target":"n27","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":5.434439,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e129","source":"n28","target":"n29","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":7.498101,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e130","source":"n28","target":"n36","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":7.132242,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e131","source":"n28","target":"n39","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":6.551721,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e132","source":"n30","target":"n29","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":4.683518,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e133","source":"n30","target":"n31","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3.77051,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e134","source":"n30","target":"n36","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":4.223334,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e135","source":"n31","target":"n2","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":8,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e136","source":"n31","target":"n6","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":4.80735,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e137","source":"n32","target":"n26","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":1.347003,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e138","source":"n32","target":"n29","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":1.51461,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e139","source":"n32","target":"n31","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":1.702119,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e140","source":"n33","target":"n7","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":2.18491,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e141","source":"n33","target":"n26","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3.119088,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e142","source":"n33","target":"n29","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3.555137,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e143","source":"n33","target":"n31","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3.811721,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e144","source":"n34","target":"n26","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":1.905286,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e145","source":"n34","target":"n29","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":2.265319,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e146","source":"n34","target":"n31","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":2.498917,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e147","source":"n35","target":"n26","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":1.86868,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e148","source":"n35","target":"n29","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":2.179676,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e149","source":"n35","target":"n31","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":2.408031,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e150","source":"n36","target":"n3","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":6.451316,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e151","source":"n36","target":"n4","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":4.021352,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e152","source":"n36","target":"n9","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":6.24382,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e153","source":"n36","target":"n12","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":5.266855,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e154","source":"n36","target":"n21","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3.464915,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e155","source":"n36","target":"n22","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":4.821748,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e156","source":"n36","target":"n25","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":5.138285,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e157","source":"n36","target":"n27","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":5.174999,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e158","source":"n36","target":"n31","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":7.595823,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e159","source":"n36","target":"n39","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":6.610311,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e160","source":"n37","target":"n26","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":2.171937,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e161","source":"n37","target":"n29","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":2.827488,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e162","source":"n37","target":"n31","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3.071367,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e163","source":"n37","target":"n35","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":1.892495,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e164","source":"n38","target":"n26","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":2.583979,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e165","source":"n38","target":"n29","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":2.960894,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e166","source":"n38","target":"n31","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3.216045,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e167","source":"n39","target":"n1","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":2.74386,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e168","source":"n39","target":"n4","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":4.870155,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e169","source":"n39","target":"n12","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":5.65705,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e170","source":"n39","target":"n14","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":1.949061,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e171","source":"n39","target":"n21","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3.916329,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e172","source":"n39","target":"n26","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":6.160801,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e173","source":"n39","target":"n29","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":6.567324,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e174","source":"n39","target":"n30","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":4.723202,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e175","source":"n39","target":"n32","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":1.975253,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e176","source":"n39","target":"n36","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":6.266637,"arrow":true,"recip":true,"edgecolor_group":0}]};
+// The nwplot call that wrote this page, without the options of the page itself (interactive, fname(), ...);
+// saveDoFile() completes it with the options that read back what was done on the page.
+const STATA_CMD = {"netname": "chesapeake", "ifin": "", "options": "arcstyle(straight) edgesize(chesapeake_log, legendoff) edgefactor(0.5) arrowfactor(0.3) layout(mds) label(_nwnode)"};
 
 let legendState = {};       // node group key -> { color, shape } -- current legend, editable
 let edgeLegendState = {};   // edge group key -> { color, style } -- same pattern, for edges
@@ -219,6 +260,8 @@ let sizeLegendState = [];   // [{ label, size_px }] -- fixed list from nwplot.ad
 // embedded NODE_DATA, set by _nwedit_buildinteractivehtml() in nwplot.ado.
 let hasNodeLegend = true;
 let hasEdgeLegend = true;
+let edgeOpacity = 1;         // nwplot, edgeopacity()
+let borderLegend = [];       // nwplot, bordercolor()/borderwidth(): legend entries { label, color, ratio }
 let hasSizeLegend = true;   // independent of hasNodeLegend -- size and color/shape are separate legend dimensions on the real static plot too (see nwplot.ado's own `_nwedit_hassizelegend' comment)
 let selectedNodeId = null;
 
@@ -229,6 +272,88 @@ let selectedNodeId = null;
 // Only the cytoscape `style:` block below needs to know the cytoscape-side
 // equivalent, so the mapping stays local to rendering.
 const SHAPE_CHOICES = ['circle', 'square', 'triangle', 'diamond'];
+
+// Pictograms: browser-only node symbols, offered next to SHAPE_CHOICES. Each is one SVG path in a
+// 24 x 24 box (drawn for nwcommands, filled with the even-odd rule, so inner subpaths are holes). The
+// same path draws the node, the legend swatches and the legend of the PNG export. Stata has no custom
+// marker symbols, so nothing written for Stata ever holds a pictogram name (see plainShape()).
+const ICONS = {
+  person:   'M8 6a4 4 0 1 0 8 0a4 4 0 1 0-8 0ZM4 22v-3c0-4.500 3.500-7.500 8-7.500s8 3 8 7.500v3Z',
+  woman:    'M8.800 4.500a3.200 3.200 0 1 0 6.400 0a3.200 3.200 0 1 0-6.400 0ZM9.300 8.800h5.400L19 17.500h-3.800V23h-2.400v-5.500h-1.600V23H8.800v-5.500H5Z',
+  man:      'M8.800 4.500a3.200 3.200 0 1 0 6.400 0a3.200 3.200 0 1 0-6.400 0ZM7 8.800h10v8.700h-2.200V23h-2.200v-5.500h-1.200V23H9.200v-5.500H7Z',
+  child:    'M8.500 6.500a3.500 3.500 0 1 0 7 0a3.500 3.500 0 1 0-7 0ZM8.500 11.500h7L19 17h-3.500v5h-2.300v-4h-2.400v4H8.500v-5H5Z',
+  group:    'M9 6a3 3 0 1 0 6 0a3 3 0 1 0-6 0ZM7.500 20v-5c0-3 2-4.500 4.500-4.500s4.500 1.500 4.500 4.500v5ZM2 8.500a2.300 2.300 0 1 0 4.600 0a2.300 2.300 0 1 0-4.600 0ZM1 19v-4c0-2.200 1.400-3.400 3.300-3.400c.800 0 1.500.200 2 .600c-.500.800-.800 1.700-.8 2.800v4ZM17.400 8.500a2.300 2.300 0 1 0 4.600 0a2.300 2.300 0 1 0-4.600 0ZM23 19v-4c0-2.200-1.400-3.400-3.300-3.400c-.8 0-1.500.2-2 .6c.5.8.8 1.700.8 2.800v4Z',
+  house:    'M12 2L23 12h-3v10h-5v-6H9v6H4V12H1Z',
+  building: 'M5 2h14v20h-5v-4h-4v4H5ZM8 5v3h3V5ZM13 5v3h3V5ZM8 10v3h3v-3ZM13 10v3h3v-3Z',
+  factory:  'M2 22V10l6 4v-4l6 4V3h6l2 19Z',
+  school:   'M12 3L23 8.500L12 14L1 8.500ZM5 12.300L12 15.800L19 12.300V18C17 21.500 7 21.500 5 18Z',
+  hospital: 'M3 3h18v18H3ZM10 6v4H6v4h4v4h4v-4h4v-4h-4V6Z',
+  senior:    'M7 4.5a3 3 0 1 0 6 0a3 3 0 1 0 -6 0ZM6 9h6.500l3.500 4.500h3.500c1.500 0 2.500 1 2.500 2.500V23h-1.800v-7h-4.700L13 13.500V16l2 7h-2.500l-2-6h-1l-1.500 6H5.500L7 15.500Z',
+  couple:    'M4 5.5a3 3 0 1 0 6 0a3 3 0 1 0 -6 0ZM14 5.5a3 3 0 1 0 6 0a3 3 0 1 0 -6 0ZM1.500 21v-6c0-3.500 2.500-5.500 5.500-5.500s4.500 2 4.500 5.500v6ZM12.500 21v-6c0-3.500 1.500-5.500 4.500-5.500s5.500 2 5.500 5.500v6Z',
+  family:    'M2.2 4.5a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM16.2 4.5a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0ZM9.8 11a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0 -4.4 0ZM1 8.500h7v7H6.500V22h-4v-6.500H1ZM16 8.500h7v7h-1.500V22h-4v-6.500H16ZM9 14h6v4.500h-1.200V22h-3.600v-3.500H9Z',
+  bank:      'M12 1.500L22.500 7v2h-21V7ZM3.500 10.500h3v8h-3ZM10.500 10.500h3v8h-3ZM17.500 10.500h3v8h-3ZM1.500 20h21v3h-21Z',
+  church:    'M11 1h2v2h2v2h-2v2.500l5 4V13l5 3v7h-7v-4.500a2 2 0 0 0-4 0V23H3v-7l5-3v-1.500l3-4V5H9V3h2Z',
+  shop:      'M3 2h18l2 6H1ZM3 9.500h18V22H3ZM6 12.500V22h5v-9.500ZM13.500 12.500v5h5v-5Z',
+  briefcase: 'M8 3h8v4h6v14H2V7h6ZM10 5v2h4V5ZM2 12.500V14h20v-1.500Z',
+  laptop:    'M4 4h16v12H4ZM6 6v8h12V6ZM1 17.500h22L21.500 20h-19Z',
+  phone:     'M6 1h12v22H6ZM8 4v14h8V4ZM11 19.500V21h2v-1.500Z',
+  envelope:  'M2 4.500h20L12 12.500ZM2 7l10 8l10-8v12.500H2Z',
+  document:  'M4 1h11v7h5v15H4ZM16.500 1.500L19.800 6.500h-3.300ZM7 11v2h10v-2ZM7 15v2h10v-2ZM7 19v2h6v-2Z',
+  book:      'M1 4c4-2 7-1.500 10 .5V21c-3-2-6-2.500-10-.5ZM23 4c-4-2-7-1.500-10 .5V21c3-2 6-2.500 10-.5Z',
+  chat:      'M2 3h20v14H11l-6 5v-5H2Z',
+  car:       'M5 5h14l2.500 6H23v8h-2v3h-4v-3H7v3H3v-3H1v-8h1.500ZM6.500 7L5 11h14l-1.500-4ZM4.4 15a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0ZM16.4 15a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0Z',
+  airplane:  'M12 1c1 0 1.800 1 1.800 2.500V9L23 14.500V17l-9.200-3v5l2.700 2v2L12 21.800L7.500 23v-2l2.700-2v-5L1 17v-2.500L10.200 9V3.500C10.200 2 11 1 12 1Z',
+  flag:      'M4 2h2v1h14l-3 5l3 5H6v10H4Z',
+  star:      'M12 1.500l3.100 6.900l7.400.8l-5.500 5l1.600 7.400L12 17.800l-6.600 3.800L7 14.200l-5.500-5l7.400-.8Z',
+  heart:     'M12 22C5 16 1.500 12.500 1.500 8a5.500 5.500 0 0 1 10.5-2.500A5.500 5.500 0 0 1 22.500 8c0 4.500-3.500 8-10.500 14Z',
+  shield:    'M12 1l9.500 3.500V11c0 6-4 10-9.500 12.500C6.500 21 2.500 17 2.500 11V4.500Z',
+  lightbulb: 'M12 1a7.500 7.500 0 0 1 4.500 13.500V17h-9v-2.500A7.500 7.500 0 0 1 12 1ZM8 18.500h8V20H8ZM9.500 21.500h5L13 23h-2Z',
+  tree:      'M12 1l7 8.500h-3.500L21 17h-7.500v6h-3v-6H3l5.500-7.500H5Z',
+  paw:       'M2.5 10a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0ZM6.5 4.5a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0ZM12.5 4.5a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0ZM16.5 10a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0ZM12 11c3.500 0 7 5 7 8c0 4-4.500 2-7 2s-7 2-7-2c0-3 3.500-8 7-8Z',
+  fish:      'M1 12c3-5 6-7 9.500-7c4 0 7 2.500 8.500 5l4-4v12l-4-4c-1.500 2.500-4.5 5-8.5 5C7 19 4 17 1 12ZM5.2 10.5a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0 -2.6 0Z'
+};
+// the dropdown lists the pictograms under these headings
+const ICON_GROUPS = {
+  'People': ['person', 'woman', 'man', 'child', 'senior', 'couple', 'family', 'group'],
+  'Places and organisations': ['house', 'building', 'factory', 'school', 'hospital', 'bank', 'church', 'shop'],
+  'Work and communication': ['briefcase', 'laptop', 'phone', 'envelope', 'document', 'book', 'chat'],
+  'Transport and symbols': ['car', 'airplane', 'flag', 'star', 'heart', 'shield', 'lightbulb'],
+  'Nature': ['tree', 'paw', 'fish']
+};
+const ICON_PREFIX = 'icon-';
+const isIcon = shape => String(shape).startsWith(ICON_PREFIX) && (String(shape).slice(5) in ICONS);
+const ICON_SCALE = 1.600;  // a pictogram fills less of its box than a shape, so it is drawn larger (screen only)
+let shapeState = {};       // shape group -> { shape, label }; filled only when shape groups differ from color groups
+let splitShapeRows = false;
+const iconUriCache = {};
+function iconDataUri(shape, colorHex) {
+  const k = shape + colorHex;
+  if (!(k in iconUriCache)) {
+    iconUriCache[k] = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 24 24"><path fill="${colorHex}" fill-rule="evenodd" d="${ICONS[shape.slice(5)]}"/></svg>`);
+  }
+  return iconUriCache[k];
+}
+// what Stata gets for a node: its shape, or, under a pictogram, the last ordinary shape it had
+const plainShape = d => isIcon(d.shape) ? d.plainShape : d.shape;
+function fillShapeSelect(select, current) {
+  const add = (parent, value, text) => {
+    const opt = document.createElement('option');
+    opt.value = value; opt.textContent = text;
+    if (value === current) opt.selected = true;
+    parent.appendChild(opt);
+  };
+  const shapes = document.createElement('optgroup');
+  shapes.label = 'Shapes';
+  for (const s of SHAPE_CHOICES) add(shapes, s, s);
+  select.appendChild(shapes);
+  for (const [heading, names] of Object.entries(ICON_GROUPS)) {
+    const group = document.createElement('optgroup');
+    group.label = heading;
+    for (const s of names) add(group, ICON_PREFIX + s, s);
+    select.appendChild(group);
+  }
+}
 const EDGE_STYLE_CHOICES = ['solid', 'dash', 'dot'];
 const STATA_TO_CY_SHAPE = { circle: 'ellipse', square: 'rectangle', triangle: 'triangle', diamond: 'diamond' };
 const STATA_TO_CY_LINESTYLE = { solid: 'solid', dash: 'dashed', dot: 'dotted' };
@@ -257,6 +382,11 @@ function escapeHtml(s) {
 // this HTML overlay div) -- both read from the same legendState/
 // edgeLegendState via getLegendEntries() so the two renderings can't drift.
 function shapeSwatchSvg(shape, colorHex, scale = 1) {
+  if (isIcon(shape)) {
+    const d = ICONS[shape.slice(5)];
+    const size = 16 * scale;
+    return `<svg width="${size}" height="${size}" viewBox="0 0 24 24"><path fill="${colorHex}" fill-rule="evenodd" d="${d}"/></svg>`;
+  }
   let inner;
   if (shape === 'square') inner = `<rect x="1" y="1" width="10" height="10" fill="${colorHex}"/>`;
   else if (shape === 'triangle') inner = `<polygon points="6,1 11,11 1,11" fill="${colorHex}"/>`;
@@ -286,21 +416,21 @@ function edgeSwatchSvg(colorHex, style, scale = 1) {
 // (its own base CSS-px value times the current cy.zoom(), applied by the
 // caller -- see currentSizeLegendPx()) -- this function just clamps it into
 // a legend-row-sized box, it doesn't know about zoom itself.
+// when every node is a pictogram, the size legend shows one too (the first node's), drawn like the nodes
+function sizeLegendIcon() {
+  const nodes = cy ? cy.nodes().not('.nwedit-pacman') : [];
+  return nodes.length && nodes.every(n => isIcon(n.data('shape'))) ? nodes[0].data('shape') : null;
+}
 function sizeSwatchSvg(sizePx, scale = 1) {
-  // Clamp floor raised from an earlier 6 to 8: nwplot's own size-scaling
-  // formula (nwplot.ado, the `1000 + 3000*ratio' branch) already keeps the
-  // smallest-to-largest px ratio sane (a real florentine-data check gave
-  // ~5 vs ~19, under 4x) rather than the pathological range a raw data
-  // ratio could produce, so a modest floor barely touches real cases but
-  // stops a degenerate near-zero value from rendering as an invisible
-  // speck once the box itself gets dragged large.
-  const d = Math.max(8, Math.min(36, sizePx));
-  // box == viewBox's own extent (both 40) -- no padding mismatch between
-  // them, so scale multiplies the rendered circle exactly like
-  // shapeSwatchSvg's r=5-in-a-12-viewBox does, giving the two swatch types
-  // matching visual weight (and matching resize-responsiveness) at any
-  // given legendScale, including the drag-resize-the-legend-box case
-  // (applyLegendScale) and the canvas-zoom case (currentSizeLegendPx).
+  const d = sizePx;   // already limited, for all entries together, by currentSizeLegendPx()
+  const icon = sizeLegendIcon();
+  if (icon) {
+    // as wide as the circle swatch: the floating legend takes its scale from its own width, so a wider
+    // swatch would make the box grow again and again
+    const side = d * ICON_SCALE;
+    const h = Math.max(18, side);
+    return `<svg width="${40 * scale}" height="${h * scale}" viewBox="0 0 40 ${h}" overflow="visible"><path transform="translate(${(40 - side) / 2} ${(h - side) / 2}) scale(${side / 24})" fill="#888" fill-rule="evenodd" d="${ICONS[icon.slice(5)]}"/></svg>`;
+  }
   const box = 40 * scale;
   return `<svg width="${box}" height="${box}" viewBox="0 0 40 40"><circle cx="20" cy="20" r="${d / 2}" fill="#888"/></svg>`;
 }
@@ -312,9 +442,23 @@ function sizeSwatchSvg(sizePx, scale = 1) {
 // legend swatch suggests). Multiplying by cy.zoom() here keeps the legend
 // swatches honest at any zoom level; called fresh on every 'zoom' event
 // (see the cy.on('zoom', ...) wiring in render()), not just once at load.
+// The size limits of the swatches (SIZE_SWATCH_MIN/MAX px as drawn) apply to all entries together:
+// one common factor, never a limit per symbol, so that the swatches keep the ratio of the node sizes
+// at any zoom. When both limits cannot be met, the maximum wins.
+const SIZE_SWATCH_MIN = 8, SIZE_SWATCH_MAX = 36;
 function currentSizeLegendPx(baseSizePx) {
-  const z = cy ? cy.zoom() : 1;
-  return baseSizePx * z;
+  if (!cy || !sizeLegendState.length) return baseSizePx;
+  const drawn = sizeLegendIcon() ? ICON_SCALE : 1;
+  const base = sizeLegendState.map(e => e.size_px * drawn);
+  const onScreen = cy.zoom() * (parseFloat(document.getElementById('sizeFactor').value) || 1);
+  const factor = Math.min(SIZE_SWATCH_MAX / Math.max(...base), Math.max(SIZE_SWATCH_MIN / Math.min(...base), onScreen));
+  return baseSizePx * factor;
+}
+
+// bordercolor()/borderwidth(): a hollow circle with the ring of the entry
+function borderRingWidth(e) { return Math.min(5, Math.max(1.5, 10 * e.ratio)); }
+function borderSwatchSvg(e, scale = 1) {
+  return `<svg width="${24 * scale}" height="${14 * scale}" viewBox="0 0 24 14"><circle cx="12" cy="7" r="4.5" fill="none" stroke="${rgbStringToHex(e.color)}" stroke-width="${borderRingWidth(e)}"/></svg>`;
 }
 
 function getLegendEntries() {
@@ -324,8 +468,14 @@ function getLegendEntries() {
   const edgeEntries = Object.keys(edgeLegendState).map(k => ({
     label: edgeLegendState[k].label, style: edgeLegendState[k].style, color: edgeLegendState[k].color
   }));
+  // with separate shape rows, a single color group says nothing: no color entry, and the symbol
+  // entries take that one color instead of grey
+  const oneColor = splitShapeRows && nodeEntries.length === 1;
+  const shapeEntries = splitShapeRows ? Object.keys(shapeState).map(k => ({
+    label: shapeState[k].label, shape: shapeState[k].shape === 'mixed' ? 'circle' : shapeState[k].shape, color: shapeState[k].color || (oneColor ? nodeEntries[0].color : '#666666')
+  })) : [];
   const sizeEntries = sizeLegendState.map(e => ({ label: e.label, size_px: currentSizeLegendPx(e.size_px) }));
-  return { nodeEntries, edgeEntries, sizeEntries };
+  return { nodeEntries: oneColor ? [] : nodeEntries, shapeEntries, edgeEntries, sizeEntries };
 }
 
 // The floating legend box lives inside the canvas area (like a real Stata
@@ -334,13 +484,13 @@ function getLegendEntries() {
 // `resize: both` on #plotLegend.
 function buildPlotLegend() {
   const box = document.getElementById('plotLegend');
-  if (!hasNodeLegend && !hasEdgeLegend && !hasSizeLegend) {
+  if (!hasNodeLegend && !hasEdgeLegend && !hasSizeLegend && !borderLegend.length) {
     box.style.display = 'none';
     return;
   }
   box.style.display = '';
 
-  const { nodeEntries, edgeEntries, sizeEntries } = getLegendEntries();
+  const { nodeEntries, shapeEntries, edgeEntries, sizeEntries } = getLegendEntries();
   let html = '';
   if (hasNodeLegend && nodeEntries.length) {
     html += '<div class="plot-legend-section-title">Nodes</div>';
@@ -348,10 +498,22 @@ function buildPlotLegend() {
       html += `<div class="plot-legend-row">${shapeSwatchSvg(e.shape, e.color, legendScale)}<span>${escapeHtml(e.label)}</span></div>`;
     }
   }
+  if (hasNodeLegend && shapeEntries.length) {
+    html += '<div class="plot-legend-section-title">Symbols</div>';
+    for (const e of shapeEntries) {
+      html += `<div class="plot-legend-row">${shapeSwatchSvg(e.shape, e.color, legendScale)}<span>${escapeHtml(e.label)}</span></div>`;
+    }
+  }
   if (hasSizeLegend && sizeEntries.length) {
     html += '<div class="plot-legend-section-title">Sizes</div>';
     for (const e of sizeEntries) {
       html += `<div class="plot-legend-row">${sizeSwatchSvg(e.size_px, legendScale)}<span>${escapeHtml(e.label)}</span></div>`;
+    }
+  }
+  if (borderLegend.length) {
+    html += '<div class="plot-legend-section-title">Borders</div>';
+    for (const e of borderLegend) {
+      html += `<div class="plot-legend-row">${borderSwatchSvg(e, legendScale)}<span>${escapeHtml(e.label)}</span></div>`;
     }
   }
   if (hasEdgeLegend && edgeEntries.length) {
@@ -376,7 +538,8 @@ function enableLegendDrag() {
     box.style.left = rect.left + 'px';
     box.style.top = rect.top + 'px';
     box.style.bottom = 'auto';
-    box.style.transform = 'none';
+    scaleLegendBox();
+    userMovedLegend = true;
     dragging = true;
     offX = e.clientX - box.offsetLeft;
     offY = e.clientY - box.offsetTop;
@@ -402,6 +565,13 @@ let legendScale = 1;
 let legendBaseWidth = null;
 
 function applyLegendScale(width) {
+  // Only a drag of the corner scales the legend; it leaves an inline width behind. A width that changes
+  // because the contents change (larger size swatches, another label) is the new starting width: scaling
+  // on it made the legend enlarge itself again and again.
+  if (!document.getElementById('plotLegend').style.width) {
+    legendBaseWidth = width;
+    return;
+  }
   if (legendBaseWidth === null) legendBaseWidth = width;
   legendScale = Math.min(4, Math.max(0.6, width / legendBaseWidth));
   document.getElementById('plotLegendBody').style.fontSize = (12 * legendScale) + 'px';
@@ -421,6 +591,17 @@ function enableLegendResize() {
 // exportPng() to bake the legend into the exported image at its current
 // on-screen position/size.
 function drawShapeOnCanvas(ctx, shape, colorHex, cx, cy, r) {
+  if (isIcon(shape)) {
+    const path = new Path2D(ICONS[shape.slice(5)]);
+    const k = r * 1.350 / 12;   // pictograms need a little more room than the plain swatches
+    ctx.save();
+    ctx.translate(cx - 12 * k, cy - 12 * k);
+    ctx.scale(k, k);
+    ctx.fillStyle = colorHex;
+    ctx.fill(path, 'evenodd');
+    ctx.restore();
+    return;
+  }
   ctx.fillStyle = colorHex;
   ctx.beginPath();
   if (shape === 'square') {
@@ -443,13 +624,13 @@ function drawShapeOnCanvas(ctx, shape, colorHex, cx, cy, r) {
 }
 
 function drawLegendOnCanvas(ctx, x, y, w, h, scale) {
-  if (!hasNodeLegend && !hasEdgeLegend && !hasSizeLegend) return;   // box itself is hidden live (see buildPlotLegend); export matches
-  const { nodeEntries, edgeEntries, sizeEntries } = getLegendEntries();
+  if (!hasNodeLegend && !hasEdgeLegend && !hasSizeLegend && !borderLegend.length) return;   // box itself is hidden live (see buildPlotLegend); export matches
+  const { nodeEntries, shapeEntries, edgeEntries, sizeEntries } = getLegendEntries();
   // scale is the fixed PNG export resolution multiplier (2x); legendScale
   // is the live on-screen "resized bigger" factor from applyLegendScale()
   // -- both need to compound so the exported legend's content matches what
   // resizing the box on screen actually shows, not just the box outline.
-  const s = scale * legendScale;
+  const s = scale * legendScale * legendFactor();
   ctx.save();
   ctx.fillStyle = 'rgba(255,255,255,0.95)';
   ctx.strokeStyle = '#999';
@@ -475,7 +656,8 @@ function drawLegendOnCanvas(ctx, x, y, w, h, scale) {
   let cursorY = y + 16 * s;
   ctx.textBaseline = 'middle';
 
-  function section(title, entries, drawSwatch) {
+  // height(e): the swatch height of a row, for rows taller than a text line
+  function section(title, entries, drawSwatch, height) {
     if (!entries.length) return;
     ctx.fillStyle = '#888';
     ctx.font = `${fontSize * 0.85}px -apple-system, Helvetica, Arial, sans-serif`;
@@ -483,17 +665,29 @@ function drawLegendOnCanvas(ctx, x, y, w, h, scale) {
     cursorY += lineH * 0.8;
     ctx.font = `${fontSize}px -apple-system, Helvetica, Arial, sans-serif`;
     for (const e of entries) {
+      const extra = height ? Math.max(0, height(e) * s - lineH) : 0;
+      cursorY += extra / 2;
       drawSwatch(e, x + pad + 6 * s, cursorY);
       ctx.fillStyle = '#222';
       ctx.fillText(e.label, x + pad + 26 * s, cursorY);
-      cursorY += lineH;
+      cursorY += lineH + extra / 2;
     }
   }
 
   if (hasNodeLegend) section('Nodes', nodeEntries, (e, sx, sy) => drawShapeOnCanvas(ctx, e.shape, e.color, sx, sy, 5 * s));
+  if (hasNodeLegend) section('Symbols', shapeEntries, (e, sx, sy) => drawShapeOnCanvas(ctx, e.shape, e.color, sx, sy, 5 * s));
   if (hasSizeLegend) section('Sizes', sizeEntries, (e, sx, sy) => {
-    const r = Math.max(8, Math.min(36, e.size_px)) / 2;
-    drawShapeOnCanvas(ctx, 'circle', '#888', sx, sy, r * s);
+    const r = e.size_px / 2;
+    const icon = sizeLegendIcon();
+    // 1.350 is the enlargement drawShapeOnCanvas gives pictograms; undo it to get the node's own scale
+    drawShapeOnCanvas(ctx, icon || 'circle', '#888', sx, sy, (icon ? r * ICON_SCALE / 1.350 : r) * s);
+  }, e => sizeLegendIcon() ? e.size_px * ICON_SCALE : 0);
+  if (borderLegend.length) section('Borders', borderLegend, (e, sx, sy) => {
+    ctx.strokeStyle = rgbStringToHex(e.color);
+    ctx.lineWidth = borderRingWidth(e) * s;
+    ctx.beginPath();
+    ctx.arc(sx, sy, 4.5 * s, 0, 2 * Math.PI);
+    ctx.stroke();
   });
   if (hasEdgeLegend) section('Edges', edgeEntries, (e, sx, sy) => {
     ctx.strokeStyle = e.color;
@@ -523,9 +717,16 @@ function arrowFit(w) {
 }
 
 function render(data) {
+  // nwplot, pictograms(): the node starts with the pictogram; its ordinary shape stays the one written for Stata
+  for (const n of data.nodes) {
+    if (n.plain_shape === undefined) n.plain_shape = n.shape;
+    if (n.pictogram && (n.pictogram in ICONS)) n.shape = ICON_PREFIX + n.pictogram;
+  }
   hasNodeLegend = !!data.has_node_legend;
   hasEdgeLegend = !!data.has_edge_legend;
   hasSizeLegend = !!data.has_size_legend;
+  borderLegend = data.border_legend || [];
+  edgeOpacity = (data.edge_opacity === undefined) ? 1 : data.edge_opacity;
   const elements = [
     // node/edge visuals (color, shape, size, edge width/style/arrow) are
     // passed straight through from already-resolved values -- the canvas
@@ -539,8 +740,10 @@ function render(data) {
       data: {
         id: n.id, label: n.label, degree: n.degree, group: n.group,
         group_label: n.group_label || n.group, shape_label: n.shape_label || n.shape,
-        color: rgbStringToHex(n.color), shape: n.shape, size: n.size,
+        color: rgbStringToHex(n.color), shape: n.shape, plainShape: n.plain_shape, size: n.size,
         color_group: n.color_group, shape_group: n.shape_group,
+        borderColor: n.border_color ? rgbStringToHex(n.border_color) : '#000000',
+        borderRatio: n.border_ratio || 0,   // width of the ring / size of the node
         baseSize: n.size,   // undisturbed by the size-factor slider, so factor edits stay reversible
         displayLabel: n.label || ''
       },
@@ -562,6 +765,7 @@ function render(data) {
   ];
 
   if (cy) cy.destroy();
+  netDirected = !!data.directed;
 
   cy = cytoscape({
     container: document.getElementById('cy'),
@@ -572,13 +776,20 @@ function render(data) {
       {
         selector: 'node',
         style: {
-          'width': 'data(size)',
-          'height': 'data(size)',
-          'shape': ele => STATA_TO_CY_SHAPE[ele.data('shape')] || 'ellipse',
+          'width': ele => nodeDrawSize(ele) * (1 + (ele.data('borderRatio') || 0)),
+          'height': ele => nodeDrawSize(ele) * (1 + (ele.data('borderRatio') || 0)),
+          'shape': ele => isIcon(ele.data('shape'))
+            ? 'rectangle'
+            : (STATA_TO_CY_SHAPE[ele.data('shape')] || 'ellipse'),
           'background-color': 'data(color)',
-          'border-width': 0,
+          'background-opacity': ele => isIcon(ele.data('shape')) ? 0 : 1,
+          'background-image': ele => isIcon(ele.data('shape')) ? iconDataUri(ele.data('shape'), ele.data('color')) : 'none',
+          'background-width': '100%',
+          'background-height': '100%',
+          'border-width': ele => nodeDrawSize(ele) * (ele.data('borderRatio') || 0),
+          'border-color': ele => ele.data('borderColor') || '#000000',
           'label': 'data(displayLabel)',
-          'font-size': (data.label_font || 8),   // follows the default node size (rescaled coordinates)
+          'font-size': (data.label_font || 8),   // updateLabelFont() sets the size shown
           'color': '#333',
           'text-valign': 'top',
           'text-margin-y': -4
@@ -595,7 +806,8 @@ function render(data) {
       {
         selector: 'edge',
         style: {
-          'width': 'data(width)',
+          'width': edgeDrawWidth,
+          'opacity': edgeOpacity,
           'line-color': 'data(color)',
           'line-style': ele => STATA_TO_CY_LINESTYLE[ele.data('style')] || 'solid',
           // matches nwplot's own default arcstyle(automatic): reciprocated
@@ -606,7 +818,7 @@ function render(data) {
           'curve-style': ele => ele.data('recip') ? 'bezier' : 'straight',
           'target-arrow-shape': 'data(arrow)',
           'target-arrow-color': 'data(arrowColor)',
-          'arrow-scale': 'data(arrowScale)'
+          'arrow-scale': arrowDrawScale
         }
       },
       {
@@ -628,12 +840,19 @@ function render(data) {
     ]
   });
 
-  cy.on('tap', 'node:not(.nwedit-pacman)', evt => inspectNode(evt.target));
+  // Cytoscape selectors have no :not(), so the Easter egg's node is excluded here
+  cy.on('tap', 'node', evt => { if (!evt.target.hasClass('nwedit-pacman')) inspectNode(evt.target); });
   cy.on('tap', evt => { if (evt.target === cy) clearInspect(); });
   // Size-legend swatches are drawn at base-px * cy.zoom() (currentSizeLegendPx)
   // so they stay honest about actual on-screen node size as the user zooms;
   // re-render both the sidebar rows and the floating legend on every zoom.
-  cy.on('zoom', () => { renderSizeLegendRows(); buildPlotLegend(); });
+  cy.on('zoom', () => { renderSizeLegendRows(); buildPlotLegend(); updateLabelFont(); updateMinSizes(); });
+  userMovedView = false;
+  userMovedLegend = false;
+  overall = 1;
+  document.getElementById('overallSize').value = 1;
+  document.getElementById('overallSizeLabel').textContent = '1.00\u00d7 everything';
+  watchViewport();
 
   document.getElementById('counts').textContent =
     `${data.nodes.length} nodes / ${data.edges.length} edges`;
@@ -647,6 +866,12 @@ function render(data) {
   document.getElementById('sizeFactorLabel').textContent = "1.00× (mirrors nwplot's nodefactor())";
   document.getElementById('edgeFactor').value = 1;
   document.getElementById('edgeFactorLabel').textContent = "1.00× (mirrors nwplot's edgefactor())";
+  labelBaseFont = data.label_font || 8;
+  labelStataScale = data.label_scale || 1;
+  document.getElementById('labelFactor').value = 1;
+  applyLabelFactor(1);
+  // after the first layout, so that the legend has its size
+  requestAnimationFrame(() => requestAnimationFrame(fitView));
   arrowUserFactor = 1;
   document.getElementById('arrowSizeFactor').value = 1;
   document.getElementById('arrowSizeFactorLabel').textContent = '1.00× arrow size';
@@ -673,6 +898,45 @@ function buildLegend(data) {
     }
   }
 
+  // Shape is its own grouping (symbol()). Unless shape and color groups match one to one, the color
+  // rows cannot set shapes group by group, so the shape groups get rows of their own.
+  const colorGroups = new Set(data.nodes.map(n => n.color_group));
+  const shapeGroups = new Set(data.nodes.map(n => n.shape_group));
+  const pairs = new Set(data.nodes.map(n => n.color_group + '|' + n.shape_group));
+  splitShapeRows = shapeGroups.size > 1 && !(pairs.size === colorGroups.size && pairs.size === shapeGroups.size);
+  shapeState = {};
+  document.getElementById('shapeRowsBlock').hidden = !splitShapeRows;
+  const shapeBox = document.getElementById('shapeRows');
+  shapeBox.innerHTML = '';
+  if (splitShapeRows) {
+    for (const n of data.nodes) {
+      const g = n.shape_group;
+      if (g in shapeState) continue;
+      shapeState[g] = { shape: n.shape, label: n.shape_label || ('Group ' + g) };
+      const row = document.createElement('div');
+      row.className = 'legend-row';
+      const label = document.createElement('div');
+      label.className = 'key';
+      label.textContent = label.title = shapeState[g].label;
+      let colorInput = null;
+      if (colorGroups.size === 1) {
+        shapeState[g].color = rgbStringToHex(n.color);
+        colorInput = document.createElement('input');
+        colorInput.type = 'color';
+        colorInput.value = shapeState[g].color;
+        colorInput.oninput = () => applyShapeGroupEdit(g, 'color', colorInput.value);
+      }
+      const select = document.createElement('select');
+      fillShapeSelect(select, n.shape);
+      select.onchange = () => applyShapeGroupEdit(g, 'shape', select.value);
+      row.appendChild(label);
+      if (colorInput) row.appendChild(colorInput);
+      row.appendChild(select);
+      shapeBox.appendChild(row);
+    }
+  }
+  // one color group with separate shape rows: the colors are picked in those rows
+  document.getElementById('colorRowsBlock').hidden = splitShapeRows && colorGroups.size === 1;
   const container = document.getElementById('legendRows');
   container.innerHTML = '';
   for (const key of order) {
@@ -697,28 +961,45 @@ function buildLegend(data) {
       shapeSelect.appendChild(mx);
       shapeSelect.title = 'Nodes of this colour group have different shapes; choosing a shape here sets all of them';
     }
-    for (const s of SHAPE_CHOICES) {
-      const opt = document.createElement('option');
-      opt.value = s; opt.textContent = s;
-      if (s === state.shape) opt.selected = true;
-      shapeSelect.appendChild(opt);
-    }
+    fillShapeSelect(shapeSelect, state.shape);
     shapeSelect.onchange = () => applyLegendEdit(key, 'shape', shapeSelect.value);
 
     row.appendChild(label);
     row.appendChild(colorInput);
-    row.appendChild(shapeSelect);
+    if (splitShapeRows) {
+      state.shape = 'circle';   // color rows then only show the color; shapes are set in their own rows
+    } else {
+      row.appendChild(shapeSelect);
+    }
     container.appendChild(row);
   }
 }
 
 function applyLegendEdit(key, prop, value) {
   legendState[key][prop] = value;
-  cy.nodes(`[group = "${key}"]`).forEach(n => n.data(prop, value));
+  cy.nodes(`[group = "${key}"]`).forEach(n => {
+    n.data(prop, value);
+    if (prop === 'shape' && !isIcon(value)) n.data('plainShape', value);
+  });
   if (selectedNodeId) {
     const n = cy.getElementById(selectedNodeId);
     if (n.length && n.data('group') === key) inspectNode(n);
   }
+  renderSizeLegendRows();
+  buildPlotLegend();
+}
+
+function applyShapeGroupEdit(group, prop, value) {
+  shapeState[group][prop] = value;
+  cy.nodes().not('.nwedit-pacman').filter(n => String(n.data('shape_group')) === String(group)).forEach(n => {
+    n.data(prop, value);
+    if (prop === 'shape' && !isIcon(value)) n.data('plainShape', value);
+  });
+  if (selectedNodeId) {
+    const n = cy.getElementById(selectedNodeId);
+    if (n.length) inspectNode(n);
+  }
+  renderSizeLegendRows();
   buildPlotLegend();
 }
 
@@ -818,10 +1099,156 @@ function applySizeFactor(factor) {
   document.getElementById('sizeFactorLabel').textContent =
     factor.toFixed(2) + "× (mirrors nwplot's nodefactor())";
   cy.nodes().not('.nwedit-pacman').forEach(n => n.data('size', n.data('baseSize') * factor));
+  renderSizeLegendRows();
+  buildPlotLegend();
   if (selectedNodeId) {
     const n = cy.getElementById(selectedNodeId);
     if (n.length) inspectNode(n);
   }
+}
+
+// Node labels. The graph is fitted to the window, so a font size given in graph units shrinks with
+// the window (8 units came out at 3 to 6 pixels on screen). The size is therefore chosen on screen:
+// at least LABEL_MIN_PX pixels, larger when the user zooms in far enough, times the factor of
+// nwplot's labelopt(mlabsize()) and of the slider.
+const LABEL_MIN_PX = 11;
+// Nodes and ties scale with the window like the rest of the graph, but are never drawn smaller than
+// this on screen (a node's size range in a small window went down to 3 pixels). viewZoom mirrors
+// cy.zoom() for the style functions; minSizesActive says whether a floor currently changes anything.
+const NODE_MIN_PX = 5, EDGE_MIN_PX = 1, ARROW_MIN_PX = 6;
+let viewZoom = 1, minSizesActive = false;
+// "Overall size": one factor for everything that is drawn (nodes, ties, arrowheads, labels, legend); the
+// positions stay. It multiplies the sizes after the minimums, so a value below 1 can go under them.
+let overall = 1;
+function nodeDrawSize(ele) {
+  return overall * Math.max(ele.data('size') * (isIcon(ele.data('shape')) ? ICON_SCALE : 1), NODE_MIN_PX / viewZoom);
+}
+function edgeBaseWidth(ele) { return Math.max(ele.data('width'), EDGE_MIN_PX / viewZoom); }
+function edgeDrawWidth(ele) { return overall * edgeBaseWidth(ele); }
+// the size of Cytoscape's arrowhead in graph units before arrow-scale
+function arrowBase(width) { return Math.max(Math.pow(13.37 * Math.max(width, 0.1), 0.9), 29); }
+// Cytoscape's triangle is 0.3 * max((13.37 w)^0.9, 29) * arrow-scale graph units long. The floor
+// follows the arrow size slider when that is moved below 1.
+function arrowMinScale(width) {
+  return ARROW_MIN_PX * Math.min(1, arrowUserFactor) / (0.3 * arrowBase(width) * viewZoom);
+}
+function arrowDrawScale(ele) {
+  const w = edgeBaseWidth(ele);
+  // the head grows by exactly the overall factor, whatever Cytoscape makes of the wider tie
+  return Math.max(ele.data('arrowScale'), arrowMinScale(w)) * overall * arrowBase(w) / arrowBase(overall * w);
+}
+function updateMinSizes() {
+  if (!cy) return;
+  viewZoom = cy.zoom();
+  const small = cy.nodes().not('.nwedit-pacman').some(n => n.data('size') * viewZoom < NODE_MIN_PX)
+    || cy.edges().some(e => e.data('width') * viewZoom < EDGE_MIN_PX
+      || (netDirected && e.data('arrowScale') < arrowMinScale(e.data('width'))));
+  if (small || minSizesActive) cy.style().update();
+  minSizesActive = small;
+}
+
+// The graph follows the window: as long as nobody has zoomed, panned or moved a node, a change of
+// the window size fits the graph again and places the legend again.
+let userMovedView = false, userMovedLegend = false;
+// the legend grows with the overall size (a transform leaves its own layout and resize handle alone),
+// but never beyond the graph area: at most its height and 45 percent of its width
+function legendFactor() {
+  const box = document.getElementById('plotLegend');
+  if (!cy || !box.offsetWidth || !box.offsetHeight) return overall;
+  const room = Math.min((cy.height() - 20) / box.offsetHeight, 0.45 * cy.width() / box.offsetWidth);
+  return Math.min(overall, Math.max(Math.min(overall, 1), room));
+}
+function scaleLegendBox() {
+  const box = document.getElementById('plotLegend');
+  box.style.transformOrigin = '0 0';
+  box.style.transform = 'scale(' + legendFactor() + ')';
+}
+function applyOverallSize(value) {
+  overall = value;
+  document.getElementById('overallSizeLabel').textContent = value.toFixed(2) + '\u00d7 everything';
+  if (!cy) return;
+  cy.style().update();
+  updateLabelFont();
+  renderSizeLegendRows();
+  if (userMovedView) scaleLegendBox(); else fitView();
+}
+const FIT_PAD = 30;
+// The legend goes where it covers no node: bottom center (as in a Stata graph) or a corner. If every
+// such place covers a node, the graph is made narrower and the legend stands beside it.
+function legendSpots(W, H, w, h) {
+  const m = 10;
+  return [[(W - w) / 2, H - h - m], [m, H - h - m], [W - w - m, H - h - m], [m, m], [W - w - m, m]];
+}
+function nodesUnder(x, y, w, h) {
+  return cy.nodes().not('.nwedit-pacman').filter(n => {
+    const b = n.renderedBoundingBox({ includeLabels: true, includeOverlays: false });
+    return b.x2 > x && b.x1 < x + w && b.y2 > y && b.y1 < y + h;
+  }).length;
+}
+function setLegendAt(box, x, y) {
+  const o = box.offsetParent ? box.offsetParent.getBoundingClientRect() : { left: 0, top: 0 };
+  const c = document.getElementById('cy').getBoundingClientRect();
+  box.style.left = (c.left - o.left + x) + 'px';
+  box.style.top = (c.top - o.top + y) + 'px';
+  box.style.bottom = 'auto';
+  box.style.right = 'auto';
+  scaleLegendBox();
+}
+function fitView() {
+  if (!cy) return;
+  cy.resize();
+  cy.fit(undefined, FIT_PAD);
+  updateLabelFont();
+  updateMinSizes();
+  const box = document.getElementById('plotLegend');
+  if (userMovedLegend || box.style.display === 'none') return;
+  const f = legendFactor();
+  const W = cy.width(), H = cy.height(), w = box.offsetWidth * f, h = box.offsetHeight * f;
+  let best = null;
+  for (const [x, y] of legendSpots(W, H, w, h)) {
+    const n = nodesUnder(x, y, w, h);
+    if (!best || n < best.n) best = { x, y, n };
+    if (n === 0) break;
+  }
+  if (best.n > 0 && W - w - 20 > 200) {
+    // keep the strip on the left free for the legend and fit the graph into the rest
+    const strip = w + 20;
+    const bb = cy.elements().boundingBox();
+    const z = Math.min((W - strip - 2 * FIT_PAD) / bb.w, (H - 2 * FIT_PAD) / bb.h);
+    cy.viewport({ zoom: z, pan: { x: strip + (W - strip - z * (bb.x1 + bb.x2)) / 2, y: (H - z * (bb.y1 + bb.y2)) / 2 } });
+    updateLabelFont();
+    updateMinSizes();
+    best = { x: 10, y: H - h - 10 };
+  }
+  setLegendAt(box, best.x, best.y);
+}
+function watchViewport() {
+  cy.on('dragpan scrollzoom pinchzoom', () => { userMovedView = true; });
+  cy.on('dragfree', 'node', () => { userMovedView = true; });
+}
+let resizeTimer = null;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    if (!cy) return;
+    if (userMovedView) { cy.resize(); updateMinSizes(); updateLabelFont(); }
+    else fitView();
+  }, 120);
+});
+let labelBaseFont = 8;     // graph units, follows the default node size
+let labelStataScale = 1;   // from labelopt(mlabsize())
+function labelFontUnits() {
+  const user = parseFloat(document.getElementById('labelFactor').value) || 1;
+  return Math.max(labelBaseFont, LABEL_MIN_PX * uiScale / cy.zoom()) * labelStataScale * user * overall;
+}
+function updateLabelFont() {
+  if (!cy) return;
+  const size = labelFontUnits();
+  cy.nodes().not('.nwedit-pacman').style('font-size', size);
+}
+function applyLabelFactor(factor) {
+  document.getElementById('labelFactorLabel').textContent = factor.toFixed(2) + '\u00d7 label size';
+  updateLabelFont();
 }
 
 function applyEdgeFactor(factor) {
@@ -844,6 +1271,13 @@ function applyArrowColor(hex) {
   cy.edges().forEach(e => e.data('arrowColor', hex));
 }
 
+// the number of ties drawn at the node (self-ties not counted); both directions of a directed network
+let netDirected = false;
+function degreeText(node) {
+  if (netDirected) return `out ${node.outdegree(false)}, in ${node.indegree(false)}`;
+  return `${node.degree(false)}`;
+}
+
 function inspectNode(node) {
   selectedNodeId = node.id();
   const d = node.data();
@@ -851,7 +1285,7 @@ function inspectNode(node) {
   document.getElementById('inspect').innerHTML = `
     <div class="row"><div class="label">ID</div><div class="value">${d.id}</div></div>
     <div class="row"><div class="label">Label</div><div class="value">${d.label ?? ''}</div></div>
-    <div class="row"><div class="label">Degree</div><div class="value">${d.degree ?? ''}</div></div>
+    <div class="row"><div class="label">Degree</div><div class="value">${degreeText(node)}</div></div>
     <div class="row"><div class="label">Group</div><div class="value">${d.group_label ?? d.group ?? ''}</div></div>
     <div class="row"><div class="label">Color / shape</div><div class="value">${d.color ?? ''} / ${d.shape ?? ''}</div></div>
     <div class="row"><div class="label">Size</div><div class="value">${(+d.size).toFixed(1)}px</div></div>
@@ -874,42 +1308,135 @@ function csvEscape(v) {
   return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
 }
 
-function saveNodeEdits() {
-  if (!cy) return;
+// The records of Save nodes and Save edges: a header and one array of values per node or tie.
+function nodeEditRecords() {
   const nodefactor = parseFloat(document.getElementById('sizeFactor').value);
   const edgefactor = parseFloat(document.getElementById('edgeFactor').value);
-  const header = ['node_row','x','y','color','shape','color_group','shape_group','nodefactor','edgefactor'];
-  const rows = [header.join(',')];
+  const recs = [['node_row','x','y','color','shape','color_group','shape_group','nodefactor','edgefactor']];
   // .not('.nwedit-pacman'): the Easter egg's synthetic node (see
   // setupPacmanEasterEgg) is not part of NODE_DATA and must never leak into
   // the row-order-keyed CSV that importcoords() reads back into Stata.
   cy.nodes().not('.nwedit-pacman').forEach((n, i) => {
     const p = n.position();
     const d = n.data();
-    rows.push([
+    recs.push([
       i + 1,
       (p.x / 1000).toFixed(5),
       (-p.y / 1000).toFixed(5),   // flip back to Stata's y-up
-      csvEscape(hexToRgbString(d.color)),
-      csvEscape(d.shape),
+      hexToRgbString(d.color),
+      plainShape(d),
       d.color_group,
       d.shape_group,
       nodefactor,
       edgefactor
-    ].join(','));
+    ]);
   });
-  downloadText(rows.join('\n'), 'nwedit_nodes.csv', 'text/csv');
+  return recs;
+}
+const NODE_STRING_COLS = [3, 4];
+
+function edgeEditRecords() {
+  const recs = [['edge_row','color','style','edgecolor_group']];
+  cy.edges().forEach((e, i) => {
+    const d = e.data();
+    recs.push([i + 1, hexToRgbString(d.color), d.style, d.edgecolor_group]);
+  });
+  return recs;
+}
+const EDGE_STRING_COLS = [1, 2];
+
+function recordsToCsv(recs, stringCols) {
+  return recs.map((r, k) => r.map((v, j) => (k > 0 && stringCols.includes(j)) ? csvEscape(v) : v).join(',')).join('\n');
+}
+
+function saveNodeEdits() {
+  if (!cy) return;
+  downloadText(recordsToCsv(nodeEditRecords(), NODE_STRING_COLS), 'nwedit_nodes.csv', 'text/csv');
 }
 
 function saveEdgeEdits() {
   if (!cy) return;
-  const header = ['edge_row','color','style','edgecolor_group'];
-  const rows = [header.join(',')];
-  cy.edges().forEach((e, i) => {
-    const d = e.data();
-    rows.push([i + 1, csvEscape(hexToRgbString(d.color)), csvEscape(d.style), d.edgecolor_group].join(','));
-  });
-  downloadText(rows.join('\n'), 'nwedit_edges.csv', 'text/csv');
+  downloadText(recordsToCsv(edgeEditRecords(), EDGE_STRING_COLS), 'nwedit_edges.csv', 'text/csv');
+}
+
+// One do-file that redraws the picture in Stata as it is on the page: it writes the two files of
+// Save nodes and Save edges (nwedit_nodes.csv, nwedit_edges.csv) into the working directory with
+// input/export delimited, and then calls nwplot with nodexy(), importcoords() and edgeimport().
+// Values are written for Stata's input: strings in double quotes, missing as a dot.
+function stataInputValue(v, isString) {
+  if (isString) return '"' + String(v == null ? '' : v).replace(/"/g, "'") + '"';
+  const x = Number(v);
+  return (v === '' || v == null || !isFinite(x)) ? '.' : String(v);
+}
+function recordsToInput(recs, stringCols) {
+  return recs.slice(1).map(r => r.map((v, j) => stataInputValue(v, stringCols.includes(j))).join(' '));
+}
+function saveDoFile() {
+  if (!cy) return;
+  const nodeRecs = nodeEditRecords();
+  const edgeRecs = edgeEditRecords();
+  const today = new Date().toISOString().slice(0, 10);
+  const c = STATA_CMD;
+  const ifin = (c.ifin ? ' ' + c.ifin : '');
+  const opts = (c.options ? ' ' + c.options : '');
+  const ownColors = new Set(Object.values(shapeState).map(x => x.color).filter(x => x)).size > 1;
+  const colorNote = ownColors
+    ? ['* The symbol groups had their own colors on the page. This graph has one node color;',
+       '* to keep them, run nwplot with color() set to the variable used in symbol().']
+    : [];
+  const iconNote = cy.nodes().some(n => isIcon(n.data('shape')))
+    ? ['* The page showed pictograms. Stata has no such marker symbols, so this graph',
+       '* shows the ordinary node shapes instead.']
+    : [];
+  const lines = [
+    '* nwedit_plot.do, saved from the interactive page of nwplot on ' + today + '.',
+    '* It redraws the picture as it was on the page: the positions, colors and shapes of the',
+    '* nodes and the colors and patterns of the ties. Run it with the same data in memory as',
+    '* when the page was written (run shows only the graph, do shows every line).',
+    '* It writes nwedit_nodes.csv and nwedit_edges.csv into the working directory.',
+    ...iconNote,
+    ...colorNote,
+    '',
+    'preserve',
+    'quietly clear',
+    'quietly input double(node_row x y) str40 color str20 shape double(color_group shape_group nodefactor edgefactor)',
+    ...recordsToInput(nodeRecs, NODE_STRING_COLS),
+    'end',
+    'quietly export delimited using "nwedit_nodes.csv", replace',
+    'quietly clear',
+    'quietly input double edge_row str40 color str20 style double edgecolor_group',
+    ...recordsToInput(edgeRecs, EDGE_STRING_COLS),
+    'end',
+    'quietly export delimited using "nwedit_edges.csv", replace',
+    'restore',
+    '',
+    'capture drop _nwedit_x _nwedit_y',
+    'quietly generate double _nwedit_x = .',
+    'quietly generate double _nwedit_y = .',
+    'nwplot ' + c.netname + ifin + ', nodexy(_nwedit_x _nwedit_y) ///',
+    '    importcoords("nwedit_nodes.csv") edgeimport("nwedit_edges.csv")' + (opts ? ' ///' : ''),
+  ];
+  if (opts) {
+    // one option list over several lines of at most about 72 characters, broken between options
+    const toks = [];
+    let cur = '', depth = 0, inq = false;
+    for (const ch of opts.trim()) {
+      if (ch === '"') inq = !inq;
+      if (!inq && ch === '(') depth++;
+      if (!inq && ch === ')') depth--;
+      if (ch === ' ' && depth === 0 && !inq) { if (cur) toks.push(cur); cur = ''; } else cur += ch;
+    }
+    if (cur) toks.push(cur);
+    const out = [];
+    let line = '';
+    for (const t of toks) {
+      if (line && (line + ' ' + t).length > 68) { out.push(line); line = t; } else line = line ? line + ' ' + t : t;
+    }
+    if (line) out.push(line);
+    out.forEach((l, k) => lines.push('    ' + l + (k < out.length - 1 ? ' ///' : '')));
+  }
+  lines.push('drop _nwedit_x _nwedit_y', '');
+  downloadText(lines.join('\n'), 'nwedit_plot.do', 'text/plain');
 }
 
 // A `download`-attribute anchor click works for free in an ordinary browser
@@ -979,7 +1506,9 @@ function exportPng() {
   // exported image pixel-for-pixel below -- full:true instead crops tightly
   // to the graph elements' own bounding box, a different rectangle that the
   // legend's screen coordinates wouldn't line up with.
-  const scale = 2;
+  // cy.png() multiplies its scale by the display's pixel ratio: divide, so that the file is twice
+  // the size of the graph on screen on every display
+  const scale = 2 / (window.devicePixelRatio || 1);
   const cyRect = document.getElementById('cy').getBoundingClientRect();
   const legendRect = document.getElementById('plotLegend').getBoundingClientRect();
   const graphBlob = cy.png({ output: 'blob', full: false, scale, bg: '#ffffff' });
@@ -1565,9 +2094,12 @@ const EasterEggControl = {};
 
 document.getElementById('saveNodesBtn').onclick = saveNodeEdits;
 document.getElementById('saveEdgesBtn').onclick = saveEdgeEdits;
+document.getElementById('saveDoBtn').onclick = saveDoFile;
 document.getElementById('exportBtn').onclick = exportPng;
+document.getElementById('overallSize').oninput = e => applyOverallSize(parseFloat(e.target.value));
 document.getElementById('sizeFactor').oninput = e => applySizeFactor(parseFloat(e.target.value));
 document.getElementById('edgeFactor').oninput = e => applyEdgeFactor(parseFloat(e.target.value));
+document.getElementById('labelFactor').oninput = e => applyLabelFactor(parseFloat(e.target.value));
 document.getElementById('arrowSizeFactor').oninput = e => applyArrowSizeFactor(parseFloat(e.target.value));
 document.getElementById('arrowColorPicker').oninput = e => applyArrowColor(e.target.value);
 

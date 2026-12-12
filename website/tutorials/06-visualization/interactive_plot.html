@@ -40,7 +40,9 @@ var is=function(){function e(e){return-e.tension*e.x-e.friction*e.v}function t(t
 </script>
 <style>
   html, body { margin: 0; padding: 0; height: 100%; font-family: -apple-system, Helvetica, Arial, sans-serif; }
-  #cy { position: absolute; top: 58px; left: 0; right: 260px; bottom: 0; }
+  :root { --ui: 1; }
+  #topbar, #panel { zoom: var(--ui); }
+  #cy { position: absolute; top: calc(58px * var(--ui)); left: 0; right: calc(260px * var(--ui)); bottom: 0; }
   /* Space Invaders Easter egg overlay (setupSpaceInvadersEasterEgg) -- sits
      exactly over #cy's own box so node.renderedPosition() lines up with
      this canvas's pixel space, but pointer-events:none so it never blocks
@@ -48,7 +50,7 @@ var is=function(){function e(e){return-e.tension*e.x-e.friction*e.v}function t(t
      default; the game itself toggles display:block/none, never removes
      the element). z-index kept below #plotLegend's 50 so the draggable
      legend still shows on top if it happens to overlap the game area. */
-  #siCanvas { position: absolute; top: 58px; left: 0; right: 260px; bottom: 0; z-index: 45; pointer-events: none; display: none; }
+  #siCanvas { position: absolute; top: calc(58px * var(--ui)); left: 0; right: calc(260px * var(--ui)); bottom: 0; z-index: 45; pointer-events: none; display: none; }
   /* Mirrors Stata's own Graph window toolbar (icon-over-label buttons on a
      light gray strip, a thin ruled bottom edge, dark-gray glyphs) rather
      than an ordinary web app's dark navbar with pill buttons -- since this
@@ -66,10 +68,10 @@ var is=function(){function e(e){return-e.tension*e.x-e.friction*e.v}function t(t
   #topbar .toolbtn {
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     gap: 2px; background: none; border: 1px solid transparent; color: #333;
-    padding: 4px 10px; border-radius: 4px; cursor: pointer; font-size: 10px;
+    padding: 4px 10px; border-radius: 4px; cursor: pointer; font-size: 12px;
     font-family: inherit; line-height: 1.1;
   }
-  #topbar .toolbtn svg { width: 20px; height: 20px; }
+  #topbar .toolbtn svg { width: 22px; height: 22px; }
   #topbar .toolbtn:hover { background: #fff; border-color: #ccc; }
   #topbar .toolbtn:active { background: #e0e0e0; }
   #topbar .sep { width: 1px; align-self: stretch; margin: 8px 6px; background: #ccc; }
@@ -93,8 +95,8 @@ var is=function(){function e(e){return-e.tension*e.x-e.friction*e.v}function t(t
   .size-legend-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
   .size-legend-row .swatch { flex: 0 0 auto; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; }
   .size-legend-row .key { font-size: 12px; color: #333; }
-  #sizeFactorLabel, #edgeFactorLabel { font-variant-numeric: tabular-nums; color: #555; }
-  #sizeFactor, #edgeFactor { width: 100%; }
+  #sizeFactorLabel, #edgeFactorLabel, #labelFactorLabel { font-variant-numeric: tabular-nums; color: #555; }
+  #sizeFactor, #edgeFactor, #labelFactor { width: 100%; }
   #plotLegend {
     /* Stata's own twoway legend defaults to a horizontally centered band
        below the plot region, not floating over the data -- bottom-center
@@ -109,7 +111,7 @@ var is=function(){function e(e){return-e.tension*e.x-e.friction*e.v}function t(t
        instead - and since exportPng() bakes the legend in at wherever it
        visibly sits on screen, this fixes its default position in an
        exported PNG too, not just the live view. */
-    position: absolute; bottom: 16px; left: calc(50% - 130px); transform: translateX(-50%);
+    position: absolute; bottom: 16px; left: calc(50% - 130px * var(--ui)); transform: translateX(-50%);
     min-width: 130px; min-height: 50px;
     max-width: 90%; max-height: 80%;
     background: rgba(255,255,255,0.95); border: 1px solid #999; border-radius: 3px;
@@ -124,6 +126,7 @@ var is=function(){function e(e){return-e.tension*e.x-e.friction*e.v}function t(t
   .plot-legend-row { display: flex; align-items: center; gap: 0.5em; margin: 0.25em 0; white-space: nowrap; }
   .plot-legend-row svg { flex-shrink: 0; }
   .plot-legend-section-title { font-size: 0.83em; text-transform: uppercase; color: #888; margin: 0.5em 0 0.2em; }
+  @media (max-width: 1150px) { #panel { width: 220px; } #cy { right: calc(220px * var(--ui)); } }
 </style>
 </head>
 <body>
@@ -171,6 +174,11 @@ var is=function(){function e(e){return-e.tension*e.x-e.friction*e.v}function t(t
 
 <div id="panel">
   <div class="section">
+    <h3>Overall size</h3>
+    <input type="range" id="overallSize" min="0.5" max="3" step="0.05" value="1">
+    <div id="overallSizeLabel">1.00&times; everything</div>
+  </div>
+  <div class="section">
     <div id="colorRowsBlock">
       <h3>Node legend (color / shape)</h3>
       <div id="legendRows"></div>
@@ -186,6 +194,11 @@ var is=function(){function e(e){return-e.tension*e.x-e.friction*e.v}function t(t
     <h3>Node size factor</h3>
     <input type="range" id="sizeFactor" min="0.25" max="3" step="0.05" value="1">
     <div id="sizeFactorLabel">1.00&times; (mirrors nwplot's nodefactor())</div>
+  </div>
+  <div class="section">
+    <h3>Label size</h3>
+    <input type="range" id="labelFactor" min="0.5" max="3" step="0.05" value="1">
+    <div id="labelFactorLabel">1.00&times; label size</div>
   </div>
   <div class="section" id="sizeLegendSection" hidden>
     <h3>Node size legend</h3>
@@ -219,8 +232,19 @@ var is=function(){function e(e){return-e.tension*e.x-e.friction*e.v}function t(t
 </div>
 
 <script>
+// The toolbar and the side panel grow with the window: 1 in a window of the starting size or smaller,
+// up to 1.8 in a large one. Display scaling (125%, 150%, Retina) is the viewer's and the browser's job.
+// The smallest size of a node label grows by the same factor.
+let uiScale = 1;
+function setUiScale() {
+  const f = Math.min(1.8, Math.max(1, Math.min(window.innerWidth / 1280, window.innerHeight / 860)));
+  uiScale = f;
+  document.documentElement.style.setProperty('--ui', f.toFixed(3));
+}
+setUiScale();
+window.addEventListener('resize', setUiScale);   // registered first: the graph is refitted afterwards
 let cy = null;
-const NODE_DATA = {"label_font":8,"has_node_legend":true,"has_edge_legend":false,"has_size_legend":false,"size_legend":[],"nodes":[{"id":"n1","label":"","group":"grp2","group_label":"occassional","shape_label":"regular","color":"0 0 255","shape":"diamond","size":22.4,"color_group":2,"shape_group":2,"x":.6463968,"y":.5847042},{"id":"n2","label":"","group":"grp1","group_label":"non","shape_label":"regular","color":"255 0 0","shape":"diamond","size":22.4,"color_group":1,"shape_group":2,"x":.5454017,"y":.4878524},{"id":"n3","label":"","group":"grp3","group_label":"regular","shape_label":"regular","color":"0 128 0","shape":"diamond","size":22.4,"color_group":3,"shape_group":2,"x":.5516035,"y":.5656661},{"id":"n4","label":"","group":"grp3","group_label":"regular","shape_label":"regular","color":"0 128 0","shape":"diamond","size":22.4,"color_group":3,"shape_group":2,"x":.3146293,"y":.4301896},{"id":"n5","label":"","group":"grp1","group_label":"non","shape_label":"not regular","color":"255 0 0","shape":"circle","size":22.4,"color_group":1,"shape_group":1,"x":1.5,"y":.3333333},{"id":"n6","label":"","group":"grp1","group_label":"non","shape_label":"not regular","color":"255 0 0","shape":"circle","size":22.4,"color_group":1,"shape_group":1,"x":.6127285,"y":.5256534},{"id":"n7","label":"","group":"grp2","group_label":"occassional","shape_label":"regular","color":"0 0 255","shape":"diamond","size":22.4,"color_group":2,"shape_group":2,"x":.605741,"y":.470993},{"id":"n8","label":"","group":"grp2","group_label":"occassional","shape_label":"regular","color":"0 0 255","shape":"diamond","size":22.4,"color_group":2,"shape_group":2,"x":.656297,"y":.5215602},{"id":"n9","label":"","group":"grp1","group_label":"non","shape_label":"not regular","color":"255 0 0","shape":"circle","size":22.4,"color_group":1,"shape_group":1,"x":.5635341,"y":.7262329},{"id":"n10","label":"","group":"grp1","group_label":"non","shape_label":"not regular","color":"255 0 0","shape":"circle","size":22.4,"color_group":1,"shape_group":1,"x":.4636463,"y":.7231906},{"id":"n11","label":"","group":"grp1","group_label":"non","shape_label":"regular","color":"255 0 0","shape":"diamond","size":22.4,"color_group":1,"shape_group":2,"x":.5093888,"y":.6522719},{"id":"n12","label":"","group":"grp3","group_label":"regular","shape_label":"not regular","color":"0 128 0","shape":"circle","size":22.4,"color_group":3,"shape_group":1,"x":.4944965,"y":.466524},{"id":"n13","label":"","group":"grp1","group_label":"non","shape_label":"regular","color":"255 0 0","shape":"diamond","size":22.4,"color_group":1,"shape_group":2,"x":1.5,"y":.6666667},{"id":"n14","label":"","group":"grp1","group_label":"non","shape_label":"regular","color":"255 0 0","shape":"diamond","size":22.4,"color_group":1,"shape_group":2,"x":.6264542,"y":.7825335},{"id":"n15","label":"","group":"grp1","group_label":"non","shape_label":"not regular","color":"255 0 0","shape":"circle","size":22.4,"color_group":1,"shape_group":1,"x":.577361,"y":.8293227},{"id":"n16","label":"","group":"grp3","group_label":"regular","shape_label":"regular","color":"0 128 0","shape":"diamond","size":22.4,"color_group":3,"shape_group":2,"x":.4532406,"y":.8161496},{"id":"n17","label":"","group":"grp1","group_label":"non","shape_label":"regular","color":"255 0 0","shape":"diamond","size":22.4,"color_group":1,"shape_group":2,"x":.5315163,"y":.7550988},{"id":"n18","label":"","group":"grp1","group_label":"non","shape_label":"regular","color":"255 0 0","shape":"diamond","size":22.4,"color_group":1,"shape_group":2,"x":.6814649,"y":.8063463},{"id":"n19","label":"","group":"grp3","group_label":"regular","shape_label":"regular","color":"0 128 0","shape":"diamond","size":22.4,"color_group":3,"shape_group":2,"x":.4207894,"y":.5797657},{"id":"n20","label":"","group":"grp1","group_label":"non","shape_label":"regular","color":"255 0 0","shape":"diamond","size":22.4,"color_group":1,"shape_group":2,"x":.3476416,"y":.6403337},{"id":"n21","label":"","group":"grp1","group_label":"non","shape_label":"regular","color":"255 0 0","shape":"diamond","size":22.4,"color_group":1,"shape_group":2,"x":.25,"y":.6385845},{"id":"n22","label":"","group":"grp1","group_label":"non","shape_label":"regular","color":"255 0 0","shape":"diamond","size":22.4,"color_group":1,"shape_group":2,"x":.3703664,"y":.5760602},{"id":"n23","label":"","group":"grp1","group_label":"non","shape_label":"not regular","color":"255 0 0","shape":"circle","size":22.4,"color_group":1,"shape_group":1,"x":.8580132,"y":.0804218},{"id":"n24","label":"","group":"grp1","group_label":"non","shape_label":"regular","color":"255 0 0","shape":"diamond","size":22.4,"color_group":1,"shape_group":2,"x":.4612193,"y":.6057066},{"id":"n25","label":"","group":"grp1","group_label":"non","shape_label":"regular","color":"255 0 0","shape":"diamond","size":22.4,"color_group":1,"shape_group":2,"x":.6587435,"y":.8677692},{"id":"n26","label":"","group":"grp1","group_label":"non","shape_label":"regular","color":"255 0 0","shape":"diamond","size":22.4,"color_group":1,"shape_group":2,"x":.725931,"y":.8362379},{"id":"n27","label":"","group":"grp1","group_label":"non","shape_label":"regular","color":"255 0 0","shape":"diamond","size":22.4,"color_group":1,"shape_group":2,"x":.456881,"y":.521866},{"id":"n28","label":"","group":"grp1","group_label":"non","shape_label":"regular","color":"255 0 0","shape":"diamond","size":22.4,"color_group":1,"shape_group":2,"x":.6178979,"y":.9161388},{"id":"n29","label":"","group":"grp1","group_label":"non","shape_label":"regular","color":"255 0 0","shape":"diamond","size":22.4,"color_group":1,"shape_group":2,"x":.3736708,"y":.7766686},{"id":"n30","label":"","group":"grp1","group_label":"non","shape_label":"regular","color":"255 0 0","shape":"diamond","size":22.4,"color_group":1,"shape_group":2,"x":.5534545,"y":.0486868},{"id":"n31","label":"","group":"grp1","group_label":"non","shape_label":"regular","color":"255 0 0","shape":"diamond","size":22.4,"color_group":1,"shape_group":2,"x":.713819,"y":.9334655},{"id":"n32","label":"","group":"grp1","group_label":"non","shape_label":"regular","color":"255 0 0","shape":"diamond","size":22.4,"color_group":1,"shape_group":2,"x":.6161186,"y":0},{"id":"n33","label":"","group":"grp1","group_label":"non","shape_label":"regular","color":"255 0 0","shape":"diamond","size":22.4,"color_group":1,"shape_group":2,"x":.5059067,"y":1},{"id":"n34","label":"","group":"grp1","group_label":"non","shape_label":"regular","color":"255 0 0","shape":"diamond","size":22.4,"color_group":1,"shape_group":2,"x":.9414663,"y":.0846721},{"id":"n35","label":"","group":"grp1","group_label":"non","shape_label":"regular","color":"255 0 0","shape":"diamond","size":22.4,"color_group":1,"shape_group":2,"x":1.158962,"y":.7340203},{"id":"n36","label":"","group":"grp2","group_label":"occassional","shape_label":"regular","color":"0 0 255","shape":"diamond","size":22.4,"color_group":2,"shape_group":2,"x":.6403133,"y":.0668636},{"id":"n37","label":"","group":"grp3","group_label":"regular","shape_label":"not regular","color":"0 128 0","shape":"circle","size":22.4,"color_group":3,"shape_group":1,"x":.3700803,"y":.3964081},{"id":"n38","label":"","group":"grp1","group_label":"non","shape_label":"regular","color":"255 0 0","shape":"diamond","size":22.4,"color_group":1,"shape_group":2,"x":.5213373,"y":.9128597},{"id":"n39","label":"","group":"grp2","group_label":"occassional","shape_label":"not regular","color":"0 0 255","shape":"circle","size":22.4,"color_group":2,"shape_group":1,"x":.3437582,"y":.5007851},{"id":"n40","label":"","group":"grp1","group_label":"non","shape_label":"regular","color":"255 0 0","shape":"diamond","size":22.4,"color_group":1,"shape_group":2,"x":1.232659,"y":.7433825},{"id":"n41","label":"","group":"grp1","group_label":"non","shape_label":"not regular","color":"255 0 0","shape":"circle","size":22.4,"color_group":1,"shape_group":1,"x":1.20594,"y":.6651922},{"id":"n42","label":"","group":"grp1","group_label":"non","shape_label":"not regular","color":"255 0 0","shape":"circle","size":22.4,"color_group":1,"shape_group":1,"x":1.183461,"y":.8119975},{"id":"n43","label":"","group":"grp1","group_label":"non","shape_label":"regular","color":"255 0 0","shape":"diamond","size":22.4,"color_group":1,"shape_group":2,"x":1.25,"y":.5971846},{"id":"n44","label":"","group":"grp1","group_label":"non","shape_label":"not regular","color":"255 0 0","shape":"circle","size":22.4,"color_group":1,"shape_group":1,"x":1.174373,"y":.5887896},{"id":"n45","label":"","group":"grp1","group_label":"non","shape_label":"regular","color":"255 0 0","shape":"diamond","size":22.4,"color_group":1,"shape_group":2,"x":.8147113,"y":.8465052},{"id":"n46","label":"","group":"grp1","group_label":"non","shape_label":"regular","color":"255 0 0","shape":"diamond","size":22.4,"color_group":1,"shape_group":2,"x":1.5,"y":1},{"id":"n47","label":"","group":"grp1","group_label":"non","shape_label":"regular","color":"255 0 0","shape":"diamond","size":22.4,"color_group":1,"shape_group":2,"x":1.137034,"y":.3340034},{"id":"n48","label":"","group":"grp1","group_label":"non","shape_label":"not regular","color":"255 0 0","shape":"circle","size":22.4,"color_group":1,"shape_group":1,"x":.4064951,"y":.4728623},{"id":"n49","label":"","group":"grp3","group_label":"regular","shape_label":"regular","color":"0 128 0","shape":"diamond","size":22.4,"color_group":3,"shape_group":2,"x":1.116944,"y":.2597316},{"id":"n50","label":"","group":"grp1","group_label":"non","shape_label":"regular","color":"255 0 0","shape":"diamond","size":22.4,"color_group":1,"shape_group":2,"x":.9023801,"y":.1485822}],"edges":[{"id":"e1","source":"n1","target":"n3","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e2","source":"n1","target":"n6","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e3","source":"n2","target":"n3","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e4","source":"n2","target":"n7","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e5","source":"n2","target":"n27","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e6","source":"n3","target":"n7","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e7","source":"n3","target":"n8","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e8","source":"n3","target":"n12","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e9","source":"n4","target":"n37","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e10","source":"n4","target":"n39","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e11","source":"n4","target":"n48","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e12","source":"n6","target":"n1","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e13","source":"n6","target":"n2","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e14","source":"n6","target":"n3","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e15","source":"n7","target":"n2","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e16","source":"n7","target":"n3","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e17","source":"n7","target":"n8","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e18","source":"n8","target":"n3","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e19","source":"n8","target":"n7","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e20","source":"n9","target":"n10","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e21","source":"n9","target":"n11","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e22","source":"n9","target":"n14","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e23","source":"n9","target":"n15","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e24","source":"n9","target":"n17","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e25","source":"n10","target":"n11","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e26","source":"n10","target":"n29","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e27","source":"n11","target":"n3","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e28","source":"n11","target":"n17","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e29","source":"n11","target":"n19","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e30","source":"n11","target":"n24","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e31","source":"n12","target":"n3","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e32","source":"n12","target":"n48","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e33","source":"n14","target":"n15","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e34","source":"n15","target":"n9","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e35","source":"n15","target":"n14","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e36","source":"n15","target":"n25","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e37","source":"n15","target":"n28","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e38","source":"n16","target":"n17","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e39","source":"n17","target":"n9","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e40","source":"n17","target":"n11","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e41","source":"n17","target":"n14","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e42","source":"n17","target":"n15","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e43","source":"n17","target":"n16","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e44","source":"n18","target":"n15","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e45","source":"n18","target":"n25","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e46","source":"n18","target":"n26","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e47","source":"n19","target":"n22","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e48","source":"n19","target":"n39","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e49","source":"n19","target":"n48","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e50","source":"n20","target":"n21","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e51","source":"n20","target":"n22","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e52","source":"n20","target":"n24","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e53","source":"n21","target":"n20","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e54","source":"n22","target":"n19","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e55","source":"n22","target":"n24","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e56","source":"n22","target":"n27","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e57","source":"n23","target":"n34","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e58","source":"n23","target":"n50","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e59","source":"n24","target":"n3","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e60","source":"n24","target":"n19","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e61","source":"n24","target":"n22","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e62","source":"n24","target":"n27","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e63","source":"n25","target":"n14","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e64","source":"n25","target":"n18","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e65","source":"n25","target":"n26","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e66","source":"n26","target":"n14","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e67","source":"n26","target":"n25","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e68","source":"n26","target":"n31","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e69","source":"n26","target":"n45","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e70","source":"n27","target":"n2","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e71","source":"n27","target":"n24","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e72","source":"n28","target":"n25","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e73","source":"n28","target":"n31","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e74","source":"n29","target":"n10","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e75","source":"n30","target":"n32","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e76","source":"n30","target":"n36","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e77","source":"n31","target":"n25","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e78","source":"n31","target":"n26","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e79","source":"n31","target":"n28","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e80","source":"n32","target":"n30","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e81","source":"n32","target":"n36","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e82","source":"n33","target":"n38","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e83","source":"n34","target":"n23","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e84","source":"n34","target":"n50","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e85","source":"n35","target":"n40","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e86","source":"n35","target":"n41","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e87","source":"n35","target":"n42","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e88","source":"n36","target":"n30","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e89","source":"n36","target":"n32","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e90","source":"n37","target":"n39","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e91","source":"n37","target":"n48","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e92","source":"n38","target":"n15","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e93","source":"n38","target":"n33","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e94","source":"n39","target":"n37","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e95","source":"n39","target":"n48","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e96","source":"n40","target":"n35","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e97","source":"n40","target":"n41","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e98","source":"n40","target":"n42","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e99","source":"n41","target":"n35","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e100","source":"n41","target":"n40","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e101","source":"n41","target":"n44","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e102","source":"n43","target":"n41","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e103","source":"n43","target":"n44","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e104","source":"n44","target":"n41","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e105","source":"n44","target":"n43","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e106","source":"n45","target":"n26","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e107","source":"n47","target":"n49","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e108","source":"n48","target":"n12","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e109","source":"n48","target":"n37","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e110","source":"n48","target":"n39","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e111","source":"n49","target":"n47","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e112","source":"n50","target":"n23","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e113","source":"n50","target":"n34","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0}]};
+const NODE_DATA = {"directed":true,"label_font":8,"label_scale":1,"has_node_legend":true,"has_edge_legend":false,"has_size_legend":false,"size_legend":[],"nodes":[{"id":"n1","label":"","group":"grp2","group_label":"occassional","shape_label":"regular","color":"0 0 255","shape":"diamond","pictogram":"","size":22.4,"color_group":2,"shape_group":2,"x":.4548897,"y":.5358677},{"id":"n2","label":"","group":"grp1","group_label":"non","shape_label":"regular","color":"255 0 0","shape":"diamond","pictogram":"","size":22.4,"color_group":1,"shape_group":2,"x":.4727185,"y":.4981557},{"id":"n3","label":"","group":"grp3","group_label":"regular","shape_label":"regular","color":"0 128 0","shape":"diamond","pictogram":"","size":22.4,"color_group":3,"shape_group":2,"x":.5058077,"y":.4303313},{"id":"n4","label":"","group":"grp3","group_label":"regular","shape_label":"regular","color":"0 128 0","shape":"diamond","pictogram":"","size":22.4,"color_group":3,"shape_group":2,"x":.2734399,"y":.228841},{"id":"n5","label":"","group":"grp1","group_label":"non","shape_label":"not regular","color":"255 0 0","shape":"circle","pictogram":"","size":22.4,"color_group":1,"shape_group":1,"x":1.5,"y":.3333333},{"id":"n6","label":"","group":"grp1","group_label":"non","shape_label":"not regular","color":"255 0 0","shape":"circle","pictogram":"","size":22.4,"color_group":1,"shape_group":1,"x":.5234559,"y":.53534},{"id":"n7","label":"","group":"grp2","group_label":"occassional","shape_label":"regular","color":"0 0 255","shape":"diamond","pictogram":"","size":22.4,"color_group":2,"shape_group":2,"x":.556356,"y":.5029777},{"id":"n8","label":"","group":"grp2","group_label":"occassional","shape_label":"regular","color":"0 0 255","shape":"diamond","pictogram":"","size":22.4,"color_group":2,"shape_group":2,"x":.602259,"y":.4697873},{"id":"n9","label":"","group":"grp1","group_label":"non","shape_label":"not regular","color":"255 0 0","shape":"circle","pictogram":"","size":22.4,"color_group":1,"shape_group":1,"x":.5707318,"y":.2493369},{"id":"n10","label":"","group":"grp1","group_label":"non","shape_label":"not regular","color":"255 0 0","shape":"circle","pictogram":"","size":22.4,"color_group":1,"shape_group":1,"x":.6097718,"y":.3394026},{"id":"n11","label":"","group":"grp1","group_label":"non","shape_label":"regular","color":"255 0 0","shape":"diamond","pictogram":"","size":22.4,"color_group":1,"shape_group":2,"x":.5227265,"y":.3315641},{"id":"n12","label":"","group":"grp3","group_label":"regular","shape_label":"not regular","color":"0 128 0","shape":"circle","pictogram":"","size":22.4,"color_group":3,"shape_group":1,"x":.3974973,"y":.3866926},{"id":"n13","label":"","group":"grp1","group_label":"non","shape_label":"regular","color":"255 0 0","shape":"diamond","pictogram":"","size":22.4,"color_group":1,"shape_group":2,"x":1.5,"y":.6666667},{"id":"n14","label":"","group":"grp1","group_label":"non","shape_label":"regular","color":"255 0 0","shape":"diamond","pictogram":"","size":22.4,"color_group":1,"shape_group":2,"x":.6705952,"y":.2141747},{"id":"n15","label":"","group":"grp1","group_label":"non","shape_label":"not regular","color":"255 0 0","shape":"circle","pictogram":"","size":22.4,"color_group":1,"shape_group":1,"x":.6160076,"y":.1697479},{"id":"n16","label":"","group":"grp3","group_label":"regular","shape_label":"regular","color":"0 128 0","shape":"diamond","pictogram":"","size":22.4,"color_group":3,"shape_group":2,"x":.7092623,"y":.3156334},{"id":"n17","label":"","group":"grp1","group_label":"non","shape_label":"regular","color":"255 0 0","shape":"diamond","pictogram":"","size":22.4,"color_group":1,"shape_group":2,"x":.6114769,"y":.2696947},{"id":"n18","label":"","group":"grp1","group_label":"non","shape_label":"regular","color":"255 0 0","shape":"diamond","pictogram":"","size":22.4,"color_group":1,"shape_group":2,"x":.6657027,"y":.0939035},{"id":"n19","label":"","group":"grp3","group_label":"regular","shape_label":"regular","color":"0 128 0","shape":"diamond","pictogram":"","size":22.4,"color_group":3,"shape_group":2,"x":.4247039,"y":.2993879},{"id":"n20","label":"","group":"grp1","group_label":"non","shape_label":"regular","color":"255 0 0","shape":"diamond","pictogram":"","size":22.4,"color_group":1,"shape_group":2,"x":.3329624,"y":.4430409},{"id":"n21","label":"","group":"grp1","group_label":"non","shape_label":"regular","color":"255 0 0","shape":"diamond","pictogram":"","size":22.4,"color_group":1,"shape_group":2,"x":.2609125,"y":.5073154},{"id":"n22","label":"","group":"grp1","group_label":"non","shape_label":"regular","color":"255 0 0","shape":"diamond","pictogram":"","size":22.4,"color_group":1,"shape_group":2,"x":.3571899,"y":.3817077},{"id":"n23","label":"","group":"grp1","group_label":"non","shape_label":"not regular","color":"255 0 0","shape":"circle","pictogram":"","size":22.4,"color_group":1,"shape_group":1,"x":.5931683,"y":.9664582},{"id":"n24","label":"","group":"grp1","group_label":"non","shape_label":"regular","color":"255 0 0","shape":"diamond","pictogram":"","size":22.4,"color_group":1,"shape_group":2,"x":.4467694,"y":.3818139},{"id":"n25","label":"","group":"grp1","group_label":"non","shape_label":"regular","color":"255 0 0","shape":"diamond","pictogram":"","size":22.4,"color_group":1,"shape_group":2,"x":.7015734,"y":.1240416},{"id":"n26","label":"","group":"grp1","group_label":"non","shape_label":"regular","color":"255 0 0","shape":"diamond","pictogram":"","size":22.4,"color_group":1,"shape_group":2,"x":.766954,"y":.1654754},{"id":"n27","label":"","group":"grp1","group_label":"non","shape_label":"regular","color":"255 0 0","shape":"diamond","pictogram":"","size":22.4,"color_group":1,"shape_group":2,"x":.400126,"y":.4629834},{"id":"n28","label":"","group":"grp1","group_label":"non","shape_label":"regular","color":"255 0 0","shape":"diamond","pictogram":"","size":22.4,"color_group":1,"shape_group":2,"x":.7264483,"y":.1602901},{"id":"n29","label":"","group":"grp1","group_label":"non","shape_label":"regular","color":"255 0 0","shape":"diamond","pictogram":"","size":22.4,"color_group":1,"shape_group":2,"x":.7060884,"y":.3969234},{"id":"n30","label":"","group":"grp1","group_label":"non","shape_label":"regular","color":"255 0 0","shape":"diamond","pictogram":"","size":22.4,"color_group":1,"shape_group":2,"x":1.247091,"y":.5461956},{"id":"n31","label":"","group":"grp1","group_label":"non","shape_label":"regular","color":"255 0 0","shape":"diamond","pictogram":"","size":22.4,"color_group":1,"shape_group":2,"x":.7859751,"y":.0828566},{"id":"n32","label":"","group":"grp1","group_label":"non","shape_label":"regular","color":"255 0 0","shape":"diamond","pictogram":"","size":22.4,"color_group":1,"shape_group":2,"x":1.25,"y":.4639467},{"id":"n33","label":"","group":"grp1","group_label":"non","shape_label":"regular","color":"255 0 0","shape":"diamond","pictogram":"","size":22.4,"color_group":1,"shape_group":2,"x":.5509073,"y":0},{"id":"n34","label":"","group":"grp1","group_label":"non","shape_label":"regular","color":"255 0 0","shape":"diamond","pictogram":"","size":22.4,"color_group":1,"shape_group":2,"x":.67232,"y":1},{"id":"n35","label":"","group":"grp1","group_label":"non","shape_label":"regular","color":"255 0 0","shape":"diamond","pictogram":"","size":22.4,"color_group":1,"shape_group":2,"x":.9541317,"y":.8174241},{"id":"n36","label":"","group":"grp2","group_label":"occassional","shape_label":"regular","color":"0 0 255","shape":"diamond","pictogram":"","size":22.4,"color_group":2,"shape_group":2,"x":1.179499,"y":.5051342},{"id":"n37","label":"","group":"grp3","group_label":"regular","shape_label":"not regular","color":"0 128 0","shape":"circle","pictogram":"","size":22.4,"color_group":3,"shape_group":1,"x":.25,"y":.2886436},{"id":"n38","label":"","group":"grp1","group_label":"non","shape_label":"regular","color":"255 0 0","shape":"diamond","pictogram":"","size":22.4,"color_group":1,"shape_group":2,"x":.5590306,"y":.0884777},{"id":"n39","label":"","group":"grp2","group_label":"occassional","shape_label":"not regular","color":"0 0 255","shape":"circle","pictogram":"","size":22.4,"color_group":2,"shape_group":1,"x":.3477225,"y":.238521},{"id":"n40","label":"","group":"grp1","group_label":"non","shape_label":"regular","color":"255 0 0","shape":"diamond","pictogram":"","size":22.4,"color_group":1,"shape_group":2,"x":1.006275,"y":.8726067},{"id":"n41","label":"","group":"grp1","group_label":"non","shape_label":"not regular","color":"255 0 0","shape":"circle","pictogram":"","size":22.4,"color_group":1,"shape_group":1,"x":1.039793,"y":.7968579},{"id":"n42","label":"","group":"grp1","group_label":"non","shape_label":"not regular","color":"255 0 0","shape":"circle","pictogram":"","size":22.4,"color_group":1,"shape_group":1,"x":.91998,"y":.8922447},{"id":"n43","label":"","group":"grp1","group_label":"non","shape_label":"regular","color":"255 0 0","shape":"diamond","pictogram":"","size":22.4,"color_group":1,"shape_group":2,"x":1.122712,"y":.7750371},{"id":"n44","label":"","group":"grp1","group_label":"non","shape_label":"not regular","color":"255 0 0","shape":"circle","pictogram":"","size":22.4,"color_group":1,"shape_group":1,"x":1.069996,"y":.7200478},{"id":"n45","label":"","group":"grp1","group_label":"non","shape_label":"regular","color":"255 0 0","shape":"diamond","pictogram":"","size":22.4,"color_group":1,"shape_group":2,"x":.8660009,"y":.1680734},{"id":"n46","label":"","group":"grp1","group_label":"non","shape_label":"regular","color":"255 0 0","shape":"diamond","pictogram":"","size":22.4,"color_group":1,"shape_group":2,"x":1.5,"y":1},{"id":"n47","label":"","group":"grp1","group_label":"non","shape_label":"regular","color":"255 0 0","shape":"diamond","pictogram":"","size":22.4,"color_group":1,"shape_group":2,"x":1.22131,"y":.2298824},{"id":"n48","label":"","group":"grp1","group_label":"non","shape_label":"not regular","color":"255 0 0","shape":"circle","pictogram":"","size":22.4,"color_group":1,"shape_group":1,"x":.3385112,"y":.3027651},{"id":"n49","label":"","group":"grp3","group_label":"regular","shape_label":"regular","color":"0 128 0","shape":"diamond","pictogram":"","size":22.4,"color_group":3,"shape_group":2,"x":1.237349,"y":.307362},{"id":"n50","label":"","group":"grp1","group_label":"non","shape_label":"regular","color":"255 0 0","shape":"diamond","pictogram":"","size":22.4,"color_group":1,"shape_group":2,"x":.6699323,"y":.9277288}],"edges":[{"id":"e1","source":"n1","target":"n3","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e2","source":"n1","target":"n6","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e3","source":"n2","target":"n3","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e4","source":"n2","target":"n7","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e5","source":"n2","target":"n27","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e6","source":"n3","target":"n7","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e7","source":"n3","target":"n8","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e8","source":"n3","target":"n12","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e9","source":"n4","target":"n37","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e10","source":"n4","target":"n39","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e11","source":"n4","target":"n48","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e12","source":"n6","target":"n1","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e13","source":"n6","target":"n2","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e14","source":"n6","target":"n3","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e15","source":"n7","target":"n2","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e16","source":"n7","target":"n3","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e17","source":"n7","target":"n8","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e18","source":"n8","target":"n3","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e19","source":"n8","target":"n7","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e20","source":"n9","target":"n10","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e21","source":"n9","target":"n11","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e22","source":"n9","target":"n14","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e23","source":"n9","target":"n15","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e24","source":"n9","target":"n17","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e25","source":"n10","target":"n11","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e26","source":"n10","target":"n29","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e27","source":"n11","target":"n3","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e28","source":"n11","target":"n17","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e29","source":"n11","target":"n19","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e30","source":"n11","target":"n24","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e31","source":"n12","target":"n3","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e32","source":"n12","target":"n48","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e33","source":"n14","target":"n15","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e34","source":"n15","target":"n9","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e35","source":"n15","target":"n14","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e36","source":"n15","target":"n25","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e37","source":"n15","target":"n28","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e38","source":"n16","target":"n17","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e39","source":"n17","target":"n9","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e40","source":"n17","target":"n11","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e41","source":"n17","target":"n14","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e42","source":"n17","target":"n15","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e43","source":"n17","target":"n16","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e44","source":"n18","target":"n15","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e45","source":"n18","target":"n25","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e46","source":"n18","target":"n26","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e47","source":"n19","target":"n22","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e48","source":"n19","target":"n39","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e49","source":"n19","target":"n48","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e50","source":"n20","target":"n21","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e51","source":"n20","target":"n22","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e52","source":"n20","target":"n24","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e53","source":"n21","target":"n20","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e54","source":"n22","target":"n19","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e55","source":"n22","target":"n24","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e56","source":"n22","target":"n27","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e57","source":"n23","target":"n34","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e58","source":"n23","target":"n50","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e59","source":"n24","target":"n3","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e60","source":"n24","target":"n19","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e61","source":"n24","target":"n22","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e62","source":"n24","target":"n27","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e63","source":"n25","target":"n14","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e64","source":"n25","target":"n18","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e65","source":"n25","target":"n26","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e66","source":"n26","target":"n14","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e67","source":"n26","target":"n25","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e68","source":"n26","target":"n31","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e69","source":"n26","target":"n45","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e70","source":"n27","target":"n2","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":false,"edgecolor_group":0},{"id":"e71","source":"n27","target":"n24","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e72","source":"n28","target":"n25","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e73","source":"n28","target":"n31","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e74","source":"n29","target":"n10","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e75","source":"n30","target":"n32","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e76","source":"n30","target":"n36","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e77","source":"n31","target":"n25","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e78","source":"n31","target":"n26","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e79","source":"n31","target":"n28","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e80","source":"n32","target":"n30","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e81","source":"n32","target":"n36","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e82","source":"n33","target":"n38","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e83","source":"n34","target":"n23","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e84","source":"n34","target":"n50","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e85","source":"n35","target":"n40","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e86","source":"n35","target":"n41","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e87","source":"n35","target":"n42","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e88","source":"n36","target":"n30","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e89","source":"n36","target":"n32","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e90","source":"n37","target":"n39","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e91","source":"n37","target":"n48","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e92","source":"n38","target":"n15","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e93","source":"n38","target":"n33","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e94","source":"n39","target":"n37","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e95","source":"n39","target":"n48","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e96","source":"n40","target":"n35","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e97","source":"n40","target":"n41","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e98","source":"n40","target":"n42","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e99","source":"n41","target":"n35","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e100","source":"n41","target":"n40","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e101","source":"n41","target":"n44","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e102","source":"n43","target":"n41","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e103","source":"n43","target":"n44","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e104","source":"n44","target":"n41","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e105","source":"n44","target":"n43","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e106","source":"n45","target":"n26","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e107","source":"n47","target":"n49","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e108","source":"n48","target":"n12","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e109","source":"n48","target":"n37","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e110","source":"n48","target":"n39","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e111","source":"n49","target":"n47","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e112","source":"n50","target":"n23","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0},{"id":"e113","source":"n50","target":"n34","edgegroup":"grp0","edgegroup_label":"Group 0","color":"160 160 160","style":"solid","width":3,"arrow":true,"recip":true,"edgecolor_group":0}]};
 // The nwplot call that wrote this page, without the options of the page itself (interactive, fname(), ...);
 // saveDoFile() completes it with the options that read back what was done on the page.
 const STATA_CMD = {"netname": "glasgow1", "ifin": "", "options": "color(smoke1) symbol(sport1) scheme(s1network)"};
@@ -236,6 +260,8 @@ let sizeLegendState = [];   // [{ label, size_px }] -- fixed list from nwplot.ad
 // embedded NODE_DATA, set by _nwedit_buildinteractivehtml() in nwplot.ado.
 let hasNodeLegend = true;
 let hasEdgeLegend = true;
+let edgeOpacity = 1;         // nwplot, edgeopacity()
+let borderLegend = [];       // nwplot, bordercolor()/borderwidth(): legend entries { label, color, ratio }
 let hasSizeLegend = true;   // independent of hasNodeLegend -- size and color/shape are separate legend dimensions on the real static plot too (see nwplot.ado's own `_nwedit_hassizelegend' comment)
 let selectedNodeId = null;
 
@@ -429,6 +455,12 @@ function currentSizeLegendPx(baseSizePx) {
   return baseSizePx * factor;
 }
 
+// bordercolor()/borderwidth(): a hollow circle with the ring of the entry
+function borderRingWidth(e) { return Math.min(5, Math.max(1.5, 10 * e.ratio)); }
+function borderSwatchSvg(e, scale = 1) {
+  return `<svg width="${24 * scale}" height="${14 * scale}" viewBox="0 0 24 14"><circle cx="12" cy="7" r="4.5" fill="none" stroke="${rgbStringToHex(e.color)}" stroke-width="${borderRingWidth(e)}"/></svg>`;
+}
+
 function getLegendEntries() {
   const nodeEntries = Object.keys(legendState).map(k => ({
     label: legendState[k].label, shape: legendState[k].shape, color: legendState[k].color
@@ -452,7 +484,7 @@ function getLegendEntries() {
 // `resize: both` on #plotLegend.
 function buildPlotLegend() {
   const box = document.getElementById('plotLegend');
-  if (!hasNodeLegend && !hasEdgeLegend && !hasSizeLegend) {
+  if (!hasNodeLegend && !hasEdgeLegend && !hasSizeLegend && !borderLegend.length) {
     box.style.display = 'none';
     return;
   }
@@ -478,6 +510,12 @@ function buildPlotLegend() {
       html += `<div class="plot-legend-row">${sizeSwatchSvg(e.size_px, legendScale)}<span>${escapeHtml(e.label)}</span></div>`;
     }
   }
+  if (borderLegend.length) {
+    html += '<div class="plot-legend-section-title">Borders</div>';
+    for (const e of borderLegend) {
+      html += `<div class="plot-legend-row">${borderSwatchSvg(e, legendScale)}<span>${escapeHtml(e.label)}</span></div>`;
+    }
+  }
   if (hasEdgeLegend && edgeEntries.length) {
     html += '<div class="plot-legend-section-title">Edges</div>';
     for (const e of edgeEntries) {
@@ -500,7 +538,8 @@ function enableLegendDrag() {
     box.style.left = rect.left + 'px';
     box.style.top = rect.top + 'px';
     box.style.bottom = 'auto';
-    box.style.transform = 'none';
+    scaleLegendBox();
+    userMovedLegend = true;
     dragging = true;
     offX = e.clientX - box.offsetLeft;
     offY = e.clientY - box.offsetTop;
@@ -526,6 +565,13 @@ let legendScale = 1;
 let legendBaseWidth = null;
 
 function applyLegendScale(width) {
+  // Only a drag of the corner scales the legend; it leaves an inline width behind. A width that changes
+  // because the contents change (larger size swatches, another label) is the new starting width: scaling
+  // on it made the legend enlarge itself again and again.
+  if (!document.getElementById('plotLegend').style.width) {
+    legendBaseWidth = width;
+    return;
+  }
   if (legendBaseWidth === null) legendBaseWidth = width;
   legendScale = Math.min(4, Math.max(0.6, width / legendBaseWidth));
   document.getElementById('plotLegendBody').style.fontSize = (12 * legendScale) + 'px';
@@ -578,13 +624,13 @@ function drawShapeOnCanvas(ctx, shape, colorHex, cx, cy, r) {
 }
 
 function drawLegendOnCanvas(ctx, x, y, w, h, scale) {
-  if (!hasNodeLegend && !hasEdgeLegend && !hasSizeLegend) return;   // box itself is hidden live (see buildPlotLegend); export matches
+  if (!hasNodeLegend && !hasEdgeLegend && !hasSizeLegend && !borderLegend.length) return;   // box itself is hidden live (see buildPlotLegend); export matches
   const { nodeEntries, shapeEntries, edgeEntries, sizeEntries } = getLegendEntries();
   // scale is the fixed PNG export resolution multiplier (2x); legendScale
   // is the live on-screen "resized bigger" factor from applyLegendScale()
   // -- both need to compound so the exported legend's content matches what
   // resizing the box on screen actually shows, not just the box outline.
-  const s = scale * legendScale;
+  const s = scale * legendScale * legendFactor();
   ctx.save();
   ctx.fillStyle = 'rgba(255,255,255,0.95)';
   ctx.strokeStyle = '#999';
@@ -636,6 +682,13 @@ function drawLegendOnCanvas(ctx, x, y, w, h, scale) {
     // 1.350 is the enlargement drawShapeOnCanvas gives pictograms; undo it to get the node's own scale
     drawShapeOnCanvas(ctx, icon || 'circle', '#888', sx, sy, (icon ? r * ICON_SCALE / 1.350 : r) * s);
   }, e => sizeLegendIcon() ? e.size_px * ICON_SCALE : 0);
+  if (borderLegend.length) section('Borders', borderLegend, (e, sx, sy) => {
+    ctx.strokeStyle = rgbStringToHex(e.color);
+    ctx.lineWidth = borderRingWidth(e) * s;
+    ctx.beginPath();
+    ctx.arc(sx, sy, 4.5 * s, 0, 2 * Math.PI);
+    ctx.stroke();
+  });
   if (hasEdgeLegend) section('Edges', edgeEntries, (e, sx, sy) => {
     ctx.strokeStyle = e.color;
     ctx.lineWidth = 2 * s;
@@ -664,9 +717,16 @@ function arrowFit(w) {
 }
 
 function render(data) {
+  // nwplot, pictograms(): the node starts with the pictogram; its ordinary shape stays the one written for Stata
+  for (const n of data.nodes) {
+    if (n.plain_shape === undefined) n.plain_shape = n.shape;
+    if (n.pictogram && (n.pictogram in ICONS)) n.shape = ICON_PREFIX + n.pictogram;
+  }
   hasNodeLegend = !!data.has_node_legend;
   hasEdgeLegend = !!data.has_edge_legend;
   hasSizeLegend = !!data.has_size_legend;
+  borderLegend = data.border_legend || [];
+  edgeOpacity = (data.edge_opacity === undefined) ? 1 : data.edge_opacity;
   const elements = [
     // node/edge visuals (color, shape, size, edge width/style/arrow) are
     // passed straight through from already-resolved values -- the canvas
@@ -680,8 +740,10 @@ function render(data) {
       data: {
         id: n.id, label: n.label, degree: n.degree, group: n.group,
         group_label: n.group_label || n.group, shape_label: n.shape_label || n.shape,
-        color: rgbStringToHex(n.color), shape: n.shape, plainShape: n.shape, size: n.size,
+        color: rgbStringToHex(n.color), shape: n.shape, plainShape: n.plain_shape, size: n.size,
         color_group: n.color_group, shape_group: n.shape_group,
+        borderColor: n.border_color ? rgbStringToHex(n.border_color) : '#000000',
+        borderRatio: n.border_ratio || 0,   // width of the ring / size of the node
         baseSize: n.size,   // undisturbed by the size-factor slider, so factor edits stay reversible
         displayLabel: n.label || ''
       },
@@ -703,6 +765,7 @@ function render(data) {
   ];
 
   if (cy) cy.destroy();
+  netDirected = !!data.directed;
 
   cy = cytoscape({
     container: document.getElementById('cy'),
@@ -713,8 +776,8 @@ function render(data) {
       {
         selector: 'node',
         style: {
-          'width': ele => ele.data('size') * (isIcon(ele.data('shape')) ? ICON_SCALE : 1),
-          'height': ele => ele.data('size') * (isIcon(ele.data('shape')) ? ICON_SCALE : 1),
+          'width': ele => nodeDrawSize(ele) * (1 + (ele.data('borderRatio') || 0)),
+          'height': ele => nodeDrawSize(ele) * (1 + (ele.data('borderRatio') || 0)),
           'shape': ele => isIcon(ele.data('shape'))
             ? 'rectangle'
             : (STATA_TO_CY_SHAPE[ele.data('shape')] || 'ellipse'),
@@ -723,9 +786,10 @@ function render(data) {
           'background-image': ele => isIcon(ele.data('shape')) ? iconDataUri(ele.data('shape'), ele.data('color')) : 'none',
           'background-width': '100%',
           'background-height': '100%',
-          'border-width': 0,
+          'border-width': ele => nodeDrawSize(ele) * (ele.data('borderRatio') || 0),
+          'border-color': ele => ele.data('borderColor') || '#000000',
           'label': 'data(displayLabel)',
-          'font-size': (data.label_font || 8),   // follows the default node size (rescaled coordinates)
+          'font-size': (data.label_font || 8),   // updateLabelFont() sets the size shown
           'color': '#333',
           'text-valign': 'top',
           'text-margin-y': -4
@@ -742,7 +806,8 @@ function render(data) {
       {
         selector: 'edge',
         style: {
-          'width': 'data(width)',
+          'width': edgeDrawWidth,
+          'opacity': edgeOpacity,
           'line-color': 'data(color)',
           'line-style': ele => STATA_TO_CY_LINESTYLE[ele.data('style')] || 'solid',
           // matches nwplot's own default arcstyle(automatic): reciprocated
@@ -753,7 +818,7 @@ function render(data) {
           'curve-style': ele => ele.data('recip') ? 'bezier' : 'straight',
           'target-arrow-shape': 'data(arrow)',
           'target-arrow-color': 'data(arrowColor)',
-          'arrow-scale': 'data(arrowScale)'
+          'arrow-scale': arrowDrawScale
         }
       },
       {
@@ -781,7 +846,13 @@ function render(data) {
   // Size-legend swatches are drawn at base-px * cy.zoom() (currentSizeLegendPx)
   // so they stay honest about actual on-screen node size as the user zooms;
   // re-render both the sidebar rows and the floating legend on every zoom.
-  cy.on('zoom', () => { renderSizeLegendRows(); buildPlotLegend(); });
+  cy.on('zoom', () => { renderSizeLegendRows(); buildPlotLegend(); updateLabelFont(); updateMinSizes(); });
+  userMovedView = false;
+  userMovedLegend = false;
+  overall = 1;
+  document.getElementById('overallSize').value = 1;
+  document.getElementById('overallSizeLabel').textContent = '1.00\u00d7 everything';
+  watchViewport();
 
   document.getElementById('counts').textContent =
     `${data.nodes.length} nodes / ${data.edges.length} edges`;
@@ -795,6 +866,12 @@ function render(data) {
   document.getElementById('sizeFactorLabel').textContent = "1.00× (mirrors nwplot's nodefactor())";
   document.getElementById('edgeFactor').value = 1;
   document.getElementById('edgeFactorLabel').textContent = "1.00× (mirrors nwplot's edgefactor())";
+  labelBaseFont = data.label_font || 8;
+  labelStataScale = data.label_scale || 1;
+  document.getElementById('labelFactor').value = 1;
+  applyLabelFactor(1);
+  // after the first layout, so that the legend has its size
+  requestAnimationFrame(() => requestAnimationFrame(fitView));
   arrowUserFactor = 1;
   document.getElementById('arrowSizeFactor').value = 1;
   document.getElementById('arrowSizeFactorLabel').textContent = '1.00× arrow size';
@@ -1030,6 +1107,150 @@ function applySizeFactor(factor) {
   }
 }
 
+// Node labels. The graph is fitted to the window, so a font size given in graph units shrinks with
+// the window (8 units came out at 3 to 6 pixels on screen). The size is therefore chosen on screen:
+// at least LABEL_MIN_PX pixels, larger when the user zooms in far enough, times the factor of
+// nwplot's labelopt(mlabsize()) and of the slider.
+const LABEL_MIN_PX = 11;
+// Nodes and ties scale with the window like the rest of the graph, but are never drawn smaller than
+// this on screen (a node's size range in a small window went down to 3 pixels). viewZoom mirrors
+// cy.zoom() for the style functions; minSizesActive says whether a floor currently changes anything.
+const NODE_MIN_PX = 5, EDGE_MIN_PX = 1, ARROW_MIN_PX = 6;
+let viewZoom = 1, minSizesActive = false;
+// "Overall size": one factor for everything that is drawn (nodes, ties, arrowheads, labels, legend); the
+// positions stay. It multiplies the sizes after the minimums, so a value below 1 can go under them.
+let overall = 1;
+function nodeDrawSize(ele) {
+  return overall * Math.max(ele.data('size') * (isIcon(ele.data('shape')) ? ICON_SCALE : 1), NODE_MIN_PX / viewZoom);
+}
+function edgeBaseWidth(ele) { return Math.max(ele.data('width'), EDGE_MIN_PX / viewZoom); }
+function edgeDrawWidth(ele) { return overall * edgeBaseWidth(ele); }
+// the size of Cytoscape's arrowhead in graph units before arrow-scale
+function arrowBase(width) { return Math.max(Math.pow(13.37 * Math.max(width, 0.1), 0.9), 29); }
+// Cytoscape's triangle is 0.3 * max((13.37 w)^0.9, 29) * arrow-scale graph units long. The floor
+// follows the arrow size slider when that is moved below 1.
+function arrowMinScale(width) {
+  return ARROW_MIN_PX * Math.min(1, arrowUserFactor) / (0.3 * arrowBase(width) * viewZoom);
+}
+function arrowDrawScale(ele) {
+  const w = edgeBaseWidth(ele);
+  // the head grows by exactly the overall factor, whatever Cytoscape makes of the wider tie
+  return Math.max(ele.data('arrowScale'), arrowMinScale(w)) * overall * arrowBase(w) / arrowBase(overall * w);
+}
+function updateMinSizes() {
+  if (!cy) return;
+  viewZoom = cy.zoom();
+  const small = cy.nodes().not('.nwedit-pacman').some(n => n.data('size') * viewZoom < NODE_MIN_PX)
+    || cy.edges().some(e => e.data('width') * viewZoom < EDGE_MIN_PX
+      || (netDirected && e.data('arrowScale') < arrowMinScale(e.data('width'))));
+  if (small || minSizesActive) cy.style().update();
+  minSizesActive = small;
+}
+
+// The graph follows the window: as long as nobody has zoomed, panned or moved a node, a change of
+// the window size fits the graph again and places the legend again.
+let userMovedView = false, userMovedLegend = false;
+// the legend grows with the overall size (a transform leaves its own layout and resize handle alone),
+// but never beyond the graph area: at most its height and 45 percent of its width
+function legendFactor() {
+  const box = document.getElementById('plotLegend');
+  if (!cy || !box.offsetWidth || !box.offsetHeight) return overall;
+  const room = Math.min((cy.height() - 20) / box.offsetHeight, 0.45 * cy.width() / box.offsetWidth);
+  return Math.min(overall, Math.max(Math.min(overall, 1), room));
+}
+function scaleLegendBox() {
+  const box = document.getElementById('plotLegend');
+  box.style.transformOrigin = '0 0';
+  box.style.transform = 'scale(' + legendFactor() + ')';
+}
+function applyOverallSize(value) {
+  overall = value;
+  document.getElementById('overallSizeLabel').textContent = value.toFixed(2) + '\u00d7 everything';
+  if (!cy) return;
+  cy.style().update();
+  updateLabelFont();
+  renderSizeLegendRows();
+  if (userMovedView) scaleLegendBox(); else fitView();
+}
+const FIT_PAD = 30;
+// The legend goes where it covers no node: bottom center (as in a Stata graph) or a corner. If every
+// such place covers a node, the graph is made narrower and the legend stands beside it.
+function legendSpots(W, H, w, h) {
+  const m = 10;
+  return [[(W - w) / 2, H - h - m], [m, H - h - m], [W - w - m, H - h - m], [m, m], [W - w - m, m]];
+}
+function nodesUnder(x, y, w, h) {
+  return cy.nodes().not('.nwedit-pacman').filter(n => {
+    const b = n.renderedBoundingBox({ includeLabels: true, includeOverlays: false });
+    return b.x2 > x && b.x1 < x + w && b.y2 > y && b.y1 < y + h;
+  }).length;
+}
+function setLegendAt(box, x, y) {
+  const o = box.offsetParent ? box.offsetParent.getBoundingClientRect() : { left: 0, top: 0 };
+  const c = document.getElementById('cy').getBoundingClientRect();
+  box.style.left = (c.left - o.left + x) + 'px';
+  box.style.top = (c.top - o.top + y) + 'px';
+  box.style.bottom = 'auto';
+  box.style.right = 'auto';
+  scaleLegendBox();
+}
+function fitView() {
+  if (!cy) return;
+  cy.resize();
+  cy.fit(undefined, FIT_PAD);
+  updateLabelFont();
+  updateMinSizes();
+  const box = document.getElementById('plotLegend');
+  if (userMovedLegend || box.style.display === 'none') return;
+  const f = legendFactor();
+  const W = cy.width(), H = cy.height(), w = box.offsetWidth * f, h = box.offsetHeight * f;
+  let best = null;
+  for (const [x, y] of legendSpots(W, H, w, h)) {
+    const n = nodesUnder(x, y, w, h);
+    if (!best || n < best.n) best = { x, y, n };
+    if (n === 0) break;
+  }
+  if (best.n > 0 && W - w - 20 > 200) {
+    // keep the strip on the left free for the legend and fit the graph into the rest
+    const strip = w + 20;
+    const bb = cy.elements().boundingBox();
+    const z = Math.min((W - strip - 2 * FIT_PAD) / bb.w, (H - 2 * FIT_PAD) / bb.h);
+    cy.viewport({ zoom: z, pan: { x: strip + (W - strip - z * (bb.x1 + bb.x2)) / 2, y: (H - z * (bb.y1 + bb.y2)) / 2 } });
+    updateLabelFont();
+    updateMinSizes();
+    best = { x: 10, y: H - h - 10 };
+  }
+  setLegendAt(box, best.x, best.y);
+}
+function watchViewport() {
+  cy.on('dragpan scrollzoom pinchzoom', () => { userMovedView = true; });
+  cy.on('dragfree', 'node', () => { userMovedView = true; });
+}
+let resizeTimer = null;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    if (!cy) return;
+    if (userMovedView) { cy.resize(); updateMinSizes(); updateLabelFont(); }
+    else fitView();
+  }, 120);
+});
+let labelBaseFont = 8;     // graph units, follows the default node size
+let labelStataScale = 1;   // from labelopt(mlabsize())
+function labelFontUnits() {
+  const user = parseFloat(document.getElementById('labelFactor').value) || 1;
+  return Math.max(labelBaseFont, LABEL_MIN_PX * uiScale / cy.zoom()) * labelStataScale * user * overall;
+}
+function updateLabelFont() {
+  if (!cy) return;
+  const size = labelFontUnits();
+  cy.nodes().not('.nwedit-pacman').style('font-size', size);
+}
+function applyLabelFactor(factor) {
+  document.getElementById('labelFactorLabel').textContent = factor.toFixed(2) + '\u00d7 label size';
+  updateLabelFont();
+}
+
 function applyEdgeFactor(factor) {
   document.getElementById('edgeFactorLabel').textContent =
     factor.toFixed(2) + "× (mirrors nwplot's edgefactor())";
@@ -1050,6 +1271,13 @@ function applyArrowColor(hex) {
   cy.edges().forEach(e => e.data('arrowColor', hex));
 }
 
+// the number of ties drawn at the node (self-ties not counted); both directions of a directed network
+let netDirected = false;
+function degreeText(node) {
+  if (netDirected) return `out ${node.outdegree(false)}, in ${node.indegree(false)}`;
+  return `${node.degree(false)}`;
+}
+
 function inspectNode(node) {
   selectedNodeId = node.id();
   const d = node.data();
@@ -1057,7 +1285,7 @@ function inspectNode(node) {
   document.getElementById('inspect').innerHTML = `
     <div class="row"><div class="label">ID</div><div class="value">${d.id}</div></div>
     <div class="row"><div class="label">Label</div><div class="value">${d.label ?? ''}</div></div>
-    <div class="row"><div class="label">Degree</div><div class="value">${d.degree ?? ''}</div></div>
+    <div class="row"><div class="label">Degree</div><div class="value">${degreeText(node)}</div></div>
     <div class="row"><div class="label">Group</div><div class="value">${d.group_label ?? d.group ?? ''}</div></div>
     <div class="row"><div class="label">Color / shape</div><div class="value">${d.color ?? ''} / ${d.shape ?? ''}</div></div>
     <div class="row"><div class="label">Size</div><div class="value">${(+d.size).toFixed(1)}px</div></div>
@@ -1278,7 +1506,9 @@ function exportPng() {
   // exported image pixel-for-pixel below -- full:true instead crops tightly
   // to the graph elements' own bounding box, a different rectangle that the
   // legend's screen coordinates wouldn't line up with.
-  const scale = 2;
+  // cy.png() multiplies its scale by the display's pixel ratio: divide, so that the file is twice
+  // the size of the graph on screen on every display
+  const scale = 2 / (window.devicePixelRatio || 1);
   const cyRect = document.getElementById('cy').getBoundingClientRect();
   const legendRect = document.getElementById('plotLegend').getBoundingClientRect();
   const graphBlob = cy.png({ output: 'blob', full: false, scale, bg: '#ffffff' });
@@ -1866,8 +2096,10 @@ document.getElementById('saveNodesBtn').onclick = saveNodeEdits;
 document.getElementById('saveEdgesBtn').onclick = saveEdgeEdits;
 document.getElementById('saveDoBtn').onclick = saveDoFile;
 document.getElementById('exportBtn').onclick = exportPng;
+document.getElementById('overallSize').oninput = e => applyOverallSize(parseFloat(e.target.value));
 document.getElementById('sizeFactor').oninput = e => applySizeFactor(parseFloat(e.target.value));
 document.getElementById('edgeFactor').oninput = e => applyEdgeFactor(parseFloat(e.target.value));
+document.getElementById('labelFactor').oninput = e => applyLabelFactor(parseFloat(e.target.value));
 document.getElementById('arrowSizeFactor').oninput = e => applyArrowSizeFactor(parseFloat(e.target.value));
 document.getElementById('arrowColorPicker').oninput = e => applyArrowColor(e.target.value);
 
