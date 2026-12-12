@@ -47,7 +47,7 @@ nwcommands 3.54.0 (11dec2026), core package; Stata 17, MacOSX
 Model packages (separate, GPL-3; install with nwinstall, models):
   nwsaom  1.14.0  (11dec2026)
   nwergm  1.22.0  (12dec2026)
-  nwdynam 1.14.0  (12dec2026)
+  nwdynam 1.14.1  (12dec2026)
   nwrem   1.9.4  (10dec2026)
   nwalaam 1.6.0  (12dec2026)
   nwsbm   1.4.1  (10dec2026)
