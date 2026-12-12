@@ -33,6 +33,7 @@ What it offers:
 - estimation by the method of moments (the algorithm controls of RSiena's `sienaAlgorithmCreate()` through `rmoptions()`), the generalized method of moments (`gmm()`, also with non-directed and two-mode networks and with changing covariates), maximum likelihood and Bayes, including the hierarchical Bayesian analysis of several groups that follows the R package multiSiena
 - periods that only gain (or only lose) ties are simulated in that direction only, as RSiena does by default (`noallowonly` switches this off); constraints between two networks in `nwsaom multinet` are detected as in RSiena (`noconstraints` switches this off)
 - several dependent networks with `nwsaom multinet` (also a two-mode network next to a one-mode network and a behavior), the settings model, a continuous behavior, and meta-analysis of several fits
+- covariate effects on every behavior of a model with several behaviors (up to 16 covariates)
 - postestimation: `estat gof`, `estat score`, `estat timetest`, `estat importance`, `estat simulate`
 
 A first model:

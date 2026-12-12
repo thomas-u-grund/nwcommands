@@ -21,6 +21,7 @@ naming it as an option. This page is only a map; the complete list, with RSiena'
 | Degree effects | `indegpopularity`, `outpopularity`, `outactivity`, `inactivity`, `outtrunc`, `outmore`, ... | popular and active actors |
 | Isolates and assortativity | `isolatenet`, `outiso`, `outoutass`, `ininass`, `inoutass`, ... | isolated actors; degree matching |
 | Covariate effects | `egox()`, `altx()`, `samex()`, `simx()`, `absdiffx()`, `diffx()`, `higher()`, `dyadcov()` | who sends, who receives, who chooses similar others |
+| Covariate effects of several behaviors | `from:sex`, `avxalt:age`, `avsamexalt:`, `totxalt:`, `totsamexalt:` in the effect list of each behavior | each behavior has its own covariate effects (up to 16 covariates) |
 | Interactions | `interact()` | does one effect depend on another |
 | Endowment and creation | `endow()`, `creation()` | different rules for keeping and for creating ties |
 | Rate effects | `ratecov()` | who gets more opportunities to change |
