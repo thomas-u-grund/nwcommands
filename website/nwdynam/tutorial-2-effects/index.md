@@ -177,6 +177,24 @@ Each step down the hierarchy multiplies an employee's rate of writing by `exp(-0
 send emails sooner, and the improvement in fit is moderate (chi-squared 8.12, p = 0.004). This is an association in these data, not an
 explanation: the level in the hierarchy is related to the tasks, the workload and the number of colleagues of an employee.
 
+## Several variables at once
+
+`same()`, `diff()`, `sim()`, `alter()`, `ego()` and `tertius()` take a list of variables, and every variable gets its own coefficient, named after the term and the variable. As a second characteristic of the candidate we use the number of direct reports (`span`, which is 0 for employees without subordinates; the lines that build it from the company file are in [example.do](example.do)):
+
+```stata
+. nwdynam mail, inertia recip indeg alter(level span)
+...
+-------------+----------------------------------------------------------------
+     inertia |   1.762256   .1422158    12.39   0.000     1.483518    2.040994
+       recip |   2.920755   .1405502    20.78   0.000     2.645282    3.196229
+       indeg |   .1073418   .0084257    12.74   0.000     .0908276    .1238559
+ alter_level |  -.0686311   .0497295    -1.38   0.168    -.1660992    .0288369
+  alter_span |   .0048729   .0170772     0.29   0.775    -.0285978    .0383436
+------------------------------------------------------------------------------
+```
+
+`alter(level span)` is the same model as `alter(level) alter(span)`: the coefficients are `alter_level` and `alter_span`, and neither is clearly different from zero here, so who the candidate is in the hierarchy adds little once repetition and reciprocation are in. This section was run with `nwdynam` 1.14.0 and the core 3.54.0; the output of the other sections above comes from the earlier run named at the top.
+
 ## Things to try
 
 - Try `diff(level)` or `sim(level)` instead of `same(div)`; `sim` is exactly `-diff`, so do not enter both.
