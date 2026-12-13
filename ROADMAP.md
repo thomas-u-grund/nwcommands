@@ -13,7 +13,7 @@ areas, and preserve compatibility for everything already shipped.
 core): `nwergm` (ERGM), `nwsaom` (stochastic actor-oriented models), `nwrem` (relational event
 models), `nwdynam` (Dynamic Network Actor Models), `nwalaam` (autologistic actor attribute
 models, ALAAMs), `nwlsm` (latent space models) and `nwsbm` (stochastic block models). Their roadmaps are kept in their own
-repositories. The core keeps the temporal/two-mode groundwork they build on. The newest, `nwlsm` and `nwsbm`, describe a network by latent positions and by blocks; the core gained `nwspmatrix`, `nwdiffuse`, `nwbackbone` and `nwcompare` and the Leiden and Infomap algorithms of `nwcommunity` (3.28.0).
+repositories. The core keeps the temporal/two-mode groundwork they build on. `nwalaam` models actor outcomes given a network; `nwlsm` and `nwsbm` describe a network by latent positions and by blocks. The core has also gained `nwspmatrix`, `nwdiffuse`, `nwbackbone` and `nwcompare` and the Leiden and Infomap algorithms of `nwcommunity` (3.28.0).
 
 **Cohesive subgroups and graph structure**: k-cores, cliques, k-plexes, n-cliques/n-clans,
 k-components, and a full multi-level Moody-White cohesive-blocking hierarchy (`nwcohesion`);
@@ -22,11 +22,10 @@ lambda sets (edge connectivity, `nwlambda`); classical factions/blockmodeling (`
 
 **Centrality, similarity, and inference**: common-neighbor similarity indices (Jaccard, Dice,
 cosine, Adamic-Adar); walk-counting Katz/Bonacich centrality; PageRank and random-walk hitting
-times; assortativity (Newman 2002); induced/endogenous/exogenous centrality decomposition
+times; Louvain, Leiden, Infomap and label-propagation community detection; assortativity (Newman 2002); induced/endogenous/exogenous centrality decomposition
 (Everett & Borgatti 2010) for degree, betweenness, closeness, and eigenvector centrality; max-flow,
 minimum cuts, and bipartite matching; a 4-node undirected motif/graphlet census; spectral graph
-analysis (Laplacian eigenstructure, algebraic connectivity, spectral bipartitioning); label
-propagation as a second community-detection algorithm alongside Louvain; tie turnover/stability
+analysis (Laplacian eigenstructure, algebraic connectivity, spectral bipartitioning); tie turnover/stability
 between two waves of a network; degree-preserving null models for one-mode networks (random networks
 from a degree sequence, tie-swap rewiring, degree-conditioned CUG tests).
 
@@ -36,7 +35,8 @@ dataset export with ego/alter comparison variables; `nwqap`'s full `eclass` inte
 (`estimates table`, `test`, `lincom`, `esttab`, double semi-partialling, `predict`).
 
 **Visualization**: native SVG/PDF vector export for every plot element; Kamada-Kawai,
-hierarchical (Sugiyama-style), and dedicated bipartite layouts.
+hierarchical (Sugiyama-style), bipartite, stress, arc, chord and hive layouts; self-loops, layers of several networks
+in one picture, node borders and semi-transparent ties; interactive plots.
 
 **Two-mode and temporal groundwork**: two-mode/bipartite status as a first-class, compositional
 network property (a declaration that every derived network keeps, commands that use their two-mode form automatically on a two-mode network (`onemode` for the other), one shared refusal for the commands that cannot work on a
@@ -51,38 +51,14 @@ materialization as a compatibility fallback; a bespoke native (C) kernel for bet
 centrality, roughly two to three orders of magnitude faster than the Mata implementation at
 scale.
 
-## In progress
+## Open
 
-- **nwalaam, a sixth package for autologistic actor attribute models (ALAAM)**: models of a binary actor outcome (for example smoking) given an observed network, the outcome-side counterpart of ERGMs, estimated by equilibrium expectation in a native plugin and following the Python implementation ALAAMEE. The repository is public at [github.com/thomas-u-grund/nwalaam](https://github.com/thomas-u-grund/nwalaam); released (1.2.0).
-- **Two-mode/temporal architecture**: the core metadata and a first slicing command
-  (`nwattime`) are in place; migrating more existing commands to be temporal-aware, and
-  windowed/ranged (rather than exact-timestamp) event slicing, remain open.
-- **Two-mode kernels**: native kernels exist for the bipartite Louvain search, Beckett's DIRT_LPA+ module search
-  (`bipartite::computeModules`), tie swapping and the two-mode null models of `nwcug`; further indices of
-  `bipartite::networklevel` remain open.
-
-## Planned / under consideration
-
-- Leiden community detection, refining Louvain's known tendency toward badly-connected
-  communities.
-- Larger-scale layouts for `nwplot` (current layouts are designed for graphs up to a few hundred
-  to low thousands of nodes).
-- Faster `nwplot` layout computation — the current (Mata) layout algorithm is noticeably slow;
-  a plot should render close to instantaneously. Worth profiling to find the actual bottleneck,
-  and likely a candidate for a native (C) kernel alongside the package's existing native
-  betweenness backend, rather than a purely algorithmic fix.
-- Self-loop rendering, automatic two-mode color/symbol styling, and parallel-edge rendering in
-  `nwplot`.
-- Full blockmodeling (image matrices, stochastic block models, goodness-of-fit) building on the
-  existing structural-equivalence engine.
-- Next major core release: a cheaper network registry. Creating a network costs a little more for every network
-  already stored (about 4 ms per network with 1000 stored, about 23 ms through `nwset, mat()`), so a loop that creates
-  thousands of networks, such as `nwergm simulate` with a large `nsim()` or a permutation study that stores every draw,
-  slows down as it goes. Planned: slim the stored network definition (it has 44 member variables, and every
-  interactive Mata statement pays for each of them once per stored network), a bulk create that adds many networks
-  in one call, and a shorter `nwset, mat()` path. This changes the Mata library, so it ships with a rebuild of all model packages.
-- A general induced-subgraph extraction primitive, for any future feature that needs a real
-  standalone subgraph object rather than per-node neighbor aggregation.
+- **Temporal networks**: `nwattime` slices a temporal network at one time or over a window, and `nwtpath` describes
+  time-respecting paths; most other commands still work on such a static slice and are not temporal-aware themselves.
+- **Large plots**: the stress and Fruchterman-Reingold layouts run natively. The `hierarchy` layout is still slow
+  for thousands of nodes, stress needs memory that grows with the square of the number of nodes, and beyond about
+  1,000 nodes most of the time is Stata's own graph drawing.
+- **Two-mode networks**: further indices of `bipartite::networklevel`.
 
 ## Known limitations, by design
 
