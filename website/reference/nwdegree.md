@@ -66,17 +66,17 @@ export(filename[, options])]
 
 Following Opsahl et al. (2010) the degree centrality C_i of node i is defined as:
 
-*C_i = k_i * ( s_i / k_i ) ^ alpha*
+*C\_i = k\_i \* ( s\_i / k\_i ) ^ alpha*
 
-where *k_i* is the number of ties that node *i* is involved in (regardless of tie values) and *s_i* is the sum of the tie values of these ties. When *alpha = 0* (the default for an unvalued network), this generalized degree centrality gives the number of ties that a node has. When *alpha = 1* (the default for a valued network), it gives the node strength, i.e. the sum of the tie values that a node is involved in. For unvalued networks the value of *alpha* does not matter.
+where *k\_i* is the number of ties that node *i* is involved in (regardless of tie values) and *s\_i* is the sum of the tie values of these ties. When *alpha = 0* (the default for an unvalued network), this generalized degree centrality gives the number of ties that a node has. When *alpha = 1* (the default for a valued network), it gives the node strength, i.e. the sum of the tie values that a node is involved in. For unvalued networks the value of *alpha* does not matter.
 
-Option **isolates** adds one more name to `generate()` (after the degree name(s)) for a variable indicating whether a node is an isolate (not connected to any other node) - e.g. `generate(mydeg myisolate) isolates` on an undirected network, or `generate(myout myin myisolate) isolates` on a directed one. When that extra name is not given, the variable is called *_isolates*.
+Option **isolates** adds one more name to `generate()` (after the degree name(s)) for a variable indicating whether a node is an isolate (not connected to any other node) - e.g. `generate(mydeg myisolate) isolates` on an undirected network, or `generate(myout myin myisolate) isolates` on a directed one. When that extra name is not given, the variable is called *\_isolates*.
 
 Option **standardize** divides the degree (undirected network) or the outdegree and the indegree (directed network) by N - 1, where N = number of nodes in a network. Each variable is divided once.
 
-The stored results **r(dg_central)** (undirected), **r(indg_central)** and **r(outdg_central)** (directed) are Freeman's degree centralization, computed from the raw scores whether or not **standardize** is given: sum(max - c_i) / ((N-1)*(N-2)) for an undirected network and sum(max - c_i) / ((N-1)*(N-1)) for the in- and outdegree of a directed network.
+The stored results **r(dg\_central)** (undirected), **r(indg\_central)** and **r(outdg\_central)** (directed) are Freeman's degree centralization, computed from the raw scores whether or not **standardize** is given: sum(max - c_i) / ((N-1)*(N-2)) for an undirected network and sum(max - c_i) / ((N-1)*(N-1)) for the in- and outdegree of a directed network.
 
-`nwdegree` accepts a [netlist](netlist) (e.g. **nwdegree glasgow1 glasgow2, generate(deg)**), calculating degree centrality independently for each network in the list. When more than one network is given, `generate()`'s own name(s) get the network's own name appended (e.g. *deg_glasgow1*, *deg_glasgow2*); a single-network call is unaffected and keeps the plain name(s) exactly as given. **r()** results (e.g. **r(dg_central)**) reflect whichever network was processed last, matching this package's convention for other [netlist](netlist) commands.
+`nwdegree` accepts a [netlist](netlist) (e.g. **nwdegree glasgow1 glasgow2, generate(deg)**), calculating degree centrality independently for each network in the list. When more than one network is given, `generate()`'s own name(s) get the network's own name appended (e.g. *deg\_glasgow1*, *deg\_glasgow2*); a single-network call is unaffected and keeps the plain name(s) exactly as given. **r()** results (e.g. **r(dg\_central)**) reflect whichever network was processed last, matching this package's convention for other [netlist](netlist) commands.
 
 ## Network types
 
@@ -122,11 +122,11 @@ The next example saves the out- and indegree centrality in the variables *myout*
 
 - **Scalars**
 - **r(alpha)** --- value of *alpha* used
-- **r(mean_ties)** --- valued network: mean number of (out-)ties
-- **r(mean_strength)** --- valued network: mean (out-)strength
-- **r(dg_central)** --- undirected network: degree centralization (not with `isolates`)
-- **r(indg_central)** --- directed network: indegree centralization (not with `isolates`)
-- **r(outdg_central)** --- directed network: outdegree centralization (not with `isolates`)
+- **r(mean\_ties)** --- valued network: mean number of (out-)ties
+- **r(mean\_strength)** --- valued network: mean (out-)strength
+- **r(dg\_central)** --- undirected network: degree centralization (not with `isolates`)
+- **r(indg\_central)** --- directed network: indegree centralization (not with `isolates`)
+- **r(outdg\_central)** --- directed network: outdegree centralization (not with `isolates`)
 
 These results are those of a one-mode network; for a two-mode network see [nw2degree](nw2degree).
 

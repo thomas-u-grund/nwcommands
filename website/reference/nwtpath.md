@@ -47,15 +47,15 @@ The times of the ties are read as follows. In an **event** network a tie exists 
 
 The new variables hold one value per node (*stub* is the text given in `generate()`):
 
-- p2col :*stub***_reach**number of nodes the node reaches by a path that follows time, itself included (as `tReach()` in tsna)
-- p2col :*stub***_reachback**number of nodes from which a path that follows time leads to the node, itself included
-- p2col :*stub***_close**temporal closeness of the node as the source of paths
-- p2col :*stub***_closeback**temporal closeness of the node as the target of paths
-- p2col :*stub***_betw**temporal betweenness; with `betweenness`
-- p2col :*stub***_tied**, *stub***_spells**total duration and number of the tie spells of the node (undirected networks); with `duration`
-- p2col :*stub***_tiedout**, *stub***_tiedin**the same for the ties sent and the ties received (directed networks); with `duration`
-- p2col :*stub***_spellsout**, *stub***_spellsin**the numbers of the spells sent and received (directed networks); with `duration`
-- p2col :*stub***_tdist**, *stub***_steps**elapsed time and number of steps of the earliest path from the node of `from()`; missing if not reached
+- *stub***\_reach**: number of nodes the node reaches by a path that follows time, itself included (as `tReach()` in tsna)
+- *stub***\_reachback**: number of nodes from which a path that follows time leads to the node, itself included
+- *stub***\_close**: temporal closeness of the node as the source of paths
+- *stub***\_closeback**: temporal closeness of the node as the target of paths
+- *stub***\_betw**: temporal betweenness; with `betweenness`
+- *stub***\_tied**, *stub***\_spells**: total duration and number of the tie spells of the node (undirected networks); with `duration`
+- *stub***\_tiedout**, *stub***\_tiedin**: the same for the ties sent and the ties received (directed networks); with `duration`
+- *stub***\_spellsout**, *stub***\_spellsin**: the numbers of the spells sent and received (directed networks); with `duration`
+- *stub***\_tdist**, *stub***\_steps**: elapsed time and number of steps of the earliest path from the node of `from()`; missing if not reached
 
 In an undirected network a tie can be used in both directions.
 
@@ -69,7 +69,7 @@ In an undirected network a tie can be used in both directions.
 
 `steptime(#)` is the time needed to pass a tie; the default 0 lets ties of the same time follow each other.
 
-`from(node)` adds the earliest path from the node with this label to every node: its elapsed time (*stub***_tdist**, arrival time minus `start()`) and its number of steps (*stub***_steps**). If several paths arrive first, the one with the fewest steps is given (tsna gives the first it finds; the times are always equal).
+`from(node)` adds the earliest path from the node with this label to every node: its elapsed time (*stub***\_tdist**, arrival time minus `start()`) and its number of steps (*stub***\_steps**). If several paths arrive first, the one with the fewest steps is given (tsna gives the first it finds; the times are always equal).
 
 `betweenness` gives temporal betweenness of every node: for each ordered pair of nodes the paths that arrive at the target first and, of these, have the fewest steps are collected; the betweenness is the sum over the pairs of the share of these paths on which the node lies between the ends. Two different ties between the same nodes are two paths. In an undirected network every pair is counted in both directions and the sum is halved. The paths leave a node at the earliest `steptime()` after the previous tie was used, which is why `steptime()` must be larger than 0. The definition applies to ties at single times and is not available for interval networks. The computation takes one pass over the ties for every node: networks of a few thousand nodes and some ten thousand ties take a minute or more.
 
@@ -113,8 +113,8 @@ The earliest arrival times of all pairs:
 - **r(contacts)** --- number of ties with a time (events, observations, intervals)
 - **r(start)**, **r(end)** --- the start used and the end of the window (the last time of the network if `end()` is not given)
 - **r(steptime)** --- the step time
-- **r(mean_reach)** --- mean size of the forward reachable set
-- **r(duration)**, **r(spells)**, **r(mean_duration)** --- total duration, number and mean duration of the tie spells (with `duration`)
+- **r(mean\_reach)** --- mean size of the forward reachable set
+- **r(duration)**, **r(spells)**, **r(mean\_duration)** --- total duration, number and mean duration of the tie spells (with `duration`)
 
 ## Limits
 
@@ -124,7 +124,7 @@ One earliest path search is run for every node, in compiled code of the plugin o
 
 The backward reachable set of a node is the set of the nodes from which a path leads to it; `tReach()` of tsna with `direction = "bkwd"` does not always give this (it misses paths in which several ties of one time follow each other). `tPath()` of tsna with a step time larger than 0 compares the elapsed time with the end of a tie and so refuses short ties at small times; `nwtpath` compares the time of the departure.
 
-Latest departure times (backward paths, `tPath()` with `direction = "bkwd"`) are not given: tsna's backward search is not the exact reverse of its forward search (it treats the end of a tie as a possible time of departure, misses ties of one time that follow each other, and handles a step time larger than 0 differently), so its numbers cannot be reproduced without giving up the rules of the forward paths. The backward reachable sets and the closeness as the target of paths (*stub***_reachback**, *stub***_closeback**) are the exact counterparts of the forward ones.
+Latest departure times (backward paths, `tPath()` with `direction = "bkwd"`) are not given: tsna's backward search is not the exact reverse of its forward search (it treats the end of a tie as a possible time of departure, misses ties of one time that follow each other, and handles a step time larger than 0 differently), so its numbers cannot be reproduced without giving up the rules of the forward paths. The backward reachable sets and the closeness as the target of paths (*stub***\_reachback**, *stub***\_closeback**) are the exact counterparts of the forward ones.
 
 ## Also see
 

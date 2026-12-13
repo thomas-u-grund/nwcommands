@@ -30,7 +30,7 @@ twoway_options]
 | `name(string)` | Name for the graph created by `plot`; default = **dyads** |
 | `sav:ing(filename)` | Save the graph to a `.gph` file; an existing file is replaced |
 | `exp:ort(filename[, options])` | Write the graph with `graph export`; the file extension sets the format |
-| *twoway_options* | Other options of `twoway`, applied last; without `plot`, `saving()`, `export()` and these options give an error |
+| *twoway\_options* | Other options of `twoway`, applied last; without `plot`, `saving()`, `export()` and these options give an error |
 
 ## Description
 
@@ -38,17 +38,17 @@ Returns the dyad census of a network (or a list of networks). This is a way to c
 
 In directed networks, each dyad (pair of nodes *i* and *j*) can be one of the following:
 
-1) M: mutually connected: *M_ij = M_ji = 1*
+1) M: mutually connected: *M\_ij = M\_ji = 1*
 
-2) A: asymmetrically connected: *M_ij = 1*, but *M_ji = 0*
+2) A: asymmetrically connected: *M\_ij = 1*, but *M\_ji = 0*
 
-3) N: not connected at all: *M_ij = M_ji = 0*
+3) N: not connected at all: *M\_ij = M\_ji = 0*
 
 In undirected network, each dyad (pair of nodes *i* and *j*) can be one of the following:
 
-1) M: connected: *M_ij = M_ji = 1*
+1) M: connected: *M\_ij = M\_ji = 1*
 
-2) N: unconnected:  *M_ij = M_ji = 0*
+2) N: unconnected:  *M\_ij = M\_ji = 0*
 
 The command also returns the reciprocity of the network.
 
@@ -98,9 +98,9 @@ A network held as stored ties is counted from its ties (each tie is matched with
 ## Stored results
 
 - **Scalars**
-- **r(_100)** --- mutual dyads
-- **r(_010)** --- asymmetric dyads
-- **r(_001)** --- null dyads
+- **r(\_100)** --- mutual dyads
+- **r(\_010)** --- asymmetric dyads
+- **r(\_001)** --- null dyads
 - **r(reciprocity)** --- M / (M + A)
 
 - **Macros**

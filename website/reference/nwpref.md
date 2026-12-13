@@ -50,13 +50,13 @@ stub(string)]
 
 ## Description
 
-`nwpref` generates a (un-)directed, (un-)weighted preferential-attachment network using the Barabasi-Albert (1999) model. The network begins with an initial connected network of *m_0* nodes. One new node is added to the network at each time *t*. The preferential attachment process is stated as follows:
+`nwpref` generates a (un-)directed, (un-)weighted preferential-attachment network using the Barabasi-Albert (1999) model. The network begins with an initial connected network of *m\_0* nodes. One new node is added to the network at each time *t*. The preferential attachment process is stated as follows:
 
-With a probability *0 <= prob <= 1*, this new node connects to *m <= m_0* nodes uniformly at random.
+With a probability *0 <= prob <= 1*, this new node connects to *m <= m\_0* nodes uniformly at random.
 
 With a probability *1 - prob*, this new node connects to *m* existing nodes with a probability proportional to their current (in-)degree.
 
-With option **weights(***p1, p2,...***)** the command generates a weighted network. Here, *p_k* stands for the probability to sample tie weight *k*. The probabilities *p1, p2..., pn* do not necessarily have to sum up to one; they are standardized. For example, the following assigns a tie weight to each tie because of option **weights()**. In this case, **weights(0.0, 0.3,0.7)** indicates that tie weight 1 should be sampled with probability 0.0, tie weight 2 with probability 0.3 and tie weight 3 with probability 0.7.
+With option **weights(***p1, p2,...***)** the command generates a weighted network. Here, *p\_k* stands for the probability to sample tie weight *k*. The probabilities *p1, p2..., pn* do not necessarily have to sum up to one; they are standardized. For example, the following assigns a tie weight to each tie because of option **weights()**. In this case, **weights(0.0, 0.3,0.7)** indicates that tie weight 1 should be sampled with probability 0.0, tie weight 2 with probability 0.3 and tie weight 3 with probability 0.7.
 
 ```stata
 . nwpref 20, prob(1) undirected weights(0.0, 0.3, 0.7)

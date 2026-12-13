@@ -21,7 +21,7 @@ A [nodelab](_nwnodelab) is more flexibile than a *nodeid* and attaches a unique 
 
 ## Finding the nodeid and nodelab
 
-Both nodeid and nodelab of nodes can be found out easily. The most simple way is probably to use [nwload](nwload). This generates the variable *_nwnode*, which holds the node labels in the order of the nodeids.
+Both nodeid and nodelab of nodes can be found out easily. The most simple way is probably to use [nwload](nwload). This generates the variable *\_nwnode*, which holds the node labels in the order of the nodeids.
 
 If one wants to know the nodelab that corresponds to a nodeid one can use [_nwnodelab](_nwnodelab). The other way around, when one knows a nodelab and wants to know the nodeid of a node, one can use [_nwnodeid](_nwnodeid).
 

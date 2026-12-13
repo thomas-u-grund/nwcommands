@@ -32,7 +32,7 @@ geodesic_options]
 | `c:ost(#)` | cost of connection; default = 1 |
 | `intrv:alue(netname)` | intrinsic value w_ij a node i gives to a connection with node j; default = 1 for every tied pair |
 | `intrc:ost(netname)` | per-dyad cost y_ij, replacing the constant *cost* for direct connections; default = *cost* for every tied pair |
-| `replace` | overwrite the variables *_benefit*, *_cost* and *_util* if they exist (without it the command stops with r(110)) |
+| `replace` | overwrite the variables *\_benefit*, *\_cost* and *\_util* if they exist (without it the command stops with r(110)) |
 | `force` | Run the command although its matrices would not fit in memory (it stops with r(484) above about 19,300 nodes otherwise) |
 
 ## Description
@@ -58,7 +58,7 @@ Then one can use `intrvalue()` in `nwutility`:
 ```stata
 . nwutility random, benefit(.5) cost(.3) intrvalue(same)
 ```
-**Important**: the w_ii term (a node's intrinsic self-value) is read from `intrvalue()`'s own network diagonal. [nwset](nwset) treats the diagonal as "no self-tie" (missing) by default for any network, `intrvalue()` included - a network built without the `selfloop` option will have a missing diagonal, and `nwutility` will report *_benefit*/*_util* as missing rather than silently substituting a wrong number. To supply real w_ii values, build the `intrvalue()` network with [nwset](nwset)'s own `selfloop` option so the diagonal is preserved.
+**Important**: the w_ii term (a node's intrinsic self-value) is read from `intrvalue()`'s own network diagonal. [nwset](nwset) treats the diagonal as "no self-tie" (missing) by default for any network, `intrvalue()` included - a network built without the `selfloop` option will have a missing diagonal, and `nwutility` will report *\_benefit*/*\_util* as missing rather than silently substituting a wrong number. To supply real w_ii values, build the `intrvalue()` network with [nwset](nwset)'s own `selfloop` option so the diagonal is preserved.
 
 ## Remarks
 

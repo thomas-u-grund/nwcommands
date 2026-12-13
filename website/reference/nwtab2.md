@@ -34,7 +34,7 @@ tabulate2_options]
 | `eiplot` | Make a plot for significance of E-I-index |
 | `permutations(integer)` | QAP permutations for significance of E-I-index; default = 100 |
 | `unvalued` | count every tie as 1, whatever its value, in the table and in the E-I index |
-| `save(filename)` | save the E-I indices of the permutations (variables **EI_simulated**, **EI_observed**) as a Stata data set |
+| `save(filename)` | save the E-I indices of the permutations (variables **EI\_simulated**, **EI\_observed**) as a Stata data set |
 
 ## Description
 
@@ -84,8 +84,8 @@ There are 120 possible (undirected) ties between Florentine families that can ov
 ## Stored results
 
 - **Scalars**
-- **r(EI_index)** --- E-I index
-- **r(EI_pvalue)** --- p-value of the E-I index from the QAP permutations (with `permutations()` > 1)
+- **r(EI\_index)** --- E-I index
+- **r(EI\_pvalue)** --- p-value of the E-I index from the QAP permutations (with `permutations()` > 1)
 
 - **Macros**
 - **r(netname1)** --- name of the first network

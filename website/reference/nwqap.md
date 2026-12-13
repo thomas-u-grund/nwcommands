@@ -49,7 +49,7 @@ force]
 | `name(string)` | Name for the combined graph created by `plot`; default = **qap** |
 | `gsav:ing(filename)` | Save the graph (not `save()`, which saves the permutation data) to a `.gph` file; an existing file is replaced |
 | `exp:ort(filename[, options])` | Write the graph with `graph export`; the file extension sets the format |
-| *twoway_options* | Other options of `twoway`, applied last; without `plot`, `saving()`, `export()` and these options give an error |
+| *twoway\_options* | Other options of `twoway`, applied last; without `plot`, `saving()`, `export()` and these options give an error |
 | `qapspp` | Use double semi-partialling (Dekker, Krackhardt & Snijders 2007) instead of the plain permutation p-value for every independent variable's own coefficient - see [qapspp](nwqap) below |
 | `force` | Run the command although its matrices would not fit in memory (it stops with r(484) above 10,000 nodes otherwise) |
 
@@ -59,7 +59,7 @@ MR-QAP is a multiple regression procedure used to assess the impact of independe
 
 `nwqap` reshapes a network to a dataset of edges/arcs. For example, a directed network with 10 nodes is transformed in a dataset with 90 dyads (selfloops are not permitted).
 
-The dependent variable is *y_ij*, indicating the network relationship between nodes *i* and *j*.
+The dependent variable is *y\_ij*, indicating the network relationship between nodes *i* and *j*.
 
 Independent variables can be other [networks](netname) or normal `variables`. Normal variables are expanded to networks of the same size as the dependent network using [nwexpand](nwexpand). The default **mode** is **"same"** (see [here](nwexpand) for other modes. When more than one `varname` is specified as independent variable, different modes can be selected for each variable, e.g. **mode(same dist invdist)** chooses mode **"dist"** for the second `varname` that appears as independent variable.
 
@@ -91,7 +91,7 @@ Krackhardt, David. (1988). "Predicting with Networks: Nonparametric Multiple Reg
 
 Plain MR-QAP's own standard permutation test (the default, no `qapspp`) permutes the WHOLE dependent network at once and refits the FULL model on every permuted draw - a valid test that a variable has SOME association with the outcome, but not a valid test that it has an association *net of the other independent variables*, since permuting the whole network scrambles every variable's own relationship to it simultaneously, not just the one being tested. This is exactly the "QAP partialling" problem Krackhardt (1987) originally identified.
 
-`qapspp` instead uses the double semi-partialling (DSP) of Dekker, Krackhardt and Snijders (2007, "Sensitivity of MRQAP Tests to Collinearity and Autocorrelation Conditions", *Psychometrika* 72(4)). For each independent variable *x_k* in turn, *x_k* is regressed by ordinary least squares on the other independent variables and a constant, and the rows and columns of the matrix of residuals are permuted together. The unchanged dependent network is then regressed on the other independent variables, the constant and the permuted residuals, and the *t* statistic of the permuted residuals is kept. The observed *t* statistic comes from the same regression with the residuals not permuted; it is the *t* statistic of *x_k* in the linear regression on all independent variables. The p-value is two-sided: the share of permutation statistics at least as large in absolute value, with the observed one counted as one more draw. The *t* statistic is used because it is asymptotically pivotal; Dekker et al. found that permutation tests of this kind behave better with it than with the coefficient itself. This is the procedure of `netlm(..., nullhyp = "qapspp")` in the R package `sna`.
+`qapspp` instead uses the double semi-partialling (DSP) of Dekker, Krackhardt and Snijders (2007, "Sensitivity of MRQAP Tests to Collinearity and Autocorrelation Conditions", *Psychometrika* 72(4)). For each independent variable *x\_k* in turn, *x\_k* is regressed by ordinary least squares on the other independent variables and a constant, and the rows and columns of the matrix of residuals are permuted together. The unchanged dependent network is then regressed on the other independent variables, the constant and the permuted residuals, and the *t* statistic of the permuted residuals is kept. The observed *t* statistic comes from the same regression with the residuals not permuted; it is the *t* statistic of *x\_k* in the linear regression on all independent variables. The p-value is two-sided: the share of permutation statistics at least as large in absolute value, with the observed one counted as one more draw. The *t* statistic is used because it is asymptotically pivotal; Dekker et al. found that permutation tests of this kind behave better with it than with the coefficient itself. This is the procedure of `netlm(..., nullhyp = "qapspp")` in the R package `sna`.
 
 The observed *t* statistics are stored in `e(dsp_t)`. They are not to be compared with a *t* table, and the printed table does not show them. `e(V)` holds, on its diagonal, the variance of the permutation distribution of each linear coefficient. The constant keeps the p-value of the plain permutation, because semi-partialling is not defined for it. The test is always a linear one, whatever `type()` is: for a logit or probit model the printed coefficients are those of the model, and the p-values come from the linear regression.
 
@@ -159,16 +159,16 @@ This example shows that two individuals are more likely to be friends at time2 (
 - **e(cmd)** --- **nwqap**
 - **e(title)** --- title of estimation
 - **e(depvar)** --- name of dependent network
-- **e(qap_regcmd)** --- regression command used (**type()**)
-- **e(predict)** --- **nwqap_p**, program used by `predict` (only when **type()** has a default prediction)
-- **e(fit_directed)** --- **true** or **false**, direction of the network `predict` creates (as **e(predict)**)
-- **e(fit_labs)** --- node labels of the network `predict` creates (as **e(predict)**)
+- **e(qap\_regcmd)** --- regression command used (**type()**)
+- **e(predict)** --- **nwqap\_p**, program used by `predict` (only when **type()** has a default prediction)
+- **e(fit\_directed)** --- **true** or **false**, direction of the network `predict` creates (as **e(predict)**)
+- **e(fit\_labs)** --- node labels of the network `predict` creates (as **e(predict)**)
 
 - **Matrices**
 - **e(b)** --- coefficient vector
 - **e(V)** --- diagonal matrix of QAP-permutation coefficient variances
 - **e(pvalues)** --- matrix with QAP p-values, in the same column order as **e(b)**
-- **e(dsp_t)** --- with `qapspp`: the observed t statistics of the independent variables
+- **e(dsp\_t)** --- with `qapspp`: the observed t statistics of the independent variables
 
 ## Also see
 

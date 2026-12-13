@@ -20,7 +20,7 @@ nwissymmetric
 
 ## Description
 
-`nwissymmetric` simply checks if the underlying adjacency matrix of network [netname](netname) is symmetric, regardless of whether the network is assigned to be directed or undirected (see [nwname](nwname)). An adjacency matrix *M* is symmetric when *M_ij == M_ji*. Returns *r(issymmetric)* in the return vector.
+`nwissymmetric` simply checks if the underlying adjacency matrix of network [netname](netname) is symmetric, regardless of whether the network is assigned to be directed or undirected (see [nwname](nwname)). An adjacency matrix *M* is symmetric when *M\_ij == M\_ji*. Returns *r(issymmetric)* in the return vector.
 
 This command can be useful for programming, when one wants to detect if a network should be undirected.
 

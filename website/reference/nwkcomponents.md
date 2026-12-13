@@ -32,7 +32,7 @@ force]
 | `k(int)` | Minimum vertex connectivity required; default = 2 |
 | `gen:erate(newvarname)` | **Required.** Name of the Stata variable that stores each node's largest qualifying k-component size |
 | `replace` | Replace existing variable |
-| `nom:atrix` | Do not store **r(kcomp_matrix)**; the `gen:erate(newvarname)` variable and **r(kcomponents)** are still returned |
+| `nom:atrix` | Do not store **r(kcomp\_matrix)**; the `gen:erate(newvarname)` variable and **r(kcomponents)** are still returned |
 | `silent` | Suppress display of results |
 | `force` | Run the command although its estimated time is more than 2 minutes (it stops with r(484) otherwise) |
 
@@ -42,7 +42,7 @@ force]
 
 `k(int)` defaults to 2 - the smallest level that is a genuine refinement of [nwcomponents](nwcomponents)' own plain connectivity - and must be at least 1 ([nwcomponents](nwcomponents) already covers that trivial case directly). Vertex connectivity is computed via the standard node-splitting reduction to max-flow (Even 1979) combined with Menger's theorem (the minimum vertex set separating any two non-adjacent nodes equals the maximum flow between them in the split graph); the network's own overall k-components are then found by the standard recursive decomposition also underlying Moody and White's (2003) cohesive blocking - see [Algorithm](nwkcomponents) below for the one respect in which this command deliberately does less than the full Moody-White procedure.
 
-Like cliques/k-plexes/n-cliques/n-clans, k-components can genuinely overlap - the nodes whose removal disconnects a graph (a cutset) remain shared members of every resulting sub-block their removal reveals, not assigned to just one side - so `nwkcomponents` follows the same output shape as [nwclique](nwclique) / [nwkplex](nwkplex) / [nwnclique](nwnclique): a single per-node "largest qualifying k-component size" summary variable (`gen:erate(newvarname)`, required), plus the complete overlapping structure in **r(kcomp_matrix)** (a k-components-by-nodes 0/1 membership matrix) and **r(kcomponents)** (count). Unlike those commands there is no `minsize()` - a k-component's own minimum possible size is already `k(int)`+1 (a smaller set cannot reach connectivity `k(int)` at all, since the maximum possible connectivity of an s-node graph is s-1), so there is no equivalent "trivial small case" to filter out separately.
+Like cliques/k-plexes/n-cliques/n-clans, k-components can genuinely overlap - the nodes whose removal disconnects a graph (a cutset) remain shared members of every resulting sub-block their removal reveals, not assigned to just one side - so `nwkcomponents` follows the same output shape as [nwclique](nwclique) / [nwkplex](nwkplex) / [nwnclique](nwnclique): a single per-node "largest qualifying k-component size" summary variable (`gen:erate(newvarname)`, required), plus the complete overlapping structure in **r(kcomp\_matrix)** (a k-components-by-nodes 0/1 membership matrix) and **r(kcomponents)** (count). Unlike those commands there is no `minsize()` - a k-component's own minimum possible size is already `k(int)`+1 (a smaller set cannot reach connectivity `k(int)` at all, since the maximum possible connectivity of an s-node graph is s-1), so there is no equivalent "trivial small case" to filter out separately.
 
 With a list of several networks the variables are numbered by network (*newvarname***1**, *newvarname***2**, ...), and the stored results are those of the last network.
 
@@ -76,7 +76,7 @@ For all commands at network sizes of 1,000 to 100,000 nodes see the web page [Ho
 - **r(kcomponents)** --- number of maximal k-components found
 
 - **Matrices**
-- **r(kcomp_matrix)** --- k-components-by-nodes 0/1 membership matrix, one row per maximal k-component (not with `nomatrix`)
+- **r(kcomp\_matrix)** --- k-components-by-nodes 0/1 membership matrix, one row per maximal k-component (not with `nomatrix`)
 
 ## References
 

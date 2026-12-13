@@ -27,14 +27,14 @@ force]
 | | |
 |---|---|
 | `sym` | Symmetrize network before calculation of reachability |
-| `name(newnetname)` | Name of the new network; default = *_reach*, or the next free name, such as *_reach_1*, when that is taken |
+| `name(newnetname)` | Name of the new network; default = *\_reach*, or the next free name, such as *\_reach\_1*, when that is taken |
 | `xvars` | Generate Stata variables for the network |
-| `replace` | overwrite the network named in `name()`, or the default *_reach* (`nwreplace` is an older spelling); see [nwoptions](nwoptions) |
+| `replace` | overwrite the network named in `name()`, or the default *\_reach* (`nwreplace` is an older spelling); see [nwoptions](nwoptions) |
 | `force` | Run the command although its matrices would not fit in memory (it stops with r(484) above 12 GB otherwise) |
 
 ## Description
 
-`nwreach` calculates the reachability network. The dyads *x_ij* in the reachibility network take value 1 when there is at least one path between *nodes i* and *j* in the original network [netname](netname), and 0 if there is no such path.
+`nwreach` calculates the reachability network. The dyads *x\_ij* in the reachibility network take value 1 when there is at least one path between *nodes i* and *j* in the original network [netname](netname), and 0 if there is no such path.
 
 ## Network types
 

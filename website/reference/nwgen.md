@@ -23,7 +23,7 @@ where the options are also fcn dependent.
 
 ## Description
 
-These are network extensions to `generate`. The command is very similar to `egen` and allows producing either variables or networks. There are basically three ways to use this command: 1) produce Stata variables with some function ***netfcn1***, 2) produce networks with some function ***netfcn2***, 3) produce networks with an expression ***netexp***. A network expression is very similar to normal expressions in Stata.
+These are network extensions to `generate`. The command is very similar to `egen` and allows producing either variables or networks. There are basically three ways to use this command: 1) produce Stata variables with some function **\*netfcn1\***, 2) produce networks with some function **\*netfcn2\***, 3) produce networks with an expression **\*netexp\***. A network expression is very similar to normal expressions in Stata.
 
 ## Generating variables from networks
 

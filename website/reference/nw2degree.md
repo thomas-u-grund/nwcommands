@@ -40,7 +40,7 @@ raw]
 
 `nw2degree` calculates degree centrality for a two-mode (bipartite) network, using the normalization of Borgatti and Everett (1997). A node's ordinary (raw) degree can only ever reach as high as the size of the *other* mode - a mode-1 node can tie to at most every mode-2 node, never to another mode-1 node - so [nwdegree](nwdegree)'s usual *n - 1* normalization does not apply here. Instead, each node's raw degree is divided by the size of the mode it does *not* belong to:
 
-*C'D(i) = degree(i) / n_other*, where *n_other* is the number of nodes in the other mode
+*C'D(i) = degree(i) / n\_other*, where *n\_other* is the number of nodes in the other mode
 
 so that a mode-1 node tied to every mode-2 node (or vice versa) scores exactly 1, matching ordinary degree centrality's own [0,1] range and interpretation.
 
@@ -48,9 +48,9 @@ so that a mode-1 node tied to every mode-2 node (or vice versa) scores exactly 1
 
 `alpha(#)` generalizes the plain tie-count formula above to a weighted (tie-strength-aware) variant, using the same Opsahl, Agneessens and Skvoretz (2010) blend [nwdegree](nwdegree)'s own `alpha()` already uses for one-mode degree:
 
-*degree_alpha(i) = k_i * (s_i/k_i)^alpha*, then normalized by *n_other* exactly as above
+*degree\_alpha(i) = k\_i \* (s\_i/k\_i)^alpha*, then normalized by *n\_other* exactly as above
 
-where *k_i* is node *i*'s plain tie count and *s_i* is its tie-*value* sum (its "strength"). `alpha(0)` (the default for a binary network) reduces this exactly to plain tie-count degree - the two formulas agree bit-for-bit. `alpha(1)` (the default for a valued network) gives pure normalized strength (tie-value sum / other-mode size), ignoring tie count entirely. Values between 0 and 1 blend the two; values above 1 emphasize a few strong ties over many weak ones, and negative values do the reverse. On a binary (unweighted) network every tie already has value 1, so *s_i = k_i*, `alpha()` has no effect at any value, and the plain formula always applies.
+where *k\_i* is node *i*'s plain tie count and *s\_i* is its tie-*value* sum (its "strength"). `alpha(0)` (the default for a binary network) reduces this exactly to plain tie-count degree - the two formulas agree bit-for-bit. `alpha(1)` (the default for a valued network) gives pure normalized strength (tie-value sum / other-mode size), ignoring tie count entirely. Values between 0 and 1 blend the two; values above 1 emphasize a few strong ties over many weak ones, and negative values do the reverse. On a binary (unweighted) network every tie already has value 1, so *s\_i = k\_i*, `alpha()` has no effect at any value, and the plain formula always applies.
 
 ## Network types
 

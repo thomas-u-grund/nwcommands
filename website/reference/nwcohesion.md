@@ -38,7 +38,7 @@ force]
 
 Each block's own connectivity level is its network's ACTUAL vertex connectivity (not merely the level searched for) - a disconnected network's own top block is reported at level 0, a network joined only by a single cut vertex at level 1, and so on. Levels found deeper in the hierarchy can skip values (e.g. a level-1 block can have level-3 children directly, with no level-2 block ever appearing) - a well-documented real property of structural cohesion, not a limitation of this implementation.
 
-Like [nwkcomponents](nwkcomponents), blocks can genuinely overlap (a cutset remains a shared member of every sub-block its removal reveals) and nest (a child block's own node set is always a strict subset of its parent's), so the complete structure is returned via **r(cohesion_matrix)** (a blocks-by-nodes 0/1 membership matrix, one row per block found at ANY level of the hierarchy) and **r(cohesion_levels)** (a parallel column vector giving each row's own connectivity level). `generate(newvarname)` (required) stores, per node, the HIGHEST level of any block that node belongs to - the standard node-level structural-cohesion summary statistic - and is always well-defined for every node (even an isolate gets its own top-block level, typically 0), unlike [nwkcomponents](nwkcomponents)' own *_kcompnum*, which is missing for nodes that don't qualify for the one requested `k(int)`.
+Like [nwkcomponents](nwkcomponents), blocks can genuinely overlap (a cutset remains a shared member of every sub-block its removal reveals) and nest (a child block's own node set is always a strict subset of its parent's), so the complete structure is returned via **r(cohesion\_matrix)** (a blocks-by-nodes 0/1 membership matrix, one row per block found at ANY level of the hierarchy) and **r(cohesion\_levels)** (a parallel column vector giving each row's own connectivity level). `generate(newvarname)` (required) stores, per node, the HIGHEST level of any block that node belongs to - the standard node-level structural-cohesion summary statistic - and is always well-defined for every node (even an isolate gets its own top-block level, typically 0), unlike [nwkcomponents](nwkcomponents)' own *\_kcompnum*, which is missing for nodes that don't qualify for the one requested `k(int)`.
 
 With more than one network in the *netlist*, a number is appended to the variable name (*newvarname***1**, *newvarname***2**, ...) and the stored results are those of the last network.
 
@@ -65,8 +65,8 @@ With 10 ties drawn per node, 20,000 nodes need about 2.9 GB. When the estimated 
 - **r(blocks)** --- number of cohesive blocks found across the whole hierarchy
 
 - **Matrices**
-- **r(cohesion_matrix)** --- blocks-by-nodes 0/1 membership matrix, one row per block at any level
-- **r(cohesion_levels)** --- blocks-by-1 column vector of each row's own connectivity level
+- **r(cohesion\_matrix)** --- blocks-by-nodes 0/1 membership matrix, one row per block at any level
+- **r(cohesion\_levels)** --- blocks-by-1 column vector of each row's own connectivity level
 
 ## References
 

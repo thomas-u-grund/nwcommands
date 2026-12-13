@@ -33,12 +33,12 @@ allpairs]
 |---|---|
 | `egovars(varlist)` | Keep attributes of sending nodes |
 | `altervars(varlist)` | Keep attributes of receiving nodes |
-| `ego(newvarname)` | Sender of ties; default = *_ego* |
-| `alter(newvarname)` | Receiver of ties; default = *_alter* |
+| `ego(newvarname)` | Sender of ties; default = *\_ego* |
+| `alter(newvarname)` | Receiver of ties; default = *\_alter* |
 | `compress` | Drop rows with no tie in any listed network, keeping only actual ties |
 | `full` | List both *(i,j)* and *(j,i)* for an undirected network's dyads, rather than only one entry per dyad; forced automatically whenever any network in a [netlist](netlist) is directed |
 | `upper` | List only one entry per undirected dyad (the default; see `full` above) - has no effect and is suppressed with a warning on a directed network |
-| `ignore2mode` | Treat the two-mode network like a one-mode one - suppress the auto-generated *_nwmode_ego*/*_nwmode_alter* mode-indicator variables |
+| `ignore2mode` | Treat the two-mode network like a one-mode one - suppress the auto-generated *\_nwmode\_ego*/*\_nwmode\_alter* mode-indicator variables |
 | `isolates0` | reserved; not currently implemented |
 | `allpairs` | Also write the pairs of nodes of different modes without a tie (by default the ties only, as with `compress`) |
 
@@ -46,7 +46,7 @@ allpairs]
 
 `nw2toedge` makes an edgelist from a two-mode network or a list of networks.
 
-An edgelist of a single network [netname](netname) produced by `nw2toedge` is a set of three variables representing the relations in the network. The first variable (*_ego*) gives the [node label](nodeid) of the sending node *i* of a relationship; the second variable (*_alter*) gives the [node label](nodeid) of the receiving node *j*. Lastly, the variable *netname* saves information about the dyad pair (*i*,*j*) in the network *netname*.
+An edgelist of a single network [netname](netname) produced by `nw2toedge` is a set of three variables representing the relations in the network. The first variable (*\_ego*) gives the [node label](nodeid) of the sending node *i* of a relationship; the second variable (*\_alter*) gives the [node label](nodeid) of the receiving node *j*. Lastly, the variable *netname* saves information about the dyad pair (*i*,*j*) in the network *netname*.
 
 When a network is undirected only one entry for the dyad pair (*i*,*j*) is generated, unless option `full` is specified.
 
@@ -54,7 +54,7 @@ When the command is used with a [netlist](netlist), it generates one new variabl
 
 One can also include node attributes (saved as normal Stata variables) in the edgelist. Option `egovars()` generates new variables that match the attributes of the sender of a tie (ego); option `altervars()` generates new variables that match the attributes of the receiver of a tie (alter).
 
-For two-mode networks (see [introduction to two-mode networks](nw2set)) the command automatically generates the two variables *_nwmode_ego* and *_nwmode_alter*. They indicate in the edgelist format the mode to which a node belongs. By default only the ties are listed (as with `compress`). With `allpairs`, `nw2toedge` lists every pair of nodes of different modes, while [nwtoedge](nwtoedge) with `allpairs` also lists the pairs of nodes of the same mode.
+For two-mode networks (see [introduction to two-mode networks](nw2set)) the command automatically generates the two variables *\_nwmode\_ego* and *\_nwmode\_alter*. They indicate in the edgelist format the mode to which a node belongs. By default only the ties are listed (as with `compress`). With `allpairs`, `nw2toedge` lists every pair of nodes of different modes, while [nwtoedge](nwtoedge) with `allpairs` also lists the pairs of nodes of the same mode.
 
 ## Network types
 

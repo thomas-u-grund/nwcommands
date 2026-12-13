@@ -31,7 +31,7 @@ force]
 |---|---|
 | `type`(*[type](nwdissimilar)*) | Type of dissimilarity between two nodes; default = euclidean |
 | `context`(*[context](nwdissimilar)*) | Context definition for dissimilarity calculation; default = both |
-| `name`(*[newnetname](newnetname)*) | Name of the new dissimilarity network; default = *_dissimilar* |
+| `name`(*[newnetname](newnetname)*) | Name of the new dissimilarity network; default = *\_dissimilar* |
 | `replace` | overwrite a network of the name given in `name()` if it exists (without it, a name in use is an error); see [nwoptions](nwoptions) |
 | `xvars` | Generate Stata variables for the network |
 | `labs`(*lab1 lab2 ...*) | overwrite node labels; default = the source network's own labels |
@@ -48,31 +48,31 @@ By default, the dissimilarity is calculated based on both incoming and outgoing 
 
 The Euclidean distance between two tie vectors is equal to the square root of the sum of the squared differences between them.  That is, the strength of actor A's tie to C is subtracted from the strength of actor B's tie to C, and the difference is squared.  This is then repeated across all the other actors (D, E, F, etc.), and summed.  The square root of the sum is then taken.
 
-*D_ij = sqrt(sum((i_outvec :- j_outvec):^2) + sum((i_invec :- j_invec):^2))*
+*D\_ij = sqrt(sum((i\_outvec :- j\_outvec):^2) + sum((i\_invec :- j\_invec):^2))*
 
 **Manhattan distance:**
 
 This distance is simply the sum of the absolute difference between the actor's ties to each alter, summed across the alters.
 
-*D_ij = sum(abs(i_outvec :- j_outvec)) + sum(abs(i_invec :- j_invec))*
+*D\_ij = sum(abs(i\_outvec :- j\_outvec)) + sum(abs(i\_invec :- j\_invec))*
 
 **Hamming distance:**
 
 The Hamming distance is the number of entries in the tie vector for one actor that would need to be changed in order to make it identical to the tie vector of the other actor.  These differences could be either adding or dropping a tie, so the Hamming distance treats joint absence as similarity.
 
-*D_ij = sum(i_outvec :!= j_outvec) + sum(i_invec :!= j_invec)*
+*D\_ij = sum(i\_outvec :!= j\_outvec) + sum(i\_invec :!= j\_invec)*
 
 **Jaccard distance:**
 
 The Jaccard distance is simply: 1 - Jaccard index. The Jaccard index of two tie vectors A and B is the the number of ties that exist in both A and B divided by the total number of ties that exist either in A or in B. When the tie profiles of nodes *i* and *j* are exactly the same the Jaccard index equals 1.
 
-*D_ij = 1 - sum(A :!= 0 and B :!= 0) / sum(A :!= 0 or B :!= 0)*
+*D\_ij = 1 - sum(A :!= 0 and B :!= 0) / sum(A :!= 0 or B :!= 0)*
 
 **Nonmatches distance:**
 
 Simply gives the percentage of dyads (tie or non-tie) that nodes *i* and *j* have in NOT common with the same alters. Notice that *i* and *j* are excluded from from these alters.
 
-*D_ij = 1 - (sum(i_outvec :== j_outvec) + sum(i_invec :== j_invec)) / 2 * (n - 1)*
+*D\_ij = 1 - (sum(i\_outvec :== j\_outvec) + sum(i\_invec :== j\_invec)) / 2 \* (n - 1)*
 
 ## Network types
 

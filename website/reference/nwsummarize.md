@@ -41,7 +41,7 @@ silent
 
 `nwsummarize` calculates and displays a variety of network summary statistics. If no netlist is specified, summary statistics are calculated for the current network.
 
-**Missing ties.** To test whether a network has missing ties, do not test **r(missing_edges)** > 0: the count includes the diagonal cells of a network without self-loops, so it equals the number of nodes for a network without any missing tie. Use **r(missing_edges)** - **r(nodes)** > 0 for a one-mode network without self-loops (see the stored results).
+**Missing ties.** To test whether a network has missing ties, do not test **r(missing\_edges)** > 0: the count includes the diagonal cells of a network without self-loops, so it equals the number of nodes for a network without any missing tie. Use **r(missing\_edges)** - **r(nodes)** > 0 for a one-mode network without self-loops (see the stored results).
 
 ## Krackhardt's measures of hierarchy
 
@@ -130,21 +130,21 @@ Counts, minimum, maximum and density of a network held as stored ties are read f
 - **r(maxval)** --- maximum of tie values
 - **r(edges)** --- number of edges (undirected network)
 - **r(arcs)** --- number of arcs (directed network)
-- **r(edges_sum)** --- sum of edge values (undirected network)
-- **r(arcs_value)** --- sum of arc values (directed network)
+- **r(edges\_sum)** --- sum of edge values (undirected network)
+- **r(arcs\_value)** --- sum of arc values (directed network)
 - **r(density)** --- network density (two-mode network: ties over the pairs between the two modes)
 - **r(meandegree)** --- mean degree: twice the edges per node (undirected network) or arcs per node, the mean outdegree, which equals the mean indegree (directed network); not for two-mode networks
 - **r(reciprocity)** --- network reciprocity
 - **r(transitivity)** --- network transitivity
 - **r(connectedness)** --- Krackhardt connectedness (with `krackhardt`)
 - **r(hierarchy)** --- Krackhardt hierarchy, by reachability; missing if not defined (with `krackhardt`)
-- **r(hierarchy_recip)** --- 1 minus the dyadic reciprocity (with `krackhardt`)
+- **r(hierarchy\_recip)** --- 1 minus the dyadic reciprocity (with `krackhardt`)
 - **r(efficiency)** --- Krackhardt efficiency; missing if not defined (with `krackhardt`)
 - **r(lubness)** --- LUBness; missing if no component has three nodes (with `krackhardt`)
-- **r(dg_central)** --- degree centralization (undirected network, with `detail`)
-- **r(indg_central)** --- indegree centralization (directed network, with `detail`)
-- **r(outdg_central)** --- outdegree centralization (directed network, with `detail`)
-- **r(missing_edges)** --- number of cells of the adjacency matrix without a value (missing), including the *n* diagonal cells of a network without self-loops (**r(selfloop)** is **false**) and the pairs within a mode of a two-mode network; it is therefore *n* and not 0 for a network without any missing tie. In an undirected network a missing tie fills two cells. The number of missing off-diagonal cells of a one-mode network without self-loops is **r(missing_edges)** - **r(nodes)**
+- **r(dg\_central)** --- degree centralization (undirected network, with `detail`)
+- **r(indg\_central)** --- indegree centralization (directed network, with `detail`)
+- **r(outdg\_central)** --- outdegree centralization (directed network, with `detail`)
+- **r(missing\_edges)** --- number of cells of the adjacency matrix without a value (missing), including the *n* diagonal cells of a network without self-loops (**r(selfloop)** is **false**) and the pairs within a mode of a two-mode network; it is therefore *n* and not 0 for a network without any missing tie. In an undirected network a missing tie fills two cells. The number of missing off-diagonal cells of a one-mode network without self-loops is **r(missing\_edges)** - **r(nodes)**
 - **r(selfloops)** --- number of self-loops
 - **r(nodes1)** --- number of mode-1 nodes (two-mode networks only)
 - **r(nodes2)** --- number of mode-2 nodes (two-mode networks only)
@@ -160,8 +160,8 @@ Counts, minimum, maximum and density of a network held as stored ties are read f
 - **r(provenance)** --- provenance/source note, if set (see [nwname](nwname))
 - **r(temporal)** --- if the network is temporal
 - **r(temporaltype)** --- temporal storage type, if **r(temporal)** is true
-- **r(mode1_desc)** --- description of mode 1 (two-mode networks only)
-- **r(mode2_desc)** --- description of mode 2 (two-mode networks only)
+- **r(mode1\_desc)** --- description of mode 1 (two-mode networks only)
+- **r(mode2\_desc)** --- description of mode 2 (two-mode networks only)
 
 With a *netlist*, the results are those of the last network. The other results of [nwname](nwname) (for example **r(title)**, **r(modes)**, **r(mode1desc)**) are also left in **r()**; see its **Stored results**.
 

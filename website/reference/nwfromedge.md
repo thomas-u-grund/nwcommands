@@ -44,7 +44,7 @@ selfloop]
 | `unvalued` | mark the network as binary even if a value variable is given |
 | `noclear` | do not clear existing dataset: the data are kept as they were, and the rows of the new network's nodes are added |
 | `selfloop` | keep the ties of a node with itself (rows with *fromid* = *toid*); by default they are dropped |
-| `keeporiginal` | generate variable *_nodeoriginal* with the original identifier of each node (from *fromid*/*toid*) on the node's row |
+| `keeporiginal` | generate variable *\_nodeoriginal* with the original identifier of each node (from *fromid*/*toid*) on the node's row |
 | `replace` | if a network named *newnetname* already exists, drop it and use this name anyway (see [nwset](nwset) for the same convention) |
 | `labprefix`(*string*) | prefix used for auto-generated node labels when *fromid* / *toid* are numeric and `labs()` is not specified; default = **n** - named `labprefix()`, not `prefix()`, to avoid colliding with [nwrecode](nwrecode)'s unrelated `prefix()` (which prefixes new *network* names, not node labels) |
 | `overwrite` | forwarded to [nwload](nwload) governing whether this command's own generated Stata variables overwrite existing ones of the same name - unrelated to `replace` above, which is about the *network*, not Stata variables |
@@ -95,7 +95,7 @@ Mathilde Thomas 2
 ```
 To keep a node without ties (an isolate), give it a row of its own with the other identifier missing (`""` for string identifiers, `.` for numeric ones): the node is created, the row adds no tie. A row with both identifiers missing is ignored. For example, the rows `Anna Sophie` and `Fion ""` make a network of three nodes with one tie, *Fion* an isolate.
 
-This automatically generates the relevant meta-information for the network and makes it available for other programs under the [netname](netname) *mynet*. In case no **name()** is specified, the command tries to come up with a suitable name for the new network. It tries the name of the variable *tievalue* when one is given and *network* otherwise; however, if a network with this name already exists, it comes up with an alternative name *network_1* and so on (see [nwvalidate](nwvalidate)).
+This automatically generates the relevant meta-information for the network and makes it available for other programs under the [netname](netname) *mynet*. In case no **name()** is specified, the command tries to come up with a suitable name for the new network. It tries the name of the variable *tievalue* when one is given and *network* otherwise; however, if a network with this name already exists, it comes up with an alternative name *network\_1* and so on (see [nwvalidate](nwvalidate)).
 
 After a network has been declared, one can refer to it by its [netname](netname), just as if one would refer to a `varname`. For example, this [makes a network plot](nwplot) of *mynet*.
 
@@ -123,7 +123,7 @@ This loads a network dataset from the internet and transforms the network *glasg
 . nwwebuse glasgow, nwclear
 . nwtoedge glasgow1
 ```
-`nwtoedge` produces variables *_ego*/*_alter* (not *_fromid*/*_toid*) plus a tie-value column named after the network itself (*glasgow1* here, not *_link*) - and, being every possible pair rather than a compact edgelist, it needs filtering down to the real ties before being turned back into a network:
+`nwtoedge` produces variables *\_ego*/*\_alter* (not *\_fromid*/*\_toid*) plus a tie-value column named after the network itself (*glasgow1* here, not *\_link*) - and, being every possible pair rather than a compact edgelist, it needs filtering down to the real ties before being turned back into a network:
 
 ```stata
 . keep if glasgow1 == 1

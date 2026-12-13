@@ -45,7 +45,7 @@ All calculations use the undirected neighbor sense: for directed networks, a nod
 - **dice**
 - the Sorensen-Dice coefficient, *2|N(i) intersect N(j)| / (|N(i)| + |N(j)|)*
 - **cosine**
-- the Salton cosine similarity, *|N(i) intersect N(j)| / sqrt(|N(i)| * |N(j)|)*
+- the Salton cosine similarity, *|N(i) intersect N(j)| / sqrt(|N(i)| \* |N(j)|)*
 - **adamicadar**
 - Adamic-Adar, *sum over shared neighbors k of 1/log(degree(k))* - weights rare
 - (low-degree) shared neighbors more heavily than common ones

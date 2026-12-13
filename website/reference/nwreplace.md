@@ -40,8 +40,8 @@ Only replace dyad (2,1) to a constant:
 Instead of positions, you can give node names, in quotes. A name can be combined with a position, or with **.** for a whole row or column:
 
 - **. nwwebuse lazega, nwclear**
-- **. nwreplace lazega_adv["n12","n13"] = 0**
-- **. nwreplace lazega_adv["n12",.] = 0**
+- **. nwreplace lazega\_adv["n12","n13"] = 0**
+- **. nwreplace lazega\_adv["n12",.] = 0**
 
 Only the cells that you name change: in an undirected network, also replace the cell in the other direction, or the network becomes directed.
 
@@ -58,14 +58,14 @@ The usual operators are allowed in network expressions. All calculations in a ne
 For example, one can calculate the intersection of two networks.
 
 - **nwwebuse florentine, nwclear**
-- **nwgen bus_marr = flomarriage * flobusiness**
+- **nwgen bus\_marr = flomarriage \* flobusiness**
 
-This generates a new network *bus_marr*, which takes the values 1 when two Florentine families have both marriage and business ties.
+This generates a new network *bus\_marr*, which takes the values 1 when two Florentine families have both marriage and business ties.
 
 A more complicated network expression:
 
-- **gen test = _n**
-- **nwgen net = 2 * exp(flomarriage) / flobusiness * test**
+- **gen test = \_n**
+- **nwgen net = 2 \* exp(flomarriage) / flobusiness \* test**
 
 Basically, one can do all sorts of calculations using network expressions. See more on network expressions [here](netexp).
 
@@ -90,7 +90,7 @@ Again, one can limit such a nwreplace command by using network subsetting. Furth
 
 - **. nwclear**
 - **. nwrandom 6, density(1) name(first)**
-- **. nwreplace first = first * 5**
+- **. nwreplace first = first \* 5**
 - **. nwreplace first[(1::3),(1::3)] = 0**
 - **. nwsummarize first, matonly**
 

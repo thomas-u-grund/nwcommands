@@ -32,7 +32,7 @@ twoway_options]
 | `name(string)` | Name for the graph created by `plot`; default = **triads** |
 | `sav:ing(filename)` | Save the graph to a `.gph` file; an existing file is replaced |
 | `exp:ort(filename[, options])` | Write the graph with `graph export`; the file extension sets the format |
-| *twoway_options* | Other options of `twoway`, applied last; without `plot`, `saving()`, `export()` and these options give an error |
+| *twoway\_options* | Other options of `twoway`, applied last; without `plot`, `saving()`, `export()` and these options give an error |
 
 ## Description
 
@@ -63,11 +63,11 @@ This is the so called MAN notation. As in [nwdyads](nwdyads) it characterized a 
 
 ## Network types
 
-**Directed:** the census is defined for directed networks; on an undirected one only **_003**, **_102**, **_201** and **_300** can be non-zero (with a note). **Valued:** tie values are ignored (with a note). **Two-mode:** same as for the bipartite graph read as a one-mode network (no triangles; transitivity 0; use [nwclustering](nwclustering)). **Signed:** negative values are not treated specially. See [nwnetworktypes](nwnetworktypes).
+**Directed:** the census is defined for directed networks; on an undirected one only **\_003**, **\_102**, **\_201** and **\_300** can be non-zero (with a note). **Valued:** tie values are ignored (with a note). **Two-mode:** same as for the bipartite graph read as a one-mode network (no triangles; transitivity 0; use [nwclustering](nwclustering)). **Signed:** negative values are not treated specially. See [nwnetworktypes](nwnetworktypes).
 
 ## Limits
 
-The census is counted in the compiled graph plugin (the native kernel of `nwcommands`) when the plugin of your platform has it, and in Mata otherwise; both give the same counts. It follows Batagelj and Mrvar (2001, *Social Networks* 23: 237-243): triads with at least two ties are enumerated from the neighbours of each node, the empty triads **_003** are obtained by subtraction. A network with self-loops always takes the Mata route. The count of empty triads **r(_003)** is an exact integer.
+The census is counted in the compiled graph plugin (the native kernel of `nwcommands`) when the plugin of your platform has it, and in Mata otherwise; both give the same counts. It follows Batagelj and Mrvar (2001, *Social Networks* 23: 237-243): triads with at least two ties are enumerated from the neighbours of each node, the empty triads **\_003** are obtained by subtraction. A network with self-loops always takes the Mata route. The count of empty triads **r(\_003)** is an exact integer.
 
 For all commands at network sizes of 1,000 to 100,000 nodes see the web page [How large a network can I analyze?](https://nwcommands.org/nwcommands/size-limits/)
 
@@ -121,9 +121,9 @@ This example shows, e.g. that in the *glasgow3* network, there are 12 triads whe
 ## Stored results
 
 - **Scalars**
-- **r(_003)** --- number of empty triads
-- ****r(_012)**, **r(_102)**, ...** --- number of triads of each of the other MAN types listed above (**r(_021D)**, **r(_021U)**, **r(_021C)**, **r(_111D)**, **r(_111U)**, **r(_030T)**, **r(_030C)**, **r(_201)**, **r(_120D)**, **r(_120U)**, **r(_120C)**, **r(_210)**)
-- **r(_300)** --- number of complete triads
+- **r(\_003)** --- number of empty triads
+- ****r(\_012)**, **r(\_102)**, ...** --- number of triads of each of the other MAN types listed above (**r(\_021D)**, **r(\_021U)**, **r(\_021C)**, **r(\_111D)**, **r(\_111U)**, **r(\_030T)**, **r(\_030C)**, **r(\_201)**, **r(\_120D)**, **r(\_120U)**, **r(\_120C)**, **r(\_210)**)
+- **r(\_300)** --- number of complete triads
 - **r(transitivity)** --- transitivity (global clustering coefficient, see [nwclustering](nwclustering)); 0 for a two-mode network
 
 - **Macros**

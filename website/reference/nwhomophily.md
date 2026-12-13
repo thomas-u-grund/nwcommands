@@ -44,21 +44,21 @@ ntimes(int)]
 
 `nwhomophily` generates a homophily network - a network where ties between nodes *i* and *j* are more/less likely to exist when the two nodes have the same values on `varlist`. Basically, this command is a convenience wrapper for [nwdyadprob](nwdyadprob).
 
-Each possible tie in the new network has the probability *p_ij* to exist. These proabilities are derived from a weight *w_ij* and the values defined in **homophily()** and **density()**.
+Each possible tie in the new network has the probability *p\_ij* to exist. These proabilities are derived from a weight *w\_ij* and the values defined in **homophily()** and **density()**.
 
-The weight *w_ij* is calculated on the basis of the identity/similarity of nodes *i* and *j* on variables in `varlist` (see [nwexpand](nwexpand)). By default,
+The weight *w\_ij* is calculated on the basis of the identity/similarity of nodes *i* and *j* on variables in `varlist` (see [nwexpand](nwexpand)). By default,
 
-*w_ij = (varname[i] == varname[j])*, i.e. node *i* and node *j* have the same value on a variable.
+*w\_ij = (varname[i] == varname[j])*, i.e. node *i* and node *j* have the same value on a variable.
 
-Another way to calculate *w_ij* would be using ** mode(absdistinv)**
+Another way to calculate *w\_ij* would be using  **mode(absdistinv)**
 
-*w_ij = max(absdist) - abs(var[i] - var[j])* - a bounded inverse-distance transform (closer pairs score higher), not a literal *1/|diff|* reciprocal, deliberately avoiding the numerical blowup a true reciprocal would cause for near-equal values (see the caveat below)
+*w\_ij = max(absdist) - abs(var[i] - var[j])* - a bounded inverse-distance transform (closer pairs score higher), not a literal *1/|diff|* reciprocal, deliberately avoiding the numerical blowup a true reciprocal would cause for near-equal values (see the caveat below)
 
-For more information on how *w_ij* is calculated based on **mode()** see [nwexpand](nwexpand).
+For more information on how *w\_ij* is calculated based on **mode()** see [nwexpand](nwexpand).
 
-The probability *p_ij* is defined as:
+The probability *p\_ij* is defined as:
 
-*p_ij =  (exp(w_ij * homophily) / (sum_allk_alll(exp(w_kl * homophily)))*
+*p\_ij =  (exp(w\_ij \* homophily) / (sum\_allk\_alll(exp(w\_kl \* homophily)))*
 
 The following example generates a variable *gender* and creates networks where ties are more likely to exist between nodes with the same gender.
 

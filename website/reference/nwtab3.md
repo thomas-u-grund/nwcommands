@@ -35,7 +35,7 @@ tabulate2_options]
 | `eiplot` | Make a plot for significance of E-I-index |
 | `permutations(integer)` | QAP permutations for significance of E-I-index; default = 100 |
 | `unvalued` | accepted; the table counts ties already, whatever their values |
-| `save(filename)` | save the E-I indices of the permutations (variables **EI_simulated**, **EI_observed**) as a Stata data set |
+| `save(filename)` | save the E-I indices of the permutations (variables **EI\_simulated**, **EI\_observed**) as a Stata data set |
 
 ## Description
 
@@ -79,8 +79,8 @@ This loads the Florentine [data](netexample) and shows the attributes of the sen
 ## Stored results
 
 - **Scalars**
-- **r(EI_index)** --- E-I index
-- **r(EI_pvalue)** --- p-value of the E-I index from the permutations (with `permutations()` > 1)
+- **r(EI\_index)** --- E-I index
+- **r(EI\_pvalue)** --- p-value of the E-I index from the permutations (with `permutations()` > 1)
 
 - **Macros**
 - **r(netname)** --- name of the network

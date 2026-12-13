@@ -44,7 +44,7 @@ save(filename[, replace])]
 
 `nwclustering` calculates the clustering coefficient (also known as transitivity) of a network: for each node *i*, the proportion of *i*'s own potential triples - pairs of *i*'s neighbors - that are themselves actually tied to each other ("the friends of my friends are themselves friends"). A node with fewer than 2 neighbors has no potential triples and its own clustering coefficient is reported as missing.
 
-`generate()` names the new variable that holds each node's own clustering coefficient (without it only the returned results are kept), and the command returns both the network-level average (**r(cluster_avg)**, the mean of the per-node values) and the network-level global clustering coefficient (**r(cluster_global)**, the ratio of the total count of closed triples to the total count of potential triples across the whole network - not the same quantity as the average of per-node ratios, since it weights every potential triple equally rather than every node equally).
+`generate()` names the new variable that holds each node's own clustering coefficient (without it only the returned results are kept), and the command returns both the network-level average (**r(cluster\_avg)**, the mean of the per-node values) and the network-level global clustering coefficient (**r(cluster\_global)**, the ratio of the total count of closed triples to the total count of potential triples across the whole network - not the same quantity as the average of per-node ratios, since it weights every potential triple equally rather than every node equally).
 
 If the network is a two-mode (bipartite) network, `nwclustering` uses the two-mode form by default: the coefficient of Opsahl (2013) (the share of four-paths that a fifth tie closes, `tnet::clustering_tm`), and with `ra` the global coefficient of Robins and Alexander (2004). An ordinary clustering coefficient is not meaningful on a bipartite network's own inherently triangle-free structure; `onemode` computes it anyway. [nw2clustering](nw2clustering) is the same command under another name and takes the same options.
 
@@ -68,9 +68,9 @@ For all commands at network sizes of 1,000 to 100,000 nodes see the web page [Ho
 
 ## A list of networks
 
-`nwclustering` takes one network or a list of networks (*netlist*; wildcards such as **draw_*** work as in [nwsummarize](nwsummarize)). With a list, every network is analysed with the same options (`measure()`, `symmetrize`, `level()`, `onemode`) and a table with one row per network is printed (nodes, measure, average and global coefficient); one line per kind of network says how it was read (as in the single-network output: directed, undirected, valued with a binary measure, two-mode, missing ties). **r()** holds the results of the last network of the list, exactly as a call for that network alone. A two-mode network of a list needs no `generate()`: the coefficients of its nodes are computed in a temporary variable (a single two-mode network without `save()` still needs `generate()` or `ra`). `generate()` and `ra` are error 198 with a list; call the command once per network for them. Without `save()` nothing changes in the data in memory.
+`nwclustering` takes one network or a list of networks (*netlist*; wildcards such as **draw\_\*** work as in [nwsummarize](nwsummarize)). With a list, every network is analysed with the same options (`measure()`, `symmetrize`, `level()`, `onemode`) and a table with one row per network is printed (nodes, measure, average and global coefficient); one line per kind of network says how it was read (as in the single-network output: directed, undirected, valued with a binary measure, two-mode, missing ties). **r()** holds the results of the last network of the list, exactly as a call for that network alone. A two-mode network of a list needs no `generate()`: the coefficients of its nodes are computed in a temporary variable (a single two-mode network without `save()` still needs `generate()` or `ra`). `generate()` and `ra` are error 198 with a list; call the command once per network for them. Without `save()` nothing changes in the data in memory.
 
-`save()` writes a Stata data set with one observation per network (also for one network), in the order of the list, with the variables **name** (network name), **directed**, **valued** and **twomode** (0 or 1), **nodes**, **measure** (the measure used, as **r(measure)**), **level** (the mode of a two-mode network, missing for a one-mode network), **cluster_global** and **cluster_avg** (for a two-mode network the global coefficient of Opsahl (2013) and the mean of the coefficients of the `level()` mode, **r(C_global)** and **r(C_avg)** of the single call) and **nmissing** (the number of missing ties, treated as 0). All numeric variables are stored as `double`.
+`save()` writes a Stata data set with one observation per network (also for one network), in the order of the list, with the variables **name** (network name), **directed**, **valued** and **twomode** (0 or 1), **nodes**, **measure** (the measure used, as **r(measure)**), **level** (the mode of a two-mode network, missing for a one-mode network), **cluster\_global** and **cluster\_avg** (for a two-mode network the global coefficient of Opsahl (2013) and the mean of the coefficients of the `level()` mode, **r(C\_global)** and **r(C\_avg)** of the single call) and **nmissing** (the number of missing ties, treated as 0). All numeric variables are stored as `double`.
 
 ```stata
 . nwsmall 30, k(4) prob(.1) undirected name(sw) ntimes(20)
@@ -81,10 +81,10 @@ For all commands at network sizes of 1,000 to 100,000 nodes see the web page [Ho
 ## Stored results
 
 - **Scalars**
-- **r(cluster_avg)** --- mean of the per-node clustering coefficients
-- **r(cluster_global)** --- network-level global clustering coefficient
-- **r(C_avg)** --- two-mode network: mean of the per-node coefficients of the `level()` mode (instead of **r(cluster_avg)**)
-- **r(C_global)** --- two-mode network: global coefficient of Opsahl (2013) (instead of **r(cluster_global)**)
+- **r(cluster\_avg)** --- mean of the per-node clustering coefficients
+- **r(cluster\_global)** --- network-level global clustering coefficient
+- **r(C\_avg)** --- two-mode network: mean of the per-node coefficients of the `level()` mode (instead of **r(cluster\_avg)**)
+- **r(C\_global)** --- two-mode network: global coefficient of Opsahl (2013) (instead of **r(cluster\_global)**)
 - **r(ra)** --- two-mode network with `ra`: Robins-Alexander coefficient 4 C4 / L3
 - **r(C4)** --- two-mode network with `ra`: number of four-cycles
 - **r(L3)** --- two-mode network with `ra`: number of paths of length three

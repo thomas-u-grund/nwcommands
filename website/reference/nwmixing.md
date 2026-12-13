@@ -40,15 +40,15 @@ tab_options]
 | `eiplotoptions(string)` | Additional options forwarded to the `eiplot`'s own `kdensity` |
 | `plot` | Plot the ego/alter mixing table as a bar plot in the style of `tabplot` (built in; see Remarks on plot) |
 | `plotoptions(string)` | Additional options forwarded to `twoway` for `plot` |
-| `name(string)` | Name of the graphs in memory: *name***_plot** and *name***_eiplot**; the graphs are unnamed when `name()`, `saving()` and `export()` are all absent |
+| `name(string)` | Name of the graphs in memory: *name***\_plot** and *name***\_eiplot**; the graphs are unnamed when `name()`, `saving()` and `export()` are all absent |
 | `sav:ing(filename)` | Save the graph; with both plots, the graph name is put before the extension to a `.gph` file; an existing file is replaced |
 | `exp:ort(filename[, options])` | Write the graph(s) with `graph export`; the file extension sets the format |
 | `permutations(int)` | Number of QAP permutations for the E-I index's own null distribution and p-value; default = 100. Set to 1 to skip the permutation test entirely (only the observed table/index are reported) |
-| `save(filename)` | Save the QAP permutation draws (variable *EI_simulated*) and the observed value (variable *EI_observed*) to a dataset (an existing file is replaced); only when `permutations()` > 1 |
+| `save(filename)` | Save the QAP permutation draws (variable *EI\_simulated*) and the observed value (variable *EI\_observed*) to a dataset (an existing file is replaced); only when `permutations()` > 1 |
 | `ind:ex(indices)` | Also calculate segregation indices: any of **freeman**, **gamix**, **orwg**, **smi**, **coleman**, or **all** for every index that applies to the network (see below) |
 | `gen:erate(newvar)` | Undirected network: new variable with the spectral segregation index of each node |
 | `replace` | Replace an existing variable of `generate()` |
-| *tab_options* | Any other option is forwarded to the underlying `tab` call that builds the mixing table (e.g. `row`, `column`, `cell`) |
+| *tab\_options* | Any other option is forwarded to the underlying `tab` call that builds the mixing table (e.g. `row`, `column`, `cell`) |
 
 ## Description
 
@@ -120,11 +120,11 @@ The permutations of `permutations()` act on the stored ties of a network that is
 ## Stored results
 
 - **Scalars**
-- **r(EI_index)** --- the observed E-I index
-- **r(EI_pvalue)** --- two-sided QAP permutation p-value with the plus-one Monte Carlo correction, 2(1 + k)/(permutations + 1) with k the number of draws in the smaller tail, so that it is never 0 (only when `permutations()` > 1)
+- **r(EI\_index)** --- the observed E-I index
+- **r(EI\_pvalue)** --- two-sided QAP permutation p-value with the plus-one Monte Carlo correction, 2(1 + k)/(permutations + 1) with k the number of draws in the smaller tail, so that it is never 0 (only when `permutations()` > 1)
 
 - **r(groups)** --- number of groups (with `index()` or `generate()`)
-- **r(N_index)** --- number of nodes in a group (with `index()` or `generate()`)
+- **r(N\_index)** --- number of nodes in a group (with `index()` or `generate()`)
 - **r(freeman)**, **r(gamix)**, **r(orwg)** --- the indices asked for in `index()`; missing if not defined
 
 - **Macros**
@@ -137,7 +137,7 @@ The permutations of `permutations()` act on the stored ties of a network that is
 - **r(table)** --- the mixing table's own tie counts
 - **r(col)** --- the mixing table's column category values
 - **r(row)** --- the mixing table's row category values
-- **r(smi)**, **r(smi_ratio)** --- 1 x 2 matrices for the two groups (with `index(smi)`)
+- **r(smi)**, **r(smi\_ratio)** --- 1 x 2 matrices for the two groups (with `index(smi)`)
 - **r(coleman)** --- 1 x *G* matrix, one entry for each group (with `index(coleman)`)
 - **r(size)** --- 1 x *G* matrix of the group sizes (with `index()` or `generate()`)
 

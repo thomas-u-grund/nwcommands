@@ -76,7 +76,7 @@ The adjacency matrix with the nodes ordered by block ([nwplotmatrix](nwplotmatri
 - **r(blocks)** --- number of blocks actually found (up to 2^*splits*)
 
 - **Matrices**
-- **r(block_sizeid)** --- distribution over blocks: one row per block with the columns size, blockid and share
+- **r(block\_sizeid)** --- distribution over blocks: one row per block with the columns size, blockid and share
 
 ## References
 

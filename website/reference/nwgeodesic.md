@@ -42,9 +42,9 @@ save(filename[, replace])]
 | `alpha(real)` | Cost of a step along a tie of value w: 1/w^alpha; default 1 on a valued network, 0 (every tie is one step) otherwise |
 | `sym` | Calculate distances from symmetrized network |
 | `symopt(options)` | Options controlling the symmetrization when `sym` is specified (see [nwsym](nwsym)) |
-| `name`(*[newnetname](newnetname)*) | Name of the new distance network; default = *_geodesic* |
-| `replace` | Overwrite existing network *newnetname*; the default *_geodesic* is overwritten without it (`nwreplace` is an older spelling) |
-| `noreplace` | Do not overwrite the default network *_geodesic* either: stop with an error if it exists |
+| `name`(*[newnetname](newnetname)*) | Name of the new distance network; default = *\_geodesic* |
+| `replace` | Overwrite existing network *newnetname*; the default *\_geodesic* is overwritten without it (`nwreplace` is an older spelling) |
+| `noreplace` | Do not overwrite the default network *\_geodesic* either: stop with an error if it exists |
 | `generate(newvarname)` | Name of the Stata variable that stores each node's eccentricity; if omitted, eccentricity is not computed as a Stata variable at all (it is still available via **r(radius)**, the network-wide minimum) |
 | `xvars` | Generate Stata variables for the network |
 | `force` | the least-cost distances of a valued network are computed natively at any size and `force` is not needed; on a platform without the plugin a valued network of more than 100 nodes stops with r(198) unless `force` (slow Mata routine) or `binary` (count steps) is given; also runs the command although its two n x n matrices would not fit in 12 GB (above about 27,000 nodes) |
@@ -58,7 +58,7 @@ save(filename[, replace])]
 
 ## Description
 
-`nwgeodesic` calculates the shortest paths (also known as geodesic distances) between all nodes *i* and *j*, the average shortest path length and the diameter of the (un-)weighted network [netname](netname) according to Opsahl et al. (2010). The matrix of distances is saved as a new network called [newnetname](newnetname) (default: *_geodesic*).
+`nwgeodesic` calculates the shortest paths (also known as geodesic distances) between all nodes *i* and *j*, the average shortest path length and the diameter of the (un-)weighted network [netname](netname) according to Opsahl et al. (2010). The matrix of distances is saved as a new network called [newnetname](newnetname) (default: *\_geodesic*).
 
 With option `sym` the distances are calculated from the symmetrized network. Option `symopt()` allows control over the symmetrization (see options in [nwsym](nwsym)).
 
@@ -70,19 +70,19 @@ The option **unconnected(max)** sets the distance of non-connected nodes to the 
 
 Following Opsahl et al. (2010) the shortest path between node *i* and node *j* for a given *alpha* is defined as:
 
-*d_w_alpha(i,j) = min (1 / w_ih^alpha + ... + 1 / w_hj^alpha )*
+*d\_w\_alpha(i,j) = min (1 / w\_ih^alpha + ... + 1 / w\_hj^alpha )*
 
-where *w_ih* is the weight (value) of the tie between node *i* and node *h*. When ***alpha* = 1** this formula reduces to:
+where *w\_ih* is the weight (value) of the tie between node *i* and node *h*. When **\*alpha\* = 1** this formula reduces to:
 
-*d_w_alpha(i,j) = min (1 / w_ih + ... + 1 / w_hj)*
+*d\_w\_alpha(i,j) = min (1 / w\_ih + ... + 1 / w\_hj)*
 
-which is essentially what Newman (2001) and Brandes (2001) suggested. This simply equates the distance between two nodes with the inverse of the weight of the tie that connects them. Such a solution for dealing with valued networks, however, does not explicitly account for the number of steps that need to be taken to connect to nodes. In contrast, Opsahl et al. (2010) allows giving different weight to longer and shorter paths. When ***alpha* = 0** the formula above ignores tie weights.
+which is essentially what Newman (2001) and Brandes (2001) suggested. This simply equates the distance between two nodes with the inverse of the weight of the tie that connects them. Such a solution for dealing with valued networks, however, does not explicitly account for the number of steps that need to be taken to connect to nodes. In contrast, Opsahl et al. (2010) allows giving different weight to longer and shorter paths. When **\*alpha\* = 0** the formula above ignores tie weights.
 
 ## A list of networks
 
-`nwgeodesic` takes one network or a list of networks (*netlist*; wildcards such as **draw_*** work as in [nwsummarize](nwsummarize)). With a list, every network is analysed with the same options and a table with one row per network is printed (nodes, average path length, diameter, radius, share of connected pairs and the average distance over the connected pairs); one line says how the networks were read (directed networks: distances follow the direction of the ties, or the symmetrized network with `sym`; undirected networks). **r()** holds the results of the last network of the list, exactly as a call for that network alone. The options that make a variable, a network or a graph for one network (`generate()`, `name()`, `xvars`, `plot` with `gname()`, `saving()` and `export()`) are error 198 with a list; call the command once per network for them. The distance network *_geodesic* afterwards holds the distances of the last network.
+`nwgeodesic` takes one network or a list of networks (*netlist*; wildcards such as **draw\_\*** work as in [nwsummarize](nwsummarize)). With a list, every network is analysed with the same options and a table with one row per network is printed (nodes, average path length, diameter, radius, share of connected pairs and the average distance over the connected pairs); one line says how the networks were read (directed networks: distances follow the direction of the ties, or the symmetrized network with `sym`; undirected networks). **r()** holds the results of the last network of the list, exactly as a call for that network alone. The options that make a variable, a network or a graph for one network (`generate()`, `name()`, `xvars`, `plot` with `gname()`, `saving()` and `export()`) are error 198 with a list; call the command once per network for them. The distance network *\_geodesic* afterwards holds the distances of the last network.
 
-`save()` writes a Stata data set with one observation per network (also for one network), in the order of the list, with the variables **name** (network name), **directed** and **valued** (0 or 1), **nodes**, **numpaths**, **unconnected** (the number of unconnected pairs), **avgpath**, **diameter**, **radius**, **alpha**, **connected** (the share of pairs that are connected), **avgpath_connected** and **diameter_connected** (over the connected pairs). **avgpath**, **diameter** and **radius** are missing for a network in which not every pair is connected (the single call stores -1 in **r()**); **avgpath_connected** and **diameter_connected** are missing when `unconnected()` replaced the distances of the unconnected pairs. All numeric variables are stored as `double`.
+`save()` writes a Stata data set with one observation per network (also for one network), in the order of the list, with the variables **name** (network name), **directed** and **valued** (0 or 1), **nodes**, **numpaths**, **unconnected** (the number of unconnected pairs), **avgpath**, **diameter**, **radius**, **alpha**, **connected** (the share of pairs that are connected), **avgpath\_connected** and **diameter\_connected** (over the connected pairs). **avgpath**, **diameter** and **radius** are missing for a network in which not every pair is connected (the single call stores -1 in **r()**); **avgpath\_connected** and **diameter\_connected** are missing when `unconnected()` replaced the distances of the unconnected pairs. All numeric variables are stored as `double`.
 
 ```stata
 . nwrandom 30, prob(.12) undirected name(draw) ntimes(20)
@@ -143,7 +143,7 @@ In this first example, the average shortest path length is not defined because t
 
 ## Drawing the distances
 
-`plot` draws, for the pairs of distinct nodes, how many are at distance 1, 2, 3, ... steps (the whole numbers are on the x axis). In an undirected network each pair counts once, in a directed network each ordered pair. Pairs without a path are not distances: their number is in a note under the graph, and `unconnected()` does not enter the histogram. `average` adds the mean distance of the connected pairs, the same number as **r(avgpath)** (or **r(avgpath_connected)** when pairs are unconnected). The network of distances and the displayed table are the same as without `plot`. `gname()` names the graph in memory (`name()` is the distance network), `saving()` writes a `.gph` file and `export()` writes it with `graph export`. Other options go to `twoway` and come last; without `plot` they give an error. `plot` stops with error 198 for a two-mode network and for a valued network whose distances are sums of 1/value^alpha, not step counts (`binary` or `alpha(0)` count steps).
+`plot` draws, for the pairs of distinct nodes, how many are at distance 1, 2, 3, ... steps (the whole numbers are on the x axis). In an undirected network each pair counts once, in a directed network each ordered pair. Pairs without a path are not distances: their number is in a note under the graph, and `unconnected()` does not enter the histogram. `average` adds the mean distance of the connected pairs, the same number as **r(avgpath)** (or **r(avgpath\_connected)** when pairs are unconnected). The network of distances and the displayed table are the same as without `plot`. `gname()` names the graph in memory (`name()` is the distance network), `saving()` writes a `.gph` file and `export()` writes it with `graph export`. Other options go to `twoway` and come last; without `plot` they give an error. `plot` stops with error 198 for a two-mode network and for a valued network whose distances are sums of 1/value^alpha, not step counts (`binary` or `alpha(0)` count steps).
 
 ```stata
 . nwgeodesic flomarriage, plot average export(distances.png, width(1000))
@@ -160,8 +160,8 @@ In this first example, the average shortest path length is not defined because t
 - **r(unconnected)** --- number of unconnected pairs
 - **r(alpha)** --- value of *alpha* used (1 on an unvalued network)
 - **r(connected)** --- share of pairs connected (only if some are not)
-- **r(avgpath_connected)** --- average distance over connected pairs (only if some are not)
-- **r(diameter_connected)** --- longest distance over connected pairs (only if some are not)
+- **r(avgpath\_connected)** --- average distance over connected pairs (only if some are not)
+- **r(diameter\_connected)** --- longest distance over connected pairs (only if some are not)
 
 - **Macros**
 - **r(symmetrized)** --- calculated on symmetrized network

@@ -32,7 +32,7 @@ replace]
 
 ## Description
 
-`nwattime` takes a temporal network (declared via [nwset](nwset)'s **time()**, **interval()**, or **eventtime()** options) and produces an ordinary, static one-mode network containing only the ties active at the requested timepoint - the "temporal network -> select edges active at t -> static graph view -> ordinary nw algorithm" model: the resulting network is a completely normal network, usable with any existing **nw*** command exactly as if it had never been temporal at all. This is deliberate groundwork, not a full temporal-network modelling system - see [nwset](nwset)'s own temporal section for what is and is not supported yet.
+`nwattime` takes a temporal network (declared via [nwset](nwset)'s **time()**, **interval()**, or **eventtime()** options) and produces an ordinary, static one-mode network containing only the ties active at the requested timepoint - the "temporal network -> select edges active at t -> static graph view -> ordinary nw algorithm" model: the resulting network is a completely normal network, usable with any existing **nw\*** command exactly as if it had never been temporal at all. This is deliberate groundwork, not a full temporal-network modelling system - see [nwset](nwset)'s own temporal section for what is and is not supported yet.
 
 The slicing rule depends on the source network's own temporal semantics:
 

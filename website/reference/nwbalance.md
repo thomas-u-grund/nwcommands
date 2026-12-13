@@ -25,7 +25,7 @@ seed(#)]
 
 | | |
 |---|---|
-| `generate(namelist)` | Up to 3 names, for the per-node balance ratio, count of balanced triads, and count of closed triads a node belongs to; default = *_balance _baltriad _clotriad* |
+| `generate(namelist)` | Up to 3 names, for the per-node balance ratio, count of balanced triads, and count of closed triads a node belongs to; default = *\_balance \_baltriad \_clotriad* |
 | `replace` | overwrite variables named in `generate()`; without it the command stops when one of them exists. The variables under the default names are overwritten by the next run |
 | `reps(#)` | compare the share of balanced triads with # draws of random signs on the same ties; default 0 (no comparison) |
 | `seed(#)` | random-number seed for `reps()` |
@@ -71,17 +71,17 @@ Of the 4 triads in this network, *A-B-C* (all positive) and *A-B-D* (two negativ
 ## Stored results
 
 - **Scalars**
-- **r(closed_triad)** --- number of closed triads
-- **r(balanced_triad)** --- number of balanced closed triads
-- **r(unbalanced_triad)** --- number of unbalanced closed triads
-- **r(balance)** --- *balanced_triad* / *closed_triad*
+- **r(closed\_triad)** --- number of closed triads
+- **r(balanced\_triad)** --- number of balanced closed triads
+- **r(unbalanced\_triad)** --- number of unbalanced closed triads
+- **r(balance)** --- *balanced\_triad* / *closed\_triad*
 - **With `reps()`**
 - **r(reps)** --- number of draws
-- **r(p_positive)** --- share of the ties that are positive
-- **r(null_mean)** --- mean share of balanced triads over the draws
-- **r(null_sd)** --- standard deviation of that share over the draws
-- **r(null_ge)** --- number of draws with a share at least the observed **r(balance)**
-- **r(null_expected)** --- (1 + (2*p* - 1)^3) / 2 with *p* = **r(p_positive)**
+- **r(p\_positive)** --- share of the ties that are positive
+- **r(null\_mean)** --- mean share of balanced triads over the draws
+- **r(null\_sd)** --- standard deviation of that share over the draws
+- **r(null\_ge)** --- number of draws with a share at least the observed **r(balance)**
+- **r(null\_expected)** --- (1 + (2*p* - 1)^3) / 2 with *p* = **r(p\_positive)**
 
 ## References
 

@@ -47,21 +47,21 @@ For one summary statistic of the alters on a variable of the data set (`mean`, `
 
 **Categorical attribute.** The categories are the distinct values of the attribute, in the order of their values (alphabetical for a string); they are numbered 1, 2, ..., *K* and each variable label says which category is meant.
 
-- ***generate***_f***#*** --- number of alters in category *#*, weighted by the tie values
-- ***generate***_p***#*** --- share of the alters in category *#* (missing if the node has no alters)
-- ***generate***_blau**** --- Blau index, 1 minus the sum of the squared shares
-- ***generate***_iqv**** --- IQV, the Blau index divided by its largest possible value 1 - 1/*K* (0 if the attribute has one category)
+- ***generate***\_f***#*** --- number of alters in category *#*, weighted by the tie values
+- ***generate***\_p***#*** --- share of the alters in category *#* (missing if the node has no alters)
+- ***generate***\_blau**** --- Blau index, 1 minus the sum of the squared shares
+- ***generate***\_iqv**** --- IQV, the Blau index divided by its largest possible value 1 - 1/*K* (0 if the attribute has one category)
 
 **Continuous attribute.** The statistics are over the alters with a known value of the attribute.
 
-- ***generate***_avg**** --- mean (weighted by the tie values with `weighting(analytic)`)
-- ***generate***_sum**** --- sum of the attribute values of the alters (not weighted)
-- ***generate***_min**, *generate***_max**** --- smallest and largest value
-- ***generate***_sd**** --- standard deviation (divides by the sum of the weights)
-- ***generate***_estsd**** --- estimate of the standard deviation (the divisor is reduced by one alter)
-- ***generate***_cv**** --- coefficient of variation, *_sd*/*_avg* (0 if the mean is 0)
-- ***generate***_num**** --- number of alters
-- ***generate***_wnum**** --- sum of the weights of the alters
+- ***generate***\_avg**** --- mean (weighted by the tie values with `weighting(analytic)`)
+- ***generate***\_sum**** --- sum of the attribute values of the alters (not weighted)
+- ***generate***\_min**, *generate***\_max**** --- smallest and largest value
+- ***generate***\_sd**** --- standard deviation (divides by the sum of the weights)
+- ***generate***\_estsd**** --- estimate of the standard deviation (the divisor is reduced by one alter)
+- ***generate***\_cv**** --- coefficient of variation, *\_sd*/*\_avg* (0 if the mean is 0)
+- ***generate***\_num**** --- number of alters
+- ***generate***\_wnum**** --- sum of the weights of the alters
 
 A node without alters has 0 alters and missing values for the other statistics.
 

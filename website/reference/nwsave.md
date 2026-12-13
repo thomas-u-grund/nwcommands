@@ -32,7 +32,7 @@ old]
 
 Saving changes nothing in memory: the data, their sort order, the name of the data file (which `save, replace` writes to), the mark of unsaved changes and the current network stay as they are, also when the command fails.
 
-Every observation is saved, also those that belong to no node, and so is every variable, also one that has the name of a network or a name that starts with *_nw_*. The variables that [nwload](nwload) created to show a network are not saved (the network itself is). Names of nodes are kept in the variable *_nwnode*: observations with a node name belong to that node. When the data have no *_nwnode* yet and their number of observations differs from the number of nodes, they are not assigned to nodes; the file then holds one observation per node in addition to them.
+Every observation is saved, also those that belong to no node, and so is every variable, also one that has the name of a network or a name that starts with *\_nw\_*. The variables that [nwload](nwload) created to show a network are not saved (the network itself is). Names of nodes are kept in the variable *\_nwnode*: observations with a node name belong to that node. When the data have no *\_nwnode* yet and their number of observations differs from the number of nodes, they are not assigned to nodes; the file then holds one observation per node in addition to them.
 
 ## Network types
 

@@ -23,8 +23,8 @@ replace]
 
 | | |
 |---|---|
-| `name(newnetname)` | Save Simmelian ties as new network; default *_simmelian*, or the next free name when that is taken |
-| `replace` | overwrite the network named in `name()`, or the default *_simmelian* (`nwreplace` is an older spelling); see [nwoptions](nwoptions) |
+| `name(newnetname)` | Save Simmelian ties as new network; default *\_simmelian*, or the next free name when that is taken |
+| `replace` | overwrite the network named in `name()`, or the default *\_simmelian* (`nwreplace` is an older spelling); see [nwoptions](nwoptions) |
 
 ## Description
 

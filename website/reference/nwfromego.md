@@ -49,7 +49,7 @@ source is the name of a frame or a file of Stata data.
 
 The data in memory are replaced by one row for each node: the ego nodes first within each ego (with `includeego`), then the alters in the order of *alterid*. The rows keep the variables of the alters; with `egos()` the rows of the egos have the variables of the ego data. A variable of the same name in both is one variable: an ego and an alter are both persons, so `sex` is the sex of the person of the node. Keep a copy of the data if you need them as they were. Variable `_isego` is 1 on the rows of the egos and 0 on the others (with `includeego`).
 
-The node names are `ego`*id* for an ego and `e`*id*`_a`*alterid* for an alter, with characters that are not letters, digits, **_** or **.** replaced by **_**. Names that are the same after the replacement (the ids `a b` and `a_b`) get `_1`, `_2`, ... added in the order of the rows.
+The node names are `ego`*id* for an ego and `e`*id*`_a`*alterid* for an alter, with characters that are not letters, digits, **\_** or **.** replaced by **\_**. Names that are the same after the replacement (the ids `a b` and `a_b`) get `_1`, `_2`, ... added in the order of the rows.
 
 An ego without alters is a node without ties (with `egos()` the egos of the ego data are all in the network). An alter-alter tie that is given twice, or in both directions in an undirected network, is one tie; if the values differ, the value of the last row counts. A tie of an alter with itself is left out. A tie without a value, and a tie with the value 0, is left out. It is an error if an alter id occurs twice within an ego, if an id is missing, if an alter-alter tie names an alter that the ego does not have, or if an alter belongs to an ego that is not in the ego data.
 
@@ -57,13 +57,13 @@ An ego without alters is a node without ties (with `egos()` the egos of the ego 
 
 With `includeego` each ego is tied to all of its alters, so the commands for the nodes of a network give the statistics of the ego networks of the survey on the rows of the egos (`if _isego == 1`). The statistics of the egor package, and the commands that give them with the same numbers:
 
-- p2col :**egor****nwcommands**
-- p2col :`ego_density()`[nwego](nwego): `densvar()` (density of the ties between the alters); `sizevar()` is the number of alters
-- p2col :`composition()`[nwegocomp](nwegocomp): `attribute()` `type(categorical)`, the numbers *generate*`_f`*#* and the shares *generate*`_p`*#*
-- p2col :`comp_ei()`[nwegosim](nwegosim): `attribute()` `type(categorical)`, the variable *generate*`_ei`
-- p2col :`alts_diversity_count()`the number of the categories with *generate*`_f`*#* above 0 ([nwegocomp](nwegocomp))
-- p2col :`alts_diversity_entropy()`from the shares *generate*`_p`*#* of [nwegocomp](nwegocomp)
-- p2col :`ego_constraint()`[nwburt](nwburt): `_constraint`
+- **egor**: **nwcommands**
+- `ego_density()`: [nwego](nwego): `densvar()` (density of the ties between the alters); `sizevar()` is the number of alters
+- `composition()`: [nwegocomp](nwegocomp): `attribute()` `type(categorical)`, the numbers *generate*`_f`*#* and the shares *generate*`_p`*#*
+- `comp_ei()`: [nwegosim](nwegosim): `attribute()` `type(categorical)`, the variable *generate*`_ei`
+- `alts_diversity_count()`: the number of the categories with *generate*`_f`*#* above 0 ([nwegocomp](nwegocomp))
+- `alts_diversity_entropy()`: from the shares *generate*`_p`*#* of [nwegocomp](nwegocomp)
+- `ego_constraint()`: [nwburt](nwburt): `_constraint`
 
 The Blau index and the IQV of the composition are *generate*`_blau` and *generate*`_iqv` of [nwegocomp](nwegocomp). The other commands of the ego family are [nwegotie](nwegotie), [nwegorecip](nwegorecip) and [nwaltergen](nwaltergen). The alters of the egos have statistics too, but they are not ego-network statistics: use the rows of the egos.
 

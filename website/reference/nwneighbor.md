@@ -63,7 +63,7 @@ This shows that the "ginori" family has business relationships with the "barbado
 
 - **Scalars**
 - **r(egoid)** --- nodeid of ego
-- **r(num_neighbors)** --- number of neighbors ego has
+- **r(num\_neighbors)** --- number of neighbors ego has
 
 - **Matrices**
 - **r(neighbors)** --- column vector with the nodeids of all neighbors, in nodeid order

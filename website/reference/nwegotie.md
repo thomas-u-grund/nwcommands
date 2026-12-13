@@ -43,15 +43,15 @@ silent]
 
 **Tie composition** (the default). The networks of the *netlist* are different relations among the same nodes (for example advice, friendship and conflict). For each ego, `nwegotie` counts its ties in each relation and shows how the ties are spread over the relations. The number of ties of an ego in one relation is its degree (out-degree, in-degree or the union of both, according to `ties()`). Variables created (the stub is *s*, the networks are *n1*, *n2*, ...):
 
-- ***s***_ties**** --- the number of ties of ego over all networks
-- ***s***_f_***n1*, *s***_f_***n2*, ...** --- the number of ties of ego in each network
-- ***s***_p_***n1*, *s***_p_***n2*, ...** --- the share of ego's ties in each network
-- ***s***_blau**** --- the Blau index of the mix, 1 minus the sum of the squared shares
-- ***s***_iqv**** --- the Blau index divided by its largest value 1 - 1/*R* for *R* networks (the index of qualitative variation)
+- ***s***\_ties**** --- the number of ties of ego over all networks
+- ***s***\_f\_***n1*, *s***\_f\_***n2*, ...** --- the number of ties of ego in each network
+- ***s***\_p\_***n1*, *s***\_p\_***n2*, ...** --- the share of ego's ties in each network
+- ***s***\_blau**** --- the Blau index of the mix, 1 minus the sum of the squared shares
+- ***s***\_iqv**** --- the Blau index divided by its largest value 1 - 1/*R* for *R* networks (the index of qualitative variation)
 
 An ego without ties has a count of 0 and missing shares, Blau index and IQV. With one network the shares are 1, the Blau index is 0 and the IQV is missing.
 
-**Valued tie composition** (`values`, one network). For each ego, the values of its ties: how many ties there are, and the sum, mean, standard deviation, minimum, maximum and range of their values. The standard deviation divides by the number of ties, not by one less. With `ties(both)` the values of the ties in both directions are taken together; with `reciprocated` and `equal` both values of each pair are taken. Variables created: *s***_n**, *s***_sum**, *s***_mean**, *s***_sd**, *s***_min**, *s***_max**, *s***_range**. An ego without ties has *s***_n** = 0 and missing for the others.
+**Valued tie composition** (`values`, one network). For each ego, the values of its ties: how many ties there are, and the sum, mean, standard deviation, minimum, maximum and range of their values. The standard deviation divides by the number of ties, not by one less. With `ties(both)` the values of the ties in both directions are taken together; with `reciprocated` and `equal` both values of each pair are taken. Variables created: *s***\_n**, *s***\_sum**, *s***\_mean**, *s***\_sd**, *s***\_min**, *s***\_max**, *s***\_range**. An ego without ties has *s***\_n** = 0 and missing for the others.
 
 All networks of the list must have the same number of nodes, and they must describe the same nodes in the same order. Missing ties are not ties and their number is shown.
 

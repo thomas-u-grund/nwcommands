@@ -59,10 +59,10 @@ Modularity compares the fraction of ties that fall within the given groups to th
 - **r(modularity)** --- modularity Q of the given partition
 
 - **Macros**
-- **r(modularity_type)** --- **barber** (bipartite modularity of a two-mode network) or **newman**
+- **r(modularity\_type)** --- **barber** (bipartite modularity of a two-mode network) or **newman**
 
 - **Matrices**
-- **r(comm_sizeid)** --- distribution over groups: one row per group, columns **size**, **compid** (group value) and **share**, sorted by size
+- **r(comm\_sizeid)** --- distribution over groups: one row per group, columns **size**, **compid** (group value) and **share**, sorted by size
 
 ## References
 

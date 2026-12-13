@@ -47,7 +47,7 @@ silent]
 
 Because n-clique membership is judged by whole-network distance, a pair of members can qualify even though the shortest path between them runs through a node that is not itself part of the n-clique - a well-known limitation of the concept (Alba 1973): an n-clique's own members are not guaranteed to be reachable from one another *while staying inside the group*. [nwnclan](nwnclan) adds exactly that extra requirement.
 
-Like cliques, n-cliques genuinely overlap - a node can belong to several at once - so `nwnclique` follows [nwclique](nwclique)'s own output shape: a single per-node "largest maximal n-clique membership size" summary variable (`gen:erate(newvarname)`, required), plus the complete overlapping structure in **r(nclique_matrix)** (an n-cliques-by-nodes 0/1 membership matrix) and **r(ncliques)** (count). `minsize(int)` filters out n-cliques smaller than the given size before generating and returning results, matching [nwclique](nwclique)'s own default of 3 (a dyad or an isolated node is technically a maximal n-clique too, but rarely what "n-clique" is meant to convey). A node that belongs to no n-clique meeting `minsize(int)` gets a missing value in the generated variable, not a spurious 0.
+Like cliques, n-cliques genuinely overlap - a node can belong to several at once - so `nwnclique` follows [nwclique](nwclique)'s own output shape: a single per-node "largest maximal n-clique membership size" summary variable (`gen:erate(newvarname)`, required), plus the complete overlapping structure in **r(nclique\_matrix)** (an n-cliques-by-nodes 0/1 membership matrix) and **r(ncliques)** (count). `minsize(int)` filters out n-cliques smaller than the given size before generating and returning results, matching [nwclique](nwclique)'s own default of 3 (a dyad or an isolated node is technically a maximal n-clique too, but rarely what "n-clique" is meant to convey). A node that belongs to no n-clique meeting `minsize(int)` gets a missing value in the generated variable, not a spurious 0.
 
 ## Network types
 
@@ -76,8 +76,8 @@ For all commands at network sizes of 1,000 to 100,000 nodes see the web page [Ho
 - **r(maxsize)** --- size of the largest set (with `countonly` or `nomatrix`)
 
 - **Matrices**
-- **r(size_table)** --- (with `countonly` or `nomatrix`) sizes and the number of sets of each size
-- **r(nclique_matrix)** --- n-cliques-by-nodes 0/1 membership matrix, one row per maximal n-clique (not with `countonly` or `nomatrix`)
+- **r(size\_table)** --- (with `countonly` or `nomatrix`) sizes and the number of sets of each size
+- **r(nclique\_matrix)** --- n-cliques-by-nodes 0/1 membership matrix, one row per maximal n-clique (not with `countonly` or `nomatrix`)
 
 ## References
 

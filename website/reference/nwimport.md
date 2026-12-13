@@ -39,7 +39,7 @@ xvars]
 
 ## Description
 
-Imports networks from popular network file formats. A Pajek file with ties in an **Arcs* (or **Arcslist*) section and a GML file with `directed 1` give a directed network, also when every tie is reciprocated; Pajek **Edges* (or **Edgeslist*) and GML `directed 0` give an undirected one. UCINET DL files, matrices, edge lists, Pajek **Matrix* and GML files without `directed` do not say: a network with a symmetric matrix is then undirected, any other directed. For matrices and edge lists, option **directed** (on its own or inside `type()`) declares the network directed. **forcedirected** and **forceundirected** override this.
+Imports networks from popular network file formats. A Pajek file with ties in an *\*Arcs* (or *\*Arcslist*) section and a GML file with `directed 1` give a directed network, also when every tie is reciprocated; Pajek *\*Edges* (or *\*Edgeslist*) and GML `directed 0` give an undirected one. UCINET DL files, matrices, edge lists, Pajek *\*Matrix* and GML files without `directed` do not say: a network with a symmetric matrix is then undirected, any other directed. For matrices and edge lists, option **directed** (on its own or inside `type()`) declares the network directed. **forcedirected** and **forceundirected** override this.
 
 **Data in memory.** A failed import changes nothing: data, networks and the current network stay as they are, also with `nwclear` or `clear`. With networks in memory, `nwappend` or `nwclear` is required. A successful import leaves the data in memory unchanged, with two exceptions. With `nwclear` or `clear` the data and the networks are replaced. If there are no data (no variables and no observations), the data set holds what the file gives: the node names (`_nwnode`) of an edge list, or the matrix columns and node attributes of a matrix. `xvars` adds the variables of the network to the data.
 
@@ -84,7 +84,7 @@ The following network formats are supported:
 
 ## Import Pajek .net format
 
-`nwimport` can import the most common Pajek .net formats: **arcs, *edges, *arcslist, *edgeslist, *matrix*, with vertex labels read from the file's own **Vertices* block. **Matrix* follows a **Vertices n* line and holds n lines with n numbers each (a value other than 0 is a tie from the node of the line to the node of the column); it is not read for two-mode networks. **Vertices n n1* declares a two-mode network. For a detailed description of the Pajek .net file format see [here](https://docs.gephi.org/desktop/User_Manual/Import/Pajek_NET_Format/).
+`nwimport` can import the most common Pajek .net formats: *\*arcs, \*edges, \*arcslist, \*edgeslist, \*matrix*, with vertex labels read from the file's own *\*Vertices* block. *\*Matrix* follows a *\*Vertices n* line and holds n lines with n numbers each (a value other than 0 is a tie from the node of the line to the node of the column); it is not read for two-mode networks. *\*Vertices n n1* declares a two-mode network. For a detailed description of the Pajek .net file format see [here](https://docs.gephi.org/desktop/User_Manual/Import/Pajek_NET_Format/).
 
 ## Import raw adjacency matrix
 

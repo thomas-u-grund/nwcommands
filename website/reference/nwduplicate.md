@@ -28,13 +28,13 @@ replace]
 
 ## Description
 
-`nwduplicate` simply duplicates an existing network *netname*. By default, the duplicated network is called *netname_copy*. It also duplicates the node labels of the original network.
+`nwduplicate` simply duplicates an existing network *netname*. By default, the duplicated network is called *netname\_copy*. It also duplicates the node labels of the original network.
 
 For example:
 
 - **. nwwebuse florentine, nwclear**
 - **. nwduplicate flomarriage**
-- **. nwname flomarriage_copy**
+- **. nwname flomarriage\_copy**
 - **. return list**
 
 ## Network types

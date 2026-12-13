@@ -50,7 +50,7 @@ comp:are(var1 var2)]
 | `minmodules(#)` | **algorithm(dirtlpa)**: the smallest number of starting modules of the repeated runs (the **mini** of `bipartite::DIRT_LPA_wb_plus`); default = *4* |
 | `comp:are(var1 var2)` | compare two partitions held in two variables instead of detecting communities (no network is needed): the adjusted Rand index, the Rand index, the normalized mutual information, the variation of information and the split-join distance, as igraph `compare()`; rows with a missing value in either variable are left out; results in `r(ari)`, `r(rand)`, `r(nmi)`, `r(vi)`, `r(splitjoin)`, `r(N)`, `r(k1)` and `r(k2)` |
 | `beta(#)` | **algorithm(leiden)**: randomness of the refinement step (the **beta** of `igraph::cluster_leiden`); must be > 0; default = *0.01* |
-| `iterations(#)` | **algorithm(leiden)**: number of passes of the algorithm, each starting from the partition of the last; a negative number repeats until the partition no longer changes (at most 100 passes); default = *2* (as **n_iterations** of `igraph::cluster_leiden`) |
+| `iterations(#)` | **algorithm(leiden)**: number of passes of the algorithm, each starting from the partition of the last; a negative number repeats until the partition no longer changes (at most 100 passes); default = *2* (as **n\_iterations** of `igraph::cluster_leiden`) |
 | `trials(#)` | **algorithm(leiden)** and **algorithm(infomap)**: number of independent runs; the partition with the highest modularity (Leiden) or the shortest codelength (Infomap) is kept; default = *10* |
 
 ## Description
@@ -71,7 +71,7 @@ On dense networks **algorithm(labelprop)** can collapse to a single community; c
 
 **algorithm(labelprop)**'s randomization is required for correctness, not just textbook fidelity: with a fixed 1..n sweep order and "prefer the lowest-indexed tied community" tie-breaking (mirroring **algorithm(louvain)**'s own reproducible convention), the simplest possible test case - two triangles joined by a single bridge edge - collapses all six nodes into one single community instead of splitting cleanly at the bridge. The bridge nodes' own decision is a genuine tie between their own triangle and the other side; a fixed check order means whichever community is examined first always wins ties, so it keeps absorbing neighbors and cascades into a single dominant community - the exact failure mode true label propagation's randomization exists to prevent. **algorithm(louvain)**'s own fixed sweep order has no comparable bias, since its search is driven by an actual modularity-gain comparison, not a plain vote count.
 
-**algorithm(dirtlpa)** searches the same modularity with the label propagation **LPAwb+** of Beckett (2016) in its repeated form **DIRT_LPA+** (R: `bipartite::DIRT_LPA_wb_plus`, `bipartite::computeModules(method = "Beckett")`): it needs the native plugin (a clear message asks for an update otherwise), is reproducible with `seed()`, takes the weights of a valued network, does not use `resolution()` or `starts()` (it uses `reps()` and `minmodules()`), and is much slower than the Louvain search because of the repeated runs (the Southern women find the best known modularity 0.3455 with both; on the 5,092 directors and 455 boards of `ftdirectors_se` **dirtlpa** reaches 0.95110 with the default `reps()`, 30 starts of the Louvain search 0.95101). The merge step evaluates Barber's modularity of the labels exactly; the R function evaluates it with a trace in which the modules of the two sides are matched by position, which agrees with the exact value whenever the two sets of labels appear in the same order.
+**algorithm(dirtlpa)** searches the same modularity with the label propagation **LPAwb+** of Beckett (2016) in its repeated form **DIRT\_LPA+** (R: `bipartite::DIRT_LPA_wb_plus`, `bipartite::computeModules(method = "Beckett")`): it needs the native plugin (a clear message asks for an update otherwise), is reproducible with `seed()`, takes the weights of a valued network, does not use `resolution()` or `starts()` (it uses `reps()` and `minmodules()`), and is much slower than the Louvain search because of the repeated runs (the Southern women find the best known modularity 0.3455 with both; on the 5,092 directors and 455 boards of `ftdirectors_se` **dirtlpa** reaches 0.95110 with the default `reps()`, 30 starts of the Louvain search 0.95101). The merge step evaluates Barber's modularity of the labels exactly; the R function evaluates it with a trace in which the modules of the two sides are matched by position, which agrees with the exact value whenever the two sets of labels appear in the same order.
 
 ## Network types
 
@@ -79,7 +79,7 @@ On dense networks **algorithm(labelprop)** can collapse to a single community; c
 
 ## Limits
 
-Louvain runs in a kernel of the native plugin on the stored ties (a platform without the plugin uses the Mata code, which gives the same communities, on the dense matrix). With 10 ties drawn per node, 10,000 nodes need about 0.2 GB. Above 1,000 communities (a sparse network of a few thousand nodes) the table of community sizes is not printed; the sizes are in **r(comm_sizeid)**, ordered by size and then by community number.
+Louvain runs in a kernel of the native plugin on the stored ties (a platform without the plugin uses the Mata code, which gives the same communities, on the dense matrix). With 10 ties drawn per node, 10,000 nodes need about 0.2 GB. Above 1,000 communities (a sparse network of a few thousand nodes) the table of community sizes is not printed; the sizes are in **r(comm\_sizeid)**, ordered by size and then by community number.
 
 Label propagation runs on the stored ties too (the same partitions for the same `seed()`). With 10 ties drawn per node, 20,000 nodes need about 0.3 GB.
 
@@ -102,10 +102,10 @@ Leiden and Infomap run in Mata on the stored ties and are meant for networks of 
 - **r(codelength)** --- **algorithm(infomap)**: code length of the map equation in bits
 
 - **Macros**
-- **r(modularity_type)** --- **newman**, or **barber** for the bipartite modularity of a two-mode network
+- **r(modularity\_type)** --- **newman**, or **barber** for the bipartite modularity of a two-mode network
 
 - **Matrices**
-- **r(comm_sizeid)** --- distribution over communities: one row per community with the columns size, compid (community id) and share
+- **r(comm\_sizeid)** --- distribution over communities: one row per community with the columns size, compid (community id) and share
 
 ## References
 

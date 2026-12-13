@@ -42,13 +42,13 @@ ntimes(int)]
 
 ## Description
 
-`nwdyadprob` generates a (un-)directed random network where each tie *x_ij* has the probability *p_ij* to exist. The values for *p_ij* are derived either 1) from the tie values of network [netname](netname) or 2) from a Mata matrix (or Mata expression) specified in **mat()**. When both are given, *netname* is used. The command can be used to create all sorts of networks.
+`nwdyadprob` generates a (un-)directed random network where each tie *x\_ij* has the probability *p\_ij* to exist. The values for *p\_ij* are derived either 1) from the tie values of network [netname](netname) or 2) from a Mata matrix (or Mata expression) specified in **mat()**. When both are given, *netname* is used. The command can be used to create all sorts of networks.
 
-When no **density()** is given, each tie *x_ij* is drawn independently with probability *p_ij*. Let *e_ij* be the tie values of network [netname](netname). When all of them lie between 0 and 1, *p_ij = e_ij*. Otherwise they are transformed to probabilities first: *p_ij* = invlogit(*e_ij*). The values in **mat()** are used as they are.
+When no **density()** is given, each tie *x\_ij* is drawn independently with probability *p\_ij*. Let *e\_ij* be the tie values of network [netname](netname). When all of them lie between 0 and 1, *p\_ij = e\_ij*. Otherwise they are transformed to probabilities first: *p\_ij* = invlogit(*e\_ij*). The values in **mat()** are used as they are.
 
-With **density(***d***)**, exactly *n*(*n*-1)*d* ties (half as many with `undirected`) are drawn without replacement, with inclusion probabilities proportional to the tie values *e_ij* of [netname](netname) (or to the values in **mat()**). The values are relative weights and are used as they are, also when they are larger than 1; they cannot be negative. The command stops with an error when fewer dyads have a non-zero weight than ties are requested. When some dyads have so much weight that no draw can include each dyad with a probability proportional to its weight (the probability would exceed one), the ties are drawn one after the other, each with probability proportional to the weight among the dyads not yet drawn, and the command says so. (Versions before 3.42.0 stopped with error 3300.)
+With **density(***d***)**, exactly *n*(*n*-1)*d* ties (half as many with `undirected`) are drawn without replacement, with inclusion probabilities proportional to the tie values *e\_ij* of [netname](netname) (or to the values in **mat()**). The values are relative weights and are used as they are, also when they are larger than 1; they cannot be negative. The command stops with an error when fewer dyads have a non-zero weight than ties are requested. When some dyads have so much weight that no draw can include each dyad with a probability proportional to its weight (the probability would exceed one), the ties are drawn one after the other, each with probability proportional to the weight among the dyads not yet drawn, and the command says so. (Versions before 3.42.0 stopped with error 3300.)
 
-With option **weights(***p1, p2,...***)** the command generates a weighted network. Here, *p_k* stands for the probability to sample tie weight *k*. The probabilities *p1, p2..., pn* do not necessarily have to sum up to one; they are standardized.
+With option **weights(***p1, p2,...***)** the command generates a weighted network. Here, *p\_k* stands for the probability to sample tie weight *k*. The probabilities *p1, p2..., pn* do not necessarily have to sum up to one; they are standardized.
 
 ## Remarks
 
@@ -74,7 +74,7 @@ First, we generate two variables *gender* and *race*.
 . gen gender = (_n > 5) + 2
 . gen race = int(0.5 + uniform())
 ```
-Next, we generate two expanded networks for each of the two variables (see [nwexpand](nwexpand)). Basically, we generate for each variable a matrix *M* where *M_ij* = 1 when nodes *i* and *j* have the same score on an attribute. And these matrices *M* are used to generate new networks.
+Next, we generate two expanded networks for each of the two variables (see [nwexpand](nwexpand)). Basically, we generate for each variable a matrix *M* where *M\_ij* = 1 when nodes *i* and *j* have the same score on an attribute. And these matrices *M* are used to generate new networks.
 
 ```stata
 . nwexpand gender
@@ -89,7 +89,7 @@ This creates the following networks.
         same_gender
         same_race
 ```
-Having a closer look at the new network *same_gender*, shows the network that [nwexpand](nwexpand) created.
+Having a closer look at the new network *same\_gender*, shows the network that [nwexpand](nwexpand) created.
 
 ```stata
 . nwsummarize same_gender, matonly
@@ -108,7 +108,7 @@ Having a closer look at the new network *same_gender*, shows the network that [n
 10 |   0    0    0    0    0    1    1    1    1    0  |
    +---------------------------------------------------+
 ```
-In the next step, we generate a network *dyadweight* on the basis of *same_gender* and *same_race*.
+In the next step, we generate a network *dyadweight* on the basis of *same\_gender* and *same\_race*.
 
 As an example, we want that in the final network 1) ties between nodes with the same gender are overrepresented and 2) ties between nodes with the same race are underrepresented. This generates tie probabilitities according to this request.
 

@@ -147,7 +147,7 @@ This installs a menu for the nwcommands:
 
 - **Macros**
 - **r(built)** --- with `buildmata()`: names of the Mata libraries that were built
-- **r(plugin_***pkg***)** --- with `buildplugin()`: file name of the plugin installed for package *pkg*
+- **r(plugin\_***pkg***)** --- with `buildplugin()`: file name of the plugin installed for package *pkg*
 
 ## Computers without internet access or admin rights
 

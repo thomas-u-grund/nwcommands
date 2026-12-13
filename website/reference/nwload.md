@@ -32,7 +32,7 @@ force]
 | `xvars` | Run only a lightweight [_nwdatasync](_nwdatasync) sync and exit immediately - does NOT itself materialize the adjacency-matrix Stata variables the way a bare `nwload` call does; despite the similar name, this is a different operation from the `xvars` option other nwcommands (network generators) offer |
 | `nocurrent` | Only load network as Stata variables, but do not make it the *current network* |
 | `labelonly` | Only load the node labels as Stata variable |
-| `generate(varname)` | Generate flag for nodes of the loaded network; default = *_nwinclude* |
+| `generate(varname)` | Generate flag for nodes of the loaded network; default = *\_nwinclude* |
 | `viewoff` | Unconnect view from network to dataset; default |
 | `viewon` | Establish view of network to dataset |
 | `overwrite` | replace existing variables that have the names of the node variables (otherwise error 110); also forwarded to [_nwdatasync](_nwdatasync) |
@@ -49,7 +49,7 @@ The meta-data of a network (including the variables that should be used to load 
 
 The command **nwload** loads a network as Stata variables. By doing so, the command generates a set of Stata variables (the names of these variables are stored in the meta-information for a network) and populates these variables with the adjaceny matrix of the network.
 
-An adjacency matrix is a simple representation of a network. The adjaceny matrix *M* of a network has the dimensions *nodes x nodes*. The matrix cell *M_ij* = 0 when there is no tie between nodes *i* and *j*. In binary networks, *M_ij* = 1 when there is a network relationship between nodes *i* and *j*. However, networks can also be valued, i.e. *M_ij* > 1. Some nwcommands support valued networks.
+An adjacency matrix is a simple representation of a network. The adjaceny matrix *M* of a network has the dimensions *nodes x nodes*. The matrix cell *M\_ij* = 0 when there is no tie between nodes *i* and *j*. In binary networks, *M\_ij* = 1 when there is a network relationship between nodes *i* and *j*. However, networks can also be valued, i.e. *M\_ij* > 1. Some nwcommands support valued networks.
 
 Loading a network as Stata variables can be useful if one wants to interact with (or look at) the network through the dataset. But notice that changing one of the Stata variables does not change the underlying network, unless a view of the network to the dataset is established with the option **viewon**. But be careful, establishing such a view can also lead to unintended changes of an underlying network. The option **viewoff** reverts back and unconnects a network from a view on the dataset. To change values of the underlying network directly use [nwreplace](nwreplace) instead.
 
@@ -62,11 +62,11 @@ For example, if one were to import/use a network with 16 nodes and drop all Stat
 ```
 All Stata variables can be deleted without deleting the underlying networks (except when a network is established as a view on the dataset with option **viewon**; see above). With **nwload** a network can always be brought back as Stata variables. Only one network is loaded at a time: loading another network, also with `labelonly`, drops the variables that **nwload** created for the network loaded before, and a note says so. **nwload** drops no other variables. A variable of your own that has the name of one of the node variables is not overwritten; a command that loads a network for you (its option `xvars`) prints a note and keeps your variables; **nwload** itself stops with error 110 and changes nothing unless option `overwrite` is given (or declare the network with other variable names, `nwset ..., vars()`). A variable that already holds exactly the network's values, such as the variables a network was declared from with [nwset](nwset), is left as it is and stays yours (on the diagonal of a network without self-loops, 0 and missing count as equal). If one wants to permanently drop a network one needs to use [nwdrop](nwdrop) or [nwclear](nwclear) (very similar to how one would drop or clear normal variables).
 
-**nwload** not only loads the adjacency matrix as variables, but also generates (or overwrites) the variable *_nwnode*. This variable identifies nodes. When the network is two-mode (see [introduction to two-mode networks](nw2set)), the command also creates the variable *_nwmode*. Lastly, the command generates (or overwrites) the variable *_nwinclude* (unless option `generate()` specifies another variable name. This variable indicates which nodes are part of the network that has been loaded.
+**nwload** not only loads the adjacency matrix as variables, but also generates (or overwrites) the variable *\_nwnode*. This variable identifies nodes. When the network is two-mode (see [introduction to two-mode networks](nw2set)), the command also creates the variable *\_nwmode*. Lastly, the command generates (or overwrites) the variable *\_nwinclude* (unless option `generate()` specifies another variable name. This variable indicates which nodes are part of the network that has been loaded.
 
-Nodes and node attributes are represented as observations in the dataset and are matched with the variable *_nwnode*. Whenever a nwcommand uses or produces node-level attributes it matches the nodes with the observations.
+Nodes and node attributes are represented as observations in the dataset and are matched with the variable *\_nwnode*. Whenever a nwcommand uses or produces node-level attributes it matches the nodes with the observations.
 
-One can only load the node labels of a network as a Stata variable with the option **labelonly** (this does neither load the adjacency matrix of a network as Stata variables nor other information, but just creates the variable *_nwnode*).
+One can only load the node labels of a network as a Stata variable with the option **labelonly** (this does neither load the adjacency matrix of a network as Stata variables nor other information, but just creates the variable *\_nwnode*).
 
 For example, one can plot the Florentine marriage network and label the nodes accordingly with:
 

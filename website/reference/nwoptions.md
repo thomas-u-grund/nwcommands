@@ -49,7 +49,7 @@ Measures such as [nwdegree](nwdegree), [nwbetween](nwbetween), or [nwcommunity](
 
 ## Default names
 
-Without `name()` a new network gets the default name of the command, such as *random*, *_reach* or *backbone*. When that name is taken, the command takes the next free one, such as *random_1*, and what is in memory stays; with `replace` it overwrites the default name. There are two exceptions: [nwgeodesic](nwgeodesic) and the node correlations of [nwcorrelate](nwcorrelate) always write their results to *_geodesic* and *_corr* (with `noreplace`, [nwgeodesic](nwgeodesic) stops instead).
+Without `name()` a new network gets the default name of the command, such as *random*, *\_reach* or *backbone*. When that name is taken, the command takes the next free one, such as *random\_1*, and what is in memory stays; with `replace` it overwrites the default name. There are two exceptions: [nwgeodesic](nwgeodesic) and the node correlations of [nwcorrelate](nwcorrelate) always write their results to *\_geodesic* and *\_corr* (with `noreplace`, [nwgeodesic](nwgeodesic) stops instead).
 
 Only a name that matches in full counts as taken or is overwritten. A network that you refer to may be abbreviated, as a variable in Stata: with only *friends2014* in memory, `nwsummarize friends` and `nwdrop friends` act on it. A command that makes a network *friends* leaves *friends2014* alone.
 
