@@ -167,8 +167,9 @@ $$
 \frac{\sum_i\bigl(k^{\text{in}}_{\max}-k^{\text{in}}_i\bigr)}{(n-1)^2}\ \text{(directed, likewise for outdegree)},
 $$
 
-computed from the raw degrees $$k_i$$, so that a star has centralization 1 and a regular network 0. On a valued network
-add the option `binary`: without it the index is computed from the strengths and can exceed 1. On a two-mode network `nwdegree` uses the two-mode degree below by default (the option `onemode` gives the number of ties).
+computed from the raw degrees $$k_i$$, so that a star has centralization 1 and a regular network 0. On a valued network the
+index is computed from the strengths, divided by the same maximum for binary ties, as `sna::centralization` does, so it can
+exceed 1; the option `binary` uses the numbers of ties (`igraph::centr_degree`). On a two-mode network `nwdegree` uses the two-mode degree below by default (the option `onemode` gives the number of ties).
 
 ### Generalized degree for valued networks
 
