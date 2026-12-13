@@ -8,6 +8,10 @@ url: "https://nwcommands.org"
 
 theme: just-the-docs
 
+# sitemap.xml and robots.txt
+plugins:
+  - jekyll-sitemap
+
 # Top-left of the sidebar, in place of the text title (the browser tab icon is favicon.ico)
 logo: "/assets/images/nwcommands-logo.png"
 
@@ -49,6 +53,12 @@ defaults:
       type: "pages"
     values:
       layout: "default"
+      # the picture shown when a page is shared (LinkedIn, social media)
+      image:
+        path: /assets/images/social-card.png
+        width: 1200
+        height: 630
+        alt: "nwcommands: network analysis and statistical network models in Stata"
 
 # reference pages of help files whose names start with "_" (Jekyll skips such files unless listed here)
 include:
