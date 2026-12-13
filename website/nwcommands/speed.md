@@ -43,6 +43,25 @@ did not converge; without it the largest is 765. In the `nwrem` rows, relevent t
 the ratios there are larger than the ones in the table. With ALAAMEE, stochastic approximation and equilibrium expectation give different estimates, so they
 are compared separately; ALAAMEE ran 10 runs of equilibrium expectation, not its usual 30.
 
+### The same comparison in two pictures
+
+The first picture shows the time of one fit for every model and size in the reference program (across) and with the
+Stata command (up): below the solid line the Stata command needed less time, and the dashed and dotted lines mark ten,
+one hundred and one thousand times less. The second shows that the programs give the same answers: every dot is one
+estimated quantity, and on the line the two programs agree. Both pictures come from the paper cited below, which uses
+its own set of models and one common measuring protocol, so single points differ from the tables on this page and
+its relational event comparison is with remverse, not relevent.
+
+<figure>
+  <img src="{{ '/assets/images/speed/fit_times.svg' | relative_url }}" alt="Seven panels, one per model family, each a scatter of the time of one fit in the reference program against the time with the Stata command on logarithmic scales; nearly all points lie well below the line of equal time">
+  <figcaption>Time of one fit, reference program against Stata command, by model family.</figcaption>
+</figure>
+
+<figure>
+  <img src="{{ '/assets/images/speed/agreement.png' | relative_url }}" alt="Seven panels, one per model family, each a scatter of the estimates of the reference program against those of the Stata command; the points lie on the diagonal">
+  <figcaption>Estimates of the reference program against those of the Stata command, by model family.</figcaption>
+</figure>
+
 ### What a ratio does not show
 
 - **Not the same work.** The programs do not always do the same amount of work, for example in the number of
