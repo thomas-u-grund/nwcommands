@@ -156,8 +156,10 @@ If some nodes cannot be reached, `nwcloseness` prints a warning and, as igraph d
 
 ### Degree and degree centralization
 
-&#8203;$$k_i = \sum_j A_{ij}$$ (undirected); indegree $$\sum_j A_{ji}$$ (ties received), outdegree $$\sum_j A_{ij}$$ (ties sent). Degree
-centrality $$C_D(i) = k_i$$; the option `standardize` of `nwdegree` divides by $$n-1$$, the largest degree possible (Chapter 8).
+$$k_i$$ is the number of ties of node $$i$$; in a binary network $$k_i = \sum_j A_{ij}$$. In a directed network the
+indegree counts the ties received and the outdegree the ties sent. Degree centrality is $$C_D(i) = k_i$$; the option
+`standardize` of `nwdegree` divides by $$n-1$$, the largest degree possible (Chapter 8). On a valued network
+`nwdegree` reports by default the generalized degree of the next section, and the option `binary` gives $$k_i$$.
 Freeman's degree centralization, returned as `r(dg_central)` (undirected) or `r(indg_central)` and `r(outdg_central)` (directed), is
 
 $$
@@ -165,7 +167,8 @@ $$
 \frac{\sum_i\bigl(k^{\text{in}}_{\max}-k^{\text{in}}_i\bigr)}{(n-1)^2}\ \text{(directed, likewise for outdegree)},
 $$
 
-computed from the raw degrees, so that a star has centralization 1 and a regular network 0. On a two-mode network `nwdegree` uses the two-mode degree below by default (the option `onemode` gives the number of ties).
+computed from the raw degrees $$k_i$$, so that a star has centralization 1 and a regular network 0. On a valued network
+add the option `binary`: without it the index is computed from the strengths and can exceed 1. On a two-mode network `nwdegree` uses the two-mode degree below by default (the option `onemode` gives the number of ties).
 
 ### Generalized degree for valued networks
 
@@ -208,6 +211,7 @@ the eigenvector is found by power iteration. On a directed network the default i
 
 `nwkatz`: $$\text{nwkatz}(i) = \sum_{j\neq i} \alpha^{d(i,j)}$$, summed over the nodes $$j\neq i$$ reachable from $$i$$; the default is $$\alpha=1$$, for which the score is the number of nodes reachable from $$i$$.
 A directed network is analysed as it is (the option `sym` symmetrizes it first, and `nosym` is accepted and is the default); then two variables are returned, `_out` (distances along ties sent by $$i$$) and `_in` (distances along ties received by $$i$$).
+The distances count steps: on a valued network this measure ignores the tie values.
 This is a shortest-path-distance measure, distinct from the walk-counting Katz measure (Katz 1953; Bonacich 1972),
 which the option `walks` computes:
 
