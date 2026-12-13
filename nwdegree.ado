@@ -532,9 +532,24 @@ program _nwdegree_main
 			mata: st_numscalar("r(mean_strength)", mean(`netobj'->get_outdegree(1)))
 		}
 
+		// Degree centralization is defined for numbers of ties: its denominator is the largest sum of
+		// differences that tie counts allow.  A valued network therefore uses the tie counts here whatever
+		// alpha() is (as igraph::centr_degree), so that the index stays between 0 and 1.
+		local __cout "`outdegree'"
+		local __cin "`indegree'"
+		if "`valued'" == "true" & "`isolates'" == "" {
+			tempname __tout __tin
+			mata: `__tout' = `netobj'->get_outdegree(0)
+			if "`directed'" != "false" {
+				mata: `__tin' = `netobj'->get_indegree(0)
+			}
+			local __cout "`__tout'"
+			local __cin "`__tin'"
+		}
+
 		if "`isolates'" == "" {
 			if ("`directed'" == "false") {
-				mata: st_numscalar("r(dg_central)", sum(J(`nodes_temp',1,max(`outdegree')) :- `outdegree') / ((`nodes_temp' - 2) * (`nodes_temp' - 1)))
+				mata: st_numscalar("r(dg_central)", sum(J(`nodes_temp',1,max(`__cout')) :- `__cout') / ((`nodes_temp' - 2) * (`nodes_temp' - 1)))
 				if "`silent'" == "" {
 					noi di
 					// BUGFIX: was `noi di "..." + `=round(...)'' - string-
@@ -552,8 +567,8 @@ program _nwdegree_main
 				}
 			}
 			else {
-				mata: st_numscalar("r(indg_central)", sum(J(`nodes_temp',1,max(`indegree')) :- `indegree') / ((`nodes_temp' - 1) * (`nodes_temp' - 1)))
-				mata: st_numscalar("r(outdg_central)", sum(J(`nodes_temp',1,max(`outdegree')) :- `outdegree') / ((`nodes_temp' - 1) * (`nodes_temp' - 1)))
+				mata: st_numscalar("r(indg_central)", sum(J(`nodes_temp',1,max(`__cin')) :- `__cin') / ((`nodes_temp' - 1) * (`nodes_temp' - 1)))
+				mata: st_numscalar("r(outdg_central)", sum(J(`nodes_temp',1,max(`__cout')) :- `__cout') / ((`nodes_temp' - 1) * (`nodes_temp' - 1)))
 				if "`silent'" == "" {
 					noi di
 					// BUGFIX: same fix as the undirected branch above -
@@ -563,6 +578,10 @@ program _nwdegree_main
 				}
 			}
 		}
+		if "`silent'" == "" & "`isolates'" == "" & "`valued'" == "true" & `__alpha' != 0 {
+			noi di "{txt}  (centralization is computed from the numbers of ties)"
+		}
+		capture mata: mata drop `__tout' `__tin'
 		capture drop `included'
 		mata: mata drop `outdegree' `indegree'
 	}
