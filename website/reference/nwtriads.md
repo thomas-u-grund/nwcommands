@@ -122,7 +122,7 @@ This example shows, e.g. that in the *glasgow3* network, there are 12 triads whe
 
 - **Scalars**
 - **r(\_003)** --- number of empty triads
-- ****r(\_012)**, **r(\_102)**, ...** --- number of triads of each of the other MAN types listed above (**r(\_021D)**, **r(\_021U)**, **r(\_021C)**, **r(\_111D)**, **r(\_111U)**, **r(\_030T)**, **r(\_030C)**, **r(\_201)**, **r(\_120D)**, **r(\_120U)**, **r(\_120C)**, **r(\_210)**)
+- **r(\_012)**, **r(\_102)**, ... --- number of triads of each of the other MAN types listed above (**r(\_021D)**, **r(\_021U)**, **r(\_021C)**, **r(\_111D)**, **r(\_111U)**, **r(\_030T)**, **r(\_030C)**, **r(\_201)**, **r(\_120D)**, **r(\_120U)**, **r(\_120C)**, **r(\_210)**)
 - **r(\_300)** --- number of complete triads
 - **r(transitivity)** --- transitivity (global clustering coefficient, see [nwclustering](nwclustering)); 0 for a two-mode network
 
