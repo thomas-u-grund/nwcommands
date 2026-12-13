@@ -50,7 +50,7 @@ the options and the names that R uses, are in Stata's help files:
 | `transitiveties`, `cyclicalties` | directed | `transitiveties`; `transitiveties(attr=a)` |
 | `gwodegree`, `gwidegree` | directed | `gwodegree(.5)`; `gwodegree(decay=.5 fixed attr=a)` |
 
-A term list inside `structural()` is accepted as well.
+Every term is written as an option. The older `structural()` term list is a legacy form that is still accepted for old do-files.
 
 | Family | Examples (options) | Question |
 |---|---|---|
