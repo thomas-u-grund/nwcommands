@@ -96,6 +96,8 @@ Option {bf:standardize} divides the degree (undirected network) or the outdegree
 {pstd}
 The stored results {bf:r(dg_central)} (undirected), {bf:r(indg_central)} and {bf:r(outdg_central)} (directed) are Freeman's degree centralization, computed from the raw scores whether or not
 {bf:standardize} is given: sum(max - c_i) / ((N-1)*(N-2)) for an undirected network and sum(max - c_i) / ((N-1)*(N-1)) for the in- and outdegree of a directed network.
+On a valued network c_i is the strength and the denominator stays that of binary ties, as in {cmd:sna::centralization}, so the index
+can exceed 1; with {opt binary} it uses the numbers of ties and lies between 0 and 1.
 
 {pstd}
 {cmd:nwdegree} accepts a {help netlist} (e.g. {bf:nwdegree glasgow1 glasgow2, generate(deg)}), calculating degree
