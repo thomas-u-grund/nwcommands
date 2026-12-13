@@ -47,7 +47,7 @@ Only the cells that you name change: in an undirected network, also replace the 
 
 Set all dyads x_ij of an existing network *mynet* to a constant:
 
-**. nwrandom 5, prob(.3) name(mynet)**break **. nwreplace mynet = 99**
+**. nwrandom 5, prob(.3) name(mynet)**<br>**. nwreplace mynet = 99**
 
 ## Network expressions
 

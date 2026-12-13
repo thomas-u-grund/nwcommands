@@ -30,7 +30,7 @@ from(string)]
 
 ## Description
 
-`nwupdate` compares the versions that you have installed with the latest releases and prints, for every package that is behind, one short line for each release that came after your version: the version, the date and a one-sentence summary. The full release notes are on browse "https://nwcommands.org/releases/" and on the GitHub page of each package.
+`nwupdate` compares the versions that you have installed with the latest releases and prints, for every package that is behind, one short line for each release that came after your version: the version, the date and a one-sentence summary. The full release notes are on [https://nwcommands.org/releases/](https://nwcommands.org/releases/) and on the GitHub page of each package.
 
 The list of releases is a small text file that `nwupdate` downloads from nwcommands.org. Nothing about you or your computer is sent. If the file cannot be read (no internet connection, for example), `nwupdate` says so, stops, and changes nothing. Model packages that are not installed are only mentioned, with the command to install them; name them in `package()` to see their latest version.
 

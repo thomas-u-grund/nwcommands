@@ -67,7 +67,7 @@ Each network has the pupils of its own classroom as nodes. Stack them with [nwst
 ```
 **Source and licence**
 
-Lintner, T., Sedova, K., Sedlacek, M., Salamounova, Z., Svaricek, R., Malikova, K., Rozmahel, I., Vlcek, J. and Nekardova, B. (2023). Relational and interactional dynamic network data from Czech lower-secondary school students. Mendeley Data, version 2, browse "https://doi.org/10.17632/9c3dth6cwp.2", licensed under CC BY 4.0 (browse "https://creativecommons.org/licenses/by/4.0/"). Data article: the same authors (2023), Data in Brief 51, 109641, browse "https://doi.org/10.1016/j.dib.2023.109641". The data are not covered by the GPL-3 of this package. Changes: the friendship matrices were converted to the nwcommands format, nodes were renamed, the attributes were recoded and renamed, *class*, *pupil* and *nact* were added, and the interaction data of the source are not included.
+Lintner, T., Sedova, K., Sedlacek, M., Salamounova, Z., Svaricek, R., Malikova, K., Rozmahel, I., Vlcek, J. and Nekardova, B. (2023). Relational and interactional dynamic network data from Czech lower-secondary school students. Mendeley Data, version 2, [https://doi.org/10.17632/9c3dth6cwp.2](https://doi.org/10.17632/9c3dth6cwp.2), licensed under CC BY 4.0 ([https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/)). Data article: the same authors (2023), Data in Brief 51, 109641, [https://doi.org/10.1016/j.dib.2023.109641](https://doi.org/10.1016/j.dib.2023.109641). The data are not covered by the GPL-3 of this package. Changes: the friendship matrices were converted to the nwcommands format, nodes were renamed, the attributes were recoded and renamed, *class*, *pupil* and *nact* were added, and the interaction data of the source are not included.
 
 ## Glasgow data
 
@@ -370,7 +370,7 @@ This is a food web of the Chesapeake Bay mesohaline ecosystem with 39 nodes: 33 
 
 **Source and licence**
 
-R package enaR 3.0.0 (Borrett and Lau; browse "https://cran.r-project.org/package=enaR"), data set *enaModels*, model "Chesapeake Bay", distributed under the GNU General Public License, version 3. The package gives no separate licence for the data; its models were compiled by the SEE Lab at the University of North Carolina Wilmington. The original study is Baird and Ulanowicz (1989). Changes: the flows that cross the boundary of the system became ties with the nodes Input, Output and Respiration; the flow of one compartment to itself (Blue Crab, 249.7562) is left out; two spellings were corrected ("Partculate", "Microflagelates"). The scripts *tools/build_chesapeake.R* and *tools/build_chesapeake.do* in the source repository rebuild the file.
+R package enaR 3.0.0 (Borrett and Lau; [https://cran.r-project.org/package=enaR](https://cran.r-project.org/package=enaR)), data set *enaModels*, model "Chesapeake Bay", distributed under the GNU General Public License, version 3. The package gives no separate licence for the data; its models were compiled by the SEE Lab at the University of North Carolina Wilmington. The original study is Baird and Ulanowicz (1989). Changes: the flows that cross the boundary of the system became ties with the nodes Input, Output and Respiration; the flow of one compartment to itself (Blue Crab, 249.7562) is left out; two spellings were corrected ("Partculate", "Microflagelates"). The scripts *tools/build_chesapeake.R* and *tools/build_chesapeake.do* in the source repository rebuild the file.
 
 **Reference**
 
@@ -414,9 +414,9 @@ The US domestic scheduled passenger network of 2025: 648 airports (including air
 
 **Source**
 
-U.S. Department of Transportation, Bureau of Transportation Statistics, TranStats (browse "https://www.transtats.bts.gov/"): T-100 Domestic Segment (U.S. Carriers), 2025, and the Master Coordinate table of the Aviation Support Tables, both downloaded on 30 November 2026. These are data of a US federal agency; please cite the Bureau of Transportation Statistics. We have not seen a licence statement for these two tables. The files are built with *tools/build_usair.do*; they are a selection and aggregation by Thomas U. Grund, not an official product of the agency.
+U.S. Department of Transportation, Bureau of Transportation Statistics, TranStats ([https://www.transtats.bts.gov/](https://www.transtats.bts.gov/)): T-100 Domestic Segment (U.S. Carriers), 2025, and the Master Coordinate table of the Aviation Support Tables, both downloaded on 30 November 2026. These are data of a US federal agency; please cite the Bureau of Transportation Statistics. We have not seen a licence statement for these two tables. The files are built with *tools/build_usair.do*; they are a selection and aggregation by Thomas U. Grund, not an official product of the agency.
 
-Versions of `nwcommands` before this one load earlier networks of the same names, built from OpenFlights (browse "https://openflights.org/data", Open Database License). Those files, *usair.nwdta* and *usair_full.nwdta*, remain available; `nwwebuse usair` now loads *usair_bts.nwdta*.
+Versions of `nwcommands` before this one load earlier networks of the same names, built from OpenFlights ([https://openflights.org/data](https://openflights.org/data), Open Database License). Those files, *usair.nwdta* and *usair_full.nwdta*, remain available; `nwwebuse usair` now loads *usair_bts.nwdta*.
 
 ## US state outlines (usmap, a map)
 

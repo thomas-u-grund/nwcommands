@@ -255,7 +255,7 @@ search_exclude: false
 
 ### Statistical models (separate packages)
 
-The statistical network models are separate packages that need the core. Install them with `nwinstall, models` (see [nwinstall](nwinstall); [nwversion](nwversion) shows which are installed). Which package do you need? See browse "https://nwcommands.org/which-package/".
+The statistical network models are separate packages that need the core. Install them with `nwinstall, models` (see [nwinstall](nwinstall); [nwversion](nwversion) shows which are installed). Which package do you need? See [https://nwcommands.org/which-package/](https://nwcommands.org/which-package/).
 
 - **[nwsaom](https://nwcommands.org/nwsaom/)** --- Stochastic actor-oriented models (SAOM): network and behavior dynamics between observed waves
 - **[nwergm](https://nwcommands.org/nwergm/)** --- Exponential random graph models (ERGM) for cross-sectional networks

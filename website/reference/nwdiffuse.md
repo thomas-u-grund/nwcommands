@@ -148,7 +148,7 @@ All subcommands store the scalars `r(n)` (nodes) where applicable. `exposure`: `
 
 Valente, T. W. 1995. *Network Models of the Diffusion of Innovations*. Cresskill, NJ: Hampton Press.
 
-Vega Yon, G. G., and T. W. Valente. 2021. netdiffuseR: Analysis of diffusion and contagion processes on networks. R package. browse "https://CRAN.R-project.org/package=netdiffuseR"
+Vega Yon, G. G., and T. W. Valente. 2021. netdiffuseR: Analysis of diffusion and contagion processes on networks. R package. [https://CRAN.R-project.org/package=netdiffuseR](https://CRAN.R-project.org/package=netdiffuseR)
 
 Granovetter, M. 1978. Threshold models of collective behavior. *American Journal of Sociology* 83: 1420-1443.
 

@@ -53,7 +53,7 @@ Node attributes are ordinary variables in the same dataset, one observation per 
 
 ## Tutorials
 
-Twenty-three worked tutorials, each with real Stata output, are at browse "https://nwcommands.org/tutorials/". They build on each other, but each one also stands alone.
+Twenty-three worked tutorials, each with real Stata output, are at [https://nwcommands.org/tutorials/](https://nwcommands.org/tutorials/). They build on each other, but each one also stands alone.
 
 - **Getting started**
 - **1** --- [Installation and setup](https://nwcommands.org/tutorials/01-installation-setup/)
