@@ -61,7 +61,7 @@ When two networks of the same size have *different* node names, there is nothing
 
 ## The variable _nwnode
 
-**Do not rename, delete or edit _nwnode.** If a `merge` needs the node names under another name, make a copy: `generate name = _nwnode`.
+**Do not rename, delete or edit \_nwnode.** If a `merge` needs the node names under another name, make a copy: `generate name = _nwnode`.
 
 Without `_nwnode`, nothing shows which node a row belongs to; see [nwattributes](nwattributes).
 

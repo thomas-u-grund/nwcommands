@@ -82,8 +82,8 @@ Frequency weights of Stata stop at 2,147,483,647: a directed network of more tha
 ## Stored results
 
 - **Scalars**
-- **r(EI_index)** --- E-I index
-- **r(EI_pvalue)** --- p-value of the E-I index from the QAP permutations (with `permutations()` > 1)
+- **r(EI\_index)** --- E-I index
+- **r(EI\_pvalue)** --- p-value of the E-I index from the QAP permutations (with `permutations()` > 1)
 
 - **Macros**
 - **r(netname1)** --- name of the first network (two networks)

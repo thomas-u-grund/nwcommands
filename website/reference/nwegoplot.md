@@ -20,7 +20,7 @@ gen:erate(xvar yvar) replace edgec:olor(...) nwplot_options]
 
 | | |
 |---|---|
-| `ego(node)` | the focal node: its name (as in **_nwnode**) or its number; required |
+| `ego(node)` | the focal node: its name (as in **\_nwnode**) or its number; required |
 | `hop(1\|2)` | `1` (default) draws ego and its alters; `2` adds the contacts of the alters on an outer circle |
 | `sort:by(varname)` | place alters with the same value of *varname* next to each other |
 | `gen:erate(xvar yvar)` | keep the coordinates in two new variables (missing outside the ego network) |
@@ -28,7 +28,7 @@ gen:erate(xvar yvar) replace edgec:olor(...) nwplot_options]
 | `edgec:olor(...)` | color the ties by another network, as in [nwplot](nwplot); replaces the default coloring of the ties |
 | `size(...)` | node size, as in [nwplot](nwplot); replaces the default, ego drawn twice as large as the alters |
 | `aspect:ratio(#)` | as in [nwplot](nwplot); by default the proportions of the coordinates, so that the circles stay round |
-| *nwplot_options* | any other option of [nwplot](nwplot), such as `label()`, `color()`, `symbol()`, `size()`, `scheme()`, `lineopt()`, `arrowfactor()` |
+| *nwplot\_options* | any other option of [nwplot](nwplot), such as `label()`, `color()`, `symbol()`, `size()`, `scheme()`, `lineopt()`, `arrowfactor()` |
 
 ## Description
 

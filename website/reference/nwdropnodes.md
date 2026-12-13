@@ -43,7 +43,7 @@ Drops nodes from a network. The nodes that are to be dropped can be either speci
 
 By default, the command overwrites the original network. This cannot be undone. Hence, it is recommended to specify option **name()**, which makes a new network instead and keeps the original network as it was.
 
-Drop the first three nodes of network *flomarriage* and save it as network *flomarriage_reduced*:
+Drop the first three nodes of network *flomarriage* and save it as network *flomarriage\_reduced*:
 
 ```stata
 . nwwebuse florentine, nwclear

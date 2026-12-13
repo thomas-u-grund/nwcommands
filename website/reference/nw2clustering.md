@@ -71,8 +71,8 @@ The 4-paths around each node are enumerated in compiled code and the closing 6-c
 ## Stored results
 
 - **Scalars**
-- **r(C_avg)** --- mean of the per-node clustering coefficients (the requested `level()` only)
-- **r(C_global)** --- network-level global clustering coefficient (ratio of total closed to total potential 4-paths)
+- **r(C\_avg)** --- mean of the per-node clustering coefficients (the requested `level()` only)
+- **r(C\_global)** --- network-level global clustering coefficient (ratio of total closed to total potential 4-paths)
 - **r(ra)** --- Robins-Alexander coefficient 4 C4 / L3 (only with `ra`)
 - **r(C4)** --- number of four-cycles (only with `ra`)
 - **r(L3)** --- number of paths of length three (only with `ra`)

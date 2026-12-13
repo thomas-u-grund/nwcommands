@@ -111,7 +111,7 @@ List the network adjacency matrix
 ```stata
 . nwsummarize gang nx2, mat
 ```
-For *glasgow1*, *glasgow2*, and *glasgow3*, change dyad values 1 to 99 and store the transformed networks in *new_glasgow1*, *new_glasgow2*, and *new_glasgow3*.
+For *glasgow1*, *glasgow2*, and *glasgow3*, change dyad values 1 to 99 and store the transformed networks in *new\_glasgow1*, *new\_glasgow2*, and *new\_glasgow3*.
 
 ```stata
 . nwwebuse glasgow, nwclear

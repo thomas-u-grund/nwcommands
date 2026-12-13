@@ -66,7 +66,7 @@ For all commands at network sizes of 1,000 to 100,000 nodes see the web page [Ho
 ## Stored results
 
 - **Scalars**
-- **r(ev_central)** --- Freeman's eigenvector centralization (igraph *centr_eigen*): the sum of the differences between the largest score and every score, scores scaled to a maximum of 1, divided by n - 2 (undirected) or n - 1 (directed)
+- **r(ev\_central)** --- Freeman's eigenvector centralization (igraph *centr\_eigen*): the sum of the differences between the largest score and every score, scores scaled to a maximum of 1, divided by n - 2 (undirected) or n - 1 (directed)
 
 <!-- try-it-first: begin -->
 ## Try it first

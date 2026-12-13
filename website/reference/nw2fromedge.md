@@ -37,7 +37,7 @@ nwfromedge_options
 
 `nw2fromedge` imports a two-mode network from a dataset in edgelist format. It is very similar to [nwfromedge](nwfromedge).
 
-The two id variables must name different nodes. When both are numeric and their ranges overlap, the ids in *level2* are shifted by the largest id in *level1*; when both are string variables and share a value, the prefixes **m1_** and **m2_** are added to the ids of *level1* and *level2*. Both changes apply to the node names of the network only; the id variables themselves are not changed.
+The two id variables must name different nodes. When both are numeric and their ranges overlap, the ids in *level2* are shifted by the largest id in *level1*; when both are string variables and share a value, the prefixes **m1\_** and **m2\_** are added to the ids of *level1* and *level2*. Both changes apply to the node names of the network only; the id variables themselves are not changed.
 
 A two-mode network consists of two sets of units (e. g. people and events) and relations connect the two sets, e. g. participation of people in social events. Some examples are:
 
@@ -80,9 +80,9 @@ The following command declares such data as two-mode network data:
 ```stata
 . nw2fromedge person institution, name(mynet)
 ```
-Besides setting the network, this also creates a new variable *_nwmode*, which has the value 1 for persons (Peter, Tim, Thomas, Michael, Mathilde) and value 2 for institutions (LiU, UdeM, Oxford, ETH, Groningen).
+Besides setting the network, this also creates a new variable *\_nwmode*, which has the value 1 for persons (Peter, Tim, Thomas, Michael, Mathilde) and value 2 for institutions (LiU, UdeM, Oxford, ETH, Groningen).
 
-[nwplot](nwplot) has no bipartite-specific logic of its own, so nodes are **not** colored by mode automatically; pass the *_nwmode* variable this command creates to `color()` (or `symbol()`) explicitly to tell the two node sets apart at a glance:
+[nwplot](nwplot) has no bipartite-specific logic of its own, so nodes are **not** colored by mode automatically; pass the *\_nwmode* variable this command creates to `color()` (or `symbol()`) explicitly to tell the two node sets apart at a glance:
 
 ```stata
 . nwplot mynet, color(_nwmode)

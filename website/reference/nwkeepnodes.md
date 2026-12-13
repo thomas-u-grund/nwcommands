@@ -53,7 +53,7 @@ By default, the command overwrites the original network. This cannot be undone. 
 
 The command mirrors [nwdropnodes](nwdropnodes).
 
-Keep the first seven nodes of network *flomarriage* and save it as network *flomarriage_reduced*:
+Keep the first seven nodes of network *flomarriage* and save it as network *flomarriage\_reduced*:
 
 ```stata
 . nwwebuse florentine, nwclear

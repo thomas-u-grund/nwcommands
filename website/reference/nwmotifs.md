@@ -39,7 +39,7 @@ posn:orm(type)]
 | `name(string)` | Name for the graph created by `plot`; default = **motifs** |
 | `sav:ing(filename)` | Save the graph to a `.gph` file; an existing file is replaced |
 | `exp:ort(filename[, options])` | Write the graph with `graph export`; the file extension sets the format |
-| *twoway_options* | Other options of `twoway`, applied last; without `plot`, `saving()`, `export()` and these options give an error |
+| *twoway\_options* | Other options of `twoway`, applied last; without `plot`, `saving()`, `export()` and these options give an error |
 | `onemode` | Two-mode network: the 4-node census of the bipartite graph read as a one-mode graph, instead of the bipartite motifs (the default) |
 | `six:node` | Two-mode network: count the motifs of six nodes too (44 motifs and 148 node positions instead of 17 and 46) |
 | `gen:erate(stub)` | Two-mode network: store the node position counts in the variables *stub*1, *stub*2, ... |
@@ -123,8 +123,8 @@ For a two-mode network (without `onemode`) the results are instead:
 **Scalars**
 
 - **r(sixnode)** 1 if motifs of six nodes were counted, 0 otherwise
-- **r(n_mode1)** number of nodes in mode 1
-- **r(n_mode2)** number of nodes in mode 2
+- **r(n\_mode1)** number of nodes in mode 1
+- **r(n\_mode2)** number of nodes in mode 2
 
 **Macros**
 

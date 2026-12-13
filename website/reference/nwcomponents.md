@@ -74,7 +74,7 @@ This shows that there are two components in the Florentine marriage network. All
 
 ## Limits
 
-The components are found from the stored ties. A network with more than 1,000 components (any sparse network of a few thousand nodes) has its component sizes counted in Mata; the table is not printed above 1,000 components, and **r(comp_sizeid)** holds the sizes ordered by size and then by component number.
+The components are found from the stored ties. A network with more than 1,000 components (any sparse network of a few thousand nodes) has its component sizes counted in Mata; the table is not printed above 1,000 components, and **r(comp\_sizeid)** holds the sizes ordered by size and then by component number.
 
 ## See also
 
@@ -86,12 +86,12 @@ The components are found from the stored ties. A network with more than 1,000 co
 - **r(components)** --- number of components
 
 - **Macros**
-- **r(n_cutpoints)** --- number of articulation points (with `cutpoints()`)
+- **r(n\_cutpoints)** --- number of articulation points (with `cutpoints()`)
 - **r(biconnected)** --- number of biconnected components (with `cutpoints()`)
 - **r(connected)** --- **strong** (directed network, default), **weak** (directed network with `weak`) or **undirected**
 
 - **Matrices**
-- **r(comp_sizeid)** --- distribution over components: one row per component with the columns size, compid (component id) and share
+- **r(comp\_sizeid)** --- distribution over components: one row per component with the columns size, compid (component id) and share
 
 <!-- try-it-first: begin -->
 ## Try it first

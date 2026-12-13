@@ -62,19 +62,19 @@ When there is more than one shortest path from node *k* to node *l*, the between
 
 Formally, betweenness centrality of node *i* on graph *g* is defined as:
 
-*Between_i(g) = sum ( sigma_st(i) / sigma_st )*
+*Between\_i(g) = sum ( sigma\_st(i) / sigma\_st )*
 
-where, *sigma_st* is the total number of shortest paths from node *s* to node *t* and *sigma_st(i)* is the number of those paths that pass through node *i*.
+where, *sigma\_st* is the total number of shortest paths from node *s* to node *t* and *sigma\_st(i)* is the number of those paths that pass through node *i*.
 
 For the standardized betweenness centrality:
 
-Directed network: *Between_i_std(g) = Between_i(g) / ((N-1)*(N-2))*
+Directed network: *Between\_i\_std(g) = Between\_i(g) / ((N-1)\*(N-2))*
 
-Undirected network: *Between_i_std(g) = Between_i(g) / ((N-1)*(N-2)/2)*
+Undirected network: *Between\_i\_std(g) = Between\_i(g) / ((N-1)\*(N-2)/2)*
 
-The stored result **r(bw_central)** is Freeman's betweenness centralization, computed from the raw scores whether or not `standardize` is given: sum(max - Between_i) / ((N-1)^2*(N-2)) for a directed network (raw scores count ordered pairs) and sum(max - Between_i) / ((N-1)^2*(N-2)/2) for an undirected network (raw scores count unordered pairs). It equals 1 for a star and agrees with R's sna::centralization(, betweenness). With `sym` the network is symmetrized first, so the undirected formula applies.
+The stored result **r(bw\_central)** is Freeman's betweenness centralization, computed from the raw scores whether or not `standardize` is given: sum(max - Between_i) / ((N-1)^2*(N-2)) for a directed network (raw scores count ordered pairs) and sum(max - Between_i) / ((N-1)^2*(N-2)/2) for an undirected network (raw scores count unordered pairs). It equals 1 for a star and agrees with R's sna::centralization(, betweenness). With `sym` the network is symmetrized first, so the undirected formula applies.
 
-`generate()` is required and names the Stata variable to hold the result (pass `replace` to allow overwriting an existing variable of that name). When betweenness centrality is calculated for more than one network at the same time (e.g. **nwbetween glasgow1 glasgow2, generate(bw)**), the command generates one variable per network, named *varname_netname* (e.g. *bw_glasgow1*, *bw_glasgow2*).
+`generate()` is required and names the Stata variable to hold the result (pass `replace` to allow overwriting an existing variable of that name). When betweenness centrality is calculated for more than one network at the same time (e.g. **nwbetween glasgow1 glasgow2, generate(bw)**), the command generates one variable per network, named *varname\_netname* (e.g. *bw\_glasgow1*, *bw\_glasgow2*).
 
 ## Stress and load centrality
 
@@ -111,7 +111,7 @@ Betweenness needs one shortest-path search from every node, so the time grows wi
 ## Stored results
 
 - **Scalars**
-- **r(bw_central)** --- Freeman's betweenness centralization (of the last network in a [netlist](netlist))
+- **r(bw\_central)** --- Freeman's betweenness centralization (of the last network in a [netlist](netlist))
 
 ## References
 

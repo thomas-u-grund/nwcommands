@@ -47,7 +47,7 @@ silent]
 
 `nwnclan` works by first enumerating every maximal n-clique (the same computation [nwnclique](nwnclique) itself performs) and then keeping only the ones whose own induced subgraph - built from the *original* network, restricted to just that n-clique's members - has every pair of members within `n(int)` steps of *each other, using only ties between members*. This matches the standard treatment of n-clans in the literature: a maximal n-clique that fails this check is simply not reported as a clan at all, rather than being replaced with some smaller, clan-qualifying subset of itself - a genuine, deliberate limitation of the concept, not a shortcut taken here. Every n-clan is therefore also an n-clique, but not every n-clique is an n-clan; on a network with no "shortcut" structure (e.g. a network where every node's shortest paths to everyone else already stay within whatever locally-dense region it belongs to) the two coincide exactly.
 
-Like n-cliques, n-clans genuinely overlap, so `nwnclan` follows [nwnclique](nwnclique)'s own output shape: a single per-node "largest maximal n-clan membership size" summary variable (`gen:erate(newvarname)`, required), plus the complete overlapping structure in **r(nclan_matrix)** and **r(nclans)**. `minsize(int)` defaults to 3, matching [nwclique](nwclique) / [nwnclique](nwnclique).
+Like n-cliques, n-clans genuinely overlap, so `nwnclan` follows [nwnclique](nwnclique)'s own output shape: a single per-node "largest maximal n-clan membership size" summary variable (`gen:erate(newvarname)`, required), plus the complete overlapping structure in **r(nclan\_matrix)** and **r(nclans)**. `minsize(int)` defaults to 3, matching [nwclique](nwclique) / [nwnclique](nwnclique).
 
 ## Network types
 
@@ -76,8 +76,8 @@ For all commands at network sizes of 1,000 to 100,000 nodes see the web page [Ho
 - **r(maxsize)** --- size of the largest set (with `countonly` or `nomatrix`)
 
 - **Matrices**
-- **r(size_table)** --- (with `countonly` or `nomatrix`) sizes and the number of sets of each size
-- **r(nclan_matrix)** --- n-clans-by-nodes 0/1 membership matrix, one row per maximal n-clan (not with `countonly` or `nomatrix`)
+- **r(size\_table)** --- (with `countonly` or `nomatrix`) sizes and the number of sets of each size
+- **r(nclan\_matrix)** --- n-clans-by-nodes 0/1 membership matrix, one row per maximal n-clan (not with `countonly` or `nomatrix`)
 
 ## References
 

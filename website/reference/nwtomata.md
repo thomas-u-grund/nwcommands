@@ -65,7 +65,7 @@ The command works the same for every network type (see [nwnetworktypes](nwnetwor
 
 - **Macros**
 - **r(netname)** --- name of the network
-- **r(adj_copy)** --- name of the new Mata matrix
+- **r(adj\_copy)** --- name of the new Mata matrix
 - **r(adj)** --- Mata expression for the network's own matrix (see [nwtomatafast](nwtomatafast))
 - **r(netobj)** --- name of the Mata network object
 

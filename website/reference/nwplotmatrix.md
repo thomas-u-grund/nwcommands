@@ -68,7 +68,7 @@ One can also overwrite the colors used for the plot:
 ```stata
 . nwplotmatrix flomarriage, scheme(s1mono) colorpalette(black) background(yellow) lcolor(red)
 ```
-The command also allows to display the tie values inside the patches. The look and feel of these values is controlled with ** tievalueopt()**.
+The command also allows to display the tie values inside the patches. The look and feel of these values is controlled with  **tievalueopt()**.
 
 ```stata
 . nwplotmatrix flomarriage, tievalue

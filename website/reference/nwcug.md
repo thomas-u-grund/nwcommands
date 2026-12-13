@@ -46,7 +46,7 @@ twoway_options]
 | `name(string)` | Name for the graph created by `plot`; default = **cug** |
 | `sav:ing(filename)` | Save the graph to a `.gph` file; an existing file is replaced |
 | `exp:ort(filename[, options])` | Write the graph with `graph export`; the file extension sets the format |
-| *twoway_options* | Other options of `twoway`, applied last; without `plot`, `saving()`, `export()` and these options give an error |
+| *twoway\_options* | Other options of `twoway`, applied last; without `plot`, `saving()`, `export()` and these options give an error |
 
 ## Description
 
@@ -108,10 +108,10 @@ Every draw of the null distribution is a new random network ([nwrandom](nwrandom
 - **Scalars**
 - **r(obs)** --- observed statistic
 - **r(reps)** --- number of random draws
-- **r(mean_null)** --- mean of the statistic across random draws
-- **r(sd_null)** --- standard deviation of the statistic across random draws
-- **r(p_greater)** --- (1 + number of random draws >= observed)/(draws + 1) (upper-tail p-value, never 0)
-- **r(p_less)** --- (1 + number of random draws <= observed)/(draws + 1) (lower-tail p-value, never 0)
+- **r(mean\_null)** --- mean of the statistic across random draws
+- **r(sd\_null)** --- standard deviation of the statistic across random draws
+- **r(p\_greater)** --- (1 + number of random draws >= observed)/(draws + 1) (upper-tail p-value, never 0)
+- **r(p\_less)** --- (1 + number of random draws <= observed)/(draws + 1) (lower-tail p-value, never 0)
 - **r(p)** --- two-sided p-value (2 * min(p_greater, p_less), capped at 1)
 
 ## References

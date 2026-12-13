@@ -40,11 +40,11 @@ Symmetrizes a network and changes the meta-information of a network, i.e. it tra
 
 By default, an undirected tie is formed when there is either a tie from node *i* to node *j* or a tie from node *j* to node *i*; **mode(max)**.
 
-*M_ij = max( M_ij, M_ji )*
+*M\_ij = max( M\_ij, M\_ji )*
 
 Alternatively, with **mode(min)** an undirected tie is only formed when there are both ties from node *i* to node *j* and a tie from node *j* to node *i*.
 
-*M_ij = min( M_ij, M_ji )*
+*M\_ij = min( M\_ij, M\_ji )*
 
 When not specified otherwise, the network [netname](netname) is replaced with the symmetrized network (equivalently, `replace` can be given explicitly to state this). In case `name()` is specified, the symmetrized network is saved as a new network under that name and the original network is left untouched.
 
@@ -86,7 +86,7 @@ This example only checks for symmetry, but does not change anything. Notice that
 With option `check`, `nwsym` stores the following in **r()**:
 
 - **Macros**
-- **r(is_symmetric)** --- "true" or "false"
+- **r(is\_symmetric)** --- "true" or "false"
 - **r(name)** --- name of the network
 
 ## Also see

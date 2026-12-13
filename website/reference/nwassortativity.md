@@ -48,13 +48,13 @@ A network with fewer than 2 ties, or one where the attribute (degree, by default
 
 ## Text attributes
 
-A numeric attribute is treated as a quantity and gets the correlation described above. A text (string) attribute, such as the name of an office, names categories. It can be used as it is: the command codes it internally and adds no variable to the data. It then computes Newman's (2003) coefficient for categories, (*sum_i e_ii - sum_i a_i b_i*) / (1 - *sum_i a_i b_i*), where *e_ij* is the share of the ties from category *i* to category *j*, and *a* and *b* are the row and column sums of *e* (as `igraph::assortativity_nominal`). It is 1 when every tie stays within a category, about 0 when ties ignore the categories, and does not depend on the names or the order of the categories. With `weighted`, *e_ij* is the share of the tie values.
+A numeric attribute is treated as a quantity and gets the correlation described above. A text (string) attribute, such as the name of an office, names categories. It can be used as it is: the command codes it internally and adds no variable to the data. It then computes Newman's (2003) coefficient for categories, (*sum\_i e\_ii - sum\_i a\_i b\_i*) / (1 - *sum\_i a\_i b\_i*), where *e\_ij* is the share of the ties from category *i* to category *j*, and *a* and *b* are the row and column sums of *e* (as `igraph::assortativity_nominal`). It is 1 when every tie stays within a category, about 0 when ties ignore the categories, and does not depend on the names or the order of the categories. With `weighted`, *e\_ij* is the share of the tie values.
 
 Categories stored as numbers (1, 2, 3), with or without value labels, count as quantities. With three or more categories the correlation then depends on their numbering; `decode` a labeled variable to get the coefficient for categories.
 
 ## Missing values
 
-Ties with a node whose attribute is missing (or empty) are left out of the coefficient, for numeric and text attributes alike. **r(ties)** is the number of ties of the network, **r(ties_omitted)** how many of them were left out, and a note says so.
+Ties with a node whose attribute is missing (or empty) are left out of the coefficient, for numeric and text attributes alike. **r(ties)** is the number of ties of the network, **r(ties\_omitted)** how many of them were left out, and a note says so.
 
 ## Network types
 
@@ -75,7 +75,7 @@ Ties with a node whose attribute is missing (or empty) are left out of the coeff
 
 - **Scalars**
 - **r(assortativity)** --- the coefficient itself, in *[-1,1]*
-- **r(ties_omitted)** --- ties left out because the attribute of a node is missing
+- **r(ties\_omitted)** --- ties left out because the attribute of a node is missing
 - **r(ties)** --- number of ties the coefficient was computed over (arcs of a directed network, unordered pairs of an undirected or symmetrized network)
 
 - **Macros**

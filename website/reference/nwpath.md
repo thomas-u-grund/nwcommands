@@ -45,7 +45,7 @@ alpha(real)]
 
 ` nwpath` calculates the shortest paths between node *ego* and node *alter*, i.e. ways how the nodes are connected with each other. When *ego* and *alter* are the same node, the path is the node itself, of length 0 (as in igraph).
 
-With option `name(newnetname)` the command produces one new network for each valid path that is found. For example, if three paths are found between nodes *ego* and *alter*, the networks *newnetnamestub_1, newnetnamestub_2, newnetnamestub_3* are produced. On an undirected network each tie of a path network is undirected (stored in both directions).
+With option `name(newnetname)` the command produces one new network for each valid path that is found. For example, if three paths are found between nodes *ego* and *alter*, the networks *newnetnamestub\_1, newnetnamestub\_2, newnetnamestub\_3* are produced. On an undirected network each tie of a path network is undirected (stored in both directions).
 
 Errors: a node that does not exist, or an id out of range, stops the command with **r(485)**; a path network that already exists without `replace` with **r(483)**; a missing or invalid option with **r(198)** (see [nwerrorcodes](nwerrorcodes)).
 
@@ -67,7 +67,7 @@ It can be a good idea to save the paths between two nodes by specifying `name(ne
 . nwwebuse florentine, nwclear
 . nwpath flobusiness, ego(medici) alter(peruzzi) name(medici_peruzzi)
 ```
-There is exactly one shortest path between *medici* and *peruzzi*, so a single network, *medici_peruzzi_1*, is generated (`name()` is a stub - one network per shortest path found, numbered *_1*, *_2*, ... - so a pair of nodes with multiple shortest paths would instead produce *medici_peruzzi_1*, *medici_peruzzi_2*, and so on). One can now use this new network to represent the edgecolor when plotting the original network.
+There is exactly one shortest path between *medici* and *peruzzi*, so a single network, *medici\_peruzzi\_1*, is generated (`name()` is a stub - one network per shortest path found, numbered *\_1*, *\_2*, ... - so a pair of nodes with multiple shortest paths would instead produce *medici\_peruzzi\_1*, *medici\_peruzzi\_2*, and so on). One can now use this new network to represent the edgecolor when plotting the original network.
 
 ```stata
 . nwplot flobusiness, edgecolor(medici_peruzzi_1) scheme(s2network)
@@ -103,14 +103,14 @@ The paths are enumerated from the stored ties and `name()` writes each path as a
 
 - **Scalars**
 - **r(paths)** --- number of shortest paths found (0 if *ego* and *alter* are not connected)
-- **r(path_length)** --- length of the shortest path (-1 if not connected)
-- **r(path_shortest)** --- same as **r(path_length)**; this command currently only ever finds shortest paths, there is no **length()** option to select a longer one
-- **r(path_cost)** --- cost of the path on a valued network (sum of 1/value^alpha)
+- **r(path\_length)** --- length of the shortest path (-1 if not connected)
+- **r(path\_shortest)** --- same as **r(path\_length)**; this command currently only ever finds shortest paths, there is no **length()** option to select a longer one
+- **r(path\_cost)** --- cost of the path on a valued network (sum of 1/value^alpha)
 - **r(ego)** --- nodeid of ego
 - **r(alter)** --- nodeid of alter
 
 - **Matrices**
-- **r(paths_matrix)** --- one row per path found, node ids along the path; only set when **r(paths)** > 0
+- **r(paths\_matrix)** --- one row per path found, node ids along the path; only set when **r(paths)** > 0
 
 <!-- try-it-first: begin -->
 ## Try it first

@@ -60,6 +60,28 @@ def link_or_code(target, label):
     return f"`{label}`"
 
 
+def _emph(text, mark):
+    """Markdown emphasis: spaces go outside the marks (else they print), and * or _ inside are escaped."""
+    core = text.strip()
+    if not core:
+        return text
+    lead = text[: len(text) - len(text.lstrip())]
+    tail = text[len(text.rstrip()):]
+    if "`" not in core and "](" not in core:
+        core = re.sub(r"(?<!\\)([*_])", r"\\\1", core)
+    return f"{lead}{mark}{core}{mark}{tail}"
+
+
+def _p2col_row(s):
+    """{p2col :first}second{p_end} outside a recognised table: "first: second"."""
+    m = re.match(r"\s*\{p2col\s*:", s)
+    if not m:
+        return s
+    first, end = read_balanced(s, s.index("{"))
+    first = first.split(":", 1)[1]
+    return f"{first}: {s[end:]}"
+
+
 def _specific_inline(s: str) -> str:
     s = DROP_TAGS.sub("", s)
     s = re.sub(r"\{break\}", "<br>", s)
@@ -83,8 +105,8 @@ def _specific_inline(s: str) -> str:
     s = re.sub(r"\{cmdab:\s*([^{}]*)\}", r"`\1`", s)
     s = re.sub(r"\{cmd:([^{}]*)\}", r"`\1`", s)
     s = re.sub(r"\{err:([^{}]*)\}", r"**\1**", s)
-    s = re.sub(r"\{bf:([^{}]*)\}", r"**\1**", s)
-    s = re.sub(r"\{it:([^{}]*)\}", r"*\1*", s)
+    s = re.sub(r"\{bf:([^{}]*)\}", lambda m: _emph(m.group(1), "**"), s)
+    s = re.sub(r"\{it:([^{}]*)\}", lambda m: _emph(m.group(1), "*"), s)
     s = re.sub(r"\{center:([^{}]*)\}", r"\1", s)
     s = re.sub(r"\{ralign\s+\d+:([^{}]*)\}", r"\1", s)
     s = re.sub(r"\{opth?\s+([^{}]*)\}", r"`\1`", s)
@@ -147,7 +169,7 @@ def _converge(s: str, specific_fn, rounds=8) -> str:
 
 
 def inline(s: str) -> str:
-    return _converge(s, _specific_inline)
+    return _converge(_p2col_row(s), _specific_inline)
 
 
 def plain(s: str) -> str:

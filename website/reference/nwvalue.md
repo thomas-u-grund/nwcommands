@@ -50,10 +50,10 @@ The value of one cell of a network held as stored ties is read from the sparse i
 
 - **Scalars**
 - **r(value)** --- value of the tie from ego to alter
-- **r(ego_id)** --- position of ego in the network
-- **r(alter_id)** --- position of alter in the network
-- **r(ego_valid)** --- 1 if ego exists (with `ego()` and `alter()`)
-- **r(alter_valid)** --- 1 if alter exists (with `ego()` and `alter()`)
+- **r(ego\_id)** --- position of ego in the network
+- **r(alter\_id)** --- position of alter in the network
+- **r(ego\_valid)** --- 1 if ego exists (with `ego()` and `alter()`)
+- **r(alter\_valid)** --- 1 if alter exists (with `ego()` and `alter()`)
 
 - **Macros**
 - **r(ego)** --- name of ego

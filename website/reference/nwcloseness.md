@@ -58,25 +58,25 @@ Calculates the closeness centrality (and farness and nearness score) for each no
 
 The closeness centrality for node *i* is defined in the following way:
 
-- *farness_i = sum(dist_ik), over all k*
+- *farness\_i = sum(dist\_ik), over all k*
 
-- *nearness_i = 1 / farness_i*
+- *nearness\_i = 1 / farness\_i*
 
-- *closeness_i = nearness_i * (nodes - 1)*
+- *closeness\_i = nearness\_i \* (nodes - 1)*
 
-with: *dist_ik* being the length of the shortest path from node *i* to node *k* (see [nwgeodesic](nwgeodesic))
+with: *dist\_ik* being the length of the shortest path from node *i* to node *k* (see [nwgeodesic](nwgeodesic))
 
-Closeness as defined above ((nodes - 1) / farness) is only defined for a connected network. When the network is unconnected (or, for a directed network, not strongly connected) the command prints a warning and, as in R's igraph, takes the sum of the distances over the nodes that *i* can reach and divides the *number of those nodes* by it: *closeness_i = reach_i / farness_i*. This equals the formula above for a connected network and never exceeds 1. Farness and nearness are the plain sum of finite distances and its inverse. A node that reaches no other node gets a missing closeness. Option **legacy** returns (nodes - 1) / farness, which can exceed 1 on an unconnected network. Scores based on all (nodes - 1) other nodes can also be obtained when option **unconnected()** is specified. Any integer value can be choosen; **unconnected(max)** assigns non-existent paths a length based on the longest shortest path length observed in the network (plus one) (see [nwgeodesic](nwgeodesic)).
+Closeness as defined above ((nodes - 1) / farness) is only defined for a connected network. When the network is unconnected (or, for a directed network, not strongly connected) the command prints a warning and, as in R's igraph, takes the sum of the distances over the nodes that *i* can reach and divides the *number of those nodes* by it: *closeness\_i = reach\_i / farness\_i*. This equals the formula above for a connected network and never exceeds 1. Farness and nearness are the plain sum of finite distances and its inverse. A node that reaches no other node gets a missing closeness. Option **legacy** returns (nodes - 1) / farness, which can exceed 1 on an unconnected network. Scores based on all (nodes - 1) other nodes can also be obtained when option **unconnected()** is specified. Any integer value can be choosen; **unconnected(max)** assigns non-existent paths a length based on the longest shortest path length observed in the network (plus one) (see [nwgeodesic](nwgeodesic)).
 
-`generate()` is required and must always give exactly 3 names (*var1 var2 var3*, for closeness, farness and nearness respectively). Existing Stata variables *var1, var2, var3* require option **replace** to be overwritten. In case, closeness centrality is calculated for *z* networks at the same time (e.g. ** nwcloseness glasgow1 glasgow2, generate(clo far near)**), the command appends the number of the network to each name: *var11, var21, var31* for the first network, *var12, var22, var32* for the second, and so on (e.g. *clo1, far1, near1, clo2, far2, near2*).
+`generate()` is required and must always give exactly 3 names (*var1 var2 var3*, for closeness, farness and nearness respectively). Existing Stata variables *var1, var2, var3* require option **replace** to be overwritten. In case, closeness centrality is calculated for *z* networks at the same time (e.g.  **nwcloseness glasgow1 glasgow2, generate(clo far near)**), the command appends the number of the network to each name: *var11, var21, var31* for the first network, *var12, var22, var32* for the second, and so on (e.g. *clo1, far1, near1, clo2, far2, near2*).
 
 ## Harmonic centrality
 
 Option `harmonic` replaces closeness, farness and nearness by one score, the harmonic centrality of Marchiori and Latora (2000) and Boldi and Vigna (2014):
 
-- *harmonic_i = sum(1 / dist_ik), over all k other than i*
+- *harmonic\_i = sum(1 / dist\_ik), over all k other than i*
 
-with 1 / infinity = 0 for a node that *i* cannot reach, so that the score is defined on a network that is not connected, where closeness needs a rule for the missing paths. The numbers equal `igraph::harmonic_centrality`. `standardize` divides by the number of nodes minus 1 (*normalized = TRUE*); a directed network follows the direction of the ties, `reverse` turns them around (igraph *mode = "in"*) and `sym` symmetrizes first. On a valued network the distance of a step is 1 / value^alpha, with `alpha(#)` as for closeness (the only *geodesic_option* that `harmonic` takes; `binary` counts steps); this equals igraph with the weights 1 / value^alpha. A node without ties scores 0. `generate()` takes one name; for *z* networks the number of the network is appended as for closeness. The options `twomode`, `onemode`, `legacy` and `unconnected()` do not apply, and a two-mode network is refused with error 6088 (project it with [nw2project](nw2project) first). The search runs from every node in the native plugin when the platform has it (10,000 nodes with 10 ties per node take about 3 seconds); otherwise in Mata (about 5 million tie visits per second). A valued network uses a plain distance scan in Mata and is refused above 5,000 nodes unless `force` or `binary` is given.
+with 1 / infinity = 0 for a node that *i* cannot reach, so that the score is defined on a network that is not connected, where closeness needs a rule for the missing paths. The numbers equal `igraph::harmonic_centrality`. `standardize` divides by the number of nodes minus 1 (*normalized = TRUE*); a directed network follows the direction of the ties, `reverse` turns them around (igraph *mode = "in"*) and `sym` symmetrizes first. On a valued network the distance of a step is 1 / value^alpha, with `alpha(#)` as for closeness (the only *geodesic\_option* that `harmonic` takes; `binary` counts steps); this equals igraph with the weights 1 / value^alpha. A node without ties scores 0. `generate()` takes one name; for *z* networks the number of the network is appended as for closeness. The options `twomode`, `onemode`, `legacy` and `unconnected()` do not apply, and a two-mode network is refused with error 6088 (project it with [nw2project](nw2project) first). The search runs from every node in the native plugin when the platform has it (10,000 nodes with 10 ties per node take about 3 seconds); otherwise in Mata (about 5 million tie visits per second). A valued network uses a plain distance scan in Mata and is refused above 5,000 nodes unless `force` or `binary` is given.
 
 ## Valued networks of any size
 
@@ -88,7 +88,7 @@ On a valued network the distances are least-cost distances (cost 1/w^alpha, `alp
 
 ## Limits
 
-Without *geodesic_options* the sums of the distances come from one breadth-first search per node over the stored ties in the plugin (no matrix of distances); a platform whose plugin lacks this kernel, or any *geodesic_options* (`alpha()`, `unconnected()`, ...), takes the route over the matrix of [nwgeodesic](nwgeodesic), which needs much more memory. Without *geodesic_options* the time grows with the number of nodes times the number of ties.
+Without *geodesic\_options* the sums of the distances come from one breadth-first search per node over the stored ties in the plugin (no matrix of distances); a platform whose plugin lacks this kernel, or any *geodesic\_options* (`alpha()`, `unconnected()`, ...), takes the route over the matrix of [nwgeodesic](nwgeodesic), which needs much more memory. Without *geodesic\_options* the time grows with the number of nodes times the number of ties.
 
 A network of 100,000 nodes with 10 ties per node needs about 0.6 GB. When the estimated time is more than 2 minutes (about 63,000 nodes with 10 ties per node) the command stops at once with r(484) and a message; option `force` runs it anyway.
 
@@ -104,7 +104,7 @@ A network of 100,000 nodes with 10 ties per node needs about 0.6 GB. When the es
 ## Stored results
 
 - **Scalars**
-- **r(cl_central)** --- Freeman's closeness centralization (igraph *centr_clo*): the sum of the differences between the largest closeness and every closeness, divided by its largest possible value; stored for the closeness (not `harmonic`, `legacy`, `cutoff()`, `twomode`, not for tie values) of the last network in a [netlist](netlist)
+- **r(cl\_central)** --- Freeman's closeness centralization (igraph *centr\_clo*): the sum of the differences between the largest closeness and every closeness, divided by its largest possible value; stored for the closeness (not `harmonic`, `legacy`, `cutoff()`, `twomode`, not for tie values) of the last network in a [netlist](netlist)
 
 <!-- try-it-first: begin -->
 ## Try it first

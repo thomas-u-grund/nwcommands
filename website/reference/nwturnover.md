@@ -73,10 +73,10 @@ The ties kept, formed and dissolved are counted from the lists of ties of the tw
 - **r(persistence)** --- stable / (stable + dissolved); missing if *net1* has no ties
 - **With `formation`**
 - **r(absent)** --- number of pairs without a tie in *net1*
-- **r(formed_recip)** --- share of formed ties that return a tie (directed networks)
-- **r(absent_recip)** --- the same share among the pairs without a tie (directed networks)
-- **r(formed_closure)** --- share of formed ties that close a two-path
-- **r(absent_closure)** --- the same share among the pairs without a tie
+- **r(formed\_recip)** --- share of formed ties that return a tie (directed networks)
+- **r(absent\_recip)** --- the same share among the pairs without a tie (directed networks)
+- **r(formed\_closure)** --- share of formed ties that close a two-path
+- **r(absent\_closure)** --- the same share among the pairs without a tie
 
 ## References
 

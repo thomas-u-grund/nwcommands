@@ -25,7 +25,7 @@ silent]
 
 | | |
 |---|---|
-| `gen:erate`(*stub*) | **Required.** Stub of the two new variables: *stub***_hub** (hub score) and *stub***_aut** (authority score) |
+| `gen:erate`(*stub*) | **Required.** Stub of the two new variables: *stub***\_hub** (hub score) and *stub***\_aut** (authority score) |
 | `bin:ary` | ignore the tie values of a valued network: every tie that is not 0 counts as 1 |
 | `maxone` | scale each set of scores so that its largest score is 1 (the default is unit length) |
 | `replace` | replace existing variables |

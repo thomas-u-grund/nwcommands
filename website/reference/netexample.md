@@ -48,11 +48,11 @@ The datasets listed are in [Stata network file-format](nwsave) and hosted on the
 
 ## Czech school classes (czech)
 
-**Networks:** *class1_w1*, *class1_w2*, *class2_w1*, ... *class12_w2* (24 networks)
+**Networks:** *class1\_w1*, *class1\_w2*, *class2\_w1*, ... *class12\_w2* (24 networks)
 
 Friendship in 12 Grade 6 classrooms of six lower-secondary schools in South Moravia, Czech Republic, at the start (*w1*) and the end (*w2*) of the school year 2021/22: 276 pupils, 20 to 26 per classroom. Each pupil wrote down the names of the classmates he or she was friends with, as many as he or she wanted. The networks are directed. Pupils who did not answer a wave have missing outgoing ties in it (47 of the 552 questionnaires). A node is named *s* followed by the student ID of the source (*s0101* is pupil 01 of classroom 1), so names differ between classrooms. Six classrooms took part in a program on classroom talk and six were controls.
 
-The attributes of the 276 pupils are in the plain data set `czech_pupils`: *_nwnode*, *class*, *pupil* (number within the classroom, in the order of the networks' nodes), *studentid*, *female*, *experimental*, *esec* and *hisei* (parents' occupation), *talk1* and *talk2* (seconds of whole-classroom talk per lesson), *lit1* and *lit2* (reading literacy at the two waves), *need_success* and *avoid_failure* (motivation, 1 to 5) and *nact* (the logarithm of the number of pupils in the classroom). Literacy and parents' occupation have missing values. When you fit `nwsaom` to these networks, declare the missing ties with its option `missnet()`.
+The attributes of the 276 pupils are in the plain data set `czech_pupils`: *\_nwnode*, *class*, *pupil* (number within the classroom, in the order of the networks' nodes), *studentid*, *female*, *experimental*, *esec* and *hisei* (parents' occupation), *talk1* and *talk2* (seconds of whole-classroom talk per lesson), *lit1* and *lit2* (reading literacy at the two waves), *need\_success* and *avoid\_failure* (motivation, 1 to 5) and *nact* (the logarithm of the number of pupils in the classroom). Literacy and parents' occupation have missing values. When you fit `nwsaom` to these networks, declare the missing ties with its option `missnet()`.
 
 Each network has the pupils of its own classroom as nodes. Stack them with [nwstack](nwstack) for a joint model of several groups (`nwsaom`, option `groups()`) and merge the pupils' attributes by classroom and number:
 
@@ -126,11 +126,11 @@ Goele Bossaert and Nadine Meidert (2013). 'We are only as strong as we are unite
 
 ## Kapferer tailor shop data
 
-**Networks:** *kapferer_t1* (39 nodes), *kapferer_t2* (43 nodes) - both undirected
+**Networks:** *kapferer\_t1* (39 nodes), *kapferer\_t2* (43 nodes) - both undirected
 
 **Vertex attributes:** none
 
-Bruce Kapferer's 1972 study of sociation among workers at a Zambian tailor shop, observed at two time points around a labor dispute (an unsuccessful attempt to unionize) - *kapferer_t1* is the "before" network, *kapferer_t2* the "after" one. The two networks do NOT share a common node set (workers left and joined the shop between observations, a real and deliberate feature of the original study, not a data-quality issue) - they are two independent networks, not a two-wave panel on the same actors the way [s50](netexample) / [klas12b](netexample) are.
+Bruce Kapferer's 1972 study of sociation among workers at a Zambian tailor shop, observed at two time points around a labor dispute (an unsuccessful attempt to unionize) - *kapferer\_t1* is the "before" network, *kapferer\_t2* the "after" one. The two networks do NOT share a common node set (workers left and joined the shop between observations, a real and deliberate feature of the original study, not a data-quality issue) - they are two independent networks, not a two-wave panel on the same actors the way [s50](netexample) / [klas12b](netexample) are.
 
 **Reference**
 
@@ -142,7 +142,7 @@ Distributed with R's own `ergm` package as `data(kapferer)` (part of the Statnet
 
 `nwwebuse klas12b` downloads the data set *knecht* from David Schoch's [networkdata collection](nwnetworkdata) ([github.com/schochastics/networkdata](https://github.com/schochastics/networkdata)) and gives the networks and variables the names used here. nwcommands does not ship these data, and we know of no licence for them: check the source and cite it before you pass them on.
 
-**Networks:** *klas12b_wave1, klas12b_wave2, klas12b_wave3, klas12b_wave4* (directed)
+**Networks:** *klas12b\_wave1, klas12b\_wave2, klas12b\_wave3, klas12b\_wave4* (directed)
 
 **Vertex attributes:** *delinq4, alcohol4, sex, age, ethnicity, religion*. With `nwappend`, the variables keep the names of the source (*deli, alcohol, gender, age, ethnic, religion*).
 
@@ -170,7 +170,7 @@ Steglich, Christian, and Knecht, Andrea (2009), Die statistische Analyse dynamis
 
 ## s50 data
 
-**Networks:** *s50_w1, s50_w2, s50_w3* (directed - friendship nominations among the same 50 girls at three time points)
+**Networks:** *s50\_w1, s50\_w2, s50\_w3* (directed - friendship nominations among the same 50 girls at three time points)
 
 **Vertex attributes:** *alcohol1, alcohol2, alcohol3, smoke1, smoke2, smoke3*
 
@@ -235,11 +235,11 @@ Grund, T. and Densley, J. (2012) Ethnic Heterogeneity in the Activity and Struct
 
 ## Lazega lawyers data
 
-**Networks:** *lazega_adv, lazega_cow, lazega_fr* (directed - advice, co-work, and friendship ties among the same 71 lawyers)
+**Networks:** *lazega\_adv, lazega\_cow, lazega\_fr* (directed - advice, co-work, and friendship ties among the same 71 lawyers)
 
-**Vertex attributes:** *age, gender, office, officenum, practice, practicenum, school, seniority, status, partner, yrs_frm*
+**Vertex attributes:** *age, gender, office, officenum, practice, practicenum, school, seniority, status, partner, yrs\_frm*
 
-This is Emmanuel Lazega's corporate law partnership network: three ties among 71 lawyers at a Northeastern US corporate law firm - *lazega_adv* ("Who do you go to for professional advice?"), *lazega_cow* ("Who do you work with?"), and *lazega_fr* ("Who is a personal friend?"). One of the standard multiplex/multi-relational ERGM and SAOM teaching networks, widely used to illustrate same-office/same-practice/same-status homophily. *status* is *partner* or *associate*; *practice* is *litigation* or *corporate*; *office* is the lawyer's own Boston/Hartford/ Providence location; *school* is *Harvard/Yale*, *UConnecticut*, or *other*; *seniority* is each lawyer's own rank by years since joining the firm; *yrs_frm* is years with the firm. *officenum* (1 Boston, 2 Hartford, 3 Providence), *practicenum* (1 corporate, 2 litigation) and *partner* (1 partner, 0 associate) hold office, practice and status as numbers with value labels, for commands that need numeric groups. Node labels are plain sequential ids (1-71) - the original data anonymizes the lawyers themselves.
+This is Emmanuel Lazega's corporate law partnership network: three ties among 71 lawyers at a Northeastern US corporate law firm - *lazega\_adv* ("Who do you go to for professional advice?"), *lazega\_cow* ("Who do you work with?"), and *lazega\_fr* ("Who is a personal friend?"). One of the standard multiplex/multi-relational ERGM and SAOM teaching networks, widely used to illustrate same-office/same-practice/same-status homophily. *status* is *partner* or *associate*; *practice* is *litigation* or *corporate*; *office* is the lawyer's own Boston/Hartford/ Providence location; *school* is *Harvard/Yale*, *UConnecticut*, or *other*; *seniority* is each lawyer's own rank by years since joining the firm; *yrs\_frm* is years with the firm. *officenum* (1 Boston, 2 Hartford, 3 Providence), *practicenum* (1 corporate, 2 litigation) and *partner* (1 partner, 0 associate) hold office, practice and status as numbers with value labels, for commands that need numeric groups. Node labels are plain sequential ids (1-71) - the original data anonymizes the lawyers themselves.
 
 **Licence**
 
@@ -277,7 +277,7 @@ A tie between two US states means they share a land border. 50 states, 107 borde
 
 ## Zachary karate club data
 
-**Networks:** *zachary_bin* (undirected, binary), *zachary_val* (undirected, valued - the same ties, weighted by the number of contexts the two members interacted in outside the club)
+**Networks:** *zachary\_bin* (undirected, binary), *zachary\_val* (undirected, valued - the same ties, weighted by the number of contexts the two members interacted in outside the club)
 
 **Vertex attributes:** *group*
 
@@ -301,7 +301,7 @@ Davis, A., Gardner, B. B., and Gardner, M. R. (1941). Deep South: A Social Anthr
 
 ## Company directors in Sweden (two-mode)
 
-**Networks:** *ftdirectors_se*
+**Networks:** *ftdirectors\_se*
 
 5,092 directors and the 455 Swedish listed companies on whose boards they sit: 5,547 nodes (mode 1 *director*, mode 2 *company*) and 5,669 ties. Identifiers are anonymous. Attributes of the directors: *gender* and *age*; of the companies: *sector*, *industry* and *employees*. Missing values are empty or missing.
 
@@ -370,7 +370,7 @@ This is a food web of the Chesapeake Bay mesohaline ecosystem with 39 nodes: 33 
 
 **Source and licence**
 
-R package enaR 3.0.0 (Borrett and Lau; [https://cran.r-project.org/package=enaR](https://cran.r-project.org/package=enaR)), data set *enaModels*, model "Chesapeake Bay", distributed under the GNU General Public License, version 3. The package gives no separate licence for the data; its models were compiled by the SEE Lab at the University of North Carolina Wilmington. The original study is Baird and Ulanowicz (1989). Changes: the flows that cross the boundary of the system became ties with the nodes Input, Output and Respiration; the flow of one compartment to itself (Blue Crab, 249.7562) is left out; two spellings were corrected ("Partculate", "Microflagelates"). The scripts *tools/build_chesapeake.R* and *tools/build_chesapeake.do* in the source repository rebuild the file.
+R package enaR 3.0.0 (Borrett and Lau; [https://cran.r-project.org/package=enaR](https://cran.r-project.org/package=enaR)), data set *enaModels*, model "Chesapeake Bay", distributed under the GNU General Public License, version 3. The package gives no separate licence for the data; its models were compiled by the SEE Lab at the University of North Carolina Wilmington. The original study is Baird and Ulanowicz (1989). Changes: the flows that cross the boundary of the system became ties with the nodes Input, Output and Respiration; the flow of one compartment to itself (Blue Crab, 249.7562) is left out; two spellings were corrected ("Partculate", "Microflagelates"). The scripts *tools/build\_chesapeake.R* and *tools/build\_chesapeake.do* in the source repository rebuild the file.
 
 **Reference**
 
@@ -406,23 +406,23 @@ US Bureau of Transportation Statistics, as for [usair_full](netexample).
 
 ## Full US airport network (usair_full)
 
-**Networks:** *usair_full*, and the valued networks *usair_full_passengers* and *usair_full_departures*
+**Networks:** *usair\_full*, and the valued networks *usair\_full\_passengers* and *usair\_full\_departures*
 
-**Vertex attributes:** *iata, name, city, state, lat, lon, _outdegree, _indegree, _degree*
+**Vertex attributes:** *iata, name, city, state, lat, lon, \_outdegree, \_indegree, \_degree*
 
-The US domestic scheduled passenger network of 2025: 648 airports (including airports in US territories) and 7,702 directed routes. A tie from airport *i* to airport *j* means that US carriers performed at least 52 departures of scheduled passenger service (service class F, with passengers on board) from *i* to *j* in the year, on average one a week. *usair_full_passengers* gives the passengers of each of these routes in the year, and *usair_full_departures* the departures. *iata* is the airport code of the 2025 data; name, city, state and position are those valid on 31 December 2025. Ignoring direction, the network has six components (627, 8, 6, 3, 2 and 2 airports), so it is a real example of a larger network that is not connected: use [nwcloseness](nwcloseness) with `unconnected(max)`.
+The US domestic scheduled passenger network of 2025: 648 airports (including airports in US territories) and 7,702 directed routes. A tie from airport *i* to airport *j* means that US carriers performed at least 52 departures of scheduled passenger service (service class F, with passengers on board) from *i* to *j* in the year, on average one a week. *usair\_full\_passengers* gives the passengers of each of these routes in the year, and *usair\_full\_departures* the departures. *iata* is the airport code of the 2025 data; name, city, state and position are those valid on 31 December 2025. Ignoring direction, the network has six components (627, 8, 6, 3, 2 and 2 airports), so it is a real example of a larger network that is not connected: use [nwcloseness](nwcloseness) with `unconnected(max)`.
 
 **Source**
 
-U.S. Department of Transportation, Bureau of Transportation Statistics, TranStats ([https://www.transtats.bts.gov/](https://www.transtats.bts.gov/)): T-100 Domestic Segment (U.S. Carriers), 2025, and the Master Coordinate table of the Aviation Support Tables, both downloaded on 30 November 2026. These are data of a US federal agency; please cite the Bureau of Transportation Statistics. We have not seen a licence statement for these two tables. The files are built with *tools/build_usair.do*; they are a selection and aggregation by Thomas U. Grund, not an official product of the agency.
+U.S. Department of Transportation, Bureau of Transportation Statistics, TranStats ([https://www.transtats.bts.gov/](https://www.transtats.bts.gov/)): T-100 Domestic Segment (U.S. Carriers), 2025, and the Master Coordinate table of the Aviation Support Tables, both downloaded on 30 November 2026. These are data of a US federal agency; please cite the Bureau of Transportation Statistics. We have not seen a licence statement for these two tables. The files are built with *tools/build\_usair.do*; they are a selection and aggregation by Thomas U. Grund, not an official product of the agency.
 
-Versions of `nwcommands` before this one load earlier networks of the same names, built from OpenFlights ([https://openflights.org/data](https://openflights.org/data), Open Database License). Those files, *usair.nwdta* and *usair_full.nwdta*, remain available; `nwwebuse usair` now loads *usair_bts.nwdta*.
+Versions of `nwcommands` before this one load earlier networks of the same names, built from OpenFlights ([https://openflights.org/data](https://openflights.org/data), Open Database License). Those files, *usair.nwdta* and *usair\_full.nwdta*, remain available; `nwwebuse usair` now loads *usair\_bts.nwdta*.
 
 ## US state outlines (usmap, a map)
 
-The borders of the 50 US states and the District of Columbia as lines, for drawing a network with longitude and latitude under `nwplot ..., nodexy(Lon Lat) basemap(usmap)`. A plain Stata file in the format of `spshape2dta` (*_ID*, *_X* longitude, *_Y* latitude, *shape_order*, *state*); rows with a missing *_X* separate the lines. It is not loaded with `nwwebuse`: give the name to `basemap()`.
+The borders of the 50 US states and the District of Columbia as lines, for drawing a network with longitude and latitude under `nwplot ..., nodexy(Lon Lat) basemap(usmap)`. A plain Stata file in the format of `spshape2dta` (*\_ID*, *\_X* longitude, *\_Y* latitude, *shape\_order*, *state*); rows with a missing *\_X* separate the lines. It is not loaded with `nwwebuse`: give the name to `basemap()`.
 
-Source and licence: US Census Bureau, cartographic boundary file *cb_2018_us_state_20m* (2018, scale 1:20,000,000); a work of the US federal government and so in the public domain. Converted with `spshape2dta`; Puerto Rico left out.
+Source and licence: US Census Bureau, cartographic boundary file *cb\_2018\_us\_state\_20m* (2018, scale 1:20,000,000); a work of the US federal government and so in the public domain. Converted with `spshape2dta`; Puerto Rico left out.
 
 ## The networkdata collection
 

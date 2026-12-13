@@ -37,8 +37,8 @@ agg:regate]
 |---|---|
 | `egovars(varlist)` | Keep attributes of sending nodes |
 | `altervars(varlist)` | Keep attributes of receiving nodes |
-| `ego(newvarname)` | Sender of ties; default = *_ego* |
-| `alter(newvarname)` | Receiver of ties; default = *_alter* |
+| `ego(newvarname)` | Sender of ties; default = *\_ego* |
+| `alter(newvarname)` | Receiver of ties; default = *\_alter* |
 | `comparevars(varlist)` | Add an ego/alter comparison column for each variable (e.g. *same*, *dist*) |
 | `comparemode`(*[mode](nwexpand)*) | Comparison used for `comparevars()`; default = *same* |
 | `compress` | Compress edgelist |
@@ -55,9 +55,9 @@ agg:regate]
 
 `nwtoedge` makes an edgelist from a network or a list of networks. The edgelist **replaces the data in memory**, also data with unsaved changes: save them first.
 
-An edgelist of a single network [netname](netname) produced by `nwtoedge` is a set of three variables representing the relations in the network. The first variable (*_ego*) gives the [nodeid](nodeid) of the sending node *i* of a relationship; the second variable (*_alter*) gives the [nodeid](nodeid) of the receiving node *j*. Lastly, the variable *netname* saves information about the dyad pair (*i*,*j*) in the network *netname*.
+An edgelist of a single network [netname](netname) produced by `nwtoedge` is a set of three variables representing the relations in the network. The first variable (*\_ego*) gives the [nodeid](nodeid) of the sending node *i* of a relationship; the second variable (*\_alter*) gives the [nodeid](nodeid) of the receiving node *j*. Lastly, the variable *netname* saves information about the dyad pair (*i*,*j*) in the network *netname*.
 
-When a network is undirected only one entry for the dyad pair (*i*,*j*) is generated, unless option `full` is specified. For an undirected valued network the listed pairs are those with *_ego* > *_alter*, so each tie appears once, in the row of the higher node id.
+When a network is undirected only one entry for the dyad pair (*i*,*j*) is generated, unless option `full` is specified. For an undirected valued network the listed pairs are those with *\_ego* > *\_alter*, so each tie appears once, in the row of the higher node id.
 
 When the command is used with a [netlist](netlist), it generates one new variable for each network *netname* in the list. If only one of the networks in [netlist](netlist) is directed, the option `full` is enforced.
 
@@ -90,11 +90,11 @@ For example,
     |------------------------------------------|
               .....
 ```
-loads the [Glasgow data](netexample) and transforms the network *glasgow1* in an edgelist. For example, *glasgow1[11] = 1* means, that there is a network tie from node 1 to node 11. It also generates a new variable *from_sport1*, which holds in this case information about the attribute of the sender of a tie on the original variable *sport1*.
+loads the [Glasgow data](netexample) and transforms the network *glasgow1* in an edgelist. For example, *glasgow1[11] = 1* means, that there is a network tie from node 1 to node 11. It also generates a new variable *from\_sport1*, which holds in this case information about the attribute of the sender of a tie on the original variable *sport1*.
 
 For two-mode networks see [introduction to two-mode networks](nw2set)) and [nw2toedge](nw2toedge).
 
-**Temporal networks.** A network declared with `time()`, `interval()` or `eventtime()` in [nwset](nwset) holds times that the list of ties above does not have: that list holds each tie once, aggregated over all times (for an event network every pair with at least one event), and the command says so in a note. `aggregate` states the aggregation and leaves the note out. With `time` the data in memory are replaced by one row for every event of an event network (in the order given), every observation of a tie of a snapshot network, or every interval of an interval network, for a single one-mode network: the variables *_ego* and *_alter* (or the names in `ego()` and `alter()`), *_time* (event and snapshot networks) or *_start* and *_end* (interval networks), and *_value* for a valued temporal network. An undirected snapshot or interval network lists each tie once. [nwset](nwset) with `eventtime()`, `time()` or `interval()` turns the rows into the network again. `time` cannot be combined with `aggregate` or with the options of the list of ties above (except `ego()` and `alter()`); error 198.
+**Temporal networks.** A network declared with `time()`, `interval()` or `eventtime()` in [nwset](nwset) holds times that the list of ties above does not have: that list holds each tie once, aggregated over all times (for an event network every pair with at least one event), and the command says so in a note. `aggregate` states the aggregation and leaves the note out. With `time` the data in memory are replaced by one row for every event of an event network (in the order given), every observation of a tie of a snapshot network, or every interval of an interval network, for a single one-mode network: the variables *\_ego* and *\_alter* (or the names in `ego()` and `alter()`), *\_time* (event and snapshot networks) or *\_start* and *\_end* (interval networks), and *\_value* for a valued temporal network. An undirected snapshot or interval network lists each tie once. [nwset](nwset) with `eventtime()`, `time()` or `interval()` turns the rows into the network again. `time` cannot be combined with `aggregate` or with the options of the list of ties above (except `ego()` and `alter()`); error 198.
 
 ```stata
 . nwclear
@@ -140,7 +140,7 @@ This generates a dataset with one variable for each network, *glasgow1* and *gla
 15. |       1      15          0          0 |
               .....
 ```
-`comparevars(varlist)` adds an ego/alter *comparison* column for each listed variable, alongside (not instead of) whatever `egovars()`/`altervars()` already add - e.g. "do ego and alter share the same value" or "how far apart are their values", rather than just the two raw values side by side. `comparemode()` picks which comparison (any [nwexpand mode](nwexpand) - **same** (the default), **dist**, **absdist**, **distinv**, **absdistinv**, **sender**, **receiver**) applies to every variable in `comparevars()`; each variable is internally expanded via [nwexpand](nwexpand) itself (so the exact same, already-certified comparison logic is used, not a reimplementation) and the resulting column is named *mode_varname* - matching [nwexpand](nwexpand)'s own default naming - e.g. `comparevars(sport1)` with the default **comparemode(same)** adds a column named *same_sport1*. **dist**/**distinv**/**sender**/ **receiver** comparisons are directional (ego's value relative to alter's, not the reverse), so adding one automatically triggers the same "any directed network in the list forces `full`" rule already used for a mixed directed/undirected [netlist](netlist) - every dyad appears in both directions, so the signed comparison is preserved correctly for both.
+`comparevars(varlist)` adds an ego/alter *comparison* column for each listed variable, alongside (not instead of) whatever `egovars()`/`altervars()` already add - e.g. "do ego and alter share the same value" or "how far apart are their values", rather than just the two raw values side by side. `comparemode()` picks which comparison (any [nwexpand mode](nwexpand) - **same** (the default), **dist**, **absdist**, **distinv**, **absdistinv**, **sender**, **receiver**) applies to every variable in `comparevars()`; each variable is internally expanded via [nwexpand](nwexpand) itself (so the exact same, already-certified comparison logic is used, not a reimplementation) and the resulting column is named *mode\_varname* - matching [nwexpand](nwexpand)'s own default naming - e.g. `comparevars(sport1)` with the default **comparemode(same)** adds a column named *same\_sport1*. **dist**/**distinv**/**sender**/ **receiver** comparisons are directional (ego's value relative to alter's, not the reverse), so adding one automatically triggers the same "any directed network in the list forces `full`" rule already used for a mixed directed/undirected [netlist](netlist) - every dyad appears in both directions, so the signed comparison is preserved correctly for both.
 
 ```stata
 . nwwebuse glasgow, nwclear

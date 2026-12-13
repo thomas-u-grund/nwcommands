@@ -57,7 +57,7 @@ nwset, nwclear
 | `biprownames(varname)` | `bipartite` only: use this variable's own values as mode-1 row names instead of the default sequential numbering |
 | `edgelabs(string)` | Edgelist declarations only: labels for the two (or three) id variables themselves, used in messages/output |
 | `xvars` | Generate Stata variables for the network |
-| `keeporiginal` | Generate variable *_nodeoriginal* with original node id's (when setting from an edgelist) |
+| `keeporiginal` | Generate variable *\_nodeoriginal* with original node id's (when setting from an edgelist) |
 | `detail` | Accepted, but the list of networks is the same as without it (use [nwds](nwds) or [nwsummarize](nwsummarize) for details) |
 | `nooutput` | Suppress the summary display normally printed after declaring a network |
 | `clear` | Clear all networks (but keep Stata variables) |
@@ -73,7 +73,7 @@ This command declares data to be network data (it is very similar to `xtset` or 
 
 Networks ultimately exist as objects in Mata. Once a network is declared one can interact with it from Stata by referring to its [netname](netname). In practice, this works just as if one would refer to a `varname` in other commands. The command sets a new network by assigning it an adjacency matrix. It can also be used to assign various meta-information to the network.
 
-An adjacency matrix is a simple representation of a network. The adjaceny matrix *M* of a one-mode network has the dimensions *nodes* x *nodes*. The matrix cell *M_ij* = 0 when there is no tie between nodes *i* and *j*. In binary networks, *M_ij* = 1 when there is a network relationship between nodes *i* and *j*. However, networks can also be valued, i.e. *M_ij* may take other values than 0 and 1 (for example 2, 0.3 or -1); in undirected networks *M_ij = M_ji*.
+An adjacency matrix is a simple representation of a network. The adjaceny matrix *M* of a one-mode network has the dimensions *nodes* x *nodes*. The matrix cell *M\_ij* = 0 when there is no tie between nodes *i* and *j*. In binary networks, *M\_ij* = 1 when there is a network relationship between nodes *i* and *j*. However, networks can also be valued, i.e. *M\_ij* may take other values than 0 and 1 (for example 2, 0.3 or -1); in undirected networks *M\_ij = M\_ji*.
 
 The valued flag is set when a network is created. For a matrix or variables given without a statement of intent the numbers decide, once, at creation: the network is valued when at least one tie has a value other than 0 and 1, so shares or probabilities between 0 and 1, a network whose ties all equal 2, and signed networks are valued; a network whose ties are all 1 is binary. Options `valued` and `unvalued` override this. A network created from an edgelist with a value variable ([nwfromedge](nwfromedge)) is valued, also if every value is 1. The flag is not worked out from the values again later: commands that change a network keep it (see [nwnetworktypes](nwnetworktypes)).
 
@@ -83,7 +83,7 @@ There are three ways to explicitly declare data to be network data:
 
 Declare the variables in `varlist` to represent the adjacency matrix of the network. In this case a `varlist` (var_1, var_2,..., var_z) needs to be given. Each variable is assumed to stand for one column in the adjacency matrix.
 
-*M_ij = var_i[j]*
+*M\_ij = var\_i[j]*
 
 When there are more observations *n* than variables *z*, only the the first *z* observations of each variable are considered. When there are more variables than observations, then only the first *n* variables are considered as network data.
 
@@ -202,7 +202,7 @@ A two-mode (bipartite) network has two distinct sets of nodes ("modes"), with ti
 . use "https://nwcommands.org/examples/institutions.dta", clear
 . nwset person institution, twomode name(mynet)
 ```
-This also automatically sets each mode's own human-readable description from the variable names used (*person*/*institution* here - see **r(mode1desc)**/**r(mode2desc)** in [nwname](nwname), [nwsummarize](nwsummarize)), and (if **xvars** is given) generates a *_mode* variable holding each node's own mode ("1" for persons, "2" for institutions - see [nw2fromedge](nw2fromedge) for the full option set this delegates to internally, including **name()**/**xvars**/**keeporiginal**). The nodes of mode 1 (the first id variable) come first, in the sort order of their identifiers, followed by the nodes of mode 2, whatever the type of the identifiers (string ones included). **twomode** cannot be combined with **bipartite** - they declare two different input shapes (an edgelist of ties vs. a wide affiliation matrix, below) that cannot be told apart from a bare `varlist` alone, so combining them is rejected as an explicit error rather than guessed at.
+This also automatically sets each mode's own human-readable description from the variable names used (*person*/*institution* here - see **r(mode1desc)**/**r(mode2desc)** in [nwname](nwname), [nwsummarize](nwsummarize)), and (if **xvars** is given) generates a *\_mode* variable holding each node's own mode ("1" for persons, "2" for institutions - see [nw2fromedge](nw2fromedge) for the full option set this delegates to internally, including **name()**/**xvars**/**keeporiginal**). The nodes of mode 1 (the first id variable) come first, in the sort order of their identifiers, followed by the nodes of mode 2, whatever the type of the identifiers (string ones included). **twomode** cannot be combined with **bipartite** - they declare two different input shapes (an edgelist of ties vs. a wide affiliation matrix, below) that cannot be told apart from a bare `varlist` alone, so combining them is rejected as an explicit error rather than guessed at.
 
 Like any edgelist-based declaration (**edgelist** above included), **twomode** can only ever create nodes that actually appear in the edgelist - a node with zero ties (an isolate) is never created, silently, since an edgelist has no way to record it in the first place. Use [nwaddnodes](nwaddnodes)'s own **mode()** option afterward to add any isolates the source data itself could not represent (required, not optional, on a two-mode network - it never silently assumes which of the two modes an added isolate belongs to).
 
@@ -215,7 +215,7 @@ Like any edgelist-based declaration (**edgelist** above included), **twomode** c
 ```
 Here **net** is a 3 (mode 1) x 3 (mode 2) matrix - **bipartite** tells **nwset** the matrix's own columns are mode-1 nodes and its rows are mode-2 nodes, rather than treating it as an ordinary square one-mode adjacency matrix.
 
-Ordinary **nw*** commands inspect a network's own two-mode status and behave accordingly rather than requiring a separate command family for bipartite data - see each command's own help file for whether it has a native bipartite definition, works on the raw bipartite structure directly, requires an explicit projection (see [nw2project](nw2project) - **nwset** and the rest of the package never project automatically), or does not support two-mode data at all.
+Ordinary **nw\*** commands inspect a network's own two-mode status and behave accordingly rather than requiring a separate command family for bipartite data - see each command's own help file for whether it has a native bipartite definition, works on the raw bipartite structure directly, requires an explicit projection (see [nw2project](nw2project) - **nwset** and the rest of the package never project automatically), or does not support two-mode data at all.
 
 **The data in memory.** A declaration from an edge list (`edgelist`, `twomode`, `time()`, `interval()` or `eventtime()`) replaces the edge list in memory with the data of the nodes. When the data have unsaved changes and hold variables other than those of the edge list (the two node variables, the tie value and the times), `nwset` stops with error 4 and changes nothing. Save the data first, or give `dropvars` to discard those variables. Data that are saved on disk, or that hold only the variables of the edge list, are replaced without a message. [nwfromedge](nwfromedge) with option `noclear` keeps the data and adds the rows of the nodes.
 
@@ -223,19 +223,19 @@ Ordinary **nw*** commands inspect a network's own two-mode status and behave acc
 
 Time belongs to edges/ties, not to a separate network copy per timepoint. An edgelist can carry a temporal dimension via exactly one of three options - **time()**, **interval()**, or **eventtime()** - matching three distinct semantics that are never conflated:
 
-- **time(*timevar*)**
+- **time(\*timevar\*)**
 - **snapshot** semantics: each row's own *timevar* value is the single instant that tie
 - was recorded (e.g. a wave number). Ties from different waves live in the same network object, each
 - carrying its own recorded time. A pair listed in several rows with different times is a tie observed at
 - each of those times, so ties can come and go: a tie of waves 1 and 3 is present at wave 1, absent at
 - wave 2 and present again at wave 3 (see [nwattime](nwattime)). A third variable gives the value of the tie at that time;
 - of several rows of a pair at the same time the last one counts
-- **interval(*startvar endvar*)**
+- **interval(\*startvar endvar\*)**
 - **interval** semantics: each row is active for *startvar* <= *t* < *endvar* - a
 - missing *endvar* means the tie is still ongoing (open-ended). A pair may have several rows, one for
 - each period in which the tie exists. A third variable gives the value of the tie in that period; where periods of a
 - pair overlap, the one that starts last counts (of several with the same start, the one that ends last)
-- **eventtime(*eventtimevar*)**
+- **eventtime(\*eventtimevar\*)**
 - **event** semantics: each row is a timestamped relational *event*, not a persistent
 - tie - e.g. a message sent at a particular instant. Event data is never silently treated as an
 - ordinary graph. Every event needs a sender, a receiver and a time: a row with a missing
@@ -258,7 +258,7 @@ For example, this declares a snapshot network from three waves of ties:
 . end
 . nwset ego alter, time(wave) name(mynet)
 ```
-A temporal network is otherwise a completely ordinary **nwset**-declared network - [nwsummarize](nwsummarize) shows its temporal metadata, and [nwattime](nwattime) produces an ordinary static network containing only the ties active at a given timepoint, usable with any **nw*** command exactly like any other network.
+A temporal network is otherwise a completely ordinary **nwset**-declared network - [nwsummarize](nwsummarize) shows its temporal metadata, and [nwattime](nwattime) produces an ordinary static network containing only the ties active at a given timepoint, usable with any **nw\*** command exactly like any other network.
 
 **time()**/**interval()**/**eventtime()** CAN be combined with **twomode** in the same call - a two-mode temporal network, declared exactly like an ordinary **twomode** edgelist with a temporal option added:
 
@@ -282,11 +282,11 @@ The command **nwset** without a `varlist` or **mat()** option gives a list of al
 
 Although not really needed, networks can be represented with Stata variables (see [nwload](nwload)). For this purpose, each network holds some meta-information about which Stata variables should be created when a network is loaded in such a way. This meta-information can be set wit option **vars()**. When specified, it needs to have as many entries as there are nodes in the network. When not specified, the program automatically makes a suggestion for variable names.
 
-By default, network generators (including `nwset` itself) only produce a network object - they do NOT load a network as Stata variables (see [nwload](nwload)). Many network generators allow the option **xvars**, which ADDITIONALLY loads the new network as Stata variables right away (equivalent to following the generator with a separate [nwload](nwload) call). Leaving **xvars** unspecified keeps Stata's own variable budget free when one deals with many or large networks - all commands that require a [netname](netname) still work even when no Stata variables for that network exist at all, or after ** drop _all**. This also means that one can still deal with larger networks even when using **Small Stata**.
+By default, network generators (including `nwset` itself) only produce a network object - they do NOT load a network as Stata variables (see [nwload](nwload)). Many network generators allow the option **xvars**, which ADDITIONALLY loads the new network as Stata variables right away (equivalent to following the generator with a separate [nwload](nwload) call). Leaving **xvars** unspecified keeps Stata's own variable budget free when one deals with many or large networks - all commands that require a [netname](netname) still work even when no Stata variables for that network exist at all, or after  **drop \_all**. This also means that one can still deal with larger networks even when using **Small Stata**.
 
 Each node in a network also has a node label. This is a unique name for each node. This meta-information can be set with option **labs()**. As before, there need to be as many entries as there are nodes in the network; with fewer, the remaining nodes get default names (*n**i* for node *i*; a default name that is already one of the given labels is replaced by the next unused *n**k* above the number of nodes), and extra entries are ignored (a note says so). Labels must be unique: **nwset** stops with error 198 and names the repeated label, because commands look nodes up by label. When not specified, the program automatically labels nodes according the variables that have been set.
 
-The rows of the dataset hold the nodes' attributes, in the node order of the networks in memory (variable **_nwnode** holds the node labels). A network declared with **mat()** and without labels is aligned with these rows: if it has *N* nodes and rows 1 to *N* are in the node order of a network in memory, node *i* of the matrix is observation *i* and gets its label. Otherwise its nodes are labelled n1, n2, .... A new network whose labels (**labs()**, **labsfromvar()**, **nodenames()**) list the nodes already in such rows in another order is reordered into the row order of the data (ties unchanged), so declaring it does not re-sort the rows under the other networks. Only a network over a different set of nodes re-sorts (and extends) the data; commands that read node attributes of an earlier network, such as `nwsaom` and `nwergm`, then sort the rows back into that network's node order (see [_nwdatasync](_nwdatasync)).
+The rows of the dataset hold the nodes' attributes, in the node order of the networks in memory (variable **\_nwnode** holds the node labels). A network declared with **mat()** and without labels is aligned with these rows: if it has *N* nodes and rows 1 to *N* are in the node order of a network in memory, node *i* of the matrix is observation *i* and gets its label. Otherwise its nodes are labelled n1, n2, .... A new network whose labels (**labs()**, **labsfromvar()**, **nodenames()**) list the nodes already in such rows in another order is reordered into the row order of the data (ties unchanged), so declaring it does not re-sort the rows under the other networks. Only a network over a different set of nodes re-sorts (and extends) the data; commands that read node attributes of an earlier network, such as `nwsaom` and `nwergm`, then sort the rows back into that network's node order (see [_nwdatasync](_nwdatasync)).
 
 Whenever a network is set with **nwset**, it is also made the [current network](nwcurrent). The current network is always the network that has been most recently loaded or generated. Many nwcommands allow that a [netname](netname) or a [netlist](netlist) is optional. In case no network is given, all nwcommands generally refer to the current network.
 

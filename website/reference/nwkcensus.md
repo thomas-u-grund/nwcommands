@@ -26,7 +26,7 @@ silent]
 
 | | |
 |---|---|
-| `gen:erate`(*stub*) | **Required.** Stub of the new variables: *stub***_***k* for each length *k* |
+| `gen:erate`(*stub*) | **Required.** Stub of the new variables: *stub***\_***k* for each length *k* |
 | `t:ype`(*type*) | **path** (the default) or **cycle** |
 | `max:len`(#) | longest length to count; default 3 (at least 1 for paths, 2 for cycles; at most 100) |
 | `replace` | replace existing variables |
@@ -39,7 +39,7 @@ silent]
 
 In a directed network the ties are followed in their direction and each directed path or cycle is counted once. A mutual pair of ties is a cycle of length 2. In an undirected network each path and each cycle is counted once, whichever way it is walked; cycles have at least three nodes, so there is no cycle of length 2. A path of length 1 is a tie, a cycle of length 3 a triangle.
 
-For each length *k* the command creates the variable *stub***_***k* holding the number of paths (cycles) of that length that contain the node as one of their nodes (as the end, or inside the path). The total number of paths (cycles) of each length is stored in `r(count)`.
+For each length *k* the command creates the variable *stub***\_***k* holding the number of paths (cycles) of that length that contain the node as one of their nodes (as the end, or inside the path). The total number of paths (cycles) of each length is stored in `r(count)`.
 
 Ties are present or absent; the values of a valued network are ignored. Missing ties are treated as 0 and their number is shown. Ties from a node to itself are ignored.
 

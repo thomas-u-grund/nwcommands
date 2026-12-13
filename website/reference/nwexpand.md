@@ -44,13 +44,13 @@ force]
 
 This command generates a new network by expanding an existing variable. When option **nodes()** is unspecified, the command generates a network with one node per observation (`_N` nodes); with *if*, one node per observation that satisfies the condition, in the order of the data. The data in memory are not changed.
 
-The value *M_ij* of the adjacency matrix *M* of the new network is calculated from the values `varname`**[i]**, `varname`**[j]** and some function *expfcn* defined by *[mode](nwexpand)*. By default, *mode = same*.
+The value *M\_ij* of the adjacency matrix *M* of the new network is calculated from the values `varname`**[i]**, `varname`**[j]** and some function *expfcn* defined by *[mode](nwexpand)*. By default, *mode = same*.
 
 Valid modes are: **same, dist, distinv, absdist, absdistinv, sender, receiver**
 
 The option **network(**[netname](netname)**)** applies the node labels of *netname* when expanding the variable. Often specifying this option is needed.
 
-An example demonstrates how this works. First, we generate a small dataset with 6 observations and the new variable * gender*. This new variable takes the value 0 for observations 1-3 and the value 1 for observations 4-6.
+An example demonstrates how this works. First, we generate a small dataset with 6 observations and the new variable  *gender*. This new variable takes the value 0 for observations 1-3 and the value 1 for observations 4-6.
 
 ```stata
 . nwclear
@@ -70,14 +70,14 @@ An example demonstrates how this works. First, we generate a small dataset with 
 6. |      1 |
    +--------+
 ```
-Next, we use *nwexpand* to generate a new network from this variable. This generate a new network called *same_gender*.
+Next, we use *nwexpand* to generate a new network from this variable. This generate a new network called *same\_gender*.
 
 ```stata
 . nwexpand gender
 ```
-By looking closer at the adjacency matrix *M* of this new network we see how the default *exp_fcn = same* generated the entries *M_ij* as:
+By looking closer at the adjacency matrix *M* of this new network we see how the default *exp\_fcn = same* generated the entries *M\_ij* as:
 
-*M_ij = (varname[i] == varname[j])*.
+*M\_ij = (varname[i] == varname[j])*.
 
 ```stata
 . nwsummarize same_gender, matonly
@@ -92,9 +92,9 @@ By looking closer at the adjacency matrix *M* of this new network we see how the
 6 |  0   0   0   1   1   0  |
   +-------------------------+
 ```
-Alternatively, let us select another mode to illustrate the difference. This command generates a new network called *dist_gender* with the following adjacency matrix:
+Alternatively, let us select another mode to illustrate the difference. This command generates a new network called *dist\_gender* with the following adjacency matrix:
 
-*M_ij = (varname[i] - varname[j])*.
+*M\_ij = (varname[i] - varname[j])*.
 
 ```stata
 . nwexpand gender, mode(dist)
@@ -131,7 +131,7 @@ The next example loads the *glasgow* dataset and colors ties differently dependi
 
 In `mode(same)`, a pair in which a value is missing (or an empty string) counts as "not the same": it gets a 0, also when both values are missing. With option `keepmissing`, such a pair is a missing tie instead: it is not known whether the two are the same. Use it when "unknown" should not count as "different". [nwqap](nwqap) and [nwcorrelate](nwcorrelate) with `attribute()` do so by themselves, and leave these pairs out. In every other `mode()`, a pair that needs a missing value is a missing tie.
 
-A note says for how many nodes the value is missing, and **r(nmissing_nodes)** stores the number. Before you use the new network as a covariate, check what a command does with missing ties; some need a value for every pair.
+A note says for how many nodes the value is missing, and **r(nmissing\_nodes)** stores the number. Before you use the new network as a covariate, check what a command does with missing ties; some need a value for every pair.
 
 ## Network types
 

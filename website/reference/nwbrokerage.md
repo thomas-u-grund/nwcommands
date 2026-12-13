@@ -40,7 +40,7 @@ silent]
 - **consultant***a* and *c* in the same group, different from *b*'s
 - **liaison***a*, *b* and *c* all in different groups
 
-`generate()` is required and gives the stem for five new Stata variables, one per role, each holding node *b*'s count of that role (e.g. `generate(_broker)` produces *_broker_coordinator*, *_broker_gatekeeper*, *_broker_representative*, *_broker_consultant* and *_broker_liaison*). With more than one network in the *netlist*, a number is appended to each name (*_broker_coordinator1*, *_broker_coordinator2*, ...).
+`generate()` is required and gives the stem for five new Stata variables, one per role, each holding node *b*'s count of that role (e.g. `generate(_broker)` produces *\_broker\_coordinator*, *\_broker\_gatekeeper*, *\_broker\_representative*, *\_broker\_consultant* and *\_broker\_liaison*). With more than one network in the *netlist*, a number is appended to each name (*\_broker\_coordinator1*, *\_broker\_coordinator2*, ...).
 
 For a directed network, *a* ranges over *b*'s incoming ties and *c* over its outgoing ties - brokerage is fundamentally about *a* reaching *c* *through* *b*. For an undirected network, incoming and outgoing ties are identical, so *a* and *c* both range over *b*'s (undirected) neighbors - the same five-role classification still applies, just without the directional distinction a directed network provides.
 

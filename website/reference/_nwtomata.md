@@ -84,7 +84,7 @@ One can also directly interact with the underlying adjacency matrix of a network
 - **r(netname)** --- name of the network
 - **r(netobj)** --- name of the Mata network object
 - **r(adj)** --- Mata expression that points to the adjacency matrix of the network
-- **r(adj_copy)** --- name of the new Mata matrix (only with `mat()`)
+- **r(adj\_copy)** --- name of the new Mata matrix (only with `mat()`)
 
 ## See also
 

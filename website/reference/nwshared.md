@@ -24,9 +24,9 @@ replace]
 
 | | |
 |---|---|
-| `name(newnetname)` | Save as new network; default *_shared*, or the next free name when that is taken |
+| `name(newnetname)` | Save as new network; default *\_shared*, or the next free name when that is taken |
 | `undirected` | Treat all ties as undirected for calculation |
-| `replace` | overwrite the network named in `name()`, or the default *_shared* (`nwreplace` is an older spelling); see [nwoptions](nwoptions) |
+| `replace` | overwrite the network named in `name()`, or the default *\_shared* (`nwreplace` is an older spelling); see [nwoptions](nwoptions) |
 
 ## Description
 

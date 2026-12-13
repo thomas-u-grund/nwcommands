@@ -42,7 +42,7 @@ disnet(netname)
 | `equiv:gen(newvarname)` | Name of the variable `groups(int)` generates. **Required whenever `groups(int)` is specified** - give exactly one of `generate()` or `equivgen()` (they are the same option; alias `generate()` matches [nwcommunity](nwcommunity) / [nwspectral](nwspectral)'s own naming in this same group), not both. Has no effect, and is not required, without `groups(int)` |
 | `replace` | Replace an existing `equiv:gen(newvarname)` variable |
 | `force` | Cluster a network with more than 6,000 nodes (without `dismat()`) |
-| *clustermat_options* | Any other option (e.g. `add` or `clear`) is passed on to `clustermat`; `add` is used when neither `add` nor `clear` is given |
+| *clustermat\_options* | Any other option (e.g. `add` or `clear`) is passed on to `clustermat`; `add` is used when neither `add` nor `clear` is given |
 
 ## Description
 
@@ -52,7 +52,7 @@ disnet(netname)
 
 This is the clustering step of a three-stage **role/position analysis** workflow: [nwdissimilar](nwdissimilar) (or [nwsimilar](nwsimilar), inverted) computes how structurally similar every pair of nodes is; `nwhierarchy` builds a dendrogram from those distances; and `groups(int)` (below) cuts that dendrogram into a fixed number of role/position equivalence classes, generated as an ordinary per-node Stata variable - directly analogous to [nwcomponents](nwcomponents)' own single component-id-variable output, except the partition here is by structural role rather than by connectivity.
 
-`groups(int)`, when specified, additionally cuts the dendrogram into exactly that many groups (via Stata's own `cluster generate ..., groups()`) and stores the result in `equiv:gen(newvarname)` (or its `generate()` alias - one of the two is then required) - one call in place of first working out `clustermat`'s own auto-generated cluster-object name (never itself returned in `r()`, so it cannot otherwise be recovered programmatically) and then calling `cluster generate` by hand. Without `groups(int)`, `nwhierarchy` creates only the cluster object itself (usable with `cluster` and `clustermat`'s own full postestimation suite, e.g. [nwdendrogram](nwdendrogram) or `cluster dendrogram` directly), and no *_role*-style variable is generated.
+`groups(int)`, when specified, additionally cuts the dendrogram into exactly that many groups (via Stata's own `cluster generate ..., groups()`) and stores the result in `equiv:gen(newvarname)` (or its `generate()` alias - one of the two is then required) - one call in place of first working out `clustermat`'s own auto-generated cluster-object name (never itself returned in `r()`, so it cannot otherwise be recovered programmatically) and then calling `cluster generate` by hand. Without `groups(int)`, `nwhierarchy` creates only the cluster object itself (usable with `cluster` and `clustermat`'s own full postestimation suite, e.g. [nwdendrogram](nwdendrogram) or `cluster dendrogram` directly), and no *\_role*-style variable is generated.
 
 ## Network types
 

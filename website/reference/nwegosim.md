@@ -49,21 +49,21 @@ For every node (ego), `nwegosim` measures how much the nodes it is tied to resem
 
 **Categorical attribute.**
 
-- ***generate***_h**** --- *H* = *a*/(*a*+*b*), the share of ego's ties that go to its own category
-- ***generate***_hstar**** --- *H** = *H* minus the share of the other nodes in ego's category, (*a*+*c*)/*n*
-- ***generate***_coleman**** --- Coleman's index: *H** divided by 1 - (*a*+*c*)/*n* if *H** >= 0, by (*a*+*c*)/*n* otherwise
-- ***generate***_ei**** --- E-I index, (*b*-*a*)/(*a*+*b*)
-- ***generate***_jaccard**** --- *a*/(*a*+*b*+*c*)
-- ***generate***_yuleq**** --- Yule's Q, (*ad*-*bc*)/(*ad*+*bc*)
-- ***generate***_kappa**** --- Cohen's kappa of tie and same category, scaled by its largest value
-- ***generate***_phi**** --- phi coefficient
-- ***generate***_bona**** --- Bona's measure, (*ad* - sqrt(*abcd*))/(*ad* - *bc*)
-- ***generate***_odds**, *generate***_logodds**** --- odds ratio *ad*/*bc* and its logarithm
-- ***generate***_fin**, *generate***_fout**** --- *a* and *b*: the number of ties inside and outside ego's category
+- ***generate***\_h**** --- *H* = *a*/(*a*+*b*), the share of ego's ties that go to its own category
+- ***generate***\_hstar**** --- *H\** = *H* minus the share of the other nodes in ego's category, (*a*+*c*)/*n*
+- ***generate***\_coleman**** --- Coleman's index: *H\** divided by 1 - (*a*+*c*)/*n* if *H\** >= 0, by (*a*+*c*)/*n* otherwise
+- ***generate***\_ei**** --- E-I index, (*b*-*a*)/(*a*+*b*)
+- ***generate***\_jaccard**** --- *a*/(*a*+*b*+*c*)
+- ***generate***\_yuleq**** --- Yule's Q, (*ad*-*bc*)/(*ad*+*bc*)
+- ***generate***\_kappa**** --- Cohen's kappa of tie and same category, scaled by its largest value
+- ***generate***\_phi**** --- phi coefficient
+- ***generate***\_bona**** --- Bona's measure, (*ad* - sqrt(*abcd*))/(*ad* - *bc*)
+- ***generate***\_odds**, *generate***\_logodds**** --- odds ratio *ad*/*bc* and its logarithm
+- ***generate***\_fin**, *generate***\_fout**** --- *a* and *b*: the number of ties inside and outside ego's category
 
 Each measure is missing where its denominator is 0 (for example, the odds ratio of a table with an empty cell, unless `correction()` is used). The attribute has to be known for ego.
 
-**Continuous attribute.** One variable per method, named *generate***_***method*. The similarities of ego (value *x*) and another node (value *y*) are
+**Continuous attribute.** One variable per method, named *generate***\_***method*. The similarities of ego (value *x*) and another node (value *y*) are
 
 - **zegers** --- 2*xy*/(*x*^2 + *y*^2) (Zegers and ten Berge 1985)
 - **minovermax** --- min(*x*,*y*)/max(*x*,*y*); equal values give 1 and a value of 0 is read as 0.01

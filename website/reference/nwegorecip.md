@@ -33,14 +33,14 @@ silent]
 
 Six variables are created, all proportions:
 
-- ***stub***_sym**** --- symmetric pairs, as a share of ego's contacts
-- ***stub***_asym**** --- non-symmetric pairs, as a share of ego's contacts (1 minus **_sym**)
-- ***stub***_outasym**** --- of the non-symmetric pairs, the share in which ego has a tie to the contact
-- ***stub***_inasym**** --- of the non-symmetric pairs, the share in which the contact has a tie to ego
-- ***stub***_symout**** --- of ego's out-ties, the share that are symmetric
-- ***stub***_symin**** --- of ego's in-ties, the share that are symmetric
+- ***stub***\_sym**** --- symmetric pairs, as a share of ego's contacts
+- ***stub***\_asym**** --- non-symmetric pairs, as a share of ego's contacts (1 minus **\_sym**)
+- ***stub***\_outasym**** --- of the non-symmetric pairs, the share in which ego has a tie to the contact
+- ***stub***\_inasym**** --- of the non-symmetric pairs, the share in which the contact has a tie to ego
+- ***stub***\_symout**** --- of ego's out-ties, the share that are symmetric
+- ***stub***\_symin**** --- of ego's in-ties, the share that are symmetric
 
-A proportion is missing when its denominator is 0: a node without ties has all six missing, a node without non-symmetric pairs has **_outasym** and **_inasym** missing. On an undirected network every tie is symmetric. On a valued network a pair with ties in both directions and different values counts in both **_outasym** and **_inasym**, so the two can add to more than 1.
+A proportion is missing when its denominator is 0: a node without ties has all six missing, a node without non-symmetric pairs has **\_outasym** and **\_inasym** missing. On an undirected network every tie is symmetric. On a valued network a pair with ties in both directions and different values counts in both **\_outasym** and **\_inasym**, so the two can add to more than 1.
 
 ## Network types
 

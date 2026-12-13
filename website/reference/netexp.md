@@ -49,9 +49,9 @@ This code generates the network *overlap2* as a copy of *flobusiness*. And then 
 
 ## Advanced programming with network expression
 
-When writing own network programs one can also include network expressions using **_nwevalnetexp**. The syntax for this command is:
+When writing own network programs one can also include network expressions using **\_nwevalnetexp**. The syntax for this command is:
 
-- **_nwevalnetexp** *netexp* % *matamatrix*
+- **\_nwevalnetexp** *netexp* % *matamatrix*
 
 This evaluates whatever is in *netexp* and generates a new mata matrix *matatrix* with the result of the network expression.
 

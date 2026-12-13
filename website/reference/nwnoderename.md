@@ -23,7 +23,7 @@ new(new_nwnode)
 
 ## Description
 
-`nwnoderename` changes the name of a single node in a network. When a node with name *old_nwnode* is found in *netname*, it is replaced with *new_nwnode*. If *old_nwnode* is not found or *new_nwnode* is not a valid name, the command stops with an error (r(198)) and the network is not changed.
+`nwnoderename` changes the name of a single node in a network. When a node with name *old\_nwnode* is found in *netname*, it is replaced with *new\_nwnode*. If *old\_nwnode* is not found or *new\_nwnode* is not a valid name, the command stops with an error (r(198)) and the network is not changed.
 
 ## Network types
 
@@ -62,7 +62,7 @@ The command works the same for every network type (see [nwnetworktypes](nwnetwor
 ## Stored results
 
 - **Scalars**
-- **r(success)** --- 1 if the node was renamed, 0 if *old_nwnode* was not found or *new_nwnode* is not a valid name
+- **r(success)** --- 1 if the node was renamed, 0 if *old\_nwnode* was not found or *new\_nwnode* is not a valid name
 
 ## Also see
 

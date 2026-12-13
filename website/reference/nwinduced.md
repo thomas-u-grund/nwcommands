@@ -27,7 +27,7 @@ bin:ary]
 | | |
 |---|---|
 | `measure(string)` | Underlying centrality measure: one of **degree**, **betweenness**, **closeness**, **evcent** |
-| `gen:erate(stub)` | **Required.** Prefix for the three output variables (*stub***_endog**, *stub***_induced**, *stub***_exog**) |
+| `gen:erate(stub)` | **Required.** Prefix for the three output variables (*stub***\_endog**, *stub***\_induced**, *stub***\_exog**) |
 | `replace` | Replace existing variables |
 | `silent` | Suppress display of results |
 | `bin:ary` | Ignore the tie values of a valued network (by default they are used) |
@@ -37,9 +37,9 @@ bin:ary]
 
 `nwinduced` computes Everett and Borgatti's (2010) three-part decomposition of node centrality, built on top of any of this package's own existing per-node centrality measures rather than being a single new formula of its own. Given a chosen measure *C* (e.g. degree, betweenness) and network *G*:
 
-**Endogenous centrality** of node *v*: *C_G(v)* itself - the node's ordinary centrality score, exactly as [nwdegree](nwdegree) / [nwbetween](nwbetween) / [nwcloseness](nwcloseness) / [nwevcent](nwevcent) would already report it. Not a new computation; the existing measure, relabeled under this framework.
+**Endogenous centrality** of node *v*: *C\_G(v)* itself - the node's ordinary centrality score, exactly as [nwdegree](nwdegree) / [nwbetween](nwbetween) / [nwcloseness](nwcloseness) / [nwevcent](nwevcent) would already report it. Not a new computation; the existing measure, relabeled under this framework.
 
-**Induced centrality** of node *v*: *sum_i C_G(i) - sum_i C_(G-v)(i)* - the total drop in EVERYONE's summed *C*-score when *v* is removed from the network (*G-v*: the network with *v* and its own ties deleted). Combines both *v*'s own direct contribution (its score, which vanishes on removal) and every indirect ripple effect on everyone else's score.
+**Induced centrality** of node *v*: *sum\_i C\_G(i) - sum\_i C\_(G-v)(i)* - the total drop in EVERYONE's summed *C*-score when *v* is removed from the network (*G-v*: the network with *v* and its own ties deleted). Combines both *v*'s own direct contribution (its score, which vanishes on removal) and every indirect ripple effect on everyone else's score.
 
 **Exogenous centrality** of node *v*: *Induced(v) - Endogenous(v)* - the purely indirect part: how much *v*'s presence props up OTHER nodes' centrality, isolated from *v*'s own standing.
 
@@ -68,7 +68,7 @@ A hub (A, degree 3) and three leaves (B/C/D, degree 1) - endogenous exactly repr
 . nwwebuse florentine, nwclear
 . nwinduced flobusiness, measure(betweenness) generate(bw)
 ```
-Which Florentine family props up OTHERS' betweenness the most, independent of its own standing? - the **bw_exog** column answers that, distinct from **bw_endog** (the family's own plain betweenness score).
+Which Florentine family props up OTHERS' betweenness the most, independent of its own standing? - the **bw\_exog** column answers that, distinct from **bw\_endog** (the family's own plain betweenness score).
 
 ## Stored results
 

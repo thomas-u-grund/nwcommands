@@ -34,7 +34,7 @@ namelist holds names of results saved with estimates store; a period (.) stands 
 | `name(name[, replace])` | name of the graph in memory; default `coefplot`; an existing graph is replaced |
 | `sav:ing(filename[, replace])` | save the graph to a `.gph` file; an existing file is replaced |
 | `exp:ort(filename[, options])` | write the graph with `graph export`; an existing file is replaced |
-| *twoway_options* | other options of `twoway`, applied to each panel; they come last, so `xscale()` and `xlabel()` replace the default axis; the size options `xsize()`, `ysize()`, `aspectratio()` and `scale()` replace the default size (with `byeq` or `mixeq` across several panels they apply to the combined graph) |
+| *twoway\_options* | other options of `twoway`, applied to each panel; they come last, so `xscale()` and `xlabel()` replace the default axis; the size options `xsize()`, `ysize()`, `aspectratio()` and `scale()` replace the default size (with `byeq` or `mixeq` across several panels they apply to the combined graph) |
 
 ## Description
 

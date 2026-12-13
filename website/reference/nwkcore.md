@@ -56,7 +56,7 @@ All calculations are performed on the undirected version of the network: for dir
 - **r(maxcore)** --- maximum coreness found (the network's degeneracy)
 
 - **Matrices**
-- **r(core_sizeid)** --- distribution over coreness levels: one row per level, columns **size** (number of nodes), **coreid** (coreness) and **share** (share of nodes), sorted by size
+- **r(core\_sizeid)** --- distribution over coreness levels: one row per level, columns **size** (number of nodes), **coreid** (coreness) and **share** (share of nodes), sorted by size
 
 ## References
 

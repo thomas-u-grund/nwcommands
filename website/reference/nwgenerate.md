@@ -26,7 +26,7 @@ nwgen newnetname = netexp [if] [, xvars vars(varlist) replace options]
 
 ## Description
 
-The command generates a network. It can be used either with a) some function ***netfcn*** or b) with a network expression ***netexp***.
+The command generates a network. It can be used either with a) some function **\*netfcn\*** or b) with a network expression **\*netexp\***.
 
 *netfcn* is one of:
 

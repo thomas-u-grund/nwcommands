@@ -24,9 +24,9 @@ replace]
 
 | | |
 |---|---|
-| `name(newnetname)` | Save bridges as network; default = *_bridges*, or the next free name when that is taken. |
+| `name(newnetname)` | Save bridges as network; default = *\_bridges*, or the next free name when that is taken. |
 | `type`(*[type](nwbridges)*) | Type of bridge; default = *global* |
-| `replace` | overwrite the network named in `name()`, or the default *_bridges* (`nwreplace` is an older spelling); see [nwoptions](nwoptions) |
+| `replace` | overwrite the network named in `name()`, or the default *\_bridges* (`nwreplace` is an older spelling); see [nwoptions](nwoptions) |
 
 ## Description
 
@@ -58,7 +58,7 @@ The command saves all bridges as a new network *newnetname*.
 - **r(name)** --- name of the source network
 - **r(directed)** --- whether the source network is directed (**true**/**false**)
 - **r(bridges)** --- number of bridges found
-- **r(bridges_type)** --- the `type()` used (**global**/**local**/**distance**)
+- **r(bridges\_type)** --- the `type()` used (**global**/**local**/**distance**)
 
 ## References
 
