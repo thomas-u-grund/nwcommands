@@ -62,12 +62,14 @@ def link_or_code(target, label):
 
 def _specific_inline(s: str) -> str:
     s = DROP_TAGS.sub("", s)
+    s = re.sub(r"\{break\}", "<br>", s)
     s = re.sub(r"\{space\s+\d+\}", " ", s)
     s = re.sub(r"\{c -\(\}", "{", s)
     s = re.sub(r"\{c \)-\}", "}", s)
     s = re.sub(r"\{c (?:TLC|TRC|BLC|BRC|RT|LT)\}", "", s)
     s = re.sub(r'\{net\s+"([^"]+)":([^{}]*)\}', r"[\2](\1)", s)
     s = re.sub(r'\{browse\s+"([^"]+)":([^{}]*)\}', r"[\2](\1)", s)
+    s = re.sub(r'\{browse\s+"([^"]+)"\}', r"[\1](\1)", s)
     s = re.sub(r'\{stata\s+"[^"]*":([^{}]*)\}', r"`\1`", s)
     s = re.sub(r"\{dlgtab\s+\d+:([^{}]*)\}", r"\1", s)
     s = re.sub(r"\{helpb?\s+([^:{}]+?)##[^:{}]*:([^{}]*)\}",
@@ -93,6 +95,7 @@ def _specific_inline(s: str) -> str:
 def _specific_plain(s: str) -> str:
     s = re.sub(r"\{hline\s+(\d+)\}", lambda m: "-" * int(m.group(1)), s)
     s = re.sub(r"\{c ([A-Z|+-]+)\}", lambda m: _CHAR.get(m.group(1), ""), s)
+    s = re.sub(r"\{break\}", " ", s)
     s = DROP_TAGS.sub("", s)
     s = re.sub(r"\{space\s+\d+\}", " ", s)
     s = re.sub(r"\{c -\(\}", "{", s)

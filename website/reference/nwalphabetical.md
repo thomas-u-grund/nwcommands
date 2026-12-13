@@ -147,7 +147,7 @@ search_exclude: false
 - [`nwsimmelian`](nwsimmelian) --- Simmelian ties
 - [`nwsmall`](nwsmall) --- Generate a small-world network
 - [`nwspectral`](nwspectral) --- Graph Laplacian spectral analysis
-- [`nwspmatrix`](nwspmatrix) --- Spatial weighting matrix from a network, for {cmd:spregress}
+- [`nwspmatrix`](nwspmatrix) --- Spatial weighting matrix from a network, for `spregress`
 - [`nwstack`](nwstack) --- Stack several networks into one block-diagonal network
 - [`nwsubset`](nwsubset) --- Subset the nodes of a network
 - [`nwsummarize`](nwsummarize) --- Summarize a network
