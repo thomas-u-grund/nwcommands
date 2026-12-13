@@ -59,7 +59,16 @@ code of sbm and blockmodels are C++, and goldfish has C++ estimation engines. A 
 in time is therefore not one between compiled and interpreted code. The Stata packages run their inner loops in a
 compiled plug-in written in C, with Mata driving the rest. The plug-ins update the statistics from each single change
 instead of recomputing them, store networks as lists of ties where possible and, in several packages, can use threads.
-These are descriptions of the design, not measurements: how much each point contributes was not separated.
+These are descriptions of the design, not measurements.
+
+Where the time goes is examined in a paper,
+[Fitting Statistical Network Models in Stata with nwcommands](../../papers/grund_network_models_paper.pdf)
+(unpublished manuscript, with an [online appendix](../../papers/grund_network_models_appendix.pdf)), which profiles the
+programs and counts the work of a fit. The reasons differ between models. In goldfish, preparing the event statistics
+takes most of a fit from scratch, and a fit that reuses them is far quicker. latentnet spends most of the profiled fit
+searching for starting values. With an optimised linear-algebra library, R is faster than `nwsbm` for a block model of
+200 actors. For ergm and RSiena the explanation is incomplete. The paper uses its own set of models and other releases
+of the packages, so its ratios differ from the tables on this page.
 
 ---
 
