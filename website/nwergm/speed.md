@@ -52,8 +52,17 @@ work: the programs do not always do the same amount of it.
 The Metropolis-Hastings sampler, the change statistics, the observed statistics, the design matrix of the
 pseudolikelihood and the Newton steps of curved pseudolikelihood fits run in a plug-in written in C; ergm's sampler
 is C as well. The plug-in keeps the network as a bit matrix, updates the statistics of a proposed change from the
-neighborhoods of the two nodes, and keeps a cache of shared-partner counts, as ergm does. How much each of these
-contributes was not measured.
+neighborhoods of the two nodes, and keeps a cache of shared-partner counts, as ergm does.
+
+The [paper on the model packages](../../papers/grund_network_models_paper.pdf) looked at two explanations. The first is
+that `nwergm` does less work. It does not in general: over complete fits of the eight models, ergm made 0.87 to 2.3
+times as many Monte Carlo proposals as `nwergm`, and on the Lazega network `nwergm` made more (9.3 million against 8.05
+million) and was still 3.4 times faster. Giving each program the other's burn-in, interval and sample size did not
+remove the difference on any of the five models tried. The second is that each proposal is cheaper. In a separate
+experiment, simulating from a fixed model with 100 nodes, a proposal took 0.36 microseconds in ergm and 0.24 in
+`nwergm` with edges alone, and 1.00 and 0.50 with weighted shared partners: the sampler is 1.5 to 2 times faster. The
+whole fit divided by its proposals, which also contains the pseudolikelihood fit and the set-up, differs by a factor of
+2.0 to 4.3 (E4 to E8). How much of the gap on a given model is due to the sampler alone was not separated.
 
 ## How we measured
 
