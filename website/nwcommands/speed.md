@@ -43,6 +43,25 @@ did not converge; without it the largest is 765. In the `nwrem` rows, relevent t
 the ratios there are larger than the ones in the table. With ALAAMEE, stochastic approximation and equilibrium expectation give different estimates, so they
 are compared separately; ALAAMEE ran 10 runs of equilibrium expectation, not its usual 30.
 
+### The same comparison in two pictures
+
+The first picture shows the time of one fit for every model and size in the reference program (across) and with the
+Stata command (up): below the solid line the Stata command needed less time, and the dashed and dotted lines mark ten,
+one hundred and one thousand times less. The second shows that the programs give the same answers: every dot is one
+estimated quantity, and on the line the two programs agree. Both pictures come from the paper cited below, which uses
+its own set of models and one common measuring protocol, so single points differ from the tables on this page and
+its relational event comparison is with remverse, not relevent.
+
+<figure>
+  <img src="{{ '/assets/images/speed/fit_times.svg' | relative_url }}" alt="Seven panels, one per model family, each a scatter of the time of one fit in the reference program against the time with the Stata command on logarithmic scales; nearly all points lie well below the line of equal time">
+  <figcaption>Time of one fit, reference program against Stata command, by model family.</figcaption>
+</figure>
+
+<figure>
+  <img src="{{ '/assets/images/speed/agreement.png' | relative_url }}" alt="Seven panels, one per model family, each a scatter of the estimates of the reference program against those of the Stata command; the points lie on the diagonal">
+  <figcaption>Estimates of the reference program against those of the Stata command, by model family.</figcaption>
+</figure>
+
 ### What a ratio does not show
 
 - **Not the same work.** The programs do not always do the same amount of work, for example in the number of
@@ -64,11 +83,27 @@ These are descriptions of the design, not measurements.
 Where the time goes is examined in a paper,
 [Fitting Statistical Network Models in Stata with nwcommands](../../papers/grund_network_models_paper.pdf)
 (unpublished manuscript, with an [online appendix](../../papers/grund_network_models_appendix.pdf)), which profiles the
-programs and counts the work of a fit. The reasons differ between models. In goldfish, preparing the event statistics
-takes most of a fit from scratch, and a fit that reuses them is far quicker. latentnet spends most of the profiled fit
-searching for starting values. With an optimised linear-algebra library, R is faster than `nwsbm` for a block model of
-200 actors. For ergm and RSiena the explanation is incomplete. The paper uses its own set of models and other releases
-of the packages, so its ratios differ from the tables on this page.
+programs and counts the work of a fit. The reasons differ between model families, and no single remedy would close all
+the gaps. The table gives, for one profiled case of each reference program, the operation that takes most of its time;
+the shares come from different kinds of measurement, so they are not comparable across rows.
+
+| Reference program | Most of its time goes into | Share | What the Stata package does differently |
+|---|---|---:|---|
+| ergm | the compiled sampler | 75% | a cheaper proposal (1.5 to 2 times); it does not make fewer proposals |
+| RSiena | the compiled simulation | 97% | the same number of ministeps, 3.7 to 4.3 times less time per ministep and 3.6 to 4.1 times fewer instructions |
+| goldfish | preparing the event statistics | 97% | computes the statistics inside the plug-in; a fit that reuses goldfish's preparation is far quicker |
+| latentnet | the search for starting values | 69% | starts from multidimensional scaling and a logistic regression |
+| sbm, blockmodels | R's reference BLAS | 64% | its own arithmetic: 4.7 to 6.1 times less time per iteration; R with MKL is faster |
+| remstimate (remverse) | the compiled likelihood | 93% | splits the normalizing sum; 4 to 6 evaluations instead of 37 to 100 |
+| relevent | the compiled likelihood, called 47 to 282 times | more than 86% | analytic gradient and Hessian instead of finite differences |
+| ALAAMEE | Python code, including calls of numpy | 75% | a proposal costs 27 to 76 nanoseconds instead of 4 to 6 microseconds |
+{: .compact-table }
+
+Most of the time of the profiled Stata fits is spent inside the compiled plug-ins: 79 to 100%, except in the two shortest
+fits (0.03 and 0.04 seconds), where the share is 60% for `nwdynam` and 68% for `nwrem`. The share includes any preparation
+that happens inside a plug-in. The details for ergm, RSiena, goldfish, latentnet, sbm and blockmodels, relevent,
+remstimate and ALAAMEE are on the speed page of the package. The paper uses its own set of models and other releases of
+the packages, so its ratios differ from the tables on this page.
 
 ---
 

@@ -34,6 +34,15 @@ One chain on the network of 200 actors, in seconds: `latentnet` 50.2; `nwlsm` wi
 with 2 threads 12.9, with 4 threads 12.0 and with 8 threads 12.2. More threads help
 one chain only a little: four take about 15% less time than one.
 
+## Where the speed comes from
+
+The [paper on the model packages](../../papers/grund_network_models_paper.pdf) profiled latentnet on a model of 100 actors: 69% of the time goes into the search for starting values (an
+optimization whose gradient is evaluated in R) and 27% into the compiled sampler. `nwlsm` starts from multidimensional
+scaling and a logistic regression and does not search for a posterior mode. A regression of the fit time on four lengths
+of the chain separates the two parts: the part that does not depend on the length is 15 to 21 times as large in latentnet
+as in `nwlsm` (32.1 against 2.2 seconds at 200 actors), while the cost of 1,000 iterations is only 1.6 to 2.4 times as
+large. The longer the chain, the more the ratio depends on the cost per iteration and the less on the start.
+
 ## What the ratios do not show
 
 - **Only these models** were timed: no random effects, clusters, valued networks or directed networks.

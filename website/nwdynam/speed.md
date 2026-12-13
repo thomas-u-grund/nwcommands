@@ -71,8 +71,9 @@ the ranges 20 to 249 and 38 to 765, and the estimates of the two programs are th
 
 - **Very small fits** take a few milliseconds in `nwdynam`, close to the 1 millisecond resolution of the timer. Their
   individual ratios are imprecise.
-- **Preprocessing.** goldfish spends most of the time of a `default_c` fit on preparing the statistics of every event.
-  Each timing is one whole call for one fit; reusing that preparation for several fits was not tested.
+- **Preprocessing.** goldfish spends most of the time of a `default_c` fit on preparing the statistics of every event,
+  and that preparation can be reused. Each timing in the tables is one whole call for one fit from scratch; the
+  [section below](#where-the-speed-comes-from) gives a case with reuse, in which the ratio is much smaller.
 - **Not measured:** coordination models, effects through other networks, windows, composition change, time-varying
   covariates, two-mode networks and the `estat` commands.
 - These are measurements on one computer with one thread. Another computer, several threads, another linear
@@ -82,8 +83,21 @@ work: the programs do not always do the same amount of it.
 ## Where the speed comes from
 
 The compiled plug-in of `nwdynam` computes the likelihood, its gradient and the exact Hessian, so a fit needs only a
-few evaluations, and it has no separate preprocessing step. goldfish has C++ engines too. How much each point
-contributes was not measured.
+few evaluations, and it has no separate preprocessing step. goldfish has C++ engines too.
+
+The [paper on the model packages](../../papers/grund_network_models_paper.pdf) timed the preparation of goldfish
+separately. It takes a median of 98% of the time of a fit with the `default_c` engine (at least 81% in every cell), grows
+in proportion to the number of events, and hardly with the number of actors. A profile puts almost all of it in
+creating and subsetting data frames inside the loop that updates the statistics event by event. `nwdynam` does the same
+updates inside the plug-in and needs 5 to 40 microseconds per event for the repetition, reciprocity and in-degree model,
+against about 1.3 milliseconds for goldfish.
+
+The preparation need not be repeated, and this changes the comparison. With 20,000 events among 100 actors, the
+`default_c` engine takes 27.8 seconds for a fit from scratch, of which 27.2 are preparation. When it reuses the prepared
+statistics it takes 0.76 seconds, and `nwdynam` takes 0.20 seconds: the ratio falls to about four. Adding one effect to
+the prepared specification takes goldfish 2.0 seconds including the fit. For one model fitted once, the comparison is the
+one of the tables, fits from scratch; for several specifications on the same event log, the figures with reuse are the
+relevant ones.
 
 ## How we measured
 

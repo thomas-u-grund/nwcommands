@@ -37,6 +37,15 @@ about 0.8). The R times with MKL, with the same versions of R and the two packag
 the `nwsbm` time, which is the one above. R users with an optimized linear algebra library should not expect the ratios of
 the table.
 
+## Where the speed comes from
+
+Block models consist largely of matrix operations, which R hands to a linear-algebra library. In sampling profiles of
+sbm and blockmodels, 64 to 73% of the samples fall in R's reference BLAS, which is why replacing it with Intel's MKL
+makes both 3.2 to 3.3 times faster at 200 actors, and then slightly faster than `nwsbm`. Counting the work shows a
+second difference, from the [paper on the model packages](../../papers/grund_network_models_paper.pdf): `nwsbm` runs 1.4 to 2.1 times as many variational EM iterations, because it runs more
+starting points, and its time per iteration is 4.7 to 6.1 times lower than that of the R packages with the reference
+BLAS. The ratios on this page are therefore ratios against R with its reference library, not against an optimized R.
+
 ## What the ratios do not show
 
 - **Not the same work.** The programs differ in how many starting solutions they try.

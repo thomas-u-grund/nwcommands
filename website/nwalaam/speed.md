@@ -52,6 +52,19 @@ times as long); with 30 runs `nwalaam` needed 41 to 118 seconds.
   7.9 times larger than those that follow from the Fisher information of the statistics that ALAAMEE writes out, and
   the standard errors of `nwalaam` are 0.53 to 1.21 times these. The reason was not found and the script was not changed.
 
+## Where the speed comes from
+
+Under stochastic approximation the two programs do not do the same amount of work, so the ratio of the times does not
+say what one proposal costs: a repetition of `nwalaam` is 107 proposals, and ALAAMEE takes between one and 18 repetitions
+of its own loop. Equilibrium expectation lets the cost of a proposal be measured directly, because both programs make
+50,000 iterations of 1,000 proposals per run: a proposal costs 4.2 to 5.7 microseconds in ALAAMEE and 27 to 76
+nanoseconds in `nwalaam`, a factor of 74 to 153 (from the [paper on the model packages](../../papers/grund_network_models_paper.pdf)).
+
+A sampling profile of ALAAMEE, which is written in Python, shows where the time goes: calls of numpy on arrays of three
+to six elements, made once per proposal, hold 46 to 58% of the samples, the random number functions 14 to 18%, the
+sampler loop in Python 13 to 15% and the change statistics 9 to 22%. Time inside numpy is attributed to the line of
+Python that calls it, so these shares show where the samples fall, not what a change to the program would save.
+
 ## What the ratios do not show
 
 - **SA and EE differ.** In the simulated network of 50 actors the density is about -7 with SA (standard error 3.3) and

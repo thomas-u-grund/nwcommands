@@ -68,6 +68,29 @@ smallest cells and with the recency effects, the largest in the cells with 5,000
 Where relevent timed out, the ratio is larger than 600 seconds divided by the time of `nwrem`. The mean estimates of the
 two programs differ by at most 0.0064 standard errors of relevent.
 
+## Where the speed comes from
+
+The ratios here measure differences in algorithm, not between Stata and R. The cost of a fit is the number of times the
+likelihood is evaluated times the cost of one evaluation, and the programs differ in both (figures from the [paper on the model packages](../../papers/grund_network_models_paper.pdf)).
+
+- **The normalizing sum.** For every event the ordinal likelihood divides the rate of the pair that had the event by the
+  sum of the rates of all ordered pairs. With 100 actors there are 9,900 pairs, so adding them up pair by pair for each
+  of 20,000 events is about 200 million terms in every evaluation. `nwrem` splits the sum for the degree and covariate
+  effects into a part of the sender and a part of the receiver, so an event costs of the order of the number of actors,
+  plus a correction over the pairs that have been in contact for effects of pairs.
+- **The number of evaluations.** `nwrem` computes the log likelihood, its analytic gradient and its analytic Hessian in
+  one call of the plug-in and takes Newton steps: 4 to 6 evaluations per fit. relevent calls `optim()` without a gradient
+  and approximates gradient and Hessian by finite differences: 47 to 282 calls of the objective per fit, each growing
+  with the number of events times the square of the number of actors. In one cell it made 230 calls of 1.32 seconds
+  where `nwrem` made 4 evaluations of 12 milliseconds.
+- **remstimate** (the current R package family, remverse) also evaluates value, gradient and Hessian in compiled code,
+  but takes 37 to 100 iterations, each over the complete array of events, pairs of actors and statistics; its peak
+  memory rose to 27 GB for 20,000 events with inertia effects.
+
+The differences grow with the size of the problem: from the smallest to the largest cell with two degree effects the time
+grew by a factor of about 34 for `nwrem` and 3,100 for relevent. Where effects depend on pairs of actors (inertia,
+recency), `nwrem` itself is slower, and the ratios are smaller.
+
 ## What the ratios do not show
 
 - **Where relevent did not finish, nothing is known** beyond the limit of 600 seconds, so the largest cells are not in the

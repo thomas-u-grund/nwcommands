@@ -69,8 +69,24 @@ Both programs run the same algorithm with RSiena's default settings (the same ph
 criterion) and make a similar number of simulation steps; RSiena's simulation is C++. The difference lies in how a
 simulation is carried out: `nwsaom` runs the simulations of the first and third phases in batches inside its
 plug-in, passes once over all of an actor's options for each effect, computes quantities that several effects share
-only once, and can spread the simulations over threads with the same result for any number of threads. How much each
-point contributes was not measured.
+only once, and can spread the simulations over threads with the same result for any number of threads.
+
+The [paper on the model packages](../../papers/grund_network_models_paper.pdf) counted the work of complete fits of
+four models (median of three seeds). The two programs simulate about the same number of ministeps (RSiena 0.86 to
+1.07 times as many as `nwsaom`), and the time per ministep is 3.7 to 4.3 times lower in `nwsaom`.
+
+| Model | Ministeps, RSiena (millions) | Ministeps, nwsaom (millions) | Time per ministep, RSiena (µs) | Time per ministep, nwsaom (µs) | Ratio |
+|---|---:|---:|---:|---:|---:|
+| S1 (outdegree, reciprocity) | 0.60 | 0.56 | 2.59 | 0.67 | 3.9 |
+| S2 | 1.05 | 1.14 | 3.08 | 0.83 | 3.7 |
+| S13 (larger network) | 6.17 | 6.22 | 8.27 | 1.91 | 4.3 |
+| S16 (richer set of effects) | 1.32 | 1.54 | 6.52 | 1.68 | 3.9 |
+{: .compact-table }
+
+An exact count of the instructions of one simulation of the third phase (callgrind) showed that RSiena executes 4.1
+and 3.6 times as many instructions as `nwsaom` with two and with nine effects, close to the ratios of the times (4.4
+and 3.4). The difference is therefore in the number of instructions, not in slower instructions. Which instructions
+could be saved was not examined.
 
 ## How we measured
 
