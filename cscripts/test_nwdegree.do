@@ -193,23 +193,3 @@ capture noisily nwdegree two2
 assert _rc == 198
 di "=== generate()-required REGRESSION VERIFIED ==="
 
-* --- centralization of a valued network uses the numbers of ties (igraph
-* centr_degree), so it stays in [0,1]; the node scores are still strengths.
-nwclear
-nwset, mat((0,5,5,5\5,0,0,0\5,0,0,0\5,0,0,0)) name(vstar) undirected
-nwdegree vstar, generate(vs)
-assert r(dg_central) == 1
-assert vs[1] == 15 & vs[2] == 5
-nwdegree vstar, generate(vh) alpha(.5)
-assert r(dg_central) == 1
-nwdegree vstar, generate(vb) binary
-assert r(dg_central) == 1
-nwsummarize vstar, detail
-* directed: in 0.1875 and out 0.5 are igraph::centr_degree of the same matrix
-nwclear
-nwset, mat((0,3,0,8,0\2,0,0,0,0\0,0,0,4,0\0,0,0,0,0\7,9,9,0,0)) name(vd) directed
-nwdegree vd, generate(o i)
-assert reldif(r(indg_central), .1875) < 1e-10
-assert reldif(r(outdg_central), .5) < 1e-10
-di "=== valued centralization VERIFIED ==="
-

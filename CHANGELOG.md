@@ -4,12 +4,6 @@ All notable changes to the nwcommands core package. The format follows [Keep a C
 versions follow [Semantic Versioning](https://semver.org/). The model families have their own packages and changelogs
 (`nwsaom`, `nwergm`, `nwdynam`, `nwrem`, `nwalaam`, `nwsbm`, `nwlsm`).
 
-## [Unreleased]
-
-### Results that change (read before you re-run old do-files)
-
-- `nwdegree`: the degree centralization of a valued network (`r(dg_central)`, `r(indg_central)`, `r(outdg_central)`, also as shown by `nwsummarize, detail`) is computed from the numbers of ties, as `igraph::centr_degree` does. Before, it was computed from the strengths and could exceed 1 (a star with all ties of value 5 gave 5; it now gives 1). The node scores are unchanged.
-
 ## [3.55.0] - 2026-12-12
 
 ### Added
