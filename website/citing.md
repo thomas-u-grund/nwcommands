@@ -91,3 +91,12 @@ the statnet team for nwergm, the goldfish team (Stadtfeld, Hollway, Block and co
 Butts and the relevent package for nwrem. They are not affiliated with these projects and do not endorse
 the Stata packages; errors in the Stata packages are the author's. The derivation of each package is
 described in its own section.
+
+## How AI was used
+
+nwcommands was written by Thomas U. Grund over more than 15 years. The 2026 rebuild, including the native code and the
+model packages, was developed with Claude Code (Anthropic), an AI coding assistant, under the author's direction. Claude
+also helped to write this website and to produce the videos. The narration in the videos is a synthetic voice.
+
+The model packages are checked numerically against the R and Python software they follow. If you find an error, please
+[report it](https://github.com/thomas-u-grund/nwcommands/issues).

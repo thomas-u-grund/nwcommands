@@ -10,6 +10,9 @@ description: "Short video tutorials on network analysis in Stata with nwcommands
 
 Short videos on network analysis in Stata with nwcommands: ten on the core and nine on the packages for statistical models. Each goes with one or more written [tutorials](../tutorials/), which show the commands and their output as text. You can also watch them as playlists on YouTube: [the core](https://www.youtube.com/playlist?list=PLZbcIoPhcKSw) and [statistical models](https://www.youtube.com/playlist?list=PLBzwwyAsCse8).
 
+These videos were made with AI assistance; the narration is a synthetic voice
+([how AI was used](../citing/#how-ai-was-used)).
+
 1. TOC
 {:toc}
 
