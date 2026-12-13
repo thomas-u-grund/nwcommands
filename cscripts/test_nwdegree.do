@@ -206,5 +206,17 @@ nwset, mat((0,3,0,8,0\2,0,0,0,0\0,0,0,4,0\0,0,0,0,0\7,9,9,0,0)) name(vd) directe
 nwdegree vd, generate(o i)
 assert reldif(r(indg_central), 1.125) < 1e-10
 assert reldif(r(outdg_central), 5.1875) < 1e-10
+nwdegree vd, generate(o2 i2) centralization(ties)
+assert "`r(centralization)'" == "ties"
+assert reldif(r(indg_central), .1875) < 1e-10
+assert reldif(r(outdg_central), .5) < 1e-10
+assert o2 == o & i2 == i
+nwdegree vd, generate(o3 i3) centralization(values)
+assert "`r(centralization)'" == "values"
+assert reldif(r(indg_central), 1.125) < 1e-10
+nwdegree vd, generate(o4 i4) alpha(.5) cent(ties)
+assert reldif(r(indg_central), .1875) < 1e-10
+capture noisily nwdegree vd, generate(o5 i5) centralization(foo)
+assert _rc == 198
 di "=== valued centralization VERIFIED ==="
 

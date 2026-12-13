@@ -10,7 +10,7 @@ end
 capture program drop _nwdegree_main
 program _nwdegree_main
 	version 9
-	syntax [anything(name=netname)],[ replace standardize silent isolates alpha(string) BINary TIES(string) GENerate(string) in(string) outputoff out(string) ONEmode RAW ///
+	syntax [anything(name=netname)],[ replace standardize silent isolates alpha(string) BINary TIES(string) GENerate(string) in(string) outputoff out(string) ONEmode RAW CENTralization(string) ///
 		PLOT CCDF NAME(string asis) SAVing(string asis) EXPort(string asis) *]
 	set more off
 
@@ -89,6 +89,14 @@ program _nwdegree_main
 		}
 	}
 
+	// centralization(): what the centralization of a valued network is computed from.  values (default): the
+	// scores reported, over the maximum for binary ties (sna::centralization); ties: the numbers of ties (igraph::centr_degree).
+	local __cmode = cond("`centralization'" == "", "values", "`centralization'")
+	if !inlist("`__cmode'", "values", "ties") {
+		noi di "{err}Option {bf:centralization()} takes {bf:values} or {bf:ties}."
+		error 198
+	}
+
 	// Two-mode networks: the degree of a two-mode network (the number of ties divided by the size of the other mode, tnet::degree_tm)
 	// is used by default; onemode forces the one-mode computation on the bipartite graph.  nw2degree is an alias of this form.
 	if "`onemode'" == "" {
@@ -106,6 +114,7 @@ program _nwdegree_main
 			if "`in'" != "" local ignored_opts "`ignored_opts' in()"
 			if "`out'" != "" local ignored_opts "`ignored_opts' out()"
 			if "`outputoff'" != "" local ignored_opts "`ignored_opts' outputoff"
+			if "`centralization'" != "" local ignored_opts "`ignored_opts' centralization()"
 			if "`ignored_opts'" != "" {
 				noi di "{txt}{p 0 0 2}note: two-mode degree is used; the following option(s) have no two-mode form and were ignored:{bf:`ignored_opts'} ({bf:onemode} gives the one-mode computation){p_end}"
 			}
@@ -163,6 +172,7 @@ program _nwdegree_main
 			if "`in'" != "" local ignored_opts "`ignored_opts' in()"
 			if "`out'" != "" local ignored_opts "`ignored_opts' out()"
 			if "`outputoff'" != "" local ignored_opts "`ignored_opts' outputoff"
+			if "`centralization'" != "" local ignored_opts "`ignored_opts' centralization()"
 			if "`ignored_opts'" != "" {
 				noi di "{txt}{p 0 0 2}note: `netname_temp' is a two-mode network: its two-mode degree is used; the following option(s) have no two-mode form and were ignored:{bf:`ignored_opts'}{p_end}"
 			}
@@ -532,9 +542,21 @@ program _nwdegree_main
 			mata: st_numscalar("r(mean_strength)", mean(`netobj'->get_outdegree(1)))
 		}
 
+		local __cout "`outdegree'"
+		local __cin "`indegree'"
+		if "`__cmode'" == "ties" & "`valued'" == "true" & "`isolates'" == "" {
+			tempname __tout __tin
+			mata: `__tout' = `netobj'->get_outdegree(0)
+			if "`directed'" != "false" {
+				mata: `__tin' = `netobj'->get_indegree(0)
+			}
+			local __cout "`__tout'"
+			local __cin "`__tin'"
+		}
+
 		if "`isolates'" == "" {
 			if ("`directed'" == "false") {
-				mata: st_numscalar("r(dg_central)", sum(J(`nodes_temp',1,max(`outdegree')) :- `outdegree') / ((`nodes_temp' - 2) * (`nodes_temp' - 1)))
+				mata: st_numscalar("r(dg_central)", sum(J(`nodes_temp',1,max(`__cout')) :- `__cout') / ((`nodes_temp' - 2) * (`nodes_temp' - 1)))
 				if "`silent'" == "" {
 					noi di
 					// BUGFIX: was `noi di "..." + `=round(...)'' - string-
@@ -552,8 +574,8 @@ program _nwdegree_main
 				}
 			}
 			else {
-				mata: st_numscalar("r(indg_central)", sum(J(`nodes_temp',1,max(`indegree')) :- `indegree') / ((`nodes_temp' - 1) * (`nodes_temp' - 1)))
-				mata: st_numscalar("r(outdg_central)", sum(J(`nodes_temp',1,max(`outdegree')) :- `outdegree') / ((`nodes_temp' - 1) * (`nodes_temp' - 1)))
+				mata: st_numscalar("r(indg_central)", sum(J(`nodes_temp',1,max(`__cin')) :- `__cin') / ((`nodes_temp' - 1) * (`nodes_temp' - 1)))
+				mata: st_numscalar("r(outdg_central)", sum(J(`nodes_temp',1,max(`__cout')) :- `__cout') / ((`nodes_temp' - 1) * (`nodes_temp' - 1)))
 				if "`silent'" == "" {
 					noi di
 					// BUGFIX: same fix as the undirected branch above -
@@ -563,6 +585,18 @@ program _nwdegree_main
 				}
 			}
 		}
+		if "`isolates'" == "" {
+			mata: st_global("r(centralization)", "`__cmode'")
+			if "`silent'" == "" & "`valued'" == "true" & `__alpha' != 0 {
+				if "`__cmode'" == "ties" {
+					noi di "{txt}{p 2 2 2}(centralization from the numbers of ties){p_end}"
+				}
+				else {
+					noi di "{txt}{p 2 2 2}(centralization from the scores over the maximum for binary ties, as sna; it can exceed 1; {bf:centralization(ties)} uses the numbers of ties){p_end}"
+				}
+			}
+		}
+		capture mata: mata drop `__tout' `__tin'
 		capture drop `included'
 		mata: mata drop `outdegree' `indegree'
 	}

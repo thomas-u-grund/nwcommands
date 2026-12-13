@@ -4,6 +4,12 @@ All notable changes to the nwcommands core package. The format follows [Keep a C
 versions follow [Semantic Versioning](https://semver.org/). The model families have their own packages and changelogs
 (`nwsaom`, `nwergm`, `nwdynam`, `nwrem`, `nwalaam`, `nwsbm`, `nwlsm`).
 
+## [Unreleased]
+
+### Added
+
+- `nwdegree, centralization(values|ties)`: chooses what the degree centralization of a valued network is computed from. `values` (default, unchanged) uses the scores, as `sna::centralization` does, and can exceed 1; `ties` uses the numbers of ties, as `igraph::centr_degree` does, and lies between 0 and 1. The choice is stored in `r(centralization)`.
+
 ## [3.55.0] - 2026-12-12
 
 ### Added
