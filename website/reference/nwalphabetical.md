@@ -77,7 +77,7 @@ search_exclude: false
 - [`nwfromego`](nwfromego) --- Network of egocentric survey data: ego, alter and alter-alter tables
 - [`nwgen`](nwgen) --- Generate variables or networks with network functions (like egen)
 - [`nwgenerate`](nwgenerate) --- Generate a network from a function or a network expression
-- [`nwgenvar`](nwgenvar) --- Generate variables or networks with network functions (like egen)
+- [`nwgenvar`](nwgenvar) --- Generate variables from networks with network functions (like egen)
 - [`nwgeodesic`](nwgeodesic) --- Calculate shortest paths between nodes
 - [`nwhierarchy`](nwhierarchy) --- Hierarchical clustering of nodes (role/position analysis)
 - [`nwhits`](nwhits) --- Hubs and authorities

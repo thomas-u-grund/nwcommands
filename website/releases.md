@@ -13,9 +13,9 @@ The current version of each package and every release, newest first. Each entry 
 
 | Package | Current version | Released | Release notes | Package page |
 |---|---|---|---|---|
-| **nwcommands** | 3.55.0 | 12 December 2026 | [all releases of nwcommands](https://github.com/thomas-u-grund/nwcommands/releases) | [nwcommands](../nwcommands/) |
+| **nwcommands** | 3.56.0 | 13 December 2026 | [all releases of nwcommands](https://github.com/thomas-u-grund/nwcommands/releases) | [nwcommands](../nwcommands/) |
 | **nwsaom** | 1.16.0 | 12 December 2026 | [all releases of nwsaom](https://github.com/thomas-u-grund/nwsaom/releases) | [nwsaom](../nwsaom/) |
-| **nwergm** | 1.22.0 | 12 December 2026 | [all releases of nwergm](https://github.com/thomas-u-grund/nwergm/releases) | [nwergm](../nwergm/) |
+| **nwergm** | 1.22.1 | 13 December 2026 | [all releases of nwergm](https://github.com/thomas-u-grund/nwergm/releases) | [nwergm](../nwergm/) |
 | **nwdynam** | 1.14.1 | 12 December 2026 | [all releases of nwdynam](https://github.com/thomas-u-grund/nwdynam/releases) | [nwdynam](../nwdynam/) |
 | **nwrem** | 1.9.4 | 10 December 2026 | [all releases of nwrem](https://github.com/thomas-u-grund/nwrem/releases) | [nwrem](../nwrem/) |
 | **nwalaam** | 1.6.0 | 12 December 2026 | [all releases of nwalaam](https://github.com/thomas-u-grund/nwalaam/releases) | [nwalaam](../nwalaam/) |
@@ -23,6 +23,15 @@ The current version of each package and every release, newest first. Each entry 
 | **nwsbm** | 1.4.1 | 10 December 2026 | [all releases of nwsbm](https://github.com/thomas-u-grund/nwsbm/releases) | [nwsbm](../nwsbm/) |
 
 ## All releases
+
+<a id="nwcommands-3-56-0"></a>
+<a id="nwergm-1-22-1"></a>
+
+### 13 December 2026: nwcommands 3.56.0 and nwergm 1.22.1
+
+**nwcommands 3.56.0** ([release notes](https://github.com/thomas-u-grund/nwcommands/releases/tag/v3.56.0)). **A change to check:** `nwgenvar` now creates variables only; to make a network use `nwgen`. New: `nwdegree, centralization(values|ties)` chooses whether the degree centralization of a valued network is computed from the tie values (the default, as before and as in `sna`) or from the numbers of ties (as in `igraph`).
+
+**nwergm 1.22.1** ([release notes](https://github.com/thomas-u-grund/nwergm/releases/tag/v1.22.1)). Help files: every term is shown as a plain option; the `structural()` term list is a legacy form that is still accepted. No change to what the commands compute.
 
 <a id="nwcommands-3-55-0"></a>
 

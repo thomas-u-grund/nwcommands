@@ -31,6 +31,7 @@ outputoff
 onemode
 raw
 binary
+cent:ralization(values|ties)
 plot
 ccdf
 name(string)
@@ -52,6 +53,7 @@ export(filename[, options])]
 | `out`(*`tabulate_opt`*) | Options for tabulating *outdegree* |
 | *`tabulate_opt`* | Options for tabulating *degree* |
 | `binary` | Ignore the tie values of a valued network (by default they are used) |
+| `cent:ralization(string)` | Valued networks: compute the degree centralization from the tie values (**values**, the default) or from the numbers of ties (**ties**) |
 | `onemode` | Two-mode network: compute the one-mode degree of the bipartite graph instead of the two-mode degree (the default) |
 | `raw` | Two-mode network: the number of ties itself, not divided by the size of the other mode (`tnet::degree_tm`) |
 | `plot` | Draw the degree distribution: a histogram of the degree variable (outdegree and indegree side by side for a directed network); one one-mode network |
@@ -74,7 +76,7 @@ Option **isolates** adds one more name to `generate()` (after the degree name(s)
 
 Option **standardize** divides the degree (undirected network) or the outdegree and the indegree (directed network) by N - 1, where N = number of nodes in a network. Each variable is divided once.
 
-The stored results **r(dg\_central)** (undirected), **r(indg\_central)** and **r(outdg\_central)** (directed) are Freeman's degree centralization, computed from the raw scores whether or not **standardize** is given: sum(max - c_i) / ((N-1)*(N-2)) for an undirected network and sum(max - c_i) / ((N-1)*(N-1)) for the in- and outdegree of a directed network.
+The stored results **r(dg\_central)** (undirected), **r(indg\_central)** and **r(outdg\_central)** (directed) are Freeman's degree centralization, computed from the raw scores whether or not **standardize** is given: sum(max - c_i) / ((N-1)*(N-2)) for an undirected network and sum(max - c_i) / ((N-1)*(N-1)) for the in- and outdegree of a directed network. On a valued network `centralization()` chooses c_i. With **values**, the default, c_i is the score that is reported (the strength, unless `alpha()` is given) and the denominator stays that of binary ties, as in `sna::centralization`, so the index can exceed 1. With **ties**, c_i is the number of ties, as in `igraph::centr_degree`, so the index lies between 0 and 1, while the node scores stay as they are. `binary` gives the numbers of ties for both the scores and the index.
 
 `nwdegree` accepts a [netlist](netlist) (e.g. **nwdegree glasgow1 glasgow2, generate(deg)**), calculating degree centrality independently for each network in the list. When more than one network is given, `generate()`'s own name(s) get the network's own name appended (e.g. *deg\_glasgow1*, *deg\_glasgow2*); a single-network call is unaffected and keeps the plain name(s) exactly as given. **r()** results (e.g. **r(dg\_central)**) reflect whichever network was processed last, matching this package's convention for other [netlist](netlist) commands.
 
@@ -122,6 +124,7 @@ The next example saves the out- and indegree centrality in the variables *myout*
 
 - **Scalars**
 - **r(alpha)** --- value of *alpha* used
+- **r(centralization)** --- **values** or **ties** (macro; not with `isolates`)
 - **r(mean\_ties)** --- valued network: mean number of (out-)ties
 - **r(mean\_strength)** --- valued network: mean (out-)strength
 - **r(dg\_central)** --- undirected network: degree centralization (not with `isolates`)
@@ -134,14 +137,11 @@ These results are those of a one-mode network; for a two-mode network see [nw2de
 
 Tore Opsahl, Filip Agneessens, John Skvoretz (2010). Node centrality in weighted networks: Generalizing degree and shortest paths. *Social Networks* 32 (3), 245-251.
 
-<!-- try-it-first: begin -->
 ## Try it first
 
-Short exercises in the browser introduce the idea before the command (about five minutes, no Stata needed). The last step of each runs the same network in Stata.
+Short exercises in the browser introduce the idea before the command (about five minutes, no Stata needed). The last step of each runs the same network in Stata: [The Missing Link](https://nwcommands.org/play/missing-link/): Brief two students. Can the news reach all 13 by Friday? Then read [Tutorial 9: Centrality](https://nwcommands.org/tutorials/09-centrality/). [Who is most important?](https://nwcommands.org/play/most-important/): Point at the most important person. Then see four measures disagree. Then read [Tutorial 9: Centrality](https://nwcommands.org/tutorials/09-centrality/).
 
-- [The Missing Link](/play/missing-link/): Brief two students. Can the news reach all 13 by Friday? Then read [Tutorial 9: Centrality](/tutorials/09-centrality/).
-- [Who is most important?](/play/most-important/): Point at the most important person. Then see four measures disagree. Then read [Tutorial 9: Centrality](/tutorials/09-centrality/).
-<!-- try-it-first: end -->
+- * try-it-first: end
 
 ## Also see
 
@@ -149,4 +149,4 @@ Short exercises in the browser introduce the idea before the command (about five
 
 ---
 
-*nwcommands version 3.51.0, 8 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.56.0, 13 December 2026* ([check your installed version](nwversion))

@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 3.55.0  12dec2026}{...}
+{* *! version 3.56.0  13dec2026}{...}
 {phang}
 {help nwcommands:NW-2 topical} {hline 2} Topical list of network commands
 
@@ -70,7 +70,7 @@
 {p2col:    {bf:{help nwexpand }}}Expand a variable to a network{p_end}
 {p2col:    {bf:{help nwgen }}}Generate variables or networks with network functions (like egen){p_end}
 {p2col:    {bf:{help nwgenerate }}}Generate a network from a function or a network expression{p_end}
-{p2col:    {bf:{help nwgenvar }}}Generate variables or networks with network functions (like egen){p_end}
+{p2col:    {bf:{help nwgenvar }}}Generate variables from networks with network functions (like egen){p_end}
 {p2col:    {bf:{help nwhomophily }}}Generate a homophily network{p_end}
 {p2col:    {bf:{help nwlattice }}}Generate a lattice network{p_end}
 {p2col:    {bf:{help nwpermute }}}Generate a permutation of a network{p_end}
@@ -309,4 +309,4 @@ Which package do you need? See {browse "https://nwcommands.org/which-package/"}.
 {p2colreset}{...}
 
 {hline}
-{pstd}{it:nwcommands version 3.55.0, 12 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.56.0, 13 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

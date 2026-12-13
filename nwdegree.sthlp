@@ -31,6 +31,7 @@
 {opt onemode}
 {opt raw}
 {opt binary}
+{opt cent:ralization(values|ties)}
 {opt plot}
 {opt ccdf}
 {opt name(string)}
@@ -54,6 +55,7 @@ along with any other one-mode-only option, in the note explaining which options 
 {synopt:{opt out}({it:{help tabulate_oneway##tabulate1_options:tabulate_opt}})}Options for tabulating {it:outdegree}{p_end}
 {synopt:{it:{help tabulate_oneway##tabulate1_options:tabulate_opt}}}Options for tabulating {it:degree}{p_end}
 {synopt:{opt binary}}Ignore the tie values of a valued network (by default they are used){p_end}
+{synopt:{opt cent:ralization(string)}}Valued networks: compute the degree centralization from the tie values ({bf:values}, the default) or from the numbers of ties ({bf:ties}){p_end}
 {synopt:{opt onemode}}Two-mode network: compute the one-mode degree of the bipartite graph instead of the two-mode degree (the default){p_end}
 {synopt:{opt raw}}Two-mode network: the number of ties itself, not divided by the size of the other mode ({cmd:tnet::degree_tm}){p_end}
 {synopt:{opt plot}}Draw the degree distribution: a histogram of the degree variable (outdegree and indegree side by side for a directed network); one one-mode network{p_end}
@@ -96,6 +98,10 @@ Option {bf:standardize} divides the degree (undirected network) or the outdegree
 {pstd}
 The stored results {bf:r(dg_central)} (undirected), {bf:r(indg_central)} and {bf:r(outdg_central)} (directed) are Freeman's degree centralization, computed from the raw scores whether or not
 {bf:standardize} is given: sum(max - c_i) / ((N-1)*(N-2)) for an undirected network and sum(max - c_i) / ((N-1)*(N-1)) for the in- and outdegree of a directed network.
+On a valued network {opt centralization()} chooses c_i. With {bf:values}, the default, c_i is the score that is reported (the strength, unless
+{opt alpha()} is given) and the denominator stays that of binary ties, as in {cmd:sna::centralization}, so the index can exceed 1. With {bf:ties}, c_i is the number
+of ties, as in {cmd:igraph::centr_degree}, so the index lies between 0 and 1, while the node scores stay as they are. {opt binary} gives the numbers of ties
+for both the scores and the index.
 
 {pstd}
 {cmd:nwdegree} accepts a {help netlist} (e.g. {bf:nwdegree glasgow1 glasgow2, generate(deg)}), calculating degree
@@ -162,6 +168,7 @@ list of networks stop with error 198.
 {synoptset 22 tabbed}{...}
 {p2col 5 22 26 2: Scalars}{p_end}
 {synopt:{bf:r(alpha)}}value of {it:alpha} used{p_end}
+{synopt:{bf:r(centralization)}}{bf:values} or {bf:ties} (macro; not with {opt isolates}){p_end}
 {synopt:{bf:r(mean_ties)}}valued network: mean number of (out-)ties{p_end}
 {synopt:{bf:r(mean_strength)}}valued network: mean (out-)strength{p_end}
 {synopt:{bf:r(dg_central)}}undirected network: degree centralization (not with {opt isolates}){p_end}
@@ -205,4 +212,4 @@ Then read {browse "https://nwcommands.org/tutorials/09-centrality/":Tutorial 9: 
    {help nwbetween}, {help nwcloseness}, {help nwclustering}, {help nwevcent}, {help nwkatz}, {help nwprestige}
 
 {hline}
-{pstd}{it:nwcommands version 3.55.0, 12 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.56.0, 13 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

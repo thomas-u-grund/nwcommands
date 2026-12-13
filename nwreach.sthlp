@@ -108,4 +108,4 @@ Then read {browse "https://nwcommands.org/tutorials/10-paths-ego-networks/":Tuto
 	{help nwgeodesic}, {help nwpath}
 
 {hline}
-{pstd}{it:nwcommands version 3.55.0, 12 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.56.0, 13 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

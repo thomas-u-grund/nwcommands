@@ -6,7 +6,7 @@ OK ok1, label("OK")
 CANCEL can1, label("Cancel")
 SUBMIT sub1, label("Submit")
 RESET res1
-POSITION 10 10 550 590
+POSITION 10 10 550 620
 
 SCRIPT PREINIT
 BEGIN
@@ -17,7 +17,7 @@ DIALOG main, title("nwdegree - Degree centrality and distribution")
 BEGIN
   TEXT tx_net 20 20 260 ., label("Network(s):")
   COMBOBOX cb_net 290 20 190 ., dropdown contents(netlist) nomem
-  GROUPBOX gb_opt 10 44 520 496, label("Options")
+  GROUPBOX gb_opt 10 44 520 526, label("Options")
   TEXT tx_cx_replace 20 54 260 ., label("Overwrite existing variables")
   CHECKBOX cx_replace 290 54 190 ., label("replace") option(replace)
   TEXT tx_cx_standardize 20 82 260 ., label("Divide degree or strength by N - 1")
@@ -52,6 +52,8 @@ BEGIN
   FILE fi_saving 290 474 190 ., save nomem option(saving)
   TEXT tx_export 20 502 260 ., label("Export the graph to a file (.png, .pdf, ...)")
   FILE fi_export 290 502 190 ., save nomem option(export)
+  TEXT tx_cx_cent 20 530 260 ., label("Valued: centralization from numbers of ties")
+  CHECKBOX cx_cent 290 530 190 ., label("centralization(ties)")
 END
 
 LIST netlist
@@ -91,6 +93,9 @@ BEGIN
 		optionarg main.ed_gname
 		optionarg main.fi_saving
 		optionarg main.fi_export
+		if main.cx_cent {
+			put " centralization(ties)"
+		}
 	endoptions
 	stata
 END
