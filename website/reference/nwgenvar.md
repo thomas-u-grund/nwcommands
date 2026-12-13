@@ -4,34 +4,31 @@ parent: "Core command reference"
 grand_parent: "Packages and reference"
 nav_exclude: true
 search_exclude: false
-description: "Generate variables or networks with network functions (like egen)"
+description: "Generate variables from networks with network functions (like egen)"
 ---
 
 # `nwgenvar`
 
-Generate variables or networks with network functions (like egen)
+Generate variables from networks with network functions (like egen)
 
 ## Syntax
 
 ```stata
-nwgenvar newvar = netfcn1(arguments) [, options]
-nwgenvar newnetname = netfcn2(arguments) [, options]
-nwgenvar newnetname = netexp [if] [, options]
-		
-where the options are also fcn dependent.
+nwgenvar newvar = netfcn(arguments) [, options]
+nwgenvar newvar = stat(alter.srcvar) [, options]
 ```
 
 ## Description
 
-These are network extensions to `generate`. The command is very similar to `egen` and allows producing either variables or networks. There are basically three ways to use this command: 1) produce Stata variables with some function **\*netfcn1\***, 2) produce networks with some function **\*netfcn2\***, 3) produce networks with an expression **\*netexp\***. A network expression is very similar to normal expressions in Stata.
+`nwgenvar` generates Stata variables, one value for each node, much like `egen` does for data. A function or expression that would make a network stops with an error; to generate a network, use [nwgen](nwgen).
 
 ## Generating variables from networks
 
-The command can be used to generate Stata variables with some function *netfcn1* that takes [netname](netname) as an argument. For example, this can be used to generate centrality scores for each node in a network.
+The command can be used to generate Stata variables with some function *netfcn* that takes [netname](netname) as an argument. For example, this can be used to generate centrality scores for each node in a network.
 
-`nwgenvar` newvar `=` *netfcn1*(*arguments*) [`,` *options*]
+`nwgenvar` newvar `=` *netfcn*(*arguments*) [`,` *options*]
 
-*netfcn1* is one of:
+*netfcn* is one of:
 
 - `between(netname)` [, `sym` `nosym`]<br>
   Calculate the betweenness centrality of network nodes (see [nwbetween](nwbetween)). A directed network is analysed as it is; `sym` symmetrizes it first; `nosym` is accepted and is the default.
@@ -62,46 +59,9 @@ The command can be used to generate Stata variables with some function *netfcn1*
 
 The number of an observation `_n` in `newvar` corresponds to the [nodeid](nodeid) of a node in a network.
 
-Unlike [nwgen](nwgen), `nwgenvar` does **not** support the `mean(alter.`*srcvar*`)`-style shortcut for summarizing an existing Stata variable's values among each node's network neighbors - use [nwaltergen](nwaltergen) directly for that, or use `nwgen` instead.
+## Generating variables from alter/neighbor attributes
 
-## Generating networks
-
-The command can also be used to generate networks. There are two ways to do this:
-
-`nwgenvar` *[newnetname](newnetname)* `=` *netfcn2*(*arguments*) [`,` *options*]
-
-`nwgenvar` *[newnetname](newnetname)* `=` *[netexp](netexp)* [`,` *options*]
-
-*netfcn2* is one of:
-
-- `duplicate(netname)`<br>
-  Duplicate a network (see [nwduplicate](nwduplicate)).
-- `dyadprob(netname)` , `density(float)` [`undirected` `xvars`]<br>
-  Generate a network based on tie probabilities (see [nwdyadprob](nwdyadprob)).
-- `geodesic(netname)` [`,` `unconnected(integer)` `sym` `xvars`]<br>
-  Generate a network of shortest paths between nodes (see [nwgeodesic](nwgeodesic)).
-- `homophily(varname)`, `homophily(float)` `density(float)` [...]<br>
-  Generate a homophily network (see [nwhomophily](nwhomophily)).
-- `lattice`(*`rows cols`*) [, `undirected` `xwrap` `ywrap` `xvars`]<br>
-  Generate a lattice network (see [nwlattice](nwlattice)).
-- `large(netname)`<br>
-  Extract the largest component as a network.
-- `path(netname)`, `ego(nodeid)` `alter(nodeid)` [`length(int)` `sym` `xvars`]<br>
-  Not currently implemented as a shortcut - [nwpath](nwpath) can produce zero, one, or several output networks (one per shortest path found), which does not fit this command's own "exactly one network per call" form. Use [nwpath](nwpath) directly - its own `generate()` option names one network per path found.
-- `permute(netname)` [, `xvars`]<br>
-  Random permutation of a network (see [nwpermute](nwpermute)).
-- `pref`(`nodes`) [, `m0(int)` `m(int)` `prob(float)` `undirected` `xvars`]<br>
-  Generate a preferential attachment network (see [nwpref](nwpref)).
-- `random`(`nodes`) [, `prob(float)` `density(float)` `undirected` `xvars`]<br>
-  Generate a random network (see [nwrandom](nwrandom)).
-- `reach(netname)` [, `sym` `xvars`]<br>
-  Generate a reachability network (see [nwreach](nwreach)).
-- `ring`(`nodes`) , `k(int)` [`undirected` `xvars`]<br>
-  Generate a ring lattice (see [nwring](nwring)).
-- `small`(`nodes`) , `k(int)` [`prob(float)` `shortcuts(int)` `undirected` `xvars`]<br>
-  Generate a small-world network (see [nwsmall](nwsmall)).
-- `transpose(netname)`<br>
-  Transpose a network (see [nwtranspose](nwtranspose)).
+`nwgenvar` *newvar* `=` *stat*`(alter.`*srcvar*`)` generates a variable summarizing an existing Stata variable's values among each node's network neighbors (alters) - e.g. `nwgenvar exposure = mean(alter.smoking)`. *stat* is one of **mean**, **wmean**, **sum**, **min**, **max**, **sd**, **count**, **diversity**, or **proportion** (written `proportion(alter.`*srcvar*`==`*value*`)`). This is a thin shortcut for [nwaltergen](nwaltergen), which documents the full syntax, options, and missing-value/directed-network conventions.
 
 ## Network types
 
@@ -109,20 +69,14 @@ The command works the same for every network type; what a function does with dir
 
 ## Examples
 
-Generate a per-node variable with a network function:
-
 ```stata
 . nwwebuse florentine, nwclear
 . nwgenvar mydeg = degree(flomarriage)
-. list mydeg in 1/5
-```
-Generate a new network with a network function:
-
-```stata
-. nwgenvar newnet = random(10), prob(.3)
-. nwsummarize newnet
+. nwgenvar mybet = between(flomarriage)
+. nwgenvar rich = mean(alter.wealth)
+. list mydeg mybet rich in 1/5
 ```
 
 ---
 
-*nwcommands version 3.51.0, 8 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.55.0, 12 December 2026* ([check your installed version](nwversion))

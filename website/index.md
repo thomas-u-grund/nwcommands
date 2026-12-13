@@ -31,8 +31,9 @@ network models, from the Stata command line or from dialog boxes.
 
 ## What's new
 
-**Version 3.55 (12 December 2026).** The latest additions to the core:
+**Version 3.56 (13 December 2026).** The latest additions to the core:
 
+- **Degree centralization of valued networks:** from the tie values or from the numbers of ties (`nwdegree, centralization()`).
 - **Node borders:** a ring around every node whose colour and width show two more variables (`nwplot, bordercolor() borderwidth()`).
 - **Semi-transparent ties:** dense networks become readable (`nwplot, edgeopacity()`, [tutorial 6](tutorials/06-visualization/)).
 

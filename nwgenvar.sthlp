@@ -6,8 +6,8 @@
 
 {title:Title}
 
-{p2colset 9 15 22 2}{...}
-{p2col :nwgenvar {hline 2}}Generate variables or networks with network functions (like egen){p_end}
+{p2colset 9 17 22 2}{...}
+{p2col :nwgenvar {hline 2}}Generate variables from networks with network functions (like egen){p_end}
 {p2colreset}{...}
 
 
@@ -15,40 +15,31 @@
 {title:Syntax}
 
 {p 8 17 2}
-{cmd:nwgenvar} {newvar} {cmd:=} {it:netfcn1}({it:arguments}) [{cmd:,} {it:options}]
+{cmd:nwgenvar} {newvar} {cmd:=} {it:netfcn}({it:arguments}) [{cmd:,} {it:options}]
 
 {p 8 17 2}
-{cmd:nwgenvar} {it:{help newnetname}} {cmd:=} {it:netfcn2}({it:arguments}) [{cmd:,} {it:options}]
-
-{p 8 17 2}
-{cmd:nwgenvar} {it:{help newnetname}} {cmd:=} {it:{help netexp}} [{help if}] [{cmd:,} {it:options}]
-		
-{pstd}
-where the {it:options} are also {it:fcn} dependent. 
+{cmd:nwgenvar} {newvar} {cmd:=} {it:stat}{cmd:(alter.}{it:srcvar}{cmd:)} [{cmd:,} {it:options}]
 
 
 {title:Description}
 
 {pstd}
-These are network extensions to {help generate}. The command is very similar to {help egen}
-and allows producing either variables or networks. There are basically three ways to use
-this command: 1) produce Stata variables with some function {bf:{it:netfcn1}}, 2) produce 
-networks with some function {bf:{it:netfcn2}}, 3) produce networks with an expression {bf:{it:netexp}}. 
-A network expression is very similar to normal expressions in Stata.
+{cmd:nwgenvar} generates Stata variables, one value for each node, much like {help egen} does for data.
+A function or expression that would make a network stops with an error; to generate a network, use {help nwgen}.
 
 
 {title:Generating variables from networks}
 
 {pstd}
-The command can be used to generate Stata variables with some function {it:netfcn1} that takes 
+The command can be used to generate Stata variables with some function {it:netfcn} that takes 
 {help netname} as an argument. For example, this can be used to generate centrality scores for 
 each node in a network. 
 
 {pstd}
-{cmd:nwgenvar} {newvar} {cmd:=} {it:netfcn1}({it:arguments}) [{cmd:,} {it:options}]
+{cmd:nwgenvar} {newvar} {cmd:=} {it:netfcn}({it:arguments}) [{cmd:,} {it:options}]
 
 {pstd}
-{it:netfcn1} is one of:
+{it:netfcn} is one of:
  
 {phang2}{opth between(netname)} [, {opt sym} {opt nosym}]
 {p_end}
@@ -114,88 +105,17 @@ default.
 The number of an observation {help _n} in {help newvar} corresponds to the {help nodeid}
 of a node in a network.
 
-{pstd}
-Unlike {help nwgen}, {cmd:nwgenvar} does {bf:not} support the {cmd:mean(alter.}{it:srcvar}{cmd:)}-style
-shortcut for summarizing an existing Stata variable's values among each node's network neighbors -
-use {help nwaltergen} directly for that, or use {cmd:nwgen} instead.
 
-
-{title:Generating networks}
+{title:Generating variables from alter/neighbor attributes}
 
 {pstd}
-The command can also be used to generate networks. There are two ways to do this:
-
-
-{p 8 17 2}
-{cmd:nwgenvar} {it:{help newnetname}} {cmd:=} {it:netfcn2}({it:arguments}) [{cmd:,} {it:options}]
-
-{p 8 17 2}
-{cmd:nwgenvar} {it:{help newnetname}} {cmd:=} {it:{help netexp}} [{cmd:,} {it:options}]
-	
-{pstd}
-{it:netfcn2} is one of:
-
-{phang2}{opth duplicate(netname)}
-{p_end}
-{pmore2}Duplicate a network (see {help nwduplicate}).
- 
-{phang2}{opth dyadprob(netname)} , {opth density(float)} [{opt undirected} {opt xvars}]
-{p_end}
-{pmore2}Generate a network based on tie probabilities (see {help nwdyadprob}).
-
-{phang2}{opth geodesic(netname)} [{cmd:,}
-{opth unconnected(integer)}
-{opt sym}
-{opt xvars}]
-{p_end}
-{pmore2}Generate a network of shortest paths between nodes (see {help nwgeodesic}).
-
-{phang2}{opth homophily(varname)}, {opth homophily(float)} {opth density(float)} [...]
-{p_end}
-{pmore2}Generate a homophily network (see {help nwhomophily}).
-
-{phang2}{opt lattice}({it:{help int:rows cols}}) [, {opt undirected} {opt xwrap} {opt ywrap} {opt xvars}] 
-{p_end}
-{pmore2}Generate a lattice network (see {help nwlattice}).
-
-{phang2}{opth large(netname)}
-{p_end}
-{pmore2}Extract the largest component as a network.
-
-{phang2}{opth path(netname)}, {opth ego(nodeid)} {opth alter(nodeid)} [{opth length(int)} {opt sym} {opt xvars}] 
-{p_end}
-{pmore2}Not currently implemented as a shortcut - {help nwpath} can produce zero, one, or several
-output networks (one per shortest path found), which does not fit this command's own "exactly one
-network per call" form. Use {help nwpath} directly - its own {opt generate()} option names one
-network per path found.
-
-{phang2}{opth permute(netname)} [, {opt xvars}] 
-{p_end}
-{pmore2}Random permutation of a network (see {help nwpermute}).
-
-{phang2}{opt pref}({help int:nodes}) [, {opth m0(int)} {opth m(int)} {opth prob(float)} {opt undirected} {opt xvars}] 
-{p_end}
-{pmore2}Generate a preferential attachment network (see {help nwpref}).
-
-{phang2}{opt random}({help int:nodes}) [, {opth prob(float)} {opth density(float)} {opt undirected} {opt xvars}] 
-{p_end}
-{pmore2}Generate a random network (see {help nwrandom}).
-
-{phang2}{opth reach(netname)} [, {opt sym} {opt xvars}] 
-{p_end}
-{pmore2}Generate a reachability network (see {help nwreach}).
-
-{phang2}{opt ring}({help int:nodes}) , {opth k(int)} [{opt undirected} {opt xvars}] 
-{p_end}
-{pmore2}Generate a ring lattice (see {help nwring}).
-
-{phang2}{opt small}({help int:nodes}) , {opth k(int)} [{opth prob(float)} {opth shortcuts(int)} {opt undirected} {opt xvars}] 
-{p_end}
-{pmore2}Generate a small-world network (see {help nwsmall}).
-
-{phang2}{opth transpose(netname)}
-{p_end}
-{pmore2}Transpose a network (see {help nwtranspose}).
+{cmd:nwgenvar} {it:newvar} {cmd:=} {it:stat}{cmd:(alter.}{it:srcvar}{cmd:)} generates a variable summarizing
+an existing Stata variable's values among each node's network neighbors (alters) - e.g.
+{cmd:nwgenvar exposure = mean(alter.smoking)}. {it:stat} is one of {bf:mean}, {bf:wmean}, {bf:sum},
+{bf:min}, {bf:max}, {bf:sd}, {bf:count}, {bf:diversity}, or {bf:proportion} (written
+{cmd:proportion(alter.}{it:srcvar}{cmd:==}{it:value}{cmd:)}). This is a thin shortcut for
+{help nwaltergen}, which documents the full syntax, options, and missing-value/directed-network
+conventions.
 
 
 {title:Network types}
@@ -207,18 +127,11 @@ networks is in the help of that function (see {help nwnetworktypes}).{p_end}
 
 {title:Examples}
 
-{pstd}
-Generate a per-node variable with a network function:
-
 	{cmd:. nwwebuse florentine, nwclear}
 	{cmd:. nwgenvar mydeg = degree(flomarriage)}
-	{cmd:. list mydeg in 1/5}
-
-{pstd}
-Generate a new network with a network function:
-
-	{cmd:. nwgenvar newnet = random(10), prob(.3)}
-	{cmd:. nwsummarize newnet}
+	{cmd:. nwgenvar mybet = between(flomarriage)}
+	{cmd:. nwgenvar rich = mean(alter.wealth)}
+	{cmd:. list mydeg mybet rich in 1/5}
 
 
 {title:Compiled plugin, manual and version}
@@ -227,4 +140,4 @@ Generate a new network with a network function:
 See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
 
 {hline}
-{pstd}{it:nwcommands version 3.55.0, 12 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.56.0, 13 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

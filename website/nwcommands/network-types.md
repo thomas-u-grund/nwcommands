@@ -254,7 +254,7 @@ If a command is slow, update to the latest release (`nwinstall`) so that the plu
 | `nwpref` | + | I | - | D |  | ● | always one-mode |
 | `nwgen` | + | I | - | D |  |  | dispatcher of the generators |
 | `nwgenerate` | + | I | - | D |  |  | dispatcher of the generators |
-| `nwgenvar` | + | I | - | D |  |  | dispatcher of the generators |
+| `nwgenvar` | + | I | - | D |  |  | variables only; passes on to `nwgen` |
 | `nwhomophily` | + | I | - | D |  | ● | always one-mode |
 | `nwexpand` | + | I | - | - |  | ● | network from an attribute; always one-mode; the direction is not taken from a network |
 | `nwdyadprob` | + | I | - | D |  | ● | always one-mode |

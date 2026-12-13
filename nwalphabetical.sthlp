@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 3.55.0  12dec2026}{...}
+{* *! version 3.56.0  13dec2026}{...}
 {phang}
 {help nwcommands:NW-3 alphabetical} {hline 2} Alphabetical list of network commands
 
@@ -74,7 +74,7 @@
 {p2col:{bf:{help nwfromego }}}Network of egocentric survey data: ego, alter and alter-alter tables{p_end}
 {p2col:{bf:{help nwgen }}}Generate variables or networks with network functions (like egen){p_end}
 {p2col:{bf:{help nwgenerate }}}Generate a network from a function or a network expression{p_end}
-{p2col:{bf:{help nwgenvar }}}Generate variables or networks with network functions (like egen){p_end}
+{p2col:{bf:{help nwgenvar }}}Generate variables from networks with network functions (like egen){p_end}
 {p2col:{bf:{help nwgeodesic }}}Calculate shortest paths between nodes{p_end}
 {p2col:{bf:{help nwhierarchy }}}Hierarchical clustering of nodes (role/position analysis){p_end}
 {p2col:{bf:{help nwhits }}}Hubs and authorities{p_end}
@@ -177,6 +177,3 @@ The statistical network models are separate packages that need the core. Install
 {stata "nwinstall, models":nwinstall, models} (see {help nwinstall}; {help nwversion} shows which are installed).
 Which package do you need? See {browse "https://nwcommands.org/which-package/"}.
 {p_end}
-
-{hline}
-{pstd}{it:nwcommands version 3.55.0, 12 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

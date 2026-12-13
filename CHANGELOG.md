@@ -6,9 +6,21 @@ versions follow [Semantic Versioning](https://semver.org/). The model families h
 
 ## [Unreleased]
 
+## [3.56.0] - 2026-12-13
+
+**Summary.** `nwdegree` gets the option `centralization()` for valued networks, and `nwgenvar` now creates variables only. No change to the plugin or the Mata library; the model packages are unaffected.
+
+### Results that change (read before you re-run old do-files)
+
+- `nwgenvar` creates variables only. A function or expression that would make a network (for example `nwgenvar newnet = random(10), prob(.3)`) now stops with an error; use `nwgen`, which creates variables and networks, as before.
+
 ### Added
 
 - `nwdegree, centralization(values|ties)`: chooses what the degree centralization of a valued network is computed from. `values` (default, unchanged) uses the scores, as `sna::centralization` does, and can exceed 1; `ties` uses the numbers of ties, as `igraph::centr_degree` does, and lies between 0 and 1. The choice is stored in `r(centralization)`.
+
+### Fixed
+
+- `nwgenvar newvar = stat(alter.var)` works, as with `nwgen`.
 
 ## [3.55.0] - 2026-12-12
 

@@ -45,7 +45,7 @@ complete syntax is in each package's own Stata help (`help nwsaom` etc.).
 - [`nwexpand`](nwexpand) --- Expand a variable to a network
 - [`nwgen`](nwgen) --- Generate variables or networks with network functions (like egen)
 - [`nwgenerate`](nwgenerate) --- Generate a network from a function or a network expression
-- [`nwgenvar`](nwgenvar) --- Generate variables or networks with network functions (like egen)
+- [`nwgenvar`](nwgenvar) --- Generate variables from networks with network functions (like egen)
 - [`nwhomophily`](nwhomophily) --- Generate a homophily network
 - [`nwlattice`](nwlattice) --- Generate a lattice network
 - [`nwpermute`](nwpermute) --- Generate a permutation of a network
