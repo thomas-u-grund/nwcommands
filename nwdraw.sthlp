@@ -75,7 +75,7 @@ the window, or {bf:Break}, cancels. Nothing is changed unless you send.
 The network, with the names as node names, and these variables in the rows of the nodes:
 
 {p2colset 8 24 26 2}{...}
-{p2col:{cmd:nwd_group}}the colour, 1 to 6{p_end}
+{p2col:{cmd:nwd_group}}the colour, 1 to 6 (the colours of {help nwplot}: those of your graph scheme){p_end}
 {p2col:{cmd:nwd_shape}}circle, square, triangle or diamond{p_end}
 {p2col:{cmd:nwd_x}, {cmd:nwd_y}}the position, for {cmd:nwplot, nodexy(nwd_x nwd_y)}{p_end}
 {p2col:{cmd:nwd_ring}, {cmd:nwd_sector}}network maps only{p_end}

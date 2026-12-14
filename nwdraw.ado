@@ -135,9 +135,11 @@ program define nwdraw, rclass
 	local page "`tmp'nwdraw_`id'.html"
 	local answer "`tmp'nwdraw_`id'.nwdraw"
 	if `"`html'"' != "" local page `"`html'"'
+	// the node colours of nwplot: p1 to p6 of the graph scheme in use
+	mata: _nwdraw_colors = _nwdraw_scheme(st_global("c(scheme)"))
 	mata: _nwdraw_page(st_local("template"), st_local("page"), `A', `isdir', "`map'" != "", tokens(st_local("rings")), ///
 		tokens(st_local("sectors")), tokens(st_local("kinds")), "`autosend'" != "")
-	mata: mata drop `A' _nwdraw_names _nwdraw_vals _nwdraw_xy _nwdraw_K
+	mata: mata drop `A' _nwdraw_names _nwdraw_vals _nwdraw_xy _nwdraw_K _nwdraw_colors
 	mata: mata drop _nwdraw_attrs
 	if `"`html'"' != "" exit
 
@@ -323,6 +325,7 @@ void _nwdraw_page(string scalar tmpl, string scalar page, real matrix A, real sc
 	external string colvector _nwdraw_names, _nwdraw_attrs
 	external string matrix _nwdraw_vals, _nwdraw_fixed
 	external real matrix _nwdraw_xy, _nwdraw_K
+	external string rowvector _nwdraw_colors
 	string colvector html, attrs, nodes, ties
 	string scalar s
 	real scalar i, j, k, n, fh, group, shape
@@ -374,6 +377,7 @@ void _nwdraw_page(string scalar tmpl, string scalar page, real matrix A, real sc
 		if (strpos(html[i], "/*NWDRAW_DATA*/")) {
 			fput(fh, "const DATA = {" + _nwdraw_json("directed") + ":" + strofreal(directed) + "," + _nwdraw_json("map") + ":" + strofreal(map) + ",")
 			fput(fh, _nwdraw_json("rings") + ":" + _nwdraw_list(rings) + "," + _nwdraw_json("sectors") + ":" + _nwdraw_list(sectors) + ",")
+			fput(fh, _nwdraw_json("colors") + ":" + _nwdraw_list(_nwdraw_colors) + ",")
 			fput(fh, _nwdraw_json("kinds") + ":" + _nwdraw_list(kinds) + ",")
 			fput(fh, _nwdraw_json("autosend") + ":" + strofreal(autosend) + "," + _nwdraw_json("attrs") + ":[" + a + "],")
 			fput(fh, _nwdraw_json("nodes") + ":[")
@@ -530,6 +534,74 @@ string scalar _nwdraw_list(string rowvector x)
 	s = ""
 	for (k = 1; k <= cols(x); k++) s = s + (k > 1 ? "," : "") + _nwdraw_json(x[k])
 	return("[" + s + "]")
+}
+
+// the colours p1 to p6 of a graph scheme as #rrggbb; those of s2color where a scheme file does not say
+string rowvector _nwdraw_scheme(string scalar scheme)
+{
+	string rowvector name, out
+	string colvector L
+	string scalar file, next
+	real scalar i, k, depth
+
+	name = J(1, 6, "")
+	next = scheme
+	// a scheme may take its colours from another one (#include)
+	for (depth = 1; depth <= 5 & next != ""; depth++) {
+		file = findfile("scheme-" + next + ".scheme")
+		next = ""
+		if (file == "") break
+		L = cat(file)
+		L = subinstr(L, char(9), " ")
+		for (i = rows(L); i >= 1; i--) {
+			if (regexm(L[i], "^[ ]*color[ ]+p([1-6])[ ]+(" + char(34) + "[^" + char(34) + "]*" + char(34) + "|[^ ]+)")) {
+				k = strtoreal(regexs(1))
+				if (name[k] == "") name[k] = subinstr(regexs(2), char(34), "")
+			}
+			else if (regexm(L[i], "^[ ]*#include[ ]+([A-Za-z0-9_]+)")) next = regexs(1)
+		}
+		if (all(name :!= "")) break
+	}
+	out = ("#1a476f", "#90353b", "#55752f", "#e37e00", "#6e8e84", "#c10534")
+	for (k = 1; k <= 6; k++) {
+		file = _nwdraw_hex(name[k])
+		if (file != "") out[k] = file
+	}
+	return(out)
+}
+
+// a colour given by name (color-<name>.style) or as "r g b"; "" if it cannot be read
+string scalar _nwdraw_hex(string scalar colour)
+{
+	string scalar file, rgb
+	string colvector L
+	real rowvector v
+	real scalar i
+
+	if (colour == "") return("")
+	rgb = colour
+	if (!regexm(rgb, "^[0-9]+[ ]+[0-9]+[ ]+[0-9]+$")) {
+		file = findfile("color-" + colour + ".style")
+		if (file == "") return("")
+		L = cat(file)
+		rgb = ""
+		L = subinstr(L, char(9), " ")
+		for (i = 1; i <= rows(L); i++) {
+			if (regexm(L[i], "rgb[ ]+" + char(34) + "([0-9]+[ ]+[0-9]+[ ]+[0-9]+)" + char(34))) rgb = regexs(1)
+		}
+		if (rgb == "") return("")
+	}
+	v = strtoreal(tokens(rgb))
+	if (cols(v) != 3) return("")
+	return("#" + _nwdraw_byte(v[1]) + _nwdraw_byte(v[2]) + _nwdraw_byte(v[3]))
+}
+
+string scalar _nwdraw_byte(real scalar x)
+{
+	string scalar h
+
+	h = "0123456789abcdef"
+	return(substr(h, floor(x / 16) + 1, 1) + substr(h, mod(x, 16) + 1, 1))
 }
 
 // the ties of one kind, taken from its network

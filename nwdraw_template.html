@@ -81,7 +81,8 @@
 <script>
 "use strict";
 const DATA = /*NWDRAW_DATA*/{"directed":0,"map":0,"rings":["1","2","3"],"sectors":["family","friends","work","others"],"kinds":[],"attrs":[],"nodes":[],"ties":[]}/*END*/;
-const COLORS = ["#8ecae6", "#ffb703", "#90be6d", "#f28482", "#b5a7e6", "#c9ccd1"];
+// nwplot's colours (p1 to p6 of the graph scheme); these are those of s2color
+const COLORS = DATA.colors || ["#1a476f", "#90353b", "#55752f", "#e37e00", "#6e8e84", "#c10534"];
 const KINDCOLORS = ["#2f855a", "#c53030", "#2b6cb0", "#b7791f", "#6b46c1", "#4a5568"];
 const SHAPES = ["circle", "square", "triangle", "diamond"];
 const PLAIN = "#7b8794";
@@ -184,7 +185,7 @@ function guides() {
 }
 
 function shapeEl(v, parent) {
-  const a = {fill: COLORS[v.group - 1], stroke: sel === v ? "#1f6feb" : "#4a5560", "stroke-width": sel === v ? 3 : 1};
+  const a = {fill: COLORS[v.group - 1], stroke: sel === v ? "#1f6feb" : COLORS[v.group - 1], "stroke-width": sel === v ? 4 : 1};
   const x = v.x, y = v.y;
   if (v.shape === 2) return el("rect", Object.assign(a, {x: x - 12, y: y - 12, width: 24, height: 24, rx: 2}), parent);
   if (v.shape === 3) return el("polygon", Object.assign(a, {points: `${x},${y - 16} ${x + 15},${y + 11} ${x - 15},${y + 11}`}), parent);
