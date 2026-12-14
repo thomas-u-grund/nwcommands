@@ -59,6 +59,7 @@ the window, or {bf:Break}, cancels. Nothing is changed unless you send.
 {p2col:Add a node}click on empty space and type its name{p_end}
 {p2col:Tie two nodes}drag from the small circle on one node to the other{p_end}
 {p2col:Move}drag a node{p_end}
+{p2col:Zoom and look around}pinch to zoom; drag empty space or scroll with two fingers; the buttons {bf:+}, {bf:-} and {bf:Fit}{p_end}
 {p2col:Edit}click a node (name, group colour, attributes) or a tie (value){p_end}
 {p2col:Delete}select a node or tie and press the Delete key{p_end}
 {p2col:New attribute}type its name, for example {bf:age}, and press {bf:Add}; then fill it in node by node{p_end}
