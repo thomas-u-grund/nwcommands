@@ -10,9 +10,9 @@ concepts:
   length: "4:17"
   about: "What a network is in nwcommands, the current network, netlists, and networks next to ordinary Stata variables."
 import:
-  id: "2_PoQDAxVds"
+  id: "rhr5Yh_1T38"
   title: "Getting your data in"
-  length: "2:58"
+  length: "2:59"
   about: "Turn edge lists and tables into a network, attach information about the people, and get a network back out."
 plot:
   id: "idIuTVx5jF8"
@@ -30,9 +30,9 @@ reaching:
   length: "3:21"
   about: "Distance, neighborhoods and structural holes: geodesics, ego networks, bridges and brokerage."
 groups:
-  id: "eV7m52AYRUo"
+  id: "Qgle_h5PTXI"
   title: "Groups and positions"
-  length: "2:46"
+  length: "2:45"
   about: "Communities, dense cores and positions: two ideas of who belongs together."
 likewithlike:
   id: "9AEw3AQO5jI"
@@ -50,9 +50,9 @@ testing:
   length: "2:50"
   about: "Why ordinary tests fail for networks, and the tests that work: CUG, QAP correlation and QAP regression."
 ergm1:
-  id: "SYrOtBjgWh8"
+  id: "8cHIy8Fbt7A"
   title: "ERGM, part 1: a first model"
-  length: "4:00"
+  length: "3:59"
   about: "A first exponential random graph model with nwergm: edges, a covariate, triadic closure and a goodness-of-fit check."
 ergm2:
   id: "Ts9bEOPrXqs"
@@ -60,7 +60,7 @@ ergm2:
   length: "4:10"
   about: "How to check an ERGM: MCMC diagnostics, goodness of fit, and what to do when a model cannot be fitted."
 saom1:
-  id: "nOGfU38aKfY"
+  id: "Ewr_wKPHQ_4"
   title: "SAOM, part 1: a first model"
   length: "3:33"
   about: "How a network changes between waves, with nwsaom, and how to check convergence."
@@ -75,7 +75,7 @@ dynam:
   length: "3:01"
   about: "Who acts next, and whom they choose, from time-stamped events, with nwdynam."
 alaam:
-  id: "-hTsoW1VrX8"
+  id: "hu9MWezQlQY"
   title: "Autologistic actor attribute models"
   length: "3:36"
   about: "A yes/no outcome of the actors of one network, with nwalaam."
@@ -90,7 +90,7 @@ lsm:
   length: "4:59"
   about: "How to fit, check and read a first latent space model with nwlsm."
 rem:
-  id: "geXZ0dSfuX0"
+  id: "c17iYFA06NU"
   title: "Relational event models"
   length: "3:14"
   about: "Why this sender picks this receiver at each event, from time-stamped events, with nwrem."
