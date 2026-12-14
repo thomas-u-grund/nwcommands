@@ -15,7 +15,7 @@ The current version of each package and every release, newest first. Each entry 
 |---|---|---|---|---|
 | **nwcommands** | 3.56.0 | 13 December 2026 | [all releases of nwcommands](https://github.com/thomas-u-grund/nwcommands/releases) | [nwcommands](../nwcommands/) |
 | **nwsaom** | 1.16.0 | 12 December 2026 | [all releases of nwsaom](https://github.com/thomas-u-grund/nwsaom/releases) | [nwsaom](../nwsaom/) |
-| **nwergm** | 1.22.1 | 13 December 2026 | [all releases of nwergm](https://github.com/thomas-u-grund/nwergm/releases) | [nwergm](../nwergm/) |
+| **nwergm** | 1.22.2 | 14 December 2026 | [all releases of nwergm](https://github.com/thomas-u-grund/nwergm/releases) | [nwergm](../nwergm/) |
 | **nwdynam** | 1.14.1 | 12 December 2026 | [all releases of nwdynam](https://github.com/thomas-u-grund/nwdynam/releases) | [nwdynam](../nwdynam/) |
 | **nwrem** | 1.9.4 | 10 December 2026 | [all releases of nwrem](https://github.com/thomas-u-grund/nwrem/releases) | [nwrem](../nwrem/) |
 | **nwalaam** | 1.6.0 | 12 December 2026 | [all releases of nwalaam](https://github.com/thomas-u-grund/nwalaam/releases) | [nwalaam](../nwalaam/) |
@@ -23,6 +23,12 @@ The current version of each package and every release, newest first. Each entry 
 | **nwsbm** | 1.4.1 | 10 December 2026 | [all releases of nwsbm](https://github.com/thomas-u-grund/nwsbm/releases) | [nwsbm](../nwsbm/) |
 
 ## All releases
+
+<a id="nwergm-1-22-2"></a>
+
+### 14 December 2026: nwergm 1.22.2
+
+**nwergm 1.22.2** ([release notes](https://github.com/thomas-u-grund/nwergm/releases/tag/v1.22.2)). Fixed: missing dyads with degree bounds stopped with an error, and missing dyads now work with `blockdiag()` and `freedyads()`. Fits with degree bounds (`bd()`) are about two to three times faster; because they start from other values, their estimates differ within Monte Carlo error from those of 1.22.1.
 
 <a id="nwcommands-3-56-0"></a>
 <a id="nwergm-1-22-1"></a>
