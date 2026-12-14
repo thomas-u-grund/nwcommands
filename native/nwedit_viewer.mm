@@ -185,7 +185,10 @@ int main(int argc, const char *argv[]) {
 		[window setContentView:webView];
 		[window makeKeyAndOrderFront:nil];
 		id exportActivity = nil;
-		if (gAutoOut) {
+		// nwdraw uses the same channel, but the user works in the window: no floating, its own title
+		BOOL drawing = [gAutoOut hasSuffix:@".nwdraw"];
+		if (drawing) [window setTitle:@"nwdraw"];
+		if (gAutoOut && !drawing) {
 			// Unattended export: keep the window on top and the process out of
 			// App Nap, since a covered window gets no animation frames and its
 			// timers are throttled, which can stall the export.

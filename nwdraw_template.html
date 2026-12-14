@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>nwdraw</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; font: 13.5px -apple-system, "Segoe UI", Roboto, sans-serif; color: #1d2733; }
+  #app { display: flex; height: 100%; }
+  #canvaswrap { flex: 1; position: relative; min-width: 0; }
+  svg { width: 100%; height: 100%; display: block; background: #fff; touch-action: none; cursor: crosshair; user-select: none; }
+  #side { width: 290px; border-left: 1px solid #d5dbe1; background: #f6f8fa; display: flex; flex-direction: column; }
+  #scroll { flex: 1; overflow: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+  #bottom { padding: 10px 14px; border-top: 1px solid #d5dbe1; display: flex; flex-direction: column; gap: 6px; }
+  h1 { font-size: 16px; margin: 0; }
+  h2 { font-size: 12px; margin: 0 0 4px; text-transform: uppercase; letter-spacing: .05em; color: #5b6876; }
+  section { border-top: 1px solid #d5dbe1; padding-top: 9px; display: flex; flex-direction: column; gap: 6px; }
+  .help { color: #5b6876; font-size: 12.5px; line-height: 1.5; margin: 0; }
+  label { display: block; font-size: 12px; color: #5b6876; margin-bottom: 2px; }
+  label.tick { display: flex; gap: 6px; align-items: center; margin: 0; font-size: 13.5px; color: #1d2733; }
+  input[type=text] { width: 100%; padding: 5px 7px; border: 1px solid #c3ccd5; border-radius: 5px; font: inherit; }
+  button { padding: 6px 10px; border: 1px solid #c3ccd5; border-radius: 6px; background: #fff; font: inherit; cursor: pointer; }
+  button.primary { background: #1f6feb; border-color: #1f6feb; color: #fff; font-weight: 600; padding: 9px; }
+  .row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .add { display: flex; gap: 6px; }
+  .sw { width: 24px; height: 24px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; }
+  .sw.on { border-color: #1d2733; }
+  .shape, .kind { padding: 3px 8px; }
+  .shape.on, .kind.on { border-color: #1d2733; box-shadow: 0 0 0 1px #1d2733; }
+  .dot { display: inline-block; width: 14px; height: 4px; border-radius: 2px; margin-right: 5px; vertical-align: middle; }
+  #status { font-size: 12.5px; color: #5b6876; }
+  .node { cursor: move; }
+  .node text { font-size: 12px; fill: #1d2733; pointer-events: none; }
+  .handle { fill: #fff; stroke: #1f6feb; stroke-width: 2; cursor: crosshair; }
+  .hit { stroke: transparent; stroke-width: 9; cursor: pointer; }
+  .guide { fill: none; stroke: #d3dae1; }
+  .guidetext { fill: #8a96a3; font-size: 13px; }
+  .ringtext { fill: #a3adb8; font-size: 11.5px; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="canvaswrap">
+    <svg id="svg">
+      <defs id="defs"></defs>
+      <g id="guides"></g><g id="ties"></g><g id="nodes"></g>
+      <line id="rubber" stroke="#7b8794" stroke-dasharray="5 4" style="display:none; pointer-events:none"/>
+    </svg>
+  </div>
+  <div id="side">
+    <div id="scroll">
+      <h1>Draw a network</h1>
+      <p class="help"><b>Add:</b> click on empty space. <b>Tie:</b> drag from the small circle on a node to another node.
+        <b>Move:</b> drag a node. <b>Delete:</b> select it, press Delete.</p>
+      <label class="tick"><input type="checkbox" id="directed"> Ties have a direction</label>
+      <section id="selection"><h2>Selected</h2><div id="panel"></div></section>
+      <section>
+        <h2>Kinds of ties</h2>
+        <div class="row" id="kinds"></div>
+        <div class="add"><input type="text" id="newkind" placeholder="e.g. support, conflict"><button id="addkind">Add</button></div>
+      </section>
+      <section>
+        <h2>Attributes of nodes</h2>
+        <div class="add"><input type="text" id="newattr" placeholder="e.g. age"><button id="addattr">Add</button></div>
+      </section>
+      <section>
+        <h2>Interview map</h2>
+        <label class="tick"><input type="checkbox" id="map"> Network map around "you"</label>
+        <div id="mapfields">
+          <label for="rings">Rings, from the inside out</label><input type="text" id="rings">
+          <label for="sectors" style="margin-top:6px">Sectors</label><input type="text" id="sectors">
+        </div>
+      </section>
+    </div>
+    <div id="bottom">
+      <div id="status"></div>
+      <button class="primary" id="send">Send to Stata</button>
+    </div>
+  </div>
+</div>
+<script>
+"use strict";
+const DATA = /*NWDRAW_DATA*/{"directed":0,"map":0,"rings":["1","2","3"],"sectors":["family","friends","work","others"],"kinds":[],"attrs":[],"nodes":[],"ties":[]}/*END*/;
+const COLORS = ["#8ecae6", "#ffb703", "#90be6d", "#f28482", "#b5a7e6", "#c9ccd1"];
+const KINDCOLORS = ["#2f855a", "#c53030", "#2b6cb0", "#b7791f", "#6b46c1", "#4a5568"];
+const SHAPES = ["circle", "square", "triangle", "diamond"];
+const PLAIN = "#7b8794";
+const R = 14;
+const svg = document.getElementById("svg");
+const NS = "http://www.w3.org/2000/svg";
+let nodes = DATA.nodes.map(n => ({name: n.name, group: n.group || 1, shape: n.shape || 1, ego: !!n.ego, x: n.x, y: n.y, attrs: n.attrs || {}}));
+let ties = DATA.ties.map(t => ({a: nodes[t[0] - 1], b: nodes[t[1] - 1], value: t[2], kind: t[3] || 0}));
+let kinds = DATA.kinds.slice(), current = kinds.length ? 1 : 0;
+let attrs = DATA.attrs.slice();
+let directed = !!DATA.directed, isMap = !!DATA.map;
+let rings = DATA.rings.slice(), sectors = DATA.sectors.slice();
+let sel = null, drag = null, was = null;
+document.getElementById("directed").checked = directed;
+document.getElementById("map").checked = isMap;
+document.getElementById("rings").value = rings.join(", ");
+document.getElementById("sectors").value = sectors.join(", ");
+
+function el(tag, a, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in a) e.setAttribute(k, a[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function html(tag, props, parent) {
+  const e = Object.assign(document.createElement(tag), props);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+[PLAIN].concat(KINDCOLORS).forEach((c, i) => {
+  const m = el("marker", {id: "arrow" + i, viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 9, markerHeight: 9, markerUnits: "userSpaceOnUse", orient: "auto"}, document.getElementById("defs"));
+  el("path", {d: "M0,0 L10,5 L0,10 z", fill: c}, m);
+});
+const colorOf = k => k ? KINDCOLORS[k - 1] : PLAIN;
+function size() { return {w: svg.clientWidth || 900, h: svg.clientHeight || 700}; }
+function centre() { const s = size(); return {x: s.w / 2, y: s.h / 2, r: Math.max(60, Math.min(s.w, s.h) / 2 - 30)}; }
+
+// nodes without a position: on a circle, then a short spring layout
+function place() {
+  if (isMap) {
+    const c = centre();
+    nodes.forEach(v => { if (v.x != null && v.y != null) { const x = v.x, y = 800 - v.y; v.x = c.x + x / 100 * c.r; v.y = c.y - y / 100 * c.r; } });
+  }
+  if (!nodes.some(v => v.x == null || v.y == null)) return;
+  const c = centre(), n = nodes.length;
+  nodes.forEach((v, i) => { v.x = c.x + c.r * 0.7 * Math.cos(2 * Math.PI * i / n); v.y = c.y + c.r * 0.7 * Math.sin(2 * Math.PI * i / n); });
+  const k = c.r * 1.4 / Math.sqrt(n);
+  for (let it = 0; it < 250; it++) {
+    const t = c.r / 10 * (1 - it / 250);
+    const d = nodes.map(() => [0, 0]);
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+      let dx = nodes[i].x - nodes[j].x, dy = nodes[i].y - nodes[j].y, l = Math.hypot(dx, dy) || 0.01;
+      const f = k * k / l;
+      d[i][0] += dx / l * f; d[i][1] += dy / l * f; d[j][0] -= dx / l * f; d[j][1] -= dy / l * f;
+    }
+    ties.forEach(e => {
+      const i = nodes.indexOf(e.a), j = nodes.indexOf(e.b);
+      let dx = e.a.x - e.b.x, dy = e.a.y - e.b.y, l = Math.hypot(dx, dy) || 0.01;
+      const f = l * l / k;
+      d[i][0] -= dx / l * f; d[i][1] -= dy / l * f; d[j][0] += dx / l * f; d[j][1] += dy / l * f;
+    });
+    nodes.forEach((v, i) => {
+      d[i][0] += (c.x - v.x) * 0.3; d[i][1] += (c.y - v.y) * 0.3;
+      const l = Math.hypot(d[i][0], d[i][1]) || 0.01;
+      v.x += d[i][0] / l * Math.min(l, t); v.y += d[i][1] / l * Math.min(l, t);
+    });
+  }
+}
+
+// network map: ring 1 is the innermost; sectors are counted clockwise from 12 o'clock
+function ringOf(v) {
+  const c = centre(), d = Math.hypot(v.x - c.x, v.y - c.y);
+  return Math.min(rings.length + 1, Math.floor(d / (c.r / rings.length)) + 1);
+}
+function sectorOf(v) {
+  const s = sectors.length;
+  if (!s) return "";
+  const c = centre();
+  let a = Math.atan2(v.x - c.x, c.y - v.y);
+  if (a < 0) a += 2 * Math.PI;
+  return sectors[Math.floor(a / (2 * Math.PI / s)) % s];
+}
+function guides() {
+  const g = document.getElementById("guides");
+  g.textContent = "";
+  document.getElementById("mapfields").style.display = isMap ? "" : "none";
+  if (!isMap) return;
+  const c = centre(), s = sectors.length, k = rings.length;
+  for (let i = k; i >= 1; i--) el("circle", {class: "guide", cx: c.x, cy: c.y, r: c.r * i / k, fill: i % 2 ? "#f3f6f9" : "#fff", style: "fill:" + (i % 2 ? "#f3f6f9" : "#fff")}, g);
+  for (let i = 0; i < s; i++) {
+    const a = 2 * Math.PI * i / s, m = 2 * Math.PI * (i + 0.5) / s;
+    if (s > 1) el("line", {class: "guide", x1: c.x, y1: c.y, x2: c.x + c.r * Math.sin(a), y2: c.y - c.r * Math.cos(a)}, g);
+    el("text", {class: "guidetext", x: c.x + (c.r - 26) * Math.sin(m), y: c.y - (c.r - 26) * Math.cos(m), "text-anchor": "middle"}, g).textContent = sectors[i];
+  }
+  rings.forEach((name, i) => {
+    el("text", {class: "ringtext", x: c.x + 4, y: c.y - c.r * (i + 1) / k + 13}, g).textContent = name;
+  });
+  el("circle", {cx: c.x, cy: c.y, r: 9, fill: "#1d2733"}, g);
+  el("text", {class: "guidetext", x: c.x, y: c.y + 24, "text-anchor": "middle"}, g).textContent = "you";
+}
+
+function shapeEl(v, parent) {
+  const a = {fill: COLORS[v.group - 1], stroke: sel === v ? "#1f6feb" : "#4a5560", "stroke-width": sel === v ? 3 : 1};
+  const x = v.x, y = v.y;
+  if (v.shape === 2) return el("rect", Object.assign(a, {x: x - 12, y: y - 12, width: 24, height: 24, rx: 2}), parent);
+  if (v.shape === 3) return el("polygon", Object.assign(a, {points: `${x},${y - 16} ${x + 15},${y + 11} ${x - 15},${y + 11}`}), parent);
+  if (v.shape === 4) return el("polygon", Object.assign(a, {points: `${x},${y - 17} ${x + 17},${y} ${x},${y + 17} ${x - 17},${y}`}), parent);
+  return el("circle", Object.assign(a, {cx: x, cy: y, r: R}), parent);
+}
+const pairKey = t => { const i = nodes.indexOf(t.a), j = nodes.indexOf(t.b); return i < j ? i + "_" + j : j + "_" + i; };
+
+function draw() {
+  const gt = document.getElementById("ties"), gn = document.getElementById("nodes");
+  gt.textContent = ""; gn.textContent = "";
+  if (isMap) {
+    const c = centre();
+    nodes.filter(v => v.ego).forEach(v => el("line", {x1: c.x, y1: c.y, x2: v.x, y2: v.y, stroke: "#1d2733", "stroke-width": 1, "stroke-dasharray": "2 3"}, gt));
+  }
+  const pairs = {};
+  ties.forEach(t => (pairs[pairKey(t)] = pairs[pairKey(t)] || []).push(t));
+  Object.values(pairs).forEach(list => list.forEach((t, i) => {
+    // several ties between two nodes are drawn side by side
+    const first = nodes.indexOf(t.a) < nodes.indexOf(t.b) ? t.a : t.b, second = first === t.a ? t.b : t.a;
+    let dx = second.x - first.x, dy = second.y - first.y, l = Math.hypot(dx, dy) || 1;
+    const nx = -dy / l, ny = dx / l, off = (i - (list.length - 1) / 2) * 7;
+    let ux = t.b.x - t.a.x, uy = t.b.y - t.a.y; const ul = Math.hypot(ux, uy) || 1; ux /= ul; uy /= ul;
+    const p = {x1: t.a.x + ux * R + nx * off, y1: t.a.y + uy * R + ny * off, x2: t.b.x - ux * R + nx * off, y2: t.b.y - uy * R + ny * off};
+    const line = el("line", Object.assign({stroke: sel === t ? "#1f6feb" : colorOf(t.kind), "stroke-width": (sel === t ? 2 : 0) + Math.min(8, 1.8 * Math.max(0.5, Math.abs(t.value)))}, p), gt);
+    if (directed) line.setAttribute("marker-end", "url(#arrow" + t.kind + ")");
+    el("line", Object.assign({class: "hit"}, p), gt).addEventListener("pointerdown", ev => { ev.stopPropagation(); sel = t; draw(); panel(); });
+  }));
+  nodes.forEach(v => {
+    const g = el("g", {class: "node"}, gn);
+    shapeEl(v, g);
+    el("text", {x: v.x, y: v.y + R + 14, "text-anchor": "middle"}, g).textContent = v.name;
+    g.addEventListener("pointerdown", ev => { ev.stopPropagation(); sel = v; const p = point(ev); drag = {node: v, dx: v.x - p.x, dy: v.y - p.y}; draw(); panel(); });
+    const h = el("circle", {class: "handle", cx: v.x + R, cy: v.y - R, r: 5}, gn);
+    h.addEventListener("pointerdown", ev => { ev.stopPropagation(); drag = {from: v}; });
+  });
+  document.getElementById("status").textContent = nodes.length + " nodes, " + ties.length + " ties";
+}
+
+function field(parent, label, value, onchange) {
+  const d = html("div", {}, parent);
+  html("label", {textContent: label}, d);
+  const i = html("input", {type: "text", value: value == null ? "" : value}, d);
+  i.addEventListener("input", () => onchange(i.value));
+  return i;
+}
+function kindButtons(parent, chosen, choose) {
+  kinds.forEach((k, i) => {
+    const b = html("button", {className: "kind" + (chosen === i + 1 ? " on" : "")}, parent);
+    html("span", {className: "dot"}, b).style.background = KINDCOLORS[i];
+    b.append(k);
+    b.addEventListener("click", () => choose(i + 1));
+  });
+}
+function kindList() {
+  const k = document.getElementById("kinds");
+  k.textContent = "";
+  if (!kinds.length) { html("p", {className: "help", textContent: "One kind of tie. Add names to distinguish several."}, k); return; }
+  kindButtons(k, current, i => { current = i; kindList(); });
+  html("p", {className: "help", textContent: "New ties get the marked kind."}, k);
+}
+function panel() {
+  const p = document.getElementById("panel");
+  p.textContent = "";
+  p.style.cssText = "display:flex;flex-direction:column;gap:8px";
+  if (!sel) { html("p", {className: "help", textContent: "Click a node or a tie to edit it."}, p); return; }
+  if (sel.a) {
+    html("b", {textContent: "Tie " + sel.a.name + (directed ? " → " : " – ") + sel.b.name}, p);
+    if (kinds.length) kindButtons(html("div", {className: "row"}, p), sel.kind, i => {
+      if (!ties.some(t => t !== sel && t.kind === i && pairSame(t, sel.a, sel.b))) sel.kind = i;
+      draw(); panel();
+    });
+    field(p, "Value (strength)", sel.value, v => { const x = Number(v.replace(",", ".")); if (v.trim() !== "" && isFinite(x) && x !== 0) { sel.value = x; draw(); } });
+  } else {
+    field(p, "Name", sel.name, v => { sel.name = v; draw(); });
+    const shapes = html("div", {className: "row"}, p);
+    SHAPES.forEach((s, i) => {
+      const b = html("button", {className: "shape" + (sel.shape === i + 1 ? " on" : ""), textContent: ["●", "■", "▲", "◆"][i], title: s}, shapes);
+      b.addEventListener("click", () => { sel.shape = i + 1; draw(); panel(); });
+    });
+    const row = html("div", {className: "row"}, p);
+    COLORS.forEach((c, i) => {
+      const s = html("div", {className: "sw" + (sel.group === i + 1 ? " on" : ""), title: "group " + (i + 1)}, row);
+      s.style.background = c;
+      s.addEventListener("click", () => { sel.group = i + 1; draw(); panel(); });
+    });
+    if (isMap) {
+      const l = html("label", {className: "tick"}, p);
+      const c = html("input", {type: "checkbox", checked: sel.ego}, l);
+      l.append(" Tied to you");
+      const v = sel;
+      c.addEventListener("change", () => { v.ego = c.checked; draw(); });
+    }
+    const v = sel;
+    attrs.forEach(a => field(p, a, v.attrs[a], x => { v.attrs[a] = x; }));
+  }
+  html("button", {textContent: "Delete"}, p).addEventListener("click", remove);
+}
+function remove() {
+  if (!sel) return;
+  if (sel.a) ties = ties.filter(t => t !== sel);
+  else { ties = ties.filter(t => t.a !== sel && t.b !== sel); nodes = nodes.filter(v => v !== sel); }
+  sel = null; draw(); panel();
+}
+function freshName() {
+  let i = nodes.length + 1;
+  while (nodes.some(v => v.name === "n" + i)) i++;
+  return "n" + i;
+}
+function point(ev) { const r = svg.getBoundingClientRect(); return {x: ev.clientX - r.left, y: ev.clientY - r.top}; }
+function nodeAt(p) { return nodes.find(v => Math.hypot(v.x - p.x, v.y - p.y) <= R + 4); }
+function pairSame(t, a, b) { return (t.a === a && t.b === b) || (!directed && t.a === b && t.b === a); }
+function addTie(a, b) {
+  if (a === b) return;
+  const old = ties.find(t => t.kind === current && pairSame(t, a, b));
+  if (old) { sel = old; return; }
+  ties.push({a: a, b: b, value: 1, kind: current});
+}
+
+svg.addEventListener("pointerdown", ev => {
+  ev.preventDefault();                      // keep the cursor in the name field that opens
+  const p = point(ev);
+  const v = {name: freshName(), group: 1, shape: 1, ego: false, x: p.x, y: p.y, attrs: {}};
+  nodes.push(v); sel = v; draw(); panel();
+  const name = document.querySelector("#panel input[type=text]");
+  if (name) { name.focus(); name.select(); }
+});
+window.addEventListener("pointermove", ev => {
+  if (!drag) return;
+  const p = point(ev), s = size();
+  if (drag.node) {
+    drag.node.x = Math.max(R, Math.min(s.w - R, p.x + drag.dx)); drag.node.y = Math.max(R, Math.min(s.h - R, p.y + drag.dy)); draw();
+  } else {
+    const rb = document.getElementById("rubber");
+    rb.style.display = ""; rb.setAttribute("x1", drag.from.x); rb.setAttribute("y1", drag.from.y); rb.setAttribute("x2", p.x); rb.setAttribute("y2", p.y);
+  }
+});
+window.addEventListener("pointerup", ev => {
+  if (drag && drag.from) {
+    const p = point(ev), v = nodeAt(p), c = centre();
+    if (v) addTie(drag.from, v);
+    else if (isMap && Math.hypot(p.x - c.x, p.y - c.y) <= 16) drag.from.ego = true;   // dragged onto "you"
+    document.getElementById("rubber").style.display = "none";
+    draw(); panel();
+  }
+  drag = null;
+});
+window.addEventListener("keydown", ev => {
+  if ((ev.key === "Delete" || ev.key === "Backspace") && ev.target.type !== "text") { ev.preventDefault(); remove(); }
+  if (ev.key === "Enter" && ev.target.id === "newattr") addAttr();
+  if (ev.key === "Enter" && ev.target.id === "newkind") addKind();
+  if (ev.key === "Enter" && ev.target.closest("#panel")) ev.target.blur();
+  if (ev.key === "Escape") { sel = null; draw(); panel(); }
+});
+document.getElementById("directed").addEventListener("change", ev => {
+  directed = ev.target.checked;
+  if (!directed) {   // one tie of each kind for each pair
+    const seen = [];
+    ties = ties.filter(t => { if (seen.some(u => u.kind === t.kind && u.a === t.b && u.b === t.a)) return false; seen.push(t); return true; });
+  }
+  sel = null; draw(); panel();
+});
+const safe = (s, len) => s.trim().replace(/[^A-Za-z0-9_]/g, "_").replace(/^(\d)/, "_$1").slice(0, len);
+function addKind() {
+  const i = document.getElementById("newkind");
+  i.value.split(",").map(s => safe(s, 16)).filter(s => s).forEach(k => {
+    if (kinds.includes(k) || kinds.length >= KINDCOLORS.length) return;
+    kinds.push(k);
+    if (kinds.length === 1) ties.forEach(t => { t.kind = 1; });   // ties drawn before get the first kind
+    current = kinds.length;
+  });
+  i.value = ""; kindList(); draw(); panel();
+}
+function addAttr() {
+  const i = document.getElementById("newattr");
+  const a = safe(i.value, 32);
+  if (!a || attrs.includes(a)) return;
+  attrs.push(a); i.value = "";
+  if (!sel || sel.a) sel = nodes[0] || null;
+  draw(); panel();
+}
+document.getElementById("addattr").addEventListener("click", addAttr);
+document.getElementById("addkind").addEventListener("click", addKind);
+document.getElementById("map").addEventListener("change", ev => {
+  isMap = ev.target.checked; was = centre(); guides(); draw(); panel();
+});
+const list = s => s.split(",").map(x => x.trim()).filter(x => x);
+document.getElementById("rings").addEventListener("input", ev => { const l = list(ev.target.value).slice(0, 6); if (l.length) { rings = l; guides(); draw(); } });
+document.getElementById("sectors").addEventListener("input", ev => { sectors = list(ev.target.value).slice(0, 12); guides(); draw(); });
+window.addEventListener("resize", () => {
+  if (isMap) {   // people stay where they are on the map
+    const c = centre();
+    nodes.forEach(v => { v.x = c.x + (v.x - was.x) / was.r * c.r; v.y = c.y + (v.y - was.y) / was.r * c.r; });
+  }
+  was = centre(); guides(); draw();
+});
+
+// ------------------------------------------------------------------ back to Stata: a tab-separated text
+const clean = s => String(s == null ? "" : s).replace(/[\t\r\n]+/g, " ").trim();
+function serialize() {
+  const c = centre();
+  const px = v => (isMap ? (v.x - c.x) / c.r * 100 : v.x).toFixed(1);
+  const py = v => (isMap ? (c.y - v.y) / c.r * 100 : 800 - v.y).toFixed(1);
+  const out = [["nwdraw", 1, directed ? 1 : 0, isMap ? 1 : 0].join("\t"), ["A"].concat(attrs).join("\t"),
+    ["K"].concat(kinds).join("\t"), ["R"].concat(rings.map(clean)).join("\t")];
+  nodes.forEach(v => out.push(["N", clean(v.name), v.group, px(v), py(v), isMap ? ringOf(v) : "", isMap ? clean(sectorOf(v)) : "",
+    v.shape, isMap ? (v.ego ? 1 : 0) : ""].concat(attrs.map(a => clean(v.attrs[a]))).join("\t")));
+  ties.forEach(t => out.push(["T", nodes.indexOf(t.a) + 1, nodes.indexOf(t.b) + 1, t.value, t.kind].join("\t")));
+  return out.join("\n") + "\n";
+}
+const nativeSaver =
+  (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.nwedit)
+    ? (msg => window.webkit.messageHandlers.nwedit.postMessage(msg))
+    : (window.chrome && window.chrome.webview && typeof window.chrome.webview.postMessage === "function")
+      ? (msg => window.chrome.webview.postMessage(msg.filename + "\n" + msg.dataBase64))
+      : null;
+function send() {
+  const status = document.getElementById("status");
+  if (!nodes.length) { status.textContent = "Draw at least one node first."; return; }
+  const names = nodes.map(v => clean(v.name));
+  if (names.some(n => !n) || new Set(names).size !== names.length) { status.textContent = "Every node needs its own name."; return; }
+  const b64 = btoa(unescape(encodeURIComponent(serialize())));
+  if (nativeSaver) { nativeSaver({filename: "drawing.nwdraw", dataBase64: b64}); return; }
+  html("a", {href: "data:text/plain;base64," + b64, download: "drawing.nwdraw"}, document.body).click();
+  status.textContent = "Saved as drawing.nwdraw in your downloads. In Stata: nwdraw using \"…/drawing.nwdraw\"";
+}
+document.getElementById("send").addEventListener("click", send);
+
+place(); was = centre(); guides(); kindList(); draw(); panel();
+if (DATA.autosend) setTimeout(send, 300);   // used by the tests
+</script>
+</body>
+</html>

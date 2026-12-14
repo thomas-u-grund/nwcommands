@@ -148,7 +148,9 @@ int main(int argc, char *argv[]) {
 
 	// Unattended export: keep the window on top; a covered window gets no
 	// animation frames, which can stall the export.
-	if (g_auto_out) {
+	/* nwdraw uses the same channel, but the user works in the window: not kept above, its own title */
+	if (g_auto_out && g_str_has_suffix(g_auto_out, ".nwdraw")) gtk_window_set_title(GTK_WINDOW(window), "nwdraw");
+	else if (g_auto_out) {
 		gtk_window_set_keep_above(GTK_WINDOW(window), TRUE);
 		gtk_window_set_title(GTK_WINDOW(window), "nwmovie: exporting");
 	}

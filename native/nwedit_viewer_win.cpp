@@ -197,7 +197,9 @@ int APIENTRY wWinMain(HINSTANCE hInstance, HINSTANCE, LPWSTR lpCmdLine, int nCmd
 	ShowWindow(hwnd, nCmdShow);
 	// Unattended export: keep the window on top; a covered or minimized
 	// WebView2 gets no animation frames and throttled timers.
-	if (!g_autoOut.empty()) {
+	// nwdraw uses the same channel, but the user works in the window: not kept on top, its own title
+	if (g_autoOut.size() > 7 && g_autoOut.compare(g_autoOut.size() - 7, 7, L".nwdraw") == 0) SetWindowTextW(hwnd, L"nwdraw");
+	else if (!g_autoOut.empty()) {
 		SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE);
 		SetWindowTextW(hwnd, L"nwmovie: exporting");
 	}
