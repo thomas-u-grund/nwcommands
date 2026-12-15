@@ -79,7 +79,11 @@ static BOOL gAutoDone = NO;   // set once the unattended export has written its 
 // this testable standalone.
 - (void)handleSaveRequest:(NSDictionary *)body {
 	if (![body isKindOfClass:[NSDictionary class]]) return;
-	if (gAutoOut) {
+	// nwdraw: only the drawing goes back to Stata; a picture (JPEG, EPS) gets the Save panel below
+	NSString *fn0 = body[@"filename"];
+	BOOL picture = gAutoOut && [gAutoOut hasSuffix:@".nwdraw"] && ![body[@"error"] isKindOfClass:[NSString class]]
+		&& [fn0 isKindOfClass:[NSString class]] && ![fn0 hasSuffix:@".nwdraw"];
+	if (gAutoOut && !picture) {
 		NSString *err = body[@"error"];
 		if ([err isKindOfClass:[NSString class]]) {
 			[err writeToFile:[gAutoOut stringByAppendingString:@".error"] atomically:YES

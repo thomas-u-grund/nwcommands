@@ -81,6 +81,7 @@
     <div id="bottom">
       <div id="status"></div>
       <button class="primary" id="send">Send to Stata</button>
+      <div style="display:flex; gap:6px"><button id="savejpg" style="flex:1">Save as JPEG</button><button id="saveeps" style="flex:1">Save as EPS</button></div>
     </div>
   </div>
 </div>
@@ -485,6 +486,127 @@ function send() {
   html("a", {href: "data:text/plain;base64," + b64, download: "drawing.nwdraw"}, document.body).click();
   status.textContent = "Saved as drawing.nwdraw in your downloads. In Stata: nwdraw using \"…/drawing.nwdraw\"";
 }
+
+// ------------------------------------------------------------------ a picture of the drawing: JPEG or EPS
+// The same shapes as on screen, without handles, selection or zoom, cut to the drawing (the whole map on a map).
+function picture() {
+  const P = [], c = centre();
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  const box = (x, y, m) => { x0 = Math.min(x0, x - m); y0 = Math.min(y0, y - m); x1 = Math.max(x1, x + m); y1 = Math.max(y1, y + m); };
+  if (isMap) {
+    const k = rings.length, n = sectors.length;
+    for (let i = k; i >= 1; i--) P.push({t: "circle", x: c.x, y: c.y, r: c.r * i / k, fill: i % 2 ? "#f3f6f9" : "#ffffff", stroke: "#d3dae1", w: 1});
+    for (let i = 0; i < n; i++) {
+      const a = 2 * Math.PI * i / n, m = 2 * Math.PI * (i + 0.5) / n;
+      if (n > 1) P.push({t: "line", x1: c.x, y1: c.y, x2: c.x + c.r * Math.sin(a), y2: c.y - c.r * Math.cos(a), color: "#d3dae1", w: 1});
+      P.push({t: "text", x: c.x + (c.r - 26) * Math.sin(m), y: c.y - (c.r - 26) * Math.cos(m), s: sectors[i], size: 13, color: "#8a96a3", anchor: "middle"});
+    }
+    rings.forEach((name, i) => P.push({t: "text", x: c.x + 4, y: c.y - c.r * (i + 1) / k + 13, s: name, size: 11.5, color: "#a3adb8", anchor: "start"}));
+    P.push({t: "circle", x: c.x, y: c.y, r: 9, fill: "#1d2733"});
+    P.push({t: "text", x: c.x, y: c.y + 24, s: "you", size: 13, color: "#8a96a3", anchor: "middle"});
+    nodes.filter(v => v.ego).forEach(v => P.push({t: "line", x1: c.x, y1: c.y, x2: v.x, y2: v.y, color: "#1d2733", w: 1, dash: [2, 3]}));
+    box(c.x, c.y, c.r + 2);
+  }
+  const pairs = {};
+  ties.forEach(t => (pairs[pairKey(t)] = pairs[pairKey(t)] || []).push(t));
+  Object.values(pairs).forEach(list => list.forEach((t, i) => {
+    const first = nodes.indexOf(t.a) < nodes.indexOf(t.b) ? t.a : t.b, second = first === t.a ? t.b : t.a;
+    const dx = second.x - first.x, dy = second.y - first.y, l = Math.hypot(dx, dy) || 1;
+    const nx = -dy / l, ny = dx / l, off = (i - (list.length - 1) / 2) * 7;
+    let ux = t.b.x - t.a.x, uy = t.b.y - t.a.y; const ul = Math.hypot(ux, uy) || 1; ux /= ul; uy /= ul;
+    const xa = t.a.x + ux * R + nx * off, ya = t.a.y + uy * R + ny * off, xb = t.b.x - ux * R + nx * off, yb = t.b.y - uy * R + ny * off;
+    const col = colorOf(t.kind);
+    if (directed) {
+      // the arrow head of the screen: 9 long, 9 wide, its tip at the end of the line
+      const bx = xb - ux * 9, by = yb - uy * 9;
+      P.push({t: "line", x1: xa, y1: ya, x2: bx + ux * 1, y2: by + uy * 1, color: col, w: Math.min(8, 1.8 * Math.max(0.5, Math.abs(t.value)))});
+      P.push({t: "poly", pts: [[xb, yb], [bx - uy * 4.5, by + ux * 4.5], [bx + uy * 4.5, by - ux * 4.5]], fill: col});
+    }
+    else P.push({t: "line", x1: xa, y1: ya, x2: xb, y2: yb, color: col, w: Math.min(8, 1.8 * Math.max(0.5, Math.abs(t.value)))});
+  }));
+  nodes.forEach(v => {
+    const col = COLORS[v.group - 1], x = v.x, y = v.y;
+    if (v.shape === 2) P.push({t: "poly", pts: [[x - 12, y - 12], [x + 12, y - 12], [x + 12, y + 12], [x - 12, y + 12]], fill: col, stroke: col, w: 1});
+    else if (v.shape === 3) P.push({t: "poly", pts: [[x, y - 16], [x + 15, y + 11], [x - 15, y + 11]], fill: col, stroke: col, w: 1});
+    else if (v.shape === 4) P.push({t: "poly", pts: [[x, y - 17], [x + 17, y], [x, y + 17], [x - 17, y]], fill: col, stroke: col, w: 1});
+    else P.push({t: "circle", x: x, y: y, r: R, fill: col, stroke: col, w: 1});
+    P.push({t: "text", x: x, y: y + R + 14, s: v.name, size: 12, color: "#1d2733", anchor: "middle"});
+    box(x, y, 18);
+    box(x, y + R + 18, 4 + 3.5 * String(v.name).length);
+  });
+  if (x0 === Infinity) { x0 = 0; y0 = 0; x1 = 100; y1 = 100; }
+  const m = 16;
+  return {P: P, x0: x0 - m, y0: y0 - m, w: x1 - x0 + 2 * m, h: y1 - y0 + 2 * m};
+}
+
+function toJPEG() {
+  const pic = picture(), scale = 2;
+  const cv = document.createElement("canvas");
+  cv.width = Math.ceil(pic.w * scale); cv.height = Math.ceil(pic.h * scale);
+  const g = cv.getContext("2d");
+  g.fillStyle = "#ffffff"; g.fillRect(0, 0, cv.width, cv.height);
+  g.scale(scale, scale); g.translate(-pic.x0, -pic.y0);
+  g.lineCap = "butt"; g.lineJoin = "miter";
+  pic.P.forEach(q => {
+    g.setLineDash(q.dash || []);
+    if (q.t === "line") { g.strokeStyle = q.color; g.lineWidth = q.w; g.beginPath(); g.moveTo(q.x1, q.y1); g.lineTo(q.x2, q.y2); g.stroke(); }
+    else if (q.t === "circle" || q.t === "poly") {
+      g.beginPath();
+      if (q.t === "circle") g.arc(q.x, q.y, q.r, 0, 2 * Math.PI);
+      else { g.moveTo(q.pts[0][0], q.pts[0][1]); q.pts.slice(1).forEach(p => g.lineTo(p[0], p[1])); g.closePath(); }
+      if (q.fill) { g.fillStyle = q.fill; g.fill(); }
+      if (q.stroke) { g.strokeStyle = q.stroke; g.lineWidth = q.w; g.stroke(); }
+    }
+    else if (q.t === "text") {
+      g.fillStyle = q.color; g.font = q.size + 'px -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+      g.textAlign = q.anchor === "middle" ? "center" : "left"; g.textBaseline = "alphabetic"; g.fillText(q.s, q.x, q.y);
+    }
+  });
+  return cv.toDataURL("image/jpeg", 0.95).split(",")[1];
+}
+
+// EPS: PostScript level 2, 1 pixel of the screen = 0.75 points; text in Helvetica (Latin-1)
+function toEPS() {
+  const pic = picture(), k = 0.75, W = Math.ceil(pic.w * k), H = Math.ceil(pic.h * k);
+  const f = v => (Math.round(v * 100) / 100).toString();
+  const X = x => f((x - pic.x0) * k), Y = y => f((pic.y0 + pic.h - y) * k);
+  const rgb = h => { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255].map(c => f(c / 255)).join(" ") + " setrgbcolor"; };
+  const str = s => "(" + Array.from(String(s)).map(ch => {
+    const c = ch.charCodeAt(0);
+    if (ch === "(" || ch === ")" || ch === "\\") return "\\" + ch;
+    if (c >= 32 && c < 127) return ch;
+    return c < 256 ? "\\" + c.toString(8).padStart(3, "0") : "?";
+  }).join("") + ")";
+  const o = ["%!PS-Adobe-3.0 EPSF-3.0", "%%BoundingBox: 0 0 " + W + " " + H, "%%HiResBoundingBox: 0 0 " + f(pic.w * k) + " " + f(pic.h * k),
+    "%%Creator: nwdraw (nwcommands)", "%%Title: network drawing", "%%LanguageLevel: 2", "%%Pages: 1", "%%EndComments",
+    "/F { /Helvetica findfont dup length dict begin { 1 index /FID ne { def } { pop pop } ifelse } forall",
+    "  /Encoding ISOLatin1Encoding def currentdict end /HelvL exch definefont pop } bind def F",
+    "/ctr { dup stringwidth pop 2 div neg 0 rmoveto show } bind def",
+    "gsave 1 setgray 0 0 " + W + " " + H + " rectfill grestore", "0 setlinecap 0 setlinejoin"];
+  pic.P.forEach(q => {
+    o.push((q.dash ? "[" + q.dash.map(d => f(d * k)).join(" ") + "] 0" : "[] 0") + " setdash");
+    if (q.t === "line") o.push(rgb(q.color) + " " + f(q.w * k) + " setlinewidth newpath " + X(q.x1) + " " + Y(q.y1) + " moveto " + X(q.x2) + " " + Y(q.y2) + " lineto stroke");
+    else if (q.t === "circle" || q.t === "poly") {
+      const path = q.t === "circle" ? "newpath " + X(q.x) + " " + Y(q.y) + " " + f(q.r * k) + " 0 360 arc closepath"
+        : "newpath " + q.pts.map((p, i) => X(p[0]) + " " + Y(p[1]) + (i ? " lineto" : " moveto")).join(" ") + " closepath";
+      if (q.fill) o.push(rgb(q.fill) + " " + path + " fill");
+      if (q.stroke) o.push(rgb(q.stroke) + " " + f(q.w * k) + " setlinewidth " + path + " stroke");
+    }
+    else if (q.t === "text") o.push(rgb(q.color) + " /HelvL findfont " + f(q.size * k) + " scalefont setfont " + X(q.x) + " " + Y(q.y) + " moveto " + str(q.s) + (q.anchor === "middle" ? " ctr" : " show"));
+  });
+  o.push("showpage", "%%EOF");
+  return btoa(o.join("\n") + "\n");
+}
+
+// in the viewer a native Save dialog; in a browser tab a download
+function saveFile(filename, b64, mime) {
+  const status = document.getElementById("status");
+  if (nativeSaver) { nativeSaver({filename: filename, dataBase64: b64}); return; }
+  html("a", {href: "data:" + mime + ";base64," + b64, download: filename}, document.body).click();
+  status.textContent = "Saved as " + filename + " in your downloads.";
+}
+document.getElementById("savejpg").addEventListener("click", () => saveFile("network.jpg", toJPEG(), "image/jpeg"));
+document.getElementById("saveeps").addEventListener("click", () => saveFile("network.eps", toEPS(), "application/postscript"));
 document.getElementById("send").addEventListener("click", send);
 
 place(); was = centre(); guides(); kindList(); draw(); panel();

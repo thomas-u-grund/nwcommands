@@ -44,4 +44,29 @@ mata: assert(M == U)
 confirm numeric variable nwd_ring
 confirm string variable nwd_sector
 assert "`: label (nwd_ring) 1'" == "inner" & "`: label (nwd_ring) 3'" == "outside"
+* pictures: the page of a network, made to send its JPEG and its EPS through the viewer as soon as it is open
+* (a click on Save as JPEG / EPS shows a Save dialog instead, which a test cannot answer)
+if "`c(os)'" == "Unix" {
+	findfile lib/plugins/unix/nwedit_viewer_unix
+	local viewer "`r(fn)'"
+	tempfile pg
+	nwdraw src, html("`pg'.html")
+	foreach f in EPS JPEG {
+		filefilter "`pg'.html" "`pg'_`f'.html", from("</body>") ///
+			to(`"<script>setTimeout(() => nativeSaver({filename: "drawing.nwdraw", dataBase64: to`f'()}), 500);</script></body>"') replace
+		capture erase "`pg'_`f'.nwdraw"
+		shell "`viewer'" "`pg'_`f'.html" "`pg'_`f'.nwdraw"
+		confirm file "`pg'_`f'.nwdraw"
+	}
+	file open h using "`pg'_EPS.nwdraw", read text
+	file read h line
+	file close h
+	assert `"`line'"' == "%!PS-Adobe-3.0 EPSF-3.0"
+	file open h using "`pg'_JPEG.nwdraw", read binary
+	file read h %1bu b1
+	file read h %1bu b2
+	file close h
+	assert b1 == 255 & b2 == 216
+}
+
 di as result "nwdraw window: ALL TESTS PASSED"
