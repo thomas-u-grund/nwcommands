@@ -13,7 +13,7 @@ The current version of each package and every release, newest first. Each entry 
 
 | Package | Current version | Released | Release notes | Package page |
 |---|---|---|---|---|
-| **nwcommands** | 3.57.0 | 15 December 2026 | [all releases of nwcommands](https://github.com/thomas-u-grund/nwcommands/releases) | [nwcommands](../nwcommands/) |
+| **nwcommands** | 3.57.1 | 15 December 2026 | [all releases of nwcommands](https://github.com/thomas-u-grund/nwcommands/releases) | [nwcommands](../nwcommands/) |
 | **nwsaom** | 1.16.0 | 12 December 2026 | [all releases of nwsaom](https://github.com/thomas-u-grund/nwsaom/releases) | [nwsaom](../nwsaom/) |
 | **nwergm** | 1.22.2 | 14 December 2026 | [all releases of nwergm](https://github.com/thomas-u-grund/nwergm/releases) | [nwergm](../nwergm/) |
 | **nwdynam** | 1.14.1 | 12 December 2026 | [all releases of nwdynam](https://github.com/thomas-u-grund/nwdynam/releases) | [nwdynam](../nwdynam/) |
@@ -23,6 +23,12 @@ The current version of each package and every release, newest first. Each entry 
 | **nwsbm** | 1.4.1 | 10 December 2026 | [all releases of nwsbm](https://github.com/thomas-u-grund/nwsbm/releases) | [nwsbm](../nwsbm/) |
 
 ## All releases
+
+<a id="nwcommands-3-57-1"></a>
+
+### 15 December 2026: nwcommands 3.57.1
+
+**nwcommands 3.57.1** ([release notes](https://github.com/thomas-u-grund/nwcommands/releases/tag/v3.57.1)). Fixed: `nwcoefplot, eform` after the choice sub-models of `nwdynam` labelled the axis "Rate ratio"; those coefficients are odds ratios, so the axis now says "Odds ratio". The rate sub-model and `nwrem` still say "Rate ratio". The model packages are unaffected.
 
 <a id="nwcommands-3-57-0"></a>
 

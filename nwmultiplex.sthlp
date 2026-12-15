@@ -190,4 +190,4 @@ See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands
 	{help nwcorrelate}, {help nwstack}, {help nwdegree}, {help nwneighbor}, {help nwsimilar}
 
 {hline}
-{pstd}{it:nwcommands version 3.57.0, 15 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.57.1, 15 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
