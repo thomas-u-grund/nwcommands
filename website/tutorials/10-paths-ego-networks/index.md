@@ -212,3 +212,86 @@ them (0.067 — its alters barely know each other) — the same brokerage patter
 trade-off. `peruzzi`, by contrast, has a smaller ego network (3 alters) that's densely
 interconnected (0.667) — its contacts mostly already know each other, leaving less room for
 `peruzzi` itself to broker between them.
+
+## Network maps drawn in an interview
+
+A common way to collect ego networks is the *network map*: the respondent ("you") sits in the middle, the
+people they know are placed in rings by closeness and in sectors by role (family, friends, work). With
+[nwdraw](../../reference/nwdraw) you can draw such a map yourself, or with a respondent. Tick *Network map around "you"*,
+name the rings and sectors, and the window shows them.
+
+![The nwdraw window with a network map](nwdraw_map_window.png)
+
+Sent to Stata, the map becomes a network and node variables: `nwd_ring` and `nwd_sector` give the position of
+each person on the map, `nwd_ego` is 1 for "you", and `nwd_x` and `nwd_y` hold the drawn positions. A saved map
+of "you" and six people:
+
+```stata
+. copy "https://nwcommands.org/examples/map_example.nwdraw" map_example.nwdraw
+
+. nwdraw using map_example.nwdraw, name(ego1) nwclear
+Network ego1 (undirected): 7 nodes, 8 ties.
+One network for each kind of tie: ego1_support ego1_conflict
+Node variables: nwd_group nwd_x nwd_y nwd_ring nwd_sector nwd_shape nwd_ego
+See it with: nwplot ego1, nodexy(nwd_x nwd_y) label(_nwnode)
+
+. list _nwnode nwd_ring nwd_sector nwd_ego
+
+     +-----------------------------------------+
+     | _nwnode   nwd_ring   nwd_se~r   nwd_ego |
+     |-----------------------------------------|
+  1. |     You      close                    1 |
+  2. |    Anna      close     others         0 |
+  3. |     Ben     medium       work         0 |
+  4. |    Cleo      close     family         0 |
+  5. |     Dev     medium     family         0 |
+     |-----------------------------------------|
+  6. |     Eva      close    friends         0 |
+  7. |    Finn    distant    friends         0 |
+     +-----------------------------------------+
+
+. nwdegree ego1, generate(degree)
+----------------------------------------
+  Network name: ego1
+----------------------------------------
+    Degree distribution
+
+     degree |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          1 |          1       14.29       14.29
+          2 |          5       71.43       85.71
+          5 |          1       14.29      100.00
+------------+-----------------------------------
+      Total |          7      100.00
+
+   Degree centralization: .633
+
+. list _nwnode degree if nwd_ego == 1
+
+     +------------------+
+     | _nwnode   degree |
+     |------------------|
+  1. |     You        5 |
+     +------------------+
+
+. tabulate nwd_sector
+
+ nwd_sector |      Freq.     Percent        Cum.
+------------+-----------------------------------
+     family |          2       33.33       33.33
+    friends |          2       33.33       66.67
+     others |          1       16.67       83.33
+       work |          1       16.67      100.00
+------------+-----------------------------------
+      Total |          6      100.00
+```
+
+With the ring and the sector as ordinary variables, the usual commands apply. The degree of "you" is the size of
+the ego network, `tabulate` shows how many people are in each sector, and the map can be plotted with the people
+coloured by ring:
+
+```stata
+. nwplot ego1, nodexy(nwd_x nwd_y) label(_nwnode) color(nwd_ring)
+```
+
+![The network map, plotted with nwplot and coloured by ring](ego1.png)
