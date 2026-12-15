@@ -229,8 +229,10 @@ function draw() {
     shapeEl(v, g);
     el("text", {x: v.x, y: v.y + R + 14, "text-anchor": "middle"}, g).textContent = v.name;
     g.addEventListener("pointerdown", ev => { ev.stopPropagation(); sel = v; const p = point(ev); drag = {node: v, dx: v.x - p.x, dy: v.y - p.y}; draw(); panel(); });
-    const h = el("circle", {class: "handle", cx: v.x + R, cy: v.y - R, r: 5}, gn);
-    h.addEventListener("pointerdown", ev => { ev.stopPropagation(); drag = {from: v}; });
+    // a larger invisible disc around the small handle makes it easy to hit
+    const hh = el("circle", {class: "handlehit", cx: v.x + R, cy: v.y - R, r: 14, fill: "transparent", style: "cursor:crosshair"}, gn);
+    const h = el("circle", {class: "handle", cx: v.x + R, cy: v.y - R, r: 6, style: "pointer-events:none"}, gn);
+    hh.addEventListener("pointerdown", ev => { ev.stopPropagation(); drag = {from: v}; });
   });
   document.getElementById("status").textContent = nodes.length + " nodes, " + ties.length + " ties";
 }
