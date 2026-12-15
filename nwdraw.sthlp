@@ -91,8 +91,9 @@ The network, with the names as node names, and these variables in the rows of th
 {p2colreset}{...}
 
 {pstd}
-With several kinds of ties you get one network for each, named after the network and the kind (for example
+With two or more kinds of ties you get one network for each, named after the network and the kind (for example
 {cmd:drawn_support}), and the network itself, which holds every pair with a tie of any kind (with the largest value).
+With one kind of tie there is only the network itself.
 When you open the network again, the kinds are loaded from these networks.
 
 {pstd}

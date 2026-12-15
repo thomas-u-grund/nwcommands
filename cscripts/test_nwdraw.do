@@ -98,6 +98,22 @@ assert nwd_ego[2] == 1 & nwd_ego[4] == 0
 assert nwd_sector[3] == "work"
 assert `"`: char _dta[nwdraw_m]'"' == "advice money"
 
+* one kind of tie: the network itself, no network of its own for the kind
+file open f using "`d2'", write text replace
+file write f "nwdraw`T'1`T'0`T'0" _n
+file write f "A" _n
+file write f "K`T'support" _n
+file write f "R" _n
+file write f "N`T'a`T'1`T'0.0`T'0.0`T'`T'`T'1`T'`T'" _n
+file write f "N`T'b`T'1`T'10.0`T'10.0`T'`T'`T'2`T'`T'" _n
+file write f "T`T'1`T'2`T'1`T'1" _n
+file close f
+nwdraw using "`d2'", name(one) nwclear
+assert r(ties) == 1 & "`r(kindnets)'" == ""
+capture nwname one_support
+assert _rc != 0
+assert `"`: char _dta[nwdraw_one]'"' == "support"
+
 * ------------------------------------------------------------------ 3 html(): the page for an existing network, no window
 nwclear
 nwrandom 12, prob(.3) name(r12)

@@ -111,7 +111,11 @@ program define nwdraw, rclass
 		foreach kind of local kinds {
 			local ++k
 			capture nwname `netname'_`kind'
-			if _rc continue
+			if _rc {
+				// a single kind has no network of its own: the network itself holds its ties
+				if `: word count `kinds'' == 1 mata: _nwdraw_addkind(`A', `k', `isdir')
+				continue
+			}
 			tempname B
 			nwtomata `netname'_`kind', mat(`B')
 			mata: _nwdraw_addkind(`B', `k', `isdir')
@@ -238,6 +242,8 @@ program define _nwdraw_load, rclass
 	local k 0
 	foreach kind of local kinds {
 		local ++k
+		// a single kind: the network itself holds its ties
+		if `: word count `kinds'' == 1 continue
 		local kn = substr("`name'_`kind'", 1, 32)
 		capture nwname `kn'
 		if !_rc quietly nwdrop `kn'
