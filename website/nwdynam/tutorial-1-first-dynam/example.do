@@ -6,6 +6,11 @@ nwdynam version
 
 * --- the event data: one row per email, with the time it was sent (in days) ---
 nwwebuse manufacturing, nwclear
+* All 144 employees who send or receive an email anywhere in the full log are the possible actors.
+quietly levelsof sender, local(a0) clean
+quietly levelsof receiver, local(b0) clean
+local everyone : list a0 | b0
+display "employees in the full log: " `: word count `everyone''
 keep if t < 5
 list in 1/5
 count
@@ -13,25 +18,19 @@ display "span in days: " %5.2f t[_N] - t[1]
 duplicates report sender receiver
 
 * --- declare the events as an event network ---
-* The log mentions some of the 154 employees of the company; the others neither send nor receive
-* an email in these five days. They still belong to the risk set, so we add them as isolates.
+* The first five days mention some of the 144 employees; the others neither send nor receive
+* an email in these days. They still belong to the risk set, so we add them as isolates.
 quietly levelsof sender, local(a) clean
 quietly levelsof receiver, local(b) clean
 local seen : list a | b
-display "employees in the log: " `: word count `seen''
-tempfile mail
-save `mail'
-nwwebuse manufacturing_nodes, nwclear
-quietly levelsof label, local(everyone) clean
-display "employees in the company file: " `: word count `everyone''
+display "employees in the window: " `: word count `seen''
 local without : list everyone - seen
-display "employees without an email: " `: word count `without''
+display "employees without an email in the window: " `: word count `without''
 local miss
 foreach e of local without {
     local miss `miss',`e'
 }
 local miss = substr("`miss'", 2, .)
-use `mail', clear
 nwset sender receiver, directed eventtime(t) name(mail)
 nwaddnodes mail, nodenames(`miss')
 nwset

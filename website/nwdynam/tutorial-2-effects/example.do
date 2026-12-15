@@ -7,10 +7,12 @@ nwwebuse manufacturing_nodes, nwclear
 encode division, generate(div)
 tempfile actors
 save `actors'
-quietly levelsof label, local(everyone) clean
 
 * --- declare the events (see tutorial 1) ---
 nwwebuse manufacturing, nwclear
+quietly levelsof sender, local(a0) clean
+quietly levelsof receiver, local(b0) clean
+local everyone : list a0 | b0
 keep if t < 5
 quietly levelsof sender, local(a) clean
 quietly levelsof receiver, local(b) clean

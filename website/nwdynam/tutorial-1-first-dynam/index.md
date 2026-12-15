@@ -20,10 +20,10 @@ and understand what each part estimates.
 (Michalski 2020, Harvard Dataverse, [doi:10.7910/DVN/6Z3CGX](https://doi.org/10.7910/DVN/6Z3CGX), CC0 1.0; see also Nurek and
 Michalski 2020, *Applied Sciences* 10(5), 1699; the page [Data sets](../../datasets/) says more). Each row is one email with the
 sender, the receiver and the time it was sent, in days since 1 January 2010. We use the first part of the log, 631 emails
-sent on 4 and 5 January 2010 (`keep if t < 5`), among 154 employees. The data are loaded from the web with
+sent on 4 and 5 January 2010 (`keep if t < 5`), among 144 employees. The data are loaded from the web with
 `nwwebuse manufacturing, nwclear`; no file is needed. You need the core `nwcommands` and
-the `nwdynam` package (see [Install](../install/)); the commands were run with `nwdynam` 1.4.0 and the core
-3.25.1. The complete script and log are in [example.do](example.do) and [example.log](example.log).
+the `nwdynam` package (see [Install](../install/)); the commands were run with `nwdynam` 1.14.1 and the core
+3.57.0. The complete script and log are in [example.do](example.do) and [example.log](example.log).
 For a short, general introduction to event models, see
 [Intro to Longitudinal Network Models](../../tutorials/20-intro-longitudinal-models/).
 
@@ -87,7 +87,7 @@ This repetition is what the effect `inertia` below picks up.
 
 ## Declare the events
 
-The emails name 102 of the 154 employees of the company file. The other 52 neither send nor receive an email in these
+The emails of these days name 102 of the 144 employees who appear anywhere in the full email log. The other 42 neither send nor receive an email in these
 days, but they were there and could have been written to, so they belong to the set of possible choices. A list of events can only
 create the actors it mentions, so we add the missing ones as isolates with `nwaddnodes`:
 
@@ -96,9 +96,9 @@ create the actors it mentions, so we add the missing ones as isolates with `nwad
 . nwaddnodes mail, nodenames(`miss')
 ```
 
-(`miss` is the list of the labels in the company file, `manufacturing_nodes`, that do not occur in the log; the lines that
+(`miss` is the list of the employees of the full log who do not occur in these days; the lines that
 build it are in [example.do](example.do).) The option `eventtime()` tells `nwset` that each row is an event with a
-time, not a lasting tie. Leaving the 52 actors out would change the estimates, because it shrinks the
+time, not a lasting tie. Leaving the 42 actors out would change the estimates, because it shrinks the
 set of people a sender can choose.
 
 ## The choice sub-model
@@ -109,21 +109,21 @@ set of people a sender can choose.
 . nwdynam mail
 ------------------------------------------------------------
 Dynamic Network Actor Model - choice sub-model (MLE)
-Network: mail                          Actors: 154
-Events: 631                            Log likelihood: -2.31e+03
+Network: mail                          Actors: 144
+Events: 631                            Log likelihood: -2.29e+03
 Note: 3 events share a time point with an earlier event; events with equal times
 are simultaneous (as in goldfish).
 ------------------------------------------------------------
 ------------------------------------------------------------------------------
         mail | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
 -------------+----------------------------------------------------------------
-     inertia |   1.764848   .1422702    12.40   0.000     1.486004    2.043693
-       recip |   2.922411   .1401072    20.86   0.000     2.647806    3.197016
-       indeg |   .1096219   .0083143    13.18   0.000     .0933262    .1259177
+     inertia |   1.756284   .1412129    12.44   0.000     1.479512    2.033056
+       recip |   2.879844   .1393917    20.66   0.000     2.606641    3.153047
+       indeg |   .1061632   .0083429    12.73   0.000     .0898115    .1225149
 ------------------------------------------------------------------------------
 
 . display "log likelihood: " %9.2f e(ll)
-log likelihood:  -2307.40
+log likelihood:  -2287.73
 ```
 
 The note says that three emails were sent at exactly the same moment as an earlier one; such events are treated as simultaneous.
@@ -135,8 +135,8 @@ unit:
 - `inertia` (1.76) is 1 if the sender has written to this person before. A person written to earlier is `exp(1.76)`, about 5.8
   times more likely to be written to again than an otherwise similar person never written to. Email contacts are
   habitual.
-- `recip` (2.92) is 1 if the candidate has written to the sender before. Answering an email multiplies the odds by
-  `exp(2.92)`, about 18.6.
+- `recip` (2.88) is 1 if the candidate has written to the sender before. Answering an email multiplies the odds by
+  `exp(2.88)`, about 17.8.
 - `indeg` (0.11) is the number of different people who have written to the candidate. Each additional person multiplies the
   odds by `exp(0.11)`, about 1.12: people who receive mail from many colleagues are more likely to receive more, even
   once repetition and reciprocation are accounted for.
@@ -152,24 +152,24 @@ The same events, now asking *who* writes next:
 . nwdynam mail, submodel(rate)
 ------------------------------------------------------------
 Dynamic Network Actor Model - rate sub-model, no intercept (MLE)
-Network: mail                          Actors: 154
-Events: 631                            Log likelihood: -2.99e+03
+Network: mail                          Actors: 144
+Events: 631                            Log likelihood: -2.96e+03
 Note: 3 events share a time point with an earlier event; events with equal times
 are simultaneous (as in goldfish).
 ------------------------------------------------------------
 ------------------------------------------------------------------------------
         mail | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
 -------------+----------------------------------------------------------------
-       indeg |    .032447   .0121149     2.68   0.007     .0087021    .0561918
-      outdeg |   .2981679   .0176337    16.91   0.000     .2636064    .3327294
+       indeg |   .0308616   .0120501     2.56   0.010     .0072439    .0544794
+      outdeg |   .2861161    .017717    16.15   0.000     .2513915    .3208407
 ------------------------------------------------------------------------------
 ```
 
-Here every one of the 154 actors is a candidate for the next email, and the effects describe the sender:
+Here every one of the 144 actors is a candidate for the next email, and the effects describe the sender:
 
 - `indeg` (0.03): the more different people have written to someone, the sooner that person is likely to be the
-  next sender, but the effect is weak (z = 2.68).
-- `outdeg` (0.30): the more different people someone has written to, the more likely they write again. Active
+  next sender, but the effect is weak (z = 2.56).
+- `outdeg` (0.29): the more different people someone has written to, the more likely they write again. Active
   senders stay active.
 
 The effects mean different things in the two sub-models: in the choice model `indeg` and `outdeg` are
@@ -183,22 +183,21 @@ The stored results hold everything for later use:
 sub-model: rate, effects: indeg outdeg
 
 . display "events: " e(N) ", actors: " e(nodes) ", log likelihood: " %9.2f e(ll)
-events: 631, actors: 154, log likelihood:  -2986.28
+events: 631, actors: 144, log likelihood:  -2963.38
 ```
 
 ## A check against goldfish
 
-For the choice model above, goldfish 1.6.12 gives `inertia` 1.76485 (s.e. 0.14227), `recip` 2.92238
-(0.14011), `indeg` 0.10962 (0.00831) and a log likelihood of -2307.40 on the same events, the same 154 actors
-and the same model. For the rate model it gives `indeg` 0.03246 (0.01211), `outdeg` 0.29812 (0.01763) and a log likelihood of
--2986.28. The numbers agree to the digits shown, apart from the last digit of `recip` (2.92241 against 2.92238), which is
-within the tolerance of the two optimizers.
+For the choice model above, goldfish 1.6.12 gives `inertia` 1.75628 (s.e. 0.14121), `recip` 2.87984
+(0.13939), `indeg` 0.10616 (0.00834) and a log likelihood of -2287.73 on the same events, the same 144 actors
+and the same model. For the rate model it gives `indeg` 0.03086 (0.01205), `outdeg` 0.28612 (0.01772) and a log likelihood of
+-2963.38. The numbers agree to the digits shown.
 
 ## Things to try
 
 - Fit only `inertia`: `nwdynam mail, inertia`. Asking for any effect restricts the model to the effects named.
 - Fit the rate model with `outdeg` alone and see how the coefficient changes.
-- Leave out the 52 isolates (skip `nwaddnodes`) and compare the coefficients with the table above.
+- Leave out the 42 isolates (skip `nwaddnodes`) and compare the coefficients with the table above.
 
 ## Next
 
