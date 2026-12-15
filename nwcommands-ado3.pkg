@@ -8,6 +8,7 @@ f nwpreserve.ado
 f nwproject.ado
 f nwqap.ado
 f nwqap_p.ado
+f nwdraw.ado
 f nwrandom.ado
 f nwrandomwalk.ado
 f nwreach.ado
@@ -55,6 +56,7 @@ f scheme-s2network.scheme
 f scheme-s3network.scheme
 f nwmovie_template.html
 f nwedit_template.html
+f nwdraw_template.html
 f lib/vendor/cytoscape.min.js
 f lib/vendor/gif.js
 f lib/vendor/gif.worker.js

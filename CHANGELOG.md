@@ -6,6 +6,10 @@ versions follow [Semantic Versioning](https://semver.org/). The model families h
 
 ## [Unreleased]
 
+### Added
+
+- `nwdraw`: draw a network, or an interview network map with rings and sectors, on screen and send it to Stata (`nwdraw using` reads a saved drawing). Opens in the nwcommands viewer, or in the web browser where the viewer is not available.
+
 ## [3.56.0] - 2026-12-13
 
 **Summary.** `nwdegree` gets the option `centralization()` for valued networks, and `nwgenvar` now creates variables only. No change to the plugin or the Mata library; the model packages are unaffected.

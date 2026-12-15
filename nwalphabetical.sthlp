@@ -52,6 +52,7 @@
 {p2col:{bf:{help nwdichotomize }}}Dichotomize a network at a threshold{p_end}
 {p2col:{bf:{help nwdiffuse }}}Diffusion and contagion on a network: exposure, thresholds, adoption curve, hazard data, simulation of diffusion and SIR/SIS epidemics{p_end}
 {p2col:{bf:{help nwdissimilar }}}Generate node dissimilarities{p_end}
+{p2col:{bf:{help nwdraw }}}Draw a network or an interview network map on screen and send it to Stata{p_end}
 {p2col:{bf:{help nwdrop }}}Drop networks or nodes{p_end}
 {p2col:{bf:{help nwdropnodes }}}Drop nodes from a network{p_end}
 {p2col:{bf:{help nwds }}}List the networks in memory (like ds){p_end}
