@@ -1,0 +1,1580 @@
+{
+ "title": "ERGM III: simulation, degeneracy and missing data",
+ "slides": [
+  {
+   "type": "title",
+   "title": "ERGM III: simulation, degeneracy and missing data",
+   "sub": "Course B, week 7: Chapter 22",
+   "notes": "Course B, Week 7. The deck covers Chapter 22, Advanced exponential random graph models. It is the third week on ERGMs: Weeks 5 and 6 (Chapter 21) built and checked a model of the advice network of the Lazega law firm; this week asks what such a model implies, what breaks it, and what to do with holes in the data. The deck holds a lecture (three blocks, about 45 minutes of content), a ten-minute break and a lab (two blocks, with the exercises Ch. 22 Ex. 1 to 4 and the missing-data run of Section 22.5). Students need Stata with nwcommands 3.53.1 and nwergm 1.21.1 installed and internet access for nwwebuse (or the local copies of the data). All commands on the slides are printed in the chapter or in its exercises and run as shown; numbers come from the chapter's listings or from the runs of 17 November 2026 named in the notes (the runs on ctriple, the missing dyads, the refusal of mutual and Ex. 3 were repeated on 25 November 2026 with the current versions). Instructors are free to use, adapt and share the slides.\n\nA lecture and a lab, about 90 minutes each. Instructors are free to use, adapt and share these slides.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "table",
+   "title": "Today",
+   "rows": [
+    [
+     "Start",
+     "Block",
+     "Minutes"
+    ],
+    [
+     "0:00",
+     "Simulating from a model: what it implies",
+     "22"
+    ],
+    [
+     "0:22",
+     "Degeneracy: why gwesp and not triangle",
+     "16"
+    ],
+    [
+     "0:38",
+     "Missing data and the options beyond the workflow",
+     "14"
+    ],
+    [
+     "0:52",
+     "Break",
+     "10"
+    ],
+    [
+     "1:02",
+     "Lab: simulate and change a coefficient",
+     "40"
+    ],
+    [
+     "1:42",
+     "Lab: Faux Mesa High, a raw triangle, missing dyads",
+     "45"
+    ]
+   ],
+   "colW": [
+    1.6,
+    8.3,
+    2.0
+   ],
+   "size": 18,
+   "notes": "Lecture about 52 minutes including the recap, break 10 minutes, lab about 85 minutes: roughly three hours in all. Block 1 (Section 22.2) draws networks from an ERGM, from coefficients chosen by hand (and recovers them in 50 fits) and from the model fitted to the firm, and shows that a coefficient does not move only its own statistic. Block 2 (Sections 22.3 and 22.4) fits an undirected network, Faux Mesa High, sees homophily and closure compete for the same ties, and meets degeneracy. Block 3 (Section 22.5 and the compact reference of 22.6) is about missing dyads and the options that go beyond the main workflow. The lab repeats the demonstrations as run-along slides with checkpoint numbers and then has the exercises: Ex. 3 and 4 in the first lab block, Ex. 1 and 2 and the missing-data run (Section 22.5) in the second. Ex. 5 (the Bayesian fit with a narrow prior) is left for homework. Run times on a laptop: the 100-draw simulations take seconds; the fit of the firm model about half a minute; the MCMLE fits of Faux Mesa High about a minute; the recovery experiment of Section 22.2 (50 fits) and Ex. 3 (20 fits, about two minutes) a few minutes.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "activity",
+   "title": "In class: catching it from friends?",
+   "question": "Smokers sit together in the network. Is that contagion, or would it happen anyway?",
+   "body": [
+    "In pairs, 5 to 10 minutes, without Stata.",
+    "Write down your guess before you try the exercise."
+   ],
+   "qr": "tools/slide_template/img/courseB_week07_ergm3_simulation_degeneracy/s3_1.png",
+   "url": "nwcommands.org/play/alaam-contagion/",
+   "notes": "In class activity, about 8 minutes: 5 minutes in pairs on the exercise page, 3 minutes for the discussion. Students open nwcommands.org/play/alaam-contagion/ on a laptop or a phone (the QR code on the slide leads there). No Stata is needed for this step.\n\nHow to run it: ask for the guesses before anyone starts (show of hands or a poll), let the pairs play, then ask who was surprised and why. Do not explain the idea first; the exercise names it after the reveal.\n\nQuestion of the exercise: Smokers sit together in the network. Is that contagion, or would it happen anyway?\nWhat students find out (from the exercise page): ALAAMs: a person's outcome depends on their own attributes and on the outcomes of the people they are tied to.\n\nIf time is short, run it as a demonstration on the projector and take the guesses from the room. The last step of the page shows the same network in Stata, with the do-file alaam-contagion.do; use it as homework, or as a follow-up when Stata is open.\n\nOn the earlier slide: The question. Smokers sit together in the network. Is that contagion, or would it happen anyway? | 1  Predict: Write down your guess before you touch anything. | 2  Try: Play the exercise in the browser, in pairs. | 3  See: Compare what the exercise shows with your guess. | 4  Name it: Only then does the idea get its name. | Discuss with your neighbour. Where did your guess differ from what you saw? What would you tell a classmate who has not played it? You will find out: ALAAMs: a person's outcome depends on their own attributes and on the outcomes of the people they are tied to.",
+   "pkg": "nwalaam"
+  },
+  {
+   "type": "out",
+   "title": "The model we simulate from",
+   "code": [
+    ". quietly nwergm lazega_adv, edges mutual ///",
+    ">         nodematch(office practice) ///",
+    ">         nodeofactor(status) nodeifactor(status) ///",
+    ">         gwesp(.5) seed(12345)"
+   ],
+   "body": [
+    "This is the final advice model of Chapter 21.",
+    "Week 5 read its coefficients and week 6 checked its fit. Today asks what networks it produces, what breaks and what missing data do."
+   ],
+   "notes": "Short recap, three minutes; ask the students to say it before showing it. Week 5 (Chapter 21, first half): an ERGM coefficient is a change in the conditional log-odds of one tie, given the rest of the network, read through its change statistic; the specification is built in stages (edges, homophily on office and practice, status, reciprocity), with the MCMC check after each fit. Week 6 (second half): closure through gwesp(.5), estat mcmcdiag, estimates store and lrtest, and estat gof, which found that the final model reproduces the firm's density and reciprocity but not the spread of the out-degrees nor the number of pairs at distance 2: useful and incomplete. The command in the code panel is the final advice model, printed in Chapter 21 and again in Chapter 22; its coefficients are the starting point of block 1. Chapter 22's own research question has three parts, which are the three blocks of the lecture: what networks does the model produce and what happens when one tendency is switched off; does the workflow carry over to an undirected network; and what goes wrong in practice (a specification that breaks, data with holes).\n\nOn the earlier slide: Week 5: reading a coefficient: The change in the conditional log-odds of one tie, given the rest of the network. The model is built in stages and the MCMC chain is checked after every fit. | Week 6: a verdict on fit: Convergence is not a verdict. The final advice model reproduces density and reciprocity, and misses the out-degree spread and the pairs at distance 2. | Week 7: what remains: What networks does the model produce? Does it carry over to an undirected network? What breaks, and what do holes in the data do? | The final advice model of Chapter 21 is the model we simulate from.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "section",
+   "title": "Simulating from a model",
+   "sub": "Chapter 22, section 22.2, about 22 minutes",
+   "num": "1",
+   "notes": "Block 1 of 3 (lecture). A fitted ERGM is a probability distribution over networks. Reading its coefficients one by one is one way to understand it; drawing networks from it is the other, and the one that shows what the model implies as a whole. The block runs from coefficients chosen by hand (so that the right answer is known), to the model fitted to the firm, to the same model with one coefficient changed. The main message: a coefficient does not move only its own statistic. About 22 minutes: 9 slides at 2 to 3 minutes.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "table",
+   "title": "What nwergm simulate does",
+   "rows": [
+    [
+     "Step",
+     "What happens"
+    ],
+    [
+     "Coefficients",
+     "chosen by hand, or taken from e(b) of a fit"
+    ],
+    [
+     "nwergm simulate",
+     "draws from the model with an MCMC sampler; nsim() draws, seed() repeats them"
+    ],
+    [
+     "Networks",
+     "ordinary networks, sim_1 to sim_100 with output(network)"
+    ],
+    [
+     "nwsummarize",
+     "density, reciprocity and transitivity of each draw"
+    ]
+   ],
+   "colW": [
+    3.0,
+    8.9
+   ],
+   "size": 17,
+   "body": [
+    "With chosen coefficients the truth is known. With fitted ones the draws show what the model implies. Successive draws are not independent."
+   ],
+   "notes": "Chapter 22, Section 22.2. The model assigns a probability to every possible network on the same nodes; the coefficients decide which networks are likely. nwergm simulate draws networks from that distribution and keeps them as ordinary networks, so every command of the first weeks (nwsummarize, nwplot, nwcorrelate) works on them. Two uses: first, with coefficients written out by hand and no observed network involved, to check what the model does when we know the truth (recovery, next two slides); second, with the coefficients of a fit, to ask what the fitted model implies and where it departs from the data (the goodness-of-fit idea of Week 6, here in a single number per statistic). Mention that the draws come from a Markov chain, so successive draws are not independent; the chapter says that a study which reports Monte Carlo error should raise the interval until the correlation of successive draws is negligible, and that burnin(), interval() and nosequential control this. About 2 minutes.\n\nburnin(), interval() and nosequential control the dependence between draws. Coefficients edges, mutual, nodematch, gwesp: chosen by hand, or taken from e(b) of a fit\n\nOn the earlier slide: Coefficients edges, mutual, nodematch, gwesp: chosen by hand, or taken from e(b) of a fit | nwergm simulate draws from the model with an MCMC sampler; nsim() draws, seed() repeats them | Networks ordinary networks, named sim_1 ... sim_100 with output(network) | nwsummarize density, reciprocity, transitivity per draw | With coefficients chosen by hand, the truth is known: fit the model to a draw and see what comes back. With the coefficients of a fit, the draws show what the fitted model implies, and where the data depart from it. Successive draws of the sampler are not independent; burnin(), interval() and nosequential control that.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "out",
+   "title": "Networks from coefficients chosen by hand",
+   "code": [
+    ". clear",
+    ". nwclear",
+    ". set obs 100",
+    ". generate grp = ceil(_n / 25)",
+    ". nwergm simulate 100, edges mutual nodematch(grp) gwesp(.5) ///",
+    ">         directed theta(-4 1.5 1.2 .6) seed(2026) ///",
+    ">         mcmcburnin(200000) mcmcinterval(20000) ///",
+    ">         nsim(50) generate(art)"
+   ],
+   "body": [
+    "100 nodes in four groups, with edges −4, mutual 1.5, nodematch(grp) 1.2 and gwesp(.5) 0.6.",
+    "theta() takes one value per term: edges and mutual, then node attributes, then structural terms.",
+    "Burn-in and interval are long because the sampler starts from an empty network."
+   ],
+   "notes": "Source: Chapter 22, Section 22.2, first listing (seed 2026). The syntax is nwergm simulate nodes, terms theta(numlist), with one coefficient per term in the order in which nwergm processes terms: edges and mutual first, then node-attribute terms, then structural terms such as gwesp. A term with several levels takes one value per level. The group variable grp is read from the data in memory, which must have one row per node; because the draws are made on these 100 nodes, the data stay as they are and grp stays in memory. The coefficients: edges -4, mutual 1.5, nodematch(grp) 1.2, gwesp(.5) 0.6. The call draws 50 networks with nsim(50). The sampler starts from an empty network and has to run long enough to reach the typical networks of a model with strong reciprocity and closure terms, so the call asks for a burn-in of 200,000 steps and 20,000 steps between draws; the drawn networks have roughly 1,000 arcs. Pitfall: with any number of nodes other than the number of rows, the call replaces the data in memory (run it between preserve and restore); the chapter's mistakes box lists this. About 3 minutes.\n\nOn the earlier slide: theta() takes one value per term, in the order nwergm processes them: edges and mutual, then node attributes, then structural terms. | Burn-in and interval are long because the sampler starts from an empty network and strong reciprocity and closure terms take many steps to reach. | The draws are ordinary networks, art_1 to art_50; nothing in them says where they came from.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "out",
+   "title": "Fit the model to each of 50 draws",
+   "code": [
+    ". frame create rec edges mutual grp gwesp ///",
+    ">         se_edges se_mutual se_grp se_gwesp",
+    ". forvalues k = 1/50 {",
+    ".     quietly nwergm art_`k', edges mutual ///",
+    ">         nodematch(grp) gwesp(.5) seed(`k')",
+    ".     frame post rec (_b[edges]) (_b[mutual]) ///",
+    ">         (_b[nodematch_grp]) (_b[gwesp_.5]) ///",
+    ">         (_se[edges]) (_se[mutual]) ///",
+    ">         (_se[nodematch_grp]) (_se[gwesp_.5])",
+    ". }",
+    ". frame rec: summarize"
+   ],
+   "body": [
+    "The draws are ordinary networks, art_1 to art_50.",
+    "The loop fits the generating model to each and keeps coefficients and standard errors."
+   ],
+   "notes": "Source: Chapter 22, Section 22.2, second listing. This is what a simulation study in a paper does: draw networks from known coefficients, fit the model to each, post the estimates and standard errors of every fit to a frame, and summarize. The summary compares the mean of the estimates with the true value, the standard deviation of the estimates across the 50 fits with the mean standard error, and the share of intervals (estimate plus and minus 1.96 standard errors) that contain the true value. Printed means of the estimates: -3.974, 1.504, 1.210 and .583 for the true -4, 1.5, 1.2 and .6. Standard deviations of the estimates: .088, .113, .062 and .057; mean standard errors: .097, .117, .066 and .060, so the standard errors are if anything slightly cautious. Intervals that contain the true value: 49 of 50 for edges, 47 for mutual, 45 for nodematch(grp) and 49 for gwesp; 95 percent intervals would contain it in 47 or 48 of 50 on average, and 45 or fewer happens about one time in ten, so with 50 fits this is no clear sign of undercoverage, and it cannot tell 90 from 95 percent. Ask the students what they conclude. The right conclusion is a modest one: one model, one network size and one simulator setting. About 3 minutes.\n\nOn the earlier slide: Do the coefficients come back? One model, one network size, one simulator setting: a finding about this experiment, not a test of the estimator.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "table",
+   "title": "Do the coefficients come back?",
+   "rows": [
+    [
+     "Term",
+     "True",
+     "Mean of 50",
+     "SD of estimates",
+     "Mean std. err.",
+     "Intervals with truth"
+    ],
+    [
+     "edges",
+     "−4",
+     "−3.974",
+     ".088",
+     ".097",
+     "49 of 50"
+    ],
+    [
+     "mutual",
+     "1.5",
+     "1.504",
+     ".113",
+     ".117",
+     "47 of 50"
+    ],
+    [
+     "nodematch(grp)",
+     "1.2",
+     "1.210",
+     ".062",
+     ".066",
+     "45 of 50"
+    ],
+    [
+     "gwesp(.5)",
+     "0.6",
+     ".583",
+     ".057",
+     ".060",
+     "49 of 50"
+    ]
+   ],
+   "colW": [
+    2.9,
+    1.0,
+    1.8,
+    2.2,
+    2.0,
+    2.0
+   ],
+   "size": 17,
+   "body": [
+    "They do in this experiment: one model, one network size and one simulator setting."
+   ],
+   "notes": "Goes with the previous slide; see the notes there.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "text",
+   "title": "What this recovery shows",
+   "body": [
+    "The 50 fits come close to the true values, because the model that is fitted also generated the networks.",
+    "This does not show that the estimator recovers coefficients in general, or that coefficients from a real network are the true ones.",
+    "A model that leaves out a tendency pushes its effect into the other terms (exercise 3)."
+   ],
+   "size": 22,
+   "notes": "Section 22.2, the paragraphs after the recovery listing (there is no box). What it says: with networks generated by known coefficients, the fits come back close to them, with a spread close to the standard errors that nwergm prints; this is the sense in which an ERGM's coefficients can be recovered when the model is the one that generated the network. What it does not say: that the estimator is reliable in general (one model, one size, one simulator setting; a study in a paper varies these on purpose), nor that the coefficients fitted to a real network are the true ones. Recovery works here because the network was generated by exactly the model that is fitted; an observed network was not, and a model that leaves out a tendency pushes its effect into the terms that are included (Faux Mesa High, block 2, shows an example, and Ex. 3 of the lab fits a model without closure to draws that have closure). About 2 minutes.\n\nOn the earlier slide: It says with the network generated by the model that is fitted, the 50 fits come close to the true values (-3.97, 1.50, 1.21 and 0.58 for -4, 1.5, 1.2 and 0.6), and 45 to 49 of the 50 intervals contain the truth. | It does not say that the estimator recovers the coefficients in general: one model, one network size and one simulator setting. Nor that the coefficients fitted to a real network are the true ones: recovery works because the model generated the network. | Left out is pushed in: A model that leaves out a tendency pushes its effect into the terms that are included. | Change the fitted model: Ex. 3 of the lab: fit the model without closure to 20 such draws and compare the means with the true values.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "out",
+   "title": "Coefficients from the fitted model",
+   "code": [
+    ". nwwebuse lazega, nwclear",
+    ". quietly nwergm lazega_adv, edges mutual ///",
+    ">     nodematch(office practice) ///",
+    ">     nodeofactor(status) nodeifactor(status) ///",
+    ">     gwesp(.5) seed(12345)",
+    ". matrix b = e(b)",
+    ". matlist b', twidth(20)"
+   ],
+   "body": [
+    "After a fit, nwergm simulate takes the nodes and terms from it.",
+    "coef(b) gives the coefficients. A copy of b with one element changed runs the model with only that change."
+   ],
+   "notes": "Source: Chapter 22, Section 22.2, 'From the model fitted to the firm'. The final advice model of Chapter 21 is fitted again with the string attributes as they are in the data, and its coefficients are saved in a matrix b with matrix b = e(b). Like every Stata estimation command, nwergm stores its coefficients in e(b). Edges -4.662, mutual 1.032, nodematch_office 1.017, nodematch_practice .757, nodeofactor_status_2 .824, nodeifactor_status_2 .402, gwesp_.5 .560. After a fit, nwergm simulate needs no number of nodes and no terms: it takes both from the fit, and the coefficients from coef(); without coef() it uses e(b) of the last fit, the same matrix. Why save b at all: because a copy of b with one element changed runs the model with that coefficient changed and everything else at its fitted value; that is block 1's second half. About 2 minutes.\n\nOn the earlier slide: No nodes, no terms: After a fit, nwergm simulate takes both from the fit, and the coefficients from coef(b); without coef() it uses e(b), the same matrix. | Why save b: A copy of b with one element changed runs the model with that coefficient changed and everything else at its fitted value.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "out",
+   "title": "The fitted coefficients in b",
+   "code": [
+    "               edges | -4.662469",
+    "              mutual |  1.031625",
+    "    nodematch_office |  1.016895",
+    "  nodematch_practice |  .7571778",
+    "nodeofactor_status_2 |  .8242996",
+    "nodeifactor_status_2 |  .4019506",
+    "            gwesp_.5 |  .5597618"
+   ],
+   "body": [
+    "These are the final model's coefficients from Chapter 21."
+   ],
+   "notes": "Goes with the previous slide; see the notes there.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "out",
+   "title": "A program that summarizes the draws",
+   "code": [
+    "program simsummary",
+    "    quietly nwsummarize `1'_*, detail save(simstats)",
+    "    preserve",
+    "    use simstats, clear",
+    "    summarize reciprocity density transitivity",
+    "    restore",
+    "end",
+    "",
+    ". nwergm simulate, coef(b) nsim(100) ///",
+    ">         output(network) seed(1)",
+    ". simsummary sim"
+   ],
+   "body": [
+    "simsummary collects reciprocity, density and transitivity of the simulated networks."
+   ],
+   "notes": "Source: Chapter 22, Section 22.2 (seed(1), 100 draws). The program simsummary (printed in the chapter and on this slide) writes the reciprocity, density and transitivity of the list of draws into a data set, one row per network, with nwsummarize ..., detail save(), and summarizes it. With output(network) the draws are named by generate() (default sim) with a number appended, so simsummary sim summarizes sim_1 to sim_100. Results: density .180 (observed .179) and reciprocity .272 (observed .274), as they must be since edges and mutual are in the model, but transitivity .264 on average, at most .293, against the observed .329: the verdict of the shared-partner panel of the goodness-of-fit check in a single number. The .264 is even below the .272 that the degrees alone give (Chapter 18), and the model does not reproduce the out-degrees of the very active lawyers either, so part of the gap may come from the degrees rather than from the closure term. About 3 minutes.\n\nOn the earlier slide: Not one draw reaches the firm's .329. The model understates its clustering, even below the .272 that the degrees alone give.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "table",
+   "title": "Draws from the fitted model",
+   "rows": [
+    [
+     "Statistic",
+     "Observed",
+     "100 draws, mean",
+     "Range"
+    ],
+    [
+     "Reciprocity",
+     ".274",
+     ".272",
+     ".226 to .310"
+    ],
+    [
+     "Density",
+     ".179",
+     ".180",
+     ".170 to .194"
+    ],
+    [
+     "Transitivity",
+     ".329",
+     ".264",
+     ".243 to .293"
+    ]
+   ],
+   "colW": [
+    3.2,
+    2.6,
+    2.9,
+    3.2
+   ],
+   "size": 18,
+   "body": [
+    "The draws match density and reciprocity. Not one reaches the firm's transitivity of .329; the model is even below the .272 that the degrees alone give."
+   ],
+   "notes": "Goes with the previous slide; see the notes there.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "out",
+   "title": "Setting mutual to zero",
+   "code": [
+    ". matrix b0 = b",
+    ". matrix b0[1, colnumb(b0, \"mutual\")] = 0",
+    ". nwergm simulate, coef(b0) nsim(100) ///",
+    ">         output(network) generate(nomut) seed(1)",
+    ". simsummary nomut"
+   ],
+   "body": [
+    "Only the mutual coefficient changes. The edges coefficient stays as fitted."
+   ],
+   "notes": "Source: Chapter 22, 'Changing one coefficient' (seed(1) before each call). A fitted ERGM invites a reading as a panel of dials: turn up the mutual coefficient and only reciprocity grows. Each coefficient belongs to one statistic, but it does not move only its own statistic. matrix b0 = b copies the fitted coefficients, the next line sets the mutual element to zero, and nwergm simulate, coef(b0) runs the model with that change. Reciprocity falls from .272 to .136, as it should, but density falls from .180 to .144 and transitivity from .264 to .223, although the edges coefficient never changed. That is not a bug: a positive reciprocity coefficient raises the log-odds of every arc that would complete a reverse arc, which raises the total number of arcs as a side effect. Pitfall (first item of the chapter's mistakes box): comparing two simulated settings without printing the density next to them. About 3 minutes.\n\nOn the earlier slide: Not a dial: The edges coefficient never changed. A positive mutual coefficient raises the log-odds of every arc that would complete a reverse arc, so it also raises the number of arcs. Setting a coefficient to zero removes the term's contribution; it does not remove the pattern.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "table",
+   "title": "Mutual = 0 lowers the density too",
+   "rows": [
+    [
+     "Mean of 100 draws",
+     "Fitted",
+     "Mutual = 0"
+    ],
+    [
+     "Reciprocity",
+     ".272",
+     ".136"
+    ],
+    [
+     "Density",
+     ".180",
+     ".144"
+    ],
+    [
+     "Transitivity",
+     ".264",
+     ".223"
+    ]
+   ],
+   "colW": [
+    5.1,
+    3.4,
+    3.4
+   ],
+   "size": 18,
+   "body": [
+    "A positive mutual coefficient also raises the number of arcs. Setting it to zero removes the term's contribution, not the pattern."
+   ],
+   "notes": "Goes with the previous slide; see the notes there.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "out",
+   "title": "Adjusting edges after mutual = 0",
+   "code": [
+    ". matrix b0[1, colnumb(b0, \"edges\")] = -4.45",
+    ". nwergm simulate, coef(b0) nsim(100) ///",
+    ">         output(network) generate(nomut2) seed(1)",
+    ". simsummary nomut2"
+   ],
+   "body": [
+    "With edges = −4.45 the density is .175 and reciprocity .155, not zero.",
+    "Office, practice and gwesp raise both arcs of a pair. Independent arcs at this density are reciprocal about .10 of the time."
+   ],
+   "notes": "Source: Chapter 22, 'Changing one coefficient' (seed(1)). To isolate reciprocity at a comparable density, the edges coefficient has to be raised to compensate: after some trial and error (the values tried are not listed in the chapter), -4.45 instead of -4.66 brings the density back near the observed one. Even then the reciprocity without the mutual term is .155, not zero. Two things keep it up: office, practice and gwesp are symmetric tendencies that raise both arcs of a pair, and even independent arcs at this density would be reciprocal about d/(2-d) = .10 of the time (Chapter 15). The other direction is more dramatic: setting gwesp to zero with the fitted edges coefficient leaves density .061, two thirds of the ties gone; raising edges to -3.52 (again after a few trials) restores the density to .179. How the trial and error goes: each run takes seconds, so students can try it in the lab. About 3 minutes.\n\nOn the earlier slide: Mutual = 0, edges = -4.45: density .175, reciprocity .155, not zero. Office, practice and gwesp raise both arcs of a pair, and independent arcs at this density are reciprocal about .10 of the time. | Gwesp = 0 at the fitted edges: density .061, two thirds of the ties gone. With edges = -3.52 the density is back at .179, and transitivity is .229, not the .264 of the fitted model.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "out",
+   "title": "Removing gwesp",
+   "code": [
+    ". matrix b1 = b",
+    ". matrix b1[1, colnumb(b1, \"gwesp_.5\")] = 0",
+    ". nwergm simulate, coef(b1) nsim(100) ///",
+    ">         output(network) generate(nogw) seed(1)",
+    ". matrix b1[1, colnumb(b1, \"edges\")] = -3.52"
+   ],
+   "body": [
+    "At the fitted edges, density drops to .061. With edges = −3.52 it is back at .179.",
+    "Transitivity is then .229, not .264."
+   ],
+   "notes": "On the earlier slide: Mutual = 0, edges = -4.45: density .175, reciprocity .155, not zero. Office, practice and gwesp raise both arcs of a pair, and independent arcs at this density are reciprocal about .10 of the time. | Gwesp = 0 at the fitted edges: density .061, two thirds of the ties gone. With edges = -3.52 the density is back at .179, and transitivity is .229, not the .264 of the fitted model.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "table",
+   "title": "Print the density next to each comparison",
+   "rows": [
+    [
+     "Simulated advice networks",
+     "Reciprocity",
+     "Density",
+     "Transitivity"
+    ],
+    [
+     "Observed network",
+     ".274",
+     ".179",
+     ".329"
+    ],
+    [
+     "Fitted model",
+     ".272",
+     ".180",
+     ".264"
+    ],
+    [
+     "Mutual = 0, edges −4.66 (fitted)",
+     ".136",
+     ".144",
+     ".223"
+    ],
+    [
+     "Mutual = 0, edges −4.45",
+     ".155",
+     ".175",
+     ".244"
+    ],
+    [
+     "Gwesp = 0, edges −4.66 (fitted)",
+     ".107",
+     ".061",
+     ".085"
+    ],
+    [
+     "Gwesp = 0, edges −3.52",
+     ".246",
+     ".179",
+     ".229"
+    ]
+   ],
+   "colW": [
+    5.1,
+    2.4,
+    2.0,
+    2.4
+   ],
+   "size": 17,
+   "body": [
+    "To separate a tendency from the number of ties, change the edges coefficient until the densities match."
+   ],
+   "notes": "This is Table 22.1 of the chapter: means of 100 draws, seed(1). Observed network: reciprocity .274, density .179, transitivity .329 (nwsummarize lazega_adv, detail). Rows 3 and 5 keep the fitted edges coefficient and the density moves (.144 and .061); rows 4 and 6 raise the edges coefficient so that the densities match (.175 and .179), which is the comparison one should report. Read the table with the students: what does it take to separate a tendency from the number of ties? Raise the edges coefficient until the densities match, and print the density next to any comparison of two simulated settings. Note that no row reaches the observed transitivity: the best is .264, the fitted model. About 3 minutes.\n\nOn the earlier slide: To separate a tendency from the number of ties, raise the edges coefficient until the densities match (rows 4 and 6), and print the density next to any comparison of two simulated settings.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "pic",
+   "title": "Draws from three models",
+   "pic": "tools/slide_template/img/courseB_week07_ergm3_simulation_degeneracy/s15_1.png",
+   "ratio": 1.3333333333333333,
+   "body": [
+    "Without mutual the cloud moves left and down. Without gwesp it moves down and a little left.",
+    "No draw reaches the firm, which has more closure than any of them."
+   ],
+   "code": null,
+   "alt": "Draws from three models",
+   "wide": true,
+   "notes": "Figure from Chapter 22 (Figure 22.1; the book's PDF figure converted to PNG): reciprocity and transitivity of every one of the 100 draws of three models with about the observed density: the fitted model, the model without the mutual term with edges at -4.45, and the model without gwesp with edges at -3.52. The cross marks the observed network. Without the mutual term the cloud moves left, to less reciprocity, but also down; without gwesp it moves down, to less closure, and a little left. None of the three clouds reaches the observed network, which has more closure than any of the draws. Closing remark on sensitivity: with structural terms the ties reinforce one another, so the statistics respond to the coefficients very unevenly: a change of the edges coefficient by .2 moved the density by about .03, while removing gwesp at the fitted edges coefficient cut it to a third. The same sensitivity is behind the degeneracy of block 2. About 2 minutes.\n\nOn the earlier slide: Without the mutual term the cloud moves left, to less reciprocity, and also down. Without gwesp it moves down, to less closure, and a little left. None of the clouds reaches the firm, which has more closure than any draw. Finding the matching edges coefficient takes trial and error: a change of 0.2 moves the density by about 0.03. Finding the matching edges coefficient takes trial and error: a change of 0.2 moves the density by about 0.03.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "section",
+   "title": "Degeneracy: why gwesp and not triangle",
+   "sub": "Chapter 22, sections 22.3 and 22.4, about 16 minutes",
+   "num": "2",
+   "notes": "Block 2 of 3 (lecture). The workflow of Chapter 21 carries over to an undirected network, with one term fewer, and shows the confound of homophily and closure especially clearly. Then the failure specific to ERGMs: degeneracy. The data are Faux Mesa High (205 students; grade, race, sex), a simulated but realistic friendship network that reproduces the size, composition and structure of an Add Health school; it is the standard teaching example of the R package ergm. About 16 minutes: 5 slides at about 3 minutes.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "out",
+   "title": "Faux Mesa High: grade and race",
+   "code": [
+    ". nwwebuse mesa, nwclear",
+    ". nwergm mesa, edges nodematch(grade race) ///",
+    ">         seed(12345)",
+    " ",
+    "Estimation:            =  MPLE",
+    " ",
+    "           mesa | Coefficient  Std. err.",
+    "----------------+----------------------",
+    "          edges |  -6.225411   .1737316",
+    "nodematch_grade |    2.82789   .1773647",
+    " nodematch_race |   .4266748   .1427659"
+   ],
+   "body": [
+    "205 students with 203 friendships (density .0097).",
+    "Same grade multiplies the odds about 17 times and same race about 1.5 times. Without a closure term the model cannot tell homophily from closure."
+   ],
+   "notes": "Source: Chapter 22, Section 22.3 (printed listings). nwsummarize mesa: 205 nodes, 203 edges, density .00971, mean degree 1.98, undirected. The model with edges, nodematch(grade race) has no tie dependence, so nwergm uses maximum pseudolikelihood, which is exact for a dyad-independent model, and a logistic regression of all 20,910 dyads would give the same results. Coefficients: edges -6.225, nodematch_grade 2.828 (odds ratio about 17), nodematch_race .427 (odds ratio about 1.5). Race is a string variable, which nodematch() takes as it is. The questions: do students befriend others of the same grade and race more than chance produces, and do friendships cluster into closed triads beyond what that homophily implies? This is the confound that Goodreau, Kitts and Morris (2009) set out to separate. Link to Ch. 22 Ex. 1: nwergm mesa, edges mutual is refused, with 'option mutual requires a directed network; mesa is undirected.' (return code 198), because a mutual term counts reciprocated pairs and an undirected tie has no direction; triangle and nodematch() still make sense. Leave this for the lab. About 3 minutes.\n\nThe model is dyad-independent, so the pseudolikelihood is the likelihood. Race is a string and enters as it is.\n\nOn the earlier slide: Same grade: odds about 17 times. Same race: about 1.5 times. A model without a closure term cannot tell homophily from closure. | The model is dyad-independent, so the pseudolikelihood is the likelihood. Race is a string and enters as it is.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "out",
+   "title": "Adding closure",
+   "code": [
+    ". nwergm mesa, edges nodematch(grade race) ///",
+    ">         gwesp(.25) seed(12345)",
+    " ",
+    "MCMLE converged after 7 iteration(s).",
+    " ",
+    ". estat mcmcdiag",
+    "      Statistic |   Autocorr       ESS   Geweke z",
+    "          edges |     0.732     179.4     -0.58",
+    "nodematch_grade |     0.770     163.2     -0.75",
+    " nodematch_race |     0.705     187.3     -0.55",
+    "      gwesp_.25 |     0.750     162.2     -0.79"
+   ],
+   "body": [
+    "The diagnostics are acceptable, with ESS 162 to 187 and Geweke z below 0.8 in size."
+   ],
+   "notes": "Source: Chapter 22, Section 22.3 (printed listings). Adding gwesp(.25) makes ties depend on each other and the fit switches to MCMLE: 7 iterations, MCMC sample size 1,375. Coefficients: edges -6.415, grade 1.997 (odds ratio about 7.4, down from 16.9), race .279 (odds ratio about 1.32, down from 1.53; p = .020), gwesp_.25 1.448 (z 13.4). Students of one grade share many friends, so the two terms compete for the same ties. Read the diagnostics before the coefficients (estat mcmcdiag, in the right panel): effective sample sizes 162 to 187, somewhat below the 200 of the working rule of Chapter 21 but far from the few dozen of a stuck chain; no Geweke z exceeds 1.96 in absolute value (largest .79); the autocorrelations, .71 to .77, are higher than for the advice network even though the sampler raised the interval to 2,048 proposals between draws; with option heidel every Heidelberger-Welch test passes (stated in the chapter). The chapter gives the odds ratios as about 17 and about 7 for grade and about 1.5 and 1.32 for race. About 3 minutes.\n\nOn the earlier slide: Homophily and closure compete for the same ties. Students of one grade share many friends, so with closure in the model the grade coefficient is smaller. Diagnostics acceptable: ESS 162 to 187, |Geweke z| < 0.8.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "table",
+   "title": "Homophily shrinks with closure",
+   "rows": [
+    [
+     "Coefficient",
+     "Dyads only",
+     "+ gwesp",
+     "Odds ratio"
+    ],
+    [
+     "edges",
+     "−6.225",
+     "−6.415",
+     ""
+    ],
+    [
+     "nodematch_grade",
+     "2.828",
+     "1.997",
+     "17 to 7"
+    ],
+    [
+     "nodematch_race",
+     ".427",
+     ".279",
+     "1.5 to 1.3"
+    ],
+    [
+     "gwesp_.25",
+     "",
+     "1.448",
+     ""
+    ]
+   ],
+   "colW": [
+    4.1,
+    2.6,
+    2.6,
+    2.6
+   ],
+   "size": 18,
+   "body": [
+    "Students of one grade share many friends. With closure in the model the grade coefficient is smaller."
+   ],
+   "notes": "Goes with the previous slide; see the notes there.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "out",
+   "title": "A raw triangle count stops",
+   "code": [
+    ". capture noisily nwergm mesa, edges ///",
+    ">         nodematch(grade race) triangle seed(12345)",
+    "Warning: MCMLE iter 1 - statistic(s) at column(s) 1 2 3 4",
+    "not varying this iteration - this may indicate an extreme point",
+    "or dead-end configuration.",
+    "Unconstrained MCMC sampling did not mix at all.",
+    "Optimization cannot continue."
+   ],
+   "body": [
+    "Each closed triad raises the next tie by the same amount, so the probability piles up near the empty or complete network.",
+    "The command fails with return code 498. capture noisily prints the message and lets a do-file go on."
+   ],
+   "notes": "Source: Chapter 22, Section 22.4. Degeneracy is the failure specific to ERGMs (Schweinberger 2011). The raw triangle count rewards every additional closed triad by the same amount: with a positive coefficient each new tie that closes a triad makes the next one more attractive, and the model's probability mass piles up on networks near an extreme, almost empty or almost complete, so that estimation breaks down. The command is run under capture noisily so that a do-file continues after the error. nwergm warns that statistics stop varying across the simulated sample, and it stops with the message that the unconstrained MCMC sampling did not mix at all: the simulated networks sit in a corner of the space of networks where nothing changes. Pitfall (second item of the chapter's mistakes box): a raw triangle count translates 'friends of friends become friends' so directly that it is the first term many people try. About 3 minutes.\n\nOn the earlier slide: The simulated networks sit in a corner where nothing changes. Each closed triad makes the next tie more attractive by the same amount, and the probability piles up near the empty or the complete network. | Why capture noisily: The command fails with return code 498. Under capture noisily the message prints and the do-file continues, so a script with a degenerate model does not stop at the first error.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "table",
+   "title": "Weights of triangle and gwesp",
+   "rows": [
+    [
+     "Shared partners of a tie",
+     "1",
+     "2",
+     "3",
+     "4",
+     "5"
+    ],
+    [
+     "triangle: added by partner k",
+     "1",
+     "1",
+     "1",
+     "1",
+     "1"
+    ],
+    [
+     "gwesp(.5): added by partner k",
+     "1",
+     ".39",
+     ".15",
+     ".06",
+     ".02"
+    ],
+    [
+     "triangle: total",
+     "1",
+     "2",
+     "3",
+     "4",
+     "5"
+    ],
+    [
+     "gwesp(.5): total",
+     "1",
+     "1.39",
+     "1.55",
+     "1.61",
+     "1.63"
+    ]
+   ],
+   "colW": [
+    5.4,
+    1.3,
+    1.3,
+    1.3,
+    1.3,
+    1.3
+   ],
+   "size": 18,
+   "body": [
+    "The triangle reward grows with every closed triad. gwesp(.5) has a ceiling of exp(.5) = 1.65, and the decay is a modeling choice."
+   ],
+   "notes": "Source: arithmetic from the definition of the term, which is what the hint of Ch. 22 Ex. 2 uses (the hint gives the factor 1 - e^-0.5, about 0.39; the other weights are arithmetic from the definition, checked with python3, 17 November 2026). A tie with k shared partners contributes e^a (1 - (1 - e^-a)^k) to gwesp(a); the k-th shared partner adds (1 - e^-a)^(k-1), so each further partner adds only 1 - e^-a times the weight of the one before: 0.39 for a = .5 (and .22 for a = .25, the decay used for Faux Mesa High). The total weight is bounded by e^a = 1.65 for a = .5. Under triangle, a tie that closes k triangles adds k times the coefficient to its log-odds, with no bound. So under triangle each closed triad makes the next one as attractive as before, and with a positive coefficient the chain runs away; under gwesp the weight per extra partner shrinks geometrically, so no single configuration is likely to dominate. The decay value is a modeling choice: a larger decay keeps rewarding ties with many shared partners, a smaller one stops rewarding after the first few. The shared-partner panel of estat gof (Week 6) is where to judge that choice. About 3 minutes.\n\nOn the earlier slide: Triangle: no ceiling: A tie that closes k triangles adds k times the coefficient to its log-odds. The reward grows with every closed triad. | Gwesp: a ceiling of e^0.5 = 1.65: Each further partner adds 1 - e^-0.5 = 0.39 times the one before. The decay (here 0.5) is a modeling choice.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "table",
+   "title": "Degeneracy depends on network and model",
+   "rows": [
+    [
+     "Network",
+     "Model",
+     "Result"
+    ],
+    [
+     "Faux Mesa High",
+     "edges, nodematch(grade race), triangle",
+     "stops (498)"
+    ],
+    [
+     "Lazega advice",
+     "edges, ctriple",
+     "stops (498)"
+    ],
+    [
+     "Lazega advice",
+     "final model + ctriple",
+     "converges"
+    ],
+    [
+     "Lazega advice",
+     "final model + gwesp(.5) + ctriple",
+     "converges"
+    ]
+   ],
+   "colW": [
+    3.0,
+    6.5,
+    2.4
+   ],
+   "size": 18,
+   "body": [
+    "A raw count that works on one network may fail on the next. gwesp remains the safe default."
+   ],
+   "notes": "Source: Chapter 22, Section 22.4: on the Lazega advice network the cyclic triple ctriple converges when it is added to the final advice model of Chapter 21, but not in a model with only edges or only edges and mutual. The coefficients and p-values below are from my runs of 17 November 2026, not printed in the book: ctriple in the model with edges alone does not converge (return code 498, statistics not varying at iteration 2); with edges and mutual it does not converge either; in the final advice model (edges, mutual, nodematch(office practice), nodeofactor and nodeifactor status) with ctriple added it converges (ctriple .063, p = .005, 8 iterations); and with gwesp(.5) as well it converges (ctriple .043, p = .096). The point: a raw count that works in a well-specified model on one network is no guarantee for the next one, and the safe default remains the geometrically weighted term. Curved families: when the decay is estimated instead of fixed (gwespfree() and the other free-decay options) the model becomes a curved exponential family, with limits: only one curved term, estimate(cd) and mainmethod(sa) are refused, and after an MCMLE fit the likelihood is not evaluated, so lrtest and AIC are unavailable (stated in the chapter, not run here). About 3 minutes.\n\nOn the earlier slide: A raw count that works on one network is no guarantee for the next. The safe default remains the geometrically weighted term. | Free decay: a curved family: gwespfree() estimates the decay. Limits: one curved term per model; estimate(cd) and mainmethod(sa) are refused; after MCMLE the likelihood is not evaluated, so lrtest and AIC are unavailable.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "text",
+   "title": "Estimating the decay",
+   "body": [
+    "gwespfree() estimates the decay as a curved term.",
+    "A model can have one curved term. estimate(cd) and mainmethod(sa) are refused.",
+    "After MCMLE the likelihood is not evaluated, so lrtest and AIC are not available."
+   ],
+   "size": 22,
+   "notes": "Goes with the previous slide; see the notes there.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "section",
+   "title": "Missing data and further options",
+   "sub": "Chapter 22, sections 22.5 and 22.6, about 14 minutes",
+   "num": "3",
+   "notes": "Block 3 of 3 (lecture). Network data often have holes: a respondent who did not fill in the roster, a pair of students whose friendship nobody recorded. nwergm treats a missing dyad, a missing value off the diagonal of the network's matrix, as R's ergm does: it is not a non-tie, and it is found automatically. The block shows how to make a network with missing dyads (nwtomata and Mata), what nwergm does with them, and the limits; then a compact reference to the terms, constraints and estimation options beyond the main workflow. About 14 minutes: 4 slides at 3 to 4 minutes.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "table",
+   "title": "A missing dyad is not a non-tie",
+   "rows": [
+    [
+     "",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    [
+     "1",
+     "0",
+     ".",
+     ".",
+     "1"
+    ],
+    [
+     "2",
+     ".",
+     "0",
+     "1",
+     "0"
+    ],
+    [
+     "3",
+     ".",
+     "1",
+     "0",
+     "0"
+    ],
+    [
+     "4",
+     "1",
+     "0",
+     "0",
+     "0"
+    ]
+   ],
+   "colW": [
+    2.3,
+    2.4,
+    2.4,
+    2.4,
+    2.4
+   ],
+   "size": 18,
+   "body": [
+    "Coded as 0, a pair counts as not being friends. Left missing, it is out of the likelihood and the fit rests on the observed dyads."
+   ],
+   "notes": "Chapter 22, Section 22.5: a missing dyad is not a non-tie. A dyad that nobody reported is not evidence that the tie is absent. Leave it missing (a dot in the matrix, in Stata and Mata a missing value) and nwergm leaves it out of the likelihood. That treatment assumes the dyads are missing at random: whether a dyad is missing must not depend on its unobserved value; if, say, the most central actors did not respond, it does not hold. Robins, Pattison and Woolcock (2004) discuss ERGMs for networks with non-respondents, and Handcock and Gile (2010) the sampling designs; how much such gaps matter for a conclusion returns in the idea of missing-data robustness (Chapter 29). The small matrix is the same shape as the example on the next slide: A[1,2], A[2,1], A[1,3] and A[3,1] set to missing. About 3 minutes.\n\nOn the earlier slide: Two pairs of students whose friendship nobody recorded. | Coded as 0: Treats the pair as evidence of absence: the pair counts as two students who are not friends. | Left missing: Out of the likelihood. The fit rests on the dyads that were observed, and says nothing about the others. | A dyad nobody reported is not evidence that the tie is absent.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "out",
+   "title": "Three missing dyads in Faux Mesa High",
+   "code": [
+    ". nwtomata mesa, mat(A)",
+    ". mata: A[1,2] = A[2,1] = A[1,3] = A[3,1] = A[10,20] = A[20,10] = .",
+    ". mata: st_matrix(\"M\", A)",
+    ". nwset, mat(M) undirected name(mesa_na)",
+    ". nwergm mesa_na, edges nodematch(grade race) seed(12345)",
+    "Note: network mesa_na has 3 missing dyad(s); they are left out of the",
+    "      likelihood, as in ergm.",
+    "(output omitted)",
+    ". display \"informative dyads: \" e(N) \"   missing dyads: \" e(nmissing)",
+    "informative dyads: 20907   missing dyads: 3"
+   ],
+   "body": [
+    "nwergm finds the missing dyads and leaves them out, which gives 20,907 informative dyads.",
+    "Edges are −6.2255 against −6.2254 on the complete network, grade homophily 2.8281 against 2.8279."
+   ],
+   "notes": "Source: Chapter 22, Section 22.5, listing (output of the fit omitted in the book). nwtomata mesa, mat(A) copies the network into the Mata matrix A; the Mata line sets A[1,2], A[2,1], A[1,3], A[3,1], A[10,20] and A[20,10] to missing (three undirected dyads); st_matrix puts the matrix back into Stata as M, and nwset, mat(M) undirected name(mesa_na) makes a network from it. nwergm prints 'Note: network mesa_na has 3 missing dyad(s); they are left out of the likelihood, as in ergm.' Then e(N) = 20,907 informative dyads (20,910 minus 3) and e(nmissing) = 3; the count of ties in the header covers observed ties only. With three holes the estimates stay close to those of the complete network (the chapter says so without the numbers): in the run edges -6.2255 against -6.2254, grade 2.8281 against 2.8279, race .4271 against .4267. About 4 minutes. Pitfall: nwset needs the keyword undirected here, or the symmetric matrix is read as a directed network.\n\nOn the earlier slide: The estimates stay close to those of the complete network. Edges -6.2255 against -6.2254, grade homophily 2.8281 against 2.8279.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "table",
+   "title": "How nwergm treats missing values",
+   "rows": [
+    [
+     "Situation",
+     "What happens"
+    ],
+    [
+     "Missing dyad in the network",
+     "left out of the likelihood; e(nmissing) counts them"
+    ],
+    [
+     "Tie dependence, MCMLE",
+     "a second, constrained sample changes only the missing dyads"
+    ],
+    [
+     "method(mple)",
+     "missing dyads dropped from the pseudolikelihood"
+    ],
+    [
+     "Missing value in a covariate",
+     "error (return code 416): drop or impute first"
+    ],
+    [
+     "freedyads(), blockdiag(), fixdensity",
+     "cannot be combined with missing dyads"
+    ],
+    [
+     "constraints(observed)",
+     "refused; use obsconstraints()"
+    ],
+    [
+     "AIC, BIC, likelihood-ratio test",
+     "comparable only with the same missing dyads"
+    ]
+   ],
+   "colW": [
+    4.4,
+    7.5
+   ],
+   "size": 16,
+   "body": [
+    "This is valid if the dyads are missing at random. It does not hold if the most central actors did not respond."
+   ],
+   "notes": "Source: Chapter 22, Section 22.5. Likelihood: leaves missing dyads out; valid if missingness does not depend on the unobserved value. MCMLE with tie dependence: nwergm also draws a second, constrained sample in which only the missing dyads can change, and the two samples together give the estimates and standard errors, as in R; with method(mple) the missing dyads are dropped from the pseudolikelihood. Covariates: a missing value in a node covariate or a dyadic covariate is an error (return code 416), as in R; drop or impute such values first. Four limits: missing dyads cannot be combined with freedyads(), blockdiag() or fixdensity; constraints(observed) is refused on such a network, while obsconstraints(observed) fits on the observed dyads and lets only the missing ones vary, and obsconstraints(fixallbut(...)) names the unobserved dyads in a network of their own, as in the sampling designs of Handcock and Gile (2010); AIC, BIC and likelihood-ratio tests are comparable only between fits with the same missing dyads. Say clearly which of these students will meet: the covariate error and the AIC comparison. Not run in the deck (stated in the chapter). About 3 minutes.\n\nobsconstraints(observed) or obsconstraints(fixallbut(...)).\n\nOn the earlier slide: Valid if the dyads are missing at random. If the most central actors did not respond, it does not hold.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "table",
+   "title": "Further estimation options",
+   "rows": [
+    [
+     "Option",
+     "Effect"
+    ],
+    [
+     "estimate(mple), estimate(cd)",
+     "pseudolikelihood; contrastive divergence, approximate"
+    ],
+    [
+     "mainmethod(sa)",
+     "stochastic approximation instead of MCMLE"
+    ],
+    [
+     "init()",
+     "starting values in the order of the table"
+    ],
+    [
+     "mplecheck(on), mpletype(penalized)",
+     "warn on separation; Firth penalty"
+    ],
+    [
+     "mplecovariance(godambe)",
+     "sandwich covariance for MPLE with dependence"
+    ],
+    [
+     "mcmcinterval(), mcmcburnin(), ...",
+     "settings of the chain"
+    ],
+    [
+     "constraints()",
+     "edges, degrees, bd(), blocks(), blockdiag(), fixedas(), fixallbut()"
+    ],
+    [
+     "structural()",
+     "further terms of R's ergm: twopath, isolates, cycle, altkstar"
+    ]
+   ],
+   "colW": [
+    4.6,
+    7.3
+   ],
+   "size": 16,
+   "notes": "Source: Chapter 22, Section 22.6, a compact reference (not run in the deck). The 125 terms that nwergm implements are reached in three ways: further structural terms of R's ergm are written in R's notation inside structural(); further covariate terms are options of their own, and so are the terms for two-mode networks; the terms of R's extension packages for dynamic, valued and multiple networks are not available (a valued network is fitted as the binary graph in which a tie is present when its value is not zero). constraints() restricts the set of networks on which the model is defined: edges keeps the number of ties fixed, degrees keeps every node's degree, bd() bounds degrees, blocks() and blockdiag() fix blocks of dyads, fixedas() fixes the dyads given by another network, fixallbut() fixes all the others. constraints(degrees) with no other active term (edges theta(0)) is the degree-preserving baseline of Chapter 18's nwcug, condition(degrees). The table is the chapter's table of estimation options; Section 22.7 adds estimate(bayes), a Bayesian fit of the same model (Ex. 5, not covered in the deck). Tell the students it is a map, not something to memorize; the package manual documents each option. About 2 minutes.\n\nOn the earlier slide: constraints(): edges, degrees, bd(), blocks(), blockdiag(), fixedas(), fixallbut(): restrict the networks the model compares with. | structural(): Further terms of R's ergm in R's own notation: twopath, isolates, cycle, altkstar and more.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "text",
+   "title": "Summary of the lecture",
+   "body": [
+    "The draws match the firm's density and reciprocity, not its clustering (.264 against .329). Match the density when comparing settings.",
+    "A raw triangle count can make a model degenerate; geometrically weighted terms avoid this.",
+    "Leave a missing dyad missing. Next week asks what changes between waves."
+   ],
+   "size": 22,
+   "notes": "The law firm box of Chapter 22 (What we have learnt) and its closing sections. Simulation: networks drawn from the final advice model have the firm's density and reciprocity (.180 and .272 against .179 and .274) but a transitivity of .264 against the observed .329: the model still understates the firm's clustering, even below the .272 that the degrees alone give, so the closure term may not be the only thing missing. Its coefficients are not dials: setting mutual to zero lowers the density along with the reciprocity, and setting gwesp to zero removes two thirds of the ties; even at a matched density a model without reciprocity leaves a reciprocity of .155, about .10 of it by chance at that density and the rest because office, practice and closure raise both arcs of a pair. Degeneracy: homophily and closure compete for the same ties (both homophily coefficients shrank when a closure term entered); a raw triangle count can make the model degenerate, and geometrically weighted terms such as gwesp avoid it. Missing data: a missing dyad is not a non-tie; leave it missing; the fit assumes missing at random. Next: the break; then the lab. About 3 minutes.\n\nOn the earlier slide: Simulate to see the model: The draws match the firm's density and reciprocity, not its clustering (.264 against .329). A coefficient moves more than its own statistic: match the density. | Gwesp, not triangle: Homophily and closure compete for the same ties. A raw triangle count can make the model degenerate; geometrically weighted terms avoid it. | A hole is not a zero: Leave a missing dyad missing; nwergm leaves it out of the likelihood. That assumes the dyads are missing at random. | The next model starts from the same question in time: what changes between waves (Week 8).",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "section",
+   "title": "Break",
+   "sub": "10 minutes",
+   "notes": "Ten minutes. After the break the students work at the computer. Ask them to start Stata, to run nwwebuse lazega, nwclear once and to keep one do-file open for the whole lab, because the run-along slides build on each other. The first lab block runs the simulations, which take seconds each; the fit of the firm model takes about half a minute.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "section",
+   "title": "Lab: simulate and change a coefficient",
+   "sub": "Chapter 22, exercises 3 and 4, about 40 minutes",
+   "num": "4",
+   "notes": "Block 4 of 5 (lab, first half). Students type the commands from the slides into a do-file and compare their numbers with the checkpoints. Plan: about 12 minutes of run-along (two slides; the 50 fits of the first take a few minutes), 20 minutes for Ex. 3 and 4, 8 minutes for the debrief. Walk around and look for three things: a missing seed (the draws then differ from the checkpoints, although the pattern repeats), grp not in memory when nwergm simulate is called with a number of nodes, and a matrix b that does not exist because the fit was run in another session.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "out",
+   "title": "Recover coefficients: make the draws",
+   "code": [
+    ". clear",
+    ". nwclear",
+    ". set obs 100",
+    ". generate grp = ceil(_n / 25)",
+    ". nwergm simulate 100, edges mutual nodematch(grp) ///",
+    ">         gwesp(.5) directed theta(-4 1.5 1.2 .6) seed(2026) ///",
+    ">         mcmcburnin(200000) mcmcinterval(20000) ///",
+    ">         nsim(50) generate(art)"
+   ],
+   "body": [
+    "These commands make the 50 networks."
+   ],
+   "notes": "Students type these commands. All are printed in Chapter 22; the checkpoints on the right are the numbers of the chapter's listing (seed 2026). The simulation of 50 networks with a burn-in of 200,000 and the 50 fits take a few minutes, so start the run first and ask the prediction question while it runs. Predict first: before the summary appears, let the students say what they expect for the mean of the 50 estimates of each coefficient. The estimates are not exactly the chosen values, but they are close. Pitfall: if grp is not in memory the fit fails with a missing variable; the group variable must be generated before the call, with one row per node.\n\nOn the earlier slide: Predict first. What do you expect for the mean of the 50 estimates of each coefficient?",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "out",
+   "title": "Recover coefficients: fit the draws",
+   "code": [
+    ". frame create rec edges mutual grp gwesp se_edges ///",
+    ">         se_mutual se_grp se_gwesp",
+    ". forvalues k = 1/50 {",
+    ".     quietly nwergm art_`k', edges mutual nodematch(grp) gwesp(.5) ///",
+    ">         seed(`k')",
+    ".     frame post rec (_b[edges]) (_b[mutual]) (_b[nodematch_grp]) ///",
+    ">         (_b[gwesp_.5]) (_se[edges]) (_se[mutual]) ///",
+    ">         (_se[nodematch_grp]) (_se[gwesp_.5])",
+    ". }",
+    ". frame rec: summarize"
+   ],
+   "body": [
+    "What do you expect for the mean of the 50 estimates of each coefficient?"
+   ],
+   "notes": "Goes with the previous slide; see the notes there.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "table",
+   "title": "Checkpoints for the recovery run",
+   "rows": [
+    [
+     "Checkpoint",
+     "Value"
+    ],
+    [
+     "mean of edges",
+     "−3.974464"
+    ],
+    [
+     "mean of mutual",
+     "1.50417"
+    ],
+    [
+     "mean of grp",
+     "1.209799"
+    ],
+    [
+     "mean of gwesp",
+     ".5825937"
+    ],
+    [
+     "mean se_edges",
+     ".096929"
+    ],
+    [
+     "cover_edges",
+     ".98"
+    ],
+    [
+     "cover_grp",
+     ".9"
+    ]
+   ],
+   "colW": [
+    7.0,
+    4.9
+   ],
+   "size": 17,
+   "notes": "Goes with the previous slide; see the notes there.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "out",
+   "title": "The firm's model with mutual = 0",
+   "code": [
+    ". nwwebuse lazega, nwclear",
+    ". quietly nwergm lazega_adv, edges mutual ///",
+    ">     nodematch(office practice) nodeofactor(status) ///",
+    ">     nodeifactor(status) gwesp(.5) seed(12345)",
+    ". matrix b = e(b)",
+    ". nwergm simulate, coef(b) nsim(100) ///",
+    ">         output(network) seed(1)",
+    ". simsummary sim",
+    ". matrix b0 = b",
+    ". matrix b0[1, colnumb(b0, \"mutual\")] = 0",
+    ". nwergm simulate, coef(b0) nsim(100) output(network) ///",
+    ">         generate(nomut) seed(1)",
+    ". simsummary nomut"
+   ],
+   "body": [
+    "Define the program simsummary first (capture program drop simsummary, then the program).",
+    "What happens to the density when mutual is set to zero?"
+   ],
+   "notes": "Students type the second run-along. Checkpoints: the matrix b as on the earlier slide, then (seed(1), 100 draws) the fitted model: reciprocity .272, density .180, transitivity .264; mutual = 0: .136, .144, .223; mutual = 0 with edges -4.45: .155, .175, .244 (reciprocity, density, transitivity). All from the chapter's listings. The fit of the firm model takes about half a minute. The program simsummary must be defined before it is called (capture program drop first, so that a second run does not fail). Predict first: what happens to the density when mutual is set to zero? Most students say nothing, since the edges coefficient did not change; the result (.144) is the point of block 1.\n\nOn the earlier slide: Predict first. What happens to the density when mutual is set to zero? | The program simsummary of block 1 must be defined first: capture program drop simsummary, then the program.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "table",
+   "title": "Checkpoints: fitted and mutual = 0",
+   "rows": [
+    [
+     "Mean of draws",
+     "Reciprocity",
+     "Density",
+     "Transitivity"
+    ],
+    [
+     "fitted",
+     ".272",
+     ".180",
+     ".264"
+    ],
+    [
+     "mutual = 0",
+     ".136",
+     ".144",
+     ".223"
+    ]
+   ],
+   "colW": [
+    4.7,
+    2.4,
+    2.4,
+    2.4
+   ],
+   "size": 18,
+   "notes": "Goes with the previous slide; see the notes there.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "activity",
+   "title": "In class: sort the matrix",
+   "question": "Reorder the rows and columns of the matrix until a pattern appears. What kind of groups are they?",
+   "body": [
+    "In pairs, 5 to 10 minutes, without Stata.",
+    "Write down your guess before you try the exercise."
+   ],
+   "qr": "tools/slide_template/img/courseB_week07_ergm3_simulation_degeneracy/s32_1.png",
+   "url": "nwcommands.org/play/sbm-sort/",
+   "notes": "In class activity, about 8 minutes: 5 minutes in pairs on the exercise page, 3 minutes for the discussion. Students open nwcommands.org/play/sbm-sort/ on a laptop or a phone (the QR code on the slide leads there). No Stata is needed for this step.\n\nHow to run it: ask for the guesses before anyone starts (show of hands or a poll), let the pairs play, then ask who was surprised and why. Do not explain the idea first; the exercise names it after the reveal.\n\nQuestion of the exercise: Reorder the rows and columns of the matrix until a pattern appears. What kind of groups are they?\nWhat students find out (from the exercise page): Stochastic block models: groups defined by how they tie to every group, which need not mean many ties inside.\n\nIf time is short, run it as a demonstration on the projector and take the guesses from the room. The last step of the page shows the same network in Stata, with the do-file sbm-sort.do; use it as homework, or as a follow-up when Stata is open.\n\nOn the earlier slide: The question. Reorder the rows and columns of the matrix until a pattern appears. What kind of groups are they? | 1  Predict: Write down your guess before you touch anything. | 2  Try: Play the exercise in the browser, in pairs. | 3  See: Compare what the exercise shows with your guess. | 4  Name it: Only then does the idea get its name. | Discuss with your neighbour. Where did your guess differ from what you saw? What would you tell a classmate who has not played it? You will find out: Stochastic block models: groups defined by how they tie to every group, which need not mean many ties inside.",
+   "pkg": "nwsbm"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 22, no. 3",
+   "task": "Change the model that is fitted, not the one that generates the networks. Draw 20 networks as in the experiment of Section 22.2 (nsim(20)) and fit to each the model without the closure term, nwergm art_`k', edges mutual nodematch(grp). Report the mean of the 20 estimates of each coefficient against the true value. Which coefficients are off, in which direction, and what does that say about reading the group coefficient of a model that leaves out closure?                                                                                               ",
+   "hint": "Without a term for closure, watch the coefficient of the group term. The 20 fits take about two minutes.",
+   "notes": "Verified against the exercises block of Chapter 22 (counted in order: Ex. 1 and 2 basic, Ex. 3 to 5 applied; these are Ex. 3 and Ex. 4). Students draw the 20 networks of Ex. 3 as in run-along 1 (with nsim(20)) and use the table of the lecture for Ex. 4. Ex. 3 takes about two minutes of computing: start it first, then work on Ex. 4 while it runs. Do not hand out the numbers before the debrief; the hint of Ex. 3 gives them in any case. Ex. 4 is a discussion exercise: two minutes of thinking, then compare answers in pairs.\n\nFull hint of the book: With 20 draws the estimates average about -3.14 for edges, 1.66 for mutual and 1.69 for nodematch, against the true -4, 1.5 and 1.2, with standard errors of about 0.05, 0.12 and 0.07. Closure in these networks happens mostly within the groups, and without a term for it the model gives the within-group coefficient the work of the missing term. The 20 fits take about two minutes.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 22, no. 4",
+   "task": "The final advice model matches the firm's density and reciprocity. Using Table 22.1 and the goodness-of-fit output of Chapter 21 (Goodness of fit), name one property of the advice network that a term of the model is meant to capture but that the draws do not reproduce, and say which term it is. Then name one property that no term of the model targets, with the panel of estat gof that shows the gap.                                                                                               ",
+   "hint": "Compare the first two rows of Table 22.1 column by column. For the second property, look at the panels of estat gof that are not model statistics, and at the two lawyers named in the caption of Figure 21.3.",
+   "notes": "Goes with the previous slide; see the notes there.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "table",
+   "title": "Exercise 3: model without closure",
+   "rows": [
+    [
+     "Term",
+     "True",
+     "Mean of 20 estimates",
+     "Std. err., about"
+    ],
+    [
+     "edges",
+     "−4",
+     "−3.14",
+     ".05"
+    ],
+    [
+     "mutual",
+     "1.5",
+     "1.66",
+     ".12"
+    ],
+    [
+     "nodematch(grp)",
+     "1.2",
+     "1.69",
+     ".07"
+    ]
+   ],
+   "colW": [
+    4.1,
+    2.0,
+    3.2,
+    2.6
+   ],
+   "size": 18,
+   "body": [
+    "The group coefficient is too large by far more than its standard error, and the standard errors give no warning."
+   ],
+   "notes": "Ex. 3: the numbers are those of the exercise's hint: with 20 draws, the model without a closure term gives about -3.14 for edges, 1.66 for mutual and 1.69 for nodematch, against the true -4, 1.5 and 1.2, with standard errors of about 0.05, 0.12 and 0.07. Closure in these networks happens mostly within the groups; without a term for it the model gives the group coefficient the work of the missing term: the group coefficient is too large by much more than its standard error (1.69 against 1.2, about seven standard errors), and the standard errors give no warning. The lesson is the one of the lecture: a model that leaves out a tendency pushes its effect into the terms that are included. Ex. 4: the term is gwesp (closure): the draws from the final advice model have a transitivity of .264 on average and at most .293 against the observed .329 (Table 22.1), while density and reciprocity (.180 and .272 against .179 and .274) are reproduced. Properties no term targets: the spread of the out-degrees (two lawyers with out-degrees 33 and 37, beyond every simulated network) and the pairs at distance 2 (3,074 observed against 3,283 on average; the panels of estat gof, Chapter 21). Ask: where would you go next? A degree term for the very active lawyers, or a closure term with another decay, and check again with estat gof. About 8 minutes.\n\nOn the earlier slide: Ex. 3: The group coefficient is too large by far more than its standard error, and the standard errors give no warning. | Ex. 4: Meant to be captured, not reproduced: closure (gwesp). Targeted by no term: the out-degrees 33 and 37 and the pairs at distance 2. | Both exercises say the same thing from two sides: what the model leaves out ends up somewhere else, or shows in the draws.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "table",
+   "title": "Exercise 4: what the draws miss",
+   "rows": [
+    [
+     "Advice network",
+     "Observed",
+     "Draws, mean"
+    ],
+    [
+     "Reciprocity, density",
+     ".274, .179",
+     ".272, .180"
+    ],
+    [
+     "Transitivity",
+     ".329",
+     ".264"
+    ]
+   ],
+   "colW": [
+    5.1,
+    3.4,
+    3.4
+   ],
+   "size": 18,
+   "body": [
+    "gwesp should capture closure but does not reproduce it. No term targets the out-degrees 33 and 37 or the pairs at distance 2."
+   ],
+   "notes": "Goes with the previous slide; see the notes there.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "section",
+   "title": "Lab: Faux Mesa High and missing dyads",
+   "sub": "Chapter 22, exercises 1 and 2 and section 22.5, about 45 minutes",
+   "num": "5",
+   "notes": "Block 5 of 5 (lab, second half). Students fit the undirected network, watch the triangle model fail, and build a network with missing dyads. Plan: about 12 minutes of run-along, 10 minutes for the two short exercises (Ex. 1 and 2, no fits) and their debrief, 15 minutes for the missing-data task (two MCMLE fits of about a minute each) and 8 minutes of debrief. Watch the time: the MCMLE fits take about a minute each on a laptop and longer on a shared server.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "out",
+   "title": "Homophily, closure and a raw triangle",
+   "code": [
+    ". nwwebuse mesa, nwclear",
+    ". nwergm mesa, edges nodematch(grade race) seed(12345)",
+    ". nwergm mesa, edges nodematch(grade race) ///",
+    ">         gwesp(.25) seed(12345)",
+    ". estat mcmcdiag",
+    ". capture noisily nwergm mesa, edges ///",
+    ">         nodematch(grade race) triangle seed(12345)"
+   ],
+   "body": [
+    "What happens to the grade coefficient when gwesp(.25) is added?"
+   ],
+   "notes": "Students type these commands, all printed in Chapter 22. The two fits are those of block 2; the checkpoints are the printed coefficients. The first fit uses MPLE and takes a second; the second MCMLE fit takes about a minute. The triangle model must stop with the message that the sampling did not mix (return code 498); without capture noisily the do-file would stop there. Predict first: what happens to the grade coefficient when gwesp(.25) is added? (It falls from 2.83 to 2.00.) Pitfall: using a different seed changes the MCMLE coefficients slightly in the third decimal but not the pattern.\n\nOn the earlier slide: Predict first. What happens to the grade coefficient when gwesp(.25) is added?",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "table",
+   "title": "Checkpoints for Faux Mesa High",
+   "rows": [
+    [
+     "Checkpoint",
+     "Value"
+    ],
+    [
+     "edges, dyads only",
+     "−6.225411"
+    ],
+    [
+     "nodematch_grade",
+     "2.82789"
+    ],
+    [
+     "edges, with gwesp",
+     "−6.414667"
+    ],
+    [
+     "nodematch_grade",
+     "1.997106"
+    ],
+    [
+     "gwesp_.25",
+     "1.448323"
+    ],
+    [
+     "MCMLE iterations",
+     "7"
+    ],
+    [
+     "triangle model",
+     "stops, rc 498"
+    ]
+   ],
+   "colW": [
+    7.0,
+    4.9
+   ],
+   "size": 17,
+   "notes": "Goes with the previous slide; see the notes there.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 22, no. 1",
+   "task": "Faux Mesa High (mesa) is undirected, and nwergm mesa, edges mutual is refused. Explain why a mutual term, which counts reciprocated pairs, has no meaning in an undirected network, while triangle and nodematch() still do.",
+   "hint": "Start from the dyad census of Chapter 6: in a directed network a pair is null, asymmetric or mutual. Which of these states can a pair take in an undirected network, and what would a count of mutual pairs then equal?",
+   "notes": "Verified against the exercises block of Chapter 22 (counted in order: Ex. 1 and 2 are the basic exercises). Two short written answers, no fits; let the students try Ex. 1 in Stata first (the refusal message is on the next slide). Ex. 2 is the weights slide of block 2 again, this time in the students' words. Give them five minutes each, then the debrief.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 22, no. 2",
+   "task": "Explain why, with a positive coefficient, a raw triangle count can put nearly all of the model's probability on almost empty or almost complete networks, and why gwesp does not.",
+   "hint": "Under triangle, a tie that closes k triangles adds k times the coefficient to its log-odds; ask what happens to k, and to the next tie's log-odds, as ties are added one by one. Under gwesp(.5), each further shared partner of a tie adds only 1 - e^-0.5 = 0.39 times the weight of the one before; ask what that sum approaches.",
+   "notes": "Goes with the previous slide; see the notes there.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "out",
+   "title": "Answer to exercise 1",
+   "code": [
+    ". nwergm mesa, edges mutual",
+    "option mutual requires a directed network; mesa is undirected."
+   ],
+   "body": [
+    "An undirected pair is null or connected, so a count of mutual pairs would equal the edge count.",
+    "triangle and nodematch() need no direction."
+   ],
+   "notes": "Answers. Ex. 1: in a directed network a pair is null, asymmetric or mutual. In an undirected network an edge has no direction, so a connected pair has no 'other' direction to compare: the asymmetric state does not exist, and the number of reciprocated pairs would equal the number of edges, so the term would duplicate edges. nwergm refuses it: 'option mutual requires a directed network; mesa is undirected.' (the book does not print the message). triangle and nodematch() do not need a direction: a triangle is three nodes that are all connected, and nodematch counts ties between nodes with the same attribute value. Ex. 2: under triangle a tie that closes k triangles adds k times the coefficient to its log-odds; as ties are added, k grows, each new tie makes the next one more attractive, and with a positive coefficient the probability piles up near the complete network (or, from the other side, near the empty one, since a change in the other direction is equally sticky). Under gwesp the k-th shared partner adds (1 - e^-a)^(k-1) of a unit, so the total is bounded by e^a (1.65 for a = .5): no runaway.\n\nOn the earlier slide: Ex. 1: no direction, no mutual: An undirected pair is null or connected; the asymmetric state does not exist. The count of mutual pairs would equal the count of edges. nwergm refuses it with a message and return code 198. A triangle (three connected nodes) and nodematch() (a tie between like nodes) need no direction. | Ex. 2: a ceiling for gwesp: Under triangle the reward k times the coefficient grows with every closed triad; the next tie is always more attractive and the probability runs to an extreme. Under gwesp(.5) the weights are 1, .39, .15, .06 ...: the total stays below e^0.5 = 1.65.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "text",
+   "title": "Answer to exercise 2",
+   "body": [
+    "Under triangle the reward k times the coefficient grows with every closed triad, so the next tie is ever more attractive and the probability runs to an extreme.",
+    "Under gwesp(.5) the weights are 1, .39, .15, .06 and so on, and the total stays below exp(.5) = 1.65."
+   ],
+   "size": 22,
+   "notes": "Goes with the previous slide; see the notes there.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: ten missing dyads",
+   "task": "Set ten dyads of Faux Mesa High to missing, those between student 1 and students 2 to 11: after nwtomata mesa, mat(A), type mata: A[1,2..11] = J(1,10,.) and mata: A[2..11,1] = J(10,1,.), then build mesa_na as in the lecture. Fit edges nodematch(grade race) gwesp(.25) with seed(12345) to mesa and to mesa_na. How many informative dyads does the second fit use, and how much do the four coefficients change compared with the complete network?                                                                                               ",
+   "hint": "e(N) and e(nmissing) give the counts; the complete network has 205 x 204 / 2 = 20,910 dyads. Store both fits and compare their coefficients with estimates table.",
+   "notes": "A task on the missing-data section of Chapter 22 (it extends the printed example with three missing dyads to ten; it is not an exercise of the chapter, and the questions are the instructor's). The two MCMLE fits take about a minute each. The commands, with nwset, mat(M) undirected name(mesa_na) from the lecture slide, run as follows: nwwebuse mesa, nwclear; nwtomata mesa, mat(A); mata: A[1,2..11] = J(1,10,.); mata: A[2..11,1] = J(10,1,.); mata: st_matrix(\"M\", A); nwset, mat(M) undirected name(mesa_na). Pitfall: nwwebuse mesa, nwclear must come first, otherwise mesa_na from the first part of the lecture is still in memory and nwset complains about the name. Students who skip the st_matrix line build a network from an old M.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "table",
+   "title": "Ten missing dyads: the result",
+   "rows": [
+    [
+     "Term",
+     "Complete",
+     "Ten missing",
+     "Std. err. complete",
+     "Std. err. missing"
+    ],
+    [
+     "edges",
+     "−6.4147",
+     "−6.3938",
+     ".1545",
+     ".1651"
+    ],
+    [
+     "nodematch_grade",
+     "1.9971",
+     "1.9775",
+     ".1649",
+     ".1752"
+    ],
+    [
+     "nodematch_race",
+     ".2789",
+     ".2731",
+     ".1200",
+     ".1225"
+    ],
+    [
+     "gwesp_.25",
+     "1.4483",
+     "1.4522",
+     ".1082",
+     ".1213"
+    ]
+   ],
+   "colW": [
+    3.5,
+    2.0,
+    2.0,
+    2.2,
+    2.2
+   ],
+   "size": 18,
+   "body": [
+    "The second fit uses 20,900 dyads. Coefficients move in the second decimal and standard errors grow. Its AIC cannot be compared with the complete network's."
+   ],
+   "notes": "Numbers from a run in Stata. The second fit prints 'Note: network mesa_na has 10 missing dyad(s); they are left out of the likelihood, as in ergm.' and e(N) = 20,900 informative dyads (20,910 minus 10), e(nmissing) = 10. MCMLE for the incomplete network: 3 iterations, MCMC sample size 365. The coefficients change in the second decimal at most (edges -6.4147 to -6.3938, grade 1.9971 to 1.9775, race .2789 to .2731, gwesp 1.4483 to 1.4522), and all four standard errors are slightly larger (edges .1545 to .1651, gwesp .1082 to .1213): less information, a little less precision. Ten holes on one student's row, among 20,910 dyads, are a mild case. The warning of the chapter remains: this treatment assumes the dyads are missing at random; if, say, the most central actors did not respond, it does not hold, and the fit does not tell. AIC and likelihood-ratio tests are comparable only between fits with the same missing dyads: here the log-likelihoods (-868.9 and -871.8) must not be compared as they are.\n\nOn the earlier slide: Coefficients move in the second decimal, standard errors grow. The fit assumes the dyads are missing at random, and its AIC cannot be compared with the complete network's.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "section",
+   "title": "Optional: hidden groups and positions",
+   "sub": "Chapter 23, about 10 to 15 minutes, not in the timetable",
+   "num": "6",
+   "notes": "Optional block, not counted in the timetable: use it when the lab finishes early or as take-home reading. The ERGMs of this and the last two weeks explain the advice network by counted tendencies. Chapter 23 explains the same network without counts, by something the data do not contain: a hidden group for each lawyer (stochastic block model, nwsbm) or a hidden position (latent space model, nwlsm). The chapter opens with what the two share, and that is the part to teach.",
+   "pkg": "nwsbm"
+  },
+  {
+   "type": "table",
+   "title": "Block model and latent space",
+   "rows": [
+    [
+     "",
+     "Block model (nwsbm)",
+     "Latent space (nwlsm)"
+    ],
+    [
+     "Hidden attribute",
+     "a block for each actor",
+     "a position in a plane"
+    ],
+    [
+     "Tie probability",
+     "depends on the two blocks",
+     "falls with distance"
+    ],
+    [
+     "How much structure",
+     "number of blocks, by ICL",
+     "number of axes; check the chains"
+    ]
+   ],
+   "colW": [
+    3.3,
+    4.3,
+    4.3
+   ],
+   "size": 18,
+   "body": [
+    "Block numbers and axes are arbitrary. Neither model has a term for reciprocity or closure; use an ERGM for named configurations."
+   ],
+   "notes": "The common idea of Chapter 23, the section 'The common idea: ties that depend on hidden attributes'. Every actor has an attribute the data do not contain; the chance of a tie depends on the attributes of the two actors and on nothing else; once the hidden attributes are known the ties are independent. In a block model the attribute is a category (one of Q blocks) and the chance is a table; in a latent space model it is a position and the chance falls with distance. Three cautions hold for both: the amount of hidden structure (number of blocks, number of dimensions) is chosen, not given; the hidden attribute is known only up to relabeling, so block numbers and axes mean nothing; and neither model has a term for reciprocity or closure. When the question is about named configurations such as reciprocity or closure, the ERGM is the model to use; its coefficients describe configurations, they do not show a mechanism. About 5 minutes. Source: Chapter 23, opening sections.\n\nOn the earlier slide: Block model: nwsbm: Each lawyer is in one of Q blocks; the chance of a tie depends on the blocks of the two lawyers. The number of blocks comes from the integrated classification likelihood (ICL). | Latent space: nwlsm: Each lawyer has a position in a plane; the chance of a tie falls with the distance between the two. Closure comes from geometry, and the fit is a Bayesian MCMC run: check the chains. | What both need you to watch: How much structure to allow. Block numbers and axes are arbitrary. No term stands for reciprocity or closure: for named configurations, use the ERGM. | The same questions as Chapters 9 and 10, with a likelihood behind the answers: how many groups, who is in them, and does a picture reproduce the pattern?",
+   "pkg": "nwsbm"
+  },
+  {
+   "type": "out",
+   "title": "Fitting a block model",
+   "code": [
+    ". nwwebuse lazega, nwclear",
+    ". nwsbm lazega_adv, maxblocks(6) ///",
+    ">     seed(12345) generate(block) replace"
+   ],
+   "body": [
+    "The question is how many groups there are, who is in them and whether they reproduce the pattern."
+   ],
+   "notes": "Goes with the previous slide; see the notes there.",
+   "pkg": "nwsbm"
+  },
+  {
+   "type": "table",
+   "title": "Four blocks in the advice network",
+   "rows": [
+    [
+     "Block",
+     "Lawyers",
+     "Partners",
+     "Office"
+    ],
+    [
+     "1",
+     "17",
+     "12",
+     "all Hartford"
+    ],
+    [
+     "2",
+     "20",
+     "12",
+     "all Boston"
+    ],
+    [
+     "3",
+     "20",
+     "0",
+     "16 of 20 Boston"
+    ],
+    [
+     "4",
+     "14",
+     "12",
+     "12 of 14 Boston"
+    ]
+   ],
+   "colW": [
+    2.5,
+    2.5,
+    2.5,
+    4.4
+   ],
+   "size": 18,
+   "body": [
+    "ICL picks four blocks, but three to five are close (−2161.6, −2158.5, −2165.2). Report the whole table."
+   ],
+   "notes": "Numbers printed in Chapter 23. The ICL for one to six blocks is -2343.13, -2221.36, -2161.60, -2158.46, -2165.19 and -2184.57, so four blocks are chosen, but three to five are close and a reader who prefers the simpler description can defend three; report the table. The blocks have 17, 20, 20 and 14 lawyers; their numbers are arbitrary. Cross-tabulated with the attributes: block 1 is 17 lawyers, all Hartford; block 2 is 20 Boston lawyers; block 3 is 20 associates and no partner; block 4 is 12 partners of 14, mostly Boston. A model that knows nothing about office or rank has found groups that line up with both, though not one to one: the structure that Chapters 9 and 10 found with other tools. The picture is nwsbmplot, type(matrix) sort shade. About 5 minutes.\n\nOn the earlier slide: ICL: four blocks, but three to five are close (-2161.6, -2158.5, -2165.2). Report the whole table.",
+   "pkg": "nwsbm"
+  },
+  {
+   "type": "pic",
+   "title": "The advice network sorted by block",
+   "pic": "tools/slide_template/img/courseB_week07_ergm3_simulation_degeneracy/s43_1.png",
+   "ratio": 1.0,
+   "body": [
+    "The plot sorts the lawyers of the adjacency matrix by block."
+   ],
+   "code": [
+    ". nwsbmplot, type(matrix) sort shade"
+   ],
+   "alt": "The advice network sorted by block",
+   "notes": "Goes with the previous slide; see the notes there.",
+   "pkg": "nwsbm"
+  },
+  {
+   "type": "section",
+   "title": "Optional: an attribute as the outcome",
+   "sub": "Chapter 24, section 24.4, about 10 to 15 minutes, not in the timetable",
+   "num": "7",
+   "notes": "Optional block, not counted in the timetable: use it when the lab finishes early, as a take-home reading, or as the opening of a later session on influence and selection (Week 9 has the pointer). The autologistic actor attribute model turns the ERGM around: the network is fixed and a binary attribute of the actors, here smoking, is the random object. Section 24.4 of the book has the whole story; the two slides show the idea and the Glasgow listing. The numbers are those printed in the book (nwalaam 1.4.0, seed(12345)).",
+   "pkg": "nwalaam"
+  },
+  {
+   "type": "out",
+   "title": "ALAAM: the attribute is the outcome",
+   "code": [
+    ". generate byte smoker1 = (smoke1 > 1)",
+    ". nwalaam smoker1 glasgow1, ///",
+    ">     effects(density contagion sender ///",
+    ">     receiver) seed(12345)"
+   ],
+   "body": [
+    "Here the network is fixed and a binary attribute, such as smoking, is random.",
+    "A coefficient is a change in the log-odds that an actor has the outcome. Pseudolikelihood can understate the uncertainty."
+   ],
+   "notes": "The model: the probability of an outcome vector y on a fixed network x is proportional to exp of the sum of the coefficients times statistics z(y, x). The log odds that one actor has the outcome, given all the others, is the sum of the coefficients times the change statistics: how much each count grows when this actor's outcome is 1 instead of 0. It is the reading of Chapter 21, for an actor instead of a dyad. Terms: density (the intercept), contagion (change statistic = the number of the actor's ties to actors with the outcome; a mutual tie counts twice), sender and receiver (activity and popularity of actors with the outcome), ego(var) (the actor's own covariate, centered by hand because the command does not center). The pseudolikelihood (option mple) is a logistic regression and ignores the dependence: its standard errors are too small. The default estimator is stochastic approximation with the convergence t-ratios of Chapter 21; method(ee) is the equilibrium-expectation update of ALAAMEE.\n\nTerms: density (actors with the outcome), contagion (ties between two actors who both have it), sender and receiver (ties sent and received by actors with it), ego(x) (the actor's own covariate).\n\nOn the earlier slide: The outcome is random: A binary attribute of the actors (smokes, does not) on a network that is held fixed. The ERGM does the reverse: the network is random, the attributes are fixed. | Terms count configurations: density: actors with the outcome. contagion: ties between two actors who both have it. sender, receiver: ties sent and received by actors with it. ego(x): the actor's own covariate. | Read it as an odds ratio: A coefficient is a change in the log odds that an actor has the outcome, given all the others. exp(contagion) is the odds ratio for one more tie to an actor with the outcome. | Pseudolikelihood is fast but can understate the uncertainty: add the option mple to see it.",
+   "pkg": "nwalaam"
+  },
+  {
+   "type": "table",
+   "title": "Smoking among Glasgow pupils, one wave",
+   "rows": [
+    [
+     "Fit",
+     "contagion",
+     "std. err.",
+     "Reading"
+    ],
+    [
+     "pseudolikelihood (mple)",
+     ".453",
+     ".199",
+     "standard error likely too small"
+    ],
+    [
+     "stochastic approximation",
+     ".743",
+     ".286",
+     "odds ratio 2.10"
+    ],
+    [
+     "+ ego(alcohol), ego(sport)",
+     ".410",
+     ".354",
+     "alcohol 1.84 (.70)"
+    ],
+    [
+     "method(ee)",
+     ".816",
+     ".298",
+     "close to .743; check standard errors"
+    ]
+   ],
+   "colW": [
+    3.7,
+    1.7,
+    1.6,
+    4.9
+   ],
+   "size": 16,
+   "body": [
+    "One wave cannot separate influence from choosing friends who smoke. estat gof: alteroutstar2 is 22 in the data and 13.4 in simulations."
+   ],
+   "notes": "Numbers printed in Chapter 24, Section 24.4 (50 girls, 12 smokers at wave 1; network glasgow1). Pseudolikelihood: contagion .45 (standard error .20). Stochastic approximation, density contagion sender receiver: contagion .74 (.29), odds ratio 2.10; sender -.52 (.38) and receiver .03 (.27) are not distinguishable from zero. All convergence t-ratios are within .1 in absolute value. With the girl's own alcohol use and sport (centered by hand): contagion .41 (.35), alcohol 1.84 (.70), sport .21 (1.04). The contagion coefficient is an association within one wave. Friends who influence each other, girls who choose friends who already smoke, and a third thing both share give the same coefficient: separating influence from selection takes several waves and a model in which both change (Week 9, the SAOM with a behavior), and even then the separation holds only under the model's assumptions and the observation timing. It is not comparable in size with the lagged .47 of Chapter 11, which regresses smoking a wave later on the share of friends who smoke holding earlier smoking fixed; the sign is the same. estat gof simulates 1,000 outcome vectors: the statistics in the model match; alteroutstar2 is off by far the most (22 observed against 13.4 simulated), alterinstar2 and mixedsink are also marked. Homework: Ch. 24 Ex. 4 (litigation practice in the law firm as the outcome, friendship against advice, with the centered age) and Ex. 5 (the same model with the outcome coded the other way, corporate instead of litigation: read the note under the table).\n\nOn the earlier slide: An association, not influence: One wave cannot separate friends influencing each other from girls choosing friends who smoke. That takes waves and a model of both, and rests on assumptions: Week 9. | A check outside the model: estat gof: alteroutstar2 is 22 in the data and 13.4 in simulated outcomes. Useful and incomplete, as in Chapter 21.",
+   "pkg": "nwalaam"
+  },
+  {
+   "type": "text",
+   "title": "To read after the session",
+   "body": [
+    "Week 8: Chapter 14, and Chapter 25 up to the objective function.",
+    "Left over: Chapter 22, exercise 5 (a narrow prior in the Bayesian fit). Optional: Chapters 23 and 24.4.",
+    "Do-files and teaching material: nwcommands.org/book. Instructors are free to use, adapt and share these slides."
+   ],
+   "size": 22,
+   "notes": "Week 8 is Change between waves: Chapter 14 (turnover, Jaccard index, persistence, nwturnover and nwmovie) and Chapter 25 (the stochastic actor-oriented model: rate function and objective function; first look at the data with nwsaom describe). It moves from one observed network to several waves of the same network: the ERGM of this week models a snapshot, the SAOM models the unseen process between snapshots. Left over from Chapter 22 (exercises counted in order): Ex. 5 (fit the Bayesian model of Section 22.7 with a narrow prior on the edges coefficient, priormean(-4.5 0 0 0 0 0 0) and priorvar(0.04 100 100 100 100 100 100); with a prior variance of 0.04 the standard deviation is 0.2, so the prior says that the edges coefficient is between about -4.9 and -4.1; compare the posterior mean and standard deviation of edges with those of the default prior; not covered in the deck). Ex. 3 and 4 are the exercises of the lab. Instructors are free to use, adapt and share the slides.",
+   "pkg": "nwergm"
+  }
+ ]
+}

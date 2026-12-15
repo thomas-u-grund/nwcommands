@@ -1,0 +1,860 @@
+{
+ "title": "Network analysis in Stata, session 3",
+ "slides": [
+  {
+   "type": "title",
+   "title": "Network analysis in Stata",
+   "sub": "Session 3: relational events with nwrem and nwdynam",
+   "notes": "This optional third session turns from networks that are observed at a few moments to networks that are a stream of time-stamped events: e-mails, calls, messages. It fits two models to the same event log: the relational event model with nwrem and the dynamic network actor model with nwdynam. It assumes Session 1 (networks as objects, nwwebuse, variables); Session 2 is not needed, but the idea of a coefficient as a log-odds from the ERGM block helps. Every command runs as shown; the do-files of Chapters 27 and 28 contain them. The output is the printed output of Chapters 27 and 28 (nwrem 1.7.2 and nwdynam 1.11.2); numbers that the chapters do not print are named in the notes of the slides concerned.",
+   "pkg": "nwrem"
+  },
+  {
+   "type": "table",
+   "title": "Today",
+   "rows": [
+    [
+     "Start",
+     "Block",
+     "Minutes"
+    ],
+    [
+     "0:00",
+     "Events and event data",
+     "15"
+    ],
+    [
+     "0:15",
+     "The relational event model: nwrem",
+     "45"
+    ],
+    [
+     "1:00",
+     "The DyNAM: who acts, and whom they choose",
+     "40"
+    ],
+    [
+     "1:40",
+     "Break",
+     "15"
+    ],
+    [
+     "1:55",
+     "Comparing the two models",
+     "20"
+    ],
+    [
+     "2:15",
+     "Postestimation: fit, outliers, change points",
+     "25"
+    ],
+    [
+     "2:40",
+     "Limits, pitfalls and where to go",
+     "20"
+    ]
+   ],
+   "colW": [
+    1.6,
+    8.3,
+    2.0
+   ],
+   "notes": "One data set throughout: the e-mails of a manufacturing company. The first half builds the relational event model, which compares pairs, and the DyNAM, which separates who acts from whom the actor chooses. The second half compares the two and looks at how well they fit. Every fit takes seconds with Stata/BE; the largest object, the table of event probabilities, has 350,464 rows.\n\nFurther points for the talk:\n1 Events and event data\n15 min\n2 The relational event model: nwrem\n45 min\n3 The DyNAM: who acts, and whom they choose\n40 min\n15 min\n4 Comparing the two models\n20 min\n25 min\n6 Limits, pitfalls and where to go\n20 min",
+   "pkg": "nwrem"
+  },
+  {
+   "type": "activity",
+   "title": "In class: who writes next?",
+   "question": "After a run of messages, which message comes next?",
+   "body": [
+    "In pairs, 5 to 10 minutes, without Stata.",
+    "Write down your guess before you try the exercise."
+   ],
+   "qr": "tools/slide_template/img/session3_relational_events/s3_1.png",
+   "url": "nwcommands.org/play/rem-next-event/",
+   "notes": "In class activity, about 8 minutes: 5 minutes in pairs on the exercise page, 3 minutes for the discussion. Students open nwcommands.org/play/rem-next-event/ on a laptop or a phone (the QR code on the slide leads there). No Stata is needed for this step.\n\nHow to run it: ask for the guesses before anyone starts (show of hands or a poll), let the pairs play, then ask who was surprised and why. Do not explain the idea first; the exercise names it after the reveal.\n\nQuestion of the exercise: After a run of messages, which message comes next?\nWhat students find out (from the exercise page): Relational event models: the rate of every possible event depends on the history, such as repeating and replying.\n\nIf time is short, run it as a demonstration on the projector and take the guesses from the room. The last step of the page shows the same network in Stata, with the do-file rem-next-event.do; use it as homework, or as a follow-up when Stata is open.",
+   "pkg": "nwrem"
+  },
+  {
+   "type": "out",
+   "title": "Before we start",
+   "code": [
+    ". nwrem version",
+    ". nwdynam version",
+    ". nwwebuse manufacturing, nwclear",
+    ". keep if t < 14"
+   ],
+   "body": [
+    "nwinstall, everything installs both packages, nwrem 1.9.3 and nwdynam 1.13.1.",
+    "The data are 2,738 e-mails among 129 employees in the first two weeks, with the time in days."
+   ],
+   "notes": "The data are the manufacturing e-mails (Nurek and Michalski 2020, CC0, loaded with nwwebuse manufacturing): 50,233 e-mails in all; the session uses the first two weeks, t < 14 days, as Chapters 27 and 28 do. The employee file manufacturing_nodes holds the supervisor, level and division of each person. Check that both packages are installed before starting: which nwrem, which nwdynam.\n\nFurther points for the talk:\nBoth are installed by nwinstall, everything: nwrem 1.9.3 and nwdynam 1.13.1.\nThe e-mails of the first two weeks of the data.\nE-mail log. 2,738 e-mails among 129 employees, with the time in days.\nToy log. Ten events among three actors, typed in, for the arithmetic.\nEmployees. Supervisor, level and division, to ask who writes to whom.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Events and event data",
+   "sub": "15 minutes, Chapter 27",
+   "num": "1",
+   "notes": "A log of who did what to whom, and when.",
+   "pkg": "nwrem"
+  },
+  {
+   "type": "text",
+   "title": "Relational events",
+   "body": [
+    "Each row of event data is one act with a sender, a receiver and a time. The order matters, and there are no waves.",
+    "Panel data show networks at a few moments, and what happens in between has to be modeled.",
+    "The question becomes which event happens next, given everything so far."
+   ],
+   "notes": "This is the opening of Chapter 27. An e-mail, a phone call, a message in a team chat: each is an event with a sender, a receiver and a time. Aggregating events into a tie loses the order and the timing, and with it the possibility to ask whether a message is a reply to an earlier one.\n\nFurther points for the talk:\nEvent data. Each row is one act: a sender, a receiver and a time. The order of events matters, and so does who acted before. There are no waves.\nPanel data. Networks observed at a few moments. What happened between the observations is unknown and has to be modeled as a process (Session 2).\nThe question changes: not which ties exist, but which event happens next, given everything that has happened so far.",
+   "pkg": "nwrem"
+  },
+  {
+   "type": "out",
+   "title": "The e-mail log as an event network",
+   "code": [
+    ". nwwebuse manufacturing, nwclear",
+    ". keep if t < 14",
+    ". nwset sender receiver, eventtime(t) name(mail)",
+    ". nwsummarize mail",
+    "   Network name:  mail",
+    "   Directed: true",
+    "   Nodes: 129",
+    "   Arcs: 1162",
+    "   Density:  .0704",
+    "   Temporal: true",
+    "      Temporal type: event"
+   ],
+   "body": [
+    "eventtime() declares the log as an event network, one row per event in time order.",
+    "The 1,162 arcs are the pairs that wrote at least once."
+   ],
+   "notes": "nwset with eventtime() turns the sender and receiver variables into an event network. The nwsummarize output is not printed in the chapter. The 1,162 arcs are the pairs that wrote at least once in the two weeks; the 2,738 events are the e-mails themselves. The directed network is the default for nwset and the declaration nwdynam needs; nwrem accepts a directed or an undirected declaration alike and reads every event as sent from the first variable to the second. The time is in days since 1 January 2010.\n\nFurther points for the talk:\n2,738 — e-mails among 129 employees in the first 14 days\neventtime() declares the log as an event network: one row per event, kept in time order.",
+   "pkg": "nwrem"
+  },
+  {
+   "type": "out",
+   "title": "A toy log of ten events",
+   "code": [
+    ". clear",
+    ". input sender receiver t",
+    "  1. 1 2 1",
+    "  2. 1 3 2",
+    "  3. 2 1 3",
+    "  4. 1 2 4",
+    "  5. 3 2 5",
+    "  6. 2 3 6",
+    "  7. 1 3 7",
+    "  8. 3 1 8",
+    "  9. 2 1 9",
+    " 10. 1 3 10",
+    ". nwset sender receiver, eventtime(t) name(chat)"
+   ],
+   "body": [
+    "With all coefficients zero each of the six ordered pairs has probability 1/6 at every event.",
+    "Ten events show the risk set and are far too few to estimate effects."
+   ],
+   "notes": "The ten events are typed in as in Chapter 27: 1 to 2 at t = 1, 1 to 3 at t = 2, 2 to 1, 1 to 2, 3 to 2, 2 to 3, 1 to 3, 3 to 1, 2 to 1 and 1 to 3 at t = 10. Three actors give 3 x 2 = 6 ordered pairs. At every event the model asks which of the six candidate pairs was the one to fire, given that exactly one of them did; with all coefficients at zero each has probability 1/6. The chapter does not fit this log: ten events are enough to see the risk set and far too few to estimate effects, so the next block moves to the real data. Ch. 27 Ex. 1 (not assigned in the hands-on block; a good exercise for fast students) asks for the six pairs at t = 5 and for the effect of a frequency-inertia term on their weights.\n\nFurther points for the talk:\n1/6 — probability of each of the six ordered pairs at every event when all coefficients are zero\nAt t = 1 actor 1 called actor 2: which of the six pairs fired, given that exactly one did? After that call, 2 → 1 would be a reply and 1 → 2 a repeat. Ten events are enough to see the risk set and far too few to estimate effects.",
+   "pkg": "nwrem"
+  },
+  {
+   "type": "section",
+   "title": "The relational event model",
+   "sub": "45 minutes, Chapter 27",
+   "num": "2",
+   "notes": "Who writes to whom next, given the history of the log.",
+   "pkg": "nwrem"
+  },
+  {
+   "type": "text",
+   "title": "What the model compares at every event",
+   "body": [
+    "Each observed pair is compared with all 129 × 128 = 16,512 ordered pairs at risk.",
+    "A common level shifts all pairs equally, so there is no intercept.",
+    "nwrem is written from Butts (2008) and cross-checked with relevent::rem.dyad() in R."
+   ],
+   "notes": "Exercise 2 of Chapter 27 is built on this slide: with all coefficients at 0 every pair has the same probability 1/16,512 at every event, so the log likelihood is -2,738 ln 16,512 = -26,591.03. The next slides print the same number as ll(null) in estimates stats. nwrem was written from Butts (2008) and cross-checked against relevent 1.2-1 on random event logs; see the nwrem manual.\n\nFurther points for the talk:\n16,512 — ordered pairs at risk at every event: 129 × 128\nThe pair that fired against all pairs at risk. At each event the model asks how likely the observed pair was among all ordered pairs of actors.\nNo intercept. Every pair is compared at the same instant, so a common level shifts all of them equally and cannot be estimated.\nWritten for relevent::rem.dyad() in R (Butts 2008). nwrem follows relevent and was cross-checked with it.",
+   "pkg": "nwrem"
+  },
+  {
+   "type": "out",
+   "title": "Activity effects",
+   "code": [
+    ". nwrem mail, nodsnd nidrec",
+    "",
+    "Relational event model (ordinal partial likelihood, MLE)",
+    "Network: mail                  Actors: 129",
+    "Events: 2738            Log likelihood: -2.53e+04",
+    "",
+    "        mail | Coefficient  Std. err.      z    P>|z|",
+    "-------------+---------------------------------------",
+    "      nodsnd |   36.99531   1.478789    25.02   0.000",
+    "      nidrec |   35.10519   .6882604    51.01   0.000"
+   ],
+   "body": [
+    "nodsnd is the share of all events so far that the sender sent, nidrec the share the receiver received.",
+    "Both are positive and large, and both shift when other effects enter."
+   ],
+   "notes": "Chapter 27: do not quote a single nodsnd or nidrec coefficient as a stable number. Both statistics are shares between 0 and 1 (nodsnd is the sender's out-degree so far divided by the number of events so far, nidrec the receiver's in-degree divided by the same number), so the coefficients are large (here 37 and 35); sign and significance matter more than size. The coefficients change in the next slides when the history of the pair is added: nodsnd 36.99, 39.51 and 30.28 across the three models. The log likelihood is printed with three digits; estimates stats gives more.\n\nFurther points for the talk:\nnodsnd. the share of all events so far that this sender sent\nnidrec. the share of all events so far that this receiver received\nBoth are positive and large: busy senders keep writing, popular receivers keep receiving. Neither coefficient is stable: both shift when other effects enter.",
+   "pkg": "nwrem"
+  },
+  {
+   "type": "out",
+   "title": "Inertia",
+   "code": [
+    ". nwrem mail, nodsnd nidrec frpsndsnd",
+    "",
+    "Relational event model (ordinal partial likelihood, MLE)",
+    "Network: mail                  Actors: 129",
+    "Events: 2738            Log likelihood: -2.44e+04",
+    "",
+    "        mail | Coefficient  Std. err.      z    P>|z|",
+    "-------------+---------------------------------------",
+    "      nodsnd |   39.51321    1.54486    25.58   0.000",
+    "      nidrec |   26.72635   .7611982    35.11   0.000",
+    "   frpsndsnd |   4.406264   .0747082    58.98   0.000"
+   ],
+   "body": [
+    "frpsndsnd is the share of the sender's earlier mail that went to this receiver.",
+    "Ten percentage points more multiply the odds by 1.55."
+   ],
+   "notes": "frpsndsnd is the fraction of the sender's past events that went to this receiver (the share of the sender's mail sent to the receiver). A coefficient of 4.41 per unit of a fraction is about 1.55 per ten percentage points: exp(4.406 * 0.1) = 1.554. The model with inertia has log likelihood -24,364.72, against -25,300 without it; the likelihood ratio test is in the output of lrtest if the groups ask.\n\nFurther points for the talk:\n× 1.55 — in the odds of a pair per 10 percentage points more of the sender's past mail to that receiver\nfrpsndsnd is the fraction of the sender's earlier events that went to this receiver: exp(4.406 × 0.1) = 1.55.",
+   "pkg": "nwrem"
+  },
+  {
+   "type": "out",
+   "title": "Frequency and recency",
+   "code": [
+    ". quietly nwrem mail, nodsnd nidrec frpsndsnd",
+    ". estimates store freq",
+    ". nwrem mail, nodsnd nidrec rsndsnd",
+    "",
+    "        mail | Coefficient  Std. err.      z    P>|z|",
+    "-------------+---------------------------------------",
+    "      nodsnd |    30.2814   1.465531    20.66   0.000",
+    "      nidrec |   20.73686   .7949586    26.09   0.000",
+    "     rsndsnd |   3.592788   .0498983    72.00   0.000",
+    "",
+    ". estimates store rec",
+    ". estimates stats freq rec",
+    "       Model |          N   ll(null)  ll(model)      df        AIC",
+    "        freq |      2,738  -26591.03  -24364.72       3   48735.45",
+    "         rec |      2,738  -26591.03  -23599.47       3   47204.93"
+   ],
+   "body": [
+    "rsndsnd ranks receivers by how recently the sender wrote to them.",
+    "Recency fits better, by 1,531 AIC points with three parameters each. This is an in-sample comparison."
+   ],
+   "notes": "This is the central comparison of Chapter 27: inertia (frequency of past contact) and recency (how recently) are different claims about the same pairs. Both models have three parameters, so the AIC and the log likelihood can be compared directly: -23,599.47 against -24,364.72, AIC 47,204.93 against 48,735.45. The estimates freq and rec were stored with estimates store after quietly fitting each model. The chapter prints the log likelihoods only as -2.44e+04 and -2.36e+04; the AIC table and the full-precision values come from estimates stats in a run in Stata, not printed in the book. The comparison is in-sample, with the same number of effects, and is no test of prediction. With both effects in one model, recency stays strong (3.28) while frequency falls to 0.89 (Chapter 27).\n\nFurther points for the talk:\n1,531 — AIC points in favor of recency, with the same number of parameters (3 and 3)\nrsndsnd: how recently the sender wrote to this receiver, as a rank: the last receiver ranks first. Recent contact fits the log better than frequent contact, an in-sample comparison.",
+   "pkg": "nwrem"
+  },
+  {
+   "type": "out",
+   "title": "Adding the same supervisor",
+   "code": [
+    ". nwload mail, xvars",
+    ". rename _nwnode label",
+    ". merge 1:1 label using \"$nwwebpath/manufacturing_nodes.dta\", ///",
+    ">     keep(master match) nogen",
+    ". rename label _nwnode",
+    ". nwexpand supervisor, name(samesup)",
+    ". nwrem mail, nodsnd nidrec frpsndsnd covevent(samesup)",
+    "",
+    "        nodsnd |   37.68373   1.525432    24.70   0.000",
+    "        nidrec |   27.30805   .7524725    36.29   0.000",
+    "     frpsndsnd |    4.10912   .0760244    54.05   0.000",
+    "covevent_samesup |   1.135317   .0545936    20.80   0.000"
+   ],
+   "body": [
+    "samesup is a network of pairs with the same supervisor, added with covevent().",
+    "Such a pair has 3.1 times the odds."
+   ],
+   "notes": "covevent() takes a network over the same actors that does not change with time. nwload with xvars gives one row per actor in the actor order of the network; after the merge with the employee file, nwexpand turns the supervisor variable into a same-supervisor network (330 pairs, density 0.04). The inertia coefficient falls from 4.41 to 4.11 once same supervisor is in: some of what looked like personal habit overlaps with the shared supervisor. The chapter's reading: the reporting line creates occasions that the sender's past e-mails do not capture, or it reflects shared work that creates both the e-mails and the supervision, and the model cannot say which. Sharing a supervisor is a narrow tie (4 percent of the pairs).\n\nFurther points for the talk:\n× 3.1 — in the odds of a pair that reports to the same supervisor: exp(1.135)\nsamesup is a network over the same employees: 1 for two people with the same supervisor, built from the employee file with nwexpand. covevent() puts it into the model.",
+   "pkg": "nwrem"
+  },
+  {
+   "type": "out",
+   "title": "Intervals in the output",
+   "code": [
+    ". nwrem, ci",
+    "",
+    "         mail | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]",
+    "--------------+----------------------------------------------------------------",
+    "       nodsnd |   37.68373   1.525432    24.70   0.000     34.69394    40.67353",
+    "       nidrec |   27.30805   .7524725    36.29   0.000     25.83323    28.78287",
+    "    frpsndsnd |    4.10912   .0760244    54.05   0.000     3.960115    4.258125",
+    "covevent_sa~p |   1.135317   .0545936    20.80   0.000     1.028316    1.242319"
+   ],
+   "body": [
+    "With a narrow line size, names are printed in full and intervals are left out.",
+    "ci brings the intervals back and cuts long names."
+   ],
+   "notes": "This is the display of the current packages: nwrem 1.9.3, nwdynam 1.13.1, nwergm 1.21.1 and nwsaom 1.12.2. The interval columns are not printed in the book (the chapter listings use the short table), so the numbers on this slide come from a run in Stata. With linesize 80 the long name covevent_samesup would not fit next to the interval columns, so the table leaves them out. Setting set linesize 120 shows the intervals without the option ci. nwrem, ci repeats the last fit with the intervals (replay).\n\nFurther points for the talk:\nBy default. term names are printed in full and the interval columns are left out when linesize is below 100.\nci. brings the intervals back; the long names are then cut.\nThe same holds for nwdynam, nwergm and nwsaom. noci leaves the intervals out.",
+   "pkg": "nwrem"
+  },
+  {
+   "type": "activity",
+   "title": "In class: who acts, and whom do they choose?",
+   "question": "After 40 messages, who writes next, and to whom?",
+   "body": [
+    "In pairs, 5 to 10 minutes, without Stata.",
+    "Write down your guess before you try the exercise."
+   ],
+   "qr": "tools/slide_template/img/session3_relational_events/s16_1.png",
+   "url": "nwcommands.org/play/dynam-choices/",
+   "notes": "In class activity, about 8 minutes: 5 minutes in pairs on the exercise page, 3 minutes for the discussion. Students open nwcommands.org/play/dynam-choices/ on a laptop or a phone (the QR code on the slide leads there). No Stata is needed for this step.\n\nHow to run it: ask for the guesses before anyone starts (show of hands or a poll), let the pairs play, then ask who was surprised and why. Do not explain the idea first; the exercise names it after the reveal.\n\nQuestion of the exercise: After 40 messages, who writes next, and to whom?\nWhat students find out (from the exercise page): Dynamic network actor models split each event into two decisions: who acts (the rate) and whom they choose (the choice).\n\nIf time is short, run it as a demonstration on the projector and take the guesses from the room. The last step of the page shows the same network in Stata, with the do-file dynam-choices.do; use it as homework, or as a follow-up when Stata is open.",
+   "pkg": "nwdynam"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 27, no. 2",
+   "task": "The e-mail log has 129 actors and 2,738 events. (a) How many ordered pairs are in the risk set at each event? (b) With all coefficients zero, what is the log likelihood of the 2,738 events? (c) Compare it with the baseline model with nodsnd and nidrec (-2.53e4).",
+   "hint": "Each of the 129 employees can write to any of the 128 others. With equal weights every event has probability one over the size of the risk set, so the log likelihood is 2,738 times its logarithm; display computes it.",
+   "notes": "Both exercises are the book's own (Chapter 27, Exercises 2 and 3). Solution, Ex. 2: (a) 129 x 128 = 16,512 ordered pairs; (b) with all coefficients 0 every event has probability 1/16,512, so the log likelihood is -2,738 ln(16,512) = -26,591.03; (c) the baseline with nodsnd and nidrec has -25,292.54 (the -2.53e4 of the chapter), so the two coefficients alone raise the log likelihood by about 1,300. Solution, Ex. 3 (a run in Stata, not printed in the chapter): the joint fit gives nodsnd 27.66, nidrec 26.74, rsndsnd 1.637 (z = 23.5) and rrecsnd 3.316 (z = 53.2), log likelihood -22,363.94, against rsndsnd alone 3.593 and -23,599.47. Writing again to the latest partner still matters, but its coefficient shrinks to 1.637/3.593 = 0.46 of its size: about half of what looked like repetition was answering the latest writer. Recency of receipt carries more (3.32).",
+   "pkg": "nwrem"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 27, no. 3",
+   "task": "After keep if t < 14 and nwset sender receiver, eventtime(t) name(mail), fit nwrem mail, nodsnd nidrec rsndsnd rrecsnd. Report rsndsnd, rrecsnd and the log likelihood next to the fit with rsndsnd alone (3.59; -2.36e4). Does writing again to one's latest partner still matter once answering the latest writer is in the model, and by how much does its coefficient shrink?",
+   "hint": "display e(ll) after each fit prints the log likelihood with all its digits. Divide the rsndsnd coefficient of the joint fit by its value in the fit with rsndsnd alone.",
+   "notes": "Both exercises are the book's own (Chapter 27, Exercises 2 and 3). Solution, Ex. 2: (a) 129 x 128 = 16,512 ordered pairs; (b) with all coefficients 0 every event has probability 1/16,512, so the log likelihood is -2,738 ln(16,512) = -26,591.03; (c) the baseline with nodsnd and nidrec has -25,292.54 (the -2.53e4 of the chapter), so the two coefficients alone raise the log likelihood by about 1,300. Solution, Ex. 3 (a run in Stata, not printed in the chapter): the joint fit gives nodsnd 27.66, nidrec 26.74, rsndsnd 1.637 (z = 23.5) and rrecsnd 3.316 (z = 53.2), log likelihood -22,363.94, against rsndsnd alone 3.593 and -23,599.47. Writing again to the latest partner still matters, but its coefficient shrinks to 1.637/3.593 = 0.46 of its size: about half of what looked like repetition was answering the latest writer. Recency of receipt carries more (3.32).",
+   "pkg": "nwrem"
+  },
+  {
+   "type": "section",
+   "title": "The DyNAM: actors and choices",
+   "sub": "40 minutes, Chapter 28",
+   "num": "3",
+   "notes": "Two questions, two sub-models, one log.",
+   "pkg": "nwdynam"
+  },
+  {
+   "type": "text",
+   "title": "Two sub-models",
+   "body": [
+    "The rate sub-model says which actor sends next, with statistics of the sender.",
+    "The choice sub-model says which receiver the sender picks, with statistics of the candidate.",
+    "The same effect name, such as indeg, means different things in the two."
+   ],
+   "notes": "This is the central idea of Chapter 28. The REM puts the choice of the pair into one step; the DyNAM splits it into who acts and whom they choose, each with its own statistics. The default sub-model is choice; submodel(rate) fits the rate; the intercept is only possible in the rate model. nwdynam is written from the DyNAM of Stadtfeld and Block (2017) and compared with the R package goldfish, 1.6.12.\n\nFurther points for the talk:\nRate: who acts next?. Which actor sends the next event, and, with an intercept, how long the waiting time is. Statistics describe the sending actor: indeg and outdeg of the sender.\nChoice: to whom?. Given the sender, which receiver is chosen among the candidates. Statistics describe the candidate: inertia, recip, indeg of the candidate.\nThe same effect name means different things in the two sub-models: indeg of the sender in the rate model, indeg of the candidate in the choice model. nwdynam follows goldfish (Stadtfeld and Block 2017).",
+   "pkg": "nwdynam"
+  },
+  {
+   "type": "out",
+   "title": "The choice sub-model",
+   "code": [
+    ". nwwebuse manufacturing, nwclear",
+    ". keep if t < 14",
+    ". nwset sender receiver, eventtime(t) directed name(mail)",
+    ". nwdynam mail",
+    "",
+    "Dynamic Network Actor Model - choice sub-model (MLE)",
+    "Network: mail                  Actors: 129",
+    "Events: 2738            Log likelihood: -9.96e+03",
+    "",
+    "        mail | Coefficient  Std. err.      z    P>|z|",
+    "-------------+---------------------------------------",
+    "     inertia |   2.036706   .0636816    31.98   0.000",
+    "       recip |   1.883335   .0609398    30.90   0.000",
+    "       indeg |    .019011   .0011356    16.74   0.000"
+   ],
+   "body": [
+    "The odds of choosing a receiver the sender wrote to before are multiplied by 7.7.",
+    "For receivers who wrote to the sender before the factor is 6.6."
+   ],
+   "notes": "The default effects of the choice sub-model are inertia, recip and indeg. A coefficient is the change in the log odds of choosing a candidate when its statistic rises by one, the other candidates' statistics unchanged; exp(b) is an odds ratio of choosing one candidate over another. The note on 20 events that share a time point with an earlier event says that equal times are simultaneous, as in goldfish. The directed declaration with directed is required by nwdynam.\n\nFurther points for the talk:\n× 7.7 — in the odds of choosing a receiver the sender wrote to before: exp(2.037)\nrecip works the same way for receivers who wrote to the sender before: exp(1.883) = 6.6.",
+   "pkg": "nwdynam"
+  },
+  {
+   "type": "out",
+   "title": "The rate sub-model",
+   "code": [
+    ". nwdynam mail, submodel(rate)",
+    "",
+    "Dynamic Network Actor Model - rate sub-model, no intercept (MLE)",
+    "Events: 2738            Log likelihood: -1.27e+04",
+    "",
+    "        mail | Coefficient  Std. err.      z    P>|z|",
+    "-------------+---------------------------------------",
+    "       indeg |  -.0020857    .002177    -0.96   0.338",
+    "      outdeg |   .1307426   .0043335    30.17   0.000"
+   ],
+   "body": [
+    "Actors who have written to more colleagues are more likely to send next, and incoming colleagues do not matter.",
+    "Without an intercept only the order of events is used."
+   ],
+   "notes": "In the rate sub-model indeg and outdeg describe the acting actor: by default the number of different colleagues from whom the actor has received e-mails and to whom the actor has written so far. The reading in Chapter 28 is cumulative advantage, and equally stable differences in how busy employees are, which the log alone cannot tell apart. In the choice sub-model they describe the candidate receiver (Chapter 28 warns against reading them the same way). The rate model without intercept is the ordinal partial likelihood: it knows which actor acts next, not how long it takes.\n\nFurther points for the talk:\nReading: Actors who have already written to more different colleagues are more likely to send the next e-mail; the number of colleagues who wrote to them does not matter once out-degree is in the model (p = 0.34).\nLimit of the reading: How long the actor waits. Without an intercept the rate model uses only the order of events.",
+   "pkg": "nwdynam"
+  },
+  {
+   "type": "out",
+   "title": "Same branch of the company",
+   "code": [
+    ". nwload mail, xvars",
+    ". rename _nwnode label",
+    ". merge 1:1 label using \"$nwwebpath/manufacturing_nodes.dta\", ///",
+    ">     keep(master match) nogen",
+    ". rename label _nwnode",
+    ". encode division, generate(branch)",
+    ". nwdynam mail, inertia recip indeg same(branch)",
+    "",
+    "Dynamic Network Actor Model - choice sub-model (MLE)",
+    "Events: 2738            Log likelihood: -9.91e+03",
+    "",
+    "        mail | Coefficient  Std. err.      z    P>|z|",
+    "-------------+---------------------------------------",
+    "     inertia |   1.987294    .063794    31.15   0.000",
+    "       recip |   1.842186   .0609646    30.22   0.000",
+    "       indeg |   .0194229   .0011295    17.20   0.000",
+    "        same |   .4944068   .0467183    10.58   0.000"
+   ],
+   "body": [
+    "same(branch) is 1 when sender and candidate work in the same branch.",
+    "The odds of such a receiver are multiplied by 1.6, net of inertia, reciprocity and popularity."
+   ],
+   "notes": "The branch variable comes from the employee file (division, encoded to numbers with encode, after nwload mail, xvars and the merge shown in the REM block). same() compares sender and candidate on a variable of the actors. The log likelihood rises from -9,960 to -9,910 with one extra parameter. A branch is a broad category (more than half of the employees share one), so the coefficient mixes working near each other with being among the many people in the large branch, and it is not comparable with the same-supervisor coefficients of Chapter 27, a narrow relation. As before, small relative changes in the other coefficients (inertia from 2.04 to 1.99) are the shared branch taken out of the history effects.\n\nFurther points for the talk:\n× 1.6 — in the odds of a receiver from the sender's own branch: exp(0.494)\nsame(branch) is 1 when sender and candidate belong to the same branch of the company (12 branches, 72 of the 129 employees in the largest). The effect stays after inertia, reciprocity and popularity.",
+   "pkg": "nwdynam"
+  },
+  {
+   "type": "out",
+   "title": "The rate model with an intercept",
+   "code": [
+    ". nwdynam mail, submodel(rate) intercept indeg outdeg",
+    "",
+    "Dynamic Network Actor Model - rate sub-model, with intercept (MLE)",
+    "Events: 2738            Log likelihood: -435.5168",
+    "",
+    "        mail | Coefficient  Std. err.      z    P>|z|",
+    "-------------+---------------------------------------",
+    "   Intercept |   .1240626   .0317477     3.91   0.000",
+    "       indeg |  -.0018054   .0022274    -0.81   0.418",
+    "      outdeg |   .0889101    .003791    23.45   0.000"
+   ],
+   "body": [
+    "With an intercept the model uses the waiting times, in events per day.",
+    "Its log likelihood, −435.5, is not comparable with the ordinal models."
+   ],
+   "notes": "This is the continuous-time rate model of goldfish, estimated from the exact times. Without the intercept (the previous slide) only the order of events enters and the log likelihood -12,700 is a different quantity. The intercept 0.124 is the log rate, per day, of an actor with outdegree 0 and indegree 0, so exp(0.124) = 1.13 events a day. Each fit is a few seconds. Do not compare the log likelihoods of the ordinal rate model and the model with intercept. The 21 hours (exp(-0.124) days) is a statement about the model at the baseline rate, conditional on its assumptions: the clocks tick at a constant pace, and the 10 days of the log contain one weekend, with 90 percent of the e-mails between 6 in the morning and 3 in the afternoon, so it is an average over day and night, not a typical response time on a working day; report the order-only model next to it (Chapter 28).\n\nFurther points for the talk:\n−435.5 — log likelihood of the continuous-time model: it is not comparable with the ordinal models\nWith the intercept every actor has a Poisson clock with rate exp(intercept + effects), in events per day. The model uses the waiting times between events.",
+   "pkg": "nwdynam"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 28, no. 2",
+   "task": "Using the rate sub-model with intercept, indeg and outdeg (intercept 0.1241, outdeg 0.0889), compute the expected waiting time until the next e-mail for an employee who has written to 20 different colleagues and not yet been written to (in-degree 0), and compare it with the 21 hours of an employee who has written to none. Give hours and days.",
+   "hint": "The hazard is exp(0.1241 + 0.0889 x out-degree) e-mails per day; the expected waiting time is its reciprocal, exp(-(0.1241 + 0.0889 x out-degree)) days; multiply by 24 for hours.",
+   "notes": "Both exercises are the book's own (Chapter 28, Exercises 2 and 5; Exercise 5 asks in part (d) for the kind of event data that suits the coordination model and which column of the e-mail log would have to be missing). Solution, Ex. 2: the hazard is exp(0.1241 + 0.0889 x 20) = exp(1.9021) = 6.70 e-mails a day, so the expected waiting time is 0.149 days, 3.58 hours, against exp(-0.1241) = 0.883 days = 21.2 hours for an employee who has written to none: the more someone has written, the sooner the next e-mail. In-degree 0 adds nothing. Solution, Ex. 5: the coefficients 1.86 and 0.27 and the log likelihoods -2.12e4 and -1.04e4 are given in the exercise; the z values and the error message below come from a run in Stata, not printed in the chapter. The coordination fit gives inertia 1.858 (z = 80.6) and same 0.266 (z = 10.8) with a log likelihood of -2.12e4; the directed choice model gave 3.27 and 0.58 and -1.04e4. (a) The coordination model multiplies two directional preferences and normalizes over unordered pairs, so an effect that is the same in both directions enters the product once per direction, and the coefficients are accordingly smaller, roughly half of the directed ones (0.27 against 0.58, 1.86 against 3.27). (b) recip is rejected with r(198): recip, outdeg, cycle, commonsender, commonreceiver and ego() are not available with choice_coordination; the model cannot ask whether people answer each other, because it has no direction. (c) With all coefficients at zero the log likelihoods are -2,738 ln(128) = -13,285 and -2,738 ln(8,256) = -24,693: the coordination model compares each event with about 64 times as many alternatives, so its log likelihood is more negative whatever it explains, and the two models answer different questions (which receiver given the sender, which pair); only likelihoods of models of the same question compare. (d) Events formed jointly with no sender, such as a treaty that two states ratify or a paper that two authors write; the email log would have to lack the sender and receiver columns, or those columns would have to be meaningless.",
+   "pkg": "nwdynam"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 28, no. 5",
+   "task": "Declare the log undirected (nwset sender receiver, undirected eventtime(t) name(mailu)), merge branch, and fit nwdynam mailu, submodel(choice_coordination) inertia same(branch): 1.86 and 0.27, against 3.27 and 0.58 in the directed model nwdynam mail, inertia same(branch). (a) Why can the coordination coefficients not be read as the directed ones? (b) Add recip: what does Stata say, and which question can the model therefore not ask? (c) Its log likelihood (-2.12e4) is about twice as negative as the directed one (-1.04e4): why does that not mean it fits worse? (d) Name one kind of event data for which the coordination model is the right one.",
+   "hint": "(a) The coordination likelihood multiplies a preference in both directions and normalizes over unordered pairs. (b) The error lists the effects that exist. (c) With all coefficients zero each event contributes -ln of the number of alternatives: 128 receivers, or 129 x 128 / 2 = 8,256 unordered pairs. (d) Ask what kind of event has no sender.",
+   "notes": "Both exercises are the book's own (Chapter 28, Exercises 2 and 5; Exercise 5 asks in part (d) for the kind of event data that suits the coordination model and which column of the e-mail log would have to be missing). Solution, Ex. 2: the hazard is exp(0.1241 + 0.0889 x 20) = exp(1.9021) = 6.70 e-mails a day, so the expected waiting time is 0.149 days, 3.58 hours, against exp(-0.1241) = 0.883 days = 21.2 hours for an employee who has written to none: the more someone has written, the sooner the next e-mail. In-degree 0 adds nothing. Solution, Ex. 5: the coefficients 1.86 and 0.27 and the log likelihoods -2.12e4 and -1.04e4 are given in the exercise; the z values and the error message below come from a run in Stata, not printed in the chapter. The coordination fit gives inertia 1.858 (z = 80.6) and same 0.266 (z = 10.8) with a log likelihood of -2.12e4; the directed choice model gave 3.27 and 0.58 and -1.04e4. (a) The coordination model multiplies two directional preferences and normalizes over unordered pairs, so an effect that is the same in both directions enters the product once per direction, and the coefficients are accordingly smaller, roughly half of the directed ones (0.27 against 0.58, 1.86 against 3.27). (b) recip is rejected with r(198): recip, outdeg, cycle, commonsender, commonreceiver and ego() are not available with choice_coordination; the model cannot ask whether people answer each other, because it has no direction. (c) With all coefficients at zero the log likelihoods are -2,738 ln(128) = -13,285 and -2,738 ln(8,256) = -24,693: the coordination model compares each event with about 64 times as many alternatives, so its log likelihood is more negative whatever it explains, and the two models answer different questions (which receiver given the sender, which pair); only likelihoods of models of the same question compare. (d) Events formed jointly with no sender, such as a treaty that two states ratify or a paper that two authors write; the email log would have to lack the sender and receiver columns, or those columns would have to be meaningless.",
+   "pkg": "nwdynam"
+  },
+  {
+   "type": "section",
+   "title": "Break",
+   "sub": "15 minutes",
+   "notes": "Fifteen minutes.",
+   "pkg": "nwrem"
+  },
+  {
+   "type": "section",
+   "title": "Comparing the two models",
+   "sub": "20 minutes, Chapters 27 and 28",
+   "num": "4",
+   "notes": "Same log, two ways to model it.",
+   "pkg": "nwrem"
+  },
+  {
+   "type": "table",
+   "title": "REM and DyNAM side by side",
+   "rows": [
+    [
+     "",
+     "nwrem",
+     "nwdynam"
+    ],
+    [
+     "R reference",
+     "relevent::rem.dyad()",
+     "goldfish::estimate()"
+    ],
+    [
+     "Question",
+     "which pair fires next",
+     "which actor acts, and whom they choose"
+    ],
+    [
+     "Steps",
+     "one: the pair among all pairs at risk",
+     "two: rate, then choice"
+    ],
+    [
+     "Time",
+     "order only; optionally waiting times",
+     "order, or exact times with an intercept"
+    ],
+    [
+     "Typical effects",
+     "nodsnd, nidrec, frpsndsnd, rsndsnd, covevent()",
+     "inertia, recip, indeg, outdeg, same()"
+    ],
+    [
+     "Intercept",
+     "none in the ordinal model",
+     "only in the rate sub-model"
+    ]
+   ],
+   "colW": [
+    2.5,
+    4.7,
+    4.7
+   ],
+   "size": 17,
+   "body": [
+    "Both are written from the papers and checked against the R packages."
+   ],
+   "notes": "Chapters 27 and 28 treat the two models in turn; this slide puts them side by side. Both are event-based models with the same input, the event network. They differ in how they split the problem: the REM treats the pair as the unit, the DyNAM splits the event into a sender step and a receiver step with different statistics. Both are fitted by maximum likelihood; nwrem also offers the likelihood with waiting times (the interval option) and posterior modes.\n\nFurther points for the talk:\nWritten from Butts (2008) and Stadtfeld and Block (2017); both are checked against the R packages.",
+   "pkg": "nwrem"
+  },
+  {
+   "type": "out",
+   "title": "The same log in both models",
+   "code": [
+    ". nwrem mail, nodsnd nidrec frpsndsnd",
+    "   nodsnd |   39.51321",
+    "   nidrec |   26.72635",
+    "frpsndsnd |   4.406264",
+    ". nwdynam mail, inertia recip indeg",
+    "  inertia |   2.036706",
+    "    recip |   1.883335",
+    "    indeg |    .019011"
+   ],
+   "body": [
+    "Both find that people write to those they wrote to before.",
+    "The sizes are not comparable, since the statistics differ and the choice model conditions on the sender."
+   ],
+   "notes": "Do not compare the coefficients across the two models as if they were the same quantity: frpsndsnd is a fraction between 0 and 1, the DyNAM inertia is defined as a statistic of the candidate, and the DyNAM choice model conditions on the sender who acts (the rate model carries that part). Compare signs, significance and the substantive reading. The log likelihoods -24,365 (REM with frpsndsnd) and -9,960 (choice only) are not comparable: they describe different decisions.\n\nFurther points for the talk:\nREM: the pair among all pairs\nDyNAM choice: the receiver among candidates\nBoth find the same story: people write to those they have written to before (positive, large, significant), and, in the DyNAM, to those who wrote to them. The sizes are not comparable: the statistics are defined differently, and the choice model conditions on the sender who acts.",
+   "pkg": "nwrem"
+  },
+  {
+   "type": "table",
+   "title": "Which model for which question",
+   "rows": [
+    [
+     "Question",
+     "Model"
+    ],
+    [
+     "Who is likely to write at all?",
+     "Rate sub-model of nwdynam"
+    ],
+    [
+     "Whom do they write to?",
+     "Choice sub-model of nwdynam, or nwrem with pair statistics"
+    ],
+    [
+     "Does recency or frequency matter?",
+     "nwrem with rsndsnd and frpsndsnd, compared by AIC"
+    ],
+    [
+     "How long until the next event?",
+     "Rate sub-model with an intercept"
+    ]
+   ],
+   "colW": [
+    5.0,
+    6.9
+   ],
+   "notes": "Exercise 6 of Chapter 28 (open) asks which of five models answers which question; this slide gives the pattern for it. If the question is about the order and timing of events by actors, use the rate; if about partners, use the choice or the REM; if about time itself, use the rate with the intercept. When the events are between undirected pairs, for example a meeting, use choice_coordination.\n\nFurther points for the talk:\nWho is likely to write at all?. The rate sub-model of nwdynam: sender statistics only.\nWhom do they write to?. The choice sub-model of nwdynam, or nwrem with pair statistics.\nDoes recency or frequency matter?. nwrem: rsndsnd and frpsndsnd, compared by AIC.\nHow long until the next event?. The rate sub-model with an intercept: it uses the waiting times.",
+   "pkg": "nwdynam"
+  },
+  {
+   "type": "section",
+   "title": "Postestimation",
+   "sub": "25 minutes, fit, outliers and change points",
+   "num": "5",
+   "notes": "What the model thinks of each event.",
+   "pkg": "nwdynam"
+  },
+  {
+   "type": "out",
+   "title": "Information criteria and event probabilities",
+   "code": [
+    ". quietly nwdynam mail, inertia recip indeg same(branch)",
+    ". estat ic",
+    "       Model |        N           ll       ll/N    df        AIC        BIC",
+    "        mail |     2738    -9906.868   -3.61829     4   19821.74    19845.4",
+    "",
+    ". estat eventprob, frame(evp)",
+    "  One row per event and candidate receiver: p = probability that the actor is",
+    "  the receiver; observed = the realised receiver.",
+    ". frame evp: summarize p",
+    "    Variable |        Obs        Mean    Std. dev.       Min        Max",
+    "           p |    350,464    .0078125    .0229392   .0004076   .5064527"
+   ],
+   "body": [
+    "estat eventprob gives the probability of each candidate at each event.",
+    "The mean is 1/128, one over the number of candidates. The largest is 0.51."
+   ],
+   "notes": "estat ic prints the log likelihood, the AIC and the BIC with the number of events as N for the DyNAM. estat eventprob writes one row for every event and candidate receiver, here 2,738 x 128 = 350,464, into a frame, as goldfish's returnEventProbabilities does. The mean must be 1/128 = 0.0078125 because the probabilities of the 128 candidates at an event sum to 1. Show only the summary: the frame is large.\n\nFurther points for the talk:\n1/128 — the mean probability: 128 candidates at every event, 350,464 rows\nestat eventprob gives the probability the model assigned to each candidate at each event. The highest, 0.51, is a candidate the model was very sure of.",
+   "pkg": "nwdynam"
+  },
+  {
+   "type": "out",
+   "title": "Outliers",
+   "code": [
+    ". estat outliers, method(top) parameter(5)",
+    "  | event        time   sender   receiver           ll |",
+    "  |  1460   7.5741782     E136       E148    -7.064623 |",
+    "  |  1737   10.443461      E45       E101   -7.2565401 |",
+    "  |  2031   11.477882     E152       E151   -7.4859484 |",
+    "  |  2220   12.411493     E136        E89   -7.2065584 |",
+    "  |  2631   13.484606     E152        E78   -7.7010642 |",
+    "",
+    ". estat outliers, window(50)",
+    "  24 events flagged with Hampel's rule (parameter 3)"
+   ],
+   "body": [
+    "ll is the log likelihood of one event, and the lowest values mark the events the model found least likely.",
+    "method(top) lists the lowest five, and the default Hampel rule flags 24 events."
+   ],
+   "notes": "estat outliers follows goldfish's examineOutliers: it ranks the events by their log likelihood under the model. The output on the slide follows the fit with same(branch) and lists events 1460, 1737, 2031, 2220 and 2631 (ll -7.1 to -7.7). After the fit without same(branch), as in the further practice, the five lowest are 1737, 2031, 2032, 2327 and 2631 (ll -7.0 to -7.5); the default Hampel rule with window(50) flags 24 events. What makes an event unlikely is a question for the data: look the sender and receiver up in the employee file. The 24 events flagged by the default rule cluster in the first days of the window (events 73 to 188, days 3.3 to 3.4, where there is little history) and from day 10.5 on.\n\nFurther points for the talk:\nll is the log likelihood of one event under the model. The lowest values, about -7, are the events that the model found least likely. Look the senders and receivers up in the employee file.\nmethod(top) flags the five lowest; the default Hampel rule flags the events that fall far below the local median.",
+   "pkg": "nwdynam"
+  },
+  {
+   "type": "out",
+   "title": "Change points",
+   "code": [
+    ". estat changepoints, window(20)",
+    "  Change points of the log likelihood of the events, pelt method,",
+    "  change in the mean, minimum segment length (window) 20",
+    "  | event        time   sender   receiver           ll |",
+    "  |   180    3.425231     E166       E128   -4.3738517 |",
+    "  |   694   5.3855438      E97        E17   -2.0240505 |",
+    "  |   797   5.4742818      E30        E73   -5.3070767 |",
+    "  |  1480   7.5972338     E156       E121   -1.9201027 |",
+    "  |  1517   7.6088538      E98        E45   -4.5015155 |",
+    "  |  2214   12.411181      E86       E118   -2.5669688 |",
+    "  ... 8 change points in all"
+   ],
+   "body": [
+    "A change point marks where events start to fit the model differently.",
+    "Eight are found between day 3.4 and day 12.5. Read them as prompts for questions, not as tests."
+   ],
+   "notes": "estat changepoints ports the methods of the R package changepoint that goldfish's examineChangepoints calls: pelt (the default), amoc (at most one change) and binseg (binary segmentation). The command applies them to the sequence of the events' log likelihoods; window() is the minimum segment length in events. The binseg run on the variance, estat changepoints, moment(variance) method(binseg) window(20), finds no regime change in this log. Interpret change points as a prompt for questions about the process, not as a test.\n\nFurther points for the talk:\nA change point ends a regime: the events after it fit the model differently. Eight regimes end between day 3.4 and day 12.5. Compare the dates with what you know about the company.\nMethods: pelt (default), amoc, binseg. With binseg on the variance, none was found.",
+   "pkg": "nwdynam"
+  },
+  {
+   "type": "exercise",
+   "title": "Further practice, no. 1",
+   "task": "Refit the choice model with inertia, recip and indeg, and list the five events with the lowest log likelihood: estat outliers, method(top) parameter(5). Look the senders up in the employee file. What do they have in common?",
+   "hint": "Sender E152 appears three times. Merge manufacturing_nodes and look at level, supervisor and division.",
+   "notes": "Try 1 is open: the top five events are 1737 (E45 to E101), 2031 (E152 to E151), 2032 (E152 to E55), 2327 (E136 to E153) and 2631 (E152 to E78); sender E152 has three of the five. Look up what the senders have in common in the employee file. Try 2: with window(20) the binseg run on the variance finds no regime change; the pelt run on the mean finds eight; a larger window gives fewer change points. Neither exercise needs more than a few seconds.",
+   "pkg": "nwdynam"
+  },
+  {
+   "type": "exercise",
+   "title": "Further practice, no. 2",
+   "task": "Run estat changepoints, window(20) method(binseg) moment(variance), then again with window(50) and method(pelt). How many regimes does each find?",
+   "hint": "A larger window means fewer and longer regimes. With binseg on the variance the shorter window found none.",
+   "notes": "Try 1 is open: the top five events are 1737 (E45 to E101), 2031 (E152 to E151), 2032 (E152 to E55), 2327 (E136 to E153) and 2631 (E152 to E78); sender E152 has three of the five. Look up what the senders have in common in the employee file. Try 2: with window(20) the binseg run on the variance finds no regime change; the pelt run on the mean finds eight; a larger window gives fewer change points. Neither exercise needs more than a few seconds.",
+   "pkg": "nwdynam"
+  },
+  {
+   "type": "section",
+   "title": "Limits, pitfalls and where to go",
+   "sub": "20 minutes, Chapters 27 to 29",
+   "num": "6",
+   "notes": "What to watch for, and what the session left out.",
+   "pkg": "nwrem"
+  },
+  {
+   "type": "text",
+   "title": "Coefficients and effects",
+   "body": [
+    "The REM has no intercept, and nodsnd and nidrec shift with the other effects.",
+    "indeg and outdeg describe the acting actor in the rate model and the candidate in the choice model.",
+    "Without an intercept the rate model uses only the order of events."
+   ],
+   "size": 22,
+   "notes": "These are the points where students get stuck in Chapters 27 and 28. Windows of a few days make the first events low in information; a log with very few events per actor gives wide intervals; effects that are linear functions of each other are flagged as not identified (the standard error is missing, zero or above 100). Both packages say what they refuse and why.\n\nFurther points for the talk:\nLooking for an intercept. The REM compares pairs at the same instant, so none can be estimated.\nQuoting nodsnd or nidrec alone. Both shift with the other effects in the model.\nindeg and outdeg. In the rate model they describe the acting actor, in the choice model the candidate.\nOrder or waiting times?. Without intercept the rate model uses the order only; the choice model never has an intercept.\nDeclaring the event network. nwdynam needs a directed event network; only choice_coordination needs an undirected one.\nSimultaneous events. Events with the same time are treated as simultaneous, as in goldfish (the note under the header).",
+   "pkg": "nwrem"
+  },
+  {
+   "type": "text",
+   "title": "Data and networks",
+   "body": [
+    "nwdynam needs a directed event network. Only choice_coordination needs an undirected one.",
+    "Events with the same time are treated as simultaneous, as in goldfish."
+   ],
+   "notes": "These are the points where students get stuck in Chapters 27 and 28. Windows of a few days make the first events low in information; a log with very few events per actor gives wide intervals; effects that are linear functions of each other are flagged as not identified (the standard error is missing, zero or above 100). Both packages say what they refuse and why.",
+   "pkg": "nwdynam"
+  },
+  {
+   "type": "out",
+   "title": "Error messages",
+   "code": [
+    ". capture noisily nwrem mail",
+    "nwrem requires at least one effect: nodsnd nidrec nidsnd nodrec ntdegsnd",
+    "ntdegrec frpsndsnd frrecsnd covsnd() covrec() covint() covevent() rsndsnd",
+    "rrecsnd otpsnd itpsnd ospsnd ispsnd fesnd ferec feint psabba psabby psabxa",
+    "psabxb psabxy psabay (see nwrem for what each computes).",
+    "invalid syntax",
+    ". display _rc",
+    "198",
+    "",
+    ". nwrandom 8, prob(.3) name(ordinary)",
+    ". capture noisily nwdynam ordinary",
+    "nwdynam requires a network declared via nwset's eventtime() option (an",
+    "event-type temporal network) - see nwset.",
+    "invalid syntax",
+    ". display _rc",
+    "198"
+   ],
+   "body": [
+    "A model needs at least one effect, and nwdynam needs an event network.",
+    "Both stop with return code 198 and say what is missing."
+   ],
+   "notes": "Both packages stop with return code 198 and a message that names what is missing: a model needs an effect, and an ordinary network (nwrandom) is not an event network. The list in the first message is the list of effects of nwrem (the message text is from a run in Stata and is not printed in the book). Self-loops are refused when the model is fitted (the network itself is accepted by nwset).",
+   "pkg": "nwrem"
+  },
+  {
+   "type": "table",
+   "title": "For R users",
+   "rows": [
+    [
+     "Task",
+     "nwcommands",
+     "R"
+    ],
+    [
+     "Declare an event log",
+     "nwset ..., eventtime()",
+     "defineNetwork() + linkEvents()"
+    ],
+    [
+     "Relational event model",
+     "nwrem",
+     "relevent::rem.dyad()"
+    ],
+    [
+     "Dynamic network actor model",
+     "nwdynam",
+     "goldfish::estimate()"
+    ],
+    [
+     "Information criteria",
+     "estat ic",
+     "AIC(), BIC()"
+    ],
+    [
+     "Event probabilities",
+     "estat eventprob",
+     "returnEventProbabilities()"
+    ],
+    [
+     "Outliers and change points",
+     "estat outliers, estat changepoints",
+     "examineOutliers(), examineChangepoints()"
+    ]
+   ],
+   "colW": [
+    3.6,
+    3.4,
+    4.9
+   ],
+   "size": 17,
+   "body": [
+    "Appendix C of the book and the manuals give the translations."
+   ],
+   "notes": "For participants who come from R: nwrem corresponds to the dyadic REM of the R package relevent (1.2-1) and nwdynam to the DyNAM of goldfish (1.6.12). The manuals at nwcommands.org/nwrem/manual and nwcommands.org/nwdynam/manual list every effect with its R name and the deliberate differences.\n\nFurther points for the talk:\nEquivalents as in Appendix C of the book; the manuals of nwrem and nwdynam give the full translation tables.",
+   "pkg": "nwdynam"
+  },
+  {
+   "type": "table",
+   "title": "Further tools",
+   "rows": [
+    [
+     "Tool",
+     "Use"
+    ],
+    [
+     "interval",
+     "nwrem: the likelihood that uses the waiting times"
+    ],
+    [
+     "riskset(), entry(), exit()",
+     "nwrem: restricted risk sets and actors that come and go"
+    ],
+    [
+     "netterms()",
+     "nwdynam: effects through other networks, windows and weights"
+    ],
+    [
+     "submodel(choice_coordination)",
+     "nwdynam: events between undirected pairs"
+    ],
+    [
+     "Triadic and participation effects",
+     "nwrem: otpsnd, itpsnd, psabba and others"
+    ],
+    [
+     "The manuals",
+     "nwcommands.org/nwrem/manual and /nwdynam/manual"
+    ],
+    [
+     "Chapter 29",
+     "A complete network analysis of the law firm"
+    ],
+    [
+     "Chapters 27 and 28",
+     "The relational event models and the DyNAM"
+    ]
+   ],
+   "colW": [
+    4.2,
+    7.7
+   ],
+   "size": 17,
+   "notes": "What the session left out. Chapters 27 and 28 are the full treatment; the manuals of nwrem and nwdynam are the reference and cover every effect and option. Planned for the packages: a dedicated plot of the event sequence. The tutorials on the nwrem and nwdynam pages of the website repeat the examples of this session with the first five days of the data.",
+   "pkg": "nwrem"
+  },
+  {
+   "type": "table",
+   "title": "To read after the session",
+   "rows": [
+    [
+     "Topic",
+     "Where"
+    ],
+    [
+     "Events",
+     "Chapters 27 and 28"
+    ],
+    [
+     "Synthesis",
+     "Chapter 29"
+    ],
+    [
+     "Manuals",
+     "nwcommands.org/nwrem/manual and nwcommands.org/nwdynam/manual"
+    ]
+   ],
+   "colW": [
+    2.6,
+    9.3
+   ],
+   "body": [
+    "Do-files and teaching material: nwcommands.org/book. You are free to use, adapt and share these slides."
+   ],
+   "notes": "Appendix C of the book lists every command with its R equivalent. Appendix E gives the mathematics of the models.",
+   "pkg": "nwrem",
+   "size": 18
+  }
+ ]
+}

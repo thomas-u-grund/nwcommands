@@ -1,0 +1,945 @@
+{
+ "title": "Network analysis in Stata, session 1",
+ "slides": [
+  {
+   "type": "title",
+   "title": "Network analysis in Stata",
+   "notes": "Welcome. This session shows how network analysis is done in Stata with nwcommands: networks as objects next to the data, measures as ordinary variables, and permutation-based tests. It assumes you know network analysis; it does not spend time on what a centrality measure is. Every command on these slides is printed in the book and runs as shown; the do-files of the book (nwcommands.org/book/dofiles) contain them chapter by chapter.",
+   "sub": "Session 1: the nwcommands core"
+  },
+  {
+   "type": "table",
+   "title": "Today",
+   "notes": "The session alternates a short demonstration with hands-on work on exercises from the book. Times are a guide; the hands-on parts can be shortened if a demonstration takes longer.",
+   "colW": [
+    1.6,
+    8.3,
+    2.0
+   ],
+   "size": 18,
+   "rows": [
+    [
+     "Start",
+     "Block",
+     "Minutes"
+    ],
+    [
+     "0:00",
+     "Networks next to the data",
+     "15"
+    ],
+    [
+     "0:15",
+     "Getting networks in and out",
+     "35"
+    ],
+    [
+     "0:50",
+     "Pictures and whole-network description",
+     "35"
+    ],
+    [
+     "1:25",
+     "Break",
+     "15"
+    ],
+    [
+     "1:40",
+     "Measures as variables, and regression",
+     "35"
+    ],
+    [
+     "2:15",
+     "Permutation tests, QAP and CUG",
+     "35"
+    ],
+    [
+     "2:50",
+     "Reproducible scripts, questions",
+     "10"
+    ]
+   ]
+  },
+  {
+   "type": "activity",
+   "title": "In class: same network?",
+   "notes": "In class activity, about 8 minutes: 5 minutes in pairs on the exercise page, 3 minutes for the discussion. Students open nwcommands.org/play/same-network/ on a laptop or a phone (the QR code on the slide leads there). No Stata is needed for this step.\n\nHow to run it: ask for the guesses before anyone starts (show of hands or a poll), let the pairs play, then ask who was surprised and why. Do not explain the idea first; the exercise names it after the reveal.\n\nQuestion of the exercise: Two drawings, two different “most central” people. Or are they?\nWhat students find out (from the exercise page): A drawing is not the network: layout changes what you see, not the ties.\n\nIf time is short, run it as a demonstration on the projector and take the guesses from the room. The last step of the page shows the same network in Stata, with the do-file same-network.do; use it as homework, or as a follow-up when Stata is open.",
+   "question": "Two drawings, two different “most central” people. Or are they?",
+   "body": [
+    "In pairs, 5 to 10 minutes, without Stata.",
+    "Write down your guess before you try the exercise."
+   ],
+   "qr": "tools/slide_template/img/session1_nwcommands_core/s3_1.png",
+   "url": "nwcommands.org/play/same-network/"
+  },
+  {
+   "type": "out",
+   "title": "Before we start",
+   "notes": "Ask participants to run the four lines before the session. The two installation commands are the ones in Getting started; running them again updates everything. which nwergm and which nwsaom confirm that the model packages are installed.",
+   "code": [
+    ". net install nwcommands, ///",
+    ">     from(https://nwcommands.org/net/) replace",
+    ". nwinstall, everything",
+    "",
+    ". nwwebuse florentine, nwclear",
+    ". nwplot flomarriage"
+   ],
+   "body": [
+    "The first two commands install the core and the model packages.",
+    "If the last one draws sixteen families, everything is in place.",
+    "You need Stata 17 or later and internet access."
+   ]
+  },
+  {
+   "type": "section",
+   "title": "Networks next to the data",
+   "notes": "The basic design. A network is declared once and kept as a named object beside the data set; the node attributes are ordinary variables, one row per node.",
+   "num": "1",
+   "sub": "Getting started and Chapter 4, about 15 minutes"
+  },
+  {
+   "type": "out",
+   "title": "One data set, several networks",
+   "notes": "nwwebuse lazega loads three networks among the same 71 lawyers and thirteen variables: the node label, an inclusion flag, eight attributes and numeric versions of three of them. The networks are not variables; nwset with no arguments lists them. describe, short shows the 13 variables. The rows are sorted by the node label as a string, so n10 follows n1.",
+   "code": [
+    ". nwwebuse lazega, nwclear",
+    ". list _nwnode office status age in 1/3, clean",
+    "",
+    "       _nwnode   office    status   age",
+    "  1.        n1   Boston   partner    64",
+    "  2.       n10   Boston   partner    53",
+    "  3.       n11   Boston   partner    50",
+    "",
+    ". nwset",
+    "(3 networks)",
+    "--------------------",
+    "      lazega_adv",
+    "      lazega_cow",
+    "      lazega_fr"
+   ],
+   "body": [
+    "The data hold 71 lawyers, one row each. Advice, co-work and friendship are stored next to them.",
+    "Commands find a network by its name and return node results as variables."
+   ]
+  },
+  {
+   "type": "pic",
+   "title": "A first network",
+   "notes": "nwclear in nwwebuse removes networks from earlier work: clear alone does not. The isolated family is the Pucci. Chapter 5 adds names, layouts and the options that change the picture.",
+   "pic": "tools/slide_template/img/session1_nwcommands_core/s7_1.png",
+   "ratio": 1.375,
+   "body": [
+    "Marriage ties among sixteen Florentine families of the fifteenth century.",
+    "One family has no marriage tie and sits alone.",
+    "The layout starts from random positions, so your picture may look different."
+   ],
+   "code": [
+    ". nwwebuse florentine, nwclear",
+    ". nwplot flomarriage"
+   ],
+   "alt": "A first network"
+  },
+  {
+   "type": "out",
+   "title": "Describing networks",
+   "notes": "Wildcards: lazega_* for all three networks, *_adv for advice. A command takes one network by its exact name, or a netlist. The output prints one block per network with name, directedness, valued, two-mode, nodes, arcs, density and mean outdegree.",
+   "code": [
+    ". nwwebuse lazega, nwclear",
+    ". nwsummarize lazega_*",
+    "--------------------------------------------------",
+    "   Network name:  lazega_adv",
+    "   Network id:  1",
+    "   Directed: true",
+    "   Valued: false",
+    "   Two-mode: false",
+    "   Nodes: 71",
+    "   Selfloop: false",
+    "   Arcs: 892",
+    "   Minimum value:  0",
+    "   Maximum value:  1",
+    "   Density:  .179",
+    "   Mean outdegree:  12.56",
+    "   Temporal: false"
+   ],
+   "body": [
+    "The wildcard runs nwsummarize over all three networks. The output for advice is shown here.",
+    "Co-work has 1,104 arcs (density .222) and friendship 575 (density .116)."
+   ]
+  },
+  {
+   "type": "section",
+   "title": "Getting networks in and out",
+   "notes": "Four ways to get a network in; two traps; several networks of the same actors; saving and reloading.",
+   "num": "2",
+   "sub": "Chapters 3 and 4, about 35 minutes"
+  },
+  {
+   "type": "out",
+   "title": "Ways to get a network in",
+   "notes": "The matrix is the four associates of Chapter 4 (Anna, Sophie, Gwen, Leh), with labs(Anna, Sophie, Gwen, Leh). nwimport infers directedness from the file; check the Directed line of nwsummarize against what you know about the relation. The data cannot tell nwset whether a row means i points to j or i and j are tied: that is typed once, as directed, and stored.",
+   "code": [
+    "* from a matrix",
+    ". nwset, mat((0,1,0,0\\0,0,1,0\\1,0,0,1\\0,0,0,0)) directed ///",
+    ">     labs(Anna, Sophie, Gwen, Leh)",
+    "",
+    "* from an edge list in the data",
+    ". nwset ego alter, edgelist directed",
+    ". nwfromedge id friend, name(friends)",
+    "",
+    "* from a file",
+    ". nwimport ///",
+    ">     \"https://nwcommands.org/examples/edgelist_example.txt\", ///",
+    ">     type(edgelist) name(tiny)",
+    "",
+    "* one of the example data sets",
+    ". nwwebuse lazega, nwclear"
+   ],
+   "body": [
+    "With a matrix every actor has a row, so isolates are kept.",
+    "nwimport reads Pajek, UCINET, GML and edge list files, among others.",
+    "You can also draw a network, as on the next slide."
+   ]
+  },
+  {
+   "type": "pic",
+   "title": "Drawing a network with nwdraw",
+   "notes": "nwdraw opens a window in which you draw a network with the mouse: click on empty space to add a person, drag from the small circle on one node to another to tie them. When you press Send to Stata, the drawing becomes a network in Stata, and the colours, shapes and positions become variables. The option directed starts with directed ties; the option attributes lets you show and change node variables in the window. What to look for afterwards: nwsummarize gives the number of nodes and ties you drew. The variables nwd_x and nwd_y keep your layout, so nwplot with the option nodexy draws the network exactly as you placed it.\n\nThe window shown was opened for a network named drawn, read from a saved drawing with nwdraw using. For a new drawing type nwdraw alone.",
+   "pic": "tools/slide_template/img/session1_nwcommands_core/nwdraw_window.png",
+   "ratio": 1.3225806451612903,
+   "body": [
+    "Click to add a person, and drag from one person to another to add a tie.",
+    "Send to Stata gives you the network. Colours, shapes and positions become variables.",
+    "Useful when the network is only on paper or in an interview."
+   ],
+   "code": [
+    ". nwdraw drawn"
+   ],
+   "alt": "The nwdraw window with a drawn network of nine people"
+  },
+  {
+   "type": "out",
+   "title": "From a survey export to a network",
+   "notes": "A name-generator survey exports one row per respondent and one column per nomination slot. reshape long turns them into one row per slot; dropping the empty slots, except the first slot of someone who named nobody, leaves an edge list. The step from nominations to ties is a decision: the union rule counts a claim the other person may not recognize, the intersection rule throws away a tie one side forgot. On the lawyers' friendship network the two rules give 501 and 74 ties.",
+   "code": [
+    ". nwclear",
+    ". clear",
+    ". input str6 id str6 friend1 str6 friend2 str6 friend3",
+    "  \"anna\"   \"sophie\" \"gwen\"   \"\"",
+    "  \"sophie\" \"anna\"   \"\"       \"\"",
+    "  \"gwen\"   \"anna\"   \"leh\"    \"fion\"",
+    "  \"leh\"    \"\"       \"\"       \"\"",
+    "  \"fion\"   \"gwen\"   \"sophie\" \"\"",
+    "  end",
+    " ",
+    ". reshape long friend, i(id) j(nomination)",
+    ". drop if missing(friend) & nomination > 1",
+    "(6 observations deleted)",
+    ". nwfromedge id friend, name(friends) undirected",
+    ". nwsummarize friends",
+    "   Nodes: 5",
+    "   Edges: 5",
+    "   Density:  .5"
+   ],
+   "body": [
+    "One row per respondent becomes one row per nomination, then one tie each.",
+    "The condition on nomination keeps Leh, who names nobody.",
+    "Keeping only ties that both people report would leave three ties instead of five."
+   ]
+  },
+  {
+   "type": "out",
+   "title": "Two things that go wrong",
+   "notes": "Both traps come from Chapter 4. In the Florentine marriage network the Pucci have no tie and would vanish from an edge list. In Chapter 2's eight-lawyer edge list, lawyers n37 and n55 were absent for the same reason.",
+   "code": [
+    "* Stata's clear does not remove networks",
+    ". nwclear",
+    ". nwwebuse lazega, nwclear"
+   ],
+   "body": [
+    "Networks stay in memory after clear, so start examples with nwclear.",
+    "An edge list drops people without ties. Add a row with a sender and an empty receiver to keep them."
+   ]
+  },
+  {
+   "type": "out",
+   "title": "Saving, subsets and symmetrizing",
+   "notes": "nwsave writes all networks and the data to one file; nwuse reads it back. nwsubset keeps the 48 Boston lawyers. nwsymmetrize (alias nwsym) turns a directed network into an undirected one: mode(max) is the OR rule, mode(min) the AND rule. Chapter 3 discusses which rule a relation calls for.",
+   "code": [
+    ". nwwebuse lazega, nwclear",
+    ". quietly nwdegree *_adv, generate(adv_out adv_in)",
+    " ",
+    ". nwsave mynets, replace",
+    ". nwuse mynets, nwclear",
+    " ",
+    ". nwsubset lazega_adv if office == \"Boston\", name(adv_boston)",
+    " ",
+    ". nwsymmetrize lazega_fr, mode(max) generate(fr_or)",
+    ". nwsymmetrize lazega_fr, mode(min) generate(fr_and)",
+    ". nwsummarize fr_or fr_and"
+   ],
+   "body": [
+    "nwsave writes the networks and the data to one file.",
+    "nwsubset keeps the Boston lawyers.",
+    "Friendship has 501 ties if either lawyer reports it, and 74 if both do."
+   ]
+  },
+  {
+   "type": "table",
+   "title": "For R users",
+   "notes": "Where igraph keeps vertex attributes inside the graph object, nwcommands keeps them as ordinary variables in the data set, so Stata's own commands work on them directly.",
+   "colW": [
+    2.9,
+    4.2,
+    4.8
+   ],
+   "size": 16,
+   "rows": [
+    [
+     "Task",
+     "nwcommands",
+     "R (igraph, sna)"
+    ],
+    [
+     "Declare a network",
+     "nwset, nwfromedge",
+     "graph_from_data_frame(), graph_from_adjacency_matrix()"
+    ],
+    [
+     "Import, save, load",
+     "nwimport, nwexport, nwsave, nwuse, nwwebuse",
+     "read_graph(), write_graph()"
+    ]
+   ],
+   "body": [
+    "Appendix C of the book lists the equivalents by task."
+   ]
+  },
+  {
+   "type": "activity",
+   "title": "In class: compared with what?",
+   "notes": "In class activity, about 8 minutes: 5 minutes in pairs on the exercise page, 3 minutes for the discussion. Students open nwcommands.org/play/compared-with-what/ on a laptop or a phone (the QR code on the slide leads there). No Stata is needed for this step.\n\nHow to run it: ask for the guesses before anyone starts (show of hands or a poll), let the pairs play, then ask who was surprised and why. Do not explain the idea first; the exercise names it after the reveal.\n\nQuestion of the exercise: Is this a lot of triangles? Compared with what?\nWhat students find out (from the exercise page): Conditional uniform graph tests: compare with random networks of the same size and density.\n\nIf time is short, run it as a demonstration on the projector and take the guesses from the room. The last step of the page shows the same network in Stata, with the do-file compared-with-what.do; use it as homework, or as a follow-up when Stata is open.",
+   "question": "Is this a lot of triangles? Compared with what?",
+   "body": [
+    "In pairs, 5 to 10 minutes, without Stata.",
+    "Write down your guess before you try the exercise."
+   ],
+   "qr": "tools/slide_template/img/session1_nwcommands_core/s15_1.png",
+   "url": "nwcommands.org/play/compared-with-what/"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 4, no. 1",
+   "notes": "Both exercises are from Chapter 4. Ex. 1 has a check by hand: 6 arcs, density 6/20 = 0.3. Ex. 3 practices wildcards and the save/reload cycle.",
+   "task": "Declare a new five-person network from an adjacency matrix with nwset, mat(): Anna names Sophie and Magalie, Sophie names Anna, Gwen names Leh, Leh names Gwen and Magalie, Magalie names no one. Name it mini5. Before running nwsummarize, work out the number of nodes, arcs and the density by hand. Which pairs are reciprocated?",
+   "hint": "Row i, column j holds a 1 for an arc from i to j; rows are separated by a backslash; labs() gives the names in row order; add directed. Density divides the arcs by n(n−1)."
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 4, no. 3",
+   "notes": "Both exercises are from Chapter 4. Ex. 1 has a check by hand: 6 arcs, density 6/20 = 0.3. Ex. 3 practices wildcards and the save/reload cycle.",
+   "task": "After nwwebuse lazega, nwclear: one nwsummarize with a wildcard for all three networks; one nwdegree with a suffix pattern for friendship only, generating fr_out and fr_in. Summarize them against the advice degrees. Then nwsave, nwclear, nwuse, and check with nwname lazega_fr and return list that r(directed) is still true.",
+   "hint": "lazega_* for all three, *_fr for friendship. nwsave lawyers, replace and nwuse lawyers, nwclear."
+  },
+  {
+   "type": "section",
+   "title": "Pictures and whole-network description",
+   "notes": "Draw a network with attributes; describe it with the dyad and triad census and mixing by attribute.",
+   "num": "3",
+   "sub": "Chapters 5 and 6, about 35 minutes"
+  },
+  {
+   "type": "pic",
+   "title": "Advice network by office",
+   "notes": "The layout is random at the start; set seed before nwplot to reproduce a picture. Colors follow the order of the categories; here Boston red, Hartford blue, Providence green.",
+   "pic": "tools/slide_template/img/session1_nwcommands_core/s18_1.png",
+   "ratio": 1.375,
+   "body": [
+    "Boston is in the middle and Hartford to one side. The four Providence lawyers are scattered.",
+    "The mixing table two slides on counts the ties within and between offices."
+   ],
+   "code": [
+    ". nwplot lazega_adv, color(office)"
+   ],
+   "alt": "Advice network by office"
+  },
+  {
+   "type": "pic",
+   "title": "The same network as a matrix",
+   "notes": "Rows are the lawyers who ask, columns the lawyers asked. The diagonal blocks are within-office advice.",
+   "pic": "tools/slide_template/img/session1_nwcommands_core/s19_1.png",
+   "ratio": 1.375,
+   "body": [
+    "The lawyers are sorted by office, so advice within an office shows as blocks on the diagonal.",
+    "This is hard to see in a picture with 892 arcs."
+   ],
+   "code": [
+    ". nwplotmatrix lazega_adv, group(office) ///",
+    ">     scheme(s1mono)"
+   ],
+   "alt": "The same network as a matrix"
+  },
+  {
+   "type": "out",
+   "title": "Dyads and triads",
+   "notes": "Reciprocity here is the share of tied pairs that are mutual: 192 / (192 + 508) = .274. The transitivity is the global clustering coefficient. Chapter 6 divides each transitivity by the density of its network to compare relations.",
+   "code": [
+    ". nwdyads lazega_adv",
+    "    Mutual |      Asym |      Null",
+    "-----------+-----------+-----------",
+    "       192 |       508 |      1785",
+    "    Reciprocity: .274",
+    ". nwtriads lazega_adv",
+    "    (triad census omitted)",
+    "     Transitivity: .329"
+   ],
+   "body": [
+    "192 of the 700 tied pairs are mutual, so reciprocity is .274.",
+    "Transitivity is .329 and the density .179.",
+    "Whether that is more than chance is tested later."
+   ]
+  },
+  {
+   "type": "out",
+   "title": "Who asks whom",
+   "notes": "Rows are senders. 674 of the 892 arcs stay within an office. The E-I index runs from -1 (all ties within) to +1 (all between). With offices of 48, 19 and 4 lawyers, random mixing would give about -0.05 (Chapter 6). Adding permutations(1000) tests the index against relabeled networks.",
+   "code": [
+    ". nwmixing lazega_adv, attribute(office)",
+    "",
+    "office_ego | office_alter",
+    "           |     Boston   Hartford Providence       Total",
+    "-----------+---------------------------------------------",
+    "Boston     |        539         71         16         626",
+    "Hartford   |         86        131          6         223",
+    "Providence |         30          9          4          43",
+    "-----------+---------------------------------------------",
+    "Total      |        655        211         26         892",
+    "",
+    "   E-I Index: -.511   p-value: .02"
+   ],
+   "body": [
+    "674 of the 892 arcs stay within an office.",
+    "Rows are senders. Group sizes alone would give an E-I index of about −.05."
+   ]
+  },
+  {
+   "type": "pic",
+   "title": "Keeping a picture the same",
+   "notes": "The interactive page writes a do-file of the edited positions; running it redraws the figure in Stata. For publication, keep the coordinates and draw with nodexy(). Chapter 30 treats reproducible figures.",
+   "pic": "tools/slide_template/img/session1_nwcommands_core/s22_1.png",
+   "ratio": 1.7374701670644392,
+   "body": [
+    "With interactive the network opens in the browser, where you can move nodes.",
+    "generate(x y) stores the positions, and nodexy(x y) draws with them again."
+   ],
+   "code": [
+    ". nwplot flomarriage, label(_nwnode) ///",
+    ">     generate(x y) interactive"
+   ],
+   "alt": "Keeping a picture the same",
+   "wide": true
+  },
+  {
+   "type": "table",
+   "title": "For R users",
+   "notes": "From Appendix C. igraph's assortativity_nominal() gives one coefficient; nwmixing prints the whole mixing table and the E-I index.",
+   "colW": [
+    3.4,
+    3.6,
+    4.9
+   ],
+   "size": 16,
+   "rows": [
+    [
+     "Task",
+     "nwcommands",
+     "R (igraph, sna)"
+    ],
+    [
+     "Plot a network",
+     "nwplot, nwplotmatrix",
+     "plot()"
+    ],
+    [
+     "Reciprocity, dyad census",
+     "nwdyads",
+     "reciprocity(), dyad_census()"
+    ],
+    [
+     "Triad census",
+     "nwtriads",
+     "triad_census()"
+    ],
+    [
+     "Assortativity, mixing",
+     "nwassortativity, nwmixing",
+     "assortativity_nominal(), assortativity_degree()"
+    ],
+    [
+     "Degree",
+     "nwdegree",
+     "degree()"
+    ]
+   ]
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 5, no. 3",
+   "notes": "Both exercises turn a visual impression into a number.",
+   "task": "After nwwebuse lazega, nwclear and set seed 42, redraw the advice network with status as color and practice as symbol: nwplot lazega_adv, color(status) symbol(practice). Do lawyers of the same practice end up in the same part of the picture? Where do the partners sit? Name the command that would put a number on each impression.",
+   "hint": "Look separately at the two symbols and the two colors. Chapter 6 counts ties within and between groups with nwmixing lazega_adv, attribute(variable)."
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 6, no. 3",
+   "notes": "Both exercises turn a visual impression into a number.",
+   "task": "Run nwdyads and nwtriads on the work network lazega_cow and put it beside advice and friendship: mutual, asymmetric, null, reciprocity, transitivity. Is work more or less reciprocal than advice, and more or less transitive? Divide each transitivity by its density: which relation is the most clustered?",
+   "hint": "r(transitivity) holds the value after nwtriads; the densities are 0.179, 0.222 and 0.116. The three dyad counts of each relation add up to 2,485."
+  },
+  {
+   "type": "section",
+   "title": "Break",
+   "notes": "Fifteen minutes.",
+   "sub": "15 minutes"
+  },
+  {
+   "type": "section",
+   "title": "Measures as variables, and regression",
+   "notes": "Node-level measures come back as variables, and Stata's own commands take it from there.",
+   "num": "4",
+   "sub": "Chapters 7, 8 and 11, about 35 minutes"
+  },
+  {
+   "type": "out",
+   "title": "Degree by status",
+   "notes": "From Chapter 8. The raw difference in being asked, 15.6 against 9.4, is the starting point of Exercise 6 of Chapter 8: are partners sought because they know more, or do they know more because they are sought?",
+   "code": [
+    ". nwdegree lazega_adv, generate(adv_out adv_in) silent ///",
+    ">     replace",
+    ". tabstat adv_in adv_out, by(partner) ///",
+    ">     statistics(mean sd n)",
+    "",
+    "  partner |    adv_in   adv_out",
+    "----------+--------------------",
+    "associate |  9.428571  7.885714",
+    "          |  4.347316   5.40028",
+    "          |        35        35",
+    "----------+--------------------",
+    "  partner |  15.61111  17.11111",
+    "          |  5.032908  8.130288",
+    "          |        36        36"
+   ],
+   "body": [
+    "On average partners are named as advisers by 15.6 colleagues, associates by 9.4.",
+    "Both degrees are now ordinary variables, so tabstat, ttest and regress work on them."
+   ]
+  },
+  {
+   "type": "table",
+   "title": "Measures and the variables they create",
+   "notes": "Means as printed for the advice network of 71 lawyers (Chapter 8). Closeness and betweenness are run with sym, which ignores the direction of the ties; without it they follow the direction. Burt's constraint counts both directions of a tie: partners .101, associates .137. The ego network of a lawyer here has on average 19.7 alters and a density of .315 among them.",
+   "colW": [
+    6.6,
+    3.3,
+    2.0
+   ],
+   "size": 16,
+   "rows": [
+    [
+     "Command",
+     "Variables",
+     "Mean"
+    ],
+    [
+     "nwcloseness lazega_adv, generate(clo far near) sym",
+     "clo, far, near",
+     ".576, 122.6, .0082"
+    ],
+    [
+     "nwbetween lazega_adv, generate(bet) sym",
+     "bet",
+     "26.3"
+    ],
+    [
+     "nwburt lazega_adv",
+     "_effsize, _efficiency, _constraint, _hierarchy",
+     "14.0, .696, .119, .057"
+    ],
+    [
+     "nwego lazega_adv, sizevar(egosize) densvar(egodens)",
+     "egosize, egodens",
+     "19.7, .315"
+    ],
+    [
+     "nwbrokerage lazega_adv, generate(brk) group(officenum)",
+     "brokerage roles per lawyer",
+     "8,448 two-paths"
+    ]
+   ],
+   "body": [
+    "The variables stay in the data, one value per lawyer."
+   ]
+  },
+  {
+   "type": "out",
+   "title": "Brokerage between offices",
+   "notes": "Coordinator: all three in one group. Gatekeeper and representative: the broker links its own group to another, on the receiving or sending side. Consultant: the broker is outside a group whose members it links. Liaison: all three in different groups. Chapter 8 warns that counts of two-paths grow with the number of two-paths a lawyer sits on, so a comparison of partners and associates should use shares as well as counts; a baseline that holds degrees fixed is the subject of Chapter 18.",
+   "code": [
+    ". nwbrokerage lazega_adv, ///",
+    ">     generate(brk) group(officenum)",
+    "----------------------------------------",
+    "  Network name: lazega_adv",
+    "  Two-paths classified: 8448",
+    "             Role  |    Total",
+    "-------------------+---------------",
+    "      coordinator  |    4620",
+    "       gatekeeper  |    1686",
+    "   representative  |    1505",
+    "       consultant  |     434",
+    "          liaison  |     203"
+   ],
+   "body": [
+    "Gould and Fernandez ask who sits between whom, by group.",
+    "Most two-paths stay inside one office. Partners sit on more of them, as their higher degrees would produce."
+   ]
+  },
+  {
+   "type": "text",
+   "title": "Choices to report",
+   "notes": "All three are from Chapters 7 and 8. By default closeness measures the distances a person's own requests have to travel (mean .503, range .359 to .680) and correlates .96 with out-degree: it is largely a function of how many colleagues a lawyer asks. With sym the direction is ignored (mean .576); symmetrized closeness correlates .89 with out-degree and .80 with in-degree, so it mixes the two sources. Whenever the question is about asking, receiving or both, the choice between the two versions is the choice of the question. Eigenvector centrality of a directed network scores a node by the nominations it receives; the option out uses the nominations it sends.",
+   "body": [
+    "Direction: nwcloseness, nwbetween and nwevcent follow the direction of the ties unless you add sym.",
+    "Unreachable pairs: closeness needs a distance for them, set with unconnected().",
+    "Rival explanations: a high in-degree can reflect tenure as much as status, so control for it.",
+    "In the advice network, directed closeness correlates .96 with out-degree. Symmetrized closeness correlates .89 with out-degree and .80 with in-degree."
+   ]
+  },
+  {
+   "type": "out",
+   "title": "Friends' smoking and later smoking",
+   "notes": "From Chapter 11. nwaltergen computes a node variable from the alters: here the share of a girl's first-wave friends who smoke. Exposure is measured before the outcome. With a 0/1 outcome, regress fits a linear probability model whose coefficients read as differences in probability: 47 percentage points between a girl all of whose friends smoked and one none of whose friends did. The 46 girls are those who named at least one friend. Chapter 25's co-evolution model tests selection and influence net of each other with three waves (Session 2); it does not remove the problem of unmeasured common causes.",
+   "code": [
+    ". nwwebuse glasgow, nwclear",
+    ". generate byte smoker1 = (smoke1 > 1)",
+    ". nwaltergen frsmoke = proportion(alter.smoker1==1), net(glasgow1)",
+    ". generate byte smoker2 = (smoke2 > 1)",
+    ". regress smoker2 frsmoke smoker1",
+    " ",
+    "     smoker2 | Coefficient  Std. err.      t    P>|t|",
+    "-------------+------------------------------------------",
+    "     frsmoke |   .4692686   .1913345     2.45   0.018",
+    "     smoker1 |   .4034904   .1457721     2.77   0.008",
+    "       _cons |   .1249105   .0759978     1.64   0.108",
+    " ",
+    "Number of obs = 46"
+   ],
+   "body": [
+    "Girls whose friends smoked were more likely to smoke a year later, given their own earlier smoking.",
+    "This does not show that the friends caused it. The girls chose their friends."
+   ]
+  },
+  {
+   "type": "table",
+   "title": "For R users",
+   "notes": "From Appendix C. Appendix C notes that nwburt equals igraph's constraint() with weights for valued and undirected networks; symmetrize a directed binary network first for the comparison.",
+   "colW": [
+    3.4,
+    3.6,
+    4.9
+   ],
+   "size": 16,
+   "rows": [
+    [
+     "Task",
+     "nwcommands",
+     "R (igraph, sna)"
+    ],
+    [
+     "Degree",
+     "nwdegree",
+     "degree()"
+    ],
+    [
+     "Closeness",
+     "nwcloseness",
+     "closeness()"
+    ],
+    [
+     "Betweenness",
+     "nwbetween",
+     "betweenness()"
+    ],
+    [
+     "Constraint",
+     "nwburt",
+     "constraint()"
+    ],
+    [
+     "Brokerage roles",
+     "nwbrokerage",
+     "sna::brokerage()"
+    ],
+    [
+     "Ego networks",
+     "nwego, nwaltergen",
+     "make_ego_graph()"
+    ]
+   ]
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 8, no. 4",
+   "notes": "Exercise 8.4 compares being sought with brokering across offices; 8.6 asks what one wave of data cannot show about why partners are sought; 11.4 repeats the exposure regression one wave later.",
+   "task": "Are the lawyers sought for advice also the ones who broker between offices? From nwdegree and nwbrokerage lazega_adv, generate(brk) group(officenum), take in-degree and the cross-office two-paths (all roles but coordinator). Report their Spearman correlation. Which lawyers rank more than 20 places higher on brokerage than on in-degree, and from which office?",
+   "hint": "Add brk_gatekeeper, brk_representative, brk_consultant and brk_liaison. Rank both with egen r_in = rank(-adv_in) and the same for the count, then list if r_brk - r_in < -20."
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 8, no. 6",
+   "notes": "Exercise 8.4 compares being sought with brokering across offices; 8.6 asks what one wave of data cannot show about why partners are sought; 11.4 repeats the exposure regression one wave later.",
+   "task": "Partners are sought more often than associates (15.6 against 9.4). One account says that partners are sought because they know more; a rival account says that they know more because they are sought. Write down which results of Chapter 8 fit each account, what the cross-sectional data cannot show, and a design (which data, collected when) that could separate the two.",
+   "hint": "Ask what each account says comes first in time, knowledge or being sought, and whether a single wave of data can show an order in time."
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 11, no. 4",
+   "notes": "Exercise 8.4 compares being sought with brokering across offices; 8.6 asks what one wave of data cannot show about why partners are sought; 11.4 repeats the exposure regression one wave later.",
+   "task": "Rerun the exposure regression one wave later: smoking at wave 3 on the share of smoking friends in glasgow2, holding wave-2 smoking fixed. Compare with 0.47 (s.e. 0.19, 46 girls).",
+   "hint": "nwaltergen frsm_w2 = proportion(alter.smoker2==1), net(glasgow2), then regress smoker3 frsm_w2 smoker2."
+  },
+  {
+   "type": "section",
+   "title": "Permutation tests, QAP and CUG",
+   "notes": "Ties are not independent, so the reference distribution comes from random or relabeled networks.",
+   "num": "5",
+   "sub": "Chapters 18, 19 and 20, about 35 minutes"
+  },
+  {
+   "type": "pic",
+   "title": "Clustering compared with random networks",
+   "notes": "stat() names the command that computes the statistic, rname() the result it leaves in r(). nwcug runs it on the observed network and on every draw. The observed network counts as one more draw of the null (plus-one correction), so with 1,000 draws no p-value can be smaller than 0.001. The observed value lies almost 37 null standard deviations above the null mean. A significant result shows more clustering than density gives, not that lawyers close triangles: office sorting and a few busy lawyers can raise transitivity too.",
+   "pic": "tools/slide_template/img/session1_nwcommands_core/s35_1.png",
+   "ratio": 1.6666666666666667,
+   "body": [
+    "The observed transitivity is .329. In 1,000 random networks of the same density the mean is .179.",
+    "No draw reaches .329, so p = 1/1001 upper tail, .002 two-sided."
+   ],
+   "code": [
+    ". nwcug lazega_adv, stat(nwclustering) rname(cluster_global) ///",
+    ">     reps(1000) seed(12345) condition(density) plot"
+   ],
+   "alt": "Clustering compared with random networks",
+   "wide": true
+  },
+  {
+   "type": "table",
+   "title": "What to hold fixed",
+   "notes": "All with reps(1000) seed(12345). Density conditioning fixes the number of nodes and ties; census conditioning fixes the counts of mutual, asymmetric and null dyads; degrees conditioning keeps every out- and in-degree, drawn by swapping tie ends. (0.272 - 0.179)/(0.329 - 0.179) = 0.62. Use density as the default; census when the question is what comes on top of the observed reciprocity; degrees to answer the rival of a few very busy actors.",
+   "colW": [
+    4.1,
+    3.9,
+    3.9
+   ],
+   "size": 18,
+   "rows": [
+    [
+     "Held fixed",
+     "Transitivity, null mean",
+     "Reciprocity, null mean"
+    ],
+    [
+     "condition(density)",
+     ".179",
+     ".099"
+    ],
+    [
+     "condition(census)",
+     ".179 (sd .005)",
+     ".274 (sd 0)"
+    ],
+    [
+     "condition(degrees)",
+     ".272",
+     ".136"
+    ],
+    [
+     "Observed",
+     ".329",
+     ".274"
+    ]
+   ],
+   "body": [
+    "Holding degrees fixed raises the chance level. The census fixes the mutual pairs, so it cannot test reciprocity."
+   ]
+  },
+  {
+   "type": "pic",
+   "title": "Correlation of two networks",
+   "notes": "This is the QAP test of a correlation (Chapter 19). The same logic tests the E-I index: nwmixing lazega_adv, attribute(office) permutations(1000) gives p = .002 for -.511.",
+   "pic": "tools/slide_template/img/session1_nwcommands_core/s37_1.png",
+   "ratio": 1.6666666666666667,
+   "body": [
+    "Advice and friendship correlate .418.",
+    "Relabeling the lawyers gives correlations between about −.03 and .03. Each network keeps its structure; only who is who is shuffled."
+   ],
+   "code": [
+    ". set seed 12345",
+    ". nwcorrelate lazega_adv lazega_fr, permutations(1000)",
+    " ",
+    " Correlation     P-value   [95% permutation interval]",
+    "   .41767433      0.0020      -.03147169   .03327747"
+   ],
+   "alt": "Correlation of two networks",
+   "wide": true
+  },
+  {
+   "type": "pic",
+   "title": "QAP regression",
+   "notes": "A logit over all 4,970 ordered pairs, with p-values from refitting on permuted networks. All four p-values are at the floor, 1/501 = .002: nwqap counts both tails by distance from the mean of the permutation distribution, so its floor is 1/(R+1). With correlated predictors, plain QAP p-values do not strictly test each effect net of the others: qapspp (double semi-partialling) is the recommended variant (Chapter 20).",
+   "pic": "tools/slide_template/img/session1_nwcommands_core/s38_1.png",
+   "ratio": 1.6666666666666667,
+   "body": [
+    "Advice is regressed on friendship and on sharing an office, a practice and a status.",
+    "Each coefficient is compared with its own permutation distribution. All four p-values are .002 with 500 permutations."
+   ],
+   "code": [
+    ". set seed 12345",
+    ". nwqap lazega_adv lazega_fr office practice status, ///",
+    ">     permutations(500) plot"
+   ],
+   "alt": "QAP regression",
+   "wide": true
+  },
+  {
+   "type": "text",
+   "title": "Reading permutation results",
+   "notes": "The plus-one correction follows Phipson and Smyth (2010). For QAP regression with correlated predictors, use qapspp. Chapter 21 explains why the z column of an ERGM can be read where a QAP table has none.",
+   "body": [
+    "A Monte Carlo p-value is never zero. With R draws the smallest two-sided p in nwcug is 2/(R+1), and in nwqap 1/(R+1).",
+    "Report it as p ≤ 2/1001 with 1,000 draws.",
+    "QAP tables have no z column, because the p-values come from refitting on permuted networks.",
+    "Say what the random networks hold fixed."
+   ]
+  },
+  {
+   "type": "table",
+   "title": "For R users",
+   "notes": "From Appendix C. nwcug accepts any command that leaves a number in r(), including programs of your own.",
+   "colW": [
+    3.9,
+    3.6,
+    4.4
+   ],
+   "size": 18,
+   "rows": [
+    [
+     "Task",
+     "nwcommands",
+     "R (sna)"
+    ],
+    [
+     "CUG test",
+     "nwcug",
+     "cug.test()"
+    ],
+    [
+     "Permutation, QAP correlation",
+     "nwpermute, nwcorrelate",
+     "qaptest()"
+    ],
+    [
+     "QAP regression",
+     "nwqap",
+     "netlm()"
+    ]
+   ]
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 19, no. 4",
+   "notes": "Each test takes seconds: nwcug with reps(1000) ran in about 10 seconds on a laptop, the QAP models a little longer. The observed 0.186 is well above a null mean near the density, 0.116.",
+   "task": "Test the correlation of advice with co-work: set seed 12345, then nwcorrelate lazega_adv lazega_cow, permutations(1000). Report the correlation, the 95% permutation interval and the p-value as an inequality. Larger or smaller than advice and friendship (0.418)?",
+   "hint": "When no relabeling reaches the observed value, write p ≤ 2/1001 and name the number of permutations."
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 20, no. 4",
+   "notes": "Each test takes seconds: nwcug with reps(1000) ran in about 10 seconds on a laptop, the QAP models a little longer. The observed 0.186 is well above a null mean near the density, 0.116.",
+   "task": "Fit the advice model without friendship: set seed 12345, then nwqap lazega_adv office practice status, permutations(500). In which direction do the three coefficients move, and why is that expected?",
+   "hint": "Ask how friends are spread over offices, practices and status groups, and what an attribute coefficient can pick up once friendship is out of the model."
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 18, no. 3",
+   "notes": "Each test takes seconds: nwcug with reps(1000) ran in about 10 seconds on a laptop, the QAP models a little longer. The observed 0.186 is well above a null mean near the density, 0.116.",
+   "task": "lazega_fr has density 0.116 and transitivity 0.186. What null mean do you expect under condition(density)? Run the test with reps(1000) seed(12345) plot and report the null mean and sd. Why could 0.186 alone not show closure?",
+   "hint": "With what probability are two neighbors of a node tied in a random graph of this density?"
+  },
+  {
+   "type": "section",
+   "title": "Reproducible scripts",
+   "notes": "Seeds, stored results, do-files.",
+   "num": "6",
+   "sub": "Chapter 30, about 10 minutes"
+  },
+  {
+   "type": "out",
+   "title": "Keep it in a do-file",
+   "notes": "Chapter 30 covers reproducible network research: seeds, stored results, saved coordinates, and archiving the software versions. The clicks in a dialog leave no record; the echoed command does.",
+   "code": [
+    ". set seed 42",
+    ". nwplot lazega_adv, color(office) generate(x y)",
+    " ",
+    ". nwdyads lazega_adv",
+    ". display r(reciprocity)",
+    ".27428571",
+    " ",
+    ". nwcug lazega_adv, stat(nwdyads) rname(reciprocity) ///",
+    ">     reps(1000) seed(12345) condition(density)"
+   ],
+   "body": [
+    "Set seeds before layouts and simulations.",
+    "Take numbers from r() and e() instead of retyping them.",
+    "A dialog such as db nwplot echoes its command. Copy that line into the do-file."
+   ]
+  },
+  {
+   "type": "table",
+   "title": "To read after the session",
+   "notes": "Session 2 builds on this: ERGMs with nwergm and SAOMs with nwsaom. Appendix C of the book lists every command with its R and Python equivalent.",
+   "colW": [
+    2.2,
+    9.7
+   ],
+   "size": 18,
+   "rows": [
+    [
+     "Block",
+     "In the book"
+    ],
+    [
+     "1 and 2",
+     "Getting started, Chapters 3 and 4"
+    ],
+    [
+     "3",
+     "Chapters 5 and 6"
+    ],
+    [
+     "4",
+     "Chapters 7, 8 and 11"
+    ],
+    [
+     "5",
+     "Chapters 18, 19 and 20"
+    ],
+    [
+     "6",
+     "Chapter 30"
+    ]
+   ],
+   "body": [
+    "Do-files and teaching material: nwcommands.org/book. You are free to use, adapt and share these slides."
+   ]
+  }
+ ]
+}

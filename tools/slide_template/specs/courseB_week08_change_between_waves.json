@@ -1,0 +1,1045 @@
+{
+ "title": "Change between waves",
+ "slides": [
+  {
+   "type": "title",
+   "title": "Change between waves",
+   "sub": "Course B, week 8: Chapter 14 and the start of Chapter 25",
+   "notes": "Week 8 of Course B (statistical models for networks). Weeks 1 to 7 treated one observed network: random graphs, null models, permutation tests and QAP, and the ERGM in three weeks. This week the same relation is observed more than once on the same actors, and the question changes from what the network looks like to how it changed. The week follows Chapter 14, Networks over time, and the first part of Chapter 25, Stochastic actor-oriented models: the ministep process, the objective function and the first look at the data. Week 9 continues with the same chapter: building up a model, convergence, goodness of fit and co-evolution. The deck holds the lecture (three blocks), a ten-minute break and the lab (two blocks) in one file; the agenda on the next slide shows the timing. The lecture builds from three snapshots of friendship among 50 girls in Glasgow (turnover, pictures, movie, formed ties) to the model that represents the unseen process: a rate that says how often an actor may change a tie, and an objective function that says which change the actor makes. In the lab students run the same commands, check their numbers against checkpoints on the slides and work four exercises of the two chapters (Ch. 14, Ex. 1 and 5; Ch. 25, Ex. 1 and 4). Every command on the slides is printed in the chapters and runs as shown; the do-files of the book (nwcommands.org/book/dofiles) contain them in order. Students need Stata with nwcommands 3.53.1 and nwsaom 1.12.2 installed (nwinstall, see Getting started) and internet access for nwwebuse, or the local copies of the data. Instructors are free to use, adapt and share the slides.\n\nChapter 14 and the first part of Chapter 25 of Network Analysis with Stata (Stata Press). One lecture and one lab, about 90 minutes each. Instructors are free to use, adapt and share these slides.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Today",
+   "rows": [
+    [
+     "Start",
+     "Block",
+     "Minutes"
+    ],
+    [
+     "0:00",
+     "A network seen twice",
+     "20"
+    ],
+    [
+     "0:20",
+     "How much changed, and where",
+     "35"
+    ],
+    [
+     "0:55",
+     "From two snapshots to the process",
+     "35"
+    ],
+    [
+     "1:30",
+     "Break",
+     "10"
+    ],
+    [
+     "1:40",
+     "Lab: turnover and pictures of change",
+     "45"
+    ],
+    [
+     "2:25",
+     "Lab: the first look at a panel model",
+     "45"
+    ]
+   ],
+   "colW": [
+    1.6,
+    8.3,
+    2.0
+   ],
+   "size": 18,
+   "notes": "Lecture 90 minutes (blocks 1 to 3), break 10 minutes, lab 90 minutes (blocks 4 and 5): about three hours with the break. Block 1 sets up the vocabulary (wave, panel, stable, formed, dissolved). Block 2 is Chapter 14 in full and is descriptive: turnover, who changed, pictures and a movie, formed ties against the pairs that could have formed them, and what no description can say. Block 3 turns to Chapter 25 and is mostly concept, with two short Stata demonstrations: the first model and nwsaom describe. The lab has three run-along slides with checkpoint numbers, so that every student has the same objects in memory before the exercises, and two hands-on slides: Ch. 14, Ex. 1 and 5 in block 4, Ch. 25, Ex. 1 and 4 in block 5. If the lecture runs long, shorten block 2: the timestamp slide and the movie slide can be told in two sentences each. Do not shorten the SAOM blocks, which the next week builds on. All fits of the week take seconds; no run needs a timeout.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "One observation and several waves",
+   "body": [
+    "A network observed once cannot show how ties are made and lost.",
+    "With two or more waves of the same actors we see how much persists and how much is new.",
+    "Did friends come to drink alike, or become friends because they drank alike? Only repeated observation can start to tell."
+   ],
+   "size": 22,
+   "notes": "Open with the question, before any command. Every chapter of the first seven weeks looked at one moment: the law firm, the friendships of the Lazega lawyers, the Florentine marriages. A single network is a photograph of something that moves. Two friends who name each other this year may hardly speak next year, and a newcomer may have taken the place of one of them. Ask the room what question a cross-section could never answer; the answer is in the third card: whether friends come to resemble each other because they influence each other or because similar people choose each other. That is Chapter 1's selection-and-influence question, and it needs data on the same actors at more than one time (the other design Chapter 1 named is an experiment). Say what the week does: the first half describes how much a network changed (Chapter 14), the second half starts the model that explains how it changed (Chapter 25). The explanation needs assumptions about who chooses whom and when, which description does not. About 5 minutes. Source: Chapter 14, Sections 'Research question' and 'A network as a snapshot of a process'; Chapter 25, Section 'Research question'.\n\nOn the earlier slide: A snapshot: A still photograph of something that moves. Ties are made and lost through choices, meetings and events, and none of that is visible in one picture. | Two or more waves: How much of the network persists, how much is new, how fast it is changing. The same relation observed on the same actors, again. | A directional question: Did friends come to drink alike because they were friends, or did they become friends because they drank alike? Only repeated observation can start to tell. | The question of the week: how much did the network change between observations, and what can two snapshots support?",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "A network seen twice",
+   "sub": "Chapter 14, about 20 minutes",
+   "num": "1",
+   "notes": "Block 1 of 5. The point of the block is the vocabulary that the rest of the week uses: a wave is one round of data collection, a panel is the same actors observed repeatedly, and between two waves every possible tie is stable, formed, dissolved or absent in both. Students should leave the block able to compute the Jaccard index and the persistence rate from the counts. About 20 minutes.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Waves, panels and intervals",
+   "rows": [
+    [
+     "Term",
+     "Meaning"
+    ],
+    [
+     "Wave",
+     "one round of data collection; on its own, a static network"
+    ],
+    [
+     "Panel",
+     "three or more waves on the same set of actors"
+    ],
+    [
+     "Interval",
+     "a longer interval shows more change"
+    ]
+   ],
+   "colW": [
+    2.5,
+    9.4
+   ],
+   "size": 18,
+   "body": [
+    "A friendship formed and ended within the year leaves no trace. Choose the interval to fit the relation, or collect timestamped ties."
+   ],
+   "notes": "A wave is one round of data collection. Nothing about a single wave is temporal; what makes the three Glasgow networks a panel is that they share the same node set, observed repeatedly. Everything between the waves is invisible. A friendship that formed in October and ended in March leaves no trace in a panel observed in September and June, and a longer interval shows more change other things equal. The remedy is a design decision: choose the interval to fit how fast the relation moves (a yearly interval that suits friendship nominations would be far too coarse for a call log), or collect timestamped ties (the last slide of block 2). Chapter 3 called this the temporal boundary and put it next to the spatial and relational ones. Ask: what would you pick for the advice network of a firm? About 5 minutes. Source: Chapter 14, Section 'Waves, not a single network'.\n\nOn the earlier slide: Wave: One round of data collection. On its own, a wave is a static network. | Panel: Three or more waves on the same set of actors: what makes the networks a panel is the shared node set. | Interval: A longer interval shows more change. A friendship formed and ended within the year leaves no trace. | Design, not computation: choose the interval to fit how fast the relation moves, or collect timestamped ties.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Ties between two waves",
+   "rows": [
+    [
+     "",
+     "present in wave 2",
+     "absent in wave 2"
+    ],
+    [
+     "present in wave 1",
+     "stable",
+     "dissolved"
+    ],
+    [
+     "absent in wave 1",
+     "formed",
+     "no tie in either wave"
+    ]
+   ],
+   "colW": [
+    3.9,
+    4.0,
+    4.0
+   ],
+   "size": 18,
+   "body": [
+    "Jaccard = stable / (stable + formed + dissolved). Persistence = stable / (stable + dissolved), the share of wave 1 ties still present."
+   ],
+   "notes": "The central classification of Chapter 14, and the basis of nwturnover. Take any ordered pair of actors. If the tie is present in both waves it is stable; absent in the first and present in the second it is formed; present, then absent, dissolved; absent in both it plays no part in the counts (but it is the comparison group later in the block). Two summaries accompany the counts. The Jaccard index is stable divided by the ties present in either wave: it is 1 when nothing changes and 0 when nothing persists. The persistence rate is stable divided by the ties of the first wave. The two have different denominators; Exercise 1 of Chapter 14 in the lab works with the persistence. Formed and dissolved describe changes between two recorded states, not events: a tie could form and dissolve, or dissolve and re-form, between the waves without ever showing up. This distinction returns in Week 11, when relational event models observe every event. Both indices depend on the interval between waves and on how the relation was measured. About 6 minutes. Source: Chapter 14, Section 'Measuring turnover between waves'.\n\nFormed and dissolved are differences between two recorded states, not counts of the events in between.\n\nOn the earlier slide: Jaccard     = stable / (stable + formed + dissolved) persistence = stable / (stable + dissolved) | Jaccard index: Stable ties over the ties present in either wave. 1 when nothing changes, 0 when nothing persists. | Persistence: The share of the first wave's ties still present in the second wave. A different denominator: the ties of wave 1. | Formed and dissolved are differences between two recorded states, not counts of the events in between.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "The Glasgow panel",
+   "code": [
+    ". nwwebuse glasgow, nwclear",
+    ". nwsummarize glasgow1",
+    "   Nodes: 50",
+    "   Arcs: 113",
+    "   Density: .0461",
+    "   Mean outdegree:  2.26"
+   ],
+   "body": [
+    "50 girls named their friends in three waves about a year apart.",
+    "smoke1 and sport1 are from wave 1; alcohol1 to alcohol3 from the three waves."
+   ],
+   "notes": "The data of the week: the friendship nominations of 50 girls in a Glasgow school year group, collected at three waves about a year apart; the networks are glasgow1, glasgow2 and glasgow3, and they are directed (a girl names her friends). The subset of 50 girls is the example data set of RSiena (s50), so students who later work in R will meet the same pupils. Attributes: smoke1 and sport1 at wave 1, alcohol1, alcohol2 and alcohol3 at the three waves (used from the next week). nwwebuse loads all of them; nwclear first removes anything left in memory. nwsummarize glasgow1 gives the first row of the numbers to remember: 113 ties at wave 1, density .0461. The tie counts of the three waves, 113, 116 and 122, look like a network at rest, which the next block shows to be wrong. About 4 minutes. Source: Chapter 14 (Section 'Waves, not a single network'); Chapter 25 (the describe listing prints 113 ties and density .0461 for wave 1).\n\nOn the earlier slide: 50 girls, three nomination lists: Directed friendship nominations at three waves about a year apart: glasgow1, glasgow2, glasgow3. | Attributes: smoke1 and sport1 at wave 1; alcohol1, alcohol2 and alcohol3 at the three waves. Week 9 uses the drinking.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Ties and density by wave",
+   "rows": [
+    [
+     "Wave",
+     "Ties",
+     "Density"
+    ],
+    [
+     "glasgow1",
+     "113",
+     ".0461"
+    ],
+    [
+     "glasgow2",
+     "116",
+     ".0473"
+    ],
+    [
+     "glasgow3",
+     "122",
+     ".0498"
+    ]
+   ],
+   "colW": [
+    4.1,
+    3.9,
+    3.9
+   ],
+   "size": 18,
+   "notes": "Goes with the previous slide; see the notes there.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "How much changed, and where",
+   "sub": "Chapter 14, about 35 minutes",
+   "num": "2",
+   "notes": "Block 2 of 5. Chapter 14 in full. The block is descriptive: every number comes from nwturnover or from the networks themselves, and the last two slides say where description ends and the models of the rest of the course begin. About 35 minutes.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Turnover from wave 1 to wave 2",
+   "code": [
+    ". nwturnover glasgow1 glasgow2, generate(_turnover)",
+    "----------------------------------------",
+    "  Networks: glasgow1 -> glasgow2",
+    "  Stable: 57  Formed: 59  Dissolved: 56",
+    "  Jaccard index: .331",
+    "  Persistence: .504"
+   ],
+   "body": [
+    "57 ties stayed, 59 formed and 56 dissolved, a Jaccard index of .33 and persistence of .50.",
+    "generate() is required. _turnover holds each girl's own Jaccard index."
+   ],
+   "notes": "Run it live. The command compares two waves and classifies every possible tie; generate(_turnover) is required and creates a variable that holds each girl's own Jaccard index (next slide but one). Stable 57, formed 59, dissolved 56. The Jaccard index is 57 / 172 = .331, where 172 = 57 + 59 + 56 are the ties present in either wave; persistence is 57 / 113 = .504, where 113 is the number of ties of wave 1 (57 stable plus 56 dissolved). Say what the numbers mean in words: about half of the first wave's ties are gone a year later, and about as many new ones have appeared. Ask students to say the same in one sentence before the next slide. About 5 minutes. Source: Chapter 14, Section 'Measuring turnover between waves', listing, output as printed.\n\nOn the earlier slide: Stable: present in both waves. Formed: absent, then present. Dissolved: present, then absent. | generate() is required: _turnover holds each girl's own Jaccard index, computed from her own ties alone.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Turnover from wave 2 to wave 3",
+   "code": [
+    ". nwturnover glasgow2 glasgow3, generate(_turnover) ///",
+    ">     replace",
+    "  Networks: glasgow2 -> glasgow3",
+    "  Stable: 66  Formed: 56  Dissolved: 50",
+    "  Jaccard index: .384",
+    "  Persistence: .569"
+   ],
+   "body": [
+    "The second year is somewhat more stable.",
+    "Tie counts change little (113, 116, 122), but about half of the ties of a wave are gone in the next."
+   ],
+   "notes": "The second interval, with replace because _turnover already exists: 66 stable, 56 formed, 50 dissolved, Jaccard .384, persistence .569. The year looks somewhat more stable, but two intervals from one cohort cannot show that the difference is more than chance. The card makes the more important point, which Exercise 1 of Chapter 14 asks students to compute: the waves have 113, 116 and 122 ties, so formed minus dissolved is only 3 (59 - 56) and 6 (56 - 50); the density hardly moves (.046, .047, .050), yet about half of the ties of one wave are not present in the next. Formation and dissolution roughly cancel. A density, a degree distribution or any other statistic computed wave by wave would call this a network at rest. Snijders (2010) treats the Jaccard index as the standard first diagnostic of whether panel data are suitable for an actor-oriented model: with too little change there is nothing to explain, with too much the assumption that the waves are snapshots of one continuously evolving process becomes doubtful. We return to the rule of thumb in block 3. About 5 minutes. Source: Chapter 14, listing and text after it.\n\nOn the earlier slide: The tie counts hide the turnover: 113, 116 and 122 ties: formed minus dissolved is only 3 and 6, and the density stays near .05. Yet about half of the ties of one wave are not present in the next. Formation and dissolution roughly cancel.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Both periods side by side",
+   "rows": [
+    [
+     "Waves",
+     "Stable",
+     "Formed",
+     "Dissolved",
+     "Jaccard",
+     "Persistence"
+    ],
+    [
+     "1 to 2",
+     "57",
+     "59",
+     "56",
+     "0.331",
+     "0.504"
+    ],
+    [
+     "2 to 3",
+     "66",
+     "56",
+     "50",
+     "0.384",
+     "0.569"
+    ]
+   ],
+   "colW": [
+    2.4,
+    1.8,
+    1.8,
+    2.0,
+    1.9,
+    2.0
+   ],
+   "size": 18,
+   "body": [
+    "Formation and dissolution roughly cancel, so the density stays near .05."
+   ],
+   "notes": "Goes with the previous slide; see the notes there.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Turnover for each girl",
+   "code": [
+    ". nwturnover glasgow1 glasgow2, generate(_turnover) replace",
+    ". summarize _turnover",
+    "   _turnover |         48    .3944444    .3421413          0          1",
+    ". count if _turnover == 0",
+    "  12",
+    ". count if _turnover == 1",
+    "  8",
+    ". count if missing(_turnover)",
+    "  2"
+   ],
+   "body": [
+    "12 girls kept none of their ties and 8 kept every one.",
+    "n13 and n20 have no ties in either wave, so their index is missing."
+   ],
+   "notes": "Turnover as a network total does not say whose ties changed: ten girls who replace all their friends and fifty girls who each replace one can produce the same counts. The variable _turnover is the individual-level view. Rerun the first interval so that _turnover holds waves 1 to 2 (the previous run overwrote it), then summarize: 48 girls have a value, with a mean of .394 and a standard deviation of .342. Two girls (n13 and n20) have no ties in either wave and so no Jaccard index; they are missing. Count: 12 girls have a Jaccard index of 0, meaning none of the ties they had in either wave persisted; 8 girls have 1, meaning every tie persisted. So the 57 stable ties are concentrated: the average girl keeps about 40 percent of her ties, but the distribution is wide, with substantial groups at both ends. Say that this is a description, not an explanation: it does not say why, and a girl with one tie in each wave is more likely to land on 0 or 1 than one with six. About 5 minutes. (summarize, count and a list of the two missing girls, whose degrees are 0 in both waves).\n\nTen girls who replace all friends and fifty who each replace one give the same counts. The girl-level index tells them apart.\n\nOn the earlier slide: Missing for two girls: n13 and n20 have no ties in either wave, so their own Jaccard index is undefined. | Same total, different change: Ten girls who replace all friends and fifty who each replace one give the same counts. The girl-level index tells them apart.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "Reading a Jaccard index of 0.33",
+   "body": [
+    "About a third of the friendship nominations present at either wave were present at both.",
+    "It does not show that two thirds were lost or that the data are unreliable. Some turnover is error, some change, and it is not the speed of change.",
+    "Indices from different questionnaires or different intervals are not comparable."
+   ],
+   "size": 22,
+   "notes": "The interpretation box of Chapter 14 and the box 'What can go wrong'. A Jaccard index of .33 says that about a third of all nominations present at either wave were present at both. It does not say that two thirds of the friendships were 'lost' or that the data are unreliable: some turnover is measurement error and some is real change, and the statistics cannot tell which. If a repeated measurement of the same wave exists, compare it; otherwise say in the write-up that the figure mixes the two. Nor is it the speed of the process: ties formed and dissolved within the interval are never seen. The three cards are the three mistakes of the box. Different name-generator ceilings or boundary rules between waves produce apparent turnover that is measurement (Chapter 3 warned about this). A Jaccard index after a month and one after two years are not comparable, yet the number looks the same on the page. A movie is not a substitute for the turnover statistics: a lively movie can make a stable network look volatile. Exercise 4 of Chapter 14 (not assigned this week) asks for two non-friendship sources of the same number. About 5 minutes. Source: Chapter 14, interpretation box and 'What can go wrong'.\n\nAn animation shows where change happened, not how much; a lively one makes a stable network look volatile.\n\nOn the earlier slide: It says About a third of all friendship nominations present at either wave were present at both. | It does not say That two thirds of the friendships were lost or that the data are unreliable. Some turnover is error and some is change, and the index cannot tell which. Nor is it the speed of change: ties formed and dissolved within the interval are never seen. | Different instruments: A different ceiling on the number of friends named produces turnover that is measurement. | Different intervals: An index after one month and one after two years are not comparable. | A movie instead of statistics: An animation shows where change happened, not how much; a lively one makes a stable network look volatile.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "pic",
+   "title": "Three waves with fixed positions",
+   "pic": "tools/slide_template/img/courseB_week08_change_between_waves/s13_1.png",
+   "ratio": 2.727272727272727,
+   "body": [
+    "The layout is computed once on the union of the waves.",
+    "Every difference between the panels is a real tie change (Figure 14.1)."
+   ],
+   "code": [
+    ". nwgen glasgowall = (glasgow1 + glasgow2 + glasgow3) > 0",
+    ". nwplot glasgowall, generate(x y)",
+    ". nwplot glasgow1, nodexy(x y) title(\"wave 1\") name(g1, replace)"
+   ],
+   "alt": "Three waves with fixed positions",
+   "wide": true,
+   "notes": "Chapter 14, Figure 14.1. The layout is computed once, on the union of the three waves (a tie present in any wave; nwgen builds it with a comparison, and the 50 girls have 214 ties in the union), so that every girl is placed near all the friends she has at some point and no wave is favored. nwplot with generate(x y) stores the coordinates as variables; each wave is then drawn with nodexy(x y), and graph combine puts them side by side. If each wave were laid out separately, the apparent motion of nodes would come from the layout algorithm and not from the data (Chapter 5 made the point for any comparison of two static plots). Read the figure with the students: what is stable, which areas gain ties, which lose. Then say what the figure cannot do: it shows where change happened and builds intuition, but it does not say how much; the turnover statistics do. The commands are in the run-along of the lab. About 5 minutes. Source: Chapter 14, Section 'Animating change', listing and Figure 14.1 (figure copied from the book's figure; the same image as in the Course C Day 5 panel deck)",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "A movie of the three waves",
+   "code": [
+    ". nwmovie glasgow1 glasgow2 glasgow3, ///",
+    ">     fname(glasgow_movie) noopen",
+    "Resolving network glasgow1 (1/3)...",
+    "...",
+    "Wrote glasgow_movie.html",
+    "",
+    ". nwmovie glasgow1 glasgow2 glasgow3, duration(2000) ///",
+    ">     fixedlayout export(glasgow.mp4) replace",
+    "Wrote glasgow.mp4"
+   ],
+   "body": [
+    "The page plays the waves in turn; fixedlayout keeps the first wave's positions.",
+    "export() writes .mp4, .webm or .gif. Use the movie to see where change happens and the statistics for how much."
+   ],
+   "notes": "nwmovie writes a single web page that plays the waves one after another: with noopen the file is written without being opened, fname() names it (glasgow_movie.html). By default each wave gets its own layout, started from the positions of the wave before, so that the nodes drift as the network changes; fixedlayout keeps the layout of the first wave for all waves. For a talk or a web page, export() writes the video or an animated GIF (the extension decides: .mp4, .webm or .gif) and duration() sets the milliseconds for each change from one wave to the next; the export opens a viewer window, encodes the movie and closes again, so do not run it live in a room on a slow machine. The movie is a measurement tool as much as an illustration (Moody, McFarland and Bender-deMoll 2005), but like any node-link picture it is not a substitute for the turnover statistics. The 'interactive' page of the book (nwcommands.org/book/interactive) has the Glasgow movie. Show it if the room has a browser. About 4 minutes. Source: Chapter 14, Section 'Animating change', the two nwmovie listings; output as printed.\n\nduration() sets the milliseconds per change.\n\nOn the earlier slide: One page, three waves: The page plays the waves in turn. By default the layout drifts; fixedlayout keeps the first wave's positions. | Intuition, not measurement: Use it to see where the changes are. Report the turnover statistics for how much. | export() writes .mp4, .webm or .gif; duration() sets the milliseconds per change.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Which ties form",
+   "code": [
+    ". nwturnover glasgow1 glasgow2, generate(_turnover) ///",
+    ">     replace formation",
+    "  Formed ties, compared with all pairs without a tie in glasgow1:",
+    "                             Formed    No tie",
+    "    Pairs                        59      2337",
+    "    Return a tie              0.186     0.015",
+    "    Close a two-path          0.153     0.053"
+   ],
+   "body": [
+    "A formed tie can return a tie received, or close a two-path.",
+    "Both are far more common among formed ties than among all pairs without a tie."
+   ],
+   "notes": "Before any model, the formed ties already show whether the usual mechanisms are plausible. The two standard candidates are reciprocity (a girl names a friend who named her in wave 1) and closure of a two-path (she names a friend of a friend). The descriptive precursor of each is a share. The option formation of nwturnover computes both, and the comparison group is all pairs without a tie in the first wave, because every formed tie came from that set: 2,337 pairs in the first interval, 2,334 in the second. First interval: of 59 formed ties, 18.6 percent (11) returned a tie, against 1.5 percent of all pairs without a tie, and 15.3 percent (9) closed a two-path, against 5.3 percent. Second interval: 26.8 percent (15 of 56) and 44.6 percent (25 of 56), against 2.0 and 5.7 percent. The new ties are many times more likely than a random pair without a tie to reciprocate or to close a two-path, and the pattern holds in both intervals, although the closure share differs a great deal between them. Exercise 5 of Chapter 14 asks students to turn these into ratios; leave that to the lab. About 6 minutes. Source: Chapter 14, Section 'What a model of change has to explain', listings; the counts 11, 9, 15 and 25 are printed in the text after the listings.\n\nOn the earlier slide: Two mechanisms, descriptively: A formed tie from i to j returns a tie if j had named i in the first wave, and closes a two-path if i had named someone who named j. The comparison group is every pair without a tie in the first wave: 2,337 and 2,334 pairs. In the first interval, 11 of 59 formed ties returned a tie and 9 closed a two-path. | Second output: 56 formed ties among 2,334 pairs (waves 2 to 3).",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Formed ties compared with pairs without a tie",
+   "rows": [
+    [
+     "Share of",
+     "1 to 2 formed",
+     "no tie",
+     "2 to 3 formed",
+     "no tie"
+    ],
+    [
+     "Return a tie",
+     "0.186",
+     "0.015",
+     "0.268",
+     "0.020"
+    ],
+    [
+     "Close a two-path",
+     "0.153",
+     "0.053",
+     "0.446",
+     "0.057"
+    ]
+   ],
+   "colW": [
+    3.5,
+    2.3,
+    1.9,
+    2.3,
+    1.9
+   ],
+   "size": 18,
+   "body": [
+    "In the first interval 11 of 59 formed ties returned a tie and 9 closed a two-path. There are 56 formed ties among 2,334 pairs in the second."
+   ],
+   "notes": "Goes with the previous slide; see the notes there.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "The data structure decides the model",
+   "rows": [
+    [
+     "Data",
+     "Model",
+     "Chapter"
+    ],
+    [
+     "A few waves of the same actors",
+     "SAOM",
+     "25, 26"
+    ],
+    [
+     "Timestamped events",
+     "relational event model",
+     "27"
+    ],
+    [
+     "Events that actors initiate",
+     "dynamic network actor model",
+     "28"
+    ],
+    [
+     "One observation",
+     "ERGM",
+     "21"
+    ]
+   ],
+   "colW": [
+    4.6,
+    5.0,
+    2.3
+   ],
+   "size": 18,
+   "body": [
+    "The shares above are descriptions. They do not show that reciprocity or transitivity drives new friendships."
+   ],
+   "notes": "The closing paragraphs of the section. The shares do not say that reciprocity or transitivity drives the formation of friendships. Girls who sit in the same class are more likely to nominate each other and to share friends, so a reciprocated or closed tie may reflect a common context. The two shares overlap, since a tie can do both. They are computed from ties that existed at one moment, while a tie may have followed other new ties inside the interval, which a panel does not record. With 59 and 56 formed ties in one cohort the difference between the two intervals may also be chance. What a model adds: separating the tendencies from one another, holding attributes and the other tendencies fixed, and attaching a rate to the opportunities. The right-hand table is the chapter's map of data structures to models (the book's table in Section 'What a model of change has to explain'): the panel of a few waves points to the SAOM of Chapter 25, timestamped events to the models of Week 11 (Chapters 27 and 28), and a single observation to the ERGM of Weeks 5 to 7. The reciprocity and transitivity effects of the SAOM are the formal versions of the two shares computed here. About 5 minutes. Source: Chapter 14, Section 'What a model of change has to explain' and the table after the formation listing.\n\nOn the earlier slide: It says New ties are many times likelier than a random pair without a tie to return a tie or to close a two-path, in both intervals. | It does not say That reciprocity or transitivity drives friendship formation. Girls in one class nominate each other and share friends, the two shares overlap, and 59 and 56 ties in one cohort leave room for chance. | The data structure decides the model: This week and next: the first row.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Timestamped ties and nwattime",
+   "code": [
+    ". clear",
+    ". input str8 ego str8 alter wave",
+    "  1. Anna Sophie 1",
+    "  2. Sophie Gwen 1",
+    "  3. Gwen Anna 1",
+    "  4. Gwen Leh 2",
+    "  5. Anna Leh 2",
+    "  6. Leh Sophie 3",
+    "  7. end",
+    ". nwset ego alter, edgelist undirected time(wave) name(evolving)",
+    ". nwsummarize evolving",
+    "   Edges: 6",
+    "   Temporal: true",
+    "      Temporal type: snapshot",
+    ". nwattime evolving, at(1) name(snap1)",
+    "  Static graph view: snap1   At: 1   Ties: 3",
+    ". nwattime evolving, at(2) name(snap2)",
+    "  Static graph view: snap2   At: 2   Ties: 2"
+   ],
+   "body": [
+    "at(t) returns the ties of exactly that wave and carries none forward.",
+    "Say what a timestamp means: first appearance, an event or an interval of activity."
+   ],
+   "notes": "Glasgow's three waves are separate, named networks. When individual ties carry their own timestamp, as in a call log, the time() option of nwset declares this directly and nwattime extracts an ordinary static network active at a chosen point. The constructed example: six ties among four people, each tagged with the wave in which it was observed, declared as one temporal network. nwsummarize reports Edges: 6, Temporal: true, Temporal type: snapshot. Slicing at wave 1 returns the three ties of that wave, at wave 2 the two ties of wave 2. The slices are ordinary networks on the same four nodes and work with any command of the book. What a timestamp means matters: it can record when a tie first appeared, when an interaction event occurred, or the interval in which a relationship was active, and a network of events up to t differs from a network of relationships active at t. Here the type is snapshot: at(t) returns the ties tagged with exactly that wave and does not accumulate earlier ones. State in the data description which meaning the timestamps have. Exercise 2 of Chapter 14 (not assigned this week) extends the example. Task for the room: why is the temporal network's edge count (6) not the sum of the slices? Answer: it is, here (3 + 2 + 1), but only because no pair is listed at two waves; with a pair at two waves it would not be. About 4 minutes. Source: Chapter 14, Section 'Slicing a genuinely timestamped network', listing; slice at wave 3 (1 tie) \n\nThe input has the six ties of the chapter: Anna-Sophie, Sophie-Gwen, Gwen-Anna at wave 1, Gwen-Leh and Anna-Leh at wave 2, Leh-Sophie at wave 3.\n\nOn the earlier slide: Snapshot type: at(t) returns the ties tagged with exactly that wave. It does not accumulate earlier ties or carry a tie forward. | Say what a timestamp means: First appearance, an event, or an interval of activity: a reader cannot recover it from the numbers. | Input: the six ties of the chapter, Anna-Sophie, Sophie-Gwen, Gwen-Anna at wave 1, Gwen-Leh and Anna-Leh at wave 2, Leh-Sophie at wave 3.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "From two snapshots to the process",
+   "sub": "Chapter 25, about 35 minutes",
+   "num": "3",
+   "notes": "Block 3 of 5. The first half of Chapter 25. The block is mostly concept, with two Stata demonstrations at the end. The aim: students can say what a ministep is, what the rate counts and what an objective function coefficient says, why the SAOM is not an ERGM for several waves, and how to look at the amount of change before fitting anything. Convergence, building up a model, goodness of fit and the co-evolution model are Week 9. About 35 minutes.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "text",
+   "title": "A panel records only the net result",
+   "body": [
+    "A friendship formed in October and ended in March leaves no trace in waves observed in September and June.",
+    "Changes within an interval can depend on each other. A QAP regression of wave 2 on wave 1 cannot show that.",
+    "The model therefore describes the process between the waves."
+   ],
+   "size": 22,
+   "notes": "The first section of Chapter 25. Between two waves the network evolved continuously: ties were formed and dissolved one at a time, each change altered the situation in which the next took place, and some changes undid earlier ones. The panel records only the net result, and many sequences could have produced the same pair of networks. The unseen sequence matters because the changes depend on each other: whether a pupil befriends a classmate may depend on whether the two already share a friend, and that shared friendship may itself be the result of an earlier, unobserved change between the same two waves. A model that treats the second wave as an outcome predicted from the first, as the QAP regression of Week 4 does, compresses the sequence into a single step and cannot represent how one change creates the conditions for the next. The amount of change carries information too: two waves that differ in many ties imply many intermediate steps. The remedy: model the process that connects the waves and treat the waves as observations of that process at a few moments. What the model then estimates is how strongly, under its assumptions, actors' choices favor reciprocity, closure or similar partners. About 5 minutes. Source: Chapter 25, Section 'What a panel of networks does not show'.\n\nOn the earlier slide: Many paths, one result: A friendship that formed in October and ended in March leaves no trace in a panel observed in September and June. | Changes are linked: Whether a pupil befriends a classmate may depend on a shared friend that was itself formed earlier in the same interval. | Not wave 2 given wave 1: A QAP regression of wave 2 on wave 1 compresses the sequence into one step and cannot show how one change creates the conditions for the next. | The remedy: model the process between the waves, and treat each wave as an observation of it.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "out",
+   "title": "How much change there is to explain",
+   "code": [
+    ". nwsaom describe, waves(glasgow1 glasgow2 glasgow3)",
+    "        Wave |       Ties     Density   Avg. degree",
+    "           1 |        113      0.0461         2.260",
+    "           2 |        116      0.0473         2.320",
+    "           3 |        122      0.0498         2.440",
+    " ",
+    "      Period |    Kept   Created  Dissolved   Jaccard   Hamming",
+    "        1->2 |      57        59         56     0.331       115",
+    "        2->3 |      66        56         50     0.384       106"
+   ],
+   "body": [
+    "A Jaccard index of at least about 0.3 is a rule of thumb; below it estimation tends to be unstable.",
+    "Both Glasgow periods are on the low but acceptable side."
+   ],
+   "notes": "nwsaom describe prints the numbers RSiena prints at the start of every estimation. The first block: ties and density per wave (113, 116, 122; .046, .047, .050), which could suggest a network at rest. The second block shows otherwise: kept 57, created 59, dissolved 56 in the first period, and 66, 56 and 50 in the second. The Jaccard index (.331 and .384) is the number of ties present in both waves over those present in either. A rule of thumb from the SAOM literature: at least about 0.3. Below that few ties are stable, the data carry little information about the change process and estimation tends to be unstable; at the other extreme, if nearly all ties are stable there is little to explain. Glasgow's two periods are on the lower but acceptable side. The Hamming distance counts the tie variables that differ between the two waves, that is, ties created plus ties dissolved (59 + 56 = 115 and 56 + 50 = 106). waves() takes a netlist, so glasgow* or glasgow1-glasgow3 would also work; naming the waves is clearest. The book's listing adds behavior(alcohol1 alcohol2 alcohol3) (mean drinking 2.88, 3.10 and 3.36, with 16 and 18 pupils raising their level), which Week 9 uses; the lab prints the two network blocks only. This is the SAOM's version of the Jaccard diagnostic of block 2. About 6 minutes. Source: Chapter 25, Section 'Looking at the data first', listing, output as printed.\n\nHamming distance is ties created plus ties dissolved: 59 + 56 = 115 and 56 + 50 = 106.\n\nOn the earlier slide: Rule of thumb: A Jaccard index of at least about 0.3. Below that, estimation tends to be unstable. | Hamming distance: Ties created plus ties dissolved: 59 + 56 = 115 and 56 + 50 = 106. | Glasgow's two periods are on the lower, but acceptable, side. Too little change leaves nothing to explain; too much makes one continuous process doubtful.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "table",
+   "title": "The four assumptions of an SAOM",
+   "rows": [
+    [
+     "Assumption",
+     "Meaning"
+    ],
+    [
+     "Small steps in continuous time",
+     "at any moment at most one tie changes"
+    ],
+    [
+     "Markov",
+     "the next step depends only on the current network and attributes"
+    ],
+    [
+     "Actors control outgoing ties",
+     "each step is one actor's choice: add, drop or keep"
+    ],
+    [
+     "Myopic choice",
+     "the actor compares its options and does not plan ahead"
+    ]
+   ],
+   "colW": [
+    4.4,
+    7.5
+   ],
+   "size": 18,
+   "notes": "Holland (1977) proposed treating a network as a continuous-time Markov chain; Snijders (1996, 2001) turned this into an estimable model for panel data. The four assumptions. Small steps: at any moment at most one tie changes; a larger difference between waves is the accumulation of many such steps, called ministeps. Markov: the probability of the next ministep depends on the current network and the actors' current attributes, not on how the network got there. Actors control their outgoing ties: each ministep is a choice by one actor about one of its own ties (create, dissolve, or leave everything as it is). Myopic choice: the actor compares the networks its options would produce, with an objective function, without planning ahead. Say where each one bites: two pupils who become friends on the same afternoon are modeled as one choosing first and the other answering, so reciprocity appears as a sequence and never as a joint decision; the Markov assumption means that a quarrel two months ago matters only through the ties that exist today; control over outgoing ties means that the receiver of a nomination has no say, although a friendship needs two. When the history or the other's consent matters for your question, build it in through covariates and effects, or say in the write-up that the model treats it as absent. About 6 minutes. Source: Chapter 25, Section 'Modeling the unobserved process'.\n\nOn the earlier slide: Small steps in continuous time: At any moment at most one tie changes; a larger difference between waves is the accumulation of many ministeps. | Markov: The next ministep depends on the current network and attributes, not on how the network got there. | Actors control outgoing ties: Each ministep is a choice by one actor about one of its own ties: create one, dissolve one, or leave everything as it is. | Myopic choice: An actor compares the networks its options would produce, with an objective function, and does not plan ahead.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "pic",
+   "title": "The rate: chances to change a tie",
+   "pic": "tools/slide_template/img/courseB_week08_change_between_waves/clock.png",
+   "ratio": 2.0259740259740258,
+   "body": [
+    "The rate is the expected number of chances per actor between two waves. It says how often, not what.",
+    "A chance may lead to a new tie, a dropped tie or no change. The panel does not show them."
+   ],
+   "code": null,
+   "alt": "Schematic of tick times for four actors between wave 1 and wave 2",
+   "wide": true,
+   "notes": "The ministep process. Think of every actor as carrying a clock that ticks at random moments (a Poisson clock: the time to the next tick cannot be predicted, but the average number of ticks per unit of time is fixed). The clock ticks at rate rho in each observation period; in the simplest case, which this week uses, the rate is the same for all actors. Whichever clock ticks first determines who gets the next ministep: an opportunity to change exactly one outgoing tie. At an opportunity the actor may create a tie, dissolve one, or leave everything as it is, so a tick does not always change something. The figure is a schematic with invented tick times: it shows four actors between wave 1 and wave 2, with about five opportunities each, some used and some not. Point out what only the model sees: the order and number of the ticks. The panel shows wave 1 and wave 2 and nothing in between. The rate is estimated from how much change the two waves needed to explain; a larger rate means more opportunities to act, not that any single action was more consequential. The relational event models of Week 11 and the rate sub-model of the dynamic network actor model use the same competing clocks. Count of changed ties is a lower bound on the changes that took place: a tie formed and dissolved within the interval does not count. About 6 minutes. Source: Chapter 25, Section 'The ministep process: rate and opportunity'; the figure is a schematic drawn for this deck (tick times invented).\n\nFilled circles: the actor changes one tie. Open circles: the actor leaves everything as it is. The picture is schematic, not data: the tick times are invented.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "text",
+   "title": "The objective function",
+   "body": [
+    "f_i(x) = theta_1 s_i1(x) + theta_2 s_i2(x) + ...",
+    "P(i chooses x') = exp{f_i(x')} / sum of exp{f_i(x'')}",
+    "The options are all networks one tie change away under i's control, and the current one.",
+    "A coefficient is the log-ratio between two options that differ by one unit of a statistic."
+   ],
+   "size": 22,
+   "notes": "At an opportunity, actor i evaluates every network that one change of its own outgoing ties would produce (including no change) with its objective function f_i, a weighted sum of effect statistics computed from i's own position: its out-degree, whether an alternative tie would be reciprocated, how many transitive triads it would sit in. The coefficient theta_k is the quantity nwsaom reports. The probability of each alternative is proportional to exp of its f_i: a multinomial logit over the actor's choice set, which compares potentially many alternatives at once. The ERGM's conditional log-odds of Week 5 compares only two (tie present versus absent). The same change-statistic logic as the ERGM, applied locally, one actor and one ministep at a time. A coefficient is read as a log-odds in the actor's choice: of two alternatives that differ by one unit of a statistic, the one with the higher f_i is more likely, and the log of the ratio of their probabilities is the coefficient times the difference. The coefficients describe the actors' preferences at the moment of choosing and say nothing about how often a choice arises: that is the rate. Myopic means the actor evaluates only the immediate change in its own objective function and does not account for the consequences for others; Snijders (2001) argues that is often more realistic than the alternative. About 6 minutes. Source: Chapter 25, Sections 'The objective function and the choice probability' (Equations 1 and 2) and 'The ministep process'.\n\nOn the earlier slide: objective function:  f_i(x) = theta_1 s_i1(x) + theta_2 s_i2(x) + ... choice (one multinomial logit):  P(i chooses x') = exp{f_i(x')} / sum of exp{f_i(x'')} | The choice set: Every network one tie-change away from the current one under i's control, and the current network itself: add a tie, drop a tie, or leave things as they are. | Reading a coefficient: Of two alternatives that differ by one unit of a statistic, the one with the higher f_i is more likely by a log-ratio equal to the coefficient. Preferences at the moment of choosing; nothing about how often.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "table",
+   "title": "ERGM and SAOM",
+   "rows": [
+    [
+     "",
+     "ERGM (weeks 5 to 7)",
+     "SAOM (weeks 8 to 10)"
+    ],
+    [
+     "Outcome",
+     "the whole network",
+     "one actor's outgoing ties, one step at a time"
+    ],
+    [
+     "Data",
+     "one observed network",
+     "panel waves of the same actors"
+    ],
+    [
+     "Statistics",
+     "counted across the graph",
+     "nested in the actor's own ties"
+    ],
+    [
+     "Estimation",
+     "Monte Carlo maximum likelihood",
+     "Method of Moments, by simulation"
+    ]
+   ],
+   "colW": [
+    2.4,
+    4.2,
+    5.3
+   ],
+   "size": 17,
+   "body": [
+    "Effects with the same name are different statistics. The actor picture needs a bounded group in which everyone can see everyone."
+   ],
+   "notes": "The contrast the rest of the course needs. An ERGM treats the whole network as one outcome, drawn from a joint distribution over all graphs on the node set. A SAOM does not: between two waves actors are activated one at a time, at a rate the model estimates, and each may change exactly one of its own outgoing ties. A SAOM statistic is nested in one actor's personal network, and the model is defined on the single change of a tie. Transitivity shows what this means: adding the tie i to j raises the ERGM's count of transitive triads for every triad it completes, in whichever of the three positions; in a SAOM, i counts only the triads in which i sends two of the ties. So a SAOM can express one-sided dependence that an ERGM cannot, and a transitivity effect in a SAOM assumes something different and in general stronger than a transitivity term in an ERGM (Block, Stadtfeld and Snijders 2019). Both models are stated for their standard forms: temporal ERGMs for panel data and SAOMs for a single network exist and are advanced. The picture assumes every actor can see the whole network: plausible in a class of 50, implausible in a large firm or on a platform. The SAOM's long-run distribution is an ERGM only in special cases; its question is about change, not about equilibrium. About 4 minutes. Source: Chapter 25, Section 'An actor deciding, not a network being drawn'.\n\nOn the earlier slide: Effects with the same name are different statistics: adding the tie i to j raises an ERGM's count of transitive triads for every triad it completes; in a SAOM, i counts only the triads in which i sends two of the ties. | The picture needs a bounded group: every actor can plausibly see the whole network.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "out",
+   "title": "A first model",
+   "code": [
+    ". nwsaom, wave1(glasgow1) wave2(glasgow2) outdegree reciprocity seed(1)",
+    "SAOM (Method of Moments, conditional), waves: glasgow1 -> glasgow2",
+    "Actors: 50                             Estimated rate:  5.552 (0.856)",
+    " ",
+    "        SAOM | Coefficient  Std. err.      z    P>|z|",
+    "-------------+---------------------------------------",
+    "   outdegree |   -2.26413    .127996   -17.69   0.000",
+    " reciprocity |    2.50883   .2328995    10.77   0.000",
+    "Overall maximum convergence ratio: 0.178 (criterion: below 0.25; met)",
+    "Convergence t-ratios (criterion: all below 0.1 in absolute value): met"
+   ],
+   "body": [
+    "The estimated rate is 5.55 chances per pupil. A reciprocated tie is exp(2.51) = 12 times as likely to be chosen.",
+    "outdegree (−2.26) works like an intercept. The last two lines report convergence."
+   ],
+   "notes": "The first model of Chapter 25, run on the first period with seed(1): only the two effects almost every SAOM contains, outdegree (the baseline tendency to have ties at all) and reciprocity. Walk through the output. The header says Method of Moments, conditional; Actors: 50; Estimated rate 5.552 with standard error .856. The rate is not an effect: it is the estimated number of opportunities for change each pupil gets, on average, between the two waves. Outdegree and reciprocity are coefficients of the objective function. The strongly negative outdegree coefficient (-2.26) works like an intercept: an activated pupil evaluates an additional friendship unfavorably unless other effects make up for it, which is how the model reproduces a sparse network. Reciprocity (2.51): the alternative that creates a reciprocated tie is exp(2.51), about 12, times as likely to be chosen as one that does not, other things equal; for outdegree, each additional outgoing tie lowers the log of that ratio by 2.26. The two lines at the bottom say the estimation has settled; how to read them, and what to do when they say 'not met', is the first topic of Week 9. For today say only: they are not significance tests. The z and P>|z| in the table are the Wald tests. About 6 minutes. Source: Chapter 25, listing in Section 'The objective function and the choice probability', output as printed.\n\nOn the earlier slide: Outdegree (-2.26) works like an intercept: a further friendship is evaluated unfavorably unless other effects make up for it. The last two lines say whether the search has settled; Week 9 reads them.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "text",
+   "title": "Summary of the first half",
+   "body": [
+    "Two or more waves show how much persisted and how much is new. Level tie counts can hide that half of the ties changed.",
+    "Formed ties return a tie or close a two-path more often than chance. That is a description.",
+    "An SAOM separates how often an actor may change a tie from which change it makes."
+   ],
+   "size": 22,
+   "notes": "Close the lecture. Four points. A network observed once is a snapshot of a process; two or more waves of the same actors allow questions about change. Turnover counts what changed, not how fast, and not why; the tie counts can stay level while about half of the ties are replaced. Formed ties already show reciprocity and closure before any model, but a description is not an effect. An SAOM represents the unseen process as small choices by actors: a rate says how often an actor may change a tie, an objective function says which change it makes. Tell the students that the lab starts with the same commands, and that each exercise checks one of the four points: Ch. 14, Ex. 1 (net change against persistence), Ch. 14, Ex. 5 (formed ties against the pairs that could have formed them), Ch. 25, Ex. 1 (the counts of nwsaom describe) and Ch. 25, Ex. 4 (what the rate counts). Week 9 continues with the same chapter: what the convergence lines mean, building a model with closure and homophily, goodness of fit, and the co-evolution model. About 3 minutes. Source: the boxes 'The Glasgow friendships: what we have learnt' of Chapters 14 and 25.\n\nOn the earlier slide: Two waves allow change: How much persisted, how much is new: questions a snapshot cannot answer. | Turnover is not speed or cause: Counts of changed ties. Level tie counts hide that about half of the ties were replaced. | Shares are not effects: Formed ties return a tie or close a two-path far more often than chance. That is a description. | Rate and objective function: An SAOM separates how often an actor may change a tie from which change it makes.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Break",
+   "sub": "10 minutes",
+   "notes": "Ten minutes. After the break the students work at the computer. Ask them to start Stata, to run nwclear and to keep one do-file open for the whole lab, because the run-along slides build on each other. Check that nwsaom is installed: which nwsaom should find it; if not, nwinstall nwsaom (Getting started).",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Lab: turnover and pictures of change",
+   "sub": "Chapter 14, exercises 1 and 5, about 45 minutes",
+   "num": "4",
+   "notes": "Block 4 of 5 (lab, first half). Students type the commands from the slides into a do-file and compare their numbers with the checkpoints. Walk around and look for three things: a missing nwclear, which leaves old networks in memory; a missing replace after the first nwturnover (generate() stops with 'variable _turnover already defined'); and graphs that do not appear because the Graph window is hidden behind the Stata window. About 20 minutes of run-along, 20 minutes for the two exercises, and 5 for debriefs.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Turnover for both periods",
+   "code": [
+    ". nwwebuse glasgow, nwclear",
+    ". nwturnover glasgow1 glasgow2, generate(_turnover)",
+    ". nwturnover glasgow2 glasgow3, generate(_turnover) replace",
+    ". nwturnover glasgow1 glasgow2, generate(_turnover) ///",
+    ">     replace formation",
+    ". nwturnover glasgow2 glasgow3, generate(_turnover) ///",
+    ">     replace formation"
+   ],
+   "body": [
+    "Will the second period have more or fewer stable ties than the first?",
+    "A second call needs replace, because generate() does not overwrite _turnover."
+   ],
+   "notes": "First run-along. Students load the data and run nwturnover for the first interval, then for the second with replace, then both again with formation. The checkpoints are the numbers of the lecture; students who get different numbers have usually mixed up the order of the two networks (nwturnover glasgow2 glasgow1 swaps formed and dissolved). The variable _turnover must be created by generate(); after the first call every later call needs replace, which the chapter's listings show. Ask students to compute net change (formed minus dissolved) for each period and to compare with the tie counts (this is Exercise 1 of Chapter 14 below, which a fast student can start early). Timing: 8 minutes. Source: Chapter 14, listings; the checkpoints are the numbers printed there.\n\nOn the earlier slide: Predict first. Will the second period have more or fewer stable ties than the first? | A second call needs replace: generate() will not overwrite _turnover.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Checkpoints for turnover",
+   "rows": [
+    [
+     "Checkpoint",
+     "1 to 2",
+     "2 to 3"
+    ],
+    [
+     "stable, formed, dissolved",
+     "57, 59, 56",
+     "66, 56, 50"
+    ],
+    [
+     "Jaccard, persistence",
+     ".331, .504",
+     ".384, .569"
+    ],
+    [
+     "pairs without a tie",
+     "2337",
+     "2334"
+    ],
+    [
+     "return a tie, formed ties",
+     "0.186",
+     "0.268"
+    ],
+    [
+     "close a two-path, formed ties",
+     "0.153",
+     "0.446"
+    ]
+   ],
+   "colW": [
+    5.1,
+    3.4,
+    3.4
+   ],
+   "size": 18,
+   "notes": "Goes with the previous slide; see the notes there.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "One layout for three waves",
+   "code": [
+    ". nwgen glasgowall = (glasgow1 + glasgow2 + glasgow3) > 0",
+    ". nwplot glasgowall, generate(x y)",
+    ". nwplot glasgow1, nodexy(x y) title(\"wave 1\") name(g1, replace)",
+    ". nwplot glasgow2, nodexy(x y) title(\"wave 2\") name(g2, replace)",
+    ". nwplot glasgow3, nodexy(x y) title(\"wave 3\") name(g3, replace)",
+    ". graph combine g1 g2 g3, rows(1) xsize(9) ysize(3.3)",
+    ". nwmovie glasgow1 glasgow2 glasgow3, fname(glasgow_movie) noopen"
+   ],
+   "body": [
+    "Which parts of the layout gain ties and which lose them?",
+    "Open glasgow_movie.html in a browser and step through the waves."
+   ],
+   "notes": "Second run-along: the picture of change. nwgen builds the union of the three waves: a tie is present if it is present in any wave. The checkpoint is its size, 214 arcs (density .0873). nwplot with generate(x y) computes the layout once and stores it; each of the three nwplot calls reuses it with nodexy(x y); graph combine puts the panels in a row. Students should see the same 50 nodes in the same places, with different ties. Then nwmovie writes glasgow_movie.html into the working directory; with noopen nothing is shown, so ask students to open the page in a browser. The export() variant of the lecture is not part of the run-along (it opens a viewer window and takes a while). Ask: where are the changes? Which girls are at the center of the union layout, and do they change more or less? That is a question for the picture; no statistic is attached. Timing: 12 minutes. Source: Chapter 14, Section 'Animating change', listing; 214 arcs.\n\nOn the earlier slide: Look at the picture. Which parts of the layout gain ties from wave to wave, and which lose? | Open glasgow_movie.html in a browser and step through the waves.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Checkpoints for the pictures",
+   "rows": [
+    [
+     "Checkpoint",
+     "Value"
+    ],
+    [
+     "arcs of glasgowall",
+     "214"
+    ],
+    [
+     "density of glasgowall",
+     ".0873"
+    ],
+    [
+     "file written",
+     "glasgow_movie.html"
+    ]
+   ],
+   "colW": [
+    7.0,
+    4.9
+   ],
+   "size": 18,
+   "notes": "Goes with the previous slide; see the notes there.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 14, no. 1",
+   "task": "From the two nwturnover outputs, compute the net change in the number of ties (formed minus dissolved) between waves 1 and 2 and between waves 2 and 3, and check both against the tie counts of the three waves (113, 116 and 122). Then explain how a net change of only a few ties is compatible with a persistence of about one half.",
+   "hint": "The second wave's tie count is the first wave's count plus formed minus dissolved. Persistence divides the stable ties by the ties of the first wave; how many of the first wave's 113 ties were lost?",
+   "notes": "Ex. 1 first (5 minutes, pen and paper, then check with display in Stata), then Ex. 5 (15 minutes). Checked against the exercise block of Chapter 14: exercises are counted in order, six in all: one basic, four applied and one open; Ex. 1 is the basic exercise and Ex. 5 the fourth applied. Pitfalls. Ex. 1: students subtract the other way round, or divide the stable ties by the wave-2 count (116) instead of the wave-1 count (113); persistence divides by the first wave, so 57 / 113 = .504 and not 57 / 116. Ex. 5: students compute ratios of the wrong pair of columns (the interval 1 to 2 table against the interval 2 to 3 column), or report the difference of shares instead of the ratio. For the rival explanation the book's paragraph names one: girls in the same class are more likely to nominate each other and to share friends, so a variable for class (or seating, or any shared context) is not in the Glasgow data. Answers on the next two slides.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 14, no. 5",
+   "task": "From the table of the option formation, compute for each interval the ratio of the share of formed ties that return a tie to the same share among all pairs without a tie, and do the same for closing a two-path. Name one explanation other than reciprocity that could produce the first ratio, and say which variable, not in the Glasgow data, would let you check it.",
+   "hint": "Each ratio divides a share in the column \"Formed\" by the share in the same row of the column \"No tie\", in each of the two nwturnover tables. For the rival explanation, ask what two girls could share that makes each likely to name the other, whoever named first; the paragraph after the table names one.",
+   "notes": "Goes with the previous slide; see the notes there.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Answer to exercise 1",
+   "rows": [
+    [
+     "Quantity",
+     "Calculation",
+     "Value"
+    ],
+    [
+     "net change 1 to 2",
+     "59 − 56",
+     "3 (113 + 3 = 116)"
+    ],
+    [
+     "net change 2 to 3",
+     "56 − 50",
+     "6 (116 + 6 = 122)"
+    ],
+    [
+     "persistence 1 to 2",
+     "57 / 113",
+     "0.504"
+    ],
+    [
+     "persistence 2 to 3",
+     "66 / 116",
+     "0.569"
+    ]
+   ],
+   "colW": [
+    4.0,
+    3.5,
+    4.4
+   ],
+   "size": 18,
+   "body": [
+    "A small net change is not little change: 115 ties changed between waves 1 and 2, and 106 between waves 2 and 3."
+   ],
+   "notes": "Answer to Exercise 1. Net change is formed minus dissolved: 59 - 56 = 3 between waves 1 and 2, and 113 + 3 = 116, the tie count of wave 2; 56 - 50 = 6 between waves 2 and 3, and 116 + 6 = 122, the tie count of wave 3. Both agree with the counts of the three waves. Persistence divides the stable ties by the ties of the first wave of the pair: 57 / 113 = .504 and 66 / 116 = .569. So 56 of the 113 ties of wave 1 are gone a year later, although the tie count rises by 3: 59 new ties replace them. The net change is the difference of two large flows, and only their sum, 59 + 56 = 115 and 56 + 50 = 106 changed tie variables, measures turnover. The same point as the second slide of block 2, now with the arithmetic done by the students. The slip to watch for: dividing by the later wave (57 / 116 = .491), or reading the small net change as stability. The Jaccard index divides by the ties present in either wave, 172 in both periods, and is symmetric in the two waves; persistence is not. About 3 minutes. Source: Chapter 14, Exercise 1 (basic); the counts and indices are the printed ones.\n\nOn the earlier slide: net change 1 to 2 = 59 - 56 = 3    113 + 3 = 116 net change 2 to 3 = 56 - 50 = 6    116 + 6 = 122 persistence 1 to 2 = 57 / 113 = 0.504 persistence 2 to 3 = 66 / 116 = 0.569 | Net change: Formed minus dissolved: the tie count moves from 113 to 116 to 122. Formation and dissolution roughly cancel. | Persistence: The denominator is the ties of the first wave of the pair: 56 of the 113 ties of wave 1 are gone. | The common slip: Reading a small net change as little change. Turnover is formed plus dissolved: 115 tie variables changed between waves 1 and 2, and 106 between waves 2 and 3.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Answer to exercise 5",
+   "rows": [
+    [
+     "Ratio: formed / no tie",
+     "1 to 2",
+     "2 to 3"
+    ],
+    [
+     "Return a tie",
+     "12.4",
+     "13.4"
+    ],
+    [
+     "Close a two-path",
+     "2.9",
+     "7.8"
+    ]
+   ],
+   "colW": [
+    5.1,
+    3.4,
+    3.4
+   ],
+   "size": 18,
+   "body": [
+    "Girls in one class may name each other whoever names first. Class membership, not in the data, would let you check this."
+   ],
+   "notes": "Answer to Exercise 5. The ratios divide the share among formed ties by the share among pairs without a tie. Return a tie: first interval .186 / .015 = 12.4, second .268 / .020 = 13.4 from the printed three-decimal shares. Close a two-path: .153 / .053 = 2.9 and .446 / .057 = 7.8. So a formed tie was about 12 to 14 times as likely as a random pair without a tie to return a received tie, and 3 to 8 times as likely to close a two-path; the closure ratio is much higher in the second year. The counts behind the shares are 11 of 59 and 9 of 59 (first interval) and 15 of 56 and 25 of 56 (second), so the second-interval closure ratio rests on 25 ties: do not read the difference between the intervals as a finding. Rival explanation for the first ratio: girls in the same class (or seated together, or sharing any context) are more likely to nominate each other whoever named first, so a reciprocated tie may reflect the shared context and not reciprocity. The variable that would let you check: class membership or seating, which is not in the Glasgow data; with it one could compare the ratio within and across classes. The ratios are not odds ratios of a model; they compare two shares. About 5 minutes. Source: Chapter 14, Exercise 5 (applied) and the paragraph after the formation listing; the unrounded ratio 13.6 comes from a rerun that the manuscript does not print.\n\nRatios from the printed shares: .186/.015, .268/.020, .153/.053, .446/.057. The unrounded shares give 13.6 for the second return ratio. The closure ratio rests on 9 and 25 ties, and the two intervals differ a great deal. The ratios do not show that reciprocity or transitivity caused the ties.\n\nOn the earlier slide: From the printed shares: .186/.015, .268/.020, .153/.053, .446/.057. The unrounded shares give 13.6 for the second return ratio. | Rival explanation: Girls in the same class nominate each other whoever names first. Class membership or seating, not in the data, would let you compare ratios within and across classes. | It says Formed ties were 3 to 14 times likelier than a random pair without a tie to return a tie or close a two-path. | It does not say That reciprocity or transitivity caused them. The closure ratio rests on 9 and 25 ties, and the two intervals differ a great deal.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Lab: a first panel model",
+   "sub": "Chapter 25, exercises 1 and 4, about 45 minutes",
+   "num": "5",
+   "notes": "Block 5 of 5 (lab, second half). Students check that nwsaom runs, look at the amount of change and fit the first model. Then two exercises, both on what the numbers mean. Walk around and look for: nwsaom not installed (nwinstall nwsaom), a typo in a wave name, and a seed missing, which makes the numbers differ from the slide. About 15 minutes of run-along, 20 minutes of exercises and 10 for debriefs.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "out",
+   "title": "Describe the change and fit",
+   "code": [
+    ". nwwebuse glasgow, nwclear",
+    ". nwsaom describe, waves(glasgow1 glasgow2 glasgow3)",
+    ". nwsaom, wave1(glasgow1) wave2(glasgow2) ///",
+    ">     outdegree reciprocity seed(1)"
+   ],
+   "body": [
+    "Is the Jaccard index of the second period higher or lower than .331?",
+    "Always set seed(), because the fit is a simulation."
+   ],
+   "notes": "Third run-along. Students first describe the three waves with nwsaom describe, then fit the first model on the first period with seed(1). The describe output is deterministic. The model is a simulation: with seed(1) it reproduces the printed numbers on every machine of the released versions (rate 5.552, outdegree -2.264, reciprocity 2.509, overall ratio 0.178); without seed() the numbers differ slightly from run to run, which is not an error but is a reason always to set it. Ask: which of the numbers would change if the second period were used? (All of them; Exercise 2 of Chapter 25, which is Week 9's, does exactly that.) Ask also: what does the rate say that the coefficients do not? Timing: 10 minutes. Source: Chapter 25, listings; the checkpoints are the printed numbers.\n\nOn the earlier slide: Predict first. Is the Jaccard index of the second period higher or lower than .331? | Always seed(): the fit is a simulation, and the seed makes it repeat.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "table",
+   "title": "Checkpoints for the first model",
+   "rows": [
+    [
+     "Checkpoint",
+     "Value"
+    ],
+    [
+     "ties in waves 1, 2, 3",
+     "113, 116, 122"
+    ],
+    [
+     "period 1: kept, created, dissolved",
+     "57, 59, 56"
+    ],
+    [
+     "Jaccard, Hamming (period 1)",
+     "0.331, 115"
+    ],
+    [
+     "estimated rate (se)",
+     "5.552 (0.856)"
+    ],
+    [
+     "outdegree, reciprocity",
+     "−2.264, 2.509"
+    ],
+    [
+     "overall convergence ratio",
+     "0.178 (met)"
+    ]
+   ],
+   "colW": [
+    7.0,
+    4.9
+   ],
+   "size": 17,
+   "notes": "Goes with the previous slide; see the notes there.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 25, no. 1",
+   "task": "nwsaom describe reports that between the first two Glasgow waves 57 ties stay, 59 are created and 56 dissolve. From these counts compute (a) the share of the wave-1 ties still present in wave 2, (b) the share of the wave-2 ties that are new, and (c) the Jaccard index. Check (c) against the printed 0.331.",
+   "hint": "Wave 1 has the kept and the dissolved ties (57+56=113), wave 2 the kept and the created ones (57+59=116). The Jaccard index divides the ties present in both waves by the ties present in at least one of them.",
+   "notes": "Ex. 1 first (5 minutes, pen and paper), then Ex. 4 (10 to 15 minutes, discussion in pairs; no Stata needed). Checked against the exercise block of Chapter 25: six exercises, Ex. 1 is the first basic exercise and Ex. 4 the second basic one. Pitfalls. Ex. 1: students confuse (a) and (b): (a) divides by the ties of wave 1 (113) and (b) by the ties of wave 2 (116); the two shares are .504 and .509 and look alike by accident. Ex. 4: the common error is to say that the larger rate means the pupils care more about friendship, or that a more reluctant pupil is activated less often: the rate and the objective function answer different questions. Answers on the next two slides.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 25, no. 4",
+   "task": "The rate in the first Glasgow model is 5.55. (a) Say in one sentence what this number counts. (b) For each of two classes, say whether the rate or the objective function would differ from Glasgow's: in the first, pupils get more opportunities to change friends; in the second, pupils are just as often activated but more reluctant to add a friend.",
+   "hint": "The reading of the first model, in the section on the objective function, describes the rate as the estimated number of opportunities for change each pupil gets between two waves. The objective function decides what an actor does with an opportunity; its baseline for adding a tie is the outdegree coefficient.",
+   "notes": "Goes with the previous slide; see the notes there.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "table",
+   "title": "Answer to Chapter 25, exercise 1",
+   "rows": [
+    [
+     "Share",
+     "Calculation",
+     "Value"
+    ],
+    [
+     "wave 1 ties still present",
+     "57 / (57 + 56) = 57 / 113",
+     "0.504"
+    ],
+    [
+     "wave 2 ties that are new",
+     "59 / (57 + 59) = 59 / 116",
+     "0.509"
+    ],
+    [
+     "Jaccard index",
+     "57 / (57 + 59 + 56) = 57 / 172",
+     "0.331"
+    ]
+   ],
+   "colW": [
+    4.0,
+    5.4,
+    2.5
+   ],
+   "size": 18,
+   "body": [
+    "113 and 116 ties differ by 3, yet only 57 ties are common to both waves."
+   ],
+   "notes": "Answer to Exercise 1. (a) The share of the wave-1 ties still present in wave 2 is 57 / 113 = .504: this is the persistence rate of Chapter 14. (b) The share of the wave-2 ties that are new is 59 / 116 = .509; its complement, 57 / 116 = .491, is the share of wave 2 that was already there. (c) The Jaccard index is 57 / (57 + 59 + 56) = 57 / 172 = .331, as printed. The point to draw out: the three counts carry everything, and the tie counts of the waves (113 and 116) are derived from them (kept + dissolved and kept + created). That is why the density of the waves hides the change: 113 against 116 says nothing about the fact that only 57 ties are common. Close the loop with block 2: nwsaom describe and nwturnover report the same counts; describe adds the Hamming distance (115 = 59 + 56) and the behavior blocks. Check: display 57/113, 59/116, 57/172 gives .504, .509 and .331 when rounded. About 3 minutes. Source: Chapter 25, Exercise 1 (basic).\n\nOn the earlier slide: Same counts, other denominators: (a) is the persistence rate of Chapter 14. (b) divides by the later wave. (c) divides by the union of the two waves. | Tie counts hide the change: 113 and 116 differ by 3, yet only 57 ties are common to both waves.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "table",
+   "title": "Answer to Chapter 25, exercise 4",
+   "rows": [
+    [
+     "Class of pupils",
+     "Rate",
+     "Objective function"
+    ],
+    [
+     "more opportunities to change friends",
+     "larger",
+     "need not differ"
+    ],
+    [
+     "as often activated, more reluctant to add",
+     "same",
+     "outdegree more negative"
+    ]
+   ],
+   "colW": [
+    5.6,
+    2.3,
+    4.0
+   ],
+   "size": 18,
+   "body": [
+    "The rate is the estimated number of chances each pupil gets between two waves, not the number of changes. The objective function says which change is made."
+   ],
+   "notes": "Answer to Exercise 4. (a) The rate of 5.55 is the estimated number of opportunities for change that each pupil gets, on average, between the first two waves: how often a pupil is activated, not what the pupil does when activated, and not the number of ties that actually change. (b) First class, pupils get more opportunities to change friends: the rate differs (it is larger), the objective function need not. The same preferences are exercised more often; more of the same choices. Second class, pupils are activated just as often but are more reluctant to add a friend: the rate is the same, the objective function differs (the baseline for adding a tie, the outdegree coefficient, is more negative). The pupils' preferences are different at the moment of choosing; the number of choices is not. A way to say it in a sentence: the rate answers how often, the objective function answers which. Warn against the reading 'a larger rate is more consequential': it means more opportunities to act, not that any single action mattered more. Also say that these are statements about the model: the rate is estimated, because a panel does not observe the opportunities; the count of formed and dissolved ties is only a lower bound on the changes that took place. About 4 minutes. Source: Chapter 25, Exercise 4 (basic), Sections 'The ministep process: rate and opportunity' and 'The objective function and the choice probability'.\n\nOn the earlier slide: (a) What the rate counts: The estimated number of opportunities for change each pupil gets, on average, between two waves: a count of chances, not of changes. | How often versus which: The rate answers how often an actor may change a tie. The objective function answers which change it makes. | A larger rate is not a more consequential action: it means more opportunities to act.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "text",
+   "title": "To read after the session",
+   "body": [
+    "Before next week, read the rest of Chapter 25.",
+    "Left over: Chapter 14, exercises 2 to 4 and 6. Rerun the first model, then try nwsaom refit.",
+    "Do-files and teaching material: nwcommands.org/book. Instructors are free to use, adapt and share these slides."
+   ],
+   "size": 22,
+   "notes": "Next week is Week 9, stochastic actor-oriented models (Chapter 25, from building up a model on Glasgow to the end): what the convergence lines mean and what to do when they are not met (nwsaom refit), the model with closure and homophily, three waves with waves(), goodness of fit with estat gof, and the co-evolution model of friendship and drinking. Reading: the rest of Chapter 25. Left over from Chapter 14, if students want them: Ex. 2 (predict the slices of the constructed example after adding two rows, then check with nwattime and nwsummarize); Ex. 3 (185 ties in each wave and a Jaccard index of 0.85: D = 185 x 0.15 / 1.85 = 15 formed and 15 dissolved ties; with so little change there is little for an actor-oriented model to explain, and the measurement of the two waves matters); Ex. 4 (two sources other than real change: measurement error, a change of instrument or boundary; the true number of changes is likely larger than 115 because ties formed and dissolved within the year are never seen); Ex. 6 (open: a design for selection and influence). The other exercises of Chapter 25 (Ex. 2, 3, 5 and 6) are worked in Week 9. A suggested homework is Ex. 2 and Ex. 4 of Chapter 14. The do-files of the book contain every printed command of Chapters 14 and 25.",
+   "pkg": "nwcommands"
+  }
+ ]
+}

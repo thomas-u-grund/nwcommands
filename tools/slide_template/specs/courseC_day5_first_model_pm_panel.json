@@ -1,0 +1,721 @@
+{
+ "title": "From one network to change between waves",
+ "slides": [
+  {
+   "type": "title",
+   "title": "Change between waves",
+   "sub": "Course C, Day 5, afternoon, option A: panel data",
+   "notes": "Afternoon option for participants with panel data: the same actors observed at two or more waves. Chapter 14 describes the change (nwturnover), Chapter 25 models it (nwsaom describe and nwsaom on the three Glasgow waves). Everything runs with nwcommands 3.53.1 and nwsaom 1.12.2; every fit takes seconds. The alternative afternoon is the capstone on the law firm (Chapter 29).",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "table",
+   "title": "This afternoon",
+   "rows": [
+    [
+     "Start",
+     "Block",
+     "Minutes"
+    ],
+    [
+     "0:00",
+     "Change between waves",
+     "50"
+    ],
+    [
+     "0:50",
+     "Modeling the change",
+     "25"
+    ],
+    [
+     "1:15",
+     "Break",
+     "15"
+    ],
+    [
+     "1:30",
+     "An SAOM on the Glasgow waves",
+     "70"
+    ],
+    [
+     "2:40",
+     "What the panel shows",
+     "15"
+    ]
+   ],
+   "colW": [
+    1.6,
+    8.3,
+    2.0
+   ],
+   "notes": "Block 1 describes change (Chapter 14), block 2 is concept (Chapter 25: ministeps, rate, objective function, and how the SAOM differs from this morning's ERGM), block 3 is the demonstration with the exercise, block 4 the wrap-up. A short Chapter 14 exercise is done in pairs at the end of block 1; the main exercise is Chapter 25, Exercise 2. If time is short, drop the co-evolution slide and the second period.\n\nFurther points for the talk:\n1 Change between waves\n50 min\n2 Modeling the change\n15 min\n3 An SAOM on the Glasgow waves\n70 min\n4 What the panel shows\n15 min",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "activity",
+   "title": "In class: chose them, or became like them?",
+   "question": "Friends end up alike. Did they choose each other, or did they become alike?",
+   "body": [
+    "In pairs, 5 to 10 minutes, without Stata.",
+    "Write down your guess before you try the exercise."
+   ],
+   "qr": "tools/slide_template/img/courseC_day5_first_model_pm_panel/s3_1.png",
+   "url": "nwcommands.org/play/saom-steps/",
+   "notes": "In class activity, about 8 minutes: 5 minutes in pairs on the exercise page, 3 minutes for the discussion. Students open nwcommands.org/play/saom-steps/ on a laptop or a phone (the QR code on the slide leads there). No Stata is needed for this step.\n\nHow to run it: ask for the guesses before anyone starts (show of hands or a poll), let the pairs play, then ask who was surprised and why. Do not explain the idea first; the exercise names it after the reveal.\n\nQuestion of the exercise: Friends end up alike. Did they choose each other, or did they become alike?\nWhat students find out (from the exercise page): Stochastic actor-oriented models: one actor changes one tie or one behaviour at a time, which separates selection from influence.\n\nIf time is short, run it as a demonstration on the projector and take the guesses from the room. The last step of the page shows the same network in Stata, with the do-file saom-steps.do; use it as homework, or as a follow-up when Stata is open.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "text",
+   "title": "Results from the morning",
+   "body": [
+    "An ERGM coefficient is a change in the conditional log-odds of one tie. In the advice model mutual has an odds ratio of 2.81 and same office 2.76.",
+    "An ERGM describes one snapshot and cannot say how the network changed.",
+    "A panel can show how much changed, and a model can describe the actors' choices."
+   ],
+   "notes": "One-slide reminder of the morning (Chapter 21, courseC_day5_first_model_am). The odds ratios are those of the final advice model (mutual 2.81, nodematch_office 2.76, nodeifactor_status_2 1.49). The SAOM reuses the change-statistic idea of the morning, but evaluated from one actor's point of view; the same logic returns in block 2. Ask who has panel data of their own and what the waves are.\n\nFurther points for the talk:\nRead. An ERGM coefficient is a change in the conditional log-odds of one tie, given the rest of the network, read through a change statistic. The advice model: mutual 2.81, same office 2.76, partner is asked 1.49 as odds ratios.\nCheck. Converged is not a verdict. Read the effective sample sizes after every MCMLE fit, then compare simulated and observed networks on statistics the model does not contain.\nLimit. An ERGM describes one snapshot. It cannot say how the network changed, or whether lawyers came to return each other's requests. A panel can.\nThis afternoon: how much did a network change between waves, and what do actors' choices look like in a model of that change?",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "out",
+   "title": "Before we start",
+   "code": [
+    ". which nwsaom",
+    ". nwwebuse glasgow, nwclear",
+    ". nwsummarize glasgow1"
+   ],
+   "body": [
+    "The Glasgow data hold friendship nominations of 50 girls at three waves, with smoking, sport and alcohol.",
+    "Every fit takes a few seconds and takes seed()."
+   ],
+   "notes": "Two minutes. The Glasgow subset of 50 girls is the example data set of RSiena (s50); nwwebuse glasgow loads the same pupils. nwsaom is a separate package installed after the core (Getting started, nwinstall). Appendix D of the book describes the data set.\n\nFurther points for the talk:\nCheck that every participant can run nwsaom. Every fit this afternoon takes seconds, and every one takes seed() so that results repeat.\nGlasgow. 50 girls; friendship nominations at three waves, about a year apart: glasgow1, glasgow2, glasgow3.\nAttributes. smoke1 and sport1 at wave 1; alcohol1, alcohol2, alcohol3 at the three waves.\nOpen the do-files. The book's do-files for Chapters 14 and 25 hold every command.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Change between waves",
+   "sub": "50 minutes, Chapter 14",
+   "num": "1",
+   "notes": "Chapter 14. The aim: participants can classify the ties between two waves, read the Jaccard index and the persistence rate, and say what a panel cannot show.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "text",
+   "title": "A network observed once",
+   "body": [
+    "A panel observes the same actors at several waves. Descriptively we ask how much persists and how much is new.",
+    "Explaining why ties form or end needs assumptions about who chooses whom and when.",
+    "Anything that happens between the waves is invisible."
+   ],
+   "notes": "Chapter 14, sections A network as a snapshot of a process and Waves, not a single network. Two or more waves allow a directional question that a cross-section cannot (did attributes change because of the people they were tied to, or did ties change because of pre-existing similarity?). The remedy for coarse intervals lies in the design: choose the interval to fit how fast the relation moves, or collect timestamped ties.\n\nFurther points for the talk:\nDescriptive question. How much of the network persists, how much is new, how quickly is it changing? The tools of this block answer it.\nExplanatory question. Why do ties form or end? That needs assumptions about who chooses whom and when: the models of Part IV.\nA wave is one round of data collection; what makes three waves a panel is that they share the same actors. Anything that happens between the waves is invisible: a friendship formed and ended within the year leaves no trace, and a longer interval shows more change.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Change between waves 1 and 2",
+   "code": [
+    ". nwwebuse glasgow, nwclear",
+    ". nwturnover glasgow1 glasgow2, generate(_turnover)",
+    "----------------------------------------",
+    "  Networks: glasgow1 -> glasgow2",
+    "  Stable: 57  Formed: 59  Dissolved: 56",
+    "  Jaccard index: .331",
+    "  Persistence: .504"
+   ],
+   "body": [
+    "57 ties are present in both waves, 59 were formed and 56 dissolved.",
+    "The Jaccard index is 57 of 172 ties present in either wave. _turnover holds each girl's own index."
+   ],
+   "notes": "Chapter 14, section Measuring turnover between waves; output as printed. The Jaccard index is stable divided by the ties present in either wave (57 / 172 = 0.331); persistence is the share of the first wave's ties still present (57 / 113 = 0.504). Formed and dissolved mean changes between two recorded states, not counts of formation and dissolution events: a tie could form and dissolve between waves without ever showing up. Run it live.\n\nFurther points for the talk:\n0.33 — Jaccard index: 57 stable ties of 172 present in either wave\n0.50 — persistence: 57 of the 113 ties of wave 1\nStable: present in both waves. Formed: absent, then present. Dissolved: present, then absent. The variable _turnover, which generate() requires, holds each girl's own Jaccard index.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Change between waves 2 and 3",
+   "code": [
+    ". nwturnover glasgow2 glasgow3, generate(_turnover) ///",
+    ">     replace",
+    "  Networks: glasgow2 -> glasgow3",
+    "  Stable: 66  Formed: 56  Dissolved: 50",
+    "  Jaccard index: .384",
+    "  Persistence: .569"
+   ],
+   "body": [
+    "The second year looks somewhat more stable.",
+    "Two intervals from one cohort cannot show that this is more than chance."
+   ],
+   "notes": "Chapter 14, output as printed; Exercise 1 asks for the net change (formed minus dissolved: 59 - 56 = 3 and 56 - 50 = 6, matching 113 to 116 to 122). Snijders (2010) treats the Jaccard index as a standard first diagnostic of whether panel data are suitable for actor-based models: with too little change there is nothing to explain, with too much the assumption of one continuously evolving process becomes doubtful. Nor does turnover say whose ties changed: ten girls who replace all their friends and fifty girls who each replace one can produce the same counts.\n\nFurther points for the talk:\nCompared with the tie counts. The waves have 113, 116 and 122 ties. Formed minus dissolved is only 3 and 6, yet about half of the ties of one wave are not present in the next: near-constant density hides turnover. Two intervals from one cohort cannot show that the second year is more stable than chance.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Turnover in both intervals",
+   "rows": [
+    [
+     "Waves",
+     "Stable",
+     "Formed",
+     "Dissolved",
+     "Jaccard",
+     "Persist."
+    ],
+    [
+     "1 to 2",
+     "57",
+     "59",
+     "56",
+     "0.331",
+     "0.504"
+    ],
+    [
+     "2 to 3",
+     "66",
+     "56",
+     "50",
+     "0.384",
+     "0.569"
+    ]
+   ],
+   "colW": [
+    2.4,
+    2.0,
+    2.0,
+    2.0,
+    1.7,
+    1.8
+   ],
+   "body": [
+    "The waves have 113, 116 and 122 ties. A near-constant density hides that about half of the ties of one wave are gone in the next."
+   ],
+   "notes": "Chapter 14, output as printed; Exercise 1 asks for the net change (formed minus dissolved: 59 - 56 = 3 and 56 - 50 = 6, matching 113 to 116 to 122). Snijders (2010) treats the Jaccard index as a standard first diagnostic of whether panel data are suitable for actor-based models: with too little change there is nothing to explain, with too much the assumption of one continuously evolving process becomes doubtful. Nor does turnover say whose ties changed: ten girls who replace all their friends and fifty girls who each replace one can produce the same counts.",
+   "pkg": "nwcommands",
+   "size": 18
+  },
+  {
+   "type": "text",
+   "title": "What a Jaccard index of 0.33 says",
+   "body": [
+    "About a third of all nominations present at either wave were present at both.",
+    "It does not say that two thirds of the friendships were lost. Measurement error and the interval length also change it."
+   ],
+   "notes": "Chapter 14, interpretation box and the box What can go wrong: comparing waves collected under different name-generator ceilings or boundary rules; comparing turnover across studies with different intervals between waves; using a movie in place of turnover statistics. Exercise 4 of Chapter 14 asks for two non-friendship sources of the same Jaccard index.\n\nFurther points for the talk:\nReading: About a third of all friendship nominations present at either wave were present at both.\nLimit of the reading: That two thirds of the friendships were lost, or that the data are unreliable. Some turnover is measurement error and some is real change, and the statistics cannot tell which. Nor is it the speed of change: ties formed and dissolved within the interval are never seen.\nIntervals differ. A Jaccard index after one month and one after two years are not comparable.\nInstruments differ. A different ceiling on how many friends may be named produces apparent turnover that is measurement.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "pic",
+   "title": "Every girl at the same position",
+   "pic": "tools/slide_template/img/courseC_day5_first_model_pm_panel/s11_1.png",
+   "ratio": 2.727272727272727,
+   "body": [
+    "The layout is computed once on the union of the waves.",
+    "Every change from panel to panel is therefore a change in ties."
+   ],
+   "code": [
+    ". nwgen glasgowall = (glasgow1 + glasgow2 + glasgow3) > 0",
+    ". nwplot glasgowall, generate(x y)",
+    ". nwplot glasgow1, nodexy(x y) title(\"wave 1\") name(g1, replace)"
+   ],
+   "alt": "Glasgow friendship nominations in three waves",
+   "wide": true,
+   "notes": "Chapter 14, section Animating change and Figure 15. The union network is built with nwgen glasgowall = (glasgow1 + glasgow2 + glasgow3) > 0; nwplot with generate(x y) stores the coordinates, and nwplot ..., nodexy(x y) reuses them for each wave; graph combine g1 g2 g3, rows(1) puts them side by side. nwmovie glasgow1 glasgow2 glasgow3, fname(glasgow_movie) noopen writes a web page that plays the waves one after another. An animation shows where change happened, not how much: it does not replace the turnover statistics.\n\nFurther points for the talk:\nLayout computed once on the union of the waves: every change from panel to panel is a real tie change (Chapter 14, Figure 15).",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Returned ties and closed two-paths",
+   "code": [
+    ". nwturnover glasgow1 glasgow2, generate(_turnover) ///",
+    ">     replace formation",
+    "  Formed ties, compared with all pairs without a tie in glasgow1:",
+    "                             Formed    No tie",
+    "    Pairs                        59      2337",
+    "    Return a tie              0.186     0.015",
+    "    Close a two-path          0.153     0.053"
+   ],
+   "body": [
+    "A formed tie returns a tie if the other girl had named the sender before.",
+    "New ties do this far more often than pairs without a tie."
+   ],
+   "notes": "Chapter 14, option formation of nwturnover; the table gives both intervals as printed (second interval: 56 formed ties among 2,334 pairs; 15 of 56 returned a tie and 25 of 56 closed a two-path). The new ties are many times more likely than a random pair without a tie to reciprocate or to close a two-path, in both intervals. The reciprocity and transitivity effects of the SAOM (Chapter 25) are the formal versions of the two shares computed here, and the ERGM terms of Chapter 21 do the same for a single network. Exercise 5 of Chapter 14 asks for the ratios.\n\nFurther points for the talk:\nTwo mechanisms, descriptively. A formed tie from i to j returns a tie if j had named i in the first wave, and closes a two-path if i had named someone who named j. The comparison group is all pairs without a tie in the first wave: 2,337 and 2,334 pairs. Between waves 1 and 2, 11 of 59 formed ties returned a tie and 9 closed a two-path.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Formed ties in both intervals",
+   "rows": [
+    [
+     "Share of pairs that",
+     "1 to 2, formed",
+     "1 to 2, no tie",
+     "2 to 3, formed",
+     "2 to 3, no tie"
+    ],
+    [
+     "Return a tie",
+     "0.186",
+     "0.015",
+     "0.268",
+     "0.020"
+    ],
+    [
+     "Close a two-path",
+     "0.153",
+     "0.053",
+     "0.446",
+     "0.057"
+    ]
+   ],
+   "colW": [
+    3.5,
+    2.1,
+    2.1,
+    2.1,
+    2.1
+   ],
+   "body": [
+    "The comparison group is all pairs without a tie in the earlier wave, 2,337 and 2,334 pairs."
+   ],
+   "notes": "Chapter 14, option formation of nwturnover; the table gives both intervals as printed (second interval: 56 formed ties among 2,334 pairs; 15 of 56 returned a tie and 25 of 56 closed a two-path). The new ties are many times more likely than a random pair without a tie to reciprocate or to close a two-path, in both intervals. The reciprocity and transitivity effects of the SAOM (Chapter 25) are the formal versions of the two shares computed here, and the ERGM terms of Chapter 21 do the same for a single network. Exercise 5 of Chapter 14 asks for the ratios.",
+   "pkg": "nwcommands",
+   "size": 18
+  },
+  {
+   "type": "text",
+   "title": "Description and explanation",
+   "body": [
+    "New ties are many times likelier than a random pair without a tie to reciprocate or to close a two-path.",
+    "This does not show that reciprocity or transitivity drives friendship formation. A model separates the tendencies and adds how often actors get to choose."
+   ],
+   "notes": "Chapter 14, closing paragraphs of section What a model of change has to explain. The shares are computed from ties that existed at one moment, whereas a tie may have followed other new ties inside the interval, which a panel does not record. The data structure decides the model: a few waves of the same actors point to the SAOM (Chapter 25); timestamped events to Chapters 27 and 28; one observation to the ERGM (Chapter 21).\n\nFurther points for the talk:\nReading: New ties are many times likelier than a random pair without a tie to reciprocate a received tie or to close a two-path, in both intervals.\nLimit of the reading: That reciprocity or transitivity drives the formation of friendships. Girls in one class nominate each other and share friends, and the two shares overlap. With 59 and 56 formed ties in one cohort the difference between the intervals may be chance.\nWhat a model adds. Separating the tendencies from one another, holding attributes and the other tendencies fixed, and attaching a rate to the opportunities: the models of Part IV.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "In class: chose them, or became like them? (in Stata)",
+   "code": [
+    "* files: nwcommands.org/play/saom-steps/",
+    ". do saom-steps.do",
+    ". nwsaom, waves(big_a1 big_a2 big_a3) outdegree reciprocity ///",
+    ">     behavior(club_a1 club_a2 club_a3) linear avalt seed(1)"
+   ],
+   "body": [
+    "Fit Class A again without behsim. Does avalt now take over some of the work that selection did?",
+    "First load the larger classes as the do-file does in section 4, up to the nwset loop."
+   ],
+   "notes": "In class activity, 5 to 10 minutes, with Stata. Students download the data files and the do-file saom-steps.do from the Stata step at nwcommands.org/play/saom-steps/ (the QR code leads there), put them in one folder and run the do-file. Run it yourself before class and keep the log: the numbers they should see are in that log, and the page shows the same output.\n\nFacilitation: ask for the written prediction first; then the edit of the data file; then the rerun. Stronger students can try the variation named in the do-file; others only read the output of the unchanged file.\n\nExpected observation (from the exercise page): Stochastic actor-oriented models: one actor changes one tie or one behaviour at a time, which separates selection from influence.\nThe prediction task is the one printed in the do-file: fit Class A again WITHOUT behsim. Does the influence effect (avalt) now take over some of the work that selection did? To try it, load the larger classes again (section 4, up to the nwset loop), then run the commands above.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 14, no. 1",
+   "task": "From the two nwturnover outputs, compute the net change in the number of ties (formed minus dissolved) between waves 1 and 2 and between waves 2 and 3, and check both against the tie counts of the three waves (113, 116 and 122). Then explain how a net change of only a few ties is compatible with a persistence of about one half.",
+   "hint": "The second wave's tie count is the first wave's count plus formed minus dissolved. Persistence divides the stable ties by the ties of the first wave; how many of the first wave's 113 ties were lost?",
+   "notes": "Five minutes, pen and paper. Source: Chapter 14, Exercise 1 (basic). Answer: waves 1 to 2: 59 formed minus 56 dissolved = +3, and 113 + 3 = 116; waves 2 to 3: 56 formed minus 50 dissolved = +6, and 116 + 6 = 122. The count barely moves because formation and dissolution almost cancel, while the network turns over: persistence is 57 / 113 = 0.504 in the first interval (56 of the 113 first-wave ties were lost) and 66 / 116 = 0.569 in the second. Drop it if time is short.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Modeling the change",
+   "sub": "25 minutes, Chapter 25",
+   "num": "2",
+   "notes": "Concept block, no Stata. About 25 minutes. The aim: participants can say what a rate is and what a coefficient of the objective function says, and how an SAOM differs from the morning's ERGM.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "text",
+   "title": "Assumptions of the actor-oriented model",
+   "body": [
+    "At any moment at most one tie changes, and the next change depends only on the current network and attributes.",
+    "Each step is one actor's choice to create, drop or keep one of its own ties.",
+    "Actors compare the options with an objective function and do not plan ahead."
+   ],
+   "notes": "Chapter 25, section Modeling the unobserved process (Holland 1977; Snijders 1996, 2001). The panel records only the net result of an unobserved sequence of many small changes, and the changes depend on each other: whether a pupil befriends a classmate may depend on a shared friend formed earlier in the same interval. Where the assumptions bite: two pupils who become friends the same afternoon are modeled as one choosing first and the other answering, so reciprocity appears as a sequence; the receiver of a nomination has no say; a quarrel two months ago matters only through the ties that exist today. When history or consent matters, build it in through covariates and effects, or say in the write-up that the model treats it as absent. The likelihood cannot be written down, so estimation works by simulation.\n\nFurther points for the talk:\nSmall steps in continuous time. At any moment at most one tie changes; a larger difference between waves is the accumulation of many ministeps.\nMarkov. The next ministep depends on the current network and attributes, not on how the network got there.\nActors control outgoing ties. Each ministep is a choice by one actor about one of its own ties: create one, dissolve one, or leave everything as it is.\nMyopic choice. An actor compares the networks its options would produce, with an objective function, without planning ahead.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "text",
+   "title": "Rate and objective function",
+   "body": [
+    "The rate is the expected number of opportunities an actor gets to change a tie between two waves.",
+    "The objective function f_i(x) = θ1 s_i1(x) + θ2 s_i2(x) + ... decides which change, with P(actor i chooses x') proportional to exp{f_i(x')}.",
+    "A coefficient is a log-odds in this choice."
+   ],
+   "notes": "Chapter 25, sections The ministep process and The objective function and the choice probability (Equations 2 and 3). The objective function has the same linear form as the exponent of an ERGM, restricted to statistics computed from the actor's own perspective; the choice among the networks reachable by changing one of one's own outgoing ties follows a multinomial logit, where an ERGM's conditional log-odds compares only two alternatives. The coefficients describe, in the model, the actor's preferences at the moment of choosing and say nothing about how often a choice arises: that is the rate.\n\nFurther points for the talk:\nRate function. Each actor has a clock that ticks at random moments; the rate is the expected number of opportunities to change a tie between two waves. A larger rate means more opportunities, not more consequential ones.\nObjective function. What an activated actor does with the opportunity: it evaluates each alternative (add a tie, drop one, change nothing) by a weighted sum of statistics of its own ties.\nA coefficient is read as a log-odds in the actor's choice: of two alternatives differing by one unit of a statistic, the one with the higher f_i is more likely, by a log-ratio equal to the coefficient.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "table",
+   "title": "The SAOM and the ERGM",
+   "rows": [
+    [
+     "",
+     "ERGM (this morning)",
+     "SAOM (this afternoon)"
+    ],
+    [
+     "Outcome",
+     "the whole network, one joint distribution",
+     "the change of one actor's outgoing ties, a step at a time"
+    ],
+    [
+     "Data",
+     "one observed network (standard form)",
+     "panel waves of the same actors (standard form)"
+    ],
+    [
+     "Statistics",
+     "counted across the whole graph",
+     "nested in the actor's own ties"
+    ],
+    [
+     "Estimation",
+     "Monte Carlo maximum likelihood",
+     "Method of Moments"
+    ],
+    [
+     "Convergence",
+     "effective sample size, Geweke",
+     "t-ratios of the deviations"
+    ]
+   ],
+   "colW": [
+    2.4,
+    4.6,
+    4.9
+   ],
+   "size": 17,
+   "body": [
+    "Effects with the same name are different statistics. An SAOM counts only the triads in which actor i sends two of the ties."
+   ],
+   "notes": "Chapter 25, section An actor deciding, not a network being drawn (Block, Stadtfeld and Snijders 2019). Both models are stated for their standard forms: temporal ERGMs for panel data and SAOMs for a single network exist and are advanced. The SAOM's long-run distribution is an ERGM only in special cases. The SAOM pictures every actor seeing the whole network, plausible in a class of 50 and implausible in a large firm or a platform; use it for bounded groups. The two can reach different conclusions about the same data.\n\nFurther points for the talk:\nEffects with the same name are different statistics: adding the tie i to j raises an ERGM's count of transitive triads for every triad it completes; in a SAOM, i counts only the triads in which i sends two of the ties.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "section",
+   "title": "Break",
+   "sub": "15 minutes",
+   "notes": "Fifteen minutes. Every participant should be able to run nwwebuse glasgow, nwclear and nwsaom, wave1(glasgow1) wave2(glasgow2) outdegree reciprocity seed(1) after the break.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "section",
+   "title": "An SAOM on the Glasgow waves",
+   "sub": "70 minutes, Chapter 25",
+   "num": "3",
+   "notes": "Live demonstration with the exercise. About 70 minutes including Exercise 2 (25 minutes).",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "out",
+   "title": "Describing the change first",
+   "code": [
+    ". nwsaom describe, waves(glasgow1 glasgow2 glasgow3)",
+    "        Wave |       Ties     Density   Avg. degree",
+    "           1 |        113      0.0461         2.260",
+    "           2 |        116      0.0473         2.320",
+    "           3 |        122      0.0498         2.440",
+    "",
+    "      Period |    Kept   Created  Dissolved   Jaccard   Hamming",
+    "        1->2 |      57        59         56     0.331       115",
+    "        2->3 |      66        56         50     0.384       106"
+   ],
+   "body": [
+    "A Jaccard index of at least about 0.3 is the rule of thumb, so Glasgow is on the low but acceptable side.",
+    "The Hamming distance counts ties created plus dissolved, 115 and 106."
+   ],
+   "notes": "Chapter 25, section Looking at the data first. nwsaom describe prints the numbers RSiena prints at the start of every estimation; waves() takes a netlist, so glasgow* or glasgow1-glasgow3 would also work. The book's listing adds behavior(alcohol1 alcohol2 alcohol3), which appends two blocks on the behavior (mean 2.88, 3.10, 3.36; ups 16 and 18, downs 6 and 9). Without density hiding anything: 113, 116 and 122 ties look like a network at rest, but about half of all ties of one wave are not present in the other. Exercise 1 of Chapter 25 asks for the shares from the three counts.\n\nFurther points for the talk:\nRule of thumb. A Jaccard index of at least about 0.3. Below that, few ties are stable and estimation tends to be unstable.\nHamming distance. Ties created plus ties dissolved: 59 + 56 = 115 and 56 + 50 = 106.\nGlasgow's two periods are on the lower, but acceptable, side. Too little change leaves nothing to explain; too much makes one continuous process doubtful.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "out",
+   "title": "A first model with outdegree and reciprocity",
+   "code": [
+    ". nwsaom, wave1(glasgow1) wave2(glasgow2) outdegree reciprocity seed(1)",
+    "SAOM (Method of Moments, conditional), waves: glasgow1 -> glasgow2",
+    "Actors: 50                             Estimated rate:  5.552 (0.856)",
+    "",
+    "        SAOM | Coefficient  Std. err.      z    P>|z|",
+    "-------------+---------------------------------------",
+    "   outdegree |   -2.26413    .127996   -17.69   0.000",
+    " reciprocity |    2.50883   .2328995    10.77   0.000",
+    "",
+    "Overall maximum convergence ratio: 0.178 (criterion: below 0.25; met)",
+    "Convergence t-ratios (criterion: all below 0.1 in absolute value): met"
+   ],
+   "body": [
+    "The rate is 5.55 opportunities per pupil.",
+    "Outdegree, −2.26, keeps the network sparse. For reciprocity exp(2.51) is about 12 in the choice odds."
+   ],
+   "notes": "Chapter 25, first Glasgow model; output as printed (the book's listing has the same lines; the header reads waves: glasgow1 -> glasgow2). The rate is not an effect: it is the estimated number of opportunities for change each pupil gets, on average, between the two waves. Outdegree and reciprocity are coefficients of the objective function. Reading: other things equal, the alternative that creates a reciprocated tie is exp(2.51) = 12 times as likely to be chosen as one that does not; for outdegree, each additional outgoing tie lowers the log of that ratio by 2.26. The coefficients say nothing about how often a choice arises: that is the rate. With more than two waves each period gets its own rate, while the coefficients are shared.\n\nFurther points for the talk:\n5.55 — estimated rate: opportunities for change per pupil between the two waves\n12 — odds in a choice: exp(2.51) for a reciprocated tie\nOutdegree (−2.26) works like an intercept: an additional friendship is evaluated unfavorably unless other effects make up for it, which is how the model reproduces a sparse network. Reciprocity (2.51) is strongly positive.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "text",
+   "title": "Tests and convergence lines",
+   "body": [
+    "The z column tests each effect against zero, as in any Stata table.",
+    "The convergence lines check the search: the overall ratio below 0.25 and every t-ratio below 0.1.",
+    "Convergence says nothing about significance or fit."
+   ],
+   "notes": "Chapter 25, section Method of Moments and a different kind of convergence check. The convergence t-ratio is the average deviation of the simulated statistic from its target in the final phase of estimation, divided by its standard deviation, computed as RSiena computes it. The overall ratio is the largest t-ratio over all linear combinations of the deviations, so it is at least as large as the largest individual t-ratio and its threshold is looser. When a criterion fails the output says so and the remedy is nwsaom refit, which restarts from the last estimates (RSiena's prevAns). The mistake to prevent: reading the t-ratios as significance tests, or the z as a convergence check.\n\nFurther points for the talk:\nz and P>|z|. An ordinary Wald test of each effect against zero, as in any Stata table.\nConvergence lines. Two criteria for the Method-of-Moments search: the overall ratio below 0.25 and every t-ratio below 0.1. Here 0.178: met.\nReading: Networks simulated at the estimates reproduce the observed target statistics closely, so the Method of Moments has found a stable solution.\nLimit of the reading: That the effects are significant (that is the z column), or that the model fits the data. It says only that the algorithm has settled.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "out",
+   "title": "Adding closure and homophily",
+   "code": [
+    ". nwsaom, wave1(glasgow1) wave2(glasgow2) outdegree ///",
+    ">     reciprocity transtrip nodematch(smoke1) seed(12345)",
+    "SAOM (Method of Moments, conditional), waves: glasgow1 -> glasgow2",
+    "Actors: 50                             Estimated rate:  6.047 (1.003)",
+    "",
+    "            SAOM | Coefficient  Std. err.      z    P>|z|",
+    "-----------------+---------------------------------------",
+    "       outdegree |  -2.710452   .2222379   -12.20   0.000",
+    "     reciprocity |   2.143375   .2537855     8.45   0.000",
+    "nodematch_smoke1 |   .2934813   .2079884     1.41   0.158",
+    "       transtrip |   .5790748   .1130786     5.12   0.000"
+   ],
+   "body": [
+    "Transitive triplets have 0.58: pupils befriend friends of their friends.",
+    "Same smoking, 0.29, is positive with p = 0.16. Both convergence criteria are met."
+   ],
+   "notes": "Chapter 25, section Building up a real model on Glasgow. transtrip counts transitive triplets, so a tie becomes more attractive when it completes a triangle; nodematch(smoke1) (alias samex(smoke1)) makes a tie more attractive between pupils with the same smoking status. A non-significant coefficient is not evidence of no smoking homophily: with 50 pupils and few smokers the data carry little information about it, and the descriptive homophily of Chapter 11 can be present while the model attributes it to reciprocity and closure.\n\nFurther points for the talk:\n0.58 — transitive triplets: pupils befriend friends of their friends\n0.29 — same smoking at wave 1: positive, but p = 0.16\nBoth convergence criteria are met (overall ratio 0.115). transtrip counts closed triads within the pupil's own ties: the actor-oriented counterpart of gwesp, not the same statistic.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "out",
+   "title": "Both periods in one model",
+   "code": [
+    ". nwsaom, waves(glasgow1 glasgow2 glasgow3) outdegree ///",
+    ">     reciprocity transtrip nodematch(smoke1) seed(12345)",
+    "       outdegree |  -2.761655   .1525161   -18.11   0.000",
+    "     reciprocity |   2.443945   .1847386    13.23   0.000",
+    "nodematch_smoke1 |   .1341893   .1517608     0.88   0.377",
+    "       transtrip |   .6221807   .0796816     7.81   0.000"
+   ],
+   "body": [
+    "waves() shares the coefficients and gives each period its own rate, 6.43 and 5.21.",
+    "The smoking estimate falls to 0.13. The overall convergence ratio is 0.092."
+   ],
+   "notes": "Chapter 25, pooled fit with waves(); the table shows the four coefficients and the two rates as printed (convergence: overall 0.092, criteria met). waves() pools both periods into one fit, with shared objective-function coefficients and a rate for each period. Reciprocity (2.44) and transitivity (0.62) stay strong, a little larger than in the single period (2.14 and 0.58). Testing whether the process is stable across periods is estat timetest (Chapter 26). Run this fit live if the earlier ones went quickly.\n\nFurther points for the talk:\nThe smoking estimate falls. from 0.29 to 0.13 (p from 0.16 to 0.38): more precise, and smaller. The rates differ (6.43, 5.21), but with standard errors near 1 the data do not show that opportunity slowed. Equal coefficients across periods is an assumption of the pooled model.\nOverall maximum convergence ratio 0.092: met.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "out",
+   "title": "Restart and goodness of fit",
+   "code": [
+    ". nwsaom, waves(glasgow1 glasgow2 glasgow3) outdegree ///",
+    ">     reciprocity transtrip seed(12345)",
+    ". nwsaom refit, seed(12346)",
+    "nwsaom refit: 1 run; largest |t| 0.076, overall ratio 0.173 (converged)",
+    ". estat gof, nsim(100) seed(1)",
+    "           Statistic |   Mahalanobis  P-value      Fit",
+    "---------------------+--------------------------------",
+    "           Outdegree |         9.922    0.380       ok",
+    "            Indegree |         8.373    0.480       ok",
+    "            Geodesic |        28.119    0.000 rejected"
+   ],
+   "body": [
+    "nwsaom refit restarts from the last estimates with a new seed, and no estimate moves by more than 0.01.",
+    "estat gof compares degrees and geodesic distances with simulated networks."
+   ],
+   "notes": "Chapter 25, sections Method of Moments and Does the model fit?. The model with outdegree, reciprocity and transtrip on three waves, then the restart: estimates move by no more than 0.01 (outdegree -2.683 to -2.682, reciprocity 2.472 to 2.477, transtrip 0.621 to 0.617). estat gof follows RSiena's sienaGOF (Lospinoso and Snijders 2019): default statistics are the out-degree, in-degree and geodesic-distance distributions, compared by a Mahalanobis distance; a large p-value is only the absence of evidence against the model.\n\nFurther points for the talk:\nnwsaom refit. restarts from the last estimates with a new seed: here no estimate moves by more than 0.01.\nestat gof. simulates from the observed first wave of each period; the p-value is the share of simulated distributions at least as far from the center.\nA converged first run is checked by a second. Rerun estat gof with another seed() when a p-value is near 0.05.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "table",
+   "title": "Goodness of fit of two models",
+   "rows": [
+    [
+     "Model",
+     "Outdegree",
+     "Indegree",
+     "Geodesic"
+    ],
+    [
+     "outdegree only",
+     "5.408 (p 0.56)",
+     "6.728 (p 0.56)",
+     "219.780 (p 0.000)"
+    ],
+    [
+     "+ reciprocity, transtrip",
+     "9.922 (p 0.38)",
+     "8.373 (p 0.48)",
+     "28.119 (p 0.000)"
+    ]
+   ],
+   "colW": [
+    4.0,
+    2.6,
+    2.6,
+    2.7
+   ],
+   "body": [
+    "Degrees are reproduced but geodesic distances are not. The fit shows where to look, not what to add."
+   ],
+   "notes": "Mahalanobis distances as printed in Chapter 25 (Mahalanobis distance, p-value; p-values are one-tailed shares of simulated distributions at least as far away). A model with only a density effect spreads ties randomly, so its distances are far from the observed ones (220; the printed p of 0.000 means none of the 100 simulated networks was as far from the center as the observed one). The degree distributions are reproduced by both, which is not surprising for such a flat degree distribution. The same lesson as the morning: fit to statistics the model contains is no proof; the statistics it does not contain decide.\n\nFurther points for the talk:\nThe model is useful and incomplete. It reproduces the degrees, yet the geodesic distribution still fails at any conventional level: its reciprocity and closure estimates describe tendencies in a network whose overall shape it does not capture.\nWhat to do. Goodness of fit does not say what to add, but where to look: effects for the longer-range structure, tested with estat score (Chapter 26). Report the limit if the distances still fail.",
+   "pkg": "nwsaom",
+   "size": 18
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 25, no. 2",
+   "task": "After nwwebuse glasgow, nwclear, fit the first model (outdegree and reciprocity) on the second period instead of the first: wave1(glasgow2) wave2(glasgow3), seed(1). Then restart it with nwsaom refit, seed(2). Report the rate and the two coefficients of both runs and whether each run meets both convergence criteria. Does the restart move any coefficient by more than a tenth of its standard error, and is reciprocity in the second period higher or lower than the 2.51 of the first?",
+   "hint": "nwsaom refit starts from the estimates of the last fit, so it must follow the period-2 fit directly. Divide each change between the two runs by the coefficient's standard error. Whether the difference between the two periods is more than chance is the question of estat timetest in Chapter 26.",
+   "notes": "Twenty-five minutes, individually or in pairs; each fit takes seconds. Source: Chapter 25, Exercise 2 (applied). Reference answer (run 17 November 2026; the period-2 numbers are not printed in the book, the 2.51 and 5.55 of period 1 are): first run, wave1(glasgow2) wave2(glasgow3), seed(1): rate 4.667 (0.709); outdegree -2.577987 (standard error .1831357); reciprocity 3.352225 (.2988109); overall ratio 0.139, both criteria met. Restart, nwsaom refit, seed(2): rate 4.656 (0.713); outdegree -2.548351 (.1896922); reciprocity 3.29777 (.3237411); overall ratio 0.099; largest |t| 0.096, converged. The restart moves outdegree by 0.030 (0.16 of its standard error) and reciprocity by 0.054 (0.18 of its standard error): more than a tenth of a standard error, but far less than one. The largest |t| of the restart, 0.096, is just under the 0.1 line, a good moment to say that a t-ratio is Monte Carlo noise. Reciprocity in the second period (3.35, 3.30) is higher than the 2.51 of the first; whether that is more than chance is what estat timetest answers, not a comparison by eye. The rate is lower, 4.67 against 5.55.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "out",
+   "title": "Selection and influence on drinking",
+   "code": [
+    ". nwsaom, waves(glasgow1 glasgow2 glasgow3) outdegree ///",
+    ">     reciprocity transtrip behsim ///",
+    ">     behavior(alcohol1 alcohol2 alcohol3) ///",
+    ">     linear quadratic avalt seed(12345)",
+    "",
+    "       behsim |   1.460717   .6218014     2.35   0.019",
+    "   beh_linear |   .3948453   .2135712     1.85   0.064",
+    "beh_quadratic |  -.6002813    .320045    -1.88   0.061",
+    "    beh_avalt |   1.305018   .7780128     1.68   0.093"
+   ],
+   "body": [
+    "behsim is selection (p = 0.019) and avalt is influence (p = 0.093). Both p-values move with the seed.",
+    "The two scales differ, and a common cause could produce both."
+   ],
+   "notes": "Chapter 25, section Selection or influence? Output as printed in the book (the listing also shows outdegree -2.76, reciprocity 2.36, transtrip 0.62, rates 6.49 and 5.17 for the network and 1.31 and 1.80 for drinking). behsim is the selection effect (a tie is more attractive between pupils who currently drink at a similar level); on the behavior side linear and quadratic describe the overall tendency, and avalt (average alter) is the influence effect. A co-evolution model gives a test of each mechanism net of the other, not a causal effect: homophily and contagion are in general confounded in observational data (Shalizi and Thomas 2011), and I would avoid causal wording such as the effect of friends on drinking. Exercise 3 refits with avsim; Chapter 26 covers the further tools. The p-values of a simulation-based fit move with the seed (in the book, selection between about 0.01 and 0.06 and influence between about 0.06 and 0.17 over ten seeds), so the contrast between the two effects should not be pushed far. This slide is an outlook: five minutes.\n\nFurther points for the talk:\nNetwork effects omitted; both convergence criteria met (overall ratio 0.138).\nReading: Pupils prefer friends whose drinking resembles their own (selection, p = 0.019 in this run), and pupils whose friends drink more tend to drink more (influence, p = 0.093). Both p-values move with the seed.\nLimit of the reading: That selection is stronger because 1.46 exceeds 1.31: the scales differ, and the difference in evidence is not itself significant. A common cause, such as shared evenings out, could produce both.\nA behavior must change often enough: alcohol (five levels) supports the model, smoking (three levels, rarely changing) gives very imprecise estimates.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "text",
+   "title": "Common mistakes",
+   "body": [
+    "Reading convergence t-ratios as significance tests, or z as a convergence check.",
+    "Expecting any behavior to identify a co-evolution model, although it must change often enough.",
+    "Fitting an SAOM to data that are not a panel."
+   ],
+   "notes": "The three mistakes of the box What can go wrong in Chapter 25. A single cross-section, or a network with values other than 0, 1, 10 and 11, is rejected, not silently coerced. Structural zeros and ones (codes 10 and 11) are read as in RSiena.\n\nFurther points for the talk:\nt-ratio or z?. Reading the convergence t-ratios as significance tests, or the table's z as a convergence check. Both sit in the same output.\nAny behavior?. Expecting any behavior to identify a co-evolution model. The model runs and prints estimates whatever the behavior does; it must change often enough between waves.\nNot a panel. Fitting an SAOM to data that is not a panel. nwsaom needs two or more waves on the same actors, with joiners and leavers declared through present().",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "section",
+   "title": "What the panel shows",
+   "sub": "15 minutes, Chapters 14 and 25",
+   "num": "4",
+   "notes": "Wrap-up: what Glasgow shows, the commands, and where the book goes next.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "table",
+   "title": "The Glasgow friendships",
+   "rows": [
+    [
+     "Result",
+     "Value"
+    ],
+    [
+     "Jaccard index, first and second period",
+     "0.33 and 0.38"
+    ],
+    [
+     "Reciprocity and transtrip, pooled model",
+     "2.44 and 0.62"
+    ],
+    [
+     "Selection and influence on drinking, p",
+     "0.019 and 0.093"
+    ]
+   ],
+   "colW": [
+    6.6,
+    5.3
+   ],
+   "body": [
+    "The number of ties barely moves while the network turns over. The model does not reproduce the distances, and its estimates are not causal."
+   ],
+   "notes": "The boxes The Glasgow friendships: what we have learnt in Chapters 14 and 25. Chapter 14: between waves 1 and 2, 57 persisted, 59 formed, 56 dissolved; the tie counts are 113, 116 and 122. Chapter 25: with drinking in the model pupils prefer friends who drink alike (p = 0.019), while the evidence that their own drinking moves toward their friends' is weaker (p = 0.093) in this 50-pupil excerpt. Both p-values move with the seed (selection about 0.01 to 0.06, influence about 0.06 to 0.17 over ten seeds), so the contrast should not be pushed far.\n\nFurther points for the talk:\n0.33 — Jaccard index of the first period (0.38 in the second): about two thirds of the ties present in either wave were not present in both\n2.44 — reciprocity in the pooled SAOM, with transtrip 0.62\n0.019 — selection p-value in this run; influence p = 0.093; both move with the seed\nFormation and dissolution roughly cancel, so the number of ties barely moves while the network turns over. Reciprocity and transitivity appear as strong tendencies in how pupils choose and keep friends; the model is useful and incomplete, since the geodesic distances are not reproduced.\nNot causal. Selection and influence are estimates under the model: an unmodeled common cause could produce both.",
+   "pkg": "nwsaom",
+   "size": 18
+  },
+  {
+   "type": "table",
+   "title": "Commands of the afternoon",
+   "rows": [
+    [
+     "Question",
+     "Command",
+     "Look at"
+    ],
+    [
+     "How much of the network stayed, formed, dissolved?",
+     "nwturnover",
+     "Jaccard, persistence; formation"
+    ],
+    [
+     "Is there enough change between the waves to model?",
+     "nwsaom describe",
+     "Jaccard, Hamming, behavior changes"
+    ],
+    [
+     "Which tendencies go with tie change?",
+     "nwsaom",
+     "waves(), seed(); rate and coefficients"
+    ],
+    [
+     "Has the search settled?",
+     "nwsaom refit",
+     "both convergence lines; stable estimates"
+    ],
+    [
+     "Does the model reproduce what it did not fit?",
+     "estat gof",
+     "degrees and distances; nsim(), seed()"
+    ]
+   ],
+   "colW": [
+    5.8,
+    2.6,
+    3.5
+   ],
+   "size": 14,
+   "body": [
+    "An SAOM models actors' choices between waves. It does not show why they choose so."
+   ],
+   "notes": "The which-command boxes of Chapters 14 and 25. Next in the book: Chapter 26 (estat timetest for whether the process is stable across periods, estat score for what to add next, estat importance, maximum likelihood and Bayesian estimation, nwsaom multinet for two networks that evolve together, groups() and nwsaom meta for several classes); Chapter 27 (relational event models, nwrem) and Chapter 28 (dynamic network actor models, nwdynam) for timestamped events instead of waves; Chapter 29 for the capstone analysis of the law firm, which is the other afternoon option.\n\nFurther points for the talk:\nTake away. Describe the change before modeling it, check that the search has settled, then check the fit on statistics the model does not contain. An SAOM models actors' choices between waves; it does not show why the choices are what they are.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "table",
+   "title": "To read after the session",
+   "rows": [
+    [
+     "Topic",
+     "In the book"
+    ],
+    [
+     "Networks over time",
+     "Chapter 14"
+    ],
+    [
+     "Stochastic actor-oriented models",
+     "Chapter 25"
+    ],
+    [
+     "Testing and extending; events",
+     "Chapters 26 to 28"
+    ]
+   ],
+   "colW": [
+    5.0,
+    6.9
+   ],
+   "body": [
+    "Do-files and teaching material: nwcommands.org/book. You are free to use, adapt and share these slides."
+   ],
+   "notes": "To read after the session: Chapters 14 and 25 in full. Exercise 3 of Chapter 25 (avsim in place of avalt) and Exercise 4 (what the rate counts) are the natural continuations. The nwsaom package manual lists every effect with its RSiena name. Appendix C gives the R equivalents (RSiena::siena()).",
+   "pkg": "nwsaom",
+   "size": 18
+  }
+ ]
+}

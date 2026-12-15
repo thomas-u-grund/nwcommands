@@ -1,0 +1,1370 @@
+{
+ "title": "Random graphs and generators",
+ "slides": [
+  {
+   "type": "title",
+   "title": "Random graphs and generators",
+   "sub": "Course B, Week 1: Chapter 15",
+   "notes": "Course B, Week 1: statistical models for networks, for students who know the material of Chapters 1 to 8 (from Course A or another course). The week is Chapter 15 on random and structured network generators. Students of Course B have already met density as the chance level of reachability, transitivity and reciprocity, the five random draws beside the law firm and the spread of small draws (Course A, Week 10, Chapter 15's density sections); this deck takes those as known and goes into the generators themselves: what a random graph assumes and the two ways nwrandom fixes density, order and geometry (ring, grid), shortcuts (the small-world sweep), growth (preferential attachment), the one-command route nwgen, and what a resemblance between a generated and an observed network does and does not show. Why this opens a course on models: a generator is a theory in executable form, and the models of Chapters 21, 22 and 25 to 28 (ERGM, SAOM, event models) are, in the end, generators whose parameters have been fitted. One lecture and one lab of about 90 minutes each; the agenda on the next slide shows about 2.5 hours with a break. All numbers come from the printed listings of Chapter 15 or from the runs named in the notes of each slide. Instructors are free to use, adapt and share these slides.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Today",
+   "rows": [
+    [
+     "Start",
+     "Block",
+     "Minutes"
+    ],
+    [
+     "0:00",
+     "1  Why generate networks?",
+     "10"
+    ],
+    [
+     "0:10",
+     "2  Chance: the random graph",
+     "20"
+    ],
+    [
+     "0:30",
+     "3  Order and shortcuts: rings, grids, small worlds",
+     "25"
+    ],
+    [
+     "0:55",
+     "4  Growth, one command, and the reading of a resemblance",
+     "25"
+    ],
+    [
+     "1:20",
+     "Break",
+     "10"
+    ],
+    [
+     "1:30",
+     "5  Lab: generating networks",
+     "35"
+    ],
+    [
+     "2:05",
+     "6  Lab: reading a generator critically",
+     "25"
+    ]
+   ],
+   "colW": [
+    1.6,
+    8.3,
+    2.0
+   ],
+   "size": 18,
+   "notes": "Lecture about 80 minutes (blocks 1 to 4), break 10 minutes, lab about 60 minutes (blocks 5 and 6). Each lecture block asks one question, shows the command with its output, and ends on what the result does not say. The lab repeats the commands as run-alongs with checkpoints, so students can compare their output with the slide, and then works the four exercises: Ch. 15, Ex. 2 and 4 (block 5) and Ex. 5 and 6 (block 6). If time is short, shorten block 3: show the sweep table and the figure, and leave the loop for the lab. The leftover exercises of Chapter 15 (Ex. 1 and 3) are named on the closing slide.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "activity",
+   "title": "In class: how did it grow?",
+   "question": "Three networks, three growth rules. Which rule made which?",
+   "body": [
+    "In pairs, 5 to 10 minutes, without Stata.",
+    "Write down your guess before you try the exercise."
+   ],
+   "qr": "tools/slide_template/img/courseB_week01_random_graphs_generators/s3_1.png",
+   "url": "nwcommands.org/play/growing/",
+   "notes": "In class activity, about 8 minutes: 5 minutes in pairs on the exercise page, 3 minutes for the discussion. Students open nwcommands.org/play/growing/ on a laptop or a phone (the QR code on the slide leads there). No Stata is needed for this step.\n\nHow to run it: ask for the guesses before anyone starts (show of hands or a poll), let the pairs play, then ask who was surprised and why. Do not explain the idea first; the exercise names it after the reveal.\n\nQuestion of the exercise: Three networks, three growth rules. Which rule made which?\nWhat students find out (from the exercise page): Random, small-world and preferential-attachment rules leave different fingerprints.\n\nIf time is short, run it as a demonstration on the projector and take the guesses from the room. The last step of the page shows the same network in Stata, with the do-file growing.do; use it as homework, or as a follow-up when Stata is open.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Why generate networks?",
+   "sub": "Chapter 15, about 10 minutes",
+   "num": "1",
+   "notes": "Block 1 of 6. A short opening block: the question of the chapter, the three jobs a generator does, and the five generators of the week with the one idea each stands for. Course B students know why chance levels matter (Course A, Week 10); the block says what the generators are for and why a course on models starts with them. About 10 minutes.\n\n10 min · Chapter 15: what a generator is for; the generators of the chapter, each with one idea",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "A question about the law firm",
+   "rows": [
+    [
+     "Lawyers' advice network",
+     "Value"
+    ],
+    [
+     "transitivity",
+     ".329"
+    ],
+    [
+     "reciprocity",
+     ".274"
+    ],
+    [
+     "what chance, geometry or a growth rule alone would give",
+     "?"
+    ]
+   ],
+   "colW": [
+    7.9,
+    4.0
+   ],
+   "size": 18,
+   "body": [
+    "A generator states a mechanism. Run it to see what that mechanism alone produces.",
+    "Whether or not it produces the pattern, the process that made the observed network stays open."
+   ],
+   "notes": "Open with the question of the chapter. Chapter 6 found a transitivity of .329 and a reciprocity of .274 in the lawyers' advice network, and Chapter 15 asks how much of this would appear from chance alone, from a little geometry, or from a simple rule each newcomer follows. Course B students know the chance levels (.18 and .10) from Course A; ask them for the number before showing it, then show that the number is only the first of several baselines. The three stats are the firm's own values: .329 and .274 from Chapter 6, and the question mark that the rest of the week fills in with different generators. Source: Chapter 15, Section 15.1 (research question) and Chapter 6. Timing: 3 minutes.\n\nOn the slide before, in more detail:\nA generator states a mechanism\nRun it, and you see what that mechanism alone produces. If it produces the pattern, the rules are capable of producing it.\nNeither result names the process\nIf it does not produce the pattern, the rules are not sufficient, under the conditions chosen. Which process made the observed network stays open.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "What a generator is used for",
+   "body": [
+    "As a theory you can run: chance, geometry or a growth rule.",
+    "As a known truth for testing a clustering algorithm or an estimator.",
+    "As a reference distribution for judging whether a statistic is unusual (Chapter 18).",
+    "The models of this course are generators with fitted parameters."
+   ],
+   "notes": "Three jobs, all from the chapter's opening pages. First, a generator is a theory in executable form: it states a mechanism and we run it to see what that mechanism alone would produce. Second, validation: a community-detection algorithm, a centrality measure or an estimator can only be tested against a network whose true structure is known, and real data essentially never provide that. Third, reference distributions: asking whether a statistic is unusual needs comparable networks, which have to come from somewhere (Chapter 18, Course B Week 3, uses them as null models; Chapters 22 and 26 simulate from fitted models). Make the link to the course explicit: an ERGM or a SAOM is a generator whose parameters are estimated, so the week's habits (one draw is not the model; the seed; what the generator fixes) carry over unchanged. Source: Chapter 15, Section 15.1. Timing: 4 minutes.\n\nOn the slide before, in more detail:\nA theory you can run\nA generator states a mechanism. Run it and see what that mechanism alone produces: chance, geometry, a growth rule.\nA known truth to test against\nA clustering algorithm or an estimator can be checked only on a network whose structure is known. Real data never provide one.\nA reference distribution\nWhether a statistic is unusual is judged against comparable networks. They come from a generator (Chapter 18).\nThe models of this course are generators with fitted parameters. The habits of this week carry over: set the seed, know what is fixed, and never read one draw as typical.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "The generators of the chapter",
+   "rows": [
+    [
+     "Idea",
+     "Command",
+     "What it fixes",
+     "What it lacks"
+    ],
+    [
+     "Chance",
+     "nwrandom 71, density(.179)",
+     "size and number of ties",
+     "closure, hubs, local structure"
+    ],
+    [
+     "Order on a ring",
+     "nwring 40, k(2)",
+     "every node's k neighbors on each side",
+     "hubs; short paths"
+    ],
+    [
+     "Order on a grid",
+     "nwlattice 4 4",
+     "the position of each node on a grid",
+     "triangles; hubs"
+    ],
+    [
+     "Shortcuts",
+     "nwsmall 500, k(5) prob(.01)",
+     "a ring, with a share of ties rewired",
+     "an account of why ties form"
+    ],
+    [
+     "Growth",
+     "nwpref 71, m0(7) m(6)",
+     "each newcomer's m ties, drawn by degree",
+     "closure rule; attributes"
+    ]
+   ],
+   "colW": [
+    2.1,
+    3.1,
+    3.8,
+    2.9
+   ],
+   "size": 16,
+   "body": [
+    "A resemblance shows that a mechanism could produce a pattern. It does not show that it did."
+   ],
+   "notes": "This table sums up the generators of the chapter (Table 15.1 lists them with their options) by the idea each one stands for. The random graph fixes size and density (chance); the ring and the grid are complete order, with no randomness at all (geometry); nwsmall starts from a ring and rewires (shortcuts); nwpref builds a network node by node (cumulative advantage, a growth rule). Two further generators, for attributes and for fitted models, come in Week 2 (nwhomophily, nwdyadprob; Chapter 16) and Weeks 5 to 7 and 9 to 10 (nwergm simulate, nwsaom simulate). Point at the last column: each generator fixes something different, and a comparison with the firm is only as informative as that choice. The commands in the table are the ones of the chapter; the table of the chapter also lists the generators of Week 2 and of the fitted models; every one of this week's is also a function of nwgen (block 4). Source: Chapter 15, Sections 15.2 to 15.6 and Table 15.1 (Section 15.7). Timing: 3 minutes.\n\nOn the slide before, in more detail:\nA resemblance shows that a mechanism could produce a pattern, not that it did. Attribute-based and model-based generators follow in Weeks 2 and 5 to 10.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Chance: the random graph",
+   "sub": "Chapter 15, about 20 minutes",
+   "num": "2",
+   "notes": "Block 2 of 6. The random graph is the simplest baseline and the one every later chapter returns to. Course B students know its chance levels; the block therefore spends its time on two things Course A did not: the two ways to fix the density (prob() and density(), which are different baselines) and the habit of reading the gaps between the firm and five random draws as a list of what the random graph lacks. About 20 minutes.\n\n20 min · Chapter 15: what nwrandom assumes; prob() against density(); the firm against five random draws",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "What the random graph assumes",
+   "body": [
+    "Every possible tie has the same probability. Offices, status and friendships do not enter.",
+    "No tie depends on another, so two lawyers who share a contact are no more likely to be tied.",
+    "The difference between the observed network and a random graph is what size and density alone do not explain.",
+    "It does not say which mechanism made the difference."
+   ],
+   "notes": "State what the generator assumes: every possible tie is present with the same probability, independently of all others (Erdos and Renyi 1959). There are no differences between pairs and no dependence between ties, so it is simple enough to be understood completely. That is what makes it a baseline: it says what an observed property would look like if only the number of ties mattered. It is not the absence of a model. The limits are well known: degrees vary little around the mean and triangles are few, which does not match most social networks (Newman 2003). So a difference between observed and random shows only that more than size and density is going on; it points to no particular mechanism. Ask: which assumption would you drop first for the law firm? (Equal tie probabilities: lawyers differ in office and standing, Week 2.) Source: Chapter 15, Section 15.2 (first two paragraphs). Timing: 4 minutes.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "prob() and density()",
+   "code": [
+    ". set seed 12345",
+    ". quietly nwrandom 71, prob(.179) ntimes(20) name(pp)",
+    ". set seed 12345",
+    ". quietly nwrandom 71, density(.179) ntimes(20) name(dd)",
+    ". quietly nwsummarize pp_*, detail save(ppdraws)",
+    ". quietly nwsummarize dd_*, detail save(dddraws)"
+   ],
+   "body": [
+    "With prob() each tie is drawn independently, so the number of ties varies.",
+    "With density() the number of ties is fixed and only their placement is random."
+   ],
+   "notes": "The generator fixes the number of nodes and either an edge probability or an exact density, and the two give different baselines. With prob() every possible tie is present independently with that probability, so the number of ties varies from draw to draw (the Bernoulli random graph). With density() the number of ties is fixed in advance and placed at random among the possible pairs, so the tie indicators are no longer independent. The chapter says the difference is small for a network of this size, and the run shows how small and how real: 20 draws of 71 nodes at .179 gave between 796 and 917 ties with prob() (mean 881.9, sd 32.2) and exactly 889 with density(). The transitivity hardly differs (.179 against .178). It matters when a random graph is used as a null model (Chapter 18): conditioning on the observed number of ties, as density() does, removes one source of variation. (set seed 12345 before each block of draws; seeds make the draws repeat, they do not make the two baselines equal). The two summarize lines after use ppdraws, clear and use dddraws, clear are not printed on the slide. Source of the definitions: Chapter 15, Section 15.2. Timing: 5 minutes.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Twenty draws with each option",
+   "rows": [
+    [
+     "20 draws, 71 nodes, .179",
+     "Ties: mean (sd)",
+     "Ties: range",
+     "Transitivity: mean (sd)"
+    ],
+    [
+     "prob(.179)",
+     "881.9 (32.2)",
+     "796 to 917",
+     ".179 (.007)"
+    ],
+    [
+     "density(.179)",
+     "889 (0)",
+     "889 to 889",
+     ".178 (.003)"
+    ]
+   ],
+   "colW": [
+    3.8,
+    2.7,
+    2.5,
+    2.9
+   ],
+   "size": 18,
+   "body": [
+    "The results come from use ppdraws, clear and use dddraws, clear, then summarize arcs transitivity."
+   ],
+   "notes": "The generator fixes the number of nodes and either an edge probability or an exact density, and the two give different baselines. With prob() every possible tie is present independently with that probability, so the number of ties varies from draw to draw (the Bernoulli random graph). With density() the number of ties is fixed in advance and placed at random among the possible pairs, so the tie indicators are no longer independent. The chapter says the difference is small for a network of this size, and the run shows how small and how real: 20 draws of 71 nodes at .179 gave between 796 and 917 ties with prob() (mean 881.9, sd 32.2) and exactly 889 with density(). The transitivity hardly differs (.179 against .178). It matters when a random graph is used as a null model (Chapter 18): conditioning on the observed number of ties, as density() does, removes one source of variation. (set seed 12345 before each block of draws; seeds make the draws repeat, they do not make the two baselines equal). The two summarize lines after use ppdraws, clear and use dddraws, clear are not printed on the slide. Source of the definitions: Chapter 15, Section 15.2. Timing: 5 minutes.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Five random draws next to the firm",
+   "code": [
+    ". set seed 12345",
+    ". quietly nwrandom 71, density(.179) ntimes(5) name(rand)",
+    ". quietly nwsummarize lazega_adv rand_*, detail save(cmp)",
+    ". nwgeodesic rand_1, name(geo_rand)"
+   ],
+   "body": [
+    "The draws have the density of the advice network.",
+    "save(cmp) puts the measures of all six networks into one data set."
+   ],
+   "notes": "A recap of Course A, Week 10, read in the language of this course: nwrandom 71, density(.179) with ntimes(5) and set seed 12345 draws five random graphs of 889 arcs each, against the observed 892, and nwsummarize with save() puts the numbers of the advice network and the five draws into one data set. The transitivity of the draws lies between .173 and .181, about the density, and the advice network has .329, almost twice that; the reciprocity of the draws (.083 to .117) is the chance level, the advice network has .274, more than twice as much; the out-degree centralization is at most .166 against .354, and the in-degree centralization .195 against at most .137. Short paths, in contrast, are not informative at this density: 1.90 steps in the first draw against the firm's 2.03 (nwgeodesic on rand_1; Chapter 7 finds 1.92 for its own draw). Read the three gaps as a list of what a random graph lacks: closure, returned ties and unequal sending. The rest of the week adds one missing piece at a time. Students who did Course A can answer before the slide shows the numbers. Source: Chapter 15, Section 15.2, listing of nwsummarize with save() (the reciprocity, transitivity and centralization ranges are printed there); the 889 arcs and the path of the first draw (1.898) are from a run for this deck. Timing: 5 minutes.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "What the random graph lacks",
+   "rows": [
+    [
+     "Measure",
+     "Advice network",
+     "Five random draws"
+    ],
+    [
+     "Arcs",
+     "892",
+     "889"
+    ],
+    [
+     "Reciprocity",
+     ".274",
+     ".083 to .117"
+    ],
+    [
+     "Transitivity",
+     ".329",
+     ".173 to .181"
+    ],
+    [
+     "In-degree centralization",
+     ".195",
+     ".094 to .137"
+    ],
+    [
+     "Out-degree centralization",
+     ".354",
+     ".094 to .166"
+    ],
+    [
+     "Average shortest path",
+     "2.025",
+     "1.898 (first draw)"
+    ]
+   ],
+   "colW": [
+    5.1,
+    3.4,
+    3.4
+   ],
+   "size": 18,
+   "body": [
+    "The firm has more closure, more returned ties and more unequal sending. The path lengths are similar."
+   ],
+   "notes": "A recap of Course A, Week 10, read in the language of this course: nwrandom 71, density(.179) with ntimes(5) and set seed 12345 draws five random graphs of 889 arcs each, against the observed 892, and nwsummarize with save() puts the numbers of the advice network and the five draws into one data set. The transitivity of the draws lies between .173 and .181, about the density, and the advice network has .329, almost twice that; the reciprocity of the draws (.083 to .117) is the chance level, the advice network has .274, more than twice as much; the out-degree centralization is at most .166 against .354, and the in-degree centralization .195 against at most .137. Short paths, in contrast, are not informative at this density: 1.90 steps in the first draw against the firm's 2.03 (nwgeodesic on rand_1; Chapter 7 finds 1.92 for its own draw). Read the three gaps as a list of what a random graph lacks: closure, returned ties and unequal sending. The rest of the week adds one missing piece at a time. Students who did Course A can answer before the slide shows the numbers. Source: Chapter 15, Section 15.2, listing of nwsummarize with save() (the reciprocity, transitivity and centralization ranges are printed there); the 889 arcs and the path of the first draw (1.898) are from a run for this deck. Timing: 5 minutes.\n\nOn the slide before, in more detail:\nClosure, returned ties and unequal sending set the firm apart; short paths do not. Each gap names something the random graph lacks.\nRecap of Course A, Week 10",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Order and shortcuts",
+   "sub": "Rings, grids and small worlds, Chapter 15, about 25 minutes",
+   "num": "3",
+   "notes": "Block 3 of 6. The random graph has no local structure; the next generators build it in. A ring is complete order with high clustering and long distances; a grid has neither triangles nor hubs; a few shortcuts on a ring change the distances and hardly the clustering. The block ends on what the small-world sweep can and cannot be used to claim, which is the content of Ex. 6 in the lab. About 25 minutes.\n\n25 min · Chapter 15: nwring, nwlattice and nwsmall; clustering against distance; the small-world sweep",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "A ring",
+   "code": [
+    ". nwring 40, k(2) undirected",
+    ". nwclustering ring",
+    "    Global clustering coefficient: .5",
+    ". nwgeodesic ring, name(geo_ring)",
+    "    Average shortest path length:  5.385",
+    "    Diameter:  10"
+   ],
+   "body": [
+    "Node 10 is tied to 8, 9, 11 and 12. Three of the six pairs among them are tied, so clustering is .5.",
+    "The node opposite is 10 steps away, and no node is a hub."
+   ],
+   "notes": "In a ring lattice nodes sit on a circle and each is tied to its k nearest neighbors on either side. With nwring 40, k(2) every node has four neighbors; of the six pairs among them three are tied (the pairs at most two places apart), so the clustering is exactly .5, as nwclustering returns. Each step covers at most two places on the ring, so the node opposite, twenty places away, is ten steps away: the diameter is 10 and the average path 5.385, long for a network of only forty nodes. Order buys clustering at the price of reach. The ring has no hubs and no randomness, so it is a baseline for geometry only. Ex. 1 asks for the hand count (node 10 with neighbors 8, 9, 11, 12: the tied pairs are 8-9, 9-11 and 11-12). The book prints the clustering of .5 and the ten steps in the text of Section 15.4 (the ring is drawn next to the small world in Figure 15.2); the average path of 5.385 and the diameter of 10 come from a run in Stata. Timing: 5 minutes.\n\nOn the slide before, in more detail:\nNode 10 has neighbors 8, 9, 11 and 12\nOf the six pairs, three are at most two places apart and so tied: 8-9, 9-11 and 11-12. Three of six: .5. (Ch. 15, Ex. 1)\nOrder buys clustering\n...at the price of reach. Every path has to travel around the ring, and no node is a hub.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "pic",
+   "title": "A grid",
+   "pic": "tools/slide_template/img/courseB_week01_random_graphs_generators/s14_1.png",
+   "ratio": 1.375,
+   "body": [
+    "A 4-by-4 grid has no triangles and no hubs.",
+    "Wrapping the edges shortens the distances and still adds no triangle."
+   ],
+   "code": [
+    ". nwlattice 4 4, undirected",
+    ". nwsummarize lattice, detail",
+    "   Edges: 24",
+    "   Transitivity:  0",
+    ". nwlattice 4 4, undirected xwrap ywrap name(torus)"
+   ],
+   "alt": "A 4-by-4 grid lattice",
+   "notes": "A grid lattice arranges the nodes in rows and columns, each tied to its immediate neighbors: a 4-by-4 grid has 16 nodes and 24 ties, and two neighbors of a node are never neighbors of each other, so the transitivity is 0. It is therefore no baseline for clustering, and like the ring it has no hubs. Grids are the natural model for networks embedded in physical space (neighboring plots of land, cells in a spatial simulation), and layout(grid) draws them in that arrangement. The options xwrap and ywrap join opposite edges: the 4-by-4 grid becomes a torus with 32 ties, every node has four neighbors, the diameter falls from 6 to 4 and the average path from 2.667 to 2.133. Triangles stay absent. Pitfall: nwlattice produces a directed network (48 arcs for the 4-by-4 grid, every tie returned) unless undirected is given; the lab shows it. The grid numbers are from a run in Stata; the 24 ties and the missing triangles are in the book (Section 15.4), the torus is an addition. Timing: 4 minutes.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Grid and torus",
+   "rows": [
+    [
+     "4-by-4",
+     "Grid",
+     "Torus (xwrap ywrap)"
+    ],
+    [
+     "Ties",
+     "24",
+     "32"
+    ],
+    [
+     "Transitivity",
+     "0",
+     "0"
+    ],
+    [
+     "Average path",
+     "2.667",
+     "2.133"
+    ],
+    [
+     "Diameter",
+     "6",
+     "4"
+    ]
+   ],
+   "colW": [
+    4.3,
+    3.8,
+    3.8
+   ],
+   "size": 18,
+   "notes": "A grid lattice arranges the nodes in rows and columns, each tied to its immediate neighbors: a 4-by-4 grid has 16 nodes and 24 ties, and two neighbors of a node are never neighbors of each other, so the transitivity is 0. It is therefore no baseline for clustering, and like the ring it has no hubs. Grids are the natural model for networks embedded in physical space (neighboring plots of land, cells in a spatial simulation), and layout(grid) draws them in that arrangement. The options xwrap and ywrap join opposite edges: the 4-by-4 grid becomes a torus with 32 ties, every node has four neighbors, the diameter falls from 6 to 4 and the average path from 2.667 to 2.133. Triangles stay absent. Pitfall: nwlattice produces a directed network (48 arcs for the 4-by-4 grid, every tie returned) unless undirected is given; the lab shows it. The grid numbers are from a run in Stata; the 24 ties and the missing triangles are in the book (Section 15.4), the torus is an addition. Timing: 4 minutes.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "pic",
+   "title": "Ring and rewired ring",
+   "pic": "tools/slide_template/img/courseB_week01_random_graphs_generators/s15_1.png",
+   "ratio": 2.0,
+   "body": [
+    "The ring on the left, its rewired version on the right.",
+    "The chords are shortcuts between places that were far apart."
+   ],
+   "code": [
+    ". set seed 12345",
+    ". nwsmall 40, k(2) prob(.1) undirected",
+    ". nwplot small, layout(circle) ///",
+    ">         title(\"small world, prob(.1)\")"
+   ],
+   "alt": "A 40-node ring lattice and a small-world network",
+   "wide": true,
+   "notes": "Put the three at the same size and density side by side. The 40-node ring (80 ties, density .103) has a clustering of .5 and an average path of 5.385. The random graph with the same size and density has a clustering close to its density (.099 on average over 100 draws, sd .032) and an average path of 2.74 among the draws that are connected; 47 of the 100 draws were not connected at all (a node without ties), which is the first sign of how sparse 4 ties per node is at this size. A small world rewires each tie of the ring with a probability: with prob(.1) one draw gave clustering .364 and an average path of 3.515 (diameter 7). At 40 nodes the effect is moderate and the draw is noisy, which is why the chapter moves to 500 nodes. Say aloud why the figure shows chords: the rewired ties are shortcuts between places that were far apart on the ring. The ring and the small-world draw are those of the book's code (Section 15.5, set seed 12345); the book prints the code and Figure 15.2, not the clustering and path of this draw, so the .364 and 3.515 are from a run in Stata, like the random-graph row. Timing: 5 minutes.\n\nOn the slide before, in more detail:\nChapter 15: the 40-node ring (left) and its rewired version (right); chords are shortcuts\nOrder has the clustering, chance has the short paths. A few shortcuts keep much of the first and take much of the second.\n* Mean over the 53 of 100 random draws that are connected; 47 had a node without ties. Run 17 Nov 2026, set seed 12345",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Ring, small world and random graph",
+   "rows": [
+    [
+     "40 nodes, density .103",
+     "Clustering",
+     "Average path"
+    ],
+    [
+     "Ring, k(2)",
+     ".500",
+     "5.385"
+    ],
+    [
+     "Small world, prob(.1)",
+     ".364",
+     "3.515"
+    ],
+    [
+     "Random graph (100 draws)",
+     ".099",
+     "2.74"
+    ]
+   ],
+   "colW": [
+    5.9,
+    3.0,
+    3.0
+   ],
+   "size": 18,
+   "body": [
+    "A few shortcuts keep much of the ring's clustering and shorten its paths.",
+    "The random-graph path is the mean over the 53 of 100 draws that are connected."
+   ],
+   "notes": "Put the three at the same size and density side by side. The 40-node ring (80 ties, density .103) has a clustering of .5 and an average path of 5.385. The random graph with the same size and density has a clustering close to its density (.099 on average over 100 draws, sd .032) and an average path of 2.74 among the draws that are connected; 47 of the 100 draws were not connected at all (a node without ties), which is the first sign of how sparse 4 ties per node is at this size. A small world rewires each tie of the ring with a probability: with prob(.1) one draw gave clustering .364 and an average path of 3.515 (diameter 7). At 40 nodes the effect is moderate and the draw is noisy, which is why the chapter moves to 500 nodes. Say aloud why the figure shows chords: the rewired ties are shortcuts between places that were far apart on the ring. The ring and the small-world draw are those of the book's code (Section 15.5, set seed 12345); the book prints the code and Figure 15.2, not the clustering and path of this draw, so the .364 and 3.515 are from a run in Stata, like the random-graph row. Timing: 5 minutes.\n\nOn the slide before, in more detail:\nChapter 15: the 40-node ring (left) and its rewired version (right); chords are shortcuts\nOrder has the clustering, chance has the short paths. A few shortcuts keep much of the first and take much of the second.\n* Mean over the 53 of 100 random draws that are connected; 47 had a node without ties. Run 17 Nov 2026, set seed 12345",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Eight rewiring probabilities",
+   "code": [
+    ". frame create sw prob clustering avgpath",
+    ". set seed 12345",
+    ". foreach p in 0 .001 .003 .01 .03 .1 .3 1 {",
+    ">     forvalues k = 1/20 {",
+    ">         quietly nwsmall 500, k(5) prob(`p') undirected name(tmp)",
+    ">         quietly nwclustering tmp",
+    ">         local c = r(cluster_global)",
+    ">         quietly nwgeodesic tmp, name(pathnet)",
+    ">         frame post sw (`p') (`c') (r(avgpath))",
+    ">         nwdrop tmp pathnet",
+    ">     }",
+    "> }",
+    ". frame sw: collapse (mean) clustering avgpath, by(prob)"
+   ],
+   "body": [
+    "Each probability gets 20 networks.",
+    "The seed is set once, so each network is a different draw.",
+    "Averages keep the curves from jumping with the luck of one draw."
+   ],
+   "notes": "Show the loop and let students read it: for each of eight probabilities the inner loop draws 20 networks of 500 nodes with k(5), posts the clustering and the average path of each network to a row of a frame (a second data set held in memory, with frame post), and drops the networks; the seed is set once, before the loops, so that every network is a new draw. A ring of 40 nodes is too small for this, since at low probabilities no tie at all is rewired. collapse averages the 20 rows at each probability, and the shares of the ring's values, which are plotted, are two generate lines (frame sw: generate C = clustering / clustering[1]). Pitfalls: nwdrop of the two networks must stay inside the inner loop (a second nwsmall with name(tmp) otherwise stops), and the loop takes some time on a slow machine, so start it before explaining it. The lab gives a shorter version (four probabilities, Ex. 3). Source: Chapter 15, Section 15.5, first listing. Timing: 5 minutes.\n\nOn the slide before, in more detail:\nA new draw each time\nThe seed is set once before the loops. Each of the 20 networks is a different draw.\nAverages, not one draw\nOne network per probability would make the curves jump with the luck of the draw.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Results of the sweep",
+   "rows": [
+    [
+     "Rewiring prob.",
+     "Clustering",
+     "Avg path",
+     "Clustering share",
+     "Path share"
+    ],
+    [
+     "0 (ring)",
+     ".667",
+     "25.45",
+     "1.000",
+     "1.000"
+    ],
+    [
+     ".001",
+     ".664",
+     "18.25",
+     ".996",
+     ".717"
+    ],
+    [
+     ".003",
+     ".661",
+     "12.93",
+     ".991",
+     ".508"
+    ],
+    [
+     ".01",
+     ".646",
+     "7.53",
+     ".969",
+     ".296"
+    ],
+    [
+     ".03",
+     ".607",
+     "5.24",
+     ".911",
+     ".206"
+    ],
+    [
+     ".1",
+     ".483",
+     "3.92",
+     ".724",
+     ".154"
+    ],
+    [
+     ".3",
+     ".228",
+     "3.24",
+     ".342",
+     ".127"
+    ],
+    [
+     "1",
+     ".018",
+     "2.94",
+     ".027",
+     ".115"
+    ]
+   ],
+   "colW": [
+    3.1,
+    2.2,
+    2.2,
+    2.2,
+    2.2
+   ],
+   "size": 16,
+   "body": [
+    "The share columns divide each value by the value in the ring."
+   ],
+   "notes": "Read the table with the figure. In the ring, clustering is .667 and the average path 25.5 steps. At prob(.001), one rewired tie in a thousand, the path is already 18.2 steps (72 percent of the ring's) and the clustering has not moved (.664, 99.6 percent). At prob(.01) the path is 7.5 steps, 30 percent of the ring's, while the clustering is still 97 percent of it. Only when a tenth or more of the ties are rewired does the clustering fall clearly (.483 at prob(.1), .228 at prob(.3)), and at prob(1) it is .018, the level of a random graph with the network's density of .020. The right-hand columns are the shares plotted in the figure (the clustering and the path divided by the ring row). Say the mechanism in one sentence each. A shortcut serves many pairs at once: every pair whose shortest route ran through the stretch of ring that the shortcut spans can now use it, so the path falls fast. A rewired tie removes only the few triangles it was part of, so the clustering falls slowly. The model links two ideas that earlier chapters treated separately, closure and bridges, and lets us see how few bridges it takes: short paths between distant parts need no actor who seeks them, only a few ties that happen to span the network. Source: Chapter 15, Section 15.5, the printed table and Figure 15.3 (the shares are the printed values divided by the ring row, as the book plots them). Timing: 8 minutes.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "pic",
+   "title": "Paths fall before clustering",
+   "pic": "tools/slide_template/img/courseB_week01_random_graphs_generators/s17_1.png",
+   "ratio": 1.375,
+   "body": [
+    "500 nodes, k(5), mean of 20 networks per probability.",
+    "Between .001 and .1 the paths are short and the clustering is still high.",
+    "One shortcut serves many pairs, while a rewired tie costs only a few triangles."
+   ],
+   "code": null,
+   "alt": "Clustering and path length against the rewiring probability",
+   "notes": "Read the table with the figure. In the ring, clustering is .667 and the average path 25.5 steps. At prob(.001), one rewired tie in a thousand, the path is already 18.2 steps (72 percent of the ring's) and the clustering has not moved (.664, 99.6 percent). At prob(.01) the path is 7.5 steps, 30 percent of the ring's, while the clustering is still 97 percent of it. Only when a tenth or more of the ties are rewired does the clustering fall clearly (.483 at prob(.1), .228 at prob(.3)), and at prob(1) it is .018, the level of a random graph with the network's density of .020. The right-hand columns are the shares plotted in the figure (the clustering and the path divided by the ring row). Say the mechanism in one sentence each. A shortcut serves many pairs at once: every pair whose shortest route ran through the stretch of ring that the shortcut spans can now use it, so the path falls fast. A rewired tie removes only the few triangles it was part of, so the clustering falls slowly. The model links two ideas that earlier chapters treated separately, closure and bridges, and lets us see how few bridges it takes: short paths between distant parts need no actor who seeks them, only a few ties that happen to span the network. Source: Chapter 15, Section 15.5, the printed table and Figure 15.3 (the shares are the printed values divided by the ring row, as the book plots them). Timing: 8 minutes.\n\nOn the slide before, in more detail:\nChapter 15, Figure 15.3: 500 nodes, k(5), mean of 20 networks per probability\nBetween .001 and .1 the paths are short and the clustering is still high: the small world. One shortcut serves many pairs; a rewired tie costs only a few triangles.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "A small-world claim needs a comparison",
+   "body": [
+    "At prob(.001) to prob(.1) this ring of 500 nodes has short paths and clustering far above the random-graph level of about .02.",
+    "Judge both against a random graph of the same size and density, and report them together.",
+    "The result does not show that a real network was built by rewiring. Other local processes give the same pattern."
+   ],
+   "notes": "The second pitfall of the section. Short and clustered are relative terms, judged against a random graph of the same size and density, which is why the sweep ends at prob(1): with every tie rewired the last row stands in for the random graph. A network of 500 nodes whose average path is 4 steps is small-world only if clustering is also clearly above the .02 that chance would give. And the model is a construction rule, not an account of how ties form in a social system: other local processes can produce the same pattern (Robins 2005, cited in the chapter). For the lawyers the comparison already showed that clustering and reciprocity, not paths, set the firm apart. The book's advice: report clustering and path length together with the random-graph values, never either one alone. This slide prepares Ex. 6 of the lab. Source: Chapter 15, Section 15.5, the Watts and Strogatz box and the paragraph after it. Timing: 3 minutes.\n\nOn the slide before, in more detail:\nIt says\nAt prob(.001) to prob(.1) the paths are short and the clustering far above the random-graph level of about .02, for this ring of 500 nodes with k(5).\nIt does not say\nThat the network was built by rewiring, how many shortcuts a real network has, or that a special mechanism is at work. Other local processes give the same pattern.\nShort and clustered are relative\nJudge both against a random graph of the same size and density. Report the clustering and the path length together.\nThe model is a construction rule\nWatts and Strogatz built it to show how few shortcuts it takes, not to say how real ties form.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Growth and resemblance",
+   "sub": "Preferential attachment and nwgen, Chapter 15, about 25 minutes",
+   "num": "4",
+   "notes": "Block 4 of 6. The small world is about distance; preferential attachment is about inequality, and asks whether it needs anyone to aim for a strong position. The block then collects the generators under one command, nwgen, and puts four of them against the firm in a single table: that table is the lecture's argument about what a resemblance can and cannot show. About 25 minutes.\n\n25 min · Chapter 15: preferential attachment; nwgen; four generators and the firm; what a resemblance shows",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Preferential attachment",
+   "code": [
+    ". set seed 12345",
+    ". nwpref 71, m0(7) m(6) undirected name(pref71)",
+    ". quietly nwsummarize pref71, detail",
+    ". display \"ties \" r(edges) \", density \" %5.3f r(density) ///",
+    ">         \", transitivity \" %5.3f r(transitivity)",
+    "ties 405, density 0.163, transitivity 0.264"
+   ],
+   "body": [
+    "The network starts from 7 connected nodes. Each newcomer attaches to 6, preferring those with many ties.",
+    "The 405 ties give a mean degree of 11.4.",
+    "The rule has no tendency toward closure."
+   ],
+   "notes": "Cumulative advantage is the idea that those who already have much receive more: Merton's Matthew effect, Price's parallel formulation for citations, and the growth rule of Barabasi and Albert (1999). nwpref builds a network node by node, each new node attaching to m existing ones with probability that rises with their degree; it starts from m0 connected nodes. Here m0(7) m(6) gives an undirected network of the lawyers' 71 nodes and about the density of the advice network: 405 ties, density .163, so a mean degree of 11.4. Every node has at least the six ties it formed on arrival. It is one particular mechanism, growth in which new nodes attach in proportion to existing degree, and not equivalent to every process that produces cumulative advantage. Source: Chapter 15, Section 15.6, listing (set seed 12345). Timing: 4 minutes.\n\nOn the slide before, in more detail:\nm0(7)\nThe network starts from seven connected nodes.\nm(6)\nEach newcomer attaches to six existing nodes, preferring those that already have many ties.\nEvery node has at least six ties. The rule contains no tendency toward closure.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "pic",
+   "title": "Degrees under growth and chance",
+   "pic": "tools/slide_template/img/courseB_week01_random_graphs_generators/s21_1.png",
+   "ratio": 2.0,
+   "body": [
+    "Preferential attachment gives degrees from 6 to 32 (sd 6.8).",
+    "A random graph with the same number of ties gives 6 to 18 (sd 2.7)."
+   ],
+   "code": null,
+   "alt": "Degree distributions of the two networks",
+   "wide": true,
+   "notes": "The left panel is the degree distribution of the preferential-attachment network, the right panel that of a random graph with the same number of nodes and ties (Figure 15.4 of the book, same horizontal and vertical scales). In the random graph every degree lies close to the mean of 11.4 (standard deviation 2.7, from 6 to 18). In the preferential-attachment network most nodes have between 6 and 10 ties and a long tail reaches a few hubs with 27 to 32 (standard deviation 6.8). The nodes of the growth model start with at least six ties because each newcomer brings six, which is why both histograms start at 6. Ex. 4 of the lab repeats the comparison with three ties per newcomer. Source: Chapter 15, Section 15.6, Figure 15.4 (fig16_pref_lz.pdf, converted at 200 dpi) and the summarize listing of the degrees. Timing: 4 minutes.\n\nOn the slide before, in more detail:\nChapter 15, Figure 15.4: degrees of a preferential-attachment network (left) and of a random graph with the same number of ties (right)\nPreferential attachment\nDegrees from 6 to 32, standard deviation 6.8: most nodes have 6 to 10 ties, a few have 27 to 32.\nRandom graph\nSame number of ties, degrees from 6 to 18, standard deviation 2.7: every node close to the mean of 11.4.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Unequal degrees and closure",
+   "rows": [
+    [
+     "Network",
+     "Transitivity"
+    ],
+    [
+     "preferential attachment (no closure rule)",
+     ".264"
+    ],
+    [
+     "random graph with the same number of ties (density .163)",
+     ".154"
+    ],
+    [
+     "chance level of the advice network with degrees held fixed (.179 under density)",
+     ".272"
+    ]
+   ],
+   "colW": [
+    9.0,
+    2.9
+   ],
+   "size": 18,
+   "body": [
+    "The early nodes are tied to one another and to many newcomers, so their contacts often share them."
+   ],
+   "notes": "The preferential-attachment network has a transitivity of .264, well above the .154 of a random graph with the same number of ties, although the growth rule contains no tendency toward closure: the early nodes are tied to one another and to many of the newcomers, so their contacts often share them. This is the third consequence of the density section made concrete: random is a choice of what to hold fixed, and a baseline that keeps the degrees is more demanding than one that keeps only the density. For the advice network, Chapter 18 (Course B, Week 3) finds that conditioning on the degrees raises the chance transitivity from .179 to .272. Do not say that the lawyers grew by preferential attachment; say that unequal degrees by themselves produce clustering. The .154 is the random graph printed in the same listing (nwrandom 71, density(.163) undirected, set seed 12345). Source: Chapter 15, Section 15.6, text after the listing; Chapter 18, Section 18.4. Timing: 4 minutes.\n\nOn the slide before, in more detail:\nHubs share contacts\nThe early nodes are tied to one another and to many newcomers, so their contacts often share them.\nA tougher baseline\nKeeping the degrees as well as the density asks more of an observed network. Chapter 18 does exactly that.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "Skewed degrees",
+   "body": [
+    "A few nodes have many ties and most have few, as growth with cumulative advantage would produce.",
+    "This does not show that cumulative advantage operated. Other processes produce skew too.",
+    "Nor does it show a power law. With 71 nodes the figure illustrates a mechanism and does not test one."
+   ],
+   "notes": "Skew is what cumulative advantage produces, but other processes produce skew too, and whether real degree distributions follow a power law (the number of nodes with degree k falls as a fixed power of k, so very large hubs remain possible) is a statistical question that is easy to answer too quickly (Clauset, Shalizi and Newman 2009). A large survey of real networks finds that strictly scale-free networks are rare (Broido and Clauset 2019). With 71 nodes and degrees between 6 and 32 the figure illustrates a mechanism; it is not a test for a power law, and the chapter deliberately does not call the distribution a power law. Ex. 4 of the lab asks whether the growth rule still gives hubs and closure with three ties per newcomer. Source: Chapter 15, Section 15.6, last paragraph and the Barabasi and Albert box. Timing: 3 minutes.\n\nOn the slide before, in more detail:\nIt says\nA few nodes have many ties and most have few, as growth with cumulative advantage would produce, and the generator makes the mechanism visible.\nIt does not say\nThat cumulative advantage operated, or that the distribution is a power law. Other processes produce skew too, and strictly scale-free networks are rare.\nCumulative advantage\nA Matthew effect: those who already have much receive more. One mechanism among several.\nNot a power-law test\nWith 71 nodes and degrees from 6 to 32 the figure illustrates a mechanism. It does not test one.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "nwgen for every generator",
+   "code": [
+    ". set seed 12345",
+    ". nwrandom 71, density(.179) name(viaCmd)",
+    ". set seed 12345",
+    ". nwgen viaGen = random(71), density(.179)",
+    ". nwcorrelate viaCmd viaGen",
+    "           1"
+   ],
+   "body": [
+    "The same seed gives the same network, so the correlation is 1.",
+    "Without set seed the network differs at every run."
+   ],
+   "notes": "Each generator has its own command, and each is also a function of nwgen, the network counterpart of egen: nwgen newnetname = netfcn(arguments), options. The function is named after the dedicated command without its nw (random(), ring(), lattice(), small(), pref()), the options are those of the dedicated command, and the new network's name goes to the left of the equals sign instead of into name(). Both routes run the same code, so with the same seed they produce the same network, tie for tie: demonstrate with the correlation of the two networks, which is 1. nwgen reads like the rest of a do-file (egen a variable, nwgen a network), while the dedicated commands are where each generator's full options are documented; the chapter's sections use the dedicated ones. The two model-based generators (nwergm simulate, nwsaom simulate) have no nwgen function, and undirected is available for all but the ERGM. The correlation check is a run in Stata; the book prints the syntax, Table 15.1 and two nwgen lines without output (a random graph and a 50-node small world), the first of which draws the first random graph of Section 15.2 again. Source: Chapter 15, Section 15.7 and Table 15.1. Timing: 4 minutes.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Commands and nwgen functions",
+   "rows": [
+    [
+     "Dedicated command",
+     "nwgen function"
+    ],
+    [
+     "nwrandom 71, density(.179)",
+     "random(71), density(.179)"
+    ],
+    [
+     "nwring 40, k(2)",
+     "ring(40), k(2)"
+    ],
+    [
+     "nwlattice 4 4",
+     "lattice(4 4)"
+    ],
+    [
+     "nwsmall 40, k(2) prob(.1)",
+     "small(40), k(2) prob(.1)"
+    ],
+    [
+     "nwpref 71, m0(7) m(6)",
+     "pref(71), m0(7) m(6)"
+    ]
+   ],
+   "colW": [
+    6.0,
+    5.9
+   ],
+   "size": 18,
+   "body": [
+    "The generators of fitted models, nwergm simulate and nwsaom simulate, have no nwgen function."
+   ],
+   "notes": "Each generator has its own command, and each is also a function of nwgen, the network counterpart of egen: nwgen newnetname = netfcn(arguments), options. The function is named after the dedicated command without its nw (random(), ring(), lattice(), small(), pref()), the options are those of the dedicated command, and the new network's name goes to the left of the equals sign instead of into name(). Both routes run the same code, so with the same seed they produce the same network, tie for tie: demonstrate with the correlation of the two networks, which is 1. nwgen reads like the rest of a do-file (egen a variable, nwgen a network), while the dedicated commands are where each generator's full options are documented; the chapter's sections use the dedicated ones. The two model-based generators (nwergm simulate, nwsaom simulate) have no nwgen function, and undirected is available for all but the ERGM. The correlation check is a run in Stata; the book prints the syntax, Table 15.1 and two nwgen lines without output (a random graph and a 50-node small world), the first of which draws the first random graph of Section 15.2 again. Source: Chapter 15, Section 15.7 and Table 15.1. Timing: 4 minutes.\n\nOn the slide before, in more detail:\nSame seed, same network. The route is a matter of taste: nwgen reads like egen, the dedicated commands document the options.\nNo seed, no repeat\nWithout set seed the network differs at every run, and nothing downstream repeats.\nNo nwgen function\nnwergm simulate and nwsaom simulate, the generators of fitted models.\nRun 17 Nov 2026: the correlation of the two networks is 1 for random, ring, small and pref",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Four generators and the firm",
+   "rows": [
+    [
+     "71 nodes, density about .28",
+     "Ties",
+     "Clustering",
+     "Average path",
+     "Degree sd",
+     "Max degree"
+    ],
+    [
+     "Firm (advice, symmetrized)",
+     "700",
+     ".423",
+     "1.752",
+     "8.6",
+     "44"
+    ],
+    [
+     "Random graph",
+     "700",
+     ".287",
+     "1.720",
+     "3.9",
+     "31"
+    ],
+    [
+     "Ring, k(10)",
+     "710",
+     ".711",
+     "2.286",
+     "0.0",
+     "20"
+    ],
+    [
+     "Small world, prob(.1)",
+     "710",
+     ".541",
+     "1.792",
+     "1.5",
+     "24"
+    ],
+    [
+     "Small world, prob(.3)",
+     "710",
+     ".348",
+     "1.721",
+     "2.4",
+     "26"
+    ],
+    [
+     "Preferential attachment",
+     "715",
+     ".406",
+     "1.717",
+     "9.7",
+     "43"
+    ]
+   ],
+   "colW": [
+    3.9,
+    1.4,
+    1.8,
+    1.9,
+    1.4,
+    1.5
+   ],
+   "size": 16,
+   "body": [
+    "One draw per generator. The growth rule comes closest on every column.",
+    "Does that show that the firm grew by cumulative advantage?"
+   ],
+   "notes": "This is the lecture's argument in one table, and it is a run of mine (not printed in the book). The firm's advice network is made undirected (nwsymmetrize lazega_adv, mode(max) generate(adv_u)): 700 ties, density .282, mean degree 19.7. Each generator is set to the same density: nwrandom density(.282), nwring k(10), nwsmall k(10) with prob .1 and .3, and nwpref m0(12) m(11) (715 ties). Read across: the random graph has the short paths (1.72) and too little clustering (.287 against .423) and too little spread of degrees (sd 3.9 against 8.6). The ring has far too much clustering (.711), longer paths and no spread at all. Small worlds interpolate: the rewiring probability moves clustering between .711 and .348 and the spread of degrees stays at 2 or below. The growth rule comes closest on all four columns (clustering .406, path 1.717, sd 9.7, maximum 43). Now ask: does that show that the lawyers grew by cumulative advantage? No: one draw, one set of parameters chosen for the density, and a firm network symmetrized by mode(max). A resemblance shows that the rules are capable of producing the pattern, not that they did. Timing: 5 minutes.\n\nOn the slide before, in more detail:\nThe growth rule comes closest on every column. One draw per generator, parameters set only to match the number of ties. Does it show that the firm grew by cumulative advantage?\nRun 17 Nov 2026: nwsymmetrize lazega_adv, mode(max); set seed 12345 before each draw\nRun for this deck",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "What a resemblance shows",
+   "body": [
+    "The rules of a generator are capable of producing the pattern at this size and density.",
+    "Another generator may match as well. We chose the parameters, and one draw is not the typical outcome.",
+    "Set the seed, check the declared properties, and ask what other generator gives the same pattern.",
+    "Every generator is directed unless undirected is given."
+   ],
+   "notes": "The point of Section 15.1, applied to the table. Each generator fixes little: a random graph fixes only size and density. If a generator reproduces the property of interest, its rules are capable of producing it, which is a statement about sufficiency under the conditions chosen. Whether the observed network was produced this way needs different evidence: another generator may reproduce the pattern equally well (the table has two), the fit depends on parameters chosen by the analyst, and one draw is never the model's typical outcome. The practical rule for the course: before saying that a mechanism explains a pattern, ask what other generator would give it. Models in later weeks answer this by estimating several mechanisms at once. Close with the two pitfalls of the chapter that go with the table: set the seed, and check the declared properties of a generated network with nwsummarize, because nwlattice, nwsmall, nwring, nwrandom and nwpref all produce directed networks unless undirected is specified (the lab shows the 160 arcs). Source: Chapter 15, Section 15.1 and the pitfalls box (What can go wrong). Timing: 4 minutes.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "Summary of the lecture",
+   "body": [
+    "Size and density alone set a chance level of reachability, path length, transitivity and reciprocity.",
+    "Each generator adds one idea and fixes little.",
+    "A single draw varies more the smaller the network, so compare with repeated draws.",
+    "The fitted models of this course are generators too."
+   ],
+   "notes": "Close the lecture with the chapter's objectives and the law-firm box, sharpened for a course on models. The features of a network are tied to one another, so a statistic is large or small only against the chance level that size and density set. Generated networks illustrate what a mechanism produces, validate a method against known structure, and supply comparison networks for tests. Each generator stands for one idea and fixes little, so a resemblance shows that a mechanism could produce a pattern, not that it did. A draw varies more the smaller the network, so a comparison rests on repeated draws. Next is the break, then the lab: students type the commands of the lecture into a do-file and compare their output with the checkpoints. Source: Chapter 15, objectives and the law-firm box. Timing: 3 minutes.\n\nOn the slide before, in more detail:\nChance has a level\nSize and density alone set the chance level of reachability, path length, transitivity and reciprocity. Generators add one idea each: geometry, shortcuts, growth.\nResemblance, not proof\nEach generator fixes little. Matching a pattern shows that the mechanism could produce it, not that it did.\nOne draw is not the model\nA draw varies more the smaller the network. Compare with repeated draws, and set the seed.\nThe models of this course are generators with fitted parameters. The same three habits apply.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Break",
+   "sub": "10 minutes",
+   "notes": "Ten minutes. After the break students work at the computer. Ask them to start Stata, run nwwebuse lazega, nwclear once and keep one do-file open for the whole lab, because the run-along slides build on each other and the networks created in one stay in memory. Remind them that every random draw is preceded by set seed, and that their numbers match the checkpoints only if they follow the slide exactly.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Lab: generating networks",
+   "sub": "Chapter 15, about 35 minutes",
+   "num": "5",
+   "notes": "Block 5 of 6 (lab, first half). Students type the commands of the lecture into a do-file and compare their numbers with the checkpoints. Walk around and look for four things: a forgotten set seed before a draw (the numbers then differ from the checkpoints), a name used twice (a second nwrandom with the same name() stops with an error: nwdrop first or choose another name), the missing undirected option (a directed network where an undirected one was meant, see run-along 3) and leftover networks from earlier weeks (nwclear removes them). About 20 minutes of run-along, 15 minutes for the two exercises.\n\n35 min · Run along: a random graph, ring, grid, small world, preferential attachment and nwgen; Ch. 15, Ex. 2 and Ex. 4",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Run along: random graph and ring",
+   "code": [
+    ". nwwebuse lazega, nwclear",
+    ". set seed 12345",
+    ". nwrandom 71, density(.179) name(rand71)",
+    ". nwsummarize rand71, detail",
+    ". nwgeodesic rand71, name(geo_rand)",
+    ". nwring 40, k(2) undirected",
+    ". nwclustering ring",
+    ". nwgeodesic ring, name(geo_ring)"
+   ],
+   "body": [
+    "How many steps does it take to reach the node opposite on a 40-node ring with k(2)? Guess first."
+   ],
+   "notes": "Students type the first block into a do-file. Checkpoints: the random graph has 889 arcs, reciprocity .100, transitivity .174 and an average path of 1.898 with diameter 3; the ring has clustering .5, an average path of 5.385 and diameter 10. Ask each student to predict the ring's diameter before running (Ex. 1 gives the clue: twenty places away, two places per step). Pitfall: the name() option. A student who reruns the block gets an error at the second nwrandom 71, density(.179) name(rand71), because the network exists; nwdrop rand71 geo_rand removes the pair, or nwclear starts again. Timing: 8 minutes. Source: Chapter 15, Sections 15.2 and 15.4 (the reciprocity .100 and the transitivity .174 are those printed for the first random graph, rand_1); the other checkpoints are from a run in Stata.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Checkpoints: random graph and ring",
+   "rows": [
+    [
+     "Checkpoint",
+     "Value"
+    ],
+    [
+     "rand71: arcs",
+     "889"
+    ],
+    [
+     "rand71: reciprocity, transitivity",
+     ".100, .174"
+    ],
+    [
+     "rand71: average path, diameter",
+     "1.898, 3"
+    ],
+    [
+     "ring: global clustering",
+     ".5"
+    ],
+    [
+     "ring: average path, diameter",
+     "5.385, 10"
+    ]
+   ],
+   "colW": [
+    7.0,
+    4.9
+   ],
+   "size": 18,
+   "body": [
+    "A mismatch usually means a missing set seed line."
+   ],
+   "notes": "Students type the first block into a do-file. Checkpoints: the random graph has 889 arcs, reciprocity .100, transitivity .174 and an average path of 1.898 with diameter 3; the ring has clustering .5, an average path of 5.385 and diameter 10. Ask each student to predict the ring's diameter before running (Ex. 1 gives the clue: twenty places away, two places per step). Pitfall: the name() option. A student who reruns the block gets an error at the second nwrandom 71, density(.179) name(rand71), because the network exists; nwdrop rand71 geo_rand removes the pair, or nwclear starts again. Timing: 8 minutes. Source: Chapter 15, Sections 15.2 and 15.4 (the reciprocity .100 and the transitivity .174 are those printed for the first random graph, rand_1); the other checkpoints are from a run in Stata.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Run along: grid and small world",
+   "code": [
+    ". nwlattice 4 4, undirected",
+    ". nwsummarize lattice, detail",
+    ". set seed 12345",
+    ". nwsmall 40, k(2) prob(.1) undirected",
+    ". nwsummarize small, detail",
+    ". nwgeodesic small, name(geo_small)"
+   ],
+   "body": [
+    "Will the small world's transitivity be above or below the ring's .5? Guess first."
+   ],
+   "notes": "Students run the grid and the 40-node small world. Checkpoints: the grid has 24 edges, transitivity 0, average path 2.667 and diameter 6; the small world with seed 12345 has 80 edges, transitivity .364, average path 3.515 and diameter 7. Students who also add xwrap ywrap see 32 edges and diameter 4. Ask them to predict whether the small world's transitivity will be above or below the ring's .5 before running it. If time allows, plot the three networks (nwplot with layout(grid) for the grid, layout(circle) for the ring and the small world) and compare the chords with Figure 15.2. Timing: 7 minutes.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Checkpoints: grid and small world",
+   "rows": [
+    [
+     "Checkpoint",
+     "Value"
+    ],
+    [
+     "lattice: edges, transitivity",
+     "24, 0"
+    ],
+    [
+     "lattice: average path, diameter",
+     "2.667, 6"
+    ],
+    [
+     "small: edges",
+     "80"
+    ],
+    [
+     "small: transitivity",
+     ".364"
+    ],
+    [
+     "small: average path, diameter",
+     "3.515, 7"
+    ]
+   ],
+   "colW": [
+    7.0,
+    4.9
+   ],
+   "size": 18,
+   "body": [
+    "The same seed gives the same chords as the book's figure."
+   ],
+   "notes": "Students run the grid and the 40-node small world. Checkpoints: the grid has 24 edges, transitivity 0, average path 2.667 and diameter 6; the small world with seed 12345 has 80 edges, transitivity .364, average path 3.515 and diameter 7. Students who also add xwrap ywrap see 32 edges and diameter 4. Ask them to predict whether the small world's transitivity will be above or below the ring's .5 before running it. If time allows, plot the three networks (nwplot with layout(grid) for the grid, layout(circle) for the ring and the small world) and compare the chords with Figure 15.2. Timing: 7 minutes.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Run along: growth and a default",
+   "code": [
+    ". set seed 12345",
+    ". nwpref 71, m0(7) m(6) undirected name(pref71)",
+    ". nwsummarize pref71, detail",
+    ". set seed 12345",
+    ". nwsmall 40, k(2) prob(.1) name(smalld)",
+    ". nwsummarize smalld, detail"
+   ],
+   "body": [
+    "smalld is drawn without undirected.",
+    "Check the declared properties with nwsummarize after every generator."
+   ],
+   "notes": "Students draw the preferential-attachment network and then deliberately leave out the word undirected. Checkpoints: pref71 has 405 edges, density .163, transitivity .264. Without undirected, nwsmall 40, k(2) prob(.1) produces a directed network: Directed: true, 160 arcs (against 80 edges in the undirected version), reciprocity .633, transitivity .331. The command did not fail, and nothing looks wrong on the page, which is why the chapter's pitfalls box says to check the declared properties with nwsummarize. Every generator has the same default (the chapter's pitfalls box names five); the 4-by-4 grid from nwlattice has 48 arcs and reciprocity 1. Ask students for the one habit that catches this (nwsummarize after every generated network). Timing: 8 minutes. Source: Chapter 15, Section 15.6 and the pitfalls box (What can go wrong); the directed numbers are a run in Stata.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Checkpoints: growth and a default",
+   "rows": [
+    [
+     "Checkpoint",
+     "Value"
+    ],
+    [
+     "pref71: edges, density",
+     "405, .163"
+    ],
+    [
+     "pref71: transitivity",
+     ".264"
+    ],
+    [
+     "smalld: Directed",
+     "true"
+    ],
+    [
+     "smalld: arcs (80 edges if undirected)",
+     "160"
+    ],
+    [
+     "smalld: reciprocity",
+     ".633"
+    ]
+   ],
+   "colW": [
+    7.0,
+    4.9
+   ],
+   "size": 18,
+   "body": [
+    "Every generator is directed by default: nwlattice gives 48 arcs for the 4-by-4 grid."
+   ],
+   "notes": "Students draw the preferential-attachment network and then deliberately leave out the word undirected. Checkpoints: pref71 has 405 edges, density .163, transitivity .264. Without undirected, nwsmall 40, k(2) prob(.1) produces a directed network: Directed: true, 160 arcs (against 80 edges in the undirected version), reciprocity .633, transitivity .331. The command did not fail, and nothing looks wrong on the page, which is why the chapter's pitfalls box says to check the declared properties with nwsummarize. Every generator has the same default (the chapter's pitfalls box names five); the 4-by-4 grid from nwlattice has 48 arcs and reciprocity 1. Ask students for the one habit that catches this (nwsummarize after every generated network). Timing: 8 minutes. Source: Chapter 15, Section 15.6 and the pitfalls box (What can go wrong); the directed numbers are a run in Stata.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Run along: the same networks with nwgen",
+   "code": [
+    ". set seed 12345",
+    ". nwpref 71, m0(7) m(6) undirected name(prefCmd)",
+    ". set seed 12345",
+    ". nwgen prefGen = pref(71), m0(7) m(6) undirected",
+    ". nwcorrelate prefCmd prefGen",
+    ". nwring 40, k(2) undirected name(ringCmd)",
+    ". nwgen ringGen = ring(40), k(2) undirected",
+    ". nwcorrelate ringCmd ringGen",
+    "           1"
+   ],
+   "body": [
+    "Both correlations are 1. The two routes give the same network.",
+    "With nwgen the name goes to the left of the equals sign."
+   ],
+   "notes": "Short run-along (5 minutes). Students make the random graph, the ring and the preferential-attachment network a second time with nwgen and show that the two routes agree: nwcorrelate gives 1 for each pair when the seed is set before each pair of draws (the ring is deterministic and needs no seed). The three correlation lines are the checkpoints. Discuss which route students prefer; the chapter's advice is that taste decides. Pitfall: the new network's name goes to the left of the equals sign, and the options are those of the dedicated command (the undirected option stays). Timing: 5 minutes. Source: Chapter 15, Section 15.7; run 17 Nov 2026.\n\nOn the slide before, in more detail:\nCheckpoint\nBoth correlations are 1: the two routes give the same network, tie for tie.\nWhere the name goes\nTo the left of the equals sign, instead of name().",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "activity",
+   "title": "In class: how did it grow, in Stata",
+   "question": "How many ties will the biggest hub among 200 people have: about 10, 30 or 100?",
+   "body": [
+    "Run do growing.do, then grow the network with nwpref 200.",
+    "Write down your guess before you look at the output."
+   ],
+   "qr": "tools/slide_template/img/courseB_week01_random_graphs_generators/s34_1.png",
+   "url": "nwcommands.org/play/growing/",
+   "notes": "In class activity, 5 to 10 minutes, with Stata. Students download the data files and the do-file growing.do from the Stata step at nwcommands.org/play/growing/ (the QR code leads there), put them in one folder and run the do-file. Run it yourself before class and keep the log: the numbers they should see are in that log, and the page shows the same output.\n\nFacilitation: ask for the written prediction first; then the edit of the data file; then the rerun. Stronger students can try the variation named in the do-file; others only read the output of the unchanged file.\n\nExpected observation (from the exercise page): Random, small-world and preferential-attachment rules leave different fingerprints.\nThe prediction task is the one printed in the do-file: grow a preferential-attachment network of 200 people. How many ties will its biggest hub have: about 10, 30 or 100?\n\nOn the slide before, in more detail:\nIn pairs · 5 to 10 minutes · with Stata\nTask. Predict first and write it down. Grow a preferential-attachment network of 200 people. How many ties will its biggest hub have: about 10, 30 or 100?\nLook at. Random, small-world and preferential-attachment rules leave different fingerprints.\nDiscuss with your neighbour. Was your prediction right? Which line of the output shows it?\nDo-file: growing.do\non the exercise page, in the Stata step",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "The hub of a network of 200",
+   "code": [
+    ". do growing.do",
+    ". nwpref 200, undirected name(big_pref)",
+    ". nwdegree big_pref, generate(degree_big)",
+    ". summarize degree_big"
+   ],
+   "body": [
+    "summarize shows the largest degree.",
+    "Was your prediction right?"
+   ],
+   "notes": "In class activity, 5 to 10 minutes, with Stata. Students download the data files and the do-file growing.do from the Stata step at nwcommands.org/play/growing/ (the QR code leads there), put them in one folder and run the do-file. Run it yourself before class and keep the log: the numbers they should see are in that log, and the page shows the same output.\n\nFacilitation: ask for the written prediction first; then the edit of the data file; then the rerun. Stronger students can try the variation named in the do-file; others only read the output of the unchanged file.\n\nExpected observation (from the exercise page): Random, small-world and preferential-attachment rules leave different fingerprints.\nThe prediction task is the one printed in the do-file: grow a preferential-attachment network of 200 people. How many ties will its biggest hub have: about 10, 30 or 100?",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 15, no. 2",
+   "task": "Before generating it, predict the transitivity and the reciprocity of a directed random graph with 71 nodes and density 0.25, using the density sweep of Section 15.3. Then check your prediction with one draw: nwrandom 71, density(.25), followed by nwsummarize, detail.",
+   "hint": "In the sweep the transitivity of each random graph is close to its density. For reciprocity, nwsummarize reports the share of connected pairs whose tie is mutual, which in a random graph with density p is about p/(2 − p); check the formula against the printed rows for 0.179 and 0.3 before using it for 0.25.",
+   "notes": "Ex. 2 first (5 minutes, with the density sweep of Section 15.3 in mind), then Ex. 4 (10 minutes at the computer). Both match the exercise block of Chapter 15 (Ex. 1 and 2 basic, 3 to 5 applied, 6 open). Ex. 4 is the one with three ties per newcomer, a sparser version of the chapter's own comparison. Answers on the next slide (set seed 12345 before each of the two draws; the exercise's hint names one seed only, so a student who does not reseed before nwrandom gets a different random graph and slightly different numbers for it). Pitfalls for Ex. 4: the density for nwrandom must be read from nwsummarize (.083), not guessed; a random graph without the undirected option is a directed one and its degrees are not comparable; the pref3 degrees start at 3, not at 6. Students who finish early can try Ex. 3 (the sweep with k(3), the early-finisher slide) or Ex. 5 (block 6).",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 15, no. 4",
+   "task": "Draw a preferential-attachment network with 71 nodes in which each newcomer brings only three ties (m0(4) and m(3), undirected), and an undirected random graph with the same density. Report the density, the transitivity, the largest degree and the standard deviation of the degrees for both. Does the growth rule still give closure above chance and hubs when each newcomer brings only three ties?",
+   "hint": "Use set seed 12345 and then nwpref 71, m0(4) m(3) undirected name(pref3); nwsummarize gives the number of ties and the density, which you then give to nwrandom 71, density(#) undirected name(rand3). nwdegree with generate() stores the degrees and summarize gives the largest degree and the standard deviation. Compare the transitivity of the two networks with their density.",
+   "notes": "Ex. 2 first (5 minutes, with the density sweep of Section 15.3 in mind), then Ex. 4 (10 minutes at the computer). Both match the exercise block of Chapter 15 (Ex. 1 and 2 basic, 3 to 5 applied, 6 open). Ex. 4 is the one with three ties per newcomer, a sparser version of the chapter's own comparison. Answers on the next slide (set seed 12345 before each of the two draws; the exercise's hint names one seed only, so a student who does not reseed before nwrandom gets a different random graph and slightly different numbers for it). Pitfalls for Ex. 4: the density for nwrandom must be read from nwsummarize (.083), not guessed; a random graph without the undirected option is a directed one and its degrees are not comparable; the pref3 degrees start at 3, not at 6. Students who finish early can try Ex. 3 (the sweep with k(3), the early-finisher slide) or Ex. 5 (block 6).",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Answers to Chapter 15, no. 2",
+   "rows": [
+    [
+     "Density .25",
+     "Predicted",
+     "One draw"
+    ],
+    [
+     "Transitivity",
+     ".25",
+     ".242"
+    ],
+    [
+     "Reciprocity, p/(2 − p)",
+     ".143",
+     ".145"
+    ]
+   ],
+   "colW": [
+    5.9,
+    3.0,
+    3.0
+   ],
+   "size": 18,
+   "body": [
+    "The draw has 1,242 arcs. The formula gives the expected value and one draw varies around it."
+   ],
+   "notes": "Answers (set seed 12345 before each draw). Ex. 2: the transitivity of a random graph is about its density, so about .25, and the reciprocity about p/(2-p) = .25/1.75 = .143. The draw gave transitivity .242 and reciprocity .145 with 1,242 arcs. The formula is an approximation for the expected value: one draw varies. Ex. 4: with three ties per newcomer pref3 has 207 ties and a density of .083; the random graph rand3 at density(.083) has 206 ties. The transitivity is .137 against .060, so the closure above chance survives the sparser network, at a lower level. The largest degree is 23 against 13 and the standard deviation 4.35 against 2.44; pref3 has the hubs, but they are less extreme than with six ties per newcomer (32 against 18, sd 6.80 against 2.69, the chapter's comparison). The minimum is 3 for pref3 (the ties each newcomer brings) and 1 for the random graph. The answers do not say that the lawyers' advice network grew by preferential attachment. Timing: 5 minutes.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Answers to Chapter 15, no. 4",
+   "rows": [
+    [
+     "71 nodes, about 207 ties",
+     "pref3",
+     "rand3"
+    ],
+    [
+     "Density",
+     ".083",
+     ".083"
+    ],
+    [
+     "Transitivity",
+     ".137",
+     ".060"
+    ],
+    [
+     "Largest degree",
+     "23",
+     "13"
+    ],
+    [
+     "Standard deviation of degrees",
+     "4.35",
+     "2.44"
+    ],
+    [
+     "Smallest degree",
+     "3",
+     "1"
+    ]
+   ],
+   "colW": [
+    5.9,
+    3.0,
+    3.0
+   ],
+   "size": 18,
+   "body": [
+    "Closure above chance and hubs remain with three ties per newcomer, both weaker than with six."
+   ],
+   "notes": "Answers (set seed 12345 before each draw). Ex. 2: the transitivity of a random graph is about its density, so about .25, and the reciprocity about p/(2-p) = .25/1.75 = .143. The draw gave transitivity .242 and reciprocity .145 with 1,242 arcs. The formula is an approximation for the expected value: one draw varies. Ex. 4: with three ties per newcomer pref3 has 207 ties and a density of .083; the random graph rand3 at density(.083) has 206 ties. The transitivity is .137 against .060, so the closure above chance survives the sparser network, at a lower level. The largest degree is 23 against 13 and the standard deviation 4.35 against 2.44; pref3 has the hubs, but they are less extreme than with six ties per newcomer (32 against 18, sd 6.80 against 2.69, the chapter's comparison). The minimum is 3 for pref3 (the ties each newcomer brings) and 1 for the random graph. The answers do not say that the lawyers' advice network grew by preferential attachment. Timing: 5 minutes.\n\nOn the slide before, in more detail:\nA draw is not the expectation. 1,242 arcs; the formula gives the expected value, one draw varies around it.\nClosure above chance and hubs survive. With three ties per newcomer both are weaker than with six: .137 against .060, largest degree 23 against 13.\nRun 22 Nov 2026: set seed 12345 before each draw; the hint of Ex. 4 sets it once, before nwpref",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Lab: reading a generator critically",
+   "sub": "Chapter 15, about 25 minutes. Early finishers: no. 3",
+   "num": "6",
+   "notes": "Block 6 of 6. Ex. 5 is a short computing exercise on how much a draw of a small network varies, and Ex. 6 asks what a colleague's small-world claim needs before it can be accepted; the second needs no new code and a lot of care in the wording. Both are the habit the course trains. About 15 minutes of work in pairs and 10 minutes of debrief; the early-finisher slide has a longer computing exercise (Ex. 3).\n\n25 min · Ch. 15, Ex. 5 and Ex. 6: how much a small draw varies; what a small-world claim needs · early finishers: Ex. 3",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 15, no. 5",
+   "task": "Draw 20 random graphs with 16 nodes and density 0.125, and count how many have a transitivity of zero. Repeat the 20 draws with 30 and with 60 nodes at the same density. For each size, report the number of draws with a transitivity of zero and the standard deviation of the transitivity across the 20 draws. What does the result imply for reading a single draw of a small network?",
+   "hint": "Use set seed 1 and nwrandom 16, density(.125) undirected ntimes(20) name(small), then nwsummarize small_*, detail save(small16). In the saved file, count if transitivity == 0 counts the zeros and summarize transitivity gives the standard deviation. For 30 and 60 nodes, change only the number of nodes and the name of the saved file. With 16 nodes, nine of the 20 draws have no closed triple at all.",
+   "notes": "Pairs, 15 minutes: Ex. 5 first (7 to 8 minutes at the computer: three runs of 20 small draws), then Ex. 6 (8 minutes, computer optional). Both match the exercise block of Chapter 15 (Ex. 5 is the last applied exercise, Ex. 6 the open one). Ex. 6 is open: the book gives no solution beyond the hint; the debrief offers one reading. For Ex. 5 the hint gives the seed and the 16-node result, so students can check their first run; the pitfalls box of the chapter reports the same kind of draw (transitivity from 0 to .364, nine of 20 draws with no closed triple). Remind students of the section references: Section 15.2 for the five draws of 71 nodes, Section 15.5 for the small world. Section numbers are the book's printed ones. Pitfalls: for Ex. 5 a random graph drawn without undirected is a directed one; for Ex. 6 students say 'compute the clustering' without saying of which network.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 15, no. 6",
+   "task": "A colleague reports a network of 200 people with a clustering of 0.4 and an average path of 3, and concludes that it is a small world produced by a few long-range ties. Which two numbers would you ask for before agreeing, from which generated network, and what would they have to show?",
+   "hint": "Start from the comparison: which generated network has the same size and density but no built-in structure, and what clustering and average path does it give? Then keep two questions apart: is the network a small world, and do the numbers show how it became one?",
+   "notes": "Pairs, 15 minutes: Ex. 5 first (7 to 8 minutes at the computer: three runs of 20 small draws), then Ex. 6 (8 minutes, computer optional). Both match the exercise block of Chapter 15 (Ex. 5 is the last applied exercise, Ex. 6 the open one). Ex. 6 is open: the book gives no solution beyond the hint; the debrief offers one reading. For Ex. 5 the hint gives the seed and the 16-node result, so students can check their first run; the pitfalls box of the chapter reports the same kind of draw (transitivity from 0 to .364, nine of 20 draws with no closed triple). Remind students of the section references: Section 15.2 for the five draws of 71 nodes, Section 15.5 for the small world. Section numbers are the book's printed ones. Pitfalls: for Ex. 5 a random graph drawn without undirected is a directed one; for Ex. 6 students say 'compute the clustering' without saying of which network.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Answers to Chapter 15, no. 5",
+   "rows": [
+    [
+     "Random graphs at the same density",
+     "Result"
+    ],
+    [
+     "16 nodes, density .125: draws with transitivity 0 (set seed 1)",
+     "9 of 20"
+    ],
+    [
+     "16 nodes: range of the transitivity",
+     "0 to .364"
+    ],
+    [
+     "71 nodes, density .179: five draws",
+     ".173 to .181"
+    ]
+   ],
+   "colW": [
+    8.4,
+    3.5
+   ],
+   "size": 18,
+   "body": [
+    "One draw of a small network is not the typical outcome of its generator.",
+    "Compare with the spread of many draws."
+   ],
+   "notes": "One reading. With 16 nodes and density .125 nine of the 20 draws (set seed 1, as in the hint) have no closed triple at all, so their transitivity is zero, and across the 20 draws the transitivity runs from 0 to .364 (Chapter 15, the first item of the pitfalls box). Five random graphs of 71 nodes at density .179 give .173 to .181 (Section 15.2). The counts and standard deviations for 30 and 60 nodes are not printed in the book, so they are not on the slide: let students report their own and say how they change with the size. What it implies: one draw of a small network is not the generator's typical outcome, so a comparison with a generated network rests on repeated draws, and the smaller the network the more draws it needs. Timing: 4 minutes.\n\nOn the slide before, in more detail:\nDo not read one draw\nA small random graph can show a transitivity of zero or of .36 with the same density. One small network is not the typical outcome of its generator.\nRepeat the draws\nCompare with the spread of many draws. Your counts and standard deviations for 30 and 60 nodes show how the spread changes with the size.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Answers to Chapter 15, no. 6",
+   "rows": [
+    [
+     "200 nodes, one draw",
+     "Density",
+     "Clustering",
+     "Average path"
+    ],
+    [
+     "Random graph",
+     ".04",
+     ".044",
+     "2.77"
+    ],
+    [
+     "Random graph",
+     ".06",
+     ".062",
+     "2.41"
+    ],
+    [
+     "Small world, k(3), prob(.1)",
+     ".030",
+     ".412",
+     "4.25"
+    ],
+    [
+     "Small world, k(5), prob(.1)",
+     ".050",
+     ".478",
+     "3.20"
+    ],
+    [
+     "The colleague's network",
+     "?",
+     ".4",
+     "3"
+    ]
+   ],
+   "colW": [
+    5.0,
+    2.3,
+    2.3,
+    2.3
+   ],
+   "size": 18,
+   "body": [
+    "Ask for the density and for a random graph of that density and size.",
+    "Two numbers do not show that long-range ties produced the pattern."
+   ],
+   "notes": "One reading. Before agreeing ask for (1) the density (or mean degree) of the colleague's network, and (2) the clustering and the average path of a random graph with 200 nodes at that density. With these two sets of numbers one can see whether the clustering of .4 is far above chance and whether the path of 3 is about what chance gives; the run illustrates this. At 200 nodes a random graph that has an average path of about 3 has a density of about .04 and a clustering of about .04 (at density .03 it is not even connected in the run), so .4 is about ten times chance. A small-world network from nwsmall, k(5) with prob(.1), has density .05, clustering .478 and an average path of 3.197: such numbers are consistent with a few long-range ties. They do not show them: other local processes give the same pattern, and the comparison needs the density first. The second question: 'is it a small world' is answered by the comparison; 'a few long-range ties produced it' is a claim about mechanism and needs more than two numbers. Run 17 Nov 2026 (one draw per row, the colleague's network is not known, so the generated rows are only illustrations). Timing: 6 minutes.\n\nOn the slide before, in more detail:\nTwo numbers to ask for\nThe density, and the clustering and average path of a random graph at that density and size.\nTwo questions apart\nIs it a small world? The comparison answers. Did a few long-range ties produce it? Two numbers do not.\nA random graph with a path of 3 has about the density .04 and a clustering of .04. The .4 is ten times that, whatever the cause.\nRun 17 Nov 2026: one draw per row, set seed 12345; the density of the colleague's network is not given\nRun for this deck",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "Chapter 15, no. 3, for early finishers",
+   "body": [
+    "Rerun the sweep with k(3) and the probabilities 0, .001, .01 and .1.",
+    "Does the small-world effect depend on the number of neighbors?",
+    "Change k(5) to k(3) and the list after foreach. After collapse, divide each row by the first."
+   ],
+   "notes": "Ex. 3 of the chapter is the sweep with fewer neighbors, and the lab can give it as a computing exercise. Task as printed: rerun the small-world sweep with k(3) (six neighbors per node) instead of k(5), using only the probabilities 0, 0.001, 0.01 and 0.1 to save time. Report the clustering and the average path of the ring (prob(0)), and at prob(.01) the share of the ring's value that each of the two keeps; compare with k(5) (30 percent of the path, 97 percent of the clustering, as in the chapter). Hint of the book: change k(5) to k(3) and the list after foreach p in to 0 .001 .01 .1, and after collapse divide each row by the first row. Answer (the book's exercise does not give a seed): the ring has clustering .600 and an average path of 42.1; at prob(.01) the path is 13.7 steps, 32.6 percent of the ring's, and the clustering 97.0 percent. So the shares are almost those of k(5) (30 and 97): the effect hardly depends on the number of neighbors. Timing: 5 minutes, or homework.\n\nOn the slide before, in more detail:\nCh. 15, Ex. 3\nRerun the sweep with k(3), probabilities 0, .001, .01 and .1. Does the effect depend on the number of neighbors?\nHint\nChange k(5) to k(3) and the list to 0 .001 .01 .1. After collapse, divide each row by the first.\nHardly. A ring with fewer neighbors is longer and less clustered, but a few shortcuts do almost the same share of the work.\nRun 22 Nov 2026: set seed 12345 before the loops",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Answers to Chapter 15, no. 3",
+   "rows": [
+    [
+     "500 nodes, 20 draws",
+     "k(5), chapter",
+     "k(3), no. 3"
+    ],
+    [
+     "Ring: clustering",
+     ".667",
+     ".600"
+    ],
+    [
+     "Ring: average path",
+     "25.45",
+     "42.08"
+    ],
+    [
+     "At prob(.01): clustering share",
+     "96.9%",
+     "97.0%"
+    ],
+    [
+     "At prob(.01): path share",
+     "29.6%",
+     "32.6%"
+    ],
+    [
+     "At prob(.1): clustering share",
+     "72.4%",
+     "72.3%"
+    ],
+    [
+     "At prob(.1): path share",
+     "15.4%",
+     "13.0%"
+    ]
+   ],
+   "colW": [
+    5.9,
+    3.0,
+    3.0
+   ],
+   "size": 16,
+   "body": [
+    "The effect hardly depends on the number of neighbors."
+   ],
+   "notes": "Ex. 3 of the chapter is the sweep with fewer neighbors, and the lab can give it as a computing exercise. Task as printed: rerun the small-world sweep with k(3) (six neighbors per node) instead of k(5), using only the probabilities 0, 0.001, 0.01 and 0.1 to save time. Report the clustering and the average path of the ring (prob(0)), and at prob(.01) the share of the ring's value that each of the two keeps; compare with k(5) (30 percent of the path, 97 percent of the clustering, as in the chapter). Hint of the book: change k(5) to k(3) and the list after foreach p in to 0 .001 .01 .1, and after collapse divide each row by the first row. Answer (the book's exercise does not give a seed): the ring has clustering .600 and an average path of 42.1; at prob(.01) the path is 13.7 steps, 32.6 percent of the ring's, and the clustering 97.0 percent. So the shares are almost those of k(5) (30 and 97): the effect hardly depends on the number of neighbors. Timing: 5 minutes, or homework.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "To read after the session",
+   "body": [
+    "Before next week, read Chapter 16 on generating networks from attributes and tie probabilities.",
+    "Left over from Chapter 15: no. 1, and no. 3 if not done in the lab.",
+    "Start Stata with nwwebuse lazega, nwclear.",
+    "Do-files and teaching material are at nwcommands.org/book. You are free to use, adapt and share these slides."
+   ],
+   "notes": "Next week is Week 2 of Course B: networks from attributes (Chapter 16). The generators of this week place ties without regard to who the nodes are; the next generators let tie probabilities depend on attributes (nwexpand, nwgen, nwdyadprob, nwhomophily) and estimate a generator from data with a logit on the edge list (nwtoedge, logit, predict, nwfromedge). The question of this week returns: what a generator reproduces shows what its mechanism can do, and what it fails to reproduce shows what it cannot explain. Reading: Chapter 16. Leftover exercises of Chapter 15: Ex. 1 (clustering of the ring by hand, basic) and Ex. 3 (the sweep with k(3)) if it was not done in the lab. A short quiz for the start of the next meeting: what does a random graph with prob() fix, and what does it leave free that density() fixes?",
+   "pkg": "nwcommands"
+  }
+ ]
+}

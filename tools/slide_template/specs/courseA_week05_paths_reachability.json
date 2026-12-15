@@ -1,0 +1,977 @@
+{
+ "title": "Paths and reachability",
+ "slides": [
+  {
+   "type": "title",
+   "title": "Paths and reachability",
+   "sub": "Course A, week 5 (Chapter 7)",
+   "notes": "Welcome. This is Week 5 of Course A. Weeks 1 to 4 gave the vocabulary, the data in Stata, pictures, and the first descriptions of a whole network (density, reciprocity, transitivity). Today is Chapter 7: can anything flow between two actors at all, and how far apart are they? The deck holds the lecture and the lab in one file. The agenda on the next slide shows the timing: about 90 minutes of lecture, a break, then about 90 minutes of lab. The lecture holds about 45 minutes of talking; the rest is questions, quick checks on the screen and the three recaps. Every command on the slides is printed in Chapter 7 and runs as shown with nwcommands 3.53.1; the do-files of the book (nwcommands.org/book/dofiles) contain them in order and can be run in class as they are. Instructors are free to use, adapt and share the slides.\n\nAlso on the original slide:\nCourse A · Week 5 Chapter 7 of Network Analysis with Stata (Stata Press) · one lecture and one lab, about 90 minutes each Instructors are free to use, adapt and share these slides.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Today",
+   "rows": [
+    [
+     "Start",
+     "Block",
+     "Minutes"
+    ],
+    [
+     "0:00",
+     "Walks, paths, and who can reach whom",
+     "25"
+    ],
+    [
+     "0:25",
+     "Distances across the firm",
+     "25"
+    ],
+    [
+     "0:50",
+     "Pairs that cannot reach each other",
+     "20"
+    ],
+    [
+     "1:10",
+     "Short distances and the small-world idea",
+     "20"
+    ],
+    [
+     "1:30",
+     "Break",
+     "10"
+    ],
+    [
+     "1:40",
+     "Lab: run the chapter",
+     "30"
+    ],
+    [
+     "2:10",
+     "Lab: Pucci and penalties",
+     "30"
+    ],
+    [
+     "2:40",
+     "Lab: shortest paths, and a rumor",
+     "30"
+    ]
+   ],
+   "colW": [
+    1.6,
+    8.3,
+    2.0
+   ],
+   "notes": "Lecture blocks 1 to 4 follow the order of the chapter: the idea of a path and reachability (Block 1), the distance matrix and its three summary numbers (Block 2), the disconnected case, which is where students go wrong most often (Block 3), and the small-world idea (Block 4). The lab has three blocks: a do-along in which everyone types the chapter's commands and compares numbers (30 minutes), then four exercises in pairs: Ex. 1 and Ex. 4, then Ex. 3 and Ex. 6. If the lecture runs long, shorten the do-along, not the exercises: Ex. 4 (penalty conventions) is the exercise that teaches the key lesson of the week. Times are totals including discussion and questions.\n\nAlso on the original slide:\n1  Walks, paths, and who can reach whom\n25 min\n2  Distances across the firm\n25 min\n3  Pairs that cannot reach each other\n20 min\n4  Short distances and the small-world idea\n20 min\n10 min\n5  Lab: run the chapter\n30 min\n6  Lab: Pucci and penalties\n30 min\n7  Lab: shortest paths, and a rumor\n30 min",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "activity",
+   "title": "In class: how many handshakes?",
+   "question": "How many steps from one person to another, and can you get back?",
+   "body": [
+    "In pairs, 5 to 10 minutes, without Stata.",
+    "Write down your guess before you try the exercise."
+   ],
+   "qr": "tools/slide_template/img/courseA_week05_paths_reachability/s3_1.png",
+   "url": "nwcommands.org/play/how-far/",
+   "notes": "In class activity, about 8 minutes: 5 minutes in pairs on the exercise page, 3 minutes for the discussion. Students open nwcommands.org/play/how-far/ on a laptop or a phone (the QR code on the slide leads there). No Stata is needed for this step.\n\nHow to run it: ask for the guesses before anyone starts (show of hands or a poll), let the pairs play, then ask who was surprised and why. Do not explain the idea first; the exercise names it after the reveal.\n\nQuestion of the exercise: How many steps from one person to another, and can you get back?\nWhat students find out (from the exercise page): Geodesic distance, reachability with one-way ties, and ego networks.\n\nIf time is short, run it as a demonstration on the projector and take the guesses from the room. The last step of the page shows the same network in Stata, with the do-file how-far.do; use it as homework, or as a follow-up when Stata is open.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Reaching every lawyer",
+   "code": [
+    ". nwwebuse lazega, nwclear",
+    ". nwsummarize lazega_adv"
+   ],
+   "body": [
+    "Density .179, reciprocity .274 and transitivity .329 are local measures.",
+    "They cannot say whether some lawyers are out of reach, or how far apart they are."
+   ],
+   "notes": "The running question of the chapter. Chapter 6 (Week 4) gave local statistics for the advice network: density .179, reciprocity .274, transitivity .329. All three are local: they count ties, pairs and triples. They cannot say whether the sorting by office leaves some lawyers out of reach of others, or how many steps separate two lawyers who are not tied. Hence paths. Three data sets today: the law firm (71 lawyers; advice network lazega_adv with 892 arcs, directed); the Florentine families (16 families, marriage ties, undirected, one family, Pucci, has no tie); the Glasgow girls (50 girls, friendship nominations in wave 1, 113 arcs, directed). Every example starts with nwwebuse ..., nwclear: nwclear removes the networks of earlier work, so a classroom that jumps between data sets does not mix them up. Source: Chapter 7, opening and listings; Chapter 6 for the three local statistics.\n\nAlso on the original slide:\nDirected, 71 lawyers, 892 advice arcs, density .179 (Week 4).\nDensity, reciprocity and transitivity are local. Two separate cliques can have a respectable density and plenty of triangles and still no connection between them.\nTable on the original slide: Advice network (Week 4) | Value; Reciprocity (pairs) | .274.\nLazega: 71 lawyers: Advice network lazega_adv, directed. The main example of the week.\nFlorentine families: 16: Marriage ties, undirected. One family, Pucci, has no tie.\nGlasgow girls: 50: Friendship nominations, wave 1 (glasgow1): 113 arcs, directed.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Data sets of the week",
+   "rows": [
+    [
+     "Data",
+     "Network"
+    ],
+    [
+     "Lazega: 71 lawyers",
+     "Advice network lazega_adv, directed"
+    ],
+    [
+     "Florentine families: 16",
+     "Marriage ties, undirected; Pucci has no tie"
+    ],
+    [
+     "Glasgow girls: 50",
+     "Friendship, wave 1: 113 arcs, directed"
+    ]
+   ],
+   "colW": [
+    3.8,
+    8.1
+   ],
+   "notes": "Goes with the previous slide; see the notes there.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Walks, paths, and reachability",
+   "sub": "Chapter 7: nwpath, nwneighbor, nwreach, about 25 minutes",
+   "num": "1",
+   "notes": "Block 1 of 4. The vocabulary (walk, path, geodesic, reachable), the point that a path is a possibility and not a flow, and the three commands that answer 'how, for one pair' (nwpath, nwneighbor) and 'whether, for every pair' (nwreach). About 25 minutes including the opening slide.\n\nAlso on the original slide:\n25 min · Chapter 7: walks, paths and geodesics; nwpath; nwneighbor; nwreach",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "pic",
+   "title": "Two groups without a tie between them",
+   "pic": "tools/slide_template/img/courseA_week05_paths_reachability/crop6.png",
+   "ratio": 3.641509433962264,
+   "body": [
+    "Density is .43 (12 of 28 pairs) and transitivity 1.",
+    "None of the 16 pairs across the groups can reach each other."
+   ],
+   "code": null,
+   "wide": true,
+   "alt": "Two separate groups of four",
+   "notes": "Chapter 7 opens with this point: density, reciprocity and transitivity are all local. Two separate groups of four, everyone tied to everyone in each group, have 12 of 28 possible pairs tied (density .43) and every triple that has two ties is closed (transitivity 1), yet no chain of ties joins the groups: 0 of the 16 pairs across can reach each other. Arithmetic on the drawing, not a Stata run; the Chapter 7 text states the point in words. The question is not hypothetical: in the firm advice stays within offices far more than the office sizes would give (Week 4), so the same worry applies. Whether knowledge can pass from one part of the firm to another depends on whether some chain of ties links them (Granovetter's weak-tie argument, Chapter 1), and on how long that chain is. Ask the room: which of the numbers from last week could have told us about the missing link? None.\n\nAlso on the original slide:\nno tie, no path\n.43: density: 12 of 28 possible pairs are tied\n1.00: transitivity: every two-path is closed\n0 of 16: pairs across the two groups can reach each other",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Walk, path and distance",
+   "rows": [
+    [
+     "Term",
+     "Meaning"
+    ],
+    [
+     "Walk",
+     "Any sequence of ties from i to j; nodes and ties may repeat"
+    ],
+    [
+     "Path",
+     "A walk that visits no node twice"
+    ],
+    [
+     "Geodesic",
+     "The shortest path; its length is the distance d(i, j)"
+    ],
+    [
+     "Not reachable",
+     "No path exists"
+    ]
+   ],
+   "colW": [
+    2.8,
+    9.1
+   ],
+   "notes": "Definitions, as in Chapter 7. A walk from i to j is any sequence of ties connecting them, possibly revisiting nodes or ties. A path is a walk that visits no node twice. Among all paths from i to j the shortest is a geodesic; its length (the number of ties it crosses) is the geodesic distance d(i, j). Two nodes are reachable from one another if at least one path connects them; if not, d(i, j) is undefined unless a convention such as a penalty distance handles it (Block 3). The chain Anna - Sophie - Gwen is the book's example: the sequence Anna, Sophie, Anna, Sophie, Gwen is a walk but not a path; Anna, Sophie, Gwen is both. The extra route Anna - Leh - Fion - Gwen in the drawing is an illustration added for this slide (it is not in the book): it is a path of three steps, so a path need not be the shortest one; the geodesic here has length 2. Ask students to say which sequence is which before revealing the answer. About 4 minutes.\n\nAlso on the original slide:\nGeodesic and distance: The shortest path between i and j. Its length, the number of ties it crosses, is the distance d(i, j). If no path exists, i and j are not reachable.\nAnna, Sophie, Gwen: a path and the geodesic, distance 2.\nAnna, Leh, Fion, Gwen: a longer path, 3 steps.\nAnna, Sophie, Anna, Sophie, Gwen: a walk, not a path.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "pic",
+   "title": "An example of walks and paths",
+   "pic": "tools/slide_template/img/courseA_week05_paths_reachability/crop7.png",
+   "ratio": 1.546875,
+   "body": [
+    "Anna, Sophie, Gwen is the geodesic, distance 2.",
+    "Anna, Leh, Fion, Gwen is a longer path of 3 steps.",
+    "Anna, Sophie, Anna, Sophie, Gwen is a walk and not a path."
+   ],
+   "code": null,
+   "wide": false,
+   "alt": "Five people and their ties",
+   "notes": "Goes with the previous slide; see the notes there.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "What a path tells us",
+   "body": [
+    "A path says that something could travel between two lawyers, and through how many colleagues.",
+    "Whether anything did travel depends on what moves and how.",
+    "An introduction follows the shortest route, a rumor follows walks, and a parcel handed on follows a path."
+   ],
+   "notes": "Chapter 7: a path says that something could travel between two lawyers and how many colleagues it would pass on the way; whether anything did travel depends on what moves and how (Borgatti 2005; Chapter 1). Distance stands in for the effort, delay or loss that a flow suffers, and the stand-in is reasonable for some flows and poor for others. Using the shortest path is itself an assumption: it treats a flow as taking the most economical route and every tie as equally costly to cross. It fits an introduction passed from friend to friend; it fits poorly a rumor that spreads along all ties at once (which follows walks) or a parcel that is handed on and never returns to a sender (a path, not a walk). If you do not know which kind of flow your question is about, report the geodesic as a measure of access, not of flow. This slide is also the basis of Exercise 6 in the lab, so do not skip it. About 4 minutes.\n\nAlso on the original slide:\nWhat the result shows: That something could travel between two lawyers, and through how many colleagues it would pass on the way.\nWhat the result does not tell us: That anything did travel. That depends on what moves and how. A shortest path assumes the flow takes the most economical route and every tie costs the same.\nAn introduction: Passed from friend to friend along the shortest route: the geodesic fits.\nA rumor: Spreads along all ties at once, so it follows walks, not shortest paths.\nA parcel handed on: Never returns to a sender: a path, not a walk.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Shortest advice chains with nwpath",
+   "code": [
+    ". nwpath lazega_adv, ego(n40) alter(n3)",
+    "    Shortest path length : 3",
+    "  Path 1: n40 => n1 => n4 => n3",
+    "  Path 2: n40 => n22 => n4 => n3",
+    "  Path 3: n40 => n43 => n19 => n3",
+    "  Path 4: n40 => n43 => n4 => n3",
+    "",
+    ". nwneighbor lazega_adv, ego(n40)"
+   ],
+   "body": [
+    "The arrows read as goes to for advice.",
+    "There are four chains of three steps, and n4 is on three of them."
+   ],
+   "notes": "Take an associate, n40, and a partner, n3, who are not tied directly. nwpath follows the arrows, so the output reads as a chain of 'goes to for advice': n40 goes to n1, who goes to n4, who goes to the partner n3. There are four chains of three steps, and n4 lies on three of them: a small instance of the brokerage logic that Week 6 formalizes as betweenness. The drawing is the four lines of the output. nwneighbor lists the lawyers n40 goes to directly (eight: n1, n13, n22, n27, n36, n39, n43, n71); three of them (n1, n22, n43) are the first steps of the four chains. The number after the id (35) and the second column are positions in the stored alphabetical order (Chapter 4). With mode(incoming) nwneighbor lists the colleagues who name n40 instead (seventeen of them). Whether this pair is typical needs all pairs at once: that is nwgeodesic, in Block 2. Source: Chapter 7, worked example (listings of nwpath and nwneighbor). Live demonstration: run nwpath, then nwneighbor.\n\nAlso on the original slide:\nReads as 'goes to for advice': A path follows the arrows. Every chain starts with one of the eight lawyers n40 asks directly: n1, n22 or n43. n4 lies on three of the four chains.\nThe four shortest chains from n40 to n3 (the listing above, redrawn).",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "pic",
+   "title": "The four chains from n40 to n3",
+   "pic": "tools/slide_template/img/courseA_week05_paths_reachability/crop9.png",
+   "ratio": 1.4642857142857142,
+   "body": [
+    "n40 asks eight lawyers directly; n1, n22 and n43 start the chains."
+   ],
+   "code": null,
+   "wide": false,
+   "alt": "Four shortest chains from n40 to n3",
+   "notes": "Goes with the previous slide; see the notes there.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Reachability with nwreach",
+   "code": [
+    ". nwreach lazega_adv",
+    ". nwsummarize _reach",
+    "   Directed: true",
+    "   Nodes: 71",
+    "   Arcs: 4970",
+    "   Density:  1",
+    "   Mean outdegree:  70.00"
+   ],
+   "body": [
+    "All 4,970 ordered pairs are connected, so sorting by office cuts nobody off.",
+    "In a directed network i may reach j without j reaching i."
+   ],
+   "notes": "Before asking how far apart two lawyers are, ask whether one can reach the other at all. nwreach answers this for every ordered pair and stores the answer as a new network, _reach, with a tie from i to j whenever some chain of arcs leads from i to j. Its density is the share of ordered pairs that are connected. For the lawyers: all 71 x 70 = 4,970 possible arcs are present, density 1. Every lawyer can reach every other along advice arcs, so the sorting by office cuts nobody off. For any process of spreading, reachability is the precondition: nothing reaches a node that no path leads to, however long the process runs. In a directed network reachability need not be symmetric; the sym option asks for the undirected reading. Source: Chapter 7 listing (nwreach lazega_adv; nwsummarize _reach), output trimmed. Pitfall: students read 'reachable' as 'will be reached'. Ask them for a counter-example: a path is a possibility.\n\nAlso on the original slide:\n4,970: of 4,970 ordered pairs are connected\n0: lawyers cut off by the sorting into offices\nReachability is the precondition of any spread. Nothing reaches a node that no path leads to, however long the process runs.\nDirected networks: Reachability need not be symmetric: i may reach j without j reaching i. The option sym asks for the undirected reading.\nNext: how far?: Reachability says yes or no. Distance counts the steps.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Distances across the firm",
+   "sub": "Chapter 7: nwgeodesic, about 25 minutes",
+   "num": "2",
+   "notes": "Block 2 of 4. Reachability said yes for every lawyer. Now: how far? nwgeodesic builds the distance matrix and three summary numbers. Then a look at who is close to whom by status, and the one pair that shows distance is not symmetric. About 25 minutes.\n\nAlso on the original slide:\n25 min · Chapter 7: nwgeodesic; average path length, diameter, radius; distance in a directed network; valued networks",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Three summaries of the distances",
+   "rows": [
+    [
+     "Number",
+     "Meaning"
+    ],
+    [
+     "Average shortest path length",
+     "Mean of d(i, j) over pairs"
+    ],
+    [
+     "Diameter",
+     "The largest distance, set by one pair"
+    ],
+    [
+     "Radius",
+     "The smallest eccentricity (a node's largest distance to anyone)"
+    ]
+   ],
+   "colW": [
+    4.0,
+    7.9
+   ],
+   "body": [
+    "Read all three together.",
+    "They need a distance for every pair."
+   ],
+   "notes": "Three numbers summarize the distances. The average shortest path length is the mean of d(i, j) over pairs and says how far apart two randomly chosen actors typically are. The diameter is the largest distance, the worst case, set by a single pair. The radius is the smallest eccentricity, where a node's eccentricity is the largest distance from it to anyone: it shows how close the best-placed node comes to reaching everyone. The average hides a long tail and the diameter is set by one pair, so read all three together. All three need a distance for every pair; if even one pair has no path, they are undefined (Block 3). Source: Chapter 7, section 'Distances across the firm'. Students often confuse diameter (a property of the network) with eccentricity (a property of a node): the radius is the minimum of the eccentricities, the diameter the maximum.\n\nAlso on the original slide:\nAverage shortest path length: The mean of d(i, j) over pairs: how far apart two randomly chosen actors typically are.\nDiameter: The largest distance: the worst case, set by a single pair.\nRadius: The smallest eccentricity. A node's eccentricity is its largest distance to anyone: how close the best-placed node comes to reaching everyone.\nRead all three together. The average hides a long tail, and one pair sets the diameter. All three need a distance for every pair: one pair without a path leaves them undefined.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Distances in the advice network",
+   "code": [
+    ". nwgeodesic lazega_adv",
+    "    Nodes: 71",
+    "    Symmetrized : false",
+    "    Paths: 4970",
+    "    Unconnected paths:  0",
+    "    Average shortest path length:  2.025",
+    "    Diameter:  4",
+    "    Radius:  2"
+   ],
+   "body": [
+    "The average chain has 2.025 steps and the longest four.",
+    "nwgeodesic stores the distances in _geodesic."
+   ],
+   "notes": "nwgeodesic lazega_adv: 4,970 paths (ordered pairs), none unconnected; the average advice chain between two lawyers has 2.025 steps, the longest chain (the diameter) has four and the best-placed lawyer reaches everyone within two (the radius). The distances are very short, which fits a density of .179. The command also stores the distance network _geodesic (used on the next slide). 'Symmetrized: false' says the arrows were respected. Source: Chapter 7 listing. A short average does not say that everyone is equally close; the next slide looks at who is close to whom.\n\nAlso on the original slide:\n2.025: average steps\n4: diameter\n2: radius\nVery short, as a density of .179 suggests. But a short average does not say that everyone is equally close.\nnwgeodesic also stores the distances as a new network, _geodesic.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Distance by status",
+   "code": [
+    ". preserve",
+    ". quietly nwtoedge _geodesic, egovars(status) altervars(status)",
+    ". drop if _ego == _alter",
+    ". tabulate status_ego status_alter, summarize(_geodesic) means",
+    "           |    status_alter",
+    "status_ego | associate    partner |     Total",
+    "-----------+----------------------+----------",
+    " associate | 2.2579832  2.0833333 | 2.1681633",
+    "   partner | 2.0103175  1.7619048 | 1.8861111",
+    "     Total | 2.1306122   1.922619 | 2.0251509"
+   ],
+   "body": [
+    "Rows are the asking lawyer, columns the one asked."
+   ],
+   "notes": "The distance network is turned into a data set with one row per ordered pair (nwtoedge), the status of sender and receiver is added, and the mean distance tabulated. Associates reach partners in 2.083 steps on average and partners reach associates in 2.010; the shortest distances are among the partners (1.762), the longest among associates (2.258). A status gap would show as a large difference between the two off-diagonal cells, and there is none: by advice, no group is far from any other. The table needs preserve (and restore after the list on the second slide), because nwtoedge replaces the data in memory. drop if _ego == _alter removes the 71 diagonal rows. Source: Chapter 7 listing. Pitfall: forgetting 'drop if _ego == _alter' puts zeros in the means.\n\nAlso on the original slide:\nTable on the original slide: Mean distance, ego to alter | associate | partner.\nNo gap between the two off-diagonal cells. By advice, no group is far from any other.\nHow to read it: Rows are the ego (the lawyer who asks), columns the alter. A status gap would show as a large difference between the two off-diagonal cells.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Mean advice distance by status",
+   "rows": [
+    [
+     "From \\ to",
+     "Associate",
+     "Partner"
+    ],
+    [
+     "Associate",
+     "2.258",
+     "2.083"
+    ],
+    [
+     "Partner",
+     "2.010",
+     "1.762"
+    ]
+   ],
+   "colW": [
+    4.3,
+    3.8,
+    3.8
+   ],
+   "body": [
+    "The two cells off the diagonal are close.",
+    "By advice, no status group is far from the other."
+   ],
+   "notes": "Goes with the previous slide; see the notes there.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Associate-to-partner distances",
+   "rows": [
+    [
+     "Distance",
+     "Pairs",
+     "Percent"
+    ],
+    [
+     "1",
+     "162",
+     "12.86"
+    ],
+    [
+     "2",
+     "832",
+     "66.03"
+    ],
+    [
+     "3",
+     "265",
+     "21.03"
+    ],
+    [
+     "4",
+     "1",
+     "0.08"
+    ]
+   ],
+   "colW": [
+    4.3,
+    3.8,
+    3.8
+   ],
+   "body": [
+    "Of 1,260 pairs, two thirds are two steps apart.",
+    "The one pair four steps apart is the associate n59 and the partner n23."
+   ],
+   "notes": "The second listing of the previous slide in numbers: of the 1,260 associate-to-partner pairs (35 associates x 36 partners), 162 are at distance 1, 832 at distance 2, 265 at distance 3 and 1 at distance 4 (12.86, 66.03, 21.03 and 0.08 percent). The mean is (162 + 2 x 832 + 3 x 265 + 4)/1,260 = 2.083. The single pair at distance four is the associate n59 and the partner n23, used on the next slide. Source: Chapter 7 listing (tabulate _geodesic if status_ego == \"associate\" & status_alter == \"partner\"); Exercise 2 of the chapter asks the students to recompute the mean from the counts (spare exercise for fast students). Why 1,260: 35 x 36 = 1,260 ordered pairs.\n\nAlso on the original slide:\nTwo thirds are two steps apart. The longest chain is one pair: the associate n59 and the partner n23.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Distance in two directions",
+   "code": [
+    ". list _ego _alter _geodesic if inlist(_ego, \"n59\", \"n23\") & ///",
+    ">         inlist(_alter, \"n59\", \"n23\"), clean noobs abbreviate(9)",
+    "    _ego   _alter   _geodesic",
+    "     n23      n59           3",
+    "     n59      n23           4",
+    ". restore"
+   ],
+   "body": [
+    "n59 reaches n23 in four steps, n23 reaches n59 in three.",
+    "For directed data report both directions."
+   ],
+   "notes": "The same data set holds the distance in both directions. From n59 to n23 the advice distance is four; from n23 to n59 it is three. d(i, j) and d(j, i) can differ because the arrows that lead out of i are not those that lead into it: you can reach a celebrity you follow in one step, and the celebrity cannot reach you at all. This is the second mistake in the chapter's 'What can go wrong' box: treating distance as symmetric in a directed network. For directed data report the two directions separately. The list command prints n23 before n59 because the data are sorted by _ego. restore brings back the data set that preserve saved. Source: Chapter 7 listing.\n\nAlso on the original slide:\n4 steps\n3 steps\nThe arrows that lead out of i are not those that lead into it: You can reach a celebrity you follow in one step, and the celebrity cannot reach you at all. For directed data, report the two directions separately.\nSame pair, two answers: n59 to n23: four steps. n23 to n59: three. Advice nominations need not be returned, so the chains differ.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Distances in valued networks",
+   "rows": [
+    [
+     "Option of nwgeodesic",
+     "Cost of a step",
+     "When"
+    ],
+    [
+     "default (valued network)",
+     "1/w for a tie of value w",
+     "Strengths mean closeness"
+    ],
+    [
+     "alpha(1)",
+     "The same as the default",
+     "Make it explicit"
+    ],
+    [
+     "binary",
+     "1 for every tie",
+     "Count steps"
+    ],
+    [
+     "alpha(-1)",
+     "w, the value itself",
+     "Values are lengths, as in igraph"
+    ]
+   ],
+   "colW": [
+    3.8,
+    4.0,
+    4.1
+   ],
+   "body": [
+    "nwpath uses the same rule.",
+    "State the cost of a step with every distance."
+   ],
+   "notes": "Where ties carry strengths rather than just being present or absent, nwgeodesic follows the weighted-distance formulation of Opsahl and colleagues (2010). On a valued network the weighted form is the default: a step along a tie of value w costs 1/w (the option alpha(1)), so strong ties count as short; the option binary counts steps instead, and alpha(-1) reads the values as lengths, as igraph does. nwpath finds the path of least cost in the same way. For this week's demonstrations all networks are binary, so this slide is information only: Chapter 13 on valued networks comes back to it. Source: Chapter 7, paragraph 'Valued networks'. Do not spend more than two minutes on it; its point is that 'distance' needs a rule for what a step costs.\n\nAlso on the original slide:\nTable on the original slide: Option of nwgeodesic | What a step costs | When; (default, valued network) | 1/w for a tie of value w: strong ties are short | Strengths mean closeness; alpha(1) | the same as the default | Make the default explicit; binary | 1 for every tie | Count steps, ignore strengths.\nnwpath uses the same rule: On a valued network nwpath returns the path of least cost. Whatever the rule, state it: a distance without a stated cost per step cannot be compared.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Pairs that cannot reach each other",
+   "sub": "Unreachable pairs and penalty distances, about 20 minutes",
+   "num": "3",
+   "notes": "Block 3 of 4. The law firm was too obliging: every pair is connected. Most real networks are not. This block is the one where students go wrong most often, and the one that Exercise 4 (penalty conventions) and Exercise 1 (Pucci) in the lab practice. About 20 minutes.\n\nAlso on the original slide:\n20 min · Chapter 7: unreachable pairs; the share of connected pairs; the penalty distance; directed friendship in Glasgow",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "An isolate leaves distances undefined",
+   "code": [
+    ". nwwebuse florentine, nwclear",
+    ". nwgeodesic flomarriage",
+    "    Paths: 120",
+    "    Unconnected paths:  15",
+    "    Average shortest path length:  (not defined)",
+    "    Diameter:  (not defined)",
+    "    Radius:  (not defined)",
+    "    Share of pairs connected:  .875",
+    "    Average over connected pairs:  2.486",
+    "    Longest over connected pairs:  5"
+   ],
+   "body": [
+    "15 of the 120 pairs have no path: every pair with Pucci.",
+    "nwgeodesic adds the values over connected pairs."
+   ],
+   "notes": "In the Florentine marriage network the Pucci have no marriage tie. Of the 120 pairs among sixteen families, 15 have no path: every pair involving Pucci. nwgeodesic prints the average, diameter and radius as 'not defined' and adds three numbers over the connected pairs: the share of pairs connected (.875), the average over connected pairs (2.486) and the longest over connected pairs (5). Source: Chapter 7 listing (nwwebuse florentine, nwclear; nwgeodesic flomarriage); the drawing is the Florentine marriage network drawn with nwplot (Chapter 5), Pucci top right. The network is undirected ('already undirected'), so 16 x 15 / 2 = 120 pairs. Linked to Exercise 1 (the reachability matrix).\n\nAlso on the original slide:\nFlorentine marriage network (nwplot). Pucci, top right, has no tie.\n15 of the 120 pairs have no path: every pair involving Pucci.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "pic",
+   "title": "The Florentine marriage network",
+   "pic": "tools/slide_template/img/courseA_week05_paths_reachability/s19_1.png",
+   "ratio": 1.296875,
+   "body": [
+    "Pucci, top right, has no marriage tie."
+   ],
+   "code": null,
+   "wide": false,
+   "alt": "Florentine marriage network with Pucci isolated",
+   "notes": "Goes with the previous slide; see the notes there.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Handling unreachable pairs",
+   "rows": [
+    [
+     "Choice",
+     "What you report"
+    ],
+    [
+     "Connected pairs only",
+     "105 pairs (87.5 percent): 2.49 steps on average, at most 5"
+    ],
+    [
+     "Components",
+     "The fifteen connected families and the isolate separately (Chapter 9)"
+    ],
+    [
+     "A penalty, unconnected()",
+     "A set distance for unreachable pairs, often the number of nodes"
+    ]
+   ],
+   "colW": [
+    3.8,
+    8.1
+   ],
+   "body": [
+    "State which you chose. The distance for unreachable pairs is a convention."
+   ],
+   "notes": "The chapter lists three ways to proceed. First, describe the connected pairs only, which nwgeodesic adds to its output (and stores in r(connected), r(avgpath_connected) and r(diameter_connected)): the 105 connected pairs, 87.5 percent of all pairs, are 2.49 steps apart on average, no two of them more than five: a figure to report together with the share of pairs it covers. Second, analyze the components separately (Chapter 9, Week 7), here the fifteen connected families. Third, give every unconnected pair a penalty distance, a number larger than any real distance, with the option unconnected(). The natural choice is the number of nodes, one more than the longest path a network of that size can have, and it is the convention that closeness in Chapter 8 (Week 6) uses. Which one depends on the question: if the question is how far apart connected families are, the first; if every pair needs a number (closeness), the third. Source: Chapter 7, section 'Disconnected networks'.\n\nAlso on the original slide:\nDescribe the connected pairs: The 105 connected pairs, 87.5 percent of all pairs: 2.49 steps apart on average, at most 5. Report the share of pairs it covers.\nAnalyze the components: Study the connected families and the isolate separately (Chapter 9): here the fifteen connected families.\nGive a penalty: unconnected() sets a distance for unreachable pairs. The natural choice is the number of nodes, one more than the longest possible path.\nWhichever you choose, state it. A distance for unreachable pairs is a convention, not a measurement.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "A penalty of 16",
+   "code": [
+    ". nwgeodesic flomarriage, unconnected(16)",
+    "    Unconnected paths:  15",
+    "    Unconnected paths replaced with:  16",
+    "    Average shortest path length:  4.175",
+    "    Diameter:  16",
+    "    Radius:  16"
+   ],
+   "body": [
+    "The average moves from 2.49 to 4.175.",
+    "The diameter and radius of 16 are the penalty itself."
+   ],
+   "notes": "With unconnected(16), the average jumps from 2.49 to 4.175: the 15 penalized pairs contribute 15 x 16 = 240 of the total 4.175 x 120 = about 501. The printed diameter and radius of 16 are the penalty itself and not path lengths: every family has some unreachable partner, namely Pucci, so every eccentricity equals 16. A penalty is useful when every pair must have a number, as in a closeness score, but the summary then mixes how far apart connected pairs are with how many are not connected. Source: Chapter 7 listing and its interpretation box. The 2.49 can be recovered from the penalized summary: (4.175 x 120 - 15 x 16) / 105 = 2.486. The lab repeats the comparison on the Florentine business network with penalties of 16 and 32 (Exercise 4).\n\nAlso on the original slide:\n4.175: average with the penalty\n2.49: average over the 105 connected pairs\nThe diameter and radius of 16 are the penalty, not path lengths. Every family has some unreachable partner, Pucci, so every eccentricity is 16.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "The 120 pairs with a penalty",
+   "rows": [
+    [
+     "Of the 120 pairs",
+     "Pairs",
+     "Distance"
+    ],
+    [
+     "connected",
+     "105",
+     "1 to 5"
+    ],
+    [
+     "unconnected",
+     "15",
+     "16 (the penalty)"
+    ]
+   ],
+   "colW": [
+    4.3,
+    3.8,
+    3.8
+   ],
+   "notes": "Goes with the previous slide; see the notes there.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "Reading an average with a penalty",
+   "body": [
+    "With a penalty of 16 the average is 4.175, over connected pairs 2.49.",
+    "This does not mean that two families are typically four marriages apart.",
+    "Compare averages only between networks of the same size and penalty."
+   ],
+   "notes": "This is the chapter's interpretation box. It says: with a penalty of 16 for each of the 15 pairs that involve the isolated Pucci, the average shortest path length is 4.175; among the 105 connected pairs it is 2.49. It does not say that two families are typically four marriages apart. One isolate moved the average from 2.5 to 4.2, and a different penalty would move it elsewhere; compare it only with networks of the same size and penalty. This is the first mistake in the chapter's 'What can go wrong' box: treating distance as defined for disconnected pairs without a stated convention. Source: Chapter 7, interpretation box and 'What can go wrong'. In the lab, Exercise 4 asks students to see what changes in the summary when the penalty changes.\n\nAlso on the original slide:\nWhat the result shows: With a penalty of 16 for each of the 15 pairs that involve the isolated Pucci, the average shortest path length is 4.175. Among the 105 connected pairs it is 2.49.\nWhat the result does not tell us: That two families are typically four marriages apart. One isolate moved the average from 2.5 to 4.2, and a different penalty would move it elsewhere. Compare the average only with networks of the same size and penalty.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Reachability in the Glasgow network",
+   "code": [
+    ". nwwebuse glasgow, nwclear",
+    ". nwreach glasgow1",
+    ". nwsummarize _reach",
+    "   Nodes: 50",
+    "   Arcs: 639",
+    "   Density:  .261"
+   ],
+   "body": [
+    "Only 639 of 2,450 ordered pairs are reachable (.261); in the firm all 4,970 are.",
+    "Keep apart a shortest path, no path at all, and a penalty."
+   ],
+   "notes": "In the first wave of the Glasgow study, 50 girls and 113 arcs, most pairs are not connected by any chain of nominations that follows the arrows. Only 639 of the 2,450 ordered pairs (a density of .261) are connected by a directed chain; for three quarters of the pairs nothing could pass from the first girl to the second along friendship nominations. Any average distance here describes a minority of the pairs, and the share of reachable pairs is the first number to report. Keep three things apart: an observed shortest path of length d, no path at all, and a numerical penalty inserted only so that a summary can be computed. Source: Chapter 7 listing (nwwebuse glasgow, nwclear; nwreach glasgow1; nwsummarize _reach), output trimmed.\n\nAlso on the original slide:\n.261: of the 2,450 ordered pairs are reachable (639 of 2,450)\n1.00: the lawyers: 4,970 of 4,970\nKeep three things apart.\nA shortest path of length d: Something can pass, in d steps.\nNo path at all: Nothing can pass along the arrows.\nA penalty: A number inserted only so that a summary can be computed.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Short distances and small worlds",
+   "sub": "Shortcuts, clustering and a random baseline, about 20 minutes",
+   "num": "4",
+   "notes": "Block 4 of 4. Why are distances short in the firm, and is that a small world? The answer needs two more numbers, clustering and a random baseline. The block ends with the summary of the lecture. About 20 minutes including the recap.\n\nAlso on the original slide:\n20 min · Chapter 7: shortcuts, clustering and a random baseline; what a geodesic can and cannot say",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "The small-world puzzle",
+   "rows": [
+    [
+     "Point",
+     "Content"
+    ],
+    [
+     "Why a puzzle",
+     "Each person knows few others and friends of friends overlap"
+    ],
+    [
+     "Findings",
+     "Chains of acquaintances were short (Travers and Milgram 1969; Dodds and colleagues 2003)"
+    ],
+    [
+     "Resolution",
+     "A few ties across a clustered ring shorten distances (Watts and Strogatz 1998)"
+    ]
+   ],
+   "colW": [
+    2.6,
+    9.3
+   ],
+   "body": [
+    "In a dense network such as the firm, short distances come for free."
+   ],
+   "size": 17,
+   "notes": "Short distances in a dense network are no surprise; in a sparse one, such as a whole society, they are a puzzle. Each person knows only a few others, and friends of friends overlap, and both facts push distances up. Yet Travers and Milgram (1969) asked people to pass a folder towards a distant target person by sending it only to an acquaintance they knew on a first-name basis, and found that the chains which reached the target were short compared with the size of the population (the chapter's study box: 296 senders in Nebraska and Boston, a stockbroker near Boston as the target, 64 chains that reached it with about five intermediaries on average; most chains were never completed, so the finished ones are the short ones, and the senders did not know the best route); Dodds and colleagues (2003) repeated the exercise by email on a far larger scale. Watts and Strogatz (1998) showed that the two facts are compatible. Do not go into the detail of the experiments; the point is the puzzle. Source: Chapter 7, section 'Short distances and the small-world idea'. About 3 minutes.\n\nAlso on the original slide:\nWhy it is a puzzle: Each person knows only a few others, and friends of friends overlap. Both facts push distances up.\nWhat was found: Chains passing a folder to a distant target through first-name acquaintances were short compared with the size of the population (Travers and Milgram 1969). An email version on a far larger scale followed (Dodds and colleagues 2003).\nThe resolution: Both facts are compatible: a few ties across a clustered ring shorten distances and leave clustering almost untouched (Watts and Strogatz 1998).\nIn a dense network such as the firm, short distances come for free. In a sparse society they need an explanation.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "pic",
+   "title": "Shortcuts in a ring",
+   "pic": "tools/slide_template/img/courseA_week05_paths_reachability/crop26.png",
+   "ratio": 2.528735632183908,
+   "body": [
+    "Ring: transitivity .50, average distance 2.89, longest 5.",
+    "With two shortcuts: .44, 2.35 and 4.",
+    "Twenty nodes, computed from the drawing."
+   ],
+   "code": null,
+   "wide": true,
+   "alt": "A ring lattice with and without two shortcuts",
+   "notes": "The figure is the book's concept figure (Chapter 7), redrawn. It is arithmetic on the drawing, not a Stata run. A ring of 20 nodes, each tied to its two nearest neighbors on either side, is clustered (20 triangles, transitivity .50); the average distance over the 190 pairs is 550/190 = 2.89 and the longest distance is 5. Two ties across the ring (dashed) bring the average to 446/190 = 2.35 and the longest distance to 4, while transitivity falls only to .44. A small-world network in this sense has two properties at once: short average distances close to those of a random network of the same size and density, and clustering far above it. The sociological reading of the shortcuts is Granovetter's weak tie (Chapter 1): the tie between acquaintances from different circles is the one that shortens the chain between circles. Ask: which ties in the firm could be the shortcuts?\n\nAlso on the original slide:\nWith two shortcuts: transitivity .44, average distance 2.35, longest 4.\n20 nodes, each tied to its two nearest neighbors on either side; dashed: two ties across the ring. Arithmetic on the drawing (Chapter 7), not a Stata run.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "A random network for comparison",
+   "code": [
+    ". set seed 12345",
+    ". nwrandom 71, prob(.1795)",
+    ". nwgeodesic random",
+    "    Average shortest path length:  1.918",
+    "    Diameter:  3",
+    ". quietly nwtriads random",
+    ". display \"random network: transitivity = \" %5.3f r(transitivity)",
+    "random network: transitivity = 0.181"
+   ],
+   "body": [
+    "The draw of the same density has an average distance of 1.918.",
+    "Its transitivity is .181."
+   ],
+   "notes": "The lawyers' average distance of 2.025 is short, but the network is not sparse, so a random network of the same size and density should have short distances too. nwrandom 71, prob(.1795) draws one; with set seed 12345 the draw has 881 arcs against 892 for the lawyers, an average distance of 1.918 against 2.025 and a diameter of 3 against 4: distances in the firm are slightly longer than chance would give. Transitivity differs far more: 0.181 for the random draw and 0.329 for the advice network, close to twice as high. Short distances together with clustering well above the random level is the small-world signature; the lawyers' network shows it, modestly. One draw is not a distribution; Chapters 15 and 18 (Week 10) do the comparison properly, and nwcug, condition(degrees) gives a stricter baseline (Chapter 18). Source: Chapter 7 listing, seed 12345 as printed. Run live: the numbers match the book only with this seed and this order of commands.\n\nAlso on the original slide:\nDistances: about as chance gives: In a dense network short distances come for free: 2.025 against 1.918, a diameter of 4 against 3.\nClustering: close to twice as high: Transitivity .329 against .181. One draw is not a distribution; Week 10 builds the comparison.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Advice network and random draw",
+   "rows": [
+    [
+     "",
+     "Lawyers, advice",
+     "Random draw"
+    ],
+    [
+     "Arcs",
+     "892",
+     "881"
+    ],
+    [
+     "Average distance",
+     "2.025",
+     "1.918"
+    ],
+    [
+     "Diameter",
+     "4",
+     "3"
+    ],
+    [
+     "Transitivity",
+     ".329",
+     ".181"
+    ]
+   ],
+   "colW": [
+    4.3,
+    3.8,
+    3.8
+   ],
+   "body": [
+    "Distances are about as chance gives, clustering is close to twice as high.",
+    "One draw is not a distribution."
+   ],
+   "notes": "Goes with the previous slide; see the notes there.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "What short distances show",
+   "body": [
+    "A short geodesic means that a message could reach anyone in few hand-overs on the shortest route.",
+    "A small world also needs clustering above a random baseline.",
+    "It does not show that people find the short path, or that behavior needing several contacts spreads along it."
+   ],
+   "notes": "The classic mistake is to call any network with short distances a small world. In a dense network short distances come for free: nearly every pair that is not tied still shares a contact, whatever the arrangement of the ties. Distance also says nothing about whether anyone finds the short path that exists (Watts, Dodds and Newman 2002; Dodds and colleagues observed the chains people actually formed with only local knowledge, which need not be the shortest). And what flows matters: Centola and Macy (2007) argue that long ties spread simple information well but behavior that needs reinforcement from several contacts poorly. A short geodesic is evidence about the geometry of a network, and only that. Source: Chapter 7, section 'Short distances and the small-world idea'. This is the point of Exercise 6 (the rumor), which is in the lab.\n\nAlso on the original slide:\nWhat the result shows: The network has short distances: a message could reach anyone in few hand-overs, at least when the shortest route is the one that is taken.\nWhat the result does not tell us: That the network is a small world (that needs clustering above a random baseline as well), that anyone finds the short path, or that a behavior needing several contacts' approval spreads along it.\nDense network: Short distances come for free.\nSearching: Finding the short path needs local knowledge of the network.\nReinforcement: Long ties spread simple information well, a behavior needing several contacts poorly.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "Summary of the lecture",
+   "body": [
+    "State the convention for unreachable pairs before reading any distance.",
+    "Check reachability before distance.",
+    "In the firm every lawyer reaches every other in 2.03 steps on average and never more than four; the clustering needs explaining."
+   ],
+   "notes": "Close the lecture with the three takeaways of Chapter 7 and the law firm result. The firm: the associate of Chapter 1 with a difficult case can reach any lawyer in the firm: every ordered pair is connected by advice, in 2.03 steps on average (2.025) and never more than four, so the sorting by office that Chapter 6 found cuts no lawyer off. Nor does status separate lawyers by distance: associates reach partners in 2.08 steps on average and partners reach associates in 2.01. A random network of the same size and density has a similar average distance (1.92) but far lower transitivity (0.18 against 0.33), so the short distances come with the density and the clustering is what needs explaining. Source: Chapter 7 key takeaways and learnt box. Then the break: 10 minutes.\n\nAlso on the original slide:\nState the convention: A network that is not fully connected needs a stated convention (a penalty, or the share of reachable pairs) before any distance is read.\nReachability first: Reachability asks whether anything can flow at all; distance asks how far. Report both for a process that spreads.\nShort is not small-world: A small-world claim needs clustering and a random baseline, not short distances alone.\nLaw firm: every lawyer reaches every other in 2.03 steps on average and never in more than four; the clustering, not the distance, needs explaining.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Break",
+   "sub": "10 minutes",
+   "notes": "Ten minutes. Ask the students to open Stata and run nwwebuse lazega, nwclear so the lab can start at once. Remind them that the lab files are the do-files of the book (nwcommands.org/book/dofiles).",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Lab: run the chapter",
+   "sub": "About 30 minutes on the firm, the Florentine families and Glasgow",
+   "num": "5",
+   "notes": "Lab block 1 of 3. Everyone types the commands of the lecture and compares the key numbers on the slide with their own output. Walk around; the most common problems are: a missing nwclear (an old network is still in memory), a typo in the network name (lazega_adv, not lazega_advice), and forgetting nwwebuse when switching data sets. About 30 minutes: 12 minutes for the law firm, 12 for Florentine and Glasgow, 6 for questions.\n\nAlso on the original slide:\n30 min · Do-along: nwpath, nwneighbor, nwreach and nwgeodesic on the law firm, the Florentine families and the Glasgow girls",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Follow along: the law firm",
+   "code": [
+    ". nwwebuse lazega, nwclear",
+    ". nwpath lazega_adv, ego(n40) alter(n3)",
+    ". nwneighbor lazega_adv, ego(n40)",
+    ". nwreach lazega_adv",
+    ". nwsummarize _reach",
+    ". nwgeodesic lazega_adv"
+   ],
+   "body": [
+    "Path length 3 with four chains, eight advisors of n40.",
+    "_reach: 4,970 arcs, density 1. nwgeodesic: 2.025, 4 and 2.",
+    "Stretch: add mode(incoming) to nwneighbor (seventeen name n40)."
+   ],
+   "notes": "Students type the lines in order. The numbers in the right column are the numbers of the lecture and Chapter 7: path length 3 with four chains, eight advisors for n40, 4,970 arcs and density 1 in _reach, and the nwgeodesic summary 2.025, 4 and 2. If a student's output differs: first check that nwclear was used and the data set is lazega (71 nodes). nwneighbor prints the advisors of n40 as ids; the second column is the position in the stored order. Stretch: nwneighbor lazega_adv, ego(n40) mode(incoming) lists the seventeen colleagues who name n40 (Chapter 7 text). Source: Chapter 7 listings (all printed there).\n\nAlso on the original slide:\nYou should see: Path length 3, four chains, n4 on three of them. Eight advisors of n40. _reach: Arcs 4970, Density 1. nwgeodesic: average 2.025, diameter 4, radius 2, no unconnected pairs.\nStretch. Add mode(incoming) to nwneighbor: seventeen colleagues name n40.\nIf the numbers differ, check nwclear and the data set (71 nodes).",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Follow along: Florentine families and Glasgow",
+   "code": [
+    ". nwwebuse florentine, nwclear",
+    ". nwgeodesic flomarriage",
+    ". nwgeodesic flomarriage, unconnected(16)",
+    ". nwwebuse glasgow, nwclear",
+    ". nwreach glasgow1",
+    ". nwsummarize _reach",
+    "   (stop here: the business network is Ex. 4)"
+   ],
+   "body": [
+    "Florentine: .875 connected, 2.486; with unconnected(16) 4.175 and 16.",
+    "Glasgow: 639 arcs, density .261.",
+    "Stop before the business network."
+   ],
+   "notes": "Students change data sets with nwwebuse ..., nwclear and run the disconnected cases. Expected numbers: flomarriage: 15 unconnected paths, average (not defined), share of pairs connected .875, average over connected pairs 2.486, longest 5; with unconnected(16): average 4.175, diameter 16, radius 16; glasgow1 after nwreach: 50 nodes, 639 arcs, density .261. Deliberately NOT included: nwgeodesic flobusiness, which is Exercise 4; tell the students to stop after nwsummarize _reach. Source: Chapter 7 listings. Pitfall: nwsummarize _reach reports the reachability network of the LAST nwreach call; if they ran nwreach on the lawyers before, they must run nwreach glasgow1 again after nwwebuse glasgow, nwclear (the data set switch clears the lawyers anyway).\n\nAlso on the original slide:\nYou should see: Florentine: 15 unconnected paths, share connected .875, average over the connected pairs 2.486. With unconnected(16): average 4.175, diameter and radius 16. Glasgow: 50 nodes, 639 arcs, density .261.\nStop before the business network. nwgeodesic on flobusiness is an exercise of the next block.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Lab: Pucci and penalties",
+   "sub": "Exercises 1 and 4, about 30 minutes",
+   "num": "6",
+   "notes": "Lab block 2 of 3. Students work in pairs on the two exercises, about 12 minutes each, then a 5-minute discussion at the end. The exercises are quoted from the chapter (shortened). Exercise 1 is about reading the reachability matrix; Exercise 4 is about what changes in the nwgeodesic summary of a network with unreachable pairs when the penalty changes, and why two networks summarized with different conventions cannot be compared.\n\nAlso on the original slide:\n30 min · Ch. 7, Ex. 1 and Ex. 4: the reachability matrix, and the penalty distance in a network with unreachable pairs",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "pic",
+   "title": "In class: how many handshakes? (in Stata)",
+   "pic": "tools/slide_template/img/courseA_week05_paths_reachability/s35_1.png",
+   "ratio": 1.0,
+   "body": [
+    "Predict, then add the row 10,12,Ruth,Lou to how-far_arcs.csv and rerun.",
+    "Can Ruth now reach Ava?",
+    "nwcommands.org/play/how-far/"
+   ],
+   "code": [
+    ". do how-far.do"
+   ],
+   "wide": false,
+   "alt": "QR code of the exercise page",
+   "notes": "In class activity, 5 to 10 minutes, with Stata. Students download the data files and the do-file how-far.do from the Stata step at nwcommands.org/play/how-far/ (the QR code leads there), put them in one folder and run the do-file. Run it yourself before class and keep the log: the numbers they should see are in that log, and the page shows the same output.\n\nFacilitation: ask for the written prediction first; then the edit of the data file; then the rerun. Stronger students can try the variation named in the do-file; others only read the output of the unchanged file.\n\nExpected observation (from the exercise page): Geodesic distance, reachability with one-way ties, and ego networks.\nThe prediction task is the one printed in the do-file: Ruth starts writing to Lou. Add the row 10,12,Ruth,Lou to how-far_arcs.csv. Can Ruth now reach Ava? How many people can reach Ava? Write your answer down, then run this file again.\n\nThe task as given to students: Task. Predict first and write it down. Ruth starts writing to Lou. Add the row 10,12,Ruth,Lou to how-far_arcs.csv. Can Ruth now reach Ava? How many people can reach Ava? Write your answer down, then run this file again. Look at. Geodesic distance, reachability with one-way ties, and ego networks. Discuss with your neighbour. Was your prediction right? Which line of the output shows it?",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 7, no. 1",
+   "task": "After nwwebuse florentine, nwclear, run nwreach flomarriage and print the reachability matrix with nwsummarize _reach, matonly. Which row and column belong to Pucci, and what do they contain? Name one tie that, added to the marriage network, would connect Pucci to all other families, and say why more than one answer is correct. How would Pucci's row and column change once the tie is added?",
+   "hint": "The nodes are in alphabetical order, so Pucci is the twelfth row and column. Before choosing a tie, check in the matrix whether the other fifteen families already reach one another.",
+   "notes": "Answer key. Ex. 1: in the matrix (lower triangle, nodes in alphabetical order) row and column 12, Pucci, contain only zeros: Pucci reaches nobody and nobody reaches Pucci; all the other entries are 1, so the other fifteen families already reach one another. Any tie from Pucci to any other family connects Pucci to everyone, because the other fifteen are already one connected group: more than one answer is correct (15 candidate ties). Once the tie is added, row and column 12 become all ones (the whole matrix is 1 off the diagonal); no other row changes. This last statement follows from the matrix; it was not run. Ex. 4 (the chapter prints no output for flobusiness and no run is on file, so run the three commands live): the share of connected pairs does not depend on the penalty; the average path length, diameter and radius are computed over all pairs, penalized ones included, so they move with the penalty. If the network has unconnected pairs, as the exercise assumes, every node has some unreachable partner, so the printed diameter and radius equal the penalty (16, then 32), as for the marriage network. The two averages differ by the number of penalized pairs times 16, divided by the number of pairs. Consequence: two networks summarized with different penalties are not comparable; state the penalty, or compare the connected pairs only. Timing: 12 minutes each. Spare exercises for fast students: Ex. 2 (recompute 2.083 from the counts) and Ex. 5 (the open question about two offices).",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 7, no. 4",
+   "task": "Run nwgeodesic on the Florentine business network flobusiness three times: without a penalty, with unconnected(16) and with unconnected(32). Report the share of connected pairs, and the average path length, diameter and radius under each penalty. Which of these change with the penalty, and what does that imply for comparing two networks summarized with different conventions?",
+   "hint": "The penalty replaces the distance of every pair counted on the Unconnected paths line of nwgeodesic. Ask which of the four reported numbers are computed over those pairs.",
+   "notes": "Goes with the previous slide; see the notes there.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Exercise 1: the reachability matrix",
+   "code": [
+    ". nwreach flomarriage",
+    ". nwsummarize _reach, matonly",
+    "  11 | 1 1 1 1 1 1 1 1 1 1  .",
+    "  12 | 0 0 0 0 0 0 0 0 0 0  0  .",
+    "  13 | 1 1 1 1 1 1 1 1 1 1  1  0  ."
+   ],
+   "body": [
+    "Row 12 (Pucci) holds only zeros, and so does its column.",
+    "The other fifteen families reach one another, so any one tie to Pucci connects all.",
+    "The printout is trimmed."
+   ],
+   "notes": "Show this slide after the students have tried the two exercises. Left: Ex. 1: the matrix row of Pucci (row 12) is all zeros, and in the printout the column 12 entries in the rows 13 to 16 are zero as well (the matrix is printed as a lower triangle); the output is from a run in Stata, the chapter does not print it. Right: Ex. 4: the three commands; no output is shown because the chapter prints none for flobusiness, so run them live. Discuss: which pairs is each number taken over? The share of connected pairs does not depend on the penalty. The average, diameter and radius are taken over all pairs, penalized ones included, so they move with it. The same network gives different summaries under different conventions, which is why the penalty has to be stated.\n\nAlso on the original slide:\nTrimmed and compressed: row 12 (Pucci) holds only zeros; the other rows hold only ones.\n12: Pucci is the twelfth row and column; it holds only zeros\nWhat the penalty touches: It replaces the distance of every pair on the Unconnected paths line. The average, diameter and radius are computed over all pairs and move with it; the share of connected pairs does not.\nEx. 1: any tie from Pucci to another family works: The other fifteen families already reach one another, so one tie turns Pucci's row and column of zeros into ones.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Exercise 4: three runs to compare",
+   "code": [
+    ". nwgeodesic flobusiness",
+    ". nwgeodesic flobusiness, unconnected(16)",
+    ". nwgeodesic flobusiness, unconnected(32)"
+   ],
+   "body": [
+    "The penalty replaces the distance of every unconnected pair.",
+    "The average, diameter and radius move with it; the share of connected pairs does not."
+   ],
+   "notes": "Goes with the previous slide; see the notes there.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Lab: shortest paths and a rumor",
+   "sub": "Exercises 3 and 6, about 30 minutes",
+   "num": "7",
+   "notes": "Lab block 3 of 3. Exercise 3 is a short Stata exercise (about 10 minutes) with nwpath on the Florentine business and marriage networks, including a pair for which no path may exist. Exercise 6 is open: students argue in pairs or small groups for about 12 minutes, then three or four groups report (8 minutes). About 30 minutes in all.\n\nAlso on the original slide:\n30 min · Ch. 7, Ex. 3 and Ex. 6: shortest business paths among the Florentine families; what an average distance says about a rumor",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 7, no. 3",
+   "task": "The Florentine data hold a second network, flobusiness, of business ties. Use nwpath to find the shortest business path from the Medici to the Guadagni and compare its length and the number of shortest paths with the marriage network (nwpath flomarriage, ego(medici) alter(guadagni)). Then ask for the business path from the Medici to the Strozzi, and say what the output means.",
+   "hint": "Type nwpath flobusiness, ego(medici) alter(guadagni); the output lists every shortest path. If the second nwpath prints no path, look at the Strozzi's business ties with nwdegree flobusiness, generate(bdeg).",
+   "notes": "Answer key. Ex. 3 (the chapter prints no output for flobusiness and no run is on file, so run the commands live): the length and the number of shortest paths can differ between the business and the marriage network because the two networks have different ties. For the Medici and the Strozzi nwpath either lists paths or says there is none; the hint shows how to check, with the Strozzi's business ties from nwdegree flobusiness, generate(bdeg). A pair without a path is the case of Block 3: the distance is undefined, not long. Ex. 6 has no single answer; points to listen for: the average geodesic distance describes how far apart two random friends are along the shortest route; it fits an announcement (everyone hears it, the shortest route is a fair stand-in for delay) only if the friendship network is connected, it fits a gossip story less well (it spreads along all ties at once and may return to people: walks, not paths), and it fits a behavior that needs several friends' approval poorly (Centola and Macy 2007: long ties spread simple information well and reinforcement-requiring behavior poorly); what else to measure: whether the network is connected (the share of reachable pairs), the clustering, degrees, who is the seed, and the process itself (how it spreads), the data on what actually spread. Pairs that cannot reach each other are left out of the average over connected pairs, or distorted by a penalty (Block 3). Timing: Ex. 3 about 10 minutes; Ex. 6 discussion about 20.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 7, no. 6",
+   "task": "A public-health team wants to know how fast a rumor could spread in a school and plans to report the average geodesic distance of the friendship network. Argue what this number can and cannot tell them, for which flows it fits (an announcement, a gossip story, a behavior that needs several friends' approval), and what else they would need to measure.",
+   "hint": "Ask what an average distance assumes about the route a flow takes and about the people it reaches. Then ask whether those assumptions hold for each of the three flows, and what the average does with pairs that cannot reach each other.",
+   "notes": "Goes with the previous slide; see the notes there.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Exercise 3: business paths",
+   "code": [
+    ". nwpath flobusiness, ego(medici) alter(guadagni)",
+    ". nwpath flomarriage, ego(medici) alter(guadagni)",
+    ". nwpath flobusiness, ego(medici) alter(strozzi)",
+    ". nwdegree flobusiness, generate(bdeg)"
+   ],
+   "body": [
+    "Compare path length and number of shortest paths with the marriage network.",
+    "A pair without a path is not a long path."
+   ],
+   "notes": "Left: Ex. 3, the three commands; the chapter prints no output for flobusiness, so run them live and compare the length and the number of shortest paths with the marriage network, and see what the Medici to Strozzi call prints. If it prints no path, the Strozzi's business ties (nwdegree flobusiness, generate(bdeg)) show why. Right: Ex. 6, three questions from the exercise's hint, as a way to structure the discussion. Separate: can the news arrive at all (reachability), how many hand-overs (distance), and from how many colleagues can someone hear it first-hand (degree). The table is a discussion aid, not an answer key: for each flow, ask what the average distance assumes about the route and the people. Sources: Chapter 7 text and the Ex. 6 hint.\n\nAlso on the original slide:\nRead three things: The length of the shortest path, the number of shortest paths, and whether any path is printed at all. A pair without a path is not a long path.\nTable on the original slide: A gossip story | Ask: along all ties at once, or one route?; A behavior needing several approvals | Ask: do long ties help or not?.\nThree separate questions for Ex. 6: Can the news arrive at all (reachability), in how many hand-overs (distance), and from how many colleagues first-hand (degree)?",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Exercise 6: three flows",
+   "rows": [
+    [
+     "Flow",
+     "Does a geodesic stand in for it?"
+    ],
+    [
+     "An announcement",
+     "Ask about delay, and about pairs with no path"
+    ],
+    [
+     "A gossip story",
+     "Along all ties at once, or one route?"
+    ],
+    [
+     "A behavior needing several approvals",
+     "Do long ties help or not?"
+    ]
+   ],
+   "colW": [
+    4.6,
+    7.3
+   ],
+   "body": [
+    "Separate whether news can arrive, in how many hand-overs, and from how many colleagues."
+   ],
+   "notes": "Goes with the previous slide; see the notes there.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "Before next week",
+   "body": [
+    "Read Chapter 8, Centrality, brokerage, and structural holes.",
+    "Left over: Chapter 7, exercises 2 and 5.",
+    "Rerun the do-file of Chapter 7 on your own data.",
+    "Do-files and teaching material: nwcommands.org/book. You are free to use, adapt and share these slides."
+   ],
+   "notes": "Before next week. Week 6 is Chapter 8: which position, which mechanism? The distances of today are the input of closeness, and the 'goes to for advice' chain from n40 to n3 with n4 on three of the four chains is the first case of the betweenness idea. The spare exercises of Chapter 7: Ex. 2 (the mean of 2.083 from the counts) and Ex. 5 (the open question about two offices: average geodesic distance, reachability matrix or number of direct contacts). Ask students to bring one question: could the network of my project be disconnected, and what would I report?\n\nAlso on the original slide:\nRead Chapter 8, Centrality, brokerage, and structural holes (Week 6). Exercises left over from Chapter 7: Ex. 2 (basic) and Ex. 5 (open). Before next week: rerun the do-file of Chapter 7 on your own data, or on a network of your own choosing. Do-files and teaching material: nwcommands.org/book Instructors are free to use, adapt and share these slides.",
+   "pkg": "nwcommands"
+  }
+ ]
+}

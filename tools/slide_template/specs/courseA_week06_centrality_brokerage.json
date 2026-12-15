@@ -1,0 +1,1662 @@
+{
+ "title": "Centrality and brokerage",
+ "slides": [
+  {
+   "type": "title",
+   "title": "Centrality and brokerage",
+   "sub": "Course A, week 6: Chapter 8",
+   "notes": "Week 6 of Course A (descriptive and inferential network analysis, for students new to network analysis). The week follows Chapter 8, Centrality, brokerage, and structural holes. Weeks 4 and 5 gave the vocabulary for the whole network and for distance; this week turns to the single lawyer: who holds the positions that matter, and in what sense they matter. The deck holds the lecture (three blocks), a ten-minute break and the lab (two blocks) in one file; the agenda on the next slide shows the timing. The lecture explains each measure and shows its output; the lab has students run the same commands, check their numbers against the checkpoints on the slides and work four exercises of the chapter (Ch. 8, Ex. 2, 3, 4 and 5). Every command on the slides is printed in Chapter 8 and runs as shown; the do-files of the book (nwcommands.org/book/dofiles) contain them in order. Instructors are free to use, adapt and share the slides.\n\nChapter 8 of Network Analysis with Stata (Stata Press). One lecture and one lab, about 90 minutes each. Instructors are free to use, adapt and share these slides.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Today",
+   "rows": [
+    [
+     "Start",
+     "Block",
+     "Minutes"
+    ],
+    [
+     "0:00",
+     "Name the mechanism before the measure",
+     "20"
+    ],
+    [
+     "0:20",
+     "Four position measures on the advice network",
+     "40"
+    ],
+    [
+     "1:00",
+     "Structural holes and brokerage",
+     "30"
+    ],
+    [
+     "1:30",
+     "Break",
+     "10"
+    ],
+    [
+     "1:40",
+     "Lab: compute and compare the measures",
+     "45"
+    ],
+    [
+     "2:25",
+     "Lab: brokerage and whom to brief",
+     "45"
+    ]
+   ],
+   "colW": [
+    1.6,
+    8.3,
+    2.0
+   ],
+   "body": null,
+   "size": 18,
+   "notes": "Lecture 90 minutes (blocks 1 to 3), break 10 minutes, lab 90 minutes (blocks 4 and 5): about three hours with the break. Each lecture block follows the same shape: one question, the measure, its output on the law firm, and what the number does not say. The lab repeats the commands as a run-along with checkpoint numbers, so that every student has the same variables in memory before the exercises, and then has two hands-on slides with exercises from the book (Ex. 2 and 3 in block 4, Ex. 4 and 5 in block 5), each followed by a debrief slide. If the lecture runs long, shorten block 5 and assign Ex. 4 as homework; the slides marked optional in the notes (eigenvector and Katz, bridges) can be shortened without losing the thread. Students need Stata with nwcommands 3.53.1 installed and internet access for nwwebuse, or the local copies of the data.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "activity",
+   "title": "In class: who is most important?",
+   "question": "Point at the most important person. Then see four measures disagree.",
+   "body": [
+    "In pairs, 5 to 10 minutes, without Stata.",
+    "Write down your guess before you try the exercise."
+   ],
+   "qr": "tools/slide_template/img/courseA_week06_centrality_brokerage/s3_1.png",
+   "url": "nwcommands.org/play/most-important/",
+   "notes": "In class activity, about 8 minutes: 5 minutes in pairs on the exercise page, 3 minutes for the discussion. Students open nwcommands.org/play/most-important/ on a laptop or a phone (the QR code on the slide leads there). No Stata is needed for this step.\n\nHow to run it: ask for the guesses before anyone starts (show of hands or a poll), let the pairs play, then ask who was surprised and why. Do not explain the idea first; the exercise names it after the reveal.\n\nQuestion of the exercise: Point at the most important person. Then see four measures disagree.\nWhat students find out (from the exercise page): Degree, closeness, betweenness and eigenvector centrality measure different things.\n\nIf time is short, run it as a demonstration on the projector and take the guesses from the room. The last step of the page shows the same network in Stata, with the do-file most-important.do; use it as homework, or as a follow-up when Stata is open.\n\nTry it first · in pairs · 5 to 10 minutes · no Stata needed\nThe question. Point at the most important person. Then see four measures disagree.\nDiscuss with your neighbour. Where did your guess differ from what you saw? What would you tell a classmate who has not played it?\nYou will find out: Degree, closeness, betweenness and eigenvector centrality measure different things.\nDo-file: most-important.do\non the exercise page, in the Stata step\nYou will find out: degree, closeness, betweenness and eigenvector centrality measure different things.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Four descriptions of an important lawyer",
+   "rows": [
+    [
+     "Lawyer",
+     "Description"
+    ],
+    [
+     "Anna",
+     "The colleague more lawyers turn to for advice than anyone else."
+    ],
+    [
+     "Sophie",
+     "Asked by fewer, but advises lawyers in two offices that rarely talk to each other, so much passes through her."
+    ],
+    [
+     "Antonia",
+     "Few contacts, all of them among the most consulted partners."
+    ],
+    [
+     "A fourth",
+     "Quick access to everyone else. None of the three descriptions gives it."
+    ]
+   ],
+   "colW": [
+    2.0,
+    9.9
+   ],
+   "body": [
+    "These are four different claims about a position, and a lawyer can score high on one and low on another."
+   ],
+   "size": 18,
+   "notes": "Open with the question, before any command. Chapter 8 starts from an imagined conversation in the law firm. Anna is the colleague more lawyers turn to for advice than anyone else. Sophie is asked by fewer, but advises lawyers in two offices who rarely talk to each other, so much of what passes between the offices passes through her. Antonia has few contacts, all of them among the most consulted partners. The three are invented; the chapter then looks for the lawyers in the data who fit each description. Each answer is a distinct claim about a position: many direct ties, a place between others, ties to important others; a fourth, quick access to everyone else, is one that none of the three gives. Ask the room: who would you brief first, who would you call for an introduction to another office, who would you ask about the firm's gossip? Different people, different measures. A lawyer can score high on one and low on another. About 5 minutes. Source: Chapter 8, Research question.\n\nThe chapter looks for the lawyers in the data who fit each description.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Name the mechanism before the measure",
+   "sub": "Chapter 8, 20 minutes",
+   "num": "1",
+   "notes": "Block 1 of 5. The point of the block is a habit: before choosing a centrality measure, say what the position is supposed to give (activity, access, control, standing) and whether ties are counted in their direction. The Florentine marriage network is small enough to check every number by hand; the toy network shows that measures can disagree. About 20 minutes with the questions.\n\nCentrality as several ideas, the Florentine families, a toy network.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Questions about a position and their measures",
+   "rows": [
+    [
+     "Substantive question",
+     "Mechanism",
+     "Measures",
+     "Commands"
+    ],
+    [
+     "Who has many direct contacts, or is sought by many?",
+     "activity, popularity",
+     "degree, in-degree",
+     "nwdegree"
+    ],
+    [
+     "Who can reach others efficiently, or is tied to important others?",
+     "access, standing",
+     "closeness, eigenvector, distance decay",
+     "nwcloseness, nwevcent, nwkatz"
+    ],
+    [
+     "Who sits between otherwise disconnected others?",
+     "control",
+     "betweenness, constraint, brokerage roles",
+     "nwbetween, nwburt, nwbrokerage"
+    ]
+   ],
+   "colW": [
+    4.6,
+    2.2,
+    2.6,
+    2.5
+   ],
+   "body": [
+    "A hypothesis names its measure. That brokers occupy structural holes is a betweenness or constraint hypothesis."
+   ],
+   "size": 16,
+   "notes": "Centrality is several ideas, not one. Freeman (1979) separated three: many ties (degree), closeness to everyone (closeness), a place between others (betweenness). A fourth notion goes back to status and prestige (Katz, Bonacich): standing goes to those whom already prestigious actors choose. Chapter 8 collects them in one table of questions. Closeness formalizes the access mechanism: a node few steps from everyone else can obtain information or resources faster. Betweenness and Burt's constraint formalize brokerage: control over flow between otherwise poorly connected parts. Eigenvector centrality and distance decay formalize the intuition that being tied to important others is itself a source of importance. Degree corresponds to activity, but less cleanly: it counts ties and says nothing about what they give access to. In a directed who-asks-whom network, ties sent count activity and ties received count how much a person is sought. A hypothesis must say which measure it predicts: brokers occupy structural holes is a betweenness or constraint hypothesis; well-connected actors become more so is an eigenvector hypothesis. About 4 minutes. Source: Chapter 8, 'Centrality is several ideas, not one' (table of substantive questions).\n\nWell-connected actors become more so is an eigenvector hypothesis. A study that reports whichever measure came out significant is not testing a mechanism.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "What a score tells us",
+   "body": [
+    "On the undirected reading, lawyer n24 lies on more shortest paths between other pairs of lawyers than anyone else in the firm: a betweenness of 119.6.",
+    "This does not show that n24 controls what passes, or that anyone sends anything along those routes. Closeness and betweenness assume that things move along shortest paths only.",
+    "What a position is worth needs outcome data measured after the network was observed."
+   ],
+   "size": 22,
+   "notes": "Say this early and return to it at the end. A centrality score is a number computed from the pattern of ties; what a position is worth needs outcome data that the Lazega data do not contain. The interpretation box of Chapter 8 uses the betweenness of lawyer n24 (119.6, undirected reading), which we meet in block 2; the wording is the model for how to report any score. Right-hand side: each index also assumes a model of what flows (Borgatti and Everett: walks, paths or trails; a trail is a walk that never reuses a tie). An introduction passed along one chain of friends and a rumor that spreads along all ties at once are different flows and call for different indices. Betweenness assumes goods travel along shortest paths only and that an intermediary can delay, filter or charge; closeness assumes shortest paths and that every other actor is a relevant destination. Pitfall to name: a hypothesis that says centrality without saying which one. About 3 minutes. Source: Chapter 8, interpretation box after the betweenness section; 'Centrality is several ideas'; 'What can go wrong', item 3.\n\nThe value depends on the size of the network, so it can be compared with the 103.1 of n13 here but not with another network's without rescaling. A rumor that spreads along all ties calls for another index.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Measures for the Florentine families",
+   "code": [
+    ". nwwebuse florentine, nwclear",
+    ". quietly nwdegree flomarriage, generate(_degree)",
+    ". quietly nwcloseness flomarriage, unconnected(16) ///",
+    ">    generate(_closeness _farness _nearness)",
+    ". quietly nwbetween flomarriage, generate(_between)",
+    ". quietly nwburt flomarriage"
+   ],
+   "body": [
+    "The marriage network of the Florentine families, with degree, closeness, betweenness and Burt's measures.",
+    "unconnected(16) sets the distance used for families that cannot reach each other."
+   ],
+   "notes": "Run the first block of the chapter: four measures on the Florentine marriage network (16 families, marriage ties). nwdegree, nwcloseness, nwbetween and nwburt store their results as variables, so one list shows them side by side; the command lines with /// are one command continued over two lines in a do-file. The table on the slide is a selection of the 16 rows printed in the chapter. The Medici have the highest degree (6 against 4 for Guadagni and Strozzi), the highest closeness (.366, a farness of 41), by far the highest betweenness (47.5, more than twice Guadagni's 23.2), an effective size of 5.67 out of six contacts and a constraint of .21, the lowest apart from the isolate Pucci. Read this as consistent with the argument of Padgett and Ansell about the Medici's political rise, not as an explanation of it: no centrality score contains the institutional and historical mechanisms. Effective size and constraint are introduced in block 3; for now only note that they point the same way. Source: Chapter 8, Section 'Centrality is several ideas', listing; table values copied from the listing, rounded to three decimals. About 4 minutes.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Florence: five of the sixteen families",
+   "rows": [
+    [
+     "Family",
+     "Degree",
+     "Close.",
+     "Between.",
+     "Eff. size",
+     "Constr."
+    ],
+    [
+     "Medici",
+     "6",
+     ".366",
+     "47.5",
+     "5.67",
+     ".210"
+    ],
+    [
+     "Guadagni",
+     "4",
+     ".326",
+     "23.2",
+     "4.00",
+     ".250"
+    ],
+    [
+     "Strozzi",
+     "4",
+     ".313",
+     "9.3",
+     "3.00",
+     ".458"
+    ],
+    [
+     "Salviati",
+     "2",
+     ".288",
+     "13.0",
+     "2.00",
+     ".500"
+    ],
+    [
+     "Pucci",
+     "0",
+     ".063",
+     "0",
+     "0.00",
+     "0"
+    ]
+   ],
+   "colW": [
+    2.6,
+    1.5,
+    1.6,
+    2.2,
+    2.0,
+    2.0
+   ],
+   "body": [
+    "Every measure puts the Medici first. Guadagni and Strozzi have the same degree but a betweenness of 23.2 against 9.3."
+   ],
+   "size": 16,
+   "notes": "Run the first block of the chapter: four measures on the Florentine marriage network (16 families, marriage ties). nwdegree, nwcloseness, nwbetween and nwburt store their results as variables, so one list shows them side by side; the command lines with /// are one command continued over two lines in a do-file. The table on the slide is a selection of the 16 rows printed in the chapter. The Medici have the highest degree (6 against 4 for Guadagni and Strozzi), the highest closeness (.366, a farness of 41), by far the highest betweenness (47.5, more than twice Guadagni's 23.2), an effective size of 5.67 out of six contacts and a constraint of .21, the lowest apart from the isolate Pucci. Read this as consistent with the argument of Padgett and Ansell about the Medici's political rise, not as an explanation of it: no centrality score contains the institutional and historical mechanisms. Effective size and constraint are introduced in block 3; for now only note that they point the same way. Source: Chapter 8, Section 'Centrality is several ideas', listing; table values copied from the listing, rounded to three decimals. About 4 minutes.\n\nConsistent with the history, not an explanation of it: no score contains the institutions and the money. Selection of the 16 rows printed in Chapter 8.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "Pucci and Salviati",
+   "body": [
+    "Pucci has no tie, yet a closeness of .0625. An unreachable pair is given a distance of 16, so Pucci's farness is 15 × 16 = 240.",
+    "Salviati has only two ties but a betweenness of 13. Pazzi, whose only tie is Salviati, reaches the other thirteen connected families only through it.",
+    "State the rule used for unreachable pairs, because changing it changes the score of every node not fully connected to the rest."
+   ],
+   "size": 22,
+   "notes": "Two rows of the Florentine table deserve a minute because they carry lessons that return later. Pucci is an isolate: degree 0, betweenness 0, yet a closeness of .0625. That number is an artifact of the convention that an unreachable pair is assigned a distance equal to the number of nodes (16): Pucci's farness is 15 x 16 = 240, so its closeness is 15/240 = .0625. Without a stated convention closeness is undefined for a disconnected network; changing the convention changes the closeness of every family, which is Exercise 3 in the lab. Salviati has only two ties, yet a betweenness of 13: its pendant neighbor Pazzi, a family with no other tie, reaches the other thirteen connected families only through Salviati, and 13 is exactly the number of those pairs. A node with few ties can sit on the one path that connects part of the network to the rest. Source: Chapter 8, paragraph after the Florentine listing. About 3 minutes.\n\nBetweenness sees the path, not the quality of the people on it: a family that links one pendant family scores as if it linked two powerful clans.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "pic",
+   "title": "A small network where the measures differ",
+   "pic": "tools/slide_template/img/courseA_week06_centrality_brokerage/s10_1.png",
+   "ratio": 1.375,
+   "body": [
+    "Node C comes first on every measure.",
+    "B and D have degree 2 and betweenness 6. F has degree 1 and betweenness 0, like A, but is closer to C."
+   ],
+   "code": null,
+   "alt": "Toy network of eight nodes, Figure 8.1",
+   "notes": "The path A-B-C-D-E with three leaves (F, G, H) attached to C. C has the highest degree (5), closeness (.778) and betweenness (19): on who is most central every measure agrees. They part company on everything else. B and D both have degree 2 and identical closeness (.538), yet each has betweenness 6, because each sits on the one path connecting C's side of the network to A and to E. F, G and H have degree 1 and betweenness 0, like A and E, but a higher closeness (.467 against .368), because they sit one step closer to the hub. Degree and betweenness cannot tell A from F; closeness can. Betweenness puts a gap of 6 between B and F where degree puts a gap of one tie. A concrete check for closeness: C's distances are 1 to five nodes and 2 to A and E, a farness of 9, so 7/9 = .778; A's farness is 1+2+3+4+3+3+3 = 19, so 7/19 = .368. The measures are not three estimates of one thing. Exercises 1 and 2 of Chapter 8 work with this network and with a star by hand; Ex. 2 is in today's lab. Source: Chapter 8, Figure 8.1 and Table 8.1. About 4 minutes.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "The small network in numbers",
+   "rows": [
+    [
+     "Node",
+     "Degree",
+     "Closeness",
+     "Betweenness"
+    ],
+    [
+     "A, E",
+     "1",
+     ".368",
+     "0"
+    ],
+    [
+     "B, D",
+     "2",
+     ".538",
+     "6"
+    ],
+    [
+     "C",
+     "5",
+     ".778",
+     "19"
+    ],
+    [
+     "F, G, H",
+     "1",
+     ".467",
+     "0"
+    ]
+   ],
+   "colW": [
+    4.4,
+    2.5,
+    2.5,
+    2.5
+   ],
+   "body": null,
+   "size": 18,
+   "notes": "The path A-B-C-D-E with three leaves (F, G, H) attached to C. C has the highest degree (5), closeness (.778) and betweenness (19): on who is most central every measure agrees. They part company on everything else. B and D both have degree 2 and identical closeness (.538), yet each has betweenness 6, because each sits on the one path connecting C's side of the network to A and to E. F, G and H have degree 1 and betweenness 0, like A and E, but a higher closeness (.467 against .368), because they sit one step closer to the hub. Degree and betweenness cannot tell A from F; closeness can. Betweenness puts a gap of 6 between B and F where degree puts a gap of one tie. A concrete check for closeness: C's distances are 1 to five nodes and 2 to A and E, a farness of 9, so 7/9 = .778; A's farness is 1+2+3+4+3+3+3 = 19, so 7/19 = .368. The measures are not three estimates of one thing. Exercises 1 and 2 of Chapter 8 work with this network and with a star by hand; Ex. 2 is in today's lab. Source: Chapter 8, Figure 8.1 and Table 8.1. About 4 minutes.\n\nChapter 8, Figure 8.1 and Table 8.1.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Four measures on the advice network",
+   "sub": "Chapter 8, 40 minutes",
+   "num": "2",
+   "notes": "Block 2 of 5. The law firm is the running example: 71 lawyers, the advice network lazega_adv in which a tie from lawyer i to lawyer j means that i reports turning to j for advice. Being asked is a scarce thing, so the advice network suits a chapter on centrality: a lawyer who receives many requests is recognized as a source of competence (a prestige mechanism), and a lawyer who sits between offices or between associates and partners can control what passes between them. About 40 minutes.\n\nDegree, closeness, betweenness, eigenvector centrality and how far they agree.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "The law firm",
+   "code": [
+    ". nwwebuse lazega, nwclear",
+    ". tab office partner",
+    "           |        partner",
+    "    office | associate    partner |     Total",
+    "-----------+----------------------+----------",
+    "    Boston |        26         22 |        48",
+    "  Hartford |         6         13 |        19",
+    "Providence |         3          1 |         4",
+    "-----------+----------------------+----------",
+    "     Total |        35         36 |        71"
+   ],
+   "body": [
+    "71 lawyers in three offices and two status groups. A tie from i to j means that i turns to j for advice.",
+    "Commands that take groups need numeric variables, such as officenum and partner."
+   ],
+   "notes": "Run the two commands. The data hold office, practice and status twice, as text (office, practice, status) and as numbers with value labels (officenum, practicenum, partner = 1 for partners and 0 for associates); commands that take groups, such as nwbrokerage, need the numeric versions, which is why block 3 uses officenum. The table shows the groups the brokerage section uses: Boston 48 lawyers (26 associates, 22 partners), Hartford 19 (6 and 13), Providence only 4 (3 and 1). Group sizes this unequal matter later: a lawyer in a tiny office brokers across offices almost by arithmetic. Source: Chapter 8, Section 'Degree centrality', second listing. About 3 minutes.\n\nBeing asked is scarce: a sign of recognized competence. office, practice and status are text; officenum, practicenum and partner (1 for partners) are numeric.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Degree",
+   "code": [
+    ". nwdegree lazega_adv, generate(adv_out adv_in) silent",
+    ". summarize adv_out adv_in",
+    "    Variable | Obs      Mean  Std. dev.  Min  Max",
+    "     adv_out |  71  12.56338   8.294116    2   37",
+    "      adv_in |  71  12.56338   5.615622    3   26"
+   ],
+   "body": [
+    "Both have mean 12.56, because every arc is sent once and received once.",
+    "In-degree (3 to 26) shows who is sought. Out-degree (2 to 37) shows who is active."
+   ],
+   "notes": "nwdegree takes two new variable names for a directed network, out-degree first; the option silent suppresses the frequency tables. Everyone sends ties and everyone receives ties, so the two means are necessarily identical (12.56). The spread is not: in-degree runs from 3 to 26 (standard deviation 5.6), out-degree from 2 to 37 (8.3). Lawyers differ much more in how many colleagues they turn to than in how many turn to them. In-degree stands for being sought (popularity, prestige), out-degree for activity. Out-degree can be inflated by a survey that caps or encourages nominations, in-degree cannot be pushed up by a respondent's own effort. For the question who is sought, use in-degree and keep out-degree for activity. Source: Chapter 8, Section 'Degree centrality', listing. About 4 minutes. Demonstrate live, then ask: whose spread would you expect to be larger?\n\nIn-degree standard deviation 5.6, out-degree 8.3. The ties a lawyer sends are partly a matter of choice, the ties a lawyer receives are not.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "The eight most sought lawyers",
+   "rows": [
+    [
+     "Lawyer",
+     "In",
+     "Out",
+     "Status",
+     "Office",
+     "Years"
+    ],
+    [
+     "n17",
+     "26",
+     "25",
+     "partner",
+     "Boston",
+     "23"
+    ],
+    [
+     "n13",
+     "25",
+     "24",
+     "partner",
+     "Boston",
+     "22"
+    ],
+    [
+     "n26",
+     "23",
+     "29",
+     "partner",
+     "Boston",
+     "15"
+    ],
+    [
+     "n20",
+     "22",
+     "10",
+     "partner",
+     "Boston",
+     "19"
+    ],
+    [
+     "n16",
+     "20",
+     "33",
+     "partner",
+     "Boston",
+     "20"
+    ],
+    [
+     "n2",
+     "20",
+     "14",
+     "partner",
+     "Boston",
+     "32"
+    ],
+    [
+     "n24",
+     "20",
+     "37",
+     "partner",
+     "Boston",
+     "15"
+    ],
+    [
+     "n34",
+     "20",
+     "8",
+     "partner",
+     "Boston",
+     "8"
+    ]
+   ],
+   "colW": [
+    1.8,
+    1.3,
+    1.3,
+    2.5,
+    2.5,
+    2.5
+   ],
+   "body": [
+    "All eight are Boston partners. n20 is asked 22 times and asks 10 times."
+   ],
+   "size": 16,
+   "notes": "gsort -adv_in _nwnode sorts by in-degree, ties broken by node name, and list shows the top eight (the listing in the chapter also prints status, office and the years with the firm). Headed by n17 (26 requests), n13 (25) and n26 (23). Partners are asked more often than associates (15.6 against 9.4 on average) and also ask more often (17.1 against 7.9), so in this firm status goes with both sending and receiving. In-degree and out-degree measure different things: n20 is asked by 22 colleagues and asks only 10, while n24, with the highest out-degree (37), is asked by 20. Right-hand cards: degree has rival sources, which the chapter names: a longer tenure, a larger network to draw from, and a survey that capped the number of nominations. Source: Chapter 8, Section 'Degree centrality', listing (gsort, list, tabstat). About 5 minutes.\n\nPartners are asked more often (15.6 against 9.4) and ask more often (17.1 against 7.9). Possible other reasons: a longer time with the firm can raise degree without any change in standing; more colleagues to draw from means more ties; a limit on the number of nominations lowers out-degree whatever the person does.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "Closeness",
+   "body": [
+    "The farness of node i is the sum of the distances from i to every other node, and closeness is (n − 1) / farness.",
+    "In the small network node C has farness 9, so closeness 7 / 9 = .778. Node A has farness 19, so 7 / 19 = .368.",
+    "In a disconnected network farness is undefined and needs a rule, such as unconnected(16) for the Florentine families. The advice network is connected."
+   ],
+   "size": 22,
+   "notes": "Closeness asks how efficiently an actor can reach everyone else, direct ties or not (Sabidussi; one of Freeman's three notions). Farness is the sum of an actor's shortest-path distances to every other node; closeness is (n - 1) divided by farness, so shorter typical distances give a larger score. Use the toy network to make it concrete: C has a farness of 9 in the 8-node network, so 7/9 = .778; A has a farness of 19, so 7/19 = .368. Closeness is read as speed of access, which assumes that whatever moves does so along shortest paths and that every other actor is a relevant destination. It needs a convention where the network is disconnected: farness is undefined for a node that cannot reach some other node. The option unconnected() sets the distance for an unreachable pair (16 in the Florentine table); the law firm's advice network is connected. Without it, nwcloseness warns and, as igraph does, divides the number of nodes a node can reach by its farness. The option legacy returns the older (n-1)/farness over the finite distances, which can exceed 1. Source: Chapter 8, Section 'Closeness centrality'; toy values from Table 8.1 (the farness values 9 and 19 follow from the distances in Figure 8.1). About 4 minutes.\n\nCloseness assumes that whatever moves does so along shortest paths and that every other actor is a relevant destination.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Closeness with and without direction",
+   "code": [
+    ". nwcloseness lazega_adv, generate(clo far near) sym",
+    ". nwcloseness lazega_adv, generate(clo_d far_d near_d)",
+    ". correlate clo clo_d adv_in adv_out",
+    "(obs=71)"
+   ],
+   "body": [
+    "With sym the direction of the ties is ignored. Without it, the direction is kept."
+   ],
+   "notes": "For a directed network nwcloseness follows the direction of the ties: the distances are those a person's own requests have to travel. The option sym ignores the direction, so that a tie in either direction shortens the distance. That answers how near a person is to everyone if advice can travel either way: a statement about the structure, not about who can obtain advice from whom. Results: symmetrized (sym) mean .576 (range .476 to .729); directed mean .503 (range .359 to .680), because a request can only follow the arrows. The correlations show what each version measures: the directed closeness correlates .96 with out-degree (it is largely a count of how many colleagues a lawyer asks), the symmetrized closeness .89 with out-degree and .80 with in-degree, so it mixes the two sources. Whenever a research question is about asking, receiving or both, the choice between the two versions is the choice of the question. With a range this narrow, closeness separates the lawyers only weakly. Source: Chapter 8, Section 'Closeness centrality', listing. About 5 minutes.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "The two closeness scores compared",
+   "rows": [
+    [
+     "Closeness",
+     "Mean",
+     "Range"
+    ],
+    [
+     "Symmetrized (sym), clo",
+     ".576",
+     ".476 to .729"
+    ],
+    [
+     "Direction kept (default), clo_d",
+     ".503",
+     ".359 to .680"
+    ]
+   ],
+   "colW": [
+    5.5,
+    3.0,
+    3.4
+   ],
+   "body": [
+    "Closeness separates the lawyers only weakly, because nearly everyone is within two steps of everyone."
+   ],
+   "size": 18,
+   "notes": "Continuation of the previous slide.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Correlation of closeness with degree",
+   "rows": [
+    [
+     "Correlation with",
+     "Out-deg.",
+     "In-deg."
+    ],
+    [
+     "clo, symmetrized",
+     ".89",
+     ".80"
+    ],
+    [
+     "clo_d, directed",
+     ".96",
+     ".50"
+    ]
+   ],
+   "colW": [
+    5.5,
+    3.2,
+    3.2
+   ],
+   "body": [
+    "Directed closeness is almost a count of the ties a lawyer sends. The symmetrized version mixes sending and receiving."
+   ],
+   "size": 18,
+   "notes": "The choice of version is the choice of the question.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Betweenness",
+   "code": [
+    ". nwbetween lazega_adv, generate(bet) sym",
+    "    Variable | Obs      Mean  Std. dev.      Min       Max",
+    "         bet |  71  26.30986   27.84376  .3228175  119.5698",
+    ". gsort -bet _nwnode"
+   ],
+   "body": [
+    "Betweenness counts how often a lawyer lies on the shortest paths between others.",
+    "The mean is 26.3 and the largest value 119.6."
+   ],
+   "notes": "Betweenness (Freeman 1977) sums, over every pair of other nodes, the proportion of shortest paths that pass through the node. It stands for control over flow and carries the assumptions of its flow model: goods or information travel along shortest paths only, and an intermediary can delay, filter or charge for what passes. A node can have very few ties and still sit on the one path that connects two parts of the network (Salviati). When two shortest paths tie, each intermediary receives a share, which is why the printed values are fractions. The listing uses sym, which ignores the direction of the ties; without it nwbetween follows the direction, as nwcloseness does. Results: the most between lawyer is n24 (119.6), then n13 (103.1) and n31 (101.9). n24 has the highest out-degree (37), so it sits on many shortest paths because of the many colleagues approached, not because it is the most sought. n31 is the telling case: an in-degree of 15 would put n31 about 25th in the firm, yet its betweenness is the third highest and n31 is the most between lawyer of the Hartford office. The Providence office, four lawyers in all, contributes one partner (n15) to the top eight. Source: Chapter 8, Section 'Betweenness centrality', listing. About 5 minutes.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "The six most between lawyers",
+   "rows": [
+    [
+     "Lawyer",
+     "Betw.",
+     "In",
+     "Out",
+     "Office"
+    ],
+    [
+     "n24",
+     "119.6",
+     "20",
+     "37",
+     "Boston"
+    ],
+    [
+     "n13",
+     "103.1",
+     "25",
+     "24",
+     "Boston"
+    ],
+    [
+     "n31",
+     "101.9",
+     "15",
+     "29",
+     "Hartford"
+    ],
+    [
+     "n26",
+     "83.4",
+     "23",
+     "29",
+     "Boston"
+    ],
+    [
+     "n22",
+     "81.6",
+     "19",
+     "21",
+     "Boston"
+    ],
+    [
+     "n17",
+     "75.7",
+     "26",
+     "25",
+     "Boston"
+    ]
+   ],
+   "colW": [
+    2.0,
+    2.4,
+    2.0,
+    2.0,
+    3.5
+   ],
+   "body": [
+    "n24 has the highest out-degree (37). n31 is about 25th on in-degree and third on betweenness."
+   ],
+   "size": 18,
+   "notes": "n24: the highest betweenness (119.6) comes with the highest out-degree, not with the most requests received. n31: in the middle but rarely asked, the most between lawyer of the Hartford office.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Betweenness by status",
+   "code": [
+    ". tabstat bet, by(partner) statistics(mean sd n)",
+    "  partner |      Mean        SD         N",
+    "associate |  11.20098  12.44483        35",
+    "  partner |  40.99905  30.82022        36",
+    "    Total |  26.30986  27.84376        71"
+   ],
+   "body": [
+    "Partners have a mean betweenness of 41.0, associates of 11.2.",
+    "One wave of data cannot show why."
+   ],
+   "notes": "Because nwbetween stores the scores as an ordinary variable (Chapter 4), tabstat and regress take them as they take any other variable. Partners average 41.0 and associates 11.2. In a regression of betweenness on a partner indicator and the years with the firm (described in the chapter's text; the regression listing is not printed), partners average 37.4 points higher and each year with the firm changes the score by -0.53; the standard error of the partner coefficient is 8.6 (the chapter's closing box). The chapter says that this describes these 71 lawyers and is not a test. The regression describes who occupies the in-between positions. It does not say why: partners may sit in the middle because the firm asks them to advise, because they have the competence others seek, or because they were promoted from positions that were already central, and a cross-section cannot separate these. Optional extra: nwplot lazega_adv, size(bet) color(office) interactive draws each lawyer with a symbol whose size is the betweenness (Chapter 8, 'Looking at a measure'); where a symbol sits is a hypothesis to check, not a finding. Source: Chapter 8, Section 'Betweenness centrality', tabstat listing and text. About 4 minutes.\n\nPartners occupy the in-between positions: 37.4 more betweenness at equal years with the firm, which add nothing. Partners may be asked to advise, may have the competence others seek, or may have come from positions that were already central. Scores are ordinary variables, so tabstat and regress work as with any variable.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Eigenvector centrality and distance decay",
+   "code": [
+    ". nwevcent lazega_adv, generate(evc) sym",
+    "   (directed network symmetrized)",
+    "         evc |  71  .1090963  .0470497  .031915  .2378888",
+    ". nwkatz lazega_adv, alpha(.2) generate(katz) sym",
+    "     katz_in |  71  5.880113  1.451139   3.408   9.84",
+    "    katz_out |  71  5.880113  1.451139   3.408   9.84"
+   ],
+   "body": [
+    "A lawyer scores high if the neighbors score high. The scores are rescaled, so they are small numbers.",
+    "By default nwkatz sums over shortest-path distances. The option walks gives the textbook Katz measure."
+   ],
+   "notes": "Optional depth; keep it short with beginners. Eigenvector centrality (Bonacich) says a node is important if it is tied to other important nodes, recursively: the score is proportional to the sum of the neighbors' scores. Because the calculation here uses sym, which ignores the direction, it is not a directed prestige measure: a lawyer scores high for being tied to well-connected lawyers, whether advice is sought or given. By default, for a directed network, nwevcent builds a lawyer's score from the scores of the lawyers who nominate it (its in-neighbors), which measures prestige from being sought; the option out builds it from the lawyers it nominates, which is closer to access. nwkatz gives separate scores for requests received and sent unless sym is used. The scores are rescaled so that their squares sum to one, which is why they are small numbers (mean .109, range .032 to .238). nwkatz is a distance-decay score: it counts every actor reachable from i and discounts the more distant ones by alpha^d. With alpha = .2 a lawyer two steps away counts only a fifth as much as a neighbor, and the scores fall in a narrow band (3.41 to 9.84). Pitfall: by default nwkatz sums over shortest-path distances; the Katz centrality of most textbooks counts walks, which is the option walks. Say which one you report. Source: Chapter 8, Section 'Eigenvector centrality' and listing. About 4 minutes.\n\nOn the symmetrized network sought or asking does not matter, so katz_in and katz_out are identical. Say which version you report.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Rank correlations of the four measures",
+   "rows": [
+    [
+     "Spearman",
+     "adv_in",
+     "clo",
+     "bet",
+     "evc"
+    ],
+    [
+     "adv_in",
+     "1.00",
+     "",
+     "",
+     ""
+    ],
+    [
+     "clo",
+     ".81",
+     "1.00",
+     "",
+     ""
+    ],
+    [
+     "bet",
+     ".76",
+     ".94",
+     "1.00",
+     ""
+    ],
+    [
+     "evc",
+     ".84",
+     ".97",
+     ".88",
+     "1.00"
+    ]
+   ],
+   "colW": [
+    3.1,
+    2.2,
+    2.2,
+    2.2,
+    2.2
+   ],
+   "body": [
+    "The measures agree closely but not completely. Closeness and eigenvector centrality correlate .97."
+   ],
+   "size": 18,
+   "notes": "The rank correlations among in-degree, closeness, betweenness and eigenvector centrality (the last three on the undirected reading) are high, between .76 and .97. Closeness and eigenvector centrality are nearly interchangeable (.97), probably because in a network where almost everyone is within two steps of almost everyone, being close and being tied to well-connected others come to the same thing. In-degree is the outlier: .81, .76 and .84 with the others, the lowest in the table, because the other three do not distinguish being asked from asking. The top of the list is where the measures part. n24 is first on closeness, betweenness and eigenvector centrality but only tied for fifth on in-degree (average rank 6.5). n17 is the most sought and third on eigenvector centrality but only sixth on betweenness. n31 is third on betweenness and fifth on closeness but about 25th on in-degree. n22 is fifth on betweenness but 16th on eigenvector centrality. Strong rank correlations do not make the measures interchangeable for the question of who is at the top. Report the one or two measures that match the mechanism, with in-degree beside them when direction matters, not the whole table. Missing or sampled nodes degrade all of them (Borgatti et al. 2006; Costenbader and Valente 2003), a reason not to over-read small differences. Source: Chapter 8, Section 'No universally best measure', listing (egen rank, spearman, gsort, list). About 6 minutes.\n\nIn-degree is the outlier because the others do not separate being asked from asking.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Ranks of the eight most between lawyers",
+   "rows": [
+    [
+     "Lawyer",
+     "In-deg.",
+     "Clos.",
+     "Betw.",
+     "Eigen."
+    ],
+    [
+     "n24",
+     "6.5",
+     "1",
+     "1",
+     "1"
+    ],
+    [
+     "n13",
+     "2",
+     "3",
+     "2",
+     "4"
+    ],
+    [
+     "n31",
+     "25",
+     "5",
+     "3",
+     "7"
+    ],
+    [
+     "n26",
+     "3",
+     "2",
+     "4",
+     "2"
+    ],
+    [
+     "n22",
+     "10.5",
+     "10.5",
+     "5",
+     "16"
+    ],
+    [
+     "n17",
+     "1",
+     "5",
+     "6",
+     "3"
+    ],
+    [
+     "n16",
+     "6.5",
+     "5",
+     "7",
+     "5"
+    ],
+    [
+     "n15",
+     "25",
+     "7",
+     "8",
+     "8"
+    ]
+   ],
+   "colW": [
+    2.3,
+    2.4,
+    2.4,
+    2.4,
+    2.4
+   ],
+   "body": [
+    "Rank 1 is highest and ties share the average rank."
+   ],
+   "size": 16,
+   "notes": "Continuation of the previous slide.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Structural holes and brokerage",
+   "sub": "Chapter 8, 30 minutes",
+   "num": "3",
+   "notes": "Block 3 of 5. None of the measures so far looks at how an actor's contacts are related to one another, and none says between which kinds of people the gap lies. Burt's structural-hole measures take up the first, the Gould-Fernandez roles the second; bridges and Simmelian ties give the tie-level version. About 30 minutes.\n\nBurt's constraint, bridges and Simmelian ties, Gould-Fernandez roles.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "pic",
+   "title": "Two lawyers with five advisers each",
+   "pic": "tools/slide_template/img/courseA_week06_centrality_brokerage/holes.png",
+   "ratio": 1.6587064676616916,
+   "body": [
+    "On the left the contacts are tied to one another: effective size 3, constraint .556.",
+    "On the right they are not: effective size 5, constraint .200."
+   ],
+   "code": null,
+   "alt": "Two ego networks with five contacts, with and without ties among the contacts",
+   "notes": "A lawyer who asks five colleagues who all ask one another has the same degree as a lawyer who asks five who never speak to each other, and only the second can pass something from one to another. Burt asks how much freedom of maneuver an actor has within its own neighborhood. A structural hole is the absence of a tie between two of an actor's contacts; an actor whose contacts are otherwise unconnected can broker between them, profit from the differences between them and control the flow of information. An actor whose contacts are all tied to one another has little room to play one relationship off against another. Effective size is the number of contacts minus the redundancy among them; for an undirected, unvalued network it equals k - 2t/k, with k contacts and t ties among them. Efficiency is effective size divided by k. Constraint is the extent to which an actor's investment is concentrated in contacts who are themselves tied to one another; low constraint is the signature of access to holes. The two drawings: the closed pentagon gives an effective size of 3 and a constraint of .556, the open star 5 and .200 (from the formulas: 5 - 2 x 5/5 = 3; 5 x (.2 + 2 x .2 x 1/3)^2 = .556; 5 x .2^2 = .200). Check by hand on Florence: the Medici have six contacts and one tie among them, 6 - 2 x 1/6 = 5.67; Peruzzi three contacts and two ties among them, 3 - 2 x 2/3 = 1.67. For a directed network nwburt follows Burt and counts both directions of a tie: the strength of the relation between i and j is z_ij + z_ji, and the shares are taken from it. About 5 minutes. Source: Chapter 8, Section 'Structural holes: Burt's constraint'.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "Effective size and constraint",
+   "body": [
+    "Effective size is k − 2t / k, with k contacts and t ties among them. For the Medici it is 6 − 2 · 1 / 6 = 5.67, for Peruzzi 3 − 2 · 2 / 3 = 1.67.",
+    "Constraint is how much of a lawyer's investment sits in contacts who are tied to one another.",
+    "Low constraint means access to structural holes."
+   ],
+   "size": 22,
+   "notes": "Continuation of the previous slide.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Burt's measures with nwburt",
+   "code": [
+    ". nwburt lazega_adv",
+    "    _effsize |  71  13.98648  6.806147   3.5  32.97368",
+    " _efficiency |  71  .6963192  .0760879  .4375  .8928571",
+    " _constraint |  71  .1188408   .036464  .0730527  .2315293",
+    ". gsort _constraint _nwnode"
+   ],
+   "body": [
+    "nwburt creates effective size, efficiency and constraint for every lawyer.",
+    "gsort puts the least constrained lawyers first."
+   ],
+   "notes": "nwburt stores effective size, efficiency, constraint and hierarchy as variables; for a directed network it follows Burt and counts both directions of a tie, so the closed form does not apply and the numbers come from the command. The average lawyer has an effective size of 14.0 (3.5 to 33.0), an efficiency of .70 and a constraint of .119 (.073 to .232). Constraint is lower for partners (.101) than for associates (.137) and effective size larger (17.9 against 10.0). Partners also have more contacts, and low constraint can arise partly from that alone, so the comparison shows an association between status and position, not yet a difference in how contacts are arranged. All six lowest-constraint lawyers are partners (n22, n31, n24, n13, n26 and n15), and two of them, n13 and n26, are among the four most sought lawyers (n17, n13, n26, n20). Constraint correlates -.77 with in-degree and -.68 with out-degree: more contacts, whether sought or sent, go with less constraint. Counting both directions is Burt's convention for the opportunities in a person's neighborhood; it treats a lawyer who is asked by a colleague like one who asks that colleague, so it is not an answer to who can broker advice. Even so two lawyers with the same number of advisers can have very different structural freedom. Source: Chapter 8, Section 'Structural holes', listing. About 6 minutes.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "The six least constrained lawyers",
+   "rows": [
+    [
+     "Lawyer",
+     "Eff. size",
+     "Constr.",
+     "In",
+     "Out",
+     "Status"
+    ],
+    [
+     "n22",
+     "24.40",
+     ".073",
+     "19",
+     "21",
+     "partner"
+    ],
+    [
+     "n31",
+     "27.59",
+     ".075",
+     "15",
+     "29",
+     "partner"
+    ],
+    [
+     "n24",
+     "32.97",
+     ".075",
+     "20",
+     "37",
+     "partner"
+    ],
+    [
+     "n13",
+     "28.71",
+     ".076",
+     "25",
+     "24",
+     "partner"
+    ],
+    [
+     "n26",
+     "27.99",
+     ".077",
+     "23",
+     "29",
+     "partner"
+    ],
+    [
+     "n15",
+     "24.01",
+     ".081",
+     "15",
+     "26",
+     "partner"
+    ]
+   ],
+   "colW": [
+    1.6,
+    2.2,
+    2.0,
+    1.6,
+    1.6,
+    2.9
+   ],
+   "body": null,
+   "size": 18,
+   "notes": "Continuation of the previous slide.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Partners and associates",
+   "rows": [
+    [
+     "",
+     "Eff. size",
+     "Constraint"
+    ],
+    [
+     "Partners",
+     "17.86",
+     ".101"
+    ],
+    [
+     "Associates",
+     "10.00",
+     ".137"
+    ]
+   ],
+   "colW": [
+    4.3,
+    3.8,
+    3.8
+   ],
+   "body": [
+    "Partners have more room but also more contacts. Constraint correlates −.77 with in-degree and −.68 with out-degree, so report it with the number of contacts."
+   ],
+   "size": 18,
+   "notes": "An association between status and position, not yet a difference in how the contacts are arranged.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "pic",
+   "title": "Bridges and Simmelian ties",
+   "pic": "tools/slide_template/img/courseA_week06_centrality_brokerage/s24_1.png",
+   "ratio": 1.375,
+   "body": [
+    "The eight global bridges are blue.",
+    "The 192 reciprocated ties are 66 local bridges and 126 Simmelian ties."
+   ],
+   "code": [
+    ". nwsym lazega_adv, mode(min) generate(advm)",
+    ". nwbridges advm, name(advbridges)",
+    "    Bridges      : 8",
+    ". nwbridges advm, type(local) name(advlocal)",
+    "    Bridges      : 66",
+    ". nwsimmelian advm, name(simm)",
+    ". nwsummarize simm",
+    "   Edges: 126"
+   ],
+   "alt": "Advice network with the eight global bridges in blue",
+   "notes": "Burt and Coleman describe the two sides for an actor; the same contrast can be drawn for a single tie. A bridge is a tie whose removal disconnects the network; a local bridge is a tie whose two ends have no common neighbor, so that removing it lengthens their distance to at least three steps (Granovetter's weak ties are such ties). A tie is Simmelian (Krackhardt) when it is reciprocated and the two people also share at least one reciprocated contact. All three are defined for an undirected network, so use the reciprocated advice network (nwsym with mode(min): two lawyers are tied when each names the other). The reciprocated network has 192 ties: 66 local bridges plus 126 Simmelian ties (a tie in a triangle cannot be a local bridge, and a tie in no triangle is one). Eight are global bridges, each the only reciprocated tie of a lawyer at the edge of the network; none joins two larger parts of the firm. One shared contact is enough to make a tie Simmelian, so a lawyer with many ties will have some on arithmetic alone: compare the counts with degree before reading them as embeddedness. Optional slide; with a slow room, show the output and move on. Source: Chapter 8, Section 'Ties that bridge and ties that are embedded', listing and Figure 8.2. About 4 minutes.\n\nEach global bridge is the only reciprocated tie of a lawyer at the edge (Chapter 8). A tie in a triangle is not a local bridge; a tie in no triangle is one.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Brokerage roles",
+   "rows": [
+    [
+     "Role",
+     "Group of a",
+     "Group of b (broker)",
+     "Group of c",
+     "In the firm, grouped by office"
+    ],
+    [
+     "coordinator",
+     "X",
+     "X",
+     "X",
+     "all three in one office"
+    ],
+    [
+     "gatekeeper",
+     "Y",
+     "X",
+     "X",
+     "controls its office's access to outsiders"
+    ],
+    [
+     "representative",
+     "X",
+     "X",
+     "Y",
+     "carries its office's requests outward"
+    ],
+    [
+     "consultant",
+     "X",
+     "Y",
+     "X",
+     "connects two members of an office it does not belong to"
+    ],
+    [
+     "liaison",
+     "X",
+     "Y",
+     "Z",
+     "connects three different offices"
+    ]
+   ],
+   "colW": [
+    2.0,
+    1.5,
+    2.0,
+    1.5,
+    4.9
+   ],
+   "body": [
+    "X, Y and Z are different groups. The two-path is open, so a reaches c only through b."
+   ],
+   "size": 16,
+   "notes": "Constraint and betweenness say that an actor sits in a gap, not what kind of brokerage it is, and whether a bridge is worth anything depends on who it connects: an assistant who controls access to a senior person brokers differently from a colleague who passes a request between two members of the same team. Gould and Fernandez distinguish five roles for a node b on a two-path a -> b -> c in which a has no direct tie to c, based on whether a, b and c belong to the same group. In the advice network a two-path means that a asks b, who asks c, while a does not ask c directly: a reaches c only through b. Coordinator: all three in one group. Gatekeeper: a outside, b and c inside (b controls the group's access to outsiders). Representative: a and b inside, c outside. Consultant: a and c in one group, b outside it. Liaison: three different groups. The grouping variable is a real attribute, here the office, which has three groups so that all five roles are possible; the command needs a numeric group variable, which is why we use officenum, not office. Draw the five patterns on the board with colored dots. Source: Chapter 8, Section 'Gould-Fernandez brokerage roles'. About 4 minutes.\n\nThe grouping variable decides which question is asked, and the command needs it as a number: officenum, not office.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Brokerage between offices",
+   "code": [
+    ". nwbrokerage lazega_adv, generate(brk) group(officenum)",
+    "  Two-paths classified: 8448",
+    "             Role  |    Total",
+    "-------------------+---------------",
+    "      coordinator  |    4620",
+    "       gatekeeper  |    1686",
+    "   representative  |    1505",
+    "       consultant  |    434",
+    "          liaison  |    203"
+   ],
+   "body": [
+    "4,620 of the 8,448 two-paths (55 percent) stay inside one office.",
+    "Group sizes alone (48, 19 and 4) would give 68 percent crossing. The advice network has 45."
+   ],
+   "notes": "nwbrokerage classifies all 8,448 open two-paths of the advice network. The five totals sum to the number of classified two-paths. Brokerage within a single office is the most common (4,620 coordinator two-paths, 55 percent), and 45 percent cross an office boundary: 1,686 gatekeeper, 1,505 representative, 434 consultant and 203 liaison two-paths. That is fewer than the 68 percent that three lawyers drawn at random from offices of 48, 19 and 4 would give, as the within-office sorting of advice leads us to expect. Generated variables are brk_coordinator, brk_gatekeeper and so on, one count per lawyer. Source: Chapter 8, Section 'Gould-Fernandez brokerage roles', listing; the 68 percent comes from the chapter's text. About 4 minutes.\n\nThe five role totals sum to the 8,448 classified two-paths.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Lawyers with the most liaison roles",
+   "rows": [
+    [
+     "Lawyer",
+     "Office",
+     "Coord.",
+     "Gatek.",
+     "Repr.",
+     "Consult.",
+     "Liaison"
+    ],
+    [
+     "n15",
+     "Providence",
+     "1",
+     "27",
+     "19",
+     "124",
+     "89"
+    ],
+    [
+     "n16",
+     "Boston",
+     "207",
+     "91",
+     "110",
+     "14",
+     "13"
+    ],
+    [
+     "n4",
+     "Boston",
+     "110",
+     "60",
+     "66",
+     "6",
+     "12"
+    ],
+    [
+     "n24",
+     "Boston",
+     "329",
+     "39",
+     "138",
+     "2",
+     "8"
+    ],
+    [
+     "n44",
+     "Providence",
+     "0",
+     "2",
+     "3",
+     "4",
+     "7"
+    ],
+    [
+     "n30",
+     "Hartford",
+     "43",
+     "58",
+     "50",
+     "27",
+     "6"
+    ]
+   ],
+   "colW": [
+    1.4,
+    2.4,
+    1.5,
+    1.6,
+    1.5,
+    1.8,
+    1.7
+   ],
+   "body": [
+    "Four in five of the 260 two-paths through n15 involve two people from other offices, so with a small office the roles are close to mechanical."
+   ],
+   "size": 16,
+   "notes": "Rename the generated variables to short names and sort by the liaison count. Lawyer n15, one of the four Providence lawyers, plays the liaison role 89 times, by far the most (the next is n16 with 13), and the consultant role 124 times. With only four lawyers in Providence, four in five of the 260 two-paths through n15 (1 + 27 + 19 + 124 + 89 = 260; 213 of them are consultant or liaison) involve two people from other offices, so the cross-group roles are close to mechanical for a member of a tiny group. A role count is not a measure of effort or strategy. Among Boston lawyers n24 brokers within the Boston office 329 times and passes advice across office lines (138 representative and 39 gatekeeper two-paths) as well. A second caution comes with the next slide: counts grow with the number of two-paths a person sits on, so compare shares. Source: Chapter 8, listing with rename and gsort, and the text after it. About 4 minutes.\n\nA count is not effort or strategy. It describes opportunity, not payoff: whether brokers gain anything needs outcome data.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Brokerage by status groups",
+   "rows": [
+    [
+     "Two-paths by role, group(partner)",
+     "Total"
+    ],
+    [
+     "coordinator",
+     "2,728"
+    ],
+    [
+     "gatekeeper",
+     "1,909"
+    ],
+    [
+     "representative",
+     "2,328"
+    ],
+    [
+     "consultant",
+     "1,483"
+    ],
+    [
+     "liaison",
+     "0"
+    ]
+   ],
+   "colW": [
+    7.0,
+    4.9
+   ],
+   "body": [
+    "With two groups there is no third group, so the liaison role is zero."
+   ],
+   "size": 16,
+   "notes": "With two groups, associate or partner, the liaison role requires three groups, so the liaison count is zero by construction. The 8,448 two-paths divide into 2,728 coordinator, 1,909 gatekeeper, 2,328 representative and 1,483 consultant. Partners sit on far more two-paths than associates (185.7 against 50.4 on average), so their role counts are larger in absolute terms for that reason alone. The shares are more informative: an associate's brokerage is on average more often gatekeeping (26.7 percent against 20.2 percent for partners) and a partner's more often representative (27.1 against 21.0 percent). Associates more often pass on requests from the other status group to colleagues of their own, and partners more often pass on requests of their own group to the other. Betweenness cannot tell these kinds of brokerage apart; the grouped role breakdown can, and the choice of the grouping variable decides which question is asked. The counts describe opportunity, not payoff. Source: Chapter 8, text after the brokerage listing (the chapter prints these numbers in the text, not as a listing). About 4 minutes.\n\nCommand: nwbrokerage lazega_adv, generate(brs) group(partner)",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Roles per lawyer, associates and partners",
+   "rows": [
+    [
+     "Mean per lawyer",
+     "Associates",
+     "Partners"
+    ],
+    [
+     "Two-paths brokered",
+     "50.4",
+     "185.7"
+    ],
+    [
+     "Share gatekeeper",
+     ".267",
+     ".202"
+    ],
+    [
+     "Share representative",
+     ".210",
+     ".271"
+    ]
+   ],
+   "colW": [
+    5.5,
+    3.2,
+    3.2
+   ],
+   "body": [
+    "Partners sit on far more two-paths, so their counts are larger for that reason alone. The shares tell the kinds of role apart."
+   ],
+   "size": 18,
+   "notes": "Continuation of the previous slide.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "Choices to state in a paper",
+   "body": [
+    "The mechanism (activity, access, control or standing) and then the measure. A score measures position, not power.",
+    "The direction: nwcloseness and nwbetween follow it by default and sym ignores it. Use in-degree for who is sought.",
+    "The penalty for unreachable pairs, which changes the score of every node not fully connected to the rest."
+   ],
+   "size": 22,
+   "notes": "Three sentences to close the lecture. First, which mechanism, and so which measure: activity, access, control or standing; degree is not influence and a score measures position, not power. Second, whether ties are counted in their direction: nwcloseness and nwbetween follow the direction of the ties by default and sym ignores it; use in-degree for who is sought. Third, how unreachable pairs are handled, because changing the rule changes the score of every node not fully connected to the rest. Then the structural-hole and brokerage measures: constraint and brokerage roles refine centrality into kinds of opportunity, and the grouping variable and group sizes decide what the role counts can detect. Closure is the other side of the structural-hole debate (Coleman), and which pays depends on the outcome and the setting: the constraint score tells us which of the two structures an actor has, not which one it should want. Chapter 9 takes up the closure side in whole groups. Ask the room to restate the three choices with a number from today. Source: Chapter 8, 'What can go wrong' and key takeaways. About 3 minutes.\n\nConstraint and roles refine the picture: kinds of opportunity, read with the number of contacts and the group sizes beside them.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Break",
+   "sub": "10 minutes",
+   "notes": "Ten minutes. After the break the students work at the computer. Ask them to start Stata, to run nwwebuse lazega, nwclear once and to keep one do-file open for the lab, because the run-along slides build on each other.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Lab: compute and compare the measures",
+   "sub": "45 minutes: run along, then Chapter 8, exercises 2 and 3",
+   "num": "4",
+   "notes": "Block 4 of 5 (lab, first half). Students type the commands from the slides into a do-file and compare their numbers with the checkpoints. Walk around and look for three things: typos in variable names (clo and clo_d), a forgotten sym, and sessions that still hold the networks of an earlier week (nwclear removes them). About 20 minutes of run-along, 25 minutes for the two exercises.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Run along 1: degree and closeness",
+   "code": [
+    ". nwwebuse lazega, nwclear",
+    ". nwdegree lazega_adv, generate(adv_out adv_in) silent",
+    ". nwcloseness lazega_adv, generate(clo far near) sym",
+    ". nwcloseness lazega_adv, generate(clo_d far_d near_d)",
+    ". correlate clo clo_d adv_in adv_out"
+   ],
+   "body": [
+    "Before you press return, predict which of the two closeness scores will follow out-degree."
+   ],
+   "notes": "Students type these five commands into their do-file. All of them are printed in Chapter 8. The checkpoints on the right are the numbers in the chapter's listing; if a student's numbers differ, look first at a missing sym or a different data set in memory. The correlation matrix is the point of the exercise: clo_d correlates .96 with adv_out. Let students predict that number before pressing return. Pitfall: generate() names must be new variables; if a student runs a command twice, Stata stops with 'variable already defined'. Remedy: drop the variables or start again at nwwebuse lazega, nwclear. Timing: 8 minutes. Source: Chapter 8, listings in Sections 'Degree centrality' and 'Closeness centrality'.\n\nA mismatch usually means a missing sym, or networks left over from earlier work in memory.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Run along 1: checkpoints",
+   "rows": [
+    [
+     "Checkpoint",
+     "Value"
+    ],
+    [
+     "mean of adv_out and adv_in",
+     "12.56338"
+    ],
+    [
+     "mean of clo (sym)",
+     ".5755441"
+    ],
+    [
+     "mean of clo_d (directed)",
+     ".5034817"
+    ],
+    [
+     "correlation clo_d with adv_out",
+     "0.9597"
+    ],
+    [
+     "correlation clo_d with adv_in",
+     "0.5014"
+    ]
+   ],
+   "colW": [
+    8.0,
+    3.9
+   ],
+   "body": [
+    "If a value differs, check for a missing sym or old networks in memory."
+   ],
+   "size": 18,
+   "notes": "Continuation of the previous slide.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Run along 2: betweenness, eigenvector and ranks",
+   "code": [
+    ". nwbetween lazega_adv, generate(bet) sym",
+    ". nwevcent lazega_adv, generate(evc) sym",
+    ". egen r_in = rank(-adv_in)",
+    ". egen r_clo = rank(-clo)",
+    ". egen r_bet = rank(-bet)",
+    ". egen r_evc = rank(-evc)",
+    ". spearman adv_in clo bet evc, stats(rho)",
+    ". gsort r_bet _nwnode",
+    ". list _nwnode r_in r_clo r_bet r_evc in 1/8, clean"
+   ],
+   "body": [
+    "Name one lawyer on whom the measures disagree, and say which mechanism that points to."
+   ],
+   "notes": "Second run-along: betweenness and eigenvector centrality (both with sym, as in the chapter), then the four ranks and their Spearman correlations, then the top of the betweenness ranking. egen rank(-x) ranks from the highest value, ties get the average rank (the 6.5 for n24 and n16). Checkpoints: bet maximum 119.5698 (n24); evc mean .1090963; Spearman clo with evc .9721, in-degree with betweenness .7551; the first row of the list is n24 with ranks 6.5, 1, 1, 1. Ask each student to name one lawyer on whom the measures disagree and to say which of the four mechanisms that disagreement points to (n31: third on betweenness, 25th on in-degree). Timing: 8 minutes. Source: Chapter 8, Sections 'Betweenness centrality', 'Eigenvector centrality' and 'No universally best measure'.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Run along 2: checkpoints",
+   "rows": [
+    [
+     "Checkpoint",
+     "Value"
+    ],
+    [
+     "largest bet (lawyer n24)",
+     "119.5698"
+    ],
+    [
+     "mean of evc",
+     ".1090963"
+    ],
+    [
+     "Spearman clo, evc",
+     "0.9721"
+    ],
+    [
+     "Spearman adv_in, bet",
+     "0.7551"
+    ],
+    [
+     "first row of the list",
+     "n24  6.5  1  1  1"
+    ]
+   ],
+   "colW": [
+    8.0,
+    3.9
+   ],
+   "body": null,
+   "size": 18,
+   "notes": "Continuation of the previous slide.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "activity",
+   "title": "In class: the missing link",
+   "question": "Brief two students. Can the news reach all 13 by Friday?",
+   "body": [
+    "In pairs, 5 to 10 minutes, without Stata.",
+    "Write down your guess before you try the exercise."
+   ],
+   "qr": "tools/slide_template/img/courseA_week06_centrality_brokerage/s34_1.png",
+   "url": "nwcommands.org/play/missing-link/",
+   "notes": "In class activity, about 8 minutes: 5 minutes in pairs on the exercise page, 3 minutes for the discussion. Students open nwcommands.org/play/missing-link/ on a laptop or a phone (the QR code on the slide leads there). No Stata is needed for this step.\n\nHow to run it: ask for the guesses before anyone starts (show of hands or a poll), let the pairs play, then ask who was surprised and why. Do not explain the idea first; the exercise names it after the reveal.\n\nQuestion of the exercise: Brief two students. Can the news reach all 13 by Friday?\nWhat students find out (from the exercise page): Degree, betweenness and cut points answer different questions.\n\nIf time is short, run it as a demonstration on the projector and take the guesses from the room. The last step of the page shows the same network in Stata, with the do-file missing_link.do; use it as homework, or as a follow-up when Stata is open.\n\nTry it first · in pairs · 5 to 10 minutes · no Stata needed\nThe question. Brief two students. Can the news reach all 13 by Friday?\nDiscuss with your neighbour. Where did your guess differ from what you saw? What would you tell a classmate who has not played it?\nYou will find out: Degree, betweenness and cut points answer different questions.\nDo-file: missing_link.do\non the exercise page, in the Stata step\nYou will find out: degree, betweenness and cut points answer different questions.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 8, no. 2",
+   "task": "A star network has one center tied to four other nodes, which are tied only to the center. Compute by hand the degree, the betweenness and the closeness of the center and of a leaf, with closeness defined as in the text: the number of other nodes (4) divided by the farness.",
+   "hint": "Write down each node's distances to the four others: the center is one step from everyone; a leaf is one step from the center and two steps from each other leaf. For betweenness, count the pairs of leaves; the center lies on the only shortest path of each.",
+   "notes": "Ex. 2 first (10 minutes, pencil and paper; a student who finishes can check the star in Stata after declaring the four ties as an edge list, as in Ex. 1), then Ex. 3 (15 minutes at the computer). Ex. 2 is the star by hand, Ex. 3 closeness under two penalties (checked against the exercise block of Chapter 8: exercises are counted in order, six in all). Answer key (the star by hand): Ex. 2: the center has degree 4, betweenness 6 (the C(4,2) = 6 pairs of leaves, each with a single shortest path through the center) and closeness 4/4 = 1; a leaf has degree 1, betweenness 0, a farness of 1 + 2 x 3 = 7 and closeness 4/7 = .571. Ex. 3: Pucci's closeness is .0625 with unconnected(16) (farness 240) and .05 with unconnected(20) (farness 300); every other family's farness rises by exactly 4, because each of them cannot reach Pucci (medici 41 to 45, guadagni 46 to 50); the ranking of the fifteen families is unchanged (Spearman 1.0, no rank changes) but every closeness shrinks. Consequence: closeness scores from studies with different penalties are not comparable; state the penalty. Pitfall in Ex. 3: students list both sets of variables but forget Pucci's farness changes by 60 (15 x 4), not 4.\n\n25 minutes hands-on for exercises 2 and 3.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 8, no. 3",
+   "task": "Load the Florentine data (nwwebuse florentine, nwclear) and compute closeness on flomarriage twice, with unconnected(16) as in the chapter's first table and with unconnected(20). Report Pucci's closeness under each penalty, say how much the farness of each of the other fifteen families changes, and say whether their ranking by closeness changes. What follows for comparing closeness across two studies that used different penalties?",
+   "hint": "Generate a separate set of variables in each run, for example generate(c16 f16 n16) and generate(c20 f20 n20), and list them side by side. Then count, for each family, how many families it cannot reach: each of them adds the penalty to its farness.",
+   "notes": "Goes with the previous slide; see the notes there.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Exercise 2: the star network",
+   "rows": [
+    [
+     "Star network",
+     "Degree",
+     "Betweenness",
+     "Closeness"
+    ],
+    [
+     "Center",
+     "4",
+     "6",
+     "1.000"
+    ],
+    [
+     "Leaf (each of four)",
+     "1",
+     "0",
+     ".571"
+    ]
+   ],
+   "colW": [
+    4.0,
+    2.4,
+    3.0,
+    2.5
+   ],
+   "body": [
+    "Every measure agrees. Betweenness 6 is the number of pairs of leaves. A leaf has farness 7 and closeness 4 / 7."
+   ],
+   "size": 18,
+   "notes": "Two results to put on the board after the hands-on part. Left: the star network. Every measure puts the center first and nothing separates the leaves, which is why the toy network of block 1 is needed to see the measures disagree. Right: Exercise 3. Pucci's closeness moves from .0625 to .05 when the penalty goes from 16 to 20 (farness 240 to 300). The farness of each of the other fifteen families rises by exactly 4, because each of them cannot reach Pucci; their ranking by closeness is unchanged, but every score shrinks. A reader of a published closeness value cannot compare it with another study's unless both state the penalty. Source: run 17 Nov 2026; star values by hand agree with nwdegree, nwcloseness and nwbetween on the four-tie star. About 5 minutes.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Exercise 3: two penalties in Florence",
+   "rows": [
+    [
+     "Florence",
+     "unconnected(16)",
+     "unconnected(20)"
+    ],
+    [
+     "Pucci, closeness",
+     ".0625",
+     ".05"
+    ],
+    [
+     "Pucci, farness",
+     "240",
+     "300"
+    ],
+    [
+     "Medici, farness",
+     "41",
+     "45"
+    ],
+    [
+     "Guadagni, farness",
+     "46",
+     "50"
+    ]
+   ],
+   "colW": [
+    5.5,
+    3.2,
+    3.2
+   ],
+   "body": [
+    "The farness of each of the other fifteen families rises by 4. The ranking stays the same but the scores change."
+   ],
+   "size": 18,
+   "notes": "State the penalty before comparing studies.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Lab: brokerage and whom to brief",
+   "sub": "45 minutes: run along with nwburt, nwbrokerage and bridges, then exercises 4 and 5",
+   "num": "5",
+   "notes": "Block 5 of 5 (lab, second half). The students run the structural-hole and brokerage commands, then work one applied and one open exercise. Ex. 4 asks whether the lawyers who are sought are also the ones who broker between offices; Ex. 5 asks them to choose a measure for a practical question and defend it. About 12 minutes of run-along, 33 minutes of exercises and debriefs.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Run along 3: structural holes and bridges",
+   "code": [
+    ". nwburt lazega_adv",
+    ". nwbrokerage lazega_adv, generate(brk) group(officenum)",
+    ". nwsym lazega_adv, mode(min) generate(advm)",
+    ". nwbridges advm, name(advbridges)",
+    ". nwbridges advm, type(local) name(advlocal)",
+    ". nwsimmelian advm, name(simm)",
+    ". nwsummarize simm"
+   ],
+   "body": [
+    "Run the commands and compare with the checkpoints on the next slide."
+   ],
+   "notes": "Students continue in the same session (the data are still in memory). The commands are those of Chapter 8: nwburt on the advice network, nwbrokerage with the office as the group, then the reciprocated network and its bridges and Simmelian ties. Checkpoints: effective size mean 13.98648, constraint mean .1188408; 8,448 two-paths in the roles 4620, 1686, 1505, 434, 203; 8 global bridges, 66 local bridges and 126 Simmelian ties, which add up to the 192 reciprocated ties. Ask them to confirm the sum 66 + 126 = 192 on their own screen. If a student has re-run nwsym, name(advm) clashes: nwclear and start again at nwwebuse. Timing: 12 minutes. Source: Chapter 8, listings in Sections 'Structural holes', 'Ties that bridge' and 'Gould-Fernandez brokerage roles'.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Run along 3: checkpoints",
+   "rows": [
+    [
+     "Checkpoint",
+     "Value"
+    ],
+    [
+     "mean _effsize, mean _constraint",
+     "13.98648, .1188408"
+    ],
+    [
+     "two-paths, by role (coord. to liaison)",
+     "8448: 4620, 1686, 1505, 434, 203"
+    ],
+    [
+     "global bridges, local bridges",
+     "8, 66"
+    ],
+    [
+     "Simmelian ties (Edges)",
+     "126"
+    ]
+   ],
+   "colW": [
+    6.0,
+    5.9
+   ],
+   "body": [
+    "The 66 local bridges and 126 Simmelian ties add up to the 192 reciprocated ties."
+   ],
+   "size": 18,
+   "notes": "Continuation of the previous slide.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 8, no. 4",
+   "task": "Are the lawyers who are sought for advice also the ones who broker between offices? Using lazega_adv, compute in-degree with nwdegree and, from nwbrokerage lazega_adv, generate(brk) group(officenum), the number of cross-office two-paths of each lawyer (gatekeeper plus representative plus consultant plus liaison). Report the Spearman correlation of the two, and name the lawyers who rank more than 20 places higher on cross-office brokerage than on in-degree. Which office do they come from most often?",
+   "hint": "Add the four variables brk_gatekeeper, brk_representative, brk_consultant and brk_liaison. Rank both variables with egen r_in = rank(-adv_in) and the same for the cross-office count, generate the difference d = r_brk - r_in, where r_brk is the rank of the cross-office count, and list the lawyers with d < -20.",
+   "notes": "Ex. 4 first (12 minutes at the computer), then Ex. 5 (13 minutes, individual thinking, then two minutes in pairs). Ex. 4 asks whether the sought lawyers are also the brokers between offices; Ex. 5 asks for a measure for a practical question and a defense of it (checked against the exercise block of Chapter 8: Ex. 4 is the second applied exercise, Ex. 5 the first open one). Ex. 4: the chapter prints no numbers for the Spearman correlation or for the list of lawyers with a rank difference above 20, and no run is on file, so the students' own run gives them. What the chapter does show: n31 is about 25th on in-degree and third on betweenness, and n15 (Providence) is 25th on in-degree with 259 cross-office two-paths (27 + 19 + 124 + 89), a count that owes much to Providence having only four lawyers. Ex. 5 is open: there is no single right answer. What counts is that the answer names what the policy needs (speed of access across offices, not being asked) and picks a measure that matches; the debrief slide after next shows what four measures select. In-degree is the wrong choice for the policy if all three top lawyers are in one office, and betweenness or the cross-office roles would be the wrong choice for who is asked for expertise.\n\n25 minutes hands-on for exercises 4 and 5.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 8, no. 5",
+   "task": "A managing partner wants a new conflict-of-interest policy to become known quickly in all three offices and plans to brief a handful of lawyers first. Choose one of in-degree, closeness, betweenness and the cross-office Gould-Fernandez roles, name the three lawyers it selects (from the chapter's tables or your own run) and defend the choice in a paragraph. Then say which measure would be the wrong choice if the question were who is most often asked for expertise, and why.",
+   "hint": "Keep apart two things a measure can count: how often a lawyer is asked, and how far and how quickly what a lawyer knows can travel. Ask which of the two the policy needs, and which the expertise question needs.",
+   "notes": "Goes with the previous slide; see the notes there.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Exercise 4: brokers across offices",
+   "rows": [
+    [
+     "Lawyer",
+     "Office",
+     "In-degree rank",
+     "Cross-office two-paths"
+    ],
+    [
+     "n15",
+     "Providence",
+     "25",
+     "259"
+    ],
+    [
+     "n16",
+     "Boston",
+     "6.5",
+     "228"
+    ],
+    [
+     "n24",
+     "Boston",
+     "6.5",
+     "187"
+    ]
+   ],
+   "colW": [
+    2.0,
+    3.0,
+    3.0,
+    3.9
+   ],
+   "body": [
+    "n15 is 25th on in-degree and sits on 259 cross-office two-paths. With four lawyers in Providence these roles are close to mechanical."
+   ],
+   "size": 18,
+   "notes": "Ex. 4 has no printed answer in the chapter; the students' own run gives the Spearman correlation and the list of lawyers who rank more than 20 places higher on cross-office brokerage than on in-degree. The table shows three lawyers from the chapter's listings: n15, the Providence partner, is 25th on in-degree (tied) and sits on 259 cross-office two-paths (gatekeeper 27, representative 19, consultant 124, liaison 89); n16 and n24 are sought about equally often (rank 6.5) and sit on 228 (91 + 110 + 14 + 13) and 187 (39 + 138 + 2 + 8) cross-office two-paths. Being sought and brokering between offices are different positions. Caution to say aloud: a role count is not a measure of effort or strategy, and with only four lawyers in Providence the cross-group roles of n15 are close to mechanical; the counts describe opportunity, not payoff. Source: Chapter 8, listings of the Gould-Fernandez roles and of the rank comparison. About 5 minutes.\n\nCross-office: gatekeeper plus representative plus consultant plus liaison (Chapter 8 listing). In-degree ranks from the chapter's rank table. A count is not effort or strategy. Run exercise 4 for the correlation. Role counts describe the two-paths a lawyer sits on; whether brokers gain anything needs outcome data measured after the network was observed.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Exercise 5: whom each measure selects",
+   "rows": [
+    [
+     "Selected by",
+     "Three lawyers",
+     "Offices"
+    ],
+    [
+     "in-degree",
+     "n17, n13, n26",
+     "Boston, Boston, Boston"
+    ],
+    [
+     "closeness (sym)",
+     "n24, n26, n13",
+     "Boston, Boston, Boston"
+    ],
+    [
+     "betweenness",
+     "n24, n13, n31",
+     "Boston, Boston, Hartford"
+    ],
+    [
+     "cross-office roles",
+     "n31, n15, n16",
+     "Hartford, Providence, Boston"
+    ]
+   ],
+   "colW": [
+    3.5,
+    3.6,
+    4.8
+   ],
+   "body": [
+    "Cross-office roles cover all three offices. For who is asked for expertise, use in-degree."
+   ],
+   "size": 18,
+   "notes": "Ex. 5 has no single answer; this slide is what the data give, to be shown after the students have argued. The three lawyers each measure selects: in-degree n17, n13, n26 (all Boston partners); closeness n24, n26, n13 (all Boston); betweenness n24, n13, n31 (Boston, Boston, Hartford); cross-office roles, counting the gatekeeper, representative, consultant and liaison two-paths together, n31 (Hartford, 266), n15 (Providence, 259) and n16 (Boston, 228): one lawyer in each of the three offices. For a policy that must become known quickly in all three offices, the cross-office roles select the three lawyers who sit on the most open two-paths that cross an office boundary and cover all three offices: that is an argument for brokerage, not a proof. In-degree is the wrong choice for the policy (the most sought lawyers are all in Boston) and, vice versa, the cross-office roles would be the wrong choice for who is asked for expertise: a lawyer can sit on many cross-office two-paths and be rarely asked (n31 is about 25th on in-degree, n15 as well). A policy briefing follows a different flow from a request for expertise; name the flow first. Source: the chapter's rank table (in-degree, closeness, betweenness, eigenvector) and role listing (n15 and n16 counts); the cross-office count of n31 (266) and the ranking of the three cross-office lawyers are from a run of nwbrokerage ( with group(officenum) on lazega_adv); closeness on the symmetrized network (sym). About 6 minutes.\n\nA policy needs reach across offices: the most sought lawyers all sit in Boston. n31 and n15 are about 25th on in-degree, so the cross-office roles would miss the experts.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "To read after the session",
+   "body": [
+    "Before next week, read Chapter 9 (Cohesion, subgroups, and communities).",
+    "Left over from Chapter 8 are exercise 1 (the toy network) and exercise 6 (why partners are sought).",
+    "Start Stata and run nwwebuse lazega, nwclear and nwsym lazega_adv, mode(min) generate(advm).",
+    "Do-files and teaching material: nwcommands.org/book. You are free to use, adapt and share these slides."
+   ],
+   "size": 22,
+   "notes": "Next week is Week 7, cohesive groups and communities (Chapter 9), which builds on the reciprocated advice network of today's bridges slide. Reading: Chapter 9, up to the community-detection sections. Left over from Chapter 8: Ex. 1 (eigenvector centrality of the toy network by reasoning, then checked with nwevcent: the ranking matches the closeness ranking exactly; not printed in the chapter, from a run in Stata) and Ex. 6 (the causal account of partners being sought, open). A suggested homework is Ex. 6: it uses today's degree, betweenness and constraint results. The do-files of the book contain every printed command of Chapter 8.",
+   "pkg": "nwcommands"
+  }
+ ]
+}

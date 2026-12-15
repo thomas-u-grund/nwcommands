@@ -1,0 +1,1103 @@
+{
+ "title": "SAOM: adequacy, estimators and several groups",
+ "slides": [
+  {
+   "type": "title",
+   "title": "SAOM: adequacy, estimators, several groups",
+   "sub": "Course B, week 10: Chapter 26",
+   "notes": "Course B, Week 10 (statistical models for networks, for students who know Chapters 1 to 8). This week is Chapter 26, advanced stochastic actor-oriented models, and it asks three questions of the Glasgow model that Week 9 left standing: is the specified process adequate, does the choice of estimator matter, and can the groups of a larger study be pooled? The deck holds the lecture (four blocks, about 90 minutes), a ten-minute break and the lab (60 minutes): about 2 hours 40 minutes with the break, a little less than three hours. Students need Stata with nwcommands 3.53.1 and nwsaom 1.12.2 and either internet access for nwwebuse or the local copies of the data. Every command on the slides is printed in Chapter 26 and runs as shown; the do-file of the chapter (nwcommands.org/book/dofiles, ch26) contains them in order. Numbers on the slides are the chapter's printed numbers. Instructors are free to use, adapt and share the slides.\n\nA lecture and a lab. Instructors are free to use, adapt and share these slides.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "text",
+   "title": "Where weeks 8 and 9 left the model",
+   "body": [
+    "The three-effect Glasgow model converged but failed on the geodesic distances (Mahalanobis distance 28.1, p = 0.000).",
+    "So far the model has been checked mostly on the statistics it was built to reproduce.",
+    "Today: is an effect missing, are effects constant, does the estimator matter, and can groups be pooled?"
+   ],
+   "size": 22,
+   "notes": "Start with a two-minute recap, then the question of the day. Week 8 (Chapter 14 and the first part of Chapter 25): a network observed twice or more is a snapshot of a process; ties between waves are kept, formed or dissolved; an SAOM represents the unseen process as small choices by actors, with a rate function (how often an actor may change a tie) and an objective function (which change the actor makes). Week 9 (Chapter 25, from building up a model to the end): convergence t-ratios check the estimation, the z statistics test effects, goodness of fit shows where a model fails, a co-evolution model separates selection from influence only under its assumptions and given the timing of the observations. The three-effect Glasgow model (outdegree, reciprocity, transitive triplets) converged and reproduced the degree distributions of the three waves, but failed the goodness-of-fit test on geodesic distances: Mahalanobis distance 28.1, p = 0.000 (the number is printed in Chapter 25 and quoted in Chapter 26, Ex. 3). That is a respectable place to end a tutorial and a poor place to end an analysis. Today's three questions are on the right. If students did not do Week 9, ask them to read the first four pages of Section 26.2 of the chapter; the rest of the lecture does not need more.\n\nOn the earlier slide: Week 8: change: Ties are kept, formed or dissolved. An SAOM models actors' small choices: a rate function (how often) and an objective function (which change). | Week 9: a model, checked: Convergence t-ratios, z tests, goodness of fit, co-evolution. The three-effect Glasgow model converged and failed on geodesic distances. | Week 10: is it adequate?: Which effect is missing? Do effects stay constant? Does the estimator matter? Can the groups of a larger study be pooled? | The failure on the geodesic distances makes the first worry concrete: the model has been checked on the statistics it was built to reproduce and on little else.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "table",
+   "title": "Today",
+   "rows": [
+    [
+     "Start",
+     "Block",
+     "Minutes"
+    ],
+    [
+     "0:00",
+     "Is the specified process adequate?",
+     "25"
+    ],
+    [
+     "0:25",
+     "What does the fitted model imply?",
+     "15"
+    ],
+    [
+     "0:40",
+     "Which estimator?",
+     "25"
+    ],
+    [
+     "1:05",
+     "Several groups: pool or not?",
+     "25"
+    ],
+    [
+     "1:30",
+     "Break",
+     "10"
+    ],
+    [
+     "1:40",
+     "Lab: checks, estimators and groups",
+     "60"
+    ]
+   ],
+   "colW": [
+    1.6,
+    8.3,
+    2.0
+   ],
+   "size": 18,
+   "notes": "Lecture 90 minutes (blocks 1 to 4), break 10 minutes, lab 60 minutes: 2 hours 40 minutes in all. Block 1 (score test, time test, importance) is the heart of the chapter; if the lecture runs long, shorten block 2 (simulation) to the nwsaom simulate slide and block 3 to the table of the three estimators. The lab begins with a run-along of the Glasgow checks and of the groups commands, then four exercises (Ch. 26, Ex. 1 to 4) with a debrief after each pair. The slow runs of the week: the maximum likelihood fit (about 80 seconds on the laptop used for these slides), one Bayesian run (about 110 seconds), the joint model of 19 schools (see the groups slides) and the 19 separate fits (minutes): start them early, and tell the class to keep working while they run.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "section",
+   "title": "Is the specified process adequate?",
+   "sub": "Chapter 26, about 25 minutes",
+   "num": "1",
+   "notes": "Block 1 of 4 (lecture). A coefficient table can be wrong in ways it does not show. This block shows three postestimation commands that ask different questions: estat score (is an effect missing?), estat timetest (do effects stay constant across periods?) and estat importance (how much does each effect matter?). All three run on the three-wave Glasgow model in seconds. About 25 minutes: 6 slides at about 4 minutes.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "table",
+   "title": "What a coefficient table does not show",
+   "rows": [
+    [
+     "Problem",
+     "What goes wrong",
+     "Tool"
+    ],
+    [
+     "A tendency left out",
+     "included effects absorb it and are biased",
+     "estat score"
+    ],
+    [
+     "Rules that change",
+     "one coefficient averages periods that differ",
+     "estat timetest"
+    ],
+    [
+     "A less precise estimator",
+     "another gives smaller standard errors",
+     "ml, nwsaom bayes"
+    ],
+    [
+     "One group, many groups",
+     "one class says nothing about others",
+     "groups(), meta"
+    ]
+   ],
+   "colW": [
+    3.3,
+    5.8,
+    2.8
+   ],
+   "size": 18,
+   "body": [
+    "Simulation shows what a fitted model implies. None of these tools replaces the goodness-of-fit test."
+   ],
+   "notes": "Chapter 26, the research question. Each card is one way a table that looks fine can mislead, and each is addressed by one tool of the chapter. First, the model may leave out a tendency that actors follow, so that the effects it contains absorb it and their coefficients are biased: estat score (block 1). Second, it may assume constant rules across periods, so that one reciprocity coefficient averages over two different ones: estat timetest (block 1). Third, the estimator may be less precise than another that fits the same model: maximum likelihood and Bayesian estimation (block 3). Fourth, with many groups a model fitted to one group says nothing about whether the others behave alike: the joint model and the meta-analysis (block 4). Block 2 sits in between: simulation shows what a fitted model implies. The stakes are those of Chapter 1: whether friends become alike through influence or choose each other for being alike is a claim that rests on an adequate model, and a reviewer will ask whether it is. About 3 minutes.\n\nOn the earlier slide: A tendency left out: Actors follow a rule the model lacks; the effects it has absorb it and their coefficients are biased. Tool: estat score. | Constant rules: One reciprocity coefficient averages over periods that differ. Tool: estat timetest. | A less precise estimator: Another estimator fits the same model with smaller standard errors. Tool: ml and bayes. | One group, many groups: A model for one class says nothing about whether other classes behave alike. Tool: groups() and meta. | Simulation shows what a fitted model implies; none of these tools replaces the goodness-of-fit test of Week 9.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "out",
+   "title": "estat score: the restricted fit",
+   "code": [
+    ". nwwebuse glasgow, nwclear",
+    ". quietly nwsaom, waves(glasgow1 glasgow2 glasgow3) outdegree ///",
+    ">         reciprocity ///",
+    ">         transtrip seed(12345)",
+    ". quietly nwsaom refit, seed(12346)",
+    ". matrix b = e(b)",
+    ". quietly nwsaom, waves(glasgow1 glasgow2 glasgow3) outdegree ///",
+    ">         reciprocity ///",
+    ">         transtrip indegpopularity outactivity cycle3 ///",
+    ">         theta0(`=b[1,1]' `=b[1,2]' 0 0 `=b[1,3]' 0) ///",
+    ">         fix(indegpopularity outactivity cycle3) seed(1)"
+   ],
+   "body": [
+    "fix() holds effects at 0, so they are tested but not estimated.",
+    "The zeros in theta0() follow the order of the table. The overall convergence ratio of this fit is 0.041."
+   ],
+   "notes": "Chapter 26, Section 26.2. estat score tests effects that are not in the model. The restricted model contains the three effects of Chapter 25 and holds three candidates (indegpopularity, outactivity, cycle3) at 0 with fix(); the score-type test then says, from simulations of the restricted model alone, whether freeing each candidate would improve the fit and roughly what its coefficient would be. The advantage is that the large model never has to converge. The candidates are chosen because they change how ties are distributed and closed, and with that the geodesic distances. The starting values in theta0() follow the order of the coefficient table, in which transtrip comes after the two degree effects, hence zeros in the third, fourth and sixth places: students get this wrong first; the order is outdegree, reciprocity, indegpopularity, outactivity, transtrip, cycle3, and the coefficients of the restart come from matrix b = e(b). Source: Chapter 26 listing: the restricted fit has overall maximum convergence ratio 0.041 (the criterion is below 0.25), so the score tests can be read; the fits take about two seconds in all (timing from a run in Stata). Pitfall: if the restricted fit has not converged, the score tests are not valid.\n\nOn the earlier slide: The zeros in theta0() follow the order of the table: outdegree, reciprocity, indegpopularity, outactivity, transtrip, cycle3. | fix(): holds an effect at its starting value, here 0, so it is not estimated.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "out",
+   "title": "estat score: the test",
+   "code": [
+    ". estat score",
+    " ",
+    "         Effect |  Fixed at      chi2   df  Prob > chi2  One-sided z",
+    "----------------+---------------------------------------------------",
+    "indegpopularity |    0.0000     6.554    1       0.0105       -2.560",
+    "    outactivity |    0.0000    11.835    1       0.0006       -3.440",
+    "         cycle3 |    0.0000     0.164    1       0.6853       -0.405",
+    "----------------+---------------------------------------------------",
+    "          Joint |              13.900    3       0.0030"
+   ],
+   "body": [
+    "Outdegree activity (p = .0006) and indegree popularity (p = .0105) would improve the fit; three-cycles would not (p = .69).",
+    "A negative one-sided z says the coefficient would move below its fixed value."
+   ],
+   "notes": "Chapter 26, Section 26.2, listing, output trimmed to the first table. One row for each effect held at 0. chi2 is the test statistic: how far the simulated statistics of the restricted model are from the data in the direction of the effect; with one degree of freedom a value above 3.84 is significant at 5 percent. One-sided z is the signed square root: negative means the coefficient would move below its fixed value. The joint test asks the same of all three together (chi2 13.900, p 0.0030). Indegree popularity p = .0105, outdegree activity p = .0006, three-cycles p = .69. What to look for is a small p-value together with a sign that makes substantive sense, not the size of the one-step estimate (second table, not shown). The restricted fit and the test take about two seconds; ask a student to say aloud which effect they would add first. About 4 minutes.\n\nWith one degree of freedom a chi2 above 3.84 is significant at 5%. The joint test of the three fixed effects has chi2 13.9 on 3 df, p = .0030.\n\nOn the earlier slide: chi2: With one degree of freedom, a value above 3.84 is significant at 5%. | One-sided z: The sign says in which direction the coefficient would move if freed: negative, below its fixed value. | Joint: All three fixed effects together: chi2 13.9 on 3 degrees of freedom, p = .0030.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "text",
+   "title": "Add one effect, refit, test again",
+   "body": [
+    "Free outactivity, the strongest candidate, refit, test the other two again and run estat gof.",
+    "Each test is conditional on the effects then in the model.",
+    "p = .69 does not show that cycles are absent with 50 pupils. One-step estimates are only linear extrapolations (outdegree −2.68 to −1.56)."
+   ],
+   "size": 22,
+   "notes": "Chapter 26, Section 26.2. The reading of the score output, and the rule that follows from it. The two flagged effects would both go below zero (one-step estimates -0.31 for indegree popularity and -0.11 for outdegree activity): popular pupils attract fewer additional nominations, and active pupils add fewer additional ties, than the three-effect model expects, so the pupils' ties are spread more evenly than the model produces. This is a different finding from Week 9's goodness-of-fit test, where the degree distributions were reproduced: the score test looks for one direction and is more sensitive to it. Do not read the one-step estimates as sizes: they are linear extrapolations; outdegree would move from -2.68 to -1.56. The null result for three-cycles does not show that cycles are absent; with 50 pupils the test has little power. The rule that the mistakes box of the chapter states: each test is conditional on the effects in the model at that moment, so freeing every flagged effect in one step is the wrong course. This is exercise 3 of the lab (Ch. 26, Ex. 3): students do the next step themselves. About 4 minutes.\n\nOn the earlier slide: It says Freeing indegree popularity or outdegree activity would improve the fit (p = .0105 and .0006; joint p = .0030), and both coefficients would move down: ties are spread more evenly than the model produces. | It does not say That cycles are absent (p = .69 with 50 pupils), how large the coefficients would be (one-step estimates are linear extrapolations: outdegree would move from −2.68 to −1.56), or that all candidates can be freed at once. | The next step: Free outactivity, the strongest candidate. Refit. Test the remaining two again. Run estat gof: do the geodesic distances improve? Each test is conditional on the effects in the model at that moment.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "out",
+   "title": "The time test",
+   "code": [
+    ". quietly nwsaom, waves(glasgow1 glasgow2 glasgow3) outdegree ///",
+    ">         reciprocity ///",
+    ">         transtrip seed(12345)",
+    ". quietly nwsaom refit, seed(12346)",
+    ". estat timetest, fixrates",
+    " ",
+    "      Effect |          chi2        df        Prob > chi2",
+    "-------------+-------------------------------------------",
+    "   outdegree |         0.152         1             0.6963",
+    " reciprocity |         1.319         1             0.2508",
+    "   transtrip |         0.649         1             0.4205",
+    "       Joint |         4.267         3             0.2340"
+   ],
+   "body": [
+    "No effect shows a change over periods (joint p = .23). That is not evidence that the rules stayed the same.",
+    "fixrates treats the rates as known, as RSiena does."
+   ],
+   "notes": "Chapter 26, Section 26.2. estat timetest asks whether the effects have the same size in every period of a panel with three or more waves; the Glasgow data have two periods. The option fixrates treats the rates as known, as RSiena's time test does; without it the rates count as estimated, and the two versions agree closely except for effects strongly tied to the rate, typically the outdegree effect. Source: Chapter 26 listing: chi2 0.152, 1.319 and 0.649 (p = .70, .25, .42), joint chi2 4.267 on 3 df, p = .2340. The second table (not shown) gives the period-specific deviations: the second-period reciprocity coefficient is 0.7056 above the first, more than a quarter of the pooled 2.48, with p = .25. A significant deviation would mean that the pooled estimate of Week 9 averages over different rules, and the remedy is then to report the periods separately or to interact the effect with a period indicator. Here, with 50 pupils and two periods, the test cannot tell the deviation from zero: that is weak evidence of constancy, not evidence. About 4 minutes.\n\nThe second-period reciprocity coefficient is 0.71 above the first (p = .25), over a quarter of the pooled 2.48.\n\nOn the earlier slide: Joint p = .23: No effect shows time heterogeneity. That is not evidence that the rules stayed the same. | +0.71: The second-period reciprocity coefficient is 0.71 above the first (p = .25), over a quarter of the pooled 2.48. | fixrates treats the rates as known, as RSiena's time test does.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "out",
+   "title": "Which effects matter",
+   "code": [
+    ". estat importance",
+    " ",
+    "      Effect | Estimate  Std. err.    Sigma  Semi-std.     RI p1     RI p2",
+    "-------------+------------------------------------------------------------",
+    "   outdegree |  -2.6819     0.1183   0.4384    -1.1757    0.4434    0.5139",
+    " reciprocity |   2.4768     0.1973   0.2140     0.5300    0.3907    0.3216",
+    "   transtrip |   0.6166     0.0790   0.6514     0.4017    0.1659    0.1645",
+    "-------------+------------------------------------------------------------",
+    "   Certainty |                                            0.2683    0.3487"
+   ],
+   "body": [
+    "Relative importance in period 1 is .44 for outdegree and .39 for reciprocity, about a sixth for transtrip.",
+    "The certainty of 0.27 and 0.35 is low: most of each choice is left open."
+   ],
+   "notes": "Chapter 26, Section 26.2, listing, same fit as the time test. estat importance answers how much each effect matters for the actors' choices, which a coefficient alone cannot say because effects are measured on different scales. Sigma measures how much the statistic of an effect varies among the alternatives from which an actor chooses; an effect whose statistic is the same for all alternatives cannot influence a choice, however large its coefficient. Semi-std. is the estimate times sigma: -1.18 for outdegree and 0.53 for reciprocity say that per standard deviation of its statistic, outdegree weighs about twice as much as reciprocity, in the opposite direction. RI p1 and RI p2 are the relative importance in period 1 and 2; each column adds to 1: outdegree .44 and .51, reciprocity .39 and .32, transitive triplets about a sixth (.17 and .16) although their coefficient is clearly different from zero. The last row, Certainty R_H, is 0.27 and 0.35: low, the model leaves most of each pupil's choice open. Importance does not replace the test of an effect and depends on the model; it helps to decide which effects deserve a paragraph in the write-up. About 4 minutes.\n\nSemi-standardized coefficients (estimate times sigma) put the effects on one scale: outdegree weighs about twice as much as reciprocity, in the opposite direction.\n\nOn the earlier slide: Semi-standardized: Estimate times sigma puts the effects on one scale: per standard deviation, outdegree weighs about twice as much as reciprocity, in the opposite direction. | Relative importance: Reciprocity and outdegree carry most of the choices (RI .44 and .39 in period 1); transitive triplets about a sixth, though clearly nonzero. | Certainty R_H: 0.27 and 0.35: low. The model leaves most of each pupil's choice open.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "section",
+   "title": "What does the fitted model imply?",
+   "sub": "Chapter 26, about 15 minutes",
+   "num": "2",
+   "notes": "Block 2 of 4 (lecture). The tests ask whether something is missing from the model; simulation asks what the model we have means, and the two answers together decide whether the coefficients can carry an argument. A fitted SAOM is a generative model: given the coefficients and the rates it can simulate how the network would evolve from the observed start. estat gof is one use of that; estat simulate exposes the simulations; estat mems switches one coefficient off; nwsaom simulate simulates at coefficients we choose, without any estimation. About 15 minutes: 3 slides at 5 minutes.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "out",
+   "title": "estat simulate",
+   "code": [
+    ". quietly nwsaom, waves(glasgow1 glasgow2) outdegree reciprocity ///",
+    ">         transtrip seed(4)",
+    ". estat simulate, nsim(100) seed(5)",
+    " ",
+    "   Statistic |       Sim       Obs",
+    "-------------+----------------------",
+    "Period 1     |",
+    "        Ties |     115.9       116",
+    "      Mutual |      35.5        35",
+    "  Transitive |      92.7        88"
+   ],
+   "body": [
+    "Sim is the mean of 100 simulated end waves, Obs the observed second wave.",
+    "They agree because the coefficients were chosen to match these statistics, so this mostly confirms convergence."
+   ],
+   "notes": "Chapter 26, Section 26.3. The two-wave model, as estat mems requires, simulated 100 times from the observed first wave; source: Chapter 26 listing (its output is omitted in the book) and the text after it, which gives 115.9 against 116 ties, 35.5 against 35 mutual dyads and 92.7 against 88 transitive triplets; the table layout on the slide follows the nwsaom simulate output. Each row is a statistic of the network at the end of the period: Ties, Mutual (the number of reciprocated dyads) and Transitive (the number of transitive triplets). Sim is the average over 100 simulated networks, each started from the observed first wave and run forward one period; Obs is the value in the observed second wave. A large gap relative to the variation among the simulations signals that the model does not describe the feature. The simulated second waves resemble the observed one, and that is expected and says little: the estimation chose the coefficients so that simulated values of these statistics match the observed ones, so the table mostly confirms that the estimation converged. The statistics that matter for a question are those the estimation did not target. Limit to say aloud: a model that is wrong has wrong implications that look just as precise as correct ones, so the adequacy check remains estat gof and the tests of block 1. About 5 minutes.\n\nA wrong model has wrong implications that look just as precise. The adequacy check remains estat gof and the tests of block 1.\n\nOn the earlier slide: Sim next to Obs: Sim is the mean of 100 simulated end waves; Obs is the observed second wave. | Close, as expected: The estimation chose the coefficients to match these statistics, so agreement mostly confirms convergence. | A wrong model has wrong implications that look just as precise. The adequacy check remains estat gof and the tests of block 1.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "out",
+   "title": "estat mems: a program for the statistic",
+   "code": [
+    ". program mutualties, rclass",
+    "  1.     args netname",
+    "  2.     nwtomata `netname', mat(MM)",
+    "  3.     mata: st_numscalar(\"__mut\", sum(MM :* MM') / 2)",
+    "  4.     return scalar stat = scalar(__mut)",
+    "  5. end",
+    ". estat mems, effect(reciprocity) macro(mutualties) nsim(100) seed(1)"
+   ],
+   "body": [
+    "The program counts mutual dyads. estat mems uses it to measure what reciprocity contributes."
+   ],
+   "notes": "Chapter 26, Section 26.3. estat mems (micro effects on macro structure, Duxbury) switches one coefficient off and compares a network summary that we define, at the fitted value and with the effect removed. The summary comes from a small program that receives the name of a network and returns one number, here the number of mutual dyads, computed in Mata as the sum of the elementwise product of the adjacency matrix with its transpose, divided by 2. The command compares the model at its fitted reciprocity with the model in which the coefficient is multiplied by 0; these multipliers are the intervals of the output, so interval 1 is the fitted model and interval 0 the model without reciprocity. It draws 100 coefficient vectors from the sampling distribution of the estimates (the default is 500, the minimum 20), so its interval contains the uncertainty about the coefficients as well as the simulation noise. Source: Chapter 26 listing: 37.1 fewer mutual dyads, 95 percent interval 17.0 to 62.6, proportion .9716; about 9 seconds on a laptop (timing from a run in Stata). MC p-value 0.0000 means that none of the 100 draws had the opposite sign: report it as below 1/101, not as zero. Without reciprocity almost no mutual dyad remains (the observed second wave has 35). Limit: the switched-off effect does not say what actors would do instead, because every other coefficient stays at its fitted value. estat mems is available after two-wave fits of one network without a behavior. About 5 minutes.\n\nOn the earlier slide: MC p-value 0.0000 means below 1/101: none of the 100 draws had the opposite sign.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "out",
+   "title": "The effect of reciprocity on mutual dyads",
+   "code": [
+    "             |  Estimate  Std. dev.    [95% conf. interval]  MC p-value",
+    "-------------+---------------------------------------------------------",
+    "        MEMS |   37.1000    11.8973     17.0000     62.6250      0.0000",
+    "Prop. change |    0.9716"
+   ],
+   "body": [
+    "Without reciprocity the period would end with 37 fewer mutual dyads (95% interval 17 to 63).",
+    "No draw had the opposite sign, so the MC p-value is below 1/101."
+   ],
+   "notes": "Goes with the previous slide; see the notes there.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "out",
+   "title": "Simulating chosen coefficients",
+   "code": [
+    ". nwsaom simulate, wave1(glasgow1) wave2(glasgow2) outdegree ///",
+    ">         reciprocity ///",
+    ">         transtrip theta(-2.3 2 0.5) rates(5) nsim(100) seed(7)"
+   ],
+   "body": [
+    "theta() and rates() set the values; the results are on the next slide."
+   ],
+   "notes": "Chapter 26, Section 26.3. nwsaom simulate starts from the first Glasgow wave with an outdegree coefficient of -2.3 (ties are costly), a reciprocity coefficient of 2 and a transitive-triplets coefficient of 0.5; the rate, 5, is the number of opportunities for change per actor during the period. No estimation: the observed second wave is shown only for orientation. The second call sets reciprocity to 0, the third lowers the rate to 1. Source: Chapter 26 listing (seed 7 each; the third call, rates(1), is not printed in the chapter: its row, 121.0 ties, 37.8 mutual, 77.5 transitive, comes from a run in Stata, as do the 1.6 seconds for three calls). Reading: at the first set the network gains ties, from 113 at the start to 129.5 on average. Without reciprocity the mutual dyads fall from 37.2 to 2.4, as they should, but the number of ties halves too (64.3), and transitive triplets fall from 81.3 to 6.3: without the reciprocity term new ties are not held in place, and with an outdegree coefficient of -2.3 the network dissolves from its starting state. A coefficient does not move only its own statistic. With rate 1 the network moves less from its start (121.0 ties). The result depends on the starting wave, the rates and the length of the period as well as the coefficients, and a rerun with another seed shows how much of a difference is Monte Carlo variation. The option generate() keeps the simulated networks as ordinary networks, and db nwsaom_simulate opens a dialog. Ask the class to predict the second row before showing it. About 5 minutes.\n\nOn the earlier slide: Without the reciprocity term the ties halve too. A coefficient does not move only its own statistic: new ties are no longer held in place.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "table",
+   "title": "What the chosen coefficients imply",
+   "rows": [
+    [
+     "Coefficients (outdegree, reciprocity, transtrip) and rate",
+     "Ties",
+     "Mutual",
+     "Transitive"
+    ],
+    [
+     "Observed second wave",
+     "116",
+     "35",
+     "88"
+    ],
+    [
+     "theta(-2.3 2 0.5), rates(5)",
+     "129.5",
+     "37.2",
+     "81.3"
+    ],
+    [
+     "theta(-2.3 0 0.5), rates(5): no reciprocity",
+     "64.3",
+     "2.4",
+     "6.3"
+    ],
+    [
+     "theta(-2.3 2 0.5), rates(1): slower",
+     "121.0",
+     "37.8",
+     "77.5"
+    ]
+   ],
+   "colW": [
+    6.5,
+    1.8,
+    1.8,
+    1.8
+   ],
+   "size": 17,
+   "body": [
+    "Without reciprocity the ties halve too, because new ties are no longer held in place."
+   ],
+   "notes": "Goes with the previous slide; see the notes there.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "section",
+   "title": "Which estimator?",
+   "sub": "Chapter 26, about 25 minutes",
+   "num": "3",
+   "notes": "Block 3 of 4 (lecture). Every test and simulation so far inherits whatever the Method of Moments gets wrong, and the Method of Moments is not the only way to estimate an SAOM. The complement works with the very quantity that the moment criterion avoids: the unobserved sequence of ministeps. Two commands, ml and nwsaom bayes, run on the same chain; each has its own convergence diagnostic. About 25 minutes: 6 slides at 4 minutes.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "table",
+   "title": "Three estimators",
+   "rows": [
+    [
+     "Estimator",
+     "How it works",
+     "Diagnostic"
+    ],
+    [
+     "Method of Moments",
+     "default and fastest; solves moment equations",
+     "t-ratios of statistics"
+    ],
+    [
+     "Maximum likelihood (ml)",
+     "starts from MoM, solves likelihood equations",
+     "t-ratios of scores"
+    ],
+    [
+     "Bayesian (nwsaom bayes)",
+     "samples the posterior",
+     "effective sample size"
+    ]
+   ],
+   "colW": [
+    3.4,
+    5.5,
+    3.0
+   ],
+   "size": 17,
+   "body": [
+    "The two likelihood-based estimators use the same chain over hidden paths and differ in what they return."
+   ],
+   "notes": "Chapter 26, Section 26.4. If the sequence of ministeps that leads from wave 1 to wave 2 were known, the likelihood of the data would be simple: a product of one term per ministep (which actor moved and what it chose), together with a term for the number of ministeps. The sequence is not known but can be sampled: starting from one sequence that leads from wave 1 to wave 2, a Markov chain proposes small changes to it, for example inserting a pair of ministeps that cancel each other or swapping the order of two, and keeps those changes in proportion to their probability (Snijders, van de Bunt and Steglich 2010). The observed data are the endpoints of a latent path, and the chain explores the paths compatible with them; treating the hidden path as additional data is called data augmentation. It yields two estimators that use the same chain, both available for one directed one-mode network, with or without one co-evolving behavior. The three cards are the decision aid of the end of the block; the Method of Moments remains the default. About 3 minutes.\n\nOn the earlier slide: Method of Moments: The default and the fastest. Solves the moment equations. Convergence: t-ratios of the statistics (Weeks 8 and 9). | Maximum likelihood: Option ml. Starts from the Method-of-Moments fit, then solves the likelihood equations of the augmented data. Convergence: t-ratios of the scores. | Bayesian: nwsaom bayes. Samples the posterior of the same model with the same chain. Diagnostic: the effective sample size of the draws. | Both likelihood-based estimators use the same chain over hidden paths (data augmentation); they differ in what they return.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "out",
+   "title": "Maximum likelihood",
+   "code": [
+    ". nwsaom, waves(glasgow1 glasgow2 glasgow3) outdegree reciprocity ///",
+    ">         transtrip ml seed(12345) mloptions(n3(3000))",
+    " ",
+    "Maximum likelihood estimates (Robbins-Monro on the score of the augmented data)",
+    "        SAOM | Coefficient  Std. err.      z    P>|z|",
+    "-------------+---------------------------------------",
+    "   outdegree |  -2.655079   .1063517   -24.97   0.000",
+    " reciprocity |   2.258475    .180527    12.51   0.000",
+    "   transtrip |   .6932367   .0676438    10.25   0.000",
+    "...",
+    "Overall maximum t-ratio of the scores: 0.099 (good; below 0.1)"
+   ],
+   "body": [
+    "With n3(3000) every score t-ratio is below 0.1 (default run: 0.129). The call took 77 seconds.",
+    "If not, run longer: mloptions(n3(#)), nstart2(#)."
+   ],
+   "notes": "Chapter 26, Section 26.4. The option ml first runs the Method of Moments and takes its estimates as starting values, then solves the likelihood equations of the augmented data with a stochastic approximation. The estimates and standard errors replace those of the Method of Moments; the Method-of-Moments table is printed first, and it is the table of the first three-effect fit of Week 9, before its restart (outdegree -2.683, reciprocity 2.472, transtrip 0.621; trimmed on the slide). The convergence check is a t-ratio of the scores: below 0.1 is good for each, and the program rates the maximum over all scores as acceptable or poor. With the default length of the last phase (1,000 iterations) and the seed used throughout Chapter 25, the run ended at a maximum ratio of 0.129, rated acceptable but not good; mloptions(n3(3000)) lengthens the last phase to 3,000 iterations and brings it to 0.099, good. Source: Chapter 26 listing; a run in Stata: 77 seconds on a laptop, including the Method-of-Moments fit. The point estimates were unchanged to all printed digits by the longer run; standard errors changed only a little. If it had not been good, the next step is a longer run, mloptions(n3(#)) and nstart2(#). Pitfall: maximum likelihood cannot be combined with groups(). About 4 minutes.\n\nOn the earlier slide: The longer last phase left the estimates unchanged and brought every score below 0.1. If it had not, the next step is a longer run again: mloptions(n3(#)), nstart2(#).",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "out",
+   "title": "Bayesian estimation",
+   "code": [
+    ". quietly nwsaom, waves(glasgow1 glasgow2 glasgow3) outdegree ///",
+    ">         reciprocity ///",
+    ">         transtrip seed(12345)",
+    ". quietly nwsaom refit, seed(12346)",
+    ". nwsaom bayes, nmain(250) seed(1)",
+    ". frame nwsaom_bayes_draws: summarize b1 b2 b3"
+   ],
+   "body": [
+    "The posterior mean is the estimate and the posterior standard deviation plays the role of the standard error.",
+    "Effects have a flat prior; rates a normal prior with sd 1 (ratepriorsd())."
+   ],
+   "notes": "Chapter 26, Section 26.4. nwsaom bayes samples the posterior distribution of the same model, using the same chain plus a random-walk step for the effects and a step for the rates (Koskinen and Snijders 2007). It is run after nwsaom, which supplies the model, the starting values and the proposal distribution; here the restarted three-effect fit of Week 9 is refitted quietly first so that the chain starts from a converged fit. What it returns is a sample of plausible parameter vectors given the data and a prior, the distribution one assumes for the parameters before seeing the data. By default the prior is flat for the effects. The rates get a normal prior centered on the rates of the preceding fit with standard deviation 1 (ratepriormean(), ratepriorsd()), so their posterior standard deviations are partly the prior's. A short run of 250 main iterations (the default, preceded by 50 pre-warming and 50 warming iterations): 106 seconds on the laptop of these slides; the book says a few minutes. The draws are in a Stata frame, one row per main iteration, with b1 to b3 for the effects. Pitfall: Bayesian estimation cannot be combined with groups(). About 4 minutes.\n\n50 + 50 + 250 main iterations, about 110 seconds. The rates' posterior sd is partly the prior's.\n\nOn the earlier slide: The posterior mean: is the point estimate; the posterior standard deviation plays the role of the standard error. | A prior: is flat for the effects; the rates get a normal prior with standard deviation 1, so their posterior sd is partly the prior's.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "out",
+   "title": "Posterior summary of 250 draws",
+   "code": [
+    "      Effect |       Mean  Std. dev.    [95% cred. interval]     Median   ESS",
+    "-------------+---------------------------------------------------------------",
+    "   outdegree |    -2.6567     0.1106     -2.8632     -2.4501    -2.6566   137",
+    " reciprocity |     2.2560     0.1687      1.9391      2.5401     2.2710   151",
+    "   transtrip |     0.6963     0.0634      0.5773      0.8212     0.6945   141",
+    "rate_period1 |     6.4376     0.6929      5.1809      7.7413     6.4611    86",
+    "rate_period2 |     5.2104     0.6245      4.0034      6.5777     5.2214   137"
+   ],
+   "body": [
+    "The 250 draws are worth 86 to 151 independent ones.",
+    "That is enough for means and sds to a first decimal, not for the ends of the intervals. For a paper increase nmain()."
+   ],
+   "notes": "Chapter 26, Section 26.4; the table is the Chapter 26 listing, reproduced in a run in Stata; the trace plot is drawn from the same run (frame nwsaom_bayes_draws, b2 against the iteration number; figure made for these slides). The posterior mean is the Bayesian point estimate, the posterior standard deviation plays the role of the standard error, and the interval is a 95 percent credible interval, the range that contains 95 percent of the draws, so it can be read directly as: given the model, the prior and the data, the coefficient lies in this range with probability 0.95. Before trusting such a table check its last column: the draws come from a Markov chain, so consecutive draws are similar and 250 of them carry less information than 250 independent ones. The effective sample size (ESS) is the number of independent draws that would carry the same information about the posterior mean. Here it ranges from 86 (rate in period 1) to 151 of 250: enough to read means and standard deviations to a first decimal, but not enough to trust the ends of the credible intervals or compare small differences. For a publication increase nmain() (and, for slow mixing, nrunmh()) until all ESS are in the hundreds. Exercise 2 of the lab repeats this run with seeds 2 and 3. About 4 minutes.\n\nOn the earlier slide: Draws of the reciprocity coefficient, seed(1): consecutive draws are similar. | ESS is the number of independent draws that would carry the same information. 86 to 151 of 250: enough for means and sds to a first decimal, not for the ends of the intervals. For a paper increase nmain() until every ESS is in the hundreds.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "pic",
+   "title": "Trace of the reciprocity coefficient",
+   "pic": "tools/slide_template/img/courseB_week10_saom_advanced/s19_1.png",
+   "ratio": 1.8604651162790697,
+   "body": [
+    "Draws of the reciprocity coefficient with seed(1).",
+    "Consecutive draws are similar, so the effective sample size is below 250."
+   ],
+   "code": null,
+   "alt": "Trace of the reciprocity coefficient",
+   "wide": true,
+   "notes": "Goes with the previous slide; see the notes there.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "table",
+   "title": "Estimates from the three estimators",
+   "rows": [
+    [
+     "",
+     "Method of moments",
+     "Maximum likelihood",
+     "Bayesian (mean)"
+    ],
+    [
+     "outdegree",
+     "−2.682 (0.118)",
+     "−2.655 (0.106)",
+     "−2.657 (0.111)"
+    ],
+    [
+     "reciprocity",
+     "2.477 (0.197)",
+     "2.258 (0.181)",
+     "2.256 (0.169)"
+    ],
+    [
+     "transtrip",
+     "0.617 (0.079)",
+     "0.693 (0.068)",
+     "0.696 (0.063)"
+    ],
+    [
+     "rate, period 1",
+     "6.49 (1.07)",
+     "6.47 (1.00)",
+     "6.44 (0.69)"
+    ],
+    [
+     "rate, period 2",
+     "5.19 (0.89)",
+     "5.30 (0.90)",
+     "5.21 (0.62)"
+    ]
+   ],
+   "colW": [
+    2.7,
+    3.1,
+    3.1,
+    3.0
+   ],
+   "size": 18,
+   "body": [
+    "ml and Bayes agree closely. The moment estimate of reciprocity is over one standard error higher. The substance is the same under all three."
+   ],
+   "notes": "Chapter 26, Table 26.1 (Three estimators for the same Glasgow model). Method of Moments is the restarted three-effect fit of Week 9 (estat importance prints the same numbers); maximum likelihood is the n3(3000) run; Bayesian is the 250-iteration run, posterior means with posterior standard deviations in parentheses. With a flat prior the Bayesian posterior and the maximum likelihood estimates should be close, as they estimate the same thing, and the Method of Moments differs because it uses another criterion and another set of statistics. The ML and Bayesian columns are within a tenth of a standard error on every effect and both rates (largest difference among the effects 0.003, for transtrip). The Method of Moments sits somewhat apart: its reciprocity estimate is 0.22 higher, more than one standard error of the likelihood-based estimates, and its transtrip estimate 0.08 lower. The likelihood-based standard errors of the effects are smaller, which fits the common finding that the augmented data are more efficient than the moment criterion; the smaller posterior standard deviations of the rates come mostly from their prior. Do not interpret the reciprocity gap substantively. With one data set we cannot say which estimator is closest to the truth; when they differ by more than a standard error, as reciprocity does, report the likelihood-based estimate if its run converged and state that the moment estimate is higher. That is the answer to Ch. 26, Ex. 1 in the lab. About 4 minutes.\n\nOn the earlier slide: Likelihood-based pair: Maximum likelihood and Bayes are within a tenth of a standard error on every effect and both rates. | The moment estimate sits apart: Its reciprocity estimate is 0.22 higher, over one standard error of the likelihood-based ones. | Same substance: Strong reciprocity, clear transitivity, a negative baseline for tie formation, under all three.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "table",
+   "title": "Which estimator to use",
+   "rows": [
+    [
+     "Estimator",
+     "When"
+    ],
+    [
+     "Method of Moments",
+     "convergence met, no likelihood-based quantity needed"
+    ],
+    [
+     "Maximum likelihood",
+     "poor t-ratios after restarts, or a likelihood-based interval matters"
+    ],
+    [
+     "Bayesian",
+     "you want the posterior and ESS as a diagnostic"
+    ]
+   ],
+   "colW": [
+    3.3,
+    8.6
+   ],
+   "size": 18,
+   "body": [
+    "All three inherit what the specification leaves out, so agreement is not a test of adequacy."
+   ],
+   "notes": "Chapter 26, Section 26.4, last paragraph. The Method of Moments is the default and the fastest, and we keep it when its convergence check is met and the question needs no likelihood-based quantity. We move to maximum likelihood when restarts leave a poor t-ratio or when a likelihood-based interval matters for the argument, and to Bayesian estimation when we want the posterior distribution itself and the effective sample sizes as a diagnostic of how far the chain can be trusted. Say what the cost is: seconds against about 80 and 110 seconds on this data set, and for larger data sets a much bigger difference. Pitfalls to name: reading a short Bayesian run to the last digit (mistakes box of the chapter); using ml or bayes on a model with groups() (refused); and treating the agreement of the three as proof of adequacy: all three inherit whatever the specification leaves out, which is why block 1 comes first. About 3 minutes.\n\nOn the earlier slide: Method of Moments: Keep it when its convergence check is met and the question needs no likelihood-based quantity. The default and the fastest. | Maximum likelihood: When restarts leave a poor t-ratio, or a likelihood-based interval matters for the argument. | Bayesian: When we want the posterior distribution itself and the effective sample sizes as a diagnostic of how far the chain can be trusted. | All three inherit what the specification leaves out. Agreement among them is not a test of adequacy.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "section",
+   "title": "Several groups: pool or not?",
+   "sub": "Chapter 26, 19 Dutch schools, about 25 minutes",
+   "num": "4",
+   "notes": "Block 4 of 4 (lecture). One class of 50 pupils cannot say how friendship works in schools. A study that wants to say something about a population needs many groups observed with the same instrument, with ties inside groups and none between them. Everything then turns on one question: do all groups follow the same rules? Two procedures answer it under different assumptions, and the choice decides how far the standard errors can be trusted. The data are the 19 Dutch schools of the Siena project (baerveldt19). About 25 minutes: 8 slides at about 3 minutes.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "table",
+   "title": "Joint model or meta-analysis",
+   "rows": [
+    [
+     "",
+     "Joint model: groups(school)",
+     "Meta-analysis: nwsaom meta"
+    ],
+    [
+     "Effects",
+     "shared by all groups",
+     "each group fitted alone, then combined"
+    ],
+    [
+     "Rates",
+     "one per period and group",
+     "one per period and group"
+    ],
+    [
+     "Needs",
+     "works with small groups and behaviour",
+     "every group must converge"
+    ],
+    [
+     "Heterogeneity",
+     "not estimated",
+     "between-group sd and test Q"
+    ]
+   ],
+   "colW": [
+    2.5,
+    4.7,
+    4.7
+   ],
+   "size": 18,
+   "body": [
+    "When groups differ, the joint standard errors are too small."
+   ],
+   "notes": "Chapter 26, Section 26.6 (pool the groups or not). The joint model, groups(varname), assumes that the groups follow the same rules at different speeds: all effect parameters are shared, every period of every group has its own rate, and the constants that an effect uses as a reference point, such as the average similarity, are computed within each group, as RSiena does. The reason is information: classes of 15 pupils hold too few ties to be estimated one by one, but together they can be. The price is the assumption: because every group contributes to one set of coefficients the standard errors are small and describe the uncertainty of one common process; the joint model does not estimate how much the groups differ. The alternative, nwsaom meta, is the counterpart of RSiena's siena08: each group is fitted on its own with the same effects in the same order, and the stored estimates are combined in a random-effects model, a population mean for each effect, a standard deviation between groups and a heterogeneity test, by iteratively reweighted least squares (Snijders and Baerveldt 2003), by maximum likelihood and by Fisher's combination of the groups' one-sided p-values. It makes no assumption that the groups share their effects, but each group must be large enough to converge on its own, and a between-group standard deviation estimated from a few groups is a rough guide only. The two disagree in the way that matters most: when the heterogeneity is significant, the joint standard errors, which assumed equal effects, are too optimistic. About 3 minutes.\n\nOn the earlier slide: Joint model: groups(school): Same rules at different speeds. All effects are shared, every period of every group has its own rate. Works with small groups and a behavior. Small standard errors, because it does not estimate how much the groups differ. | Meta-analysis: nwsaom meta: Each group fitted alone, the estimates combined: a mean, a between-group sd and a heterogeneity test Q. No assumption that groups share their effects, but every group must converge on its own. | When the heterogeneity is significant, the joint standard errors, which assumed equal effects, are too optimistic: the variation between groups is part of the uncertainty about the average effect.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "out",
+   "title": "19 schools stacked into one network",
+   "code": [
+    ". nwwebuse baerveldt19, nwclear",
+    ". clear",
+    ". nwstack school*_w1, name(w1) group(school)",
+    ". nwstack school*_w2, name(w2)",
+    ". nwstack school*_ethn, name(ethn)",
+    ". bysort school: generate pupil = _n",
+    ". merge 1:1 school pupil using \"$nwwebpath/baerveldt19_pupils.dta\", ///",
+    ">         nogenerate",
+    ". nwtomata ethn, mat(E)",
+    ". mata: st_matrix(\"Eth\", E)",
+    ". nwsaom describe, waves(w1 w2)"
+   ],
+   "body": [
+    "990 pupils in schools of 31 to 91, one block-diagonal network per wave.",
+    "The Jaccard index is 0.288, below 0.3, so check convergence with care."
+   ],
+   "notes": "Chapter 26, Section 26.6, data note and listing. The pupils of the intermediate track (MAVO) of 19 Dutch urban secondary schools, surveyed in the third year (1994/95) and a year later in the Dutch Social Behavior study (Baerveldt and colleagues), as distributed by the Siena project; terms of use in Appendix D of the book. A group is the whole MAVO year of one school; schools have 31 to 91 pupils, 990 in all. The tie combines who helps you when you are depressed and whom you help, up to 12 names each: a strong tie of emotional support, which is why the networks are sparse (Snijders and Baerveldt call it friendship for convenience, and so does the book). baerveldt19 holds 57 networks, three per school k (school k _w1, _w2 and the ethnicity matrix _ethn), each with its own set of actors. The joint model needs them in one piece: nwstack puts a list of networks side by side in one network with a block-diagonal adjacency matrix and group() creates the variable that says to which block a pupil belongs. We start from an empty data set because nwstack creates one observation for each pupil; the attributes (gender, delinquency, nact) are merged by school and the pupil's number in the school; the dyadic covariate of the model must be a Stata matrix, so the ethnicity network is copied into one through a Mata matrix. Source: Chapter 26 listing. nwsaom describe reports 1,624 and 2,168 ties and a Jaccard index of 0.288, just below the rule of thumb 0.3: many ties change, which gives the model much to explain but little stability to build on, so convergence needs attention (the reason every fit below is run twice). About 3 minutes.\n\nEthnicity must become a Stata matrix for the joint model.\n\nOn the earlier slide: One block-diagonal network per wave, no ties between schools. Ethnicity must become a Stata matrix for the joint model; the Jaccard index below 0.3 calls for careful convergence checks.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "out",
+   "title": "The joint model",
+   "code": [
+    ". quietly nwsaom, waves(w1 w2) groups(school) outdegree reciprocity ///",
+    ">         transtrip seed(1)",
+    ". nwsaom refit, seed(2)",
+    " ",
+    "        SAOM | Coefficient  Std. err.      z    P>|z|",
+    "-------------+---------------------------------------",
+    "   outdegree |  -2.406625   .0293444   -82.01   0.000",
+    " reciprocity |   2.129775   .0582958    36.53   0.000",
+    "   transtrip |   .5098972   .0276183    18.46   0.000",
+    "Overall maximum convergence ratio: 0.060 (criterion: below 0.25; met)"
+   ],
+   "body": [
+    "The estimation converges. The 19 school rates range from 2.3 to 12.0.",
+    "The standard errors are small because every school contributes to one set of coefficients."
+   ],
+   "notes": "Chapter 26, Section 26.6. The joint model with the three effects of the earlier examples. Every fit is run twice, the second time with nwsaom refit, a new seed and the estimates of the first as starting values; with seed 1 alone, five of the 19 schools missed the 0.1 criterion for at least one effect in the separate fits. Source: Chapter 26 listing, reproduced in a run in Stata: outdegree -2.407 (se .029), reciprocity 2.130 (.058), transtrip .510 (.028); overall maximum convergence ratio 0.060 (met), largest t-ratio 0.019. There are 38 rate parameters, one per school and period: the rates run from 2.3 to 12.0 (output trimmed: only the first rate table is on the book page, the rest are in the listing), the schools differ in speed by a factor of about five, which the joint model allows. The standard errors are small because every school contributes to one set of coefficients. They describe the uncertainty of one common process, and the next slides test whether that process is common. Timing on the laptop of the deck: the joint fit and its refit take about 50 seconds. About 3 minutes.\n\nOn the earlier slide: Small standard errors: every school contributes to one set of coefficients. They describe one common process; whether it is common is what the meta-analysis tests.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "out",
+   "title": "Fit each school on its own",
+   "code": [
+    ". matrix C = J(19, 3, .)",
+    ". local fits \"\"",
+    ". forvalues s = 1/19 {",
+    ".     quietly nwsaom, waves(school`s'_w1 school`s'_w2) outdegree ///",
+    ">         reciprocity ///",
+    ">         transtrip seed(1)",
+    ".     quietly nwsaom refit, seed(2)",
+    ".     estimates store school`s'",
+    ".     matrix b = e(b)",
+    ".     matrix C[`s', 1] = b[1, 1], b[1, 2], b[1, 3]",
+    ".     local fits `fits' school`s'",
+    ". }"
+   ],
+   "body": [
+    "Each fit is run twice and stored.",
+    "With seed 1 alone, five schools missed the 0.1 criterion, and an unconverged fit would look like a school difference."
+   ],
+   "notes": "Chapter 26, Section 26.6. The loop fits each of the 19 schools on its own with the same three effects in the same order, restarts each fit with a new seed, stores it with estimates store, and collects the coefficients in matrix C; fits holds the list of stored names for nwsaom meta. Each fit must have converged before it enters the meta-analysis: a fit that did not converge adds an error that the heterogeneity statistic counts as a difference between schools. Source: Chapter 26 listing, reproduced in a run in Stata; the 19 separate fits take about 5.5 minutes (326 seconds on the laptop of the deck, timer in the log) against about 50 seconds for the joint model and its refit, a practical reason as well to start with the joint model. For a class: start this loop at the beginning of the break, and use the printed matrix of the book when it is not finished. Pitfall: the local fits grows with each school, and a typo in the estimates store name breaks nwsaom meta later. About 3 minutes.\n\nOn the earlier slide: Run twice: With seed 1 alone, five of the 19 schools missed the 0.1 criterion for at least one effect. | Converged first: A fit that did not converge adds an error that the heterogeneity statistic counts as a difference between schools.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "pic",
+   "title": "Reciprocity in the 19 schools",
+   "pic": "tools/slide_template/img/courseB_week10_saom_advanced/s27_1.png",
+   "ratio": 1.7640573318632855,
+   "body": [
+    "Reciprocity ranges from 1.46 to 3.05; the line is the joint estimate 2.13.",
+    "transtrip ranges from 0.34 to 1.41 and outdegree from −3.36 to −1.97."
+   ],
+   "code": null,
+   "alt": "Reciprocity in the 19 schools",
+   "wide": true,
+   "notes": "Chapter 26, Section 26.6. Figure made for these slides from a run in Stata: the reciprocity coefficient of each of the 19 school fits (the restarted separate fits; the matrix of the point estimates is printed in the book) with 95 percent intervals from the standard errors (taken from the printed matrix of the standard errors of the same run, three decimals), schools ordered by the estimate and labelled with the school number, and a vertical line at the joint estimate 2.13. The single-school estimates differ in all three effects: reciprocity from 1.46 to 3.05, transitivity from 0.34 to 1.41, outdegree from -3.36 to -1.97. How much of this is noise and how much a real difference between schools is what the meta-analysis answers. Several intervals are wide: schools of 31 to 45 pupils carry little information. Ask the class: which schools would a joint model weigh most? (The large ones, because their rates and ties give more information.) About 3 minutes.\n\nSeparate fits, 95% intervals. On the earlier slide: Separate fits, 95% interval; the vertical line is the joint estimate 2.13.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "out",
+   "title": "nwsaom meta",
+   "code": [
+    ". nwsaom meta `fits'",
+    " ",
+    "      Effect |  N      Mean Std. err.        t   P>|t|      SD       Q     P>Q",
+    "-------------+----------------------------------------------------------------",
+    "   outdegree | 19   -2.4144    0.0653   -36.99   0.000  0.2845   53.42   0.000",
+    " reciprocity | 19    2.0902    0.0897    23.31   0.000  0.3909   33.82   0.013",
+    "   transtrip | 19    0.5790    0.0465    12.46   0.000  0.2025   36.15   0.007"
+   ],
+   "body": [
+    "Equal effects are rejected for all three (18 degrees of freedom).",
+    "The between-school sd (0.39 for reciprocity against a mean of 2.09) is only a rough guide with 19 schools."
+   ],
+   "notes": "Chapter 26, Section 26.6. nwsaom meta fits1 ... fits19 combines the stored fits. Source: Chapter 26 listing; the IWLS table is shown (the output of the book is trimmed after it: the maximum likelihood combination and Fisher's combination follow). N is the number of fits; Mean is the population mean of the effect; SD the standard deviation between schools; Q the heterogeneity statistic with 18 degrees of freedom and P>Q its p-value. Q is significant for all three effects: outdegree 53.4 (p < .001), reciprocity 33.8 (p = .013), transtrip 36.2 (p = .007). The between-school standard deviations are small next to the means (for reciprocity 0.39 against 2.09), the conclusions about direction are the same in both procedures and the means are close (reciprocity 2.09 against 2.13 in the joint model). Only transtrip moves, from 0.51 to 0.58, because a few schools with strong tendencies (the second, third, ninth and tenth in the list, with 1.04 to 1.41) are weighted differently in the two procedures. The maximum likelihood combination estimates smaller between-school sds (0.19, 0.23 and 0.09). Read Q as a warning, not as a measurement. Fits with a standard error of 10 or more are excluded; tests of the means use a t distribution with N-1 d.f. About 3 minutes.\n\nOn the earlier slide: Q is significant for all three: Equal effects are rejected: outdegree p < .001, reciprocity p = .013, transtrip p = .007 (18 degrees of freedom). | Small against the means: Between-school sd 0.39 for reciprocity against a mean of 2.09; direction and size agree with the joint model. | A warning, not a measurement: Q says the groups are not alike; with 19 schools the between-school sd is a rough guide.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "table",
+   "title": "Standard errors of the mean effect",
+   "rows": [
+    [
+     "",
+     "outdegree",
+     "reciprocity",
+     "transtrip"
+    ],
+    [
+     "Joint model, groups(school)",
+     ".029",
+     ".058",
+     ".028"
+    ],
+    [
+     "Meta-analysis (IWLS)",
+     ".065",
+     ".090",
+     ".046"
+    ],
+    [
+     "Ratio meta to joint",
+     "2.2",
+     "1.6",
+     "1.6"
+    ]
+   ],
+   "colW": [
+    5.1,
+    2.3,
+    2.3,
+    2.2
+   ],
+   "size": 18,
+   "body": [
+    "The means agree (2.13 and 2.09), so the joint model is not wrong. With significant heterogeneity its standard errors are too optimistic."
+   ],
+   "notes": "Chapter 26, Section 26.6. The comparison of the standard errors: the joint model (from e(V) of the stored joint fit) against the iteratively reweighted meta-analysis (the iwls_se column of r(meta), taken with nwsaom meta, notable). Source: Chapter 26 listing: joint .029, .058, .028 and meta .065, .090, .046 for outdegree, reciprocity and transtrip. Ratios: 2.2 for outdegree and 1.6 for reciprocity and transtrip (computed from the unrounded numbers, as the book does). Where the test rejects equal effects, the joint standard errors are too optimistic as a statement about schools in general: the variation between groups is part of the uncertainty about the average effect, and the joint model leaves it out. The differences are modest: the means are close and the conclusions about direction are the same. The learnt box of the chapter: the joint standard errors are about half of the meta-analytic ones for outdegree and between half and two thirds for reciprocity and transtrip. Also say the converse: a non-significant heterogeneity test is weaker evidence for equal rules than it looks, because with few groups the test has little power. About 3 minutes.\n\nA non-significant Q would not show equal rules either: with few groups the test has little power.\n\nOn the earlier slide: It says The joint standard errors describe one common process; with significant heterogeneity they are too optimistic as a statement about schools in general. The meta-analytic standard error includes the variation between schools. | It does not say That the joint model is wrong: the means agree (reciprocity 2.13 against 2.09) and the direction is the same. A non-significant Q would not show equal rules either: with few groups the test has little power.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "text",
+   "title": "When Q is significant",
+   "body": [
+    "Fit the joint model first and then the meta-analysis on the same effects. If Q is significant, report both means and standard errors.",
+    "To let an effect depend on the group, add egox() for the main effect and interact() for the product.",
+    "For two networks on the same actors, use multinet (next slide)."
+   ],
+   "size": 22,
+   "notes": "Chapter 26, Section 26.6, last paragraphs, and the last pages of the chapter. We fit the joint model first because it is the only one that can work with small groups and a co-evolving behavior in all of them; we then run the meta-analysis on the same effects as a check on its assumption. If the heterogeneity is significant, do not report the joint standard error as it stands: interact the effect with a group indicator or with a characteristic of the group that could explain the difference, such as size or school (egox() adds the main effect of the indicator and interact() multiplies it with the effect), so that the model estimates how much the rules differ instead of assuming that they do not, and report the meta-analytic mean with its standard error next to the joint one. Two more tools of the chapter, shown in the left card because there is no time to run them: nwsaom multinet models two networks on the same actors that evolve together, with cross-network effects such as crprod; the second network has to be a relation measured in its own right, since when one network is almost a subset of the other the cross effects record the overlap; the Glasgow data have no second relation, so the syntax in the book is not run (do not attempt to run it in class). The joint co-evolution model of friendship and delinquency in the 19 schools (14 network effects, 5 behavior effects, 19 network rates, 19 behavior rates) does not reach the convergence criterion at first (overall ratio 0.261) and meets both criteria (0.190, largest t 0.044) after nwsaom refit, k3(3000): a few minutes, not run in class. Its joint estimates, too, describe an average school and should be read with the meta-analysis in mind. Postestimation after groups(): estat gof, simulate, importance, timetest and score work per group with group(#) when there is one behavior or none; estat mems is refused; with several behaviors every estat is refused. About 4 minutes.\n\nOn the earlier slide: Fit, check, report: Joint model first, then the meta-analysis on the same effects. If Q is significant, report the meta-analytic mean with its standard error next to the joint one. | Let the rules differ: Interact the effect with a group indicator or a characteristic of the group (size, school): egox() adds the main effect, interact() multiplies it with the effect. | Two networks: multinet: Two networks on the same actors that evolve together, with cross-network effects such as crprod. The second network must be a relation measured in its own right. | Syntax as in Chapter 26; the Glasgow data have no second relation, so it is not run.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "out",
+   "title": "Two networks: multinet",
+   "code": [
+    "nwsaom multinet, net1(f1 f2 f3) ///",
+    "    net2(a1 a2 a3) behavior(b1 b2 b3) ///",
+    "    eff1(outdegree reciprocity transtrip) ///",
+    "    eff2(outdegree reciprocity) ///",
+    "    cross1(crprod) ///",
+    "    beheff1(linear quadratic avalt)"
+   ],
+   "body": [
+    "The syntax is from Chapter 26. The Glasgow data have no second relation, so it is not run here."
+   ],
+   "notes": "Goes with the previous slide; see the notes there.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "table",
+   "title": "Summary of the lecture",
+   "rows": [
+    [
+     "Topic",
+     "What to do"
+    ],
+    [
+     "Adequacy",
+     "the score test picks the next effect; a time test that does not reject says little"
+    ],
+    [
+     "Implications",
+     "simulation and importance show what the model implies, not whether it fits"
+    ],
+    [
+     "Estimators",
+     "read each convergence diagnostic first; ESS in the hundreds for Bayes"
+    ],
+    [
+     "Groups",
+     "joint model first, meta-analysis as check; report both if Q is significant"
+    ]
+   ],
+   "colW": [
+    2.5,
+    9.4
+   ],
+   "size": 16,
+   "body": [
+    "Avoid freeing all flagged effects at once, short Bayesian runs, cross-network effects for nested networks and joint errors without a heterogeneity check."
+   ],
+   "notes": "The learnt box of Chapter 26 and its key takeaways, in four cards. Block 1: goodness of fit says where a model fails, the score test says which candidate effect to try next and needs only the restricted model; the time test asks whether the coefficients are the same in every period, and with few periods and few actors failing to reject shows little. Importance shows how much each effect contributes. Block 2: simulation shows what a model implies, by removing one effect at a time; both simulation and importance inherit any error in the model; neither is a test of adequacy. Block 3: the Method of Moments, maximum likelihood and Bayesian estimation can be compared on the same model; the likelihood-based estimators tend to give smaller standard errors; each has its own convergence diagnostic, to be read before the table. Block 4: the joint model assumes common rules, the meta-analysis lets the groups differ; fit the joint model first, check it with the meta-analysis, and when the heterogeneity is significant interact the effect with a group indicator. Mistakes box of the chapter (all four are on the slides): freeing every flagged effect in one step; reading a short Bayesian run to the last digit; interpreting the cross-network coefficient of multinet when one network nearly contains the other; reporting joint standard errors without a heterogeneity check. About 3 minutes.\n\nOn the earlier slide: Adequacy: The score test says which effect to try next, from the restricted model alone. The time test with few periods and actors shows little when it fails to reject. | Implications: Simulation and the importance table show what a model implies and which effects matter. Neither tests adequacy; both inherit the model's errors. | Estimators: Compare the three on one model; read each one's convergence diagnostic before the table. ESS in the hundreds before trusting a Bayesian interval. | Groups: Joint model first, meta-analysis as the check. A significant Q: interact the effect with the group, report both standard errors. | Four mistakes to avoid: freeing every flagged effect at once; reading a short Bayesian run to the last digit; a cross-network effect for nearly nested networks; joint standard errors without a heterogeneity check.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "section",
+   "title": "Break",
+   "sub": "10 minutes",
+   "notes": "Ten minutes. Before the break tell the class which runs to start now so that they finish while they rest: the Bayesian run of Ex. 2 (about 110 seconds on the laptop of these slides, per seed) and, for the instructor, the loop of the 19 separate fits. After the break the students work at the computer. Ask them to start Stata, to run nwwebuse glasgow, nwclear and to keep one do-file open for the whole lab, because the run-along slides build on each other. The do-file of the chapter (nwcommands.org/book/dofiles) contains every command of the lecture in order.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "section",
+   "title": "Lab: checks, estimators and groups",
+   "sub": "Chapter 26, exercises 1 to 4, about 60 minutes",
+   "num": "5",
+   "notes": "Block 5 (lab). Plan: 10 minutes of run-along (two slides), 20 minutes for Ex. 3 and Ex. 1 with a debrief, 20 minutes for Ex. 2 and Ex. 4 with a debrief, 10 minutes of slack. Ex. 2 runs two Bayesian fits of about 110 seconds each: students start them first and write the answer to Ex. 4 while they run. Walk around and look for four things: a missing nwclear (the networks of an earlier session are still in memory), the wrong order of the zeros in theta0() (Ex. 3 does not need theta0(), see the hint), a restricted fit that has not converged before estat score, and a Bayesian run started without the restarted fit before it (nwsaom bayes needs the preceding nwsaom fit). Exercises checked against the exercises block of Chapter 26, counted in order: Ex. 1 basic, Ex. 2 and 3 applied, Ex. 4 and 5 open. Ex. 5 (the reviewer's question on a meta-analysis of 12 classes) is not set; use it as homework or as a written exercise.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "out",
+   "title": "Restart, time test, importance",
+   "code": [
+    ". nwwebuse glasgow, nwclear",
+    ". quietly nwsaom, waves(glasgow1 glasgow2 glasgow3) outdegree ///",
+    ">         reciprocity ///",
+    ">         transtrip seed(12345)",
+    ". quietly nwsaom refit, seed(12346)",
+    ". estat timetest, fixrates",
+    ". estat importance"
+   ],
+   "body": [
+    "Predict first: will the joint p-value of the time test be below .05?"
+   ],
+   "notes": "Students type these commands into a do-file. All are printed in Chapter 26; the checkpoints are the chapter's numbers (the two quiet fits take about 1 second, timing from a run in Stata). The seeds are those of the book, so the numbers repeat: seed(12345) for the first fit, seed(12346) for the restart. Predict first: ask for the joint p-value of the time test before pressing return. Common problems: a different data set in memory (nwclear), and estat timetest called after the wrong fit; it needs three waves, so it is the waves() fit, not the two-wave fit of the simulation. Students who finish early run the restricted fit of Ex. 3.\n\nOn the earlier slide: Predict first. What will the joint p-value of the time test be: below .05 or above? | With 50 pupils and two periods the test cannot detect a deviation of a quarter of the pooled coefficient.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "table",
+   "title": "Checkpoints for the first run",
+   "rows": [
+    [
+     "Checkpoint",
+     "Value"
+    ],
+    [
+     "time test, joint chi2 (3 df)",
+     "4.267"
+    ],
+    [
+     "time test, joint p",
+     "0.2340"
+    ],
+    [
+     "reciprocity deviation, period 2",
+     "0.7056"
+    ],
+    [
+     "relative importance p1: outdegree",
+     "0.4434"
+    ],
+    [
+     "certainty R_H, p1 and p2",
+     "0.2683, 0.3487"
+    ]
+   ],
+   "colW": [
+    7.0,
+    4.9
+   ],
+   "size": 18,
+   "body": [
+    "With 50 pupils and two periods the test cannot detect a deviation of a quarter of the pooled coefficient."
+   ],
+   "notes": "Goes with the previous slide; see the notes there.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "out",
+   "title": "Stack the schools",
+   "code": [
+    ". nwwebuse baerveldt19, nwclear",
+    ". clear",
+    ". nwstack school*_w1, name(w1) group(school)",
+    ". nwstack school*_w2, name(w2)",
+    ". nwstack school*_ethn, name(ethn)",
+    ". bysort school: generate pupil = _n",
+    ". merge 1:1 school pupil using \"$nwwebpath/baerveldt19_pupils.dta\", ///",
+    ">         nogenerate",
+    ". nwtomata ethn, mat(E)",
+    ". mata: st_matrix(\"Eth\", E)"
+   ],
+   "body": [
+    "Start from an empty data set: nwstack creates one observation per pupil, and the merge comes before the joint model."
+   ],
+   "notes": "The second run-along: the stacked data and the joint model, as on the lecture slides. Students type the nine lines of the stacking slide, then nwsaom describe, the joint model and its restart. Checkpoints: the Jaccard index 0.288 in the nwsaom describe output, then outdegree -2.4066, reciprocity 2.1298, transtrip .5099 and an overall maximum convergence ratio of 0.060 after the restart (Chapter 26 listing; the first three checkpoints are printed to six digits in a run in Stata only). The 19 separate fits and the meta-analysis take minutes: the instructor runs the loop at the start of the break and shows the output of nwsaom meta, or shows the printed matrix of the book. Common problems: not starting from an empty data set before nwstack (the command creates one observation per pupil, so clear first), a missing merge (variables gender, delinq1, delinq2, nact are not in the stacked data until the merge), and forgetting the Mata copy of the ethnicity matrix.\n\nOn the earlier slide: Start from an empty data set: nwstack creates one observation for each pupil, and the merge comes before the joint model. The 19 separate fits and nwsaom meta take minutes: the instructor starts them at the beginning of the break.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "out",
+   "title": "Fit the joint model",
+   "code": [
+    ". nwsaom describe, waves(w1 w2)",
+    ". quietly nwsaom, waves(w1 w2) groups(school) outdegree reciprocity ///",
+    ">         transtrip seed(1)",
+    ". nwsaom refit, seed(2)",
+    ". estimates store joint"
+   ],
+   "body": [
+    "The 19 separate fits and nwsaom meta take minutes, so the instructor starts them at the break."
+   ],
+   "notes": "Goes with the previous slide; see the notes there.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "table",
+   "title": "Checkpoints for the joint model",
+   "rows": [
+    [
+     "Checkpoint",
+     "Value"
+    ],
+    [
+     "Jaccard, period 1->2",
+     "0.288"
+    ],
+    [
+     "outdegree",
+     "−2.4066"
+    ],
+    [
+     "reciprocity",
+     "2.1298"
+    ],
+    [
+     "transtrip",
+     ".5099"
+    ],
+    [
+     "overall ratio after refit",
+     "0.060"
+    ]
+   ],
+   "colW": [
+    7.0,
+    4.9
+   ],
+   "size": 18,
+   "notes": "Goes with the previous slide; see the notes there.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 26, no. 3",
+   "task": "The score test flagged outdegree activity most clearly (p = .0006). Free outactivity and keep the other two candidates at 0: nwsaom, waves(glasgow1 glasgow2 glasgow3) outdegree reciprocity transtrip indegpopularity outactivity cycle3 fix(indegpopularity cycle3) seed(1). Report its coefficient and p-value, then run estat score and estat gof, nsim(100) seed(1). Is indegree popularity still significant at 5%, and has the geodesic distribution improved on Chapter 25's model (Mahalanobis 28.1, p = 0.000)?                                                                                               ",
+   "hint": "Effects held at 0 need no theta0(). A fixed effect is not estimated, and its t-ratio is the deviation the score test measures, so judge convergence by the overall ratio and the freed effects.",
+   "notes": "Checked against the exercises block of Chapter 26 (counted in order: Ex. 1 basic, Ex. 2 and 3 applied, Ex. 4 and 5 open; Ex. 1 expresses the gap between two estimators in standard errors, Ex. 3 frees outdegree activity). Students start with Ex. 3, which is a fit of two seconds; Ex. 1 is a hand calculation of two minutes that students can do while Ex. 3's fit runs. The restricted fit of Ex. 3 does not need theta0(); a student who copies the theta0() line of the lecture slide gets wrong starting values for the new model, since outactivity is now free: leave it out. Answers: see the next slide.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 26, no. 1",
+   "task": "In the table of three estimators the Method-of-Moments estimate of reciprocity is 2.477 and the maximum likelihood estimate 2.258, with a standard error of 0.181. Express the difference in standard errors of the maximum likelihood estimate. Then write the one or two sentences you would put in a paper: which estimate you report, and what you say about the other.",
+   "hint": "Divide the difference by 0.181. The paragraph on whether the three estimators agree says which estimate to report when they differ by more than a standard error, and on what condition.",
+   "notes": "Goes with the previous slide; see the notes there.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "table",
+   "title": "Answers to exercises 3 and 1",
+   "rows": [
+    [
+     "Exercise 3",
+     "Chapter 25 model",
+     "outactivity freed"
+    ],
+    [
+     "coefficient of outactivity",
+     "not in model",
+     "−.170, p < .001"
+    ],
+    [
+     "indegree popularity, score test",
+     "p = .0105",
+     "p = .075"
+    ],
+    [
+     "geodesic Mahalanobis distance",
+     "28.1, p = .000",
+     "15.1, p = .010"
+    ],
+    [
+     "overall convergence ratio",
+     "",
+     "0.132 (met)"
+    ]
+   ],
+   "colW": [
+    4.7,
+    3.6,
+    3.6
+   ],
+   "size": 18,
+   "body": [
+    "The fit improves but is still rejected. Exercise 1: (2.477 − 2.258) / 0.181 = 1.21 standard errors. Report ml (converged, 0.099) and say MoM is higher."
+   ],
+   "notes": "Debrief. Ex. 3, a run in Stata: the freed outactivity coefficient is -0.1696 (standard error .0454, z -3.73, p < .001); the overall maximum convergence ratio is 0.132 (criterion below 0.25, met) and the t-ratio criterion is met. estat score for the two remaining candidates: indegpopularity chi2 3.175, p = .0748 (no longer significant at 5 percent), cycle3 chi2 0.087, p = .7675, joint chi2 3.587 on 2 df, p = .1664. estat gof, nsim(100) seed(1): outdegree Mahalanobis 2.168 (p .930, ok), indegree 5.673 (p .690, ok), geodesic 15.091 (p .010, rejected). The same gof on the three-effect model of Week 9 (restarted fit, same run): outdegree 9.922, indegree 8.373, geodesic 28.119 (p .000, rejected). So adding one effect halves the Mahalanobis distance of the geodesic distances and the model still fails the test; the chapter's next step would be to test again and perhaps add more, or accept that three or four effects do not reproduce the geodesic distribution. Ex. 1: (2.477 - 2.258)/0.181 = 1.21 standard errors. A good paragraph: report the maximum likelihood estimate (2.26) because its run converged (maximum score t-ratio 0.099) and the likelihood-based estimates (maximum likelihood and Bayes) agree; state that the Method-of-Moments estimate is higher, by about 1.2 standard errors, and that the substantive conclusion, strong reciprocity, does not change. Do not interpret the gap substantively.\n\nOn the earlier slide: Ex. 3: improved, not adequate: The geodesic distance halves but is still rejected (p = .010). Test again, add the next effect, run estat gof. | Ex. 1: 1.21 standard errors: (2.477 − 2.258) / 0.181. Report the maximum likelihood estimate if its run converged (it did, 0.099); say the moment estimate is higher, by 1.2 se.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 26, no. 2",
+   "task": "Rerun the Bayesian estimation twice, with seed(2) and seed(3) in place of seed(1), each time after the same restarted three-effect fit. Put the posterior means, posterior standard deviations and ESS of the three effects next to those of the chapter's run. Which of these changes more from run to run, measured against the posterior standard deviation? What would you change in the call to make the less stable ones more reliable?                                                                                               ",
+   "hint": "Each run: the quiet fit with seed(12345), the quiet nwsaom refit, seed(12346), then nwsaom bayes, nmain(250) seed(2); one run takes a few minutes. Divide the difference between two posterior means by the posterior standard deviation. The paragraph after the table of draws names the option to increase.",
+   "notes": "Ex. 2 is a computer exercise (two Bayesian runs, one to two minutes each: start them first); Ex. 4 is open and is written while the runs are going. Checked against the exercises block of Chapter 26 (Ex. 2 and 3 applied, Ex. 4 open). Each Bayesian run needs the same preceding restarted fit, so the do-file for the class is: nwwebuse glasgow, nwclear; then for each seed the three commands of the hint. After the first run the frame nwsaom_bayes_draws is replaced by the next call (drop it or let it be overwritten, which the run of d_groups did without problems), so save the table of the first run before starting the second. Answers: see the next slide.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 26, no. 4",
+   "task": "A research team has two waves of friendship data on 40 school classes of 20 to 30 pupils each. Say whether you would fit a joint model with groups(), a meta-analysis with nwsaom meta, or both, and in which order. List two things you would check before reporting a single pooled coefficient for reciprocity.",
+   "hint": "The section on pooling gives the condition each procedure needs: the meta-analysis needs every class to converge on its own, the joint model assumes the classes share their effects. Ask which output would show that a class cannot be estimated alone, and which that classes do not share one reciprocity effect.",
+   "notes": "Goes with the previous slide; see the notes there.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "table",
+   "title": "Answer to exercise 2",
+   "rows": [
+    [
+     "Seeds 1, 2, 3",
+     "outdegree",
+     "reciprocity",
+     "transtrip"
+    ],
+    [
+     "posterior mean",
+     "−2.657, −2.653, −2.641",
+     "2.256, 2.230, 2.223",
+     ".696, .706, .697"
+    ],
+    [
+     "posterior sd",
+     ".111, .102, .101",
+     ".169, .187, .175",
+     ".063, .062, .065"
+    ],
+    [
+     "ESS",
+     "137, 93, 129",
+     "151, 38, 127",
+     "141, 91, 93"
+    ]
+   ],
+   "colW": [
+    2.6,
+    3.4,
+    3.1,
+    2.8
+   ],
+   "size": 17,
+   "body": [
+    "The ESS moves most (38 to 151 for reciprocity); the means differ by 0.14 to 0.19 posterior sd. Increase nmain() until every ESS is in the hundreds."
+   ],
+   "notes": "Debrief. Ex. 2, a run in Stata (each run 104 to 107 seconds). Posterior means, sd and ESS (outdegree, reciprocity, transtrip): seed 1: -2.6567 (.1106, 137), 2.2560 (.1687, 151), .6963 (.0634, 141); seed 2: -2.6525 (.1016, 93), 2.2299 (.1874, 38), .7060 (.0622, 91); seed 3: -2.6411 (.1011, 129), 2.2231 (.1750, 127), .6971 (.0645, 93). The posterior means differ by 0.016, 0.033 and 0.010 between the extreme runs, 0.14, 0.19 and 0.15 posterior standard deviations: stable to the first decimal. The posterior sds differ by up to 11 percent (reciprocity .169 to .187). The ESS is the least stable: reciprocity 151, 38 and 127 (a factor of four), outdegree 93 to 137, transtrip 91 to 141; and the lower end of the reciprocity credible interval is 1.94, 1.78 and 1.89 across the runs (about one posterior sd), which is why the chapter says the ends of an interval need ESS in the hundreds. The change to make: increase nmain() (and nrunmh() if mixing is slow) until every ESS is in the hundreds. Ex. 4 (open): a good answer fits the joint model first, because classes of 20 to 30 pupils may be too small to converge one by one; runs nwsaom meta as a check on the assumption that the classes share their effects, if every class converges alone; and reports the meta-analytic mean with its standard error next to the joint coefficient when the heterogeneity is significant. Two checks before reporting one pooled reciprocity coefficient: (1) every class's own fit converged (t-ratios below 0.1, overall ratio below 0.25; a class that cannot be estimated alone adds noise to the meta-analysis; the Jaccard index of nwsaom describe per class shows where change is too rare to estimate); (2) the heterogeneity test Q and the between-class sd for reciprocity, and the ratio of the meta-analytic to the joint standard error. With 40 classes the test has more power than with 19 or 12 but is still a rough guide.\n\nOn the earlier slide: Ex. 2: the ESS moves most: The means differ by 0.14 to 0.19 posterior sd, the sds by up to 11%, the ESS of reciprocity by a factor of four (38 to 151). Increase nmain() until every ESS is in the hundreds. | Ex. 4: joint first, meta as the check: Check that each class converges alone (and has enough change), and the heterogeneity test Q with the ratio of the meta-analytic to the joint standard error. Report both if Q is significant.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "text",
+   "title": "Answer to exercise 4",
+   "body": [
+    "Fit the joint model first and use the meta-analysis as the check.",
+    "Check that each class converges alone and has enough change.",
+    "Read the heterogeneity test Q and the ratio of the meta-analytic to the joint standard error. Report both if Q is significant."
+   ],
+   "size": 22,
+   "notes": "Goes with the previous slide; see the notes there.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "text",
+   "title": "To read after the session",
+   "body": [
+    "Week 11: Chapters 27 and 28, relational event models and the dynamic network actor model.",
+    "Left over: Chapter 26, exercise 5. Read the section on pooling again before week 12.",
+    "Do-files and teaching material: nwcommands.org/book. Instructors are free to use, adapt and share these slides."
+   ],
+   "size": 22,
+   "notes": "Before next week. Course B, Week 11 is the first of the two event-model weeks, Chapter 27 (relational event models) and Chapter 28 (the dynamic network actor model), which model the sequence of time-stamped events instead of snapshots; the SAOM of the last three weeks is the model for panels, and Week 11 brings the model for event streams. The only exercise of Chapter 26 left over is Ex. 5, an open question: a reviewer writes that a significant heterogeneity test in a meta-analysis of 12 classes means that the joint model should be dropped; the answer is a short paragraph on what the joint model still offers, what the significant test says about its standard errors and what to report instead or next to it (start from the 19 schools, where Q was significant for all three effects). Week 12 is the complete analysis and reporting it (Chapters 29 and 30); the section on pooling the groups is the model for the paragraph on several groups of a write-up. Do-files of the chapters and the teaching material: nwcommands.org/book.",
+   "pkg": "nwsaom"
+  }
+ ]
+}

@@ -1,0 +1,971 @@
+{
+ "title": "One complete analysis: status in the law firm",
+ "slides": [
+  {
+   "type": "title",
+   "title": "Status in the law firm",
+   "sub": "Course C, Day 5, afternoon, option B: a complete analysis",
+   "notes": "Afternoon option that brings the week together: one question about the law firm, carried from theory and stated expectations through measurement, description, QAP regression and ERGMs to a conclusion. Chapter 29 follows one question, status: do the lawyers seek advice from those above them, and what about status carries the pattern? The alternative afternoon is the panel option (Chapters 14 and 25). Everything runs with nwcommands 3.53.1 and nwergm 1.21.1; the book's do-file for Chapter 29 contains every command and can be run in class as it is.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "table",
+   "title": "This afternoon",
+   "rows": [
+    [
+     "Start",
+     "Block",
+     "Minutes"
+    ],
+    [
+     "0:00",
+     "The question, the theory and the expectations",
+     "35"
+    ],
+    [
+     "0:35",
+     "QAP and an ERGM with friendship",
+     "40"
+    ],
+    [
+     "1:15",
+     "Break",
+     "15"
+    ],
+    [
+     "1:30",
+     "Whose choices carry the status effect?",
+     "30"
+    ],
+    [
+     "2:00",
+     "Partnership or seniority, and a sensitivity run",
+     "40"
+    ],
+    [
+     "2:40",
+     "Synthesis",
+     "20"
+    ]
+   ],
+   "colW": [
+    1.6,
+    8.3,
+    2.0
+   ],
+   "notes": "Block 1 is the design of the analysis (no model yet): theory, expectations with what would count against each, data and description. Block 2 repeats the QAP and the ERGM of the week with friendship as a rival; block 3 asks whose choices carry the effect (nodemix); block 4 tells a step from a slope and runs the sensitivity check fixed in advance, with Exercise 3; block 5 is the synthesis. Earlier description is reused, not rerun. If time is short, show the printed output of the QAP and the ERGM and run only the nodemix and seniority fits.\n\nFurther points for the talk:\n1 The question, the theory and the expectations\n35 min\n2 QAP and an ERGM with friendship\n40 min\n15 min\n3 Whose choices carry the status effect?\n30 min\n4 Partnership or seniority, and a sensitivity run\n40 min\n5 Synthesis\n20 min",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "Results from the morning",
+   "body": [
+    "In the final advice model partners send at 2.28 and are asked at 1.49 times the odds of associates.",
+    "The fit misses the spread of the out-degrees and part of the clustering.",
+    "The question now is whether lawyers seek advice from those above them, and what about status carries the pattern."
+   ],
+   "notes": "One-slide reminder of the morning (Chapter 21, courseC_day5_first_model_am). The odds ratios 2.28 (nodeofactor_status_2) and 1.49 (nodeifactor_status_2) are those of the final advice model printed in Chapter 21. The goodness-of-fit check of that chapter found two lawyers who name 33 and 37 colleagues, more than any simulated network produced: that matters again in block 1 (uneven reporting) and block 4 (the sensitivity run).\n\nFurther points for the talk:\nThe advice model. Reciprocity, closure, homophily and status, estimated together. In the final model partners send at 2.28 and are asked at 1.49 times the odds of associates, net of the other terms.\nIts limits. The fit misses the spread of the out-degrees (two lawyers name 33 and 37 colleagues) and the shared partners. A coefficient is a conditional association, not a mechanism.\nToday. Use these tools for one argument: state what would count against each expectation before fitting anything, then ask whose choices carry an effect.\nThe question: do the lawyers seek advice from those above them, and what about status carries the pattern?",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Before we start",
+   "code": [
+    ". nwwebuse lazega, nwclear",
+    ". which nwergm",
+    ". summarize seniority"
+   ],
+   "body": [
+    "Three networks of 71 lawyers: advice, friendship and co-work.",
+    "Every fit uses seed(12345). The ERGMs take under a minute each."
+   ],
+   "notes": "Two minutes. Seniority is each lawyer's rank by years since joining the firm, from 1 (the most senior) to 71; partnership is a cut through it: partners hold ranks 1 to 36, associates 37 to 71 (shown in block 1). The data are public and used with permission of the original authors (Lazega 2001). Everybody should be able to run nwergm.\n\nFurther points for the talk:\nEvery fit uses seed(12345), so results repeat. The ERGMs take under a minute each; the QAP with 1,000 permutations a little longer.\nNetworks. lazega_adv (advice, 892 arcs, directed), lazega_fr (friendship), lazega_cow (co-work).\nAttributes. office, practice, status (partner or associate), seniority (rank 1 to 71), yrs_frm.\nOpen the do-file. The book's do-file for Chapter 29 holds every command of this afternoon.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Question, theory and expectations",
+   "sub": "35 minutes, Chapter 29",
+   "num": "1",
+   "notes": "The design of the analysis before any model. About 35 minutes. The aim: participants can state an expectation together with the result that would count against it, and can say why the sensitivity run is fixed in advance.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "text",
+   "title": "The question and its theory",
+   "body": [
+    "In a law partnership no partner is formally another's superior, and associates hope to become partners.",
+    "Lazega argues that asking for advice acknowledges competence, so advice goes to colleagues of higher standing.",
+    "His account was developed from these data, so this is a reanalysis rather than a new test."
+   ],
+   "notes": "Chapter 29, section Research question and theory. The theory comes from the study that produced the data (Lazega 2001, Lazega and van Duijn 1997): how is cooperation possible among people who cannot give one another orders? The advice network becomes a status order, competed for by the partners and regulated by a small group of them, Lazega's multi-status oligarchs. Earlier chapters supplied facts (advice stays within offices, is reciprocated and clustered, partners are more central, eleven partners form the innermost core); this chapter follows one question further than any earlier chapter could.\n\nFurther points for the talk:\nA collegial organization. A law partnership: the partners own the firm together, and formally no partner is another's superior. The associates are employees who hope to become partners.\nAdvice carries status. To ask a colleague for advice is to acknowledge his or her competence, so advice tends to go to colleagues of higher standing: a status order among formal equals (Lazega 2001).\nA reanalysis, not a test. The account was developed from these same observations. Agreement shows consistency with the data it came from, not confirmation the way new data would.\nDo the lawyers seek advice from those above them? Facts collected one chapter at a time do not yet make an argument.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "Two readings of a status order",
+   "body": [
+    "In the hierarchical reading associates take their questions to partners. In the collegial reading partners consult one another.",
+    "Advice may follow the title of partner, a step, or seniority, a slope."
+   ],
+   "notes": "Chapter 29. The two readings predict different patterns, and both could hold at once. If advice follows the title, the step should matter; if it follows experience, the slope should. Neither shape proves a mechanism, since seniority is itself a kind of standing, but they separate claims that a single status coefficient runs together. Rivals that the models must hold fixed: niches (office, practice, friendship, co-work: Lazega's sets of colleagues who exchange what their work needs), reciprocity and closure.\n\nFurther points for the talk:\nHierarchy. Advice runs up: associates defer to partners and take their questions to them.\nCollegial order. The exchange that matters takes place among the partners, who consult one another as peers and compete for standing.\nPartnership is a step. One promotion that changes a lawyer's title overnight.\nSeniority is a slope. A rank that grows with every year in the firm.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Four expectations",
+   "rows": [
+    [
+     "Expectation",
+     "Against it"
+    ],
+    [
+     "1  Sought for standing: partners are asked for advice more than associates, net of office, practice, friendship, reciprocity and closure",
+     "no receiver effect of partner status in that model"
+    ],
+    [
+     "2  Up the hierarchy: associates take their requests to partners",
+     "associate-to-partner arcs no more likely than associate-to-associate arcs, once niches, reciprocity and closure are held fixed"
+    ],
+    [
+     "3  Among partners: a partner's arc to another partner is more likely than a partner's arc to an associate",
+     "no difference between the two"
+    ],
+    [
+     "4  A step, not a slope: partners are sought because they are partners, not only because they are senior",
+     "a partner receiver effect that vanishes once each lawyer's seniority rank is in the model"
+    ]
+   ],
+   "colW": [
+    6.4,
+    5.5
+   ],
+   "size": 14,
+   "notes": "Chapter 29: the expectations are stated before anything is run, each with the result that would count against it. The second and third are the hierarchical and the collegial readings, and both could hold at once. A receiver effect of partner status is what deference would produce, and also what competence or the firm's assignment of work would produce: the data show structural traces of mechanisms, not the mechanisms. Ask participants to predict which of the four will fail before the results come.\n\nEach is stated before anything is run, together with the result that would count against it.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "Data and measurement",
+   "body": [
+    "The data cover 71 lawyers in three offices, directed, in one wave. Seniority ranks them from 1 (most senior) to 71.",
+    "Friendship enters the models as a dyadic covariate.",
+    "A sensitivity run without the two most active advice-seekers is fixed in advance."
+   ],
+   "notes": "Chapter 29, section Data and measurement. Network measures depend on the whole structure, so a node or tie never recorded changes the numbers of everyone around it (Kossinets 2006, Borgatti et al. 2006); for this question the risk is less missing lawyers than uneven reporting. Choosing the sensitivity runs after seeing the results is one of the mistakes of the chapter: state them with the expectations. Advice stays directed because every expectation is about direction.\n\nFurther points for the talk:\nBoundary and relation. 71 lawyers in three offices; advice from outside the firm is invisible. Directed, close to a roster, one wave. Outdegrees run from 2 to 37.\nStatus and seniority. Status: partner or associate. Seniority: rank by years in the firm, 1 (most senior) to 71.\nFriendship. Enters the models as a directed dyadic covariate: part of the niches that status is held against.\nSensitivity run, stated with the expectations. Every advice tie is reported by the lawyer who asks, and the fit check of the morning found two lawyers who name 33 and 37 colleagues. If both are partners, a partners ask more result could be a reporting style. The models that answer expectations 2, 3 and 4 are therefore refitted without the two most active advice-seekers.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Advice density by status",
+   "code": [
+    ". nwwebuse lazega, nwclear",
+    ". preserve",
+    ". quietly nwtoedge lazega_adv, egovars(status) ///",
+    ">     altervars(status)",
+    ". drop if _ego == _alter",
+    ". table status_ego status_alter, ///",
+    ">     statistic(mean lazega_adv) nformat(%5.3f)",
+    ". restore"
+   ],
+   "body": [
+    "The commands make one row per ordered pair and average the advice tie by the status of both ends.",
+    "The next slide shows the densities."
+   ],
+   "notes": "Chapter 29, section Description; table as printed (rows are the lawyers who ask). The E-I index of Chapter 6 is symmetric, but the expectations are about direction, hence the density by status of sender and receiver. The raw densities already meet the counter-criterion of the second expectation in one respect. They cannot settle the rest, because partners are also the more active lawyers (next slide). Exercise 1 of Chapter 29 converts the four densities back into numbers of arcs (36 partners, 35 associates, 892 arcs in total).\n\nFurther points for the talk:\nPartners asking partners is the densest block by far: 0.317, more than three times the density among associates (0.096). Partners ask associates (0.171) more often than associates ask partners (0.129): advice does not simply run up the hierarchy.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Density by the status of sender and receiver",
+   "rows": [
+    [
+     "Asks \\ asked",
+     "associate",
+     "partner",
+     "Total"
+    ],
+    [
+     "associate",
+     "0.096",
+     "0.129",
+     "0.113"
+    ],
+    [
+     "partner",
+     "0.171",
+     "0.317",
+     "0.244"
+    ],
+    [
+     "Total",
+     "0.135",
+     "0.223",
+     "0.179"
+    ]
+   ],
+   "colW": [
+    3.6,
+    2.8,
+    2.8,
+    2.7
+   ],
+   "body": [
+    "Partners asking partners is the densest block, .317 against .096 among associates. Partners ask associates more than associates ask partners."
+   ],
+   "notes": "Chapter 29, section Description; table as printed (rows are the lawyers who ask). The E-I index of Chapter 6 is symmetric, but the expectations are about direction, hence the density by status of sender and receiver. The raw densities already meet the counter-criterion of the second expectation in one respect. They cannot settle the rest, because partners are also the more active lawyers (next slide). Exercise 1 of Chapter 29 converts the four densities back into numbers of arcs (36 partners, 35 associates, 892 arcs in total).",
+   "pkg": "nwcommands",
+   "size": 18
+  },
+  {
+   "type": "out",
+   "title": "Activity and seniority by status",
+   "code": [
+    ". quietly nwdegree lazega_adv, generate(adv_out adv_in)",
+    ". tabstat adv_in adv_out seniority, by(status) ///",
+    ">     statistics(mean min max) format(%5.1f)"
+   ],
+   "body": [
+    "Partners name 17.1 advisors on average and associates 7.9, so partners are also asked back more.",
+    "Partnership cuts the seniority ranking, between ranks 36 and 37."
+   ],
+   "notes": "Chapter 29, second listing of the description section (tabstat; means 9.4 and 15.6 received, 7.9 and 17.1 sent, mean seniority rank 54.0 and 18.5; minimum and maximum out-degrees 2 and 26 for associates, 2 and 37 for partners, ranks 37 to 71 and 1 to 36). The variables adv_out and adv_in created here are used again by the sensitivity run in block 4 (list ... if adv_out >= 30).\n\nFurther points for the talk:\nWhy a model is needed. On average a partner names 17.1 advisors and an associate 7.9, so partners are also asked back more: a raw count of advice received mixes being sought with reciprocity. The partners hold ranks 1 to 36 and the associates 37 to 71, so partnership is a cut through the seniority ranking.\nWhether advice follows the cut or the ranking can only be asked in a model that contains both.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Degrees and seniority by status",
+   "rows": [
+    [
+     "Status",
+     "adv_in mean",
+     "adv_out mean",
+     "adv_out max",
+     "seniority range"
+    ],
+    [
+     "associate",
+     "9.4",
+     "7.9",
+     "26",
+     "37 to 71"
+    ],
+    [
+     "partner",
+     "15.6",
+     "17.1",
+     "37",
+     "1 to 36"
+    ],
+    [
+     "Total",
+     "12.6",
+     "12.6",
+     "37",
+     "1 to 71"
+    ]
+   ],
+   "colW": [
+    2.4,
+    2.3,
+    2.3,
+    2.3,
+    2.6
+   ],
+   "size": 17,
+   "body": [
+    "Whether advice follows the cut or the ranking needs a model that contains both."
+   ],
+   "notes": "Chapter 29, second listing of the description section (tabstat; means 9.4 and 15.6 received, 7.9 and 17.1 sent, mean seniority rank 54.0 and 18.5; minimum and maximum out-degrees 2 and 26 for associates, 2 and 37 for partners, ranks 37 to 71 and 1 to 36). The variables adv_out and adv_in created here are used again by the sensitivity run in block 4 (list ... if adv_out >= 30).",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "QAP and ERGM with friendship",
+   "sub": "40 minutes, Chapter 29",
+   "num": "2",
+   "notes": "The two models of the week on the question of status. About 40 minutes.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "out",
+   "title": "QAP regression with partner status",
+   "code": [
+    ". generate byte partner_i = partner",
+    ". generate byte partner_j = partner_i",
+    ". set seed 12345",
+    ". nwqap lazega_adv lazega_fr office practice partner_i partner_j, ///",
+    ">     mode(same same sender receiver) permutations(1000)",
+    "            lazega_adv |      Coef.    P-value",
+    "-----------------------+-------------------------",
+    "             lazega_fr |      2.296     .001",
+    "           same_office |      1.261     .001",
+    "         same_practice |       .848     .001",
+    "      sender_partner_i |      1.241     .001",
+    "    receiver_partner_j |       .803     .001",
+    "                 _cons |     -4.396"
+   ],
+   "body": [
+    "As odds ratios, a partner asks at 3.5 and is asked at 2.2 times the odds of an associate. Friendship has 9.9.",
+    "The model has no term for reciprocity or closure."
+   ],
+   "notes": "Chapter 29, section QAP regression; output as printed (Number of vertices 71, Number of arcs 892, logit). The partner indicator is created twice because nwqap names each predictor after its variable. The odds ratios are arithmetic from the printed coefficients: exp(1.241) = 3.5, exp(0.803) = 2.2, exp(2.296) = 9.9, exp(1.261) = 3.5, exp(0.848) = 2.3. Caveat from Chapter 20: with correlated predictors (friendship overlaps with office, and the two partner indicators are one attribute) these plain QAP p-values do not strictly test each effect net of the others. Whether the status effects persist once reciprocity and closure are in the model needs an ERGM.\n\nFurther points for the talk:\nAs odds ratios. A partner asks at 3.5 and is asked at 2.2 times the odds of an associate; friendship 9.9, shared office 3.5, shared practice 2.3.\nNo term for reciprocity or closure. partners ask more, so are asked back more.\nAll five coefficients reach the smallest p-value that 1,000 permutations allow, 0.001. The status effect is larger on the sending than on the receiving side.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "out",
+   "title": "ERGM with friendship",
+   "code": [
+    ". nwergm lazega_adv, edges mutual nodematch(office practice) ///",
+    ">     nodeofactor(status) nodeifactor(status) gwesp(.5) ///",
+    ">     edgecov(lazega_fr) seed(12345)",
+    "               edges |  -4.936175   .1942816   -25.41   0.000",
+    "              mutual |   .9610379   .1330374     7.22   0.000",
+    "    nodematch_office |    .870444   .0918231     9.48   0.000",
+    "  nodematch_practice |    .587187   .0815955     7.20   0.000",
+    "nodeofactor_status_2 |   .9526282   .0972638     9.79   0.000",
+    "nodeifactor_status_2 |   .4298931   .0992834     4.33   0.000",
+    "   edgecov_lazega_fr |   2.232245   .1092394    20.43   0.000",
+    "            gwesp_.5 |   .5433037    .109251     4.97   0.000",
+    "MCMLE converged after 6 iteration(s).",
+    ". estimates store firm"
+   ],
+   "body": [
+    "This is the morning's model with friendship added through edgecov().",
+    "The smallest effective sample size is 240.6, enough by the working rule of 200."
+   ],
+   "notes": "Chapter 29, section An ERGM: status net of niches, reciprocity and closure. The listing continues with estimates store firm, quietly estat mcmcdiag and mata: min(st_matrix(\"r(ess)\")), which prints 240.5845 (MCMC sample size 1,168; MCMLE converged after 6 iterations; log-likelihood -1717.33, AIC 3450.7). The diagnostics come before the interpretation: this is the rule of the morning.\n\nFurther points for the talk:\n240.6 — smallest effective sample size of the final simulation: enough by the working rule of 200\nThe specification of the morning, with friendship added as a dyadic covariate (edgecov), the term the niche argument calls for. Fit stored with estimates store firm.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "table",
+   "title": "Odds ratios of the ERGM",
+   "rows": [
+    [
+     "Term",
+     "Coefficient",
+     "Odds ratio",
+     "Compares"
+    ],
+    [
+     "nodeofactor_status_2",
+     "0.953",
+     "2.6",
+     "arc sent by a partner / by an associate"
+    ],
+    [
+     "nodeifactor_status_2",
+     "0.430",
+     "1.5",
+     "arc received by a partner / by an associate"
+    ],
+    [
+     "edgecov_lazega_fr",
+     "2.232",
+     "9.3",
+     "friendship named by the asker / not"
+    ],
+    [
+     "mutual",
+     "0.961",
+     "2.6",
+     "reverse arc exists / does not"
+    ],
+    [
+     "nodematch_office",
+     "0.870",
+     "2.4",
+     "same office / different"
+    ],
+    [
+     "nodematch_practice",
+     "0.587",
+     "1.8",
+     "same practice / different"
+    ]
+   ],
+   "colW": [
+    3.9,
+    2.1,
+    1.8,
+    4.1
+   ],
+   "size": 16,
+   "body": [
+    "Partners are asked at 1.5 times the odds, so expectation 1 holds. This does not show that the asker defers or that the partner is more competent."
+   ],
+   "notes": "Chapter 29; odds ratios as quoted below the listing: a partner sends at exp(0.953) = 2.6 and receives at exp(0.430) = 1.5 times the odds of an associate; 9.3 for friendship, 2.6 for reciprocity, 2.4 within an office, 1.8 within a practice. The closure term is positive (0.54, standard error 0.11). Each odds ratio compares two arcs that differ only in that term, with all other terms held fixed. The interpretation box: it does not say that the asker defers to the partner, or that the partner is more competent.\n\nFurther points for the talk:\nReading: Given everything else in the model, including friendship, reciprocity and closure, an advice arc to a partner has about 1.5 times the odds of an arc to an associate.\nLimit of the reading: That the asker defers to the partner, or that the partner is more competent.\nThe rivals are strong, yet net of all of them partners are sought more: expectation 1 holds.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "table",
+   "title": "Coefficients across three models",
+   "rows": [
+    [
+     "Term",
+     "QAP",
+     "Ch. 21 final ERGM",
+     "ERGM with friendship"
+    ],
+    [
+     "partner sends",
+     "1.241",
+     "0.824",
+     "0.953"
+    ],
+    [
+     "partner is asked",
+     "0.803",
+     "0.402",
+     "0.430"
+    ],
+    [
+     "same office",
+     "1.261",
+     "1.017",
+     "0.870"
+    ],
+    [
+     "same practice",
+     "0.848",
+     "0.757",
+     "0.587"
+    ],
+    [
+     "friendship",
+     "2.296",
+     "not in model",
+     "2.232"
+    ]
+   ],
+   "colW": [
+    3.6,
+    2.1,
+    3.0,
+    3.2
+   ],
+   "size": 17,
+   "body": [
+    "The status effects are smaller than in QAP and stay positive. Coefficients of differently specified models are not on a common scale."
+   ],
+   "notes": "Chapter 29, comparison paragraph. The firm model has the same terms as Chapter 21's final model plus friendship: the sender effect is 0.95 against 0.82 there, the receiver effect 0.43 against 0.40; office homophily 0.87 against 1.02 and practice homophily 0.59 against 0.76. Against the QAP model both status effects are smaller (receiver 0.43 against 0.80, sender 0.95 against 1.24). The mistakes box of the chapter adds that the friendship odds ratios of the QAP regression (9.9) and the ERGM (9.3) are not two confirmations of one effect: both are fitted to the same 892 arcs.\n\nFurther points for the talk:\nNot a share of an effect. Differently specified models condition on different things, and their logit coefficients are not on a common scale. The status effects are smaller than in QAP, so they depend on whether reciprocity and closure are in the model, and stay positive when they are.\nFriendship overlaps with office and practice: the smaller office coefficient is the part of the office effect not carried by friendship, not the whole of it.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "table",
+   "title": "Fit of the model with friendship",
+   "rows": [
+    [
+     "Edgewise shared partners",
+     "Observed arcs",
+     "Simulated mean"
+    ],
+    [
+     "2",
+     "95",
+     "159"
+    ],
+    [
+     "10",
+     "34",
+     "7.5"
+    ],
+    [
+     "12",
+     "17",
+     "1.8"
+    ]
+   ],
+   "colW": [
+    4.1,
+    3.9,
+    3.9
+   ],
+   "body": [
+    "All model statistics have p-values of 0.82 or higher. The local clustering is still only partly reproduced, so read the status effects as conditional associations."
+   ],
+   "notes": "Chapter 29: estat gof, gof(espartners) seed(12345) after the firm model. Model statistics: edges 892 against 891.03, mutual 192 against 191.86, nodematch_office 674 against 672.81, nodematch_practice 610 against 606.60, status terms 616 and 562, friendship 358 against 357.77, gwesp 1284.86 against 1282.68; all p-values 0.82 or higher. Edgewise shared partners: 34 arcs with 10 shared partners against 7.45 on average, 17 with 12 against 1.81, 95 with 2 against 158.81, 131 with 3 against 169.02. The distance panel (not listed in the chapter) repeats the result of Chapter 21.\n\nFurther points for the talk:\n0.82+ — all MC p-values of the model statistics: reproduced, as they must be\n34 | 7.5 — arcs with 10 shared partners: observed | simulated mean\n95 | 159 — arcs with 2 shared partners: fewer than simulated\nSame failure as without friendship. 17 arcs with 12 shared partners against 1.8; fewer pairs at distance 2 (3,074 against 3,292 on average). The firm's advice is more tightly clustered than the model can produce.\nConditional associations. The status effects are estimated in a model that captures the status counts exactly and the local clustering only in part: state them as conditional associations, and watch whether they move when the specification changes.",
+   "pkg": "nwergm",
+   "size": 18
+  },
+  {
+   "type": "section",
+   "title": "Break",
+   "sub": "15 minutes",
+   "notes": "Fifteen minutes. Participants who want to follow along should have run the ERGM with friendship and stored it as firm (estimates store firm), since the next blocks put new models next to it with estimates table.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "section",
+   "title": "Whose choices carry the status effect?",
+   "sub": "30 minutes, Chapter 29",
+   "num": "3",
+   "notes": "Expectations 2 and 3 are about particular pairs of groups, so they need a term that does not impose the sum of a sender and a receiver effect. About 30 minutes.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "table",
+   "title": "Sender and receiver effects add up",
+   "rows": [
+    [
+     "Sender asks",
+     "Associate asked",
+     "Partner asked"
+    ],
+    [
+     "Associate",
+     "0 (the base)",
+     "receiver effect"
+    ],
+    [
+     "Partner",
+     "sender effect",
+     "sender + receiver"
+    ]
+   ],
+   "colW": [
+    3.3,
+    4.3,
+    4.3
+   ],
+   "body": [
+    "nodemix(status) instead gives each combination its own coefficient, against associates asking associates. In nodemix_status_1_2 an associate asks a partner."
+   ],
+   "notes": "Chapter 29, section Whose choices carry the status effect? A sender effect and a receiver effect add up: the model above assumes that a partner asking a partner combines the two, and that an associate asking a partner gets the receiver effect alone. Reading the cell names is a pitfall (mistakes box: the sender's level comes first, so nodemix_status_1_2 is an associate asking a partner). Exercise 2 shows that the mixing model and the sender-receiver model are two ways of writing the same four blocks, with the status-match term as the extra one.\n\nFurther points for the talk:\nnodemix(status). Gives each combination of sender and receiver status its own coefficient, against associates asking associates, the first cell, which is left out.\nThe cell names give the sender's level first, with associates as 1 and partners as 2: nodemix_status_1_2 is an associate asking a partner.\nWhy it matters. Expectations 2 and 3 compare particular blocks: associate to partner, partner to partner, partner to associate. The additive model cannot show which block carries the effect.",
+   "pkg": "nwergm",
+   "size": 18
+  },
+  {
+   "type": "out",
+   "title": "The mixing model",
+   "code": [
+    ". quietly nwergm lazega_adv, edges mutual nodematch(office practice) ///",
+    ">     nodemix(status) gwesp(.5) edgecov(lazega_fr) seed(12345)",
+    ". estimates store mix",
+    ". estimates table firm mix, b(%7.3f) se(%7.3f) stats(converged) ///",
+    ">     varwidth(22)",
+    ". lincom nodemix_status_2_2 - nodemix_status_2_1",
+    " (1) |   .5704871   .1214654     4.70   0.000   .3324193   .8085548"
+   ],
+   "body": [
+    "Partner to partner differs from partner to associate by 0.570 (standard error 0.121).",
+    "That is about 1.8 times the odds. The other coefficients barely move."
+   ],
+   "notes": "Chapter 29; the model is fitted quietly and stored as mix. The estimates table puts it next to firm: the other coefficients barely move (mutual 0.961 and 0.954, office 0.870 and 0.875, friendship 2.232 and 2.219, gwesp 0.543 and 0.538), so the mixing terms redistribute the status effect over the four blocks. Smallest effective sample size 420.7. Against an associate asking an associate, a partner asking a partner has exp(1.321) = 3.7 times the odds, a partner asking an associate exp(0.750) = 2.1, an associate asking a partner exp(0.215) = 1.24, a coefficient 1.4 standard errors from zero. The lincom line compares the two blocks of partners' choices directly: exp(0.570) = 1.8, 95 percent interval 0.332 to 0.809 on the log-odds scale.\n\nFurther points for the talk:\nPartner to partner against partner to associate. lincom: 0.570 (standard error 0.121), 4.7 standard errors from zero: e to the 0.570, about 1.8 times the odds. The other coefficients barely move.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "table",
+   "title": "Coefficients of the mixing model",
+   "rows": [
+    [
+     "Block (asks, asked)",
+     "Coefficient",
+     "Std. err.",
+     "Odds ratio"
+    ],
+    [
+     "associate, partner (1_2)",
+     "0.215",
+     "0.151",
+     "1.24"
+    ],
+    [
+     "partner, associate (2_1)",
+     "0.750",
+     "0.142",
+     "2.1"
+    ],
+    [
+     "partner, partner (2_2)",
+     "1.321",
+     "0.138",
+     "3.7"
+    ]
+   ],
+   "colW": [
+    4.6,
+    2.6,
+    2.3,
+    2.4
+   ],
+   "body": [
+    "The base is associates asking associates."
+   ],
+   "notes": "Chapter 29; the model is fitted quietly and stored as mix. The estimates table puts it next to firm: the other coefficients barely move (mutual 0.961 and 0.954, office 0.870 and 0.875, friendship 2.232 and 2.219, gwesp 0.543 and 0.538), so the mixing terms redistribute the status effect over the four blocks. Smallest effective sample size 420.7. Against an associate asking an associate, a partner asking a partner has exp(1.321) = 3.7 times the odds, a partner asking an associate exp(0.750) = 2.1, an associate asking a partner exp(0.215) = 1.24, a coefficient 1.4 standard errors from zero. The lincom line compares the two blocks of partners' choices directly: exp(0.570) = 1.8, 95 percent interval 0.332 to 0.809 on the log-odds scale.",
+   "pkg": "nwergm",
+   "size": 18
+  },
+  {
+   "type": "text",
+   "title": "Expectations 2 and 3",
+   "body": [
+    "A partner's arc to a partner has 1.8 times the odds of one to an associate, so expectation 3 holds.",
+    "An associate's arc to a partner has 1.24 times the odds of one to an associate, 1.4 standard errors from zero. Expectation 2 is not supported.",
+    "Associates name partners 162 times, but the status effect lies in the partners' choices."
+   ],
+   "notes": "Chapter 29. Part of what associates send to partners returns advice that partners sent them, which the mutual term accounts for. The two readings of the status order part here: the second expectation is not supported by its own counter-criterion (associate-to-partner arcs no more likely than associate-to-associate arcs); the net effect is inconclusive, with an odds-ratio interval of about 0.9 to 1.7, and the raw densities run against it. Not supported does not mean that the opposite is established. The third holds. Both could hold at once in principle; in these data only the collegial reading does. Do not read it as a statement about deference: it is a pattern in whom partners name.\n\nFurther points for the talk:\nReading: Advice concentrates among the partners: a partner's arc to another partner has 1.8 times the odds of a partner's arc to an associate (4.7 standard errors).\nLimit of the reading: That associates defer to partners. An associate's arc to a partner has 1.24 times the odds of one to another associate, 1.4 standard errors from zero: not clearly more likely, once niches, reciprocity and closure are held fixed.\nAssociates do name partners. 162 times in the data (Exercise 1), but no more often than they name other associates, once the rest is held fixed.\nThe collegial reading. The status effect of the firm's advice network lies in the partners' choices, not in the associates'.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "section",
+   "title": "Partnership or seniority",
+   "sub": "40 minutes, with a sensitivity run",
+   "num": "4",
+   "notes": "The fourth expectation (a step or a slope) and the check fixed in advance. About 40 minutes including Exercise 3 (15 minutes).",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "out",
+   "title": "Partnership and seniority rank in one model",
+   "code": [
+    ". quietly nwergm lazega_adv, edges mutual nodematch(office practice) ///",
+    ">     nodeofactor(status) nodeifactor(status) nodeocov(seniority) ///",
+    ">     nodeicov(seniority) gwesp(.5) edgecov(lazega_fr) seed(12345)",
+    ". estimates store senior",
+    ". estimates table firm senior, b(%7.3f) se(%7.3f) ///",
+    ">     stats(converged) varwidth(22)"
+   ],
+   "body": [
+    "nodeicov(seniority) adds the receiver's rank and nodeocov(seniority) the sender's.",
+    "A smaller rank number means more senior."
+   ],
+   "notes": "Chapter 29, section Partnership or seniority? Coefficients with standard errors in parentheses from the estimates table of the chapter (b and se). Smallest effective sample size of this fit: 286.0. The status terms and the other coefficients are unchanged in size (mutual 0.964, office 0.882, practice 0.586, friendship 2.240, gwesp 0.540). A smaller rank number means more senior, so a negative receiver coefficient means that more senior lawyers are asked more. With years in the firm instead of the rank, the partner receiver effect stays at 0.24 (standard error 0.15) and the years carry a small positive effect; the sign convention differs because years grow with tenure where a rank number falls.\n\nFurther points for the talk:\nBoth terms, one model. nodeicov(seniority) adds the receiver's rank to the log-odds of an arc, nodeocov(seniority) the sender's, next to the two status terms. Partnership is a cut through the ranking: the data can say whether the chance of being asked jumps at the cut or rises along the ranking.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "table",
+   "title": "Estimates with and without seniority",
+   "rows": [
+    [
+     "Term",
+     "firm",
+     "senior"
+    ],
+    [
+     "nodeofactor_status_2",
+     "0.953 (0.097)",
+     "0.900 (0.169)"
+    ],
+    [
+     "nodeifactor_status_2",
+     "0.430 (0.099)",
+     "0.095 (0.180)"
+    ],
+    [
+     "nodeocov_seniority",
+     "",
+     "-0.001 (0.004)"
+    ],
+    [
+     "nodeicov_seniority",
+     "",
+     "-0.010 (0.004)"
+    ]
+   ],
+   "colW": [
+    4.7,
+    3.6,
+    3.6
+   ],
+   "body": [
+    "Standard errors are in parentheses."
+   ],
+   "notes": "Chapter 29, section Partnership or seniority? Coefficients with standard errors in parentheses from the estimates table of the chapter (b and se). Smallest effective sample size of this fit: 286.0. The status terms and the other coefficients are unchanged in size (mutual 0.964, office 0.882, practice 0.586, friendship 2.240, gwesp 0.540). A smaller rank number means more senior, so a negative receiver coefficient means that more senior lawyers are asked more. With years in the firm instead of the rank, the partner receiver effect stays at 0.24 (standard error 0.15) and the years carry a small positive effect; the sign convention differs because years grow with tenure where a rank number falls.",
+   "pkg": "nwergm",
+   "size": 18
+  },
+  {
+   "type": "text",
+   "title": "The receiving side",
+   "body": [
+    "With rank in the model the partner receiver effect falls from 0.430 to 0.095 (standard error 0.180). Each place more senior adds about 1 percent to the odds of being asked.",
+    "Sending shows nothing of the kind: partners ask more because they are partners.",
+    "A step is not ruled out, so expectation 4 is inconclusive."
+   ],
+   "notes": "Chapter 29. With seniority in the model the partner receiver effect falls from 0.430 to 0.095, about half its standard error of 0.180, and the receiver's rank carries the effect: each place higher in the ranking goes with exp(0.010), about 1 percent higher odds; over 35.5 places exp(0.355) = 1.4, close to the 1.5 of the partner receiver effect on its own. Status and rank are so closely tied that the receiver standard error doubles (0.099 to 0.180). Do not read the result as an effect of the title: partnership and rank overlap, and a model with both says whether the data need a step at the boundary, not why lawyers choose as they do.\n\nFurther points for the talk:\n0.095 — partner receiver effect with seniority in the model, from 0.430 (standard error 0.180)\n−0.010 — per place of rank: about 1 percent higher odds of being asked per place more senior\n1.4 — over the 35.5 places between the average partner and associate: close to the 1.5 of the partner effect alone\nSending: nothing of the kind. The sender's rank has no effect (−0.001) and the partner sender effect stays at 0.900. Partners ask more because they are partners.\nA step is not ruled out. The receiver standard error doubles when both are in the model; 0.43 lies 1.9 standard errors above 0.095. The data do not need a step; they do not rule one out. By its own counter-criterion, expectation 4 is not supported: inconclusive between a step and a slope.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "out",
+   "title": "Refit without two active advice-seekers",
+   "code": [
+    ". list _nwnode office status seniority adv_out adv_in ///",
+    ">     if adv_out >= 30, clean",
+    "   8.       n16   Boston   partner         16        33       20",
+    "  17.       n24   Boston   partner         24        37       20",
+    ". nwdrop lazega_fr if adv_out >= 33",
+    ". nwdrop lazega_adv if adv_out >= 33, clean",
+    ". quietly nwergm lazega_adv, edges mutual nodematch(office practice) ///",
+    ">     nodemix(status) gwesp(.5) edgecov(lazega_fr) seed(12345)",
+    ". estimates store mix_d2"
+   ],
+   "body": [
+    "n16 and n24 are Boston partners who name 33 and 37 colleagues. The friendship network is cut first.",
+    "The seniority model is refitted in the same way."
+   ],
+   "notes": "Chapter 29, section Sensitivity: two very active lawyers. The run was fixed in advance, with the expectations. The variables adv_out and adv_in come from the nwdegree line of the description section (quietly nwdegree lazega_adv, generate(adv_out adv_in)); the nwdrop of the friendship network must come first, because both conditions use adv_out of the full 71-lawyer data. The seniority model is refitted in the same way (the listing refits it with the same specification as senior and stores it as sen_d2). Exercise 4 asks for a second sensitivity check of the participants' own choice: friendship under the AND or OR rule, the firm without the four Providence lawyers, or co-work as a second dyadic covariate; write down first which change in which coefficient would alter an answer.\n\nFurther points for the talk:\nBoth are Boston partners. n16 and n24 name 33 and 37 colleagues. If reporting style inflated the partners' choices, removing them should shrink the partner blocks.\nThe same is done for the seniority model, stored as sen_d2. Both networks are cut to the remaining 69 lawyers, friendship first.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "table",
+   "title": "Sensitivity results",
+   "rows": [
+    [
+     "Term",
+     "mix",
+     "mix_d2",
+     "senior",
+     "sen_d2"
+    ],
+    [
+     "nodemix_status_2_1",
+     "0.750",
+     "0.689",
+     "",
+     ""
+    ],
+    [
+     "nodemix_status_1_2",
+     "0.215",
+     "0.248",
+     "",
+     ""
+    ],
+    [
+     "nodemix_status_2_2",
+     "1.321",
+     "1.243",
+     "",
+     ""
+    ],
+    [
+     "nodeofactor_status_2",
+     "",
+     "",
+     "0.900",
+     "0.752"
+    ],
+    [
+     "nodeifactor_status_2",
+     "",
+     "",
+     "0.095",
+     "0.083"
+    ],
+    [
+     "nodeocov_seniority",
+     "",
+     "",
+     "-0.001",
+     "-0.003"
+    ],
+    [
+     "nodeicov_seniority",
+     "",
+     "",
+     "-0.010",
+     "-0.010"
+    ]
+   ],
+   "colW": [
+    4.3,
+    1.9,
+    1.9,
+    1.9,
+    1.9
+   ],
+   "size": 17,
+   "body": [
+    "The partner blocks shrink only a little. No answer to the four expectations changes."
+   ],
+   "notes": "Chapter 29, table as printed (estimates table mix mix_d2 senior sen_d2, standard errors omitted here; the nodemix standard errors are 0.141, 0.145 and 0.141 in mix_d2). A reporting style shared by many partners would not show up that way, which is a caveat on the sender side that the synthesis states. Whether the friendship rule matters is left to Exercise 4.\n\nFurther points for the talk:\nPartner blocks shrink only a little. Partner to partner 1.243 against 1.321, partner to associate 0.689 against 0.750; associate to partner stays small (0.248).\nSeniority model. Receiver's rank stays at −0.010, the partner receiver effect near zero (0.083); the partner sender effect falls from 0.900 to 0.752, less than one standard error.\nThe check changes no answer to the four expectations. It does not touch the misfit of the local clustering.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 29, no. 3",
+   "task": "In the seniority model the receiver's rank has a coefficient of −0.010. Convert it into the odds ratio for a lawyer ten places more senior, and for the 35.5 places between the average partner and the average associate. Then say why the second number can be compared with the odds ratio of the partner receiver effect in firm (1.5), and why the comparison is only rough.",
+   "hint": "A smaller rank number means more senior, so ten places more senior multiplies the odds by e to the power −0.010 × (−10). For the comparison, the two numbers describe the same difference between an average partner and an average associate in two ways, a step and a slope; ask whether every partner is 35.5 places above every associate.",
+   "notes": "Fifteen minutes, pen and a calculator or display in Stata. Source: Chapter 29, Exercise 3 (basic: 'a step or a slope'), checked against the current book. Answer (run 17 November 2026 the unrounded coefficient and the figures computed from it are not printed in the book): from the printed −0.010, ten places more senior gives exp(0.10) = 1.105; 35.5 places gives exp(0.355) = 1.426, about 1.4; with the unrounded coefficient (-0.00969) the figures are 1.102 and 1.411. The partner receiver effect of firm is exp(0.430) = 1.54. The comparison is meaningful because both describe the same difference between an average partner (rank 18.5) and an average associate (rank 54.0), as a step and as a slope; it is only rough because the ranks of partners and associates differ by anything from 1 to 70 places, not by 35.5 for every pair, and because the two models differ in what else they contain (the step is estimated without the slope, with a standard error half the size).",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "section",
+   "title": "Synthesis",
+   "sub": "20 minutes, Chapter 29",
+   "num": "5",
+   "notes": "Separate what the network shows, what it is consistent with, and what stays open. About 20 minutes.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "table",
+   "title": "The four expectations and the evidence",
+   "rows": [
+    [
+     "Expectation",
+     "Evidence",
+     "Reading"
+    ],
+    [
+     "Sought for standing",
+     "Arc to a partner: odds ratio 1.5, net of friendship, office, practice, reciprocity and closure",
+     "Holds"
+    ],
+    [
+     "Up the hierarchy",
+     "Raw density: associates to partners 0.129, partners to associates 0.171. Net: associate to partner 1.24 times the odds of associate to associate, 1.4 standard errors (interval for the odds ratio 0.9 to 1.7)",
+     "Raw data run against it; the net effect is inconclusive"
+    ],
+    [
+     "Among partners",
+     "Partner to partner 1.8 times the odds of partner to associate, 4.7 standard errors",
+     "Holds"
+    ],
+    [
+     "A step, not a slope",
+     "With seniority rank in the model the partner receiver effect falls from 0.43 to 0.10 (standard error 0.18); rank −0.010 per place",
+     "The slope is favored for being asked, but the data do not rule out a step: inconclusive between the two"
+    ]
+   ],
+   "colW": [
+    2.9,
+    6.1,
+    2.9
+   ],
+   "size": 16,
+   "notes": "Chapter 29, the synthesis table (The four expectations against the evidence). Not supported means that the evidence runs against the expectation by the criterion stated in advance, not that the opposite is established; an estimate whose interval includes both the expectation and its opposite is called inconclusive, which is a statement about the precision of 71 lawyers. Advice in this firm looks less like associates deferring to partners than like partners consulting one another and lawyers being asked in proportion to their seniority. That is consistent with Lazega's account of a status competition among formal equals, though only one relation of his study is examined here.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "text",
+   "title": "What the network shows",
+   "body": [
+    "Partners ask more and ask one another most, and being asked follows seniority. Friendship, office and practice also go with advice.",
+    "This is consistent with Lazega's status competition, and also with deference, competence or work assigned by the firm.",
+    "The mechanism, the direction and advice from outside the firm stay open."
+   ],
+   "notes": "Chapter 29, closing paragraphs of the synthesis. The caveat on the sender side: a partner who names many advisors may be a partner who seeks much advice or one who is generous with names; removing the two most active, both partners, changes the pattern little, but a reporting style shared by many partners would not show up that way. Direction is the selection problem that the longitudinal models of Chapter 25 address with repeated observations (the other afternoon option). I would say all three open points in any write-up.\n\nFurther points for the talk:\nShows. The status order runs through the partners' choices: partners ask more and ask one another most; associates, once niches and returned advice are accounted for, do not favor partners. Being asked follows seniority: about 1 percent higher odds per place. The rivals are real: friendship, office and practice each go with advice net of the others (9.3, 2.4, 1.8).\nConsistent with. Lazega's account of a status competition among formal equals. Both status competition and deference, and also competence and work assigned by the firm, would produce a receiver effect. A slope is what accumulated experience would produce, and also standing that grows with tenure.\nStays open. The mechanism (data on what lawyers ask about and why). The direction: one wave cannot say whether partners attract advice because they are partners or became partners because they were sought. The boundary: advice from outside the firm and from clients is not in the data.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Common mistakes",
+   "rows": [
+    [
+     "Mistake",
+     "Instead"
+    ],
+    [
+     "Reading a receiver effect of status as deference",
+     "It shows only that partners are sought more"
+    ],
+    [
+     "Stopping at sender and receiver effects",
+     "They add up by construction; nodemix() gives each pair of groups its own coefficient"
+    ],
+    [
+     "Counting the same finding three times",
+     "The density table, the QAP model and the ERGM use the same 892 arcs: one piece of evidence under three sets of assumptions"
+    ],
+    [
+     "Choosing the sensitivity runs after seeing the results",
+     "State them with the expectations"
+    ]
+   ],
+   "colW": [
+    5.4,
+    6.5
+   ],
+   "size": 17,
+   "notes": "The four items of the box What can go wrong in Chapter 29. The third is why the three analyses of the week on the same arcs are one finding seen three ways, not three studies.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "table",
+   "title": "The analysis by question and command",
+   "rows": [
+    [
+     "Question",
+     "Command",
+     "Look at"
+    ],
+    [
+     "Does advice run toward or away from a status group?",
+     "nwtoedge, table",
+     "density by sender and receiver group"
+    ],
+    [
+     "How active are the groups, and how do two measures overlap?",
+     "nwdegree, tabstat",
+     "by(), statistics(mean min max)"
+    ],
+    [
+     "Which attributes go with advice, by direction?",
+     "nwqap",
+     "mode(same sender receiver)"
+    ],
+    [
+     "Do they hold net of reciprocity and closure?",
+     "nwergm",
+     "nodeofactor(), nodeifactor(), edgecov(), gwesp()"
+    ],
+    [
+     "Which pairs of groups carry the effect?",
+     "nwergm, lincom",
+     "nodemix()"
+    ],
+    [
+     "A step at a boundary or a slope along a rank?",
+     "nwergm",
+     "nodeicov(), nodeocov() next to the factor terms"
+    ],
+    [
+     "Does the result depend on a few nodes?",
+     "nwdrop, estimates table",
+     "refit without them; keep(), stats(converged)"
+    ]
+   ],
+   "colW": [
+    5.5,
+    2.4,
+    4.0
+   ],
+   "size": 16,
+   "notes": "The which-command box of Chapter 29. No new commands in this chapter: it combines nwtoedge, nwdegree, nwqap, nwergm (with nodemix(), nodeicov() and nodeocov()), lincom, estat, nwdrop and estimates table. Chapter 30 turns to reproducible and responsible research: the stored results after nwqap and nwcug, and the construction decisions of this chapter as the first thing a report owes its readers.\n\nFurther points for the talk:\nA complete analysis starts from a theory and states its expectations, with what would count against each, before the first model is fitted.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "table",
+   "title": "To read after the session",
+   "rows": [
+    [
+     "Topic",
+     "In the book"
+    ],
+    [
+     "A complete network analysis",
+     "Chapter 29"
+    ],
+    [
+     "Reproducible and responsible research",
+     "Chapter 30"
+    ],
+    [
+     "Exercises not done today",
+     "Chapter 29, nos. 1, 2 and 4 to 6"
+    ]
+   ],
+   "colW": [
+    5.0,
+    6.9
+   ],
+   "body": [
+    "Do-files and teaching material: nwcommands.org/book. You are free to use, adapt and share these slides."
+   ],
+   "notes": "To read after the session: Chapter 29 in full. Exercise 2 (the mixing model as the same four blocks written differently), Exercise 4 (a second sensitivity check, with the expectation written first) and Exercise 5 (the same sequence on the gang co-offending network) are the natural continuations. Chapter 30 covers reporting and disclosure. Appendix C lists every command with its R equivalent.",
+   "pkg": "nwergm",
+   "size": 18
+  }
+ ]
+}

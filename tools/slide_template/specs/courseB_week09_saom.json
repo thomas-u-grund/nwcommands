@@ -1,0 +1,1027 @@
+{
+ "title": "Stochastic actor-oriented models",
+ "slides": [
+  {
+   "type": "title",
+   "title": "Stochastic actor-oriented models",
+   "sub": "Course B, week 9: Chapter 25 from building a model on Glasgow to the end",
+   "notes": "Week 9 of Course B (statistical models for networks). The deck follows Chapter 25 from the section 'Building up a real model on Glasgow' to the end of the chapter, and the exercises Ch. 25, Ex. 2 and 6 (first lab block) and Ex. 3 and 5 (second lab block). Week 8 (the deck courseB_week08_change_between_waves) covered Chapter 14 and the start of Chapter 25: the panel, the ministep process, the rate function, the objective function and a first model of two effects. Today the model gets built up on the Glasgow data, the estimation is checked (convergence t-ratios against the z statistics of the table), the fit is judged with estat gof, and a co-evolution model of friendship and drinking asks whether pupils choose friends who drink like them (selection) or drink like their friends (influence). Structure: a lecture of four blocks (90 minutes), a break, and a lab of two blocks (90 minutes): about three hours with the break. All numbers come from the printed listings of Chapter 25 (nwsaom 1.9.2) or from runs named in the notes of each slide. All fits are quick (seconds to a minute); the goodness-of-fit simulations take a few seconds more. Seeds are those of the chapter. Instructors are free to use, adapt and share the slides.\n\nChapter 25 of Network Analysis with Stata (Stata Press). One lecture and one lab, about 90 minutes each. Instructors are free to use, adapt and share these slides.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "table",
+   "title": "Today",
+   "rows": [
+    [
+     "Start",
+     "Block",
+     "Minutes"
+    ],
+    [
+     "0:00",
+     "Building up a model on Glasgow",
+     "20"
+    ],
+    [
+     "0:20",
+     "Convergence is not significance",
+     "20"
+    ],
+    [
+     "0:40",
+     "Does the model fit?",
+     "20"
+    ],
+    [
+     "1:00",
+     "Selection or influence",
+     "30"
+    ],
+    [
+     "1:30",
+     "Break",
+     "10"
+    ],
+    [
+     "1:40",
+     "Lab: fit, restart, check",
+     "45"
+    ],
+    [
+     "2:25",
+     "Lab: co-evolution",
+     "45"
+    ]
+   ],
+   "colW": [
+    1.6,
+    8.3,
+    2.0
+   ],
+   "size": 18,
+   "notes": "Lecture 90 minutes (blocks 1 to 4), break 10 minutes, lab 90 minutes (blocks 5 and 6): about three hours with the break. Block 1 builds the model on Glasgow, two waves first and then both periods pooled. Block 2 is the diagnostic that surprises students most: convergence t-ratios are not significance tests, and the restart is the remedy. Block 3 is goodness of fit with estat gof. Block 4 adds drinking to the model and separates selection from influence, with the limits that Chapter 25 insists on. In the lab, students run the chapter's models themselves with the do-file of the book, then do Ex. 2 and 6 (block 5) and Ex. 3 and 5 (block 6). Every fit in the deck takes seconds, so students can run everything live.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "activity",
+   "title": "In class: chose them, or became like them?",
+   "question": "Friends end up alike. Did they choose each other, or did they become alike?",
+   "body": [
+    "In pairs, 5 to 10 minutes, without Stata.",
+    "Write down your guess before you try the exercise."
+   ],
+   "qr": "tools/slide_template/img/courseB_week09_saom/s3_1.png",
+   "url": "nwcommands.org/play/saom-steps/",
+   "notes": "In class activity, about 8 minutes: 5 minutes in pairs on the exercise page, 3 minutes for the discussion. Students open nwcommands.org/play/saom-steps/ on a laptop or a phone (the QR code on the slide leads there). No Stata is needed for this step.\n\nHow to run it: ask for the guesses before anyone starts (show of hands or a poll), let the pairs play, then ask who was surprised and why. Do not explain the idea first; the exercise names it after the reveal.\n\nQuestion of the exercise: Friends end up alike. Did they choose each other, or did they become alike?\nWhat students find out (from the exercise page): Stochastic actor-oriented models: one actor changes one tie or one behaviour at a time, which separates selection from influence.\n\nIf time is short, run it as a demonstration on the projector and take the guesses from the room. The last step of the page shows the same network in Stata, with the do-file saom-steps.do; use it as homework, or as a follow-up when Stata is open.\n\nOn the earlier slide: The question. Friends end up alike. Did they choose each other, or did they become alike? | 1  Predict: Write down your guess before you touch anything. | 2  Try: Play the exercise in the browser, in pairs. | 3  See: Compare what the exercise shows with your guess. | 4  Name it: Only then does the idea get its name. | Discuss with your neighbour. Where did your guess differ from what you saw? What would you tell a classmate who has not played it? You will find out: Stochastic actor-oriented models: one actor changes one tie or one behaviour at a time, which separates selection from influence.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "out",
+   "title": "Where week 8 ended",
+   "code": [
+    ". nwwebuse glasgow, nwclear",
+    ". nwsaom, wave1(glasgow1) wave2(glasgow2) ///",
+    ">         outdegree reciprocity seed(1)",
+    "Actors: 50                    Estimated rate:  5.552 (0.856)",
+    "   outdegree |   -2.26413    .127996   -17.69   0.000",
+    " reciprocity |    2.50883   .2328995    10.77   0.000",
+    "Overall maximum convergence ratio: 0.178 (criterion: below 0.25; met)",
+    "Convergence t-ratios (criterion: all below 0.1 in absolute value): met"
+   ],
+   "body": [
+    "The rate says how often an actor may change a tie, 5.55 chances per pupil.",
+    "The objective function says which change is made. Today we add effects, check the estimation and the fit, and let drinking change too."
+   ],
+   "notes": "Recap, five minutes at most, from Week 8 (Chapter 25, sections on the ministep process, the objective function and the first Glasgow fit). Ask the room: what does the rate count? (The estimated number of opportunities for change each pupil gets between the two waves; 5.55 here.) What does the outdegree coefficient do? (It works like an intercept: strongly negative, so adding a friendship is unfavorable unless other effects make up for it, which is how the model reproduces a sparse network.) How is reciprocity read? (As a log-odds in the actor's choice: all else equal, the alternative that creates a reciprocated tie is exp(2.51) = 12 times as likely to be chosen.) The numbers are the book's printed listing (Chapter 25): rate 5.552 (0.856), outdegree -2.26413, reciprocity 2.50883, overall ratio 0.178. Today's question is what to do next with such a model: add effects, trust the estimation, check the fit, and let drinking change too.\n\nOn the earlier slide: Rate: How often an actor may change a tie: 5.55 opportunities per pupil between the waves. | Objective function: Which change the actor makes: strongly negative outdegree, strongly positive reciprocity. | Today. Add effects, check that the estimation settled, check the fit, and let drinking change too.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "section",
+   "title": "Building up a model on Glasgow",
+   "sub": "Chapter 25, about 20 minutes",
+   "num": "1",
+   "notes": "Block 1 of 6. The aim: a first real model with the structural effects a SAOM of friendship almost always needs (outdegree, reciprocity, transitivity) and one substantive effect (smoking homophily), fitted on the first period and then on both periods. Students should leave able to read each coefficient as a statement about an actor's choice and to say why a non-significant coefficient is not evidence of no homophily. About 20 minutes: four content slides of 5 minutes each.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "table",
+   "title": "Four effects for friendship",
+   "rows": [
+    [
+     "Effect",
+     "A tie is more attractive when it ...",
+     "Tendency"
+    ],
+    [
+     "outdegree",
+     "is simply one more friend (negative baseline)",
+     "density"
+    ],
+    [
+     "reciprocity",
+     "returns a friendship the pupil received",
+     "reciprocation"
+    ],
+    [
+     "transtrip",
+     "completes a triangle",
+     "closure"
+    ],
+    [
+     "nodematch(smoke1)",
+     "joins two pupils with the same smoking status",
+     "homophily"
+    ]
+   ],
+   "colW": [
+    3.2,
+    6.2,
+    2.5
+   ],
+   "size": 18,
+   "body": [
+    "The model separates these. Clustering by smoking can show in the data and still be attributed to reciprocity and closure."
+   ],
+   "notes": "Start from the research question of the chapter's section: Chapters 5 and 11 raised descriptively whether friendship clusters by smoking status; here the question is whether it does net of the structural tendencies. Four effects, each a statement about what an activated pupil finds attractive. outdegree: the baseline attractiveness of any tie, like an intercept. reciprocity: a tie that returns a friendship nomination. transtrip: a tie that completes a transitive triplet (closure); alias for the effect that counts transitive triplets. nodematch(smoke1): a tie between two pupils with the same smoking status at wave 1; samex(smoke1) is an alias. Keep the language of choice: 'more attractive', not 'causes'. Source: Chapter 25, section 'Building up a real model on Glasgow'.\n\nOn the earlier slide: The model, not the data, separates these. A tendency to cluster by smoking can be present descriptively (Chapter 11) and still be attributed to reciprocity and closure once those are in the model.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "out",
+   "title": "Closure and smoking homophily",
+   "code": [
+    ". nwsaom, wave1(glasgow1) wave2(glasgow2) outdegree ///",
+    ">         reciprocity transtrip nodematch(smoke1) seed(12345)",
+    " ",
+    "Actors: 50                    Estimated rate:  6.047 (1.003)",
+    "            SAOM | Coefficient  Std. err.      z    P>|z|",
+    "-----------------+---------------------------------------",
+    "       outdegree |  -2.710452   .2222379   -12.20   0.000",
+    "     reciprocity |   2.143375   .2537855     8.45   0.000",
+    "nodematch_smoke1 |   .2934813   .2079884     1.41   0.158",
+    "       transtrip |   .5790748   .1130786     5.12   0.000",
+    "Overall maximum convergence ratio: 0.115 (criterion: ...; met)"
+   ],
+   "body": [
+    "Reciprocity (z = 8.45) and closure (z = 5.12) are strong.",
+    "Smoking homophily is .29 with p = 0.158, in a group of 50 pupils. The rate is 6.05."
+   ],
+   "notes": "Run it live if the room has Stata open. The command is the printed listing of Chapter 25: nwsaom, wave1(glasgow1) wave2(glasgow2) outdegree reciprocity transtrip nodematch(smoke1) seed(12345). Output (as printed in Chapter 25): rate 6.047 (1.003); outdegree -2.710452 (se .2222379); reciprocity 2.143375 (.2537855, z 8.45); nodematch_smoke1 .2934813 (.2079884, z 1.41, p = 0.158); transtrip .5790748 (.1130786, z 5.12); overall maximum convergence ratio 0.115, t-ratios met. Note that the table lists nodematch_smoke1 before transtrip (the order of the effects in the output, not of the command). The reading: ministep choices favor reciprocating ties and closing triangles; the smoking coefficient is positive but p = 0.16. Do not yet say anything about no homophily: that is the next slide.\n\nOn the earlier slide: Strong: Reciprocity (z = 8.45) and closure (z = 5.12): choices favor returning ties and completing triangles. | Not distinguishable: Smoking homophily: .29 with p = 0.158, in a group of 50 pupils. | Chapter 25, building up a real model on Glasgow. The rate is 6.05 per pupil in this period.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "table",
+   "title": "Coefficients as odds factors",
+   "rows": [
+    [
+     "Effect",
+     "Coefficient",
+     "Odds factor",
+     "p"
+    ],
+    [
+     "outdegree",
+     "−2.710",
+     "0.07",
+     "0.000"
+    ],
+    [
+     "reciprocity",
+     "2.143",
+     "8.5",
+     "0.000"
+    ],
+    [
+     "transtrip",
+     ".579",
+     "1.8",
+     "0.000"
+    ],
+    [
+     "nodematch_smoke1",
+     ".293",
+     "1.3",
+     "0.158"
+    ]
+   ],
+   "colW": [
+    4.6,
+    2.5,
+    2.5,
+    2.3
+   ],
+   "size": 18,
+   "body": [
+    "exp(coefficient) compares two options of one pupil that differ by one unit of the statistic. It says nothing about how often pupils choose."
+   ],
+   "notes": "Read a coefficient as a log-odds: by the choice-probability equation of the chapter an activated pupil who compares two alternatives that differ by one unit in one effect statistic chooses the one with the higher objective value, and the log of the ratio of their choice probabilities is the coefficient times the difference. The odds factors are exp(coefficient), computed here from the printed coefficients of the two-wave model: reciprocity exp(2.143) = 8.5; transtrip exp(.579) = 1.8; nodematch_smoke1 exp(.293) = 1.34; outdegree exp(-2.710) = 0.067. The statistic for transtrip counts transitive triplets, and one new tie can complete several, so 1.8 is the odds factor per triplet completed. Pitfalls: (1) the odds factor concerns the choice of an activated actor, not how often choices arise, which is the rate; (2) the coefficient of outdegree has no substantive reading on its own, it is the baseline. The book's own reading (first model): exp(2.51) = 12 for reciprocity. The slide's numbers are computed from the printed table; the p-values are those of the listing.\n\nOn the earlier slide: Odds factor = exp(coefficient). It compares two alternatives of an activated pupil that differ by one unit of the effect statistic. | It says Other things equal, the alternative that returns a tie is about 8.5 times as likely to be chosen as one that does not. | It does not say How often pupils get to choose. That is the rate. And a coefficient of 0.29 is not a verdict on smoking homophily: with 50 pupils and few smokers the data carry little information.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "out",
+   "title": "Both periods at once",
+   "code": [
+    ". nwsaom, waves(glasgow1 glasgow2 glasgow3) outdegree ///",
+    ">         reciprocity transtrip nodematch(smoke1) seed(12345)",
+    "Actors: 50                              Periods: 2",
+    "            SAOM | Coefficient  Std. err.      z    P>|z|",
+    "-----------------+---------------------------------------",
+    "       outdegree |  -2.761655   .1525161   -18.11   0.000",
+    "     reciprocity |   2.443945   .1847386    13.23   0.000",
+    "nodematch_smoke1 |   .1341893   .1517608     0.88   0.377",
+    "       transtrip |   .6221807   .0796816     7.81   0.000",
+    "Rate parameters (estimated, one per inter-wave period):",
+    "             |   period1    period2",
+    "        rate |    6.4343     5.2125",
+    "          se |    1.1104     0.8909",
+    "Overall maximum convergence ratio: 0.092 (criterion: ...; met)"
+   ],
+   "body": [
+    "The coefficients are shared by both periods, which is an assumption of the pooled model.",
+    "Each period has its own rate, 6.43 and 5.21, with standard errors near 1."
+   ],
+   "notes": "waves() takes the three waves and pools both periods into one fit with shared objective-function coefficients and a rate for each period. Printed listing: outdegree -2.761655, reciprocity 2.443945 (.1847386), nodematch_smoke1 .1341893 (.1517608, z 0.88, p = 0.377), transtrip .6221807 (.0796816); rates 6.4343 (1.1104) and 5.2125 (0.8909); overall ratio 0.092, met. Point out: the netlist can be glasgow* or glasgow1-glasgow3; naming the waves is clearest. The nodematch coefficient shrinks from .29 to .13 although its standard error shrinks too (.21 to .15): the more precise estimate is a smaller one. The rates differ (6.43 and 5.21) but the standard errors are about 1, so the data do not show that opportunity for change slowed. That the objective is the same in both periods is an assumption of the pooled model, tested with estat timetest in Chapter 26 (Week 10).\n\nOn the earlier slide: Coefficients shared: One objective function for both periods: an assumption of the pooled model, not a finding. | Rates differ by period: 6.43 then 5.21, with standard errors near 1: no evidence that opportunity for change slowed.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "table",
+   "title": "One period and both periods",
+   "rows": [
+    [
+     "Coefficient (standard error)",
+     "Period 1 only",
+     "Both periods"
+    ],
+    [
+     "reciprocity",
+     "2.143 (.254)",
+     "2.444 (.185)"
+    ],
+    [
+     "transtrip",
+     ".579 (.113)",
+     ".622 (.080)"
+    ],
+    [
+     "nodematch_smoke1",
+     ".293 (.208)",
+     ".134 (.152)"
+    ],
+    [
+     "p of nodematch_smoke1",
+     "0.158",
+     "0.377"
+    ],
+    [
+     "rate (standard error)",
+     "6.047 (1.003)",
+     "6.434 and 5.213"
+    ]
+   ],
+   "colW": [
+    5.1,
+    3.4,
+    3.4
+   ],
+   "size": 18,
+   "body": [
+    "Smoking homophily is small and imprecise. The standard error is as large as the estimate, so the data cannot tell a small effect from none."
+   ],
+   "notes": "A comparison of the two fits that makes a point about reading estimates (Chapter 25, the paragraph after the pooled fit). Numbers (as printed): first period only, nodematch_smoke1 .2934813 (se .2079884, p 0.158), reciprocity 2.143375, transtrip .5790748; both periods, nodematch_smoke1 .1341893 (se .1517608, p 0.377), reciprocity 2.443945, transtrip .6221807. Reciprocity and closure stay strong and are a little larger when pooled; smoking homophily is further from significance. Say clearly: a non-significant coefficient is not evidence that there is no smoking homophily. With 50 pupils and few smokers the data carry little information about it, and the descriptive homophily of Chapter 11 can be present while the model attributes it to reciprocity and closure. Equally, significant effects do not show that the model describes the network well: that is block 3.\n\nOn the earlier slide: It says In this panel, smoking homophily is small and imprecise once reciprocity and closure are in the model. | It does not say That smoking plays no role in who befriends whom. The standard error is as large as the estimate, so the data cannot tell a small effect from none. | Pooling shrinks the standard error but moves the estimate toward zero: the more precise estimate is the smaller one.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "section",
+   "title": "Convergence is not significance",
+   "sub": "Chapter 25, about 20 minutes",
+   "num": "2",
+   "notes": "Block 2 of 6. The most common misreading of nwsaom output: both the z column and the convergence t-ratios look like t statistics and sit in the same output. The z statistics test an effect against zero. The convergence t-ratios test whether the estimation algorithm has settled. Students should leave knowing which lines of the output to read first, what both criteria are, and how to restart. 20 minutes: four slides.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "out",
+   "title": "Two kinds of numbers in the output",
+   "code": [
+    "nodematch_smoke1 |   .2934813   .2079884     1.41   0.158",
+    "Overall maximum convergence ratio: 0.115 (criterion: below 0.25; met)",
+    "Convergence t-ratios (criterion: all below 0.1 in absolute value): met"
+   ],
+   "body": [
+    "z and P>|z| test whether an effect differs from zero. Read them after the estimation has settled.",
+    "The convergence ratios say whether simulated networks reproduce the observed statistics. Read them first."
+   ],
+   "notes": "This is the first item in the chapter's 'What can go wrong'. Show the output of the two-wave fit again and point at the two places. The coefficient table has z and P>|z|: an ordinary Wald test of one effect against zero. Below the table, nwsaom prints a convergence ratio and the t-ratios, which are not about the effects at all: they say whether networks simulated at the estimates reproduce the observed target statistics, or are systematically off. Numbers (listing): overall maximum convergence ratio 0.115 (criterion below 0.25; met), t-ratios (criterion all below 0.1 in absolute value): met. A fit can have large z and bad convergence (the estimates are not yet usable) or small z and perfect convergence (a well-estimated null effect). Ask: which line would you read first, before interpreting any coefficient? Answer: the convergence lines.\n\nOn the earlier slide: z and P>|z|: In the coefficient table, one pair per effect. A Wald test: is this tendency different from zero? Read after the estimation has settled. | Convergence t-ratios: Below the table, one per estimated parameter. Do simulated networks reproduce the observed target statistics? Read first, before any coefficient.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "text",
+   "title": "The Method of Moments",
+   "body": [
+    "Run the ministep process from wave 1 at trial values of the rate and coefficients.",
+    "Compare the statistics of the simulated wave 2 with the observed ones, then move the values to shrink the gap (Robbins-Monro).",
+    "No likelihood is computed, because wave 2 given wave 1 would need a sum over every sequence of ministeps."
+   ],
+   "size": 22,
+   "notes": "Why a different kind of convergence check: nwsaom estimates by the Method of Moments, not by Monte Carlo maximum likelihood as nwergm does (Chapter 21); maximum likelihood is available as an option (Chapter 26, Week 10). The likelihood of wave 2 given wave 1 would need a sum over every possible sequence of ministeps that could carry the network from one wave to the other, a space vastly larger than the ERGM's normalizing constant. Snijders (2001) sidesteps it with a moment condition (the moment equation in the chapter): choose the rate and the coefficients so that simulating the ministep process forward from wave 1 reproduces, in expectation, the target statistics of the observed wave 2. One condition for each effect. The solution is found by simulation with Robbins-Monro stochastic approximation. It is a sound estimator but not the most efficient: Chapter 26 shows the likelihood-based ones. Conditional estimation (the default): each simulated period runs until the network has changed as much as the observed one did; the rate is estimated from how long that takes, which is why the header says 'conditional'. With unconditional, or in co-evolution models, the rate has its own moment condition.\n\nOn the earlier slide: 1  Simulate: At trial values of the rate and the coefficients, run the ministep process forward from wave 1. | 2  Compare: Compute the target statistics of the simulated wave 2 and compare them with the observed ones. | 3  Adjust: Move the trial values to shrink the gap (Robbins-Monro). Repeat until the average deviation is near zero. | No likelihood is computed. Wave 2 given wave 1 would need a sum over every sequence of ministeps. The moment condition avoids it: one condition per effect.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "out",
+   "title": "Two convergence criteria",
+   "code": [
+    ". matrix list e(tconv)",
+    "          outdegree   reciprocity  nodematch_~1     transtrip",
+    "tconv     .06210207     .03757292     .05874033     .05812226"
+   ],
+   "body": [
+    "The overall maximum convergence ratio must be below 0.25 and every t-ratio below 0.1 in absolute value.",
+    "The individual ratios are stored in e(tconv)."
+   ],
+   "notes": "RSiena's conventions apply and nwsaom prints one line for each. (1) The overall maximum convergence ratio must be below 0.25. (2) Every individual t-ratio must be below 0.1 in absolute value. The individual t-ratio is the average deviation of the simulated statistic from its target in the final phase of estimation, divided by the deviation's standard deviation. The overall ratio is the largest t-ratio over all linear combinations of the deviations, so it is at least as large as the largest individual t-ratio, which is why its threshold is looser. The individual ratios are stored in e(tconv). Demonstration (the chapter says only that e(tconv) stores the ratios and does not print them): matrix list e(tconv) shows .06210207 for outdegree, .03757292 for reciprocity, .05874033 for nodematch_smoke1, .05812226 for transtrip; all below 0.1. The matrix header truncates long names (nodematch_~1). A t-ratio is itself a Monte Carlo quantity computed from one run: it changes from run to run even when the estimates hardly move.\n\nThe overall ratio is the largest t-ratio over all linear combinations of the deviations. It is at least as large as any single t-ratio, so its threshold is looser.\n\nOn the earlier slide: Why two criteria: The overall ratio is the largest t-ratio over all linear combinations of the deviations. It is at least as large as any single t-ratio, so its threshold is looser. | Stored: The individual ratios are in e(tconv).",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "out",
+   "title": "Restart from the estimates",
+   "code": [
+    ". nwsaom, waves(glasgow1 glasgow2 glasgow3) outdegree ///",
+    ">         reciprocity transtrip seed(12345)",
+    "Overall maximum convergence ratio: 0.075 (criterion: ...; met)",
+    ". nwsaom refit, seed(12346)",
+    "Overall maximum convergence ratio: 0.173 (criterion: ...; met)",
+    "nwsaom refit: 1 run; largest |t| 0.076, overall ratio 0.173",
+    "(converged)"
+   ],
+   "body": [
+    "nwsaom refit starts again from the last estimates; use it when a criterion fails or to check stability.",
+    "seed() gives a new random stream, k3() a longer final phase and maxruns() repeats."
+   ],
+   "notes": "nwsaom refit reruns the last fit starting from its estimates (RSiena's prevAns), with a new seed(), a longer final phase with k3(), or maxruns() to repeat until both criteria are met. Listing: the three-effect model on three waves, seed(12345): outdegree -2.682831, reciprocity 2.471578, transtrip .6214455, rates 6.3793 and 5.2337, overall ratio 0.075, met. nwsaom refit, seed(12346): overall ratio 0.173, largest |t| 0.076, converged; the estimates after the restart are -2.682, 2.477 and .617 (three decimals, as the chapter prints them). The restart moves no estimate by more than 0.01. Point out that the overall ratio went up (0.075 to 0.173) while the estimates barely moved: the t-ratio is itself noise from one run. Stable estimates across restarts are the stronger reassurance; a single t-ratio slightly above 0.1 calls for a restart, not for alarm. The restart is also a cheap stability check, so do it even when the first run met both criteria. If criteria still fail after several restarts, the model asks too much of the data: simplify the specification.\n\nOn the earlier slide: Options of refit: seed() for a new random stream; k3() for a longer final phase; maxruns() to repeat until both criteria are met. | Stable estimates: Estimates that hold across restarts are the stronger reassurance.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "table",
+   "title": "Estimates before and after the restart",
+   "rows": [
+    [
+     "Estimate",
+     "First run",
+     "After refit"
+    ],
+    [
+     "outdegree",
+     "−2.683",
+     "−2.682"
+    ],
+    [
+     "reciprocity",
+     "2.472",
+     "2.477"
+    ],
+    [
+     "transtrip",
+     ".621",
+     ".617"
+    ],
+    [
+     "overall ratio",
+     "0.075",
+     "0.173"
+    ]
+   ],
+   "colW": [
+    5.1,
+    3.4,
+    3.4
+   ],
+   "size": 18,
+   "body": [
+    "Estimates that hold across restarts are reassuring."
+   ],
+   "notes": "Goes with the previous slide; see the notes there.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "section",
+   "title": "Does the model fit?",
+   "sub": "Chapter 25, about 20 minutes",
+   "num": "3",
+   "notes": "Block 3 of 6. Convergence says the algorithm has settled; it does not say the model describes the network. Goodness of fit works as for the ERGM in Chapter 21 (Weeks 5 and 6): simulate from the fitted model, summarize the simulations and the observed network with statistics the model does not contain, and see whether the observed value is typical. estat gof follows RSiena's sienaGOF (Lospinoso and Snijders 2019). 20 minutes: five slides, the figure and the two-model comparison being the heart of the block.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "text",
+   "title": "Simulation-based goodness of fit",
+   "body": [
+    "From the first wave of each period, run the fitted model many times (nsim()).",
+    "Compare outdegrees, indegrees and geodesic distances, which the model does not contain, using the Mahalanobis distance.",
+    "A p below 0.05 means the observed network is unusual under the model. A large p is only no evidence against it."
+   ],
+   "size": 22,
+   "notes": "The idea is the same as in Chapter 21. Default statistics: the distributions of out-degrees, in-degrees and geodesic distances (the lengths of the shortest paths between pairs of pupils). For each, estat gof simulates the model from the observed first wave of every period, then computes a Mahalanobis distance of the observed distribution from the center of the simulated ones, a distance that takes into account that the categories of a distribution (counts of pupils with 0, 1, 2 ... ties) vary together. The reported p-value is the share of simulated distributions that are at least as far away as the observed one. A small p-value, below 0.05, means that the observed network is unusual under the model on that statistic. It is not a hypothesis about a coefficient, so a large p-value is only the absence of evidence against the model. The simulated reference distribution varies with the seed; rerun with another seed() when a p-value is close to 0.05. After a co-evolution fit, estat gof adds a test for the behavior distribution (block 4). With three waves, the default pools both periods; join(off) tests each period separately.\n\nOn the earlier slide: Simulate: From the observed first wave of each period, run the fitted model many times (nsim). | Summarize: Outdegrees, indegrees and geodesic distances: statistics the model does not contain. | Compare: Mahalanobis distance of the observed distribution from the simulated ones; p is the share of simulated distributions as far away. | Small p, below 0.05: the observed network is unusual under the model on that statistic. A large p is only the absence of evidence against the model.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "out",
+   "title": "estat gof on three effects",
+   "code": [
+    ". estat gof, nsim(100) seed(1)",
+    "Goodness of fit: Mahalanobis distance test",
+    "100 simulations at the estimates, 2 periods pooled",
+    "           Statistic |   Mahalanobis  P-value      Fit",
+    "---------------------+--------------------------------",
+    "           Outdegree |         9.922    0.380       ok",
+    "            Indegree |         8.373    0.480       ok",
+    "            Geodesic |        28.119    0.000 rejected",
+    "Violin plots: gof_outdegree gof_indegree gof_geodesic"
+   ],
+   "body": [
+    "The degree distributions are reproduced (p = 0.38 and 0.48).",
+    "The geodesic distances are rejected: no simulated network was as far from the centre as the observed one."
+   ],
+   "notes": "Run it live. After the three-effect model and its restart (previous block), estat gof, nsim(100) seed(1) gives (listing): outdegree Mahalanobis 9.922, p 0.380, ok; indegree 8.373, p 0.480, ok; geodesic 28.119, p 0.000, rejected. The printed p-value of 0.000 means that none of the 100 simulated networks was as far from the center as the observed one. The command also leaves three named violin plots in memory: gof_outdegree, gof_indegree, gof_geodesic. The degrees are reproduced, not surprising for such a flat degree distribution. The geodesic distribution fails at any conventional level: the model is useful and incomplete. Reciprocity and closure describe tendencies in a network whose overall shape the model does not capture. Goodness of fit does not say what to add; it indicates where to look, and estat score of Chapter 26 (Week 10) can then be applied there.\n\nAfter outdegree, reciprocity and transtrip on three waves, after the restart.\n\nOn the earlier slide: Degrees: ok: p = 0.38 and 0.48. Not surprising for such a flat degree distribution. | Geodesics: rejected: p = 0.000: none of the 100 simulated networks was as far from the center as the observed one. | After outdegree, reciprocity and transtrip on three waves, after the restart.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "table",
+   "title": "Distances with and without closure",
+   "rows": [
+    [
+     "Statistic",
+     "outdegree only",
+     "+ reciprocity, transtrip"
+    ],
+    [
+     "Outdegree: distance (p)",
+     "5.408 (0.560)",
+     "9.922 (0.380)"
+    ],
+    [
+     "Indegree: distance (p)",
+     "6.728 (0.560)",
+     "8.373 (0.480)"
+    ],
+    [
+     "Geodesic: distance (p)",
+     "219.780 (0.000)",
+     "28.119 (0.000)"
+    ]
+   ],
+   "colW": [
+    4.7,
+    3.6,
+    3.6
+   ],
+   "size": 18,
+   "body": [
+    "The two effects bring the geodesic distance from 220 to 28, but the model still does not fit. Compare distances within a statistic, not across."
+   ],
+   "notes": "A comparison to see what goodness of fit measures. The first model has only the outdegree effect (coefficient -1.56), which meets the criteria at once (overall ratio 0.050); the second adds reciprocity and transtrip. Numbers (listing): outdegree only: out-degree 5.408 (p 0.560), in-degree 6.728 (p 0.560), geodesic 219.780 (p 0.000). Three effects: 9.922 (0.380), 8.373 (0.480), 28.119 (0.000). A density-only model spreads ties randomly, so its distances are far from the observed ones. Adding reciprocity and closure improves the geodesic distance by a factor of about eight but not enough to pass. The remedy is to add effects for the longer-range structure (further transitivity-related effects, effects for indirect ties), refit and test again, and report the limit if the distances still fail. Mahalanobis distances are not comparable across statistics, only within a statistic across models.\n\nOn the earlier slide: It says Reciprocity and closure explain much of the shape of the network, and the degrees are reproduced by both models. | It does not say That the model fits. The geodesic p-value is 0.000 for both: the model is useful and incomplete. Compare distances within a statistic across models, not across statistics.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "pics",
+   "title": "Geodesic distances in the gof plot",
+   "pics": [
+    {
+     "pic": "tools/slide_template/img/courseB_week09_saom/s20_1.png",
+     "caption": "Outdegree only",
+     "ratio": 1.6666666666666667
+    },
+    {
+     "pic": "tools/slide_template/img/courseB_week09_saom/s20_2.png",
+     "caption": "Outdegree, reciprocity, transtrip",
+     "ratio": 1.6666666666666667
+    }
+   ],
+   "body": [
+    "Red is the observed network, violins are 100 simulated ones. The observed network has far more pairs with no path (NR)."
+   ],
+   "notes": "Both plots are from my own runs: estat gof, nsim(100) seed(1) after the outdegree-only model and after the three-effect model with its restart, then graph display gof_geodesic and graph export. The red line is the observed geodesic distribution; the violins are the 100 simulated ones; NR on the right is pairs that are not reachable. In the observed network the NR value is about 1.58; the three-effect model simulates about 1.03 on average; the density-only model about 0.6. So the model with reciprocity and closure moves toward the observed network but still produces far too few unreachable pairs: the real network is more fragmented than the model. This is the kind of reading that tells you which effect to try next (for instance, effects that give the network more clustered, less connected structure). The vertical axis is the statistic as the plot scales it; read the picture relative to the red line, not in absolute units. The x axis label p: 0 is part of the default plot.\n\nestat gof, nsim(100) seed(1), then graph display gof_geodesic.\n\nOn the earlier slide: Outdegree only | Outdegree, reciprocity, transtrip | Red: the observed network. Violins: 100 simulated ones. NR is the pairs of pupils with no path. The observed network has far more of them than either model produces. | estat gof, nsim(100) seed(1), graph display gof_geodesic; nwsaom runs of 17 Nov 2026.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "text",
+   "title": "Reporting where a model fails",
+   "body": [
+    "The fit shows where the model reproduces the data (degrees) and where it does not (distances).",
+    "It does not show what to add or that the effects are wrong.",
+    "Near p = 0.05 try another seed(). join(off) tests the periods separately. If distances still fail, say so."
+   ],
+   "size": 22,
+   "notes": "Close the block with the chapter's wording. The model is useful and incomplete: its reciprocity and closure estimates describe tendencies in a network whose overall shape it does not capture. Goodness of fit does not say what to add but where to look. Because the reference distribution is simulated and the estimates vary a little with every run, rerun estat gof with another seed() when a p-value is close to 0.05. Here, in the three-effect model, the evidence is clear for both models (p = 0.000). The remedies: add effects for the longer-range structure, refit, restart, test again; report the limit if the distances still fail. Reference notes: the full goodness-of-fit section of Chapter 25.\n\nOn the earlier slide: It says Where the model reproduces the data (degrees) and where it does not (distances): a map of what its coefficients can be trusted to describe. | It does not say What to add, or that the effects are wrong. A passing statistic is the absence of evidence against the model, not evidence for it. | Rerun near 0.05: The reference distribution is simulated: try another seed(). | Each period: join(off) tests the periods separately. | Report the limit: If the distances still fail, say so.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "section",
+   "title": "Selection or influence",
+   "sub": "Chapter 25, about 30 minutes",
+   "num": "4",
+   "notes": "Block 4 of 6. Friends tend to be alike. In a cross-section two origins leave the same trace: people choose friends who resemble them (selection), or they adapt to the friends they have (influence). A SAOM with a behavior in the model estimates the two within one model, each net of the other, under its assumptions and given the timing of the observations. The block also states clearly what the separation does not deliver: a causal effect. About 30 minutes: six slides.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "table",
+   "title": "Three ways friends become alike",
+   "rows": [
+    [
+     "Explanation",
+     "What happens"
+    ],
+    [
+     "Selection",
+     "pupils choose friends who drink like them"
+    ],
+    [
+     "Influence",
+     "pupils come to drink like their friends"
+    ],
+    [
+     "A common cause",
+     "a teacher, a club or a neighbourhood, with no choice and no influence"
+    ]
+   ],
+   "colW": [
+    3.0,
+    8.9
+   ],
+   "size": 18,
+   "body": [
+    "A cross-section shows the pattern, not its origin. A panel and a model of both processes can give each its own coefficient."
+   ],
+   "notes": "The point of the chapter's co-evolution section. A one-sentence pointer to Week 7: with a single wave, the autologistic actor attribute model of Chapter 24, Section 24.4 (nwalaam) puts the attribute on the left-hand side and describes how it lines up with the ties around each actor, and cannot separate selection from influence. Homophily was first met in Chapter 1 (Week 1 of Course A) and measured in Chapters 11 and 16. In a single cross-section, two origins are indistinguishable: selection (pupils pick friends who drink like them) and influence (pupils come to drink like their friends). The difference matters in practice: an intervention that changes behavior works through influence, one that changes who sits next to whom works through selection. Steglich, Snijders and Pearson (2010) separate the two by letting network and behavior change in turn. A third story, a common cause, is the limit of everything that follows: a new teacher, a shared neighborhood or a club can produce the same pattern with no one choosing or influencing anyone. Chapter 11's exposure regression (Course A, Week 9; Ch. 11, Ex. 4) could not tell these apart either.\n\nWith one wave only, an autologistic actor attribute model (Chapter 24, Section 24.4) describes how smoking and ties line up, and cannot separate the two.\n\nOn the earlier slide: Selection: Pupils choose friends who drink like them. The network changes toward similarity. | Influence: Pupils come to drink like their friends. The behavior changes toward the friends' level. | A common cause: A new teacher, a club, a neighborhood: the same pattern with no choice and no influence. | A cross-section shows the pattern, not its origin. A panel shows which came first, and a model with both processes can give each its own coefficient. With one wave only, an autologistic actor attribute model (Chapter 24, Section 24.4; the optional block of Week 7) describes how smoking and ties line up, and cannot separate the two.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "table",
+   "title": "Co-evolution of network and behaviour",
+   "rows": [
+    [
+     "",
+     "Network part",
+     "Behavior part"
+    ],
+    [
+     "Ministep",
+     "an actor changes one tie",
+     "an actor moves drinking one step up or down"
+    ],
+    [
+     "Rate",
+     "network_rate",
+     "behavior_rate"
+    ],
+    [
+     "Objective function",
+     "outdegree reciprocity transtrip behsim",
+     "linear quadratic avalt"
+    ],
+    [
+     "Question",
+     "selection: do similar pupils choose each other? (behsim)",
+     "influence: do pupils move toward their friends? (avalt)"
+    ]
+   ],
+   "colW": [
+    2.5,
+    4.8,
+    4.6
+   ],
+   "size": 16,
+   "body": [
+    "Each effect is estimated net of the other process, on the current simulated state."
+   ],
+   "notes": "The network changes through ministeps on ties as before; a behavior, here alcohol use (five levels, from not drinking to drinking more than once a week), changes through its own ministeps, in which an actor raises or lowers its value by one step. Each process has its own rate (network_rate, behavior_rate) and its own objective function. Network side: behsim is the selection effect, a tie is more attractive when the two pupils currently drink at a similar level. Behavior side: linear and quadratic describe the overall tendency and its shape; avalt (average alter) is the influence effect, a pupil whose friends drink more tends to drink more. Both effects are evaluated on the current, simulated state, so the model can ask whether each process, as specified, is present net of the other. In the output, the behavior effects are prefixed beh_ (beh_linear, beh_quadratic, beh_avalt), and behsim has no prefix because it belongs to the network part.\n\nOn the earlier slide: Both effects are evaluated on the current, simulated state. Each is estimated net of the other process, with the structural tendencies of the network held in the model.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "out",
+   "title": "Change in drinking",
+   "code": [
+    ". nwsaom describe, waves(glasgow1 glasgow2 glasgow3) ///",
+    ">         behavior(alcohol1 alcohol2 alcohol3)",
+    "    Behavior |        Mean   Std. dev.     Missing",
+    "      Wave 1 |       2.880       1.118           0",
+    "      Wave 2 |       3.100       1.199           0",
+    "      Wave 3 |       3.360       0.985           0",
+    "      Change |          Up        Down        Same",
+    "        1->2 |          16           6          28",
+    "        2->3 |          18           9          23"
+   ],
+   "body": [
+    "About half of the pupils move in each period, 22 and 27 of 50.",
+    "Smoking has three levels that rarely change, too little for behavior estimates. Alcohol use has five levels."
+   ],
+   "notes": "Before fitting, ask whether the behavior changes enough. nwsaom describe with behavior() prints the numbers (listing): the mean of alcohol use is 2.880, 3.100 and 3.360 at the three waves, standard deviations 1.118, 1.199, 0.985; between waves 1 and 2, 16 pupils raise their alcohol use, 6 lower it and 28 keep it; between 2 and 3, 18 up, 9 down, 23 same. About half of the pupils change in each period, so the behavior has enough movement, less than the network, which is why its rates later turn out to be small. Smoking (three levels, rarely changing) gives very imprecise behavior estimates: this is the second item of the chapter's 'What can go wrong'. A co-evolution model runs and prints estimates whatever the behavior does, which hides the problem: check the amount of change first. The first part of the output (ties, Jaccard, Hamming) is the one of Week 8.\n\nOn the earlier slide: Alcohol: enough change: About half of the pupils move in each period: 22 and 27 of 50. | Smoking: too little: Three levels, rarely changing: the behavior estimates would be very imprecise. | Alcohol use has five levels, from not drinking to drinking more than once a week.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "out",
+   "title": "The co-evolution fit",
+   "code": [
+    ". nwsaom, waves(glasgow1 glasgow2 glasgow3) outdegree ///",
+    ">    reciprocity transtrip behsim linear quadratic avalt ///",
+    ">    behavior(alcohol1 alcohol2 alcohol3) seed(12345)",
+    "         SAOM | Coefficient  Std. err.      z    P>|z|",
+    "--------------+---------------------------------------",
+    "    outdegree |   -2.76126   .1460683   -18.90   0.000",
+    "  reciprocity |    2.35587   .1982928    11.88   0.000",
+    "    transtrip |    .621357   .0803867     7.73   0.000",
+    "       behsim |   1.460717   .6218014     2.35   0.019",
+    "   beh_linear |   .3948453   .2135712     1.85   0.064",
+    "beh_quadratic |  -.6002813    .320045    -1.88   0.061",
+    "    beh_avalt |   1.305018   .7780128     1.68   0.093",
+    "Overall maximum convergence ratio: 0.138 (criterion: ...; met)"
+   ],
+   "body": [
+    "Selection (behsim) is clear, p = 0.019. Influence (beh_avalt) has weaker evidence, p = 0.093.",
+    "Drinking rates are 1.31 and 1.80, against 6.49 and 5.17 for friendship."
+   ],
+   "notes": "The printed listing of Chapter 25: nwsaom, waves(glasgow1 glasgow2 glasgow3) outdegree reciprocity transtrip behsim behavior(alcohol1 alcohol2 alcohol3) linear quadratic avalt seed(12345). Output: outdegree -2.76126, reciprocity 2.35587, transtrip .621357, behsim 1.460717 (se .6218014, z 2.35, p 0.019), beh_linear .3948453 (p 0.064), beh_quadratic -.6002813 (p 0.061), beh_avalt 1.305018 (se .7780128, z 1.68, p 0.093). Rates: network_rate 6.4944 and 5.1666; behavior_rate 1.3126 (se .3471) and 1.8015 (se .4619). Overall ratio 0.138, t-ratios met. Mention that the behavior rates (1.3 and 1.8) show that pupils had far fewer opportunities to change their drinking than their friendships. The linear and quadratic shape terms are borderline (p 0.064 and 0.061) and are not interpreted separately. In published analyses of these data, selection and influence have both been reported (Steglich et al. 2010). The p-values of a simulation-based fit move with the seed: over ten seeds the selection p-value lay between about 0.01 and 0.06 and the influence p-value between about 0.06 and 0.17 (Chapter 25), so the contrast between the two should not be pushed far. The model takes a few seconds on a laptop.\n\nOn the earlier slide: Drinking rates: 1.31 and 1.80, against 6.49 and 5.17 for friendship.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "text",
+   "title": "Reading selection and influence",
+   "body": [
+    "Pupils prefer friends who drink as they do, and pupils whose friends drink more tend to drink more.",
+    "1.46 and 1.31 are on different scales, and the difference in evidence is not itself significant. A common cause could give both.",
+    "The p-values move with the seed (selection 0.01 to 0.06, influence 0.06 to 0.17 over ten seeds)."
+   ],
+   "size": 22,
+   "notes": "Chapter 25's interpretation box, almost verbatim. The selection coefficient (1.46) means that, other things equal, pupils prefer friends whose drinking resembles their own; the influence coefficient (1.31) means that a pupil whose friends drink more tends to drink more, so that, with the negative quadratic shape, her drinking is pulled toward her friends' average. With fifty pupils the evidence differs between the two effects: selection is significant at the 5 percent level (p = 0.019), influence has more uncertainty (p = 0.093). It does not say that selection is stronger because 1.46 exceeds 1.31: the two coefficients are on different scales (one is on the choice of a tie, the other on the change of a drinking level). The difference in evidence is not itself significant, and both p-values move with the seed (over ten seeds the selection one lay between about 0.01 and 0.06, the influence one between about 0.06 and 0.17). An unmodeled common cause could produce both patterns. Remind them of Ex. 3: avsim in place of avalt is another way to specify influence; compare signs and p-values, not sizes.\n\nReport both coefficients with their standard errors and avoid causal wording. Both convergence criteria are met (overall ratio 0.138). estat gof adds a behavior test: distance 0.848, p = 0.950.\n\nOn the earlier slide: It says Pupils prefer friends whose drinking resembles their own (selection, p = 0.019), and pupils whose friends drink more tend to drink more (influence, p = 0.093): clear for selection, weaker for influence. | It does not say That selection is stronger because 1.46 exceeds 1.31: the two coefficients are on different scales. The difference in evidence is not itself significant. And an unmodeled common cause, such as shared evenings out, could produce both patterns. | Write it carefully: Report both coefficients with their standard errors and avoid causal wording. The p-values move with the seed (selection 0.01 to 0.06, influence 0.06 to 0.17 over ten seeds): do not push the contrast far. | The fit: Both convergence criteria are met (overall ratio 0.138). estat gof adds a behavior test: distance 0.848, p = 0.950.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "text",
+   "title": "Limits of the separation",
+   "body": [
+    "The model tests each mechanism net of the other, given its assumptions and the data.",
+    "It does not give a causal effect. Homophily and contagion are in general confounded in observational data (Shalizi and Thomas 2011).",
+    "The form of influence is fixed in advance: avalt pulls toward the average of the friends."
+   ],
+   "size": 22,
+   "notes": "The chapter's closing paragraphs on the co-evolution model. What it delivers: a test of each mechanism net of the other, given the fitted model: whether pupils pick friends like themselves, whether they move toward their friends, or both. How much of the observed similarity each one produces needs a further simulation from the model. What it does not deliver: a causal effect. The separation holds only under the model's assumptions and the timing of the observations, and unmeasured common causes and misspecification remain (Chapter 24, table of approaches). Shalizi and Thomas (2011) show that from observational data alone, homophily and contagion are in general confounded; analyses of contagion in networks have been criticized for that reason (Lyons 2011), the best-known case being the reported spread of obesity (Christakis and Fowler 2007). The model also fixes the form of influence in advance: with avalt a pupil is pulled toward the average of her friends; a pupil who copies only the closest friend, or who is pulled by one heavy drinker, is not what the effect describes. The remedies are partly design (matching on dynamic data, Aral et al. 2009) and partly an explicit statement of how strong an unobserved cause would have to be (VanderWeele 2011). The author's advice in the chapter: report the two coefficients with their standard errors and avoid causal wording. Ex. 5 in the lab practices this.\n\nRemedies: design (matching on dynamic data), a sensitivity analysis of how strong an unobserved cause would have to be, and cautious wording.\n\nOn the earlier slide: Delivers: A test of each mechanism net of the other, given the model and the data. | Does not deliver: A causal effect. Homophily and contagion are in general confounded in observational data (Shalizi and Thomas, 2011); the separation holds only under the model's assumptions and the observation timing. | Fixed in advance: The form of influence: avalt pulls toward the average of the friends, not toward the closest one or one heavy drinker. | Remedies: design (matching on dynamic data), a sensitivity analysis of how strong an unobserved cause would have to be, and cautious wording.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "section",
+   "title": "Break",
+   "sub": "10 minutes",
+   "notes": "Ten minutes. Students who want to start the lab early can open Stata and run nwwebuse glasgow, nwclear. The do-file of the book (nwcommands.org/book, Chapter 25) contains every printed command in order; the lab uses it as a run-along. Remind everyone that the fits take seconds and that the seed makes them repeat.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "section",
+   "title": "Lab: fit, restart, check",
+   "sub": "Chapter 25, exercises 2 and 6, about 45 minutes",
+   "num": "5",
+   "notes": "Block 5 of 6. Plan: 12 minutes run-along (students type or run the commands of the chapter, checkpoints on the slide), 25 minutes for the two exercises, 8 minutes of debrief. The exercises are Ch. 25, Ex. 2 (the second period and a restart) and Ex. 6 (which model for which question); the chapter's exercise block, counted in order: Ex. 1 basic, Ex. 2 applied, Ex. 3 applied, Ex. 4 basic, Ex. 5 open, Ex. 6 open.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "out",
+   "title": "Three effects, restart and fit",
+   "code": [
+    ". nwwebuse glasgow, nwclear",
+    ". nwsaom, wave1(glasgow1) wave2(glasgow2) outdegree ///",
+    ">         reciprocity transtrip nodematch(smoke1) seed(12345)",
+    ". nwsaom, waves(glasgow1 glasgow2 glasgow3) outdegree ///",
+    ">         reciprocity transtrip seed(12345)",
+    ". nwsaom refit, seed(12346)",
+    ". estat gof, nsim(100) seed(1)"
+   ],
+   "body": [
+    "If a number differs, check seed() and that refit and estat gof directly follow the fit, since both use the last fit."
+   ],
+   "notes": "Students run the commands in this order (the book's listings). Checkpoints, the two-wave model: reciprocity 2.143375, transtrip .5790748, nodematch_smoke1 .2934813 (p 0.158), rate 6.047. Three waves, three effects, seed(12345): outdegree -2.682831, reciprocity 2.471578, transtrip .6214455. After nwsaom refit, seed(12346): largest |t| 0.076, overall ratio 0.173. estat gof, nsim(100) seed(1): 9.922 (0.380), 8.373 (0.480), 28.119 (0.000). If a number differs: seed typed as printed? nwclear used with nwwebuse? Same order of commands (refit directly after the fit; estat gof directly after the refit)? Pitfall: estat gof and refit use the last fit, so any other nwsaom call in between changes what they use.\n\nOn the earlier slide: Checkpoints: Two waves: reciprocity 2.143, transtrip .579, nodematch_smoke1 .293 (p 0.158) Three waves: reciprocity 2.472, transtrip .621 Refit: largest |t| 0.076 gof: 9.922, 8.373, 28.119 (p 0.000) | If a number differs: Is seed() typed as printed? Does refit directly follow the fit, and estat gof directly follow the refit? Both use the last fit, so any other nwsaom command in between changes what they work on.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "table",
+   "title": "Checkpoints for the lab",
+   "rows": [
+    [
+     "Checkpoint",
+     "Value"
+    ],
+    [
+     "two waves: reciprocity, transtrip",
+     "2.143, .579"
+    ],
+    [
+     "two waves: nodematch_smoke1",
+     ".293 (p 0.158)"
+    ],
+    [
+     "three waves: reciprocity, transtrip",
+     "2.472, .621"
+    ],
+    [
+     "refit: largest |t|",
+     "0.076"
+    ],
+    [
+     "gof: outdegree, indegree, geodesic",
+     "9.922, 8.373, 28.119 (p 0.000)"
+    ]
+   ],
+   "colW": [
+    6.0,
+    5.9
+   ],
+   "size": 18,
+   "notes": "Goes with the previous slide; see the notes there.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "activity",
+   "title": "In class: chose them, or became like them? (Stata)",
+   "question": "Fit Class A again without behsim. Does avalt now take over part of the work of selection?",
+   "body": [
+    "Predict first. Run do saom-steps.do (section 4, up to the nwset loop), then the command on the next slide."
+   ],
+   "qr": "tools/slide_template/img/courseB_week09_saom/s32_1.png",
+   "url": "nwcommands.org/play/saom-steps/",
+   "notes": "In class activity, 5 to 10 minutes, with Stata. Students download the data files and the do-file saom-steps.do from the Stata step at nwcommands.org/play/saom-steps/ (the QR code leads there), put them in one folder and run the do-file. Run it yourself before class and keep the log: the numbers they should see are in that log, and the page shows the same output.\n\nFacilitation: ask for the written prediction first; then the edit of the data file; then the rerun. Stronger students can try the variation named in the do-file; others only read the output of the unchanged file.\n\nExpected observation (from the exercise page): Stochastic actor-oriented models: one actor changes one tie or one behaviour at a time, which separates selection from influence.\nThe prediction task is the one printed in the do-file: fit Class A again WITHOUT behsim. Does the influence effect (avalt) now take over some of the work that selection did? To try it, load the larger classes again (section 4, up to the nwset loop), then run the commands above.\n\nOn the earlier slide: Task. Predict first and write it down. Fit Class A again WITHOUT behsim. Does the influence effect (avalt) now take over some of the work that selection did? To try it, load the larger classes again (section 4, up to the nwset loop), then run the commands above. Look at. Stochastic actor-oriented models: one actor changes one tie or one behaviour at a time, which separates selection from influence. Discuss with your neighbour. Was your prediction right? Which line of the output shows it?",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "out",
+   "title": "The command without behsim",
+   "code": [
+    ". do saom-steps.do",
+    ". nwsaom, waves(big_a1 big_a2 big_a3) outdegree reciprocity ///",
+    "> behavior(club_a1 club_a2 club_a3) linear avalt seed(1)"
+   ],
+   "body": [
+    "Run it in Stata after loading the larger classes."
+   ],
+   "notes": "Goes with the previous slide; see the notes there.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 25, no. 2",
+   "task": "Fit the first model (outdegree and reciprocity) on the second period: wave1(glasgow2) wave2(glasgow3), seed(1). Restart with nwsaom refit, seed(2). Report the rate and the two coefficients of both runs and whether each run meets both convergence criteria. Does the restart move any coefficient by more than a tenth of its standard error, and is reciprocity in the second period higher or lower than the 2.51 of the first?                                                                                               ",
+   "hint": "nwsaom refit starts from the estimates of the last fit, so it must follow the period-2 fit directly. Divide each change between the two runs by the coefficient's standard error. Whether the difference between the periods is more than chance is the question of estat timetest in Chapter 26.",
+   "notes": "25 minutes, individually or in pairs; Ex. 2 first (about 15 minutes, at the computer), then Ex. 6 (about 10 minutes, discussion, no computer). Checked against the exercise block of Chapter 25 by counting in order (Ex. 2 is the first applied exercise, Ex. 6 the second open one); the 2.51 for the first period's reciprocity (2.50883) is as printed. Wording shortened from the book. Pitfalls: in Ex. 2, a nwsaom command between the fit and the refit; in Ex. 6, answering with the model the student knows best and not with the one that matches what the question treats as the outcome. Answers are on the next two slides; do not show them before students have tried.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 25, no. 6",
+   "task": "A researcher observed 30 pupils in three waves and asks two questions: (a) do pupils reciprocate friendships and befriend the friends of their friends as the network changes? (b) Is the network at wave 2 similar to the one at wave 1? For each question choose among a QAP regression of wave 2 on wave 1 (Chapter 20), an ERGM of wave 2 alone (Chapter 21) and a SAOM, and give one reason for each choice.                                                                                               ",
+   "hint": "Ask what each model treats as the outcome: one network (ERGM), the ties of one wave predicted from another (QAP), or the changes between waves (SAOM). Then ask of each question whether it is about how ties change or about how much two observed networks resemble each other.",
+   "notes": "Goes with the previous slide; see the notes there.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "table",
+   "title": "Answer to exercise 2",
+   "rows": [
+    [
+     "Period 2 (wave 2 to 3)",
+     "First run, seed(1)",
+     "After refit, seed(2)"
+    ],
+    [
+     "rate (standard error)",
+     "4.667 (0.709)",
+     "4.656 (0.713)"
+    ],
+    [
+     "outdegree",
+     "−2.578 (.183)",
+     "−2.548 (.190)"
+    ],
+    [
+     "reciprocity",
+     "3.352 (.299)",
+     "3.298 (.324)"
+    ],
+    [
+     "overall ratio",
+     "0.139, met",
+     "0.099, met"
+    ],
+    [
+     "largest |t|",
+     "below 0.1",
+     "0.096"
+    ]
+   ],
+   "colW": [
+    4.7,
+    3.6,
+    3.6
+   ],
+   "size": 18,
+   "body": [
+    "The restart moves coefficients by 0.16 and 0.18 of a standard error. Reciprocity 3.35 against 2.51 in period 1 does not show a change between periods."
+   ],
+   "notes": "Answer to Ex. 2 (these period-2 numbers are not printed in the chapter, the 2.51 and 5.55 of period 1 are). First run, wave1(glasgow2) wave2(glasgow3), seed(1): rate 4.667 (0.709); outdegree -2.577987 (se .1831357); reciprocity 3.352225 (se .2988109); overall ratio 0.139, both criteria met. Restart, nwsaom refit, seed(2): rate 4.656 (0.713); outdegree -2.548351 (.1896922); reciprocity 3.29777 (.3237411); overall ratio 0.099; largest |t| 0.096, converged. The restart moves outdegree by 0.030 (0.16 of its standard error) and reciprocity by 0.054 (0.18 of its standard error): both more than a tenth of a standard error, so yes, the restart moves the coefficients by more than a tenth but by far less than one standard error. Note that the largest |t| of the restart, 0.096, is just under the 0.1 line: a good moment to say that a t-ratio is Monte Carlo noise. Reciprocity in the second period (3.35, 3.30) is higher than the 2.51 of the first period. Whether this is more than chance is not shown by comparing two fits by eye: that is estat timetest (Chapter 26, Week 10). Also note the lower rate: 4.67 against 5.55 in period 1.\n\nPeriod 1 for comparison: rate 5.552, outdegree −2.264, reciprocity 2.509. The test of a difference is estat timetest (Chapter 26).\n\nOn the earlier slide: It says The restart moves outdegree by 0.16 and reciprocity by 0.18 of a standard error: more than a tenth, far less than one. Reciprocity (3.35) is higher than the 2.51 of period 1. | It does not say That reciprocity changed between the periods. Two fits with standard errors near 0.3 do not show it. The test is estat timetest (Chapter 26). | Period 1 for comparison: rate 5.552, outdegree -2.264, reciprocity 2.509.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "table",
+   "title": "Answer to exercise 6",
+   "rows": [
+    [
+     "Question",
+     "Model",
+     "Reason"
+    ],
+    [
+     "(a) reciprocity and triangles as the network changes?",
+     "SAOM",
+     "the outcome is the change of ties between waves"
+    ],
+    [
+     "(b) is wave 2 similar to wave 1?",
+     "QAP regression",
+     "ties of one network predicted from another"
+    ],
+    [
+     "not chosen",
+     "ERGM of wave 2 alone",
+     "one network only, no change or comparison"
+    ]
+   ],
+   "colW": [
+    4.6,
+    2.3,
+    5.0
+   ],
+   "size": 16,
+   "body": [
+    "The book gives hints, not solutions. Grade the reasoning: what each model treats as the outcome."
+   ],
+   "notes": "A sketch, not the book's answer (the book gives hints for the open exercises, not solutions; grade the reasoning). (a) The question is about how ties change between the waves: do pupils reciprocate and close triangles as the network evolves. That is a question about the changes, with reciprocity and closure as tendencies in actors' choices, so the SAOM. An ERGM of wave 2 alone can estimate reciprocity and closure in that one network but says nothing about change, and a QAP regression of wave 2 on wave 1 asks how much the ties of one wave predict those of the other, not why ties form or end. (b) The question is whether two observed networks resemble each other: the ties of wave 2 predicted from the ties of wave 1, so the QAP regression (Chapter 20). A SAOM would answer a different question, and an ERGM of wave 2 alone does not use wave 1 at all. The general point is the one of the data-structure table of Chapter 14: the outcome the question treats decides the model. About 5 minutes. Source: Chapter 25, Exercise 6 (open) and its hint.\n\nOn the earlier slide: A sketch, not the book's answer: The book gives hints for the open exercises, not solutions. Grade the reasoning: what each model treats as the outcome, and which question is about how ties change.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "section",
+   "title": "Lab: co-evolution",
+   "sub": "Chapter 25, exercises 3 and 5, about 45 minutes",
+   "num": "6",
+   "notes": "Block 6 of 6. Plan: 10 minutes run-along of the co-evolution model, 25 minutes for the two exercises (Ex. 3 at the computer for about 15 minutes, Ex. 5 individually or in pairs for 10), 10 minutes of debrief. Ex. 3: avsim in place of avalt; Ex. 5: a teacher's seating plan, the first open exercise of the chapter.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "out",
+   "title": "The co-evolution model and its fit",
+   "code": [
+    ". nwsaom, waves(glasgow1 glasgow2 glasgow3) outdegree ///",
+    ">    reciprocity transtrip behsim linear quadratic avalt ///",
+    ">    behavior(alcohol1 alcohol2 alcohol3) seed(12345)",
+    ". estat gof, nsim(100) seed(1)"
+   ],
+   "body": [
+    "After a co-evolution fit, estat gof adds the distribution of the behavior."
+   ],
+   "notes": "Students run the chapter's co-evolution model and then estat gof, which after a co-evolution fit adds a test of the behavior distribution. Checkpoints (printed in Chapter 25): behsim 1.460717 (p 0.019), beh_avalt 1.305018 (p 0.093), behavior_rate 1.3126 and 1.8015, overall ratio 0.138. estat gof, nsim(100) seed(1) after this fit (this gof is not printed in the chapter): outdegree 8.775 (p 0.440), indegree 9.950 (0.370), geodesic 30.554 (0.000, rejected), behavior 0.848 (0.950, ok). So the drinking distribution is reproduced, the geodesic distribution fails as before. The behavior test is the new line. If a number differs: behavior(alcohol1 alcohol2 alcohol3) typed in the order of the waves? Seed as printed?\n\nOn the earlier slide: Checkpoints: behsim 1.461 (p 0.019) beh_avalt 1.305 (p 0.093) overall ratio 0.138 behavior gof: 0.848, p 0.950 | The new line: After a co-evolution fit, estat gof adds the distribution of the behavior: the drinking distribution is reproduced, the geodesic distribution fails as before.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "out",
+   "title": "Goodness of fit after co-evolution",
+   "code": [
+    "           Statistic |   Mahalanobis  P-value      Fit",
+    "           Outdegree |         8.775    0.440       ok",
+    "            Indegree |         9.950    0.370       ok",
+    "            Geodesic |        30.554    0.000 rejected",
+    "            Behavior |         0.848    0.950       ok"
+   ],
+   "body": [
+    "Checkpoints: behsim 1.461 (p 0.019), beh_avalt 1.305 (p 0.093), overall ratio 0.138.",
+    "The drinking distribution is reproduced; the geodesic distribution fails as before."
+   ],
+   "notes": "Goes with the previous slide; see the notes there.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 25, no. 3",
+   "task": "Refit the co-evolution model with avsim (average similarity) in place of avalt, keeping everything else, including seed(12345). If the convergence line says that a criterion is not met, restart with nwsaom refit, seed(12346). Report the coefficients and p-values of behsim and beh_avsim and compare them with the avalt model (selection 1.46, p = 0.019; influence 1.31, p = 0.093; the p-values of such fits vary with the seed, so compare the sizes of the estimates and standard errors as well). Is the conclusion about selection and influence the same?                                                                                               ",
+   "hint": "Compare signs and p-values, not sizes: avsim and avalt measure influence on different scales, so their coefficients cannot be compared directly.",
+   "notes": "25 minutes: Ex. 3 at the computer (about 15 minutes; the first run takes seconds), Ex. 5 individually or in pairs (about 10 minutes, no computer). Checked against the exercise block of Chapter 25 by counting in order (Ex. 3 is the second applied exercise; Ex. 5 is the first open one). The numbers 1.46, p = 0.019, 1.31 and p = 0.093 are as printed in the book. Wording shortened from the book. Pitfalls for Ex. 3: the first run with seed(12345) does not meet the t-ratio criterion for rate_period1 (-0.115), so the restart is part of the exercise, not a nuisance; comparing the size of beh_avsim (about 4) with beh_avalt (1.3). For Ex. 5: answering with 'selection and influence are confounded' without saying which coefficient the seating inflates. Answers on the next two slides.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 25, no. 5",
+   "task": "Suppose a new teacher seats pupils who drink alike next to each other in the second year, and they then become friends. Which of the two coefficients of the co-evolution model, behsim or avalt, would the seating plan inflate, and why? Name one variable you would add to the model, or one feature of the study design, that would separate the teacher's seating from the pupils' own choice.                                                                                               ",
+   "hint": "The seating changes which ties form, not how much anyone drinks: ask which effect belongs to the network part of the model and which to the behavior part. For the second part, ask what record the seating plan leaves, and whether it describes single pupils or pairs of pupils.",
+   "notes": "Goes with the previous slide; see the notes there.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "table",
+   "title": "Answer to exercise 3",
+   "rows": [
+    [
+     "Coefficient (p)",
+     "avalt (chapter)",
+     "avsim, first run",
+     "avsim, after refit"
+    ],
+    [
+     "behsim: selection",
+     "1.461 (0.019)",
+     "1.410 (0.027)",
+     "1.402 (0.018)"
+    ],
+    [
+     "influence",
+     "1.305 (0.093)",
+     "3.993 (0.051)",
+     "3.954 (0.070)"
+    ],
+    [
+     "overall ratio",
+     "0.138, met",
+     "0.179",
+     "0.112, met"
+    ],
+    [
+     "t-ratios",
+     "met",
+     "not met: rate_period1 −0.115",
+     "met (largest 0.075)"
+    ]
+   ],
+   "colW": [
+    2.9,
+    2.7,
+    3.5,
+    2.8
+   ],
+   "size": 16,
+   "body": [
+    "The conclusion is the same: selection clear, influence weaker. avsim and avalt are on different scales, and the first run is not usable before the restart."
+   ],
+   "notes": "Answer to Ex. 3 (these avsim numbers are not printed in the chapter). First run with avsim, seed(12345): behsim 1.410185 (se .6362187, p 0.027), beh_avsim 3.993346 (se 2.048793, p 0.051); overall ratio 0.179 but t-ratios not met for rate_period1 (-0.115), and the output says to refit. After nwsaom refit, seed(12346): behsim 1.402178 (se .5934441, p 0.018), beh_linear .3557882 (p 0.037), beh_quadratic -.0742925 (p 0.500), beh_avsim 3.954043 (se 2.184317, z 1.81, p 0.070); overall ratio 0.112, largest |t| 0.075, converged. avalt model (book): behsim 1.461 (p 0.019), beh_avalt 1.305 (p 0.093). Conclusion: both models give a positive selection coefficient with p near 0.02 and a positive influence coefficient with p between 0.05 and 0.1: the same conclusion, selection clear, influence weaker. The sizes cannot be compared (avsim 3.95 against avalt 1.31): different scales. The quadratic shape term, which was borderline with avalt (p 0.061), is near zero with avsim: the shape depends on how influence is specified. Teaching point: the p-value of influence moves from 0.093 to 0.070 with the specification, on both sides of nothing in particular: do not turn a borderline p-value into a verdict, the more so as the p-values of such fits move with the seed.\n\nOn the earlier slide: It says Selection clear (p near 0.02), influence positive and weaker (p between 0.05 and 0.1): the conclusion is the same under both specifications. | It does not say That avsim finds stronger influence because 3.95 exceeds 1.31: avsim and avalt are on different scales. And the first run of avsim is not usable until it has been restarted.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "table",
+   "title": "Answer to exercise 5",
+   "rows": [
+    [
+     "Part",
+     "A good answer"
+    ],
+    [
+     "Which coefficient",
+     "behsim: the seating changes which ties form, not how much anyone drinks"
+    ],
+    [
+     "Why",
+     "similar drinkers become friends for a reason outside their choice, which looks like selection"
+    ],
+    [
+     "Separating variable",
+     "the seating plan as a dyadic covariate: who sits next to whom"
+    ],
+    [
+     "Or a design feature",
+     "random seating, or classes with and without a seating plan"
+    ]
+   ],
+   "colW": [
+    2.8,
+    9.1
+   ],
+   "size": 16,
+   "body": [
+    "The book gives hints, not solutions. Grade which part of the model the seating feeds."
+   ],
+   "notes": "A sketch, not the book's answer (the book gives hints for the open exercises, not solutions; grade the reasoning). The teacher seats pupils who drink alike next to each other, and they then become friends. The seating changes which ties form, not how much anyone drinks: it belongs to the network part of the model, so it inflates behsim, the selection effect, because the similar pairs are friends for a reason that is not the pupils' own choice. avalt, the influence effect on the behavior side, is not directly inflated (it could be indirectly, if the seating also brings similar drinkers into contact more, but the chapter's reading is behsim). The second part: add a variable or a design feature that records the seating and describes pairs of pupils: a dyadic covariate, the seating plan as a pupil-by-pupil indicator of sitting next to each other, entered into the network part (nwsaom has dyadcov() for a matrix covariate that is constant over time; the seating of the second year only is a changing covariate, tvdyadcov()); or a design feature, such as seating assigned at random, or a study of classes with and without the plan. With the seating in the model, behsim is the similarity in drinking that remains beyond the effect of sitting next to each other. The general point is the one of the lecture: the model separates selection from influence given what it contains, and a cause outside the model remains confounded with whichever effect it feeds.\n\nOn the earlier slide: A sketch, not the book's answer: The book gives hints for the open exercises, not solutions. Grade the reasoning: which part of the model the seating feeds, and why the fix is pair-level.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "text",
+   "title": "Summary",
+   "body": [
+    "Convergence t-ratios, not z, say whether the estimation settled. Restart with nwsaom refit.",
+    "estat gof shows where a model fails. A p-value near 0.05 changes with the seed.",
+    "Selection and influence are tested net of each other, given the assumptions. This is not a causal effect."
+   ],
+   "size": 22,
+   "notes": "Three minutes to close the week. (1) Convergence t-ratios check the estimation; the z statistics test effects. Read the convergence lines first and restart from the estimates when a criterion fails; stable estimates across restarts are the reassurance (Ex. 2 and Ex. 3 showed both). (2) Goodness of fit shows where a model fails: degrees reproduced, geodesic distances not, with a verdict near 0.05 that can flip with the seed. (3) A co-evolution model separates selection from influence given its assumptions, the timing of the observations and a behavior that changes often enough; it does not deliver causal effects, and a cause outside the model stays confounded with whichever effect it feeds (Ex. 5). The next step: the score test says which effect to try next, the time test says whether effects stay constant over periods, and the importance table shows what a model implies (Week 10, Chapter 26).\n\nOn the earlier slide: Check the estimation: Convergence t-ratios, not z, say whether the algorithm settled. Restart with nwsaom refit; stable estimates are the reassurance. | Check the fit: estat gof shows where a model fails. A p-value near 0.05 is not a verdict: change the seed. | Word the separation: Selection and influence in one model: a test of each, net of the other, given the assumptions. Not a causal effect.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "text",
+   "title": "To read after the session",
+   "body": [
+    "Read Chapter 26, advanced stochastic actor-oriented models.",
+    "Do exercises 1 and 4 of Chapter 25 if not done in week 8, and fit the three-effect model with a restart. Week 10 builds on it.",
+    "Do-files and teaching material: nwcommands.org/book. Instructors are free to use, adapt and share these slides."
+   ],
+   "size": 22,
+   "notes": "Next week is Week 10, adequacy, estimators and several groups (Chapter 26): estat score says which effect to try next, estat timetest whether effects stay constant over periods, estat importance and estat simulate show what a model implies; the Method of Moments, maximum likelihood and Bayesian estimation have their own diagnostics; several groups are pooled in a joint model or combined in a meta-analysis. Reading: Chapter 26. Left over from Chapter 25: Ex. 1 (the counts of nwsaom describe, by hand) and Ex. 4 (what the rate counts), which belong to Week 8 and are in the exercise block, counted in order, as the first and fourth exercises.",
+   "pkg": "nwsaom"
+  }
+ ]
+}

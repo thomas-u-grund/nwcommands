@@ -1,0 +1,2100 @@
+{
+ "title": "Networks as data: Course C, day 1",
+ "slides": [
+  {
+   "type": "title",
+   "title": "Networks as data",
+   "sub": "Course C, day 1: Chapters 1 to 5 of Network Analysis with Stata",
+   "notes": "Day 1 of the five-day workshop. Participants know Stata; they do not need to know network analysis. The day moves from the question (why relations, Chapter 1) through the vocabulary (Chapter 2) and the construction of a network (Chapter 3) to the Stata workflow (Chapter 4) and the first picture (Chapter 5). Every command on these slides is printed in the book and runs as shown with nwcommands 3.53.1; the do-files of the book (nwcommands.org/book/dofiles) hold them chapter by chapter. Timing assumes a 9:00 start; shift the clock times to your schedule.\n\nAlso on this topic:\nCourse C · Workshop · Day 1 Chapters 1 to 5 of Network Analysis with Stata (Stata Press), about six hours Instructors are free to use, adapt and share these slides.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Today",
+   "colW": [
+    1.4,
+    6.6,
+    2.0,
+    1.9
+   ],
+   "size": 16,
+   "rows": [
+    [
+     "Start",
+     "Block",
+     "Chapter",
+     "Minutes"
+    ],
+    [
+     "9:00",
+     "Welcome and set-up",
+     "",
+     "10"
+    ],
+    [
+     "9:10",
+     "1  Why networks?",
+     "1",
+     "40"
+    ],
+    [
+     "9:50",
+     "2  What is a network?",
+     "2",
+     "55"
+    ],
+    [
+     "10:45",
+     "Break",
+     "",
+     "15"
+    ],
+    [
+     "11:00",
+     "3  From a question to a network",
+     "3",
+     "50"
+    ],
+    [
+     "11:50",
+     "Lunch",
+     "",
+     "60"
+    ],
+    [
+     "12:50",
+     "4  Working with networks in Stata",
+     "4",
+     "85"
+    ],
+    [
+     "14:15",
+     "Break",
+     "",
+     "15"
+    ],
+    [
+     "14:30",
+     "5  Seeing networks",
+     "5",
+     "75"
+    ],
+    [
+     "15:45",
+     "Wrap-up and tomorrow",
+     "",
+     "15"
+    ]
+   ],
+   "notes": "The morning (about three hours) is mostly concepts with short Stata demonstrations: what a network is and how it gets constructed. The afternoon (about three hours) is the Stata workflow and the first pictures, with most of the time in hands-on blocks. Each block ends with a hands-on slide that quotes exercises of the book; the blocks can be shortened by cutting the second exercise on each hands-on slide. Total teaching time is about 5.5 hours plus breaks.\n\nAlso on this topic:\n1  Welcome and set-up\n10 min\n2  Why networks?\nChapter 1\n40 min\n3  What is a network?\nChapter 2\n55 min\n15 min\n4  From a question to a network\nChapter 3\n50 min\n60 min\n5  Working with networks in Stata\nChapter 4\n85 min\n15 min\n6  Seeing networks\nChapter 5\n75 min\n7  Wrap-up and tomorrow\n15 min",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "activity",
+   "title": "In class: same network?",
+   "question": "Two drawings, two different “most central” people. Or are they?",
+   "body": [
+    "In pairs, 5 to 10 minutes, without Stata.",
+    "Write down your guess before you try the exercise."
+   ],
+   "qr": "tools/slide_template/img/courseC_day1_networks_as_data/s3_1.png",
+   "url": "nwcommands.org/play/same-network/",
+   "notes": "In class activity, about 8 minutes: 5 minutes in pairs on the exercise page, 3 minutes for the discussion. Students open nwcommands.org/play/same-network/ on a laptop or a phone (the QR code on the slide leads there). No Stata is needed for this step.\n\nHow to run it: ask for the guesses before anyone starts (show of hands or a poll), let the pairs play, then ask who was surprised and why. Do not explain the idea first; the exercise names it after the reveal.\n\nQuestion of the exercise: Two drawings, two different “most central” people. Or are they?\nWhat students find out (from the exercise page): A drawing is not the network: layout changes what you see, not the ties.\n\nIf time is short, run it as a demonstration on the projector and take the guesses from the room. The last step of the page shows the same network in Stata, with the do-file same-network.do; use it as homework, or as a follow-up when Stata is open.\n\nAlso on this topic:\nTry it first · in pairs · 5 to 10 minutes · no Stata needed\nThe question. Two drawings, two different “most central” people. Or are they?\nDiscuss with your neighbour. Where did your guess differ from what you saw? What would you tell a classmate who has not played it? You will find out: A drawing is not the network: layout changes what you see, not the ties.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Before we start",
+   "code": [
+    ". net install nwcommands, ///",
+    ">     from(https://nwcommands.org/net/) replace",
+    ". nwinstall, everything",
+    ". nwversion",
+    "",
+    ". nwwebuse florentine, nwclear",
+    ". nwplot flomarriage"
+   ],
+   "body": [
+    "The first lines install the core and the model packages.",
+    "If the last one draws sixteen families, everything is in place.",
+    "You need Stata 17 or later and internet access."
+   ],
+   "notes": "Ask participants to run the lines before 9:00 or during the first ten minutes. nwversion shows what is installed; the book's output was produced with nwcommands 3.43.1 and a later release may differ in the last digits of simulation-based results (none today). Typical problems: no internet access for nwwebuse (the example files can be copied from nwcommands.org/examples), a firewall that blocks net install, an old Stata version. Fix these now, not in the middle of Block 4. Source: Getting started, Section Installing.\n\nAlso on this topic:\nInstalls the core and the model packages; running the two install commands again updates everything.\nIf this draws sixteen families, everything is in place.\nStata 17 or later: Any edition; Stata/BE runs every example of the book.\nInternet in the room: nwwebuse loads the example data sets from nwcommands.org.\nThe do-files: nwcommands.org/book/dofiles: every printed command, chapter by chapter, to run alongside the slides.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "The data of the day",
+   "colW": [
+    3.4,
+    8.5
+   ],
+   "size": 18,
+   "rows": [
+    [
+     "Data",
+     "What it is"
+    ],
+    [
+     "The law firm",
+     "71 lawyers in three offices; advice, work together and friendship (Lazega)"
+    ],
+    [
+     "Four associates",
+     "Anna, Sophie, Gwen and Leh, typed in by hand"
+    ],
+    [
+     "Sixteen Florentine families",
+     "Marriage ties around 1430 (Padgett)"
+    ]
+   ],
+   "body": [
+    "Data on pairs are needed for a relational question, and each construction decision changes the network. A network is declared once in Stata. Node positions in a picture are not data."
+   ],
+   "notes": "These three sentences are the core idea of the day. Say them now and return to them in the wrap-up. The lawyers' data (Lazega 1988 to 1991; public, used with permission) carry the whole course; the four associates and the Florentine families are the two small cases where results can be checked by hand. Data are loaded with nwwebuse, which reads the data sets from nwcommands.org; nwclear removes networks from earlier work (Stata's clear does not).\n\nAlso on this topic:\nThe law firm: 71 lawyers in three offices, three relations among them: advice, work together, friendship (Lazega). The running example of the book.\nFour associates: Anna, Sophie, Gwen and Leh, typed in by hand: small enough to check every number.\nSixteen Florentine families: Marriage ties around 1430: the network used to learn what a picture does and does not show.\nThree ideas for the day\nA relational question needs data on pairs, and every construction decision changes the network. A network is declared once in Stata and found by name afterwards. Node positions in a picture are not data.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Why networks?",
+   "sub": "Chapter 1, 40 minutes, no code",
+   "num": "1",
+   "notes": "Chapter 1 has no commands. The block gives participants the questions that the rest of the day (and the week) puts into Stata. Keep it conversational: ask for examples from the participants' own fields. Keep the theory: the book teaches networks, not only commands.\n\nAlso on this topic:\n40 min · Chapter 1 · no code in this block",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Attribute questions and relational questions",
+   "colW": [
+    2.5,
+    3.6,
+    5.8
+   ],
+   "size": 16,
+   "rows": [
+    [
+     "",
+     "Attribute question",
+     "Relational question"
+    ],
+    [
+     "Example",
+     "Do smokers tend to have lower income?",
+     "Does having a smoking friend predict starting to smoke, net of one's own background?"
+    ],
+    [
+     "Data needed",
+     "One row per person, one column per characteristic",
+     "Who is friends with whom: data on pairs, in addition to the rows"
+    ],
+    [
+     "Can ordinary regression answer it?",
+     "Yes",
+     "Not from rows alone: a limit of the data, not of the statistics"
+    ]
+   ],
+   "body": [
+    "An attribute such as age belongs to one person. A tie belongs to a pair, and a count of ties loses who the partners are."
+   ],
+   "notes": "Two consultants join a firm in the same year with similar files; five years later one is a partner and the other has left; the files do not hold whom each knew. The point is the column that is missing: a survey with 2,000 rows and no information on who knows whom can only answer attribute questions, however large the sample. Ask: which of your own research questions are relational? Storing relations as an attribute (a degree count) is a convenient first step and no substitute for the network itself. Source: Chapter 1, Section 1.1 (From attributes to relations).\n\nAlso on this topic:\nAttributes belong to one unit: Anna's age can be written down without mentioning anyone else. Friendship is a property of the pair (Anna, Sophie).\nA count is not the network: A firm's number of trading partners keeps one fact about the ties. It does not say who the partners are or whether they trade with each other.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "pic",
+   "title": "Nine people in three structures",
+   "notes": "This is Figure 1.2 of the chapter, redrawn; the drawings are conceptual and not matched on the number of ties. The nine people and their attributes could be exactly the same in all three; what differs is the structure and with it how fast information moves, whether coordination is possible, who has influence and how well the organization survives the loss of one person. The same reading applies to proteins, power stations or airports. Also say: a firm has more than one structure (advice, friendship, trust), so the question is the structure of which relation. The exercise on the hands-on slide of this block uses this picture. Source: Chapter 1, Section 1.1 (From relations to structure).\n\nAlso on this topic:\nCohesive Everyone is within short reach; several routes; losing one tie changes little.\nFragmented Three groups never communicate through the observed ties.\nBrokered Two groups reach each other only through one person, whose departure would split the organization.",
+   "pkg": "nwcommands",
+   "pic": "tools/slide_template/img/courseC_day1_networks_as_data/s8_three.png",
+   "ratio": 3.4507042253521125,
+   "wide": true,
+   "alt": "Three drawings of nine people: cohesive, fragmented, brokered",
+   "code": null,
+   "body": [
+    "Left: cohesive, with several short routes between everyone.",
+    "Middle: three groups with no ties between them.",
+    "Right: two groups reach each other only through one person."
+   ]
+  },
+  {
+   "type": "table",
+   "title": "How structure can matter",
+   "colW": [
+    2.4,
+    9.5
+   ],
+   "size": 16,
+   "rows": [
+    [
+     "Mechanism",
+     "What it means"
+    ],
+    [
+     "Access",
+     "A tie is a channel for information, resources and introductions"
+    ],
+    [
+     "Brokerage",
+     "A contact across a gap gives early, varied access and some control"
+    ],
+    [
+     "Closure",
+     "Dense local structure supports monitoring, reputation and trust"
+    ],
+    [
+     "Diffusion",
+     "The network supplies exposure; adoption depends on the actor"
+    ]
+   ],
+   "body": [
+    "Each mechanism suggests something to measure. None of them is a finding until the data bear it out."
+   ],
+   "notes": "These four recur across fields. Each one suggests something to look for in the law firm, and the chapters of Part II provide the measures: access in Chapter 7 (paths), brokerage in Chapter 8, closure in Chapters 6 and 9, diffusion in Chapter 17. Closure and brokerage make opposite predictions about the same ties, which is a good moment for a short discussion: when does a lawyer gain from closure, when from bridging offices? Mechanisms are expectations, not findings: whether the data bear them out is the business of later chapters. Source: Chapter 1, Section 1.2 (How networks shape what happens).\n\nAlso on this topic:\nAccess: A tie is a channel for information, resources, introductions. A short path to an expert is an opportunity to learn, not what is actually passed on: say what is supposed to travel.\nBrokerage: A contact across a gap is non-redundant: early and varied access, some control over what passes. Rival: able people end up in broker positions, so the position can be a symptom.\nClosure: Dense local structure supports monitoring, reputation, trust. It creates the opportunity for monitoring; it does not show that anyone talks about whom.\nDiffusion: The network supplies exposure; adoption depends on the actor. A bridge helps a rumor (one exposure suffices) and can hinder a practice that needs several.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "Relations, structures and outcomes",
+   "body": [
+    "Relations form structures, such as positions, groups and paths, and structures affect outcomes such as access, influence and spread.",
+    "Actors act on what they have access to and form or drop ties, and existing structure shapes who meets. It is a cycle.",
+    "For the law firm we have one wave: the structure the cycle produced."
+   ],
+   "notes": "Figure 1.1 of the chapter. The solid red path is the third question (how networks emerge and change: homophily, reciprocity, closure, cumulative advantage); the dashed blue path is the context path (existing structure shapes who meets). Give one example in each direction: an introduction by a friend that created a tie; a position that delivered early news. A fourth question applies to all three and comes next: what can an observed pattern explain? Source: Chapter 1, introduction and Section 1.3.\n\nAlso on this topic:\nRelations who is tied to whom\nStructures positions, groups, paths\nOutcomes access, influence, spread\nactors act on what they have access to, and form, keep or drop ties\nexisting structure shapes who meets and who forms ties\nThree questions organize the book: what patterns do relations form, what do the patterns do to those inside them, and how do the patterns arise and change? For the law firm we have one wave: the structure the cycle produced, not the cycle.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Why friends can have similar grades",
+   "colW": [
+    3.4,
+    8.5
+   ],
+   "size": 18,
+   "rows": [
+    [
+     "Account",
+     "Explanation"
+    ],
+    [
+     "Influence or position",
+     "The tie or the position helps produce the outcome: friends study together"
+    ],
+    [
+     "Selection or reverse causation",
+     "Pupils with similar grades choose each other"
+    ],
+    [
+     "Shared causes",
+     "The same class, teacher or neighborhood affects both tie and outcome"
+    ]
+   ],
+   "body": [
+    "In the firm, partners are asked for advice more often than associates. All three accounts can explain that."
+   ],
+   "notes": "A pattern of ties and outcomes cannot say whether the ties produced the outcome or the outcome the ties. Manski's reflection problem, the obesity-spread debate and the 'acne and height' peer effects show that estimates can pick up shared circumstances. Designs help (randomized roommates, randomly varied exposure, repeated observation) and each has a price. The honest position: a study that says which accounts its design rules out and which it leaves standing is more persuasive than one that presents a structural association as proof of a mechanism. Hands-on in this block returns to this in Exercise 3 of the chapter if time allows. Source: Chapter 1, Section 1.4 (Competing accounts of the same association).\n\nAlso on this topic:\nInfluence or position: The tie or the position helps produce the outcome: friends study together, share attitudes to school. Something moves along the tie.\nSelection or reverse causation: The arrow runs the other way: pupils with similar grades choose each other, and a successful pupil attracts requests for help.\nShared causes: Other factors affect both tie and outcome: the same class, the same teacher, the same neighborhood.\nIn the firm: partners are asked for advice more often than associates: Being consulted builds standing (position); competence made them partners and is what colleagues seek (selection); the firm assigns partners to lead cases (shared cause). Measurement can strengthen or hide any of the three: Chapter 3.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "A network as cause, outcome or context",
+   "colW": [
+    1.8,
+    6.0,
+    4.1
+   ],
+   "size": 16,
+   "rows": [
+    [
+     "Use",
+     "Meaning",
+     "What it asks of the analysis"
+    ],
+    [
+     "Cause",
+     "Network properties explain an outcome. Does a broker earn more?",
+     "Rule out the rival accounts"
+    ],
+    [
+     "Outcome",
+     "The ties are explained. Why do triangles close?",
+     "A model of tie formation with dependence among ties"
+    ],
+    [
+     "Context",
+     "The network is the medium of another process, such as an epidemic",
+     "Often best handled by simulation"
+    ]
+   ],
+   "body": [
+    "Decide which use an analysis makes before choosing a method."
+   ],
+   "notes": "Borgatti and Halgin's distinction between theories of what network structure does and theories of where structure comes from. The same measure can appear in all three uses: betweenness can describe a cause (does a broker capture more value), part of an outcome (why did this node end up brokering) or the context (how much does removing the node slow the system down). Decide which use an analysis is making before choosing a method. This sets up the hands-on exercise. Source: Chapter 1, Section 1.5 (What network analysis makes possible).\n\nAlso on this topic:\nCause: Network properties explain an outcome. Does a broker earn more? Most positional measures of Part II serve this use.\nOutcome: The ties themselves are explained. Why do two nodes become connected, why do triangles close? Models for tie formation (Part IV).\nContext: The network is the medium of another process. An epidemic spreads differently through a clustered than a random contact network at identical density.\nUse | The use fixes the problem\nCause | invites the rival accounts of the previous slide\nOutcome | needs a model of tie formation that allows for dependence among ties\nContext | is often best handled by simulation",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "Questions to ask of every measure",
+   "body": [
+    "What theoretical claim is the measure meant to represent, and what would have to be true of the data for it to do so?",
+    "What else could produce the same result?",
+    "Common mistakes: equating exposure with adoption, inferring influence from a similarity at one point in time, and analyzing a network without data on pairs."
+   ],
+   "notes": "The three questions are on the first page of the book's method; they recur in every chapter and in the final reporting chapters. A betweenness score describes a position; it becomes a finding about brokerage only with a claim about what is passed on and why the node can control it. The three mistakes are the 'What can go wrong' box of Chapter 1. Source: Chapter 1, Sections 1.4 and 1.6.\n\nAlso on this topic:\nWhenever a measure appears, ask: 1  What theoretical claim is it meant to represent?   2  What would have to be true of the data for it to represent that claim?   3  What else could produce the same result?   Having a command for a measure is never a reason to use it.\nWhat can go wrong\nEquating exposure with adoption: the network supplies the exposure only. Inferring influence from a cross-sectional similarity, or from a group mean: the reflection problem. Calling any data set with several units a network: without data on pairs it is an ordinary data set.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "pic",
+   "title": "In class: same network, in Stata",
+   "pic": "tools/slide_template/img/courseC_day1_networks_as_data/s14_1.png",
+   "ratio": 1.0,
+   "body": [
+    "Predict first: who looks most central in the circle layout, and in layout(kk)?",
+    "Then run the do-file and compare the graphs with the degree column.",
+    "Do-file and data: nwcommands.org/play/same-network/"
+   ],
+   "code": [
+    ". do same-network.do"
+   ],
+   "alt": "QR code of the exercise page",
+   "notes": "In class activity, 5 to 10 minutes, with Stata. Students download the data files and the do-file same-network.do from the Stata step at nwcommands.org/play/same-network/ (the QR code leads there), put them in one folder and run the do-file. Run it yourself before class and keep the log: the numbers they should see are in that log, and the page shows the same output.\n\nFacilitation: ask for the written prediction first; then the edit of the data file; then the rerun. Stronger students can try the variation named in the do-file; others only read the output of the unchanged file.\n\nExpected observation (from the exercise page): A drawing is not the network: layout changes what you see, not the ties.\nThe prediction task is the one printed in the do-file: in the circle layout, who looks the most central? And in layout(kk)? Write your guesses down, look at the graphs, then compare with the degree column.\n\nAlso on this topic:\nIn pairs · 5 to 10 minutes · with Stata\nTask. Predict first and write it down. In the circle layout, who looks the most central? And in layout(kk)? Write your guesses down, look at the graphs, then compare with the degree column. Look at. A drawing is not the network: layout changes what you see, not the ties. Discuss with your neighbour. Was your prediction right? Which line of the output shows it?",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 1, no. 2",
+   "task": "Look at the three networks of nine people on the earlier slide. Name the network in which (a) a rumor started by any one person would reach everybody in the fewest steps, (b) the loss of one person would do the most damage to communication, and (c) some people could never hear about each other's work at all. One sentence of reasoning for each.",
+   "hint": "Follow the lines. In the brokered network, cover the large dot with a finger and see what remains; in the fragmented network, try to draw a route from one triangle to another.",
+   "notes": "Pairs, discussion only, no computer. Ex. 2 answers: (a) cohesive, (b) brokered (the large dot), (c) fragmented. Ex. 5 answers: the rumor needs one exposure, so a long-range tie carries it into a new cluster and speeds the spread; the protest needs several exposures, a long-range tie delivers only one to a cluster, so the tie does not start the spread there and can hinder it (simple against complex contagion, as for diffusion). Take answers from two or three pairs and ask for the one-sentence reasons; the reasons matter more than the labels. If time is short, drop Ex. 2 (it uses the figure from the earlier slide). Further exercise if there is time: Ch. 1, Ex. 3 (influence and its rivals for a correlation among friends).\n\nAlso on this topic:\nHint  Follow the lines. In the brokered network, cover the large dot with a finger and see what remains; in the fragmented network, try to draw a route from one triangle to another.\nHint  Compare how many exposures one long-range tie delivers to a new cluster with how many exposures each behavior needs before a person adopts it.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 1, no. 5",
+   "task": "Two behaviors start spreading in the same village: a rumor, which passes on after a single conversation, and joining a risky protest, which happens only when a person has several acquaintances who have already joined. The village has dense clusters joined by a few long-range ties. For each behavior, say whether the long-range ties speed or hinder the spread, and explain why in terms of exposure and adoption.",
+   "hint": "Compare how many exposures one long-range tie delivers to a new cluster with how many exposures each behavior needs before a person adopts it.",
+   "notes": "Second exercise of this hands-on block; the answers are in the notes of the previous slide.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "Summary of Chapter 1",
+   "body": [
+    "Ties are properties of pairs, and many outcomes depend on the structures built from them.",
+    "A measure is a description until it is tied to a claim about influence, selection, shared causes or measurement.",
+    "The method follows from the question, the argument and the data."
+   ],
+   "notes": "These are the main lessons of Chapter 1. Bridge to Block 2: the vocabulary has so far been words (tie, structure, position); the next hour makes it precise, using four associates who can be checked by hand. Source: Chapter 1, What can go wrong and the closing box.\n\nAlso on this topic:\nRelations are properties of pairs: Structures built from them have properties no single tie or person has; many outcomes depend on those structures, not on attributes alone.\nA measure is a description until it is tied to a claim: A network can enter an argument as a cause, an outcome or a context, and the same association can arise from influence, selection, shared causes or the way the ties were recorded.\nThe method follows the question: Network analysis works best when the research question, a theoretical argument, suitable relational data and a method fit together.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "What is a network?",
+   "sub": "Chapter 2, 55 minutes: four associates, then the lawyers",
+   "num": "2",
+   "notes": "A small, fixed vocabulary of nodes, ties, direction, value and sign, and two ways of writing a network down. Then Stata for the first time: nwset, nwsummarize, nwsubset, nwsym. Each choice of vocabulary keeps some information and loses some; the block notes what each loses.\n\nAlso on this topic:\n55 min · Chapter 2 · four associates, then the lawyers",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "pic",
+   "title": "Lines or arrows",
+   "pic": "tools/slide_template/img/courseC_day1_networks_as_data/s18_1.png",
+   "ratio": 1.0767045454545454,
+   "body": [
+    "Anna names Sophie, Sophie names Gwen, Gwen names Anna and Leh.",
+    "Leh names no one.",
+    "Only the drawing with arrows shows that."
+   ],
+   "code": null,
+   "alt": "Directed network of four people",
+   "notes": "Ask the four associates in the room whom they count as a friend, or role-play the four with participants. The point of the chapter: each choice (direction, value, sign) keeps some information and loses some. The picture is made with nwplot mini, label(_nwnode) on the next slides; do not explain nwplot yet (Block 5). Notice: no arrow runs both ways; Anna, Sophie and Gwen form a one-way cycle, and Gwen also names Leh. Source: Chapter 2, introduction and Figure 2.2.\n\nAlso on this topic:\nAnna names Sophie. Sophie names Gwen. Gwen names Anna and Leh. Leh names no one.\nDraw lines and Leh is Gwen's friend. Keep the arrows and Leh is someone Gwen counts as a friend and who counts nobody.   Only the second drawing says that Leh names no one in return.\nThe four-person network (Chapter 2): no nomination is returned.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Choosing the type of network",
+   "colW": [
+    1.7,
+    4.3,
+    5.9
+   ],
+   "size": 16,
+   "rows": [
+    [
+     "Choice",
+     "Options",
+     "Recording it as the simpler type discards"
+    ],
+    [
+     "Direction",
+     "directed (an arc) or undirected (an edge)",
+     "who initiated the tie; reciprocity is only defined for directed ties"
+    ],
+    [
+     "Value",
+     "binary (present or absent) or valued (weighted)",
+     "strength: three joint papers against one"
+    ],
+    [
+     "Sign",
+     "positive, or negative as well",
+     "hostility cannot be a 0: a -1 is a tie, a missing tie is not"
+    ],
+    [
+     "Loops",
+     "a tie from a node to itself",
+     "allowed only where the relation has them"
+    ]
+   ],
+   "body": [
+    "Record a relation as directed when the data say who named whom. Symmetrize or dichotomize only as a stated step."
+   ],
+   "notes": "In nwcommands the type is recorded when the network is created and nwsummarize prints it: the Directed, Valued and Selfloop lines. Chapter 13 returns to values and signs; Appendix C (command reference) lists what each command does with valued, two-mode and directed networks. Do not spend long here; the table is a reference the participants keep. Source: Chapter 2, Sections 2.2 to 2.4 and Figure 2.1.\n\nAlso on this topic:\nValue | binary (present or absent) or valued (weighted) | strength: three joint papers against one, fifty e-mails against one\nLoops | a tie from a node to itself | allowed only where the relation has them (self-citation: yes; naming oneself as a friend: no)\nRecord a relation as directed whenever the data say who named whom; symmetrize only as a deliberate, stated step. Keep the values and dichotomize only for a measure that needs a binary input, stating the threshold.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Edge list and adjacency matrix",
+   "code": [
+    "ego         alter",
+    "Anna        Sophie",
+    "Sophie      Gwen",
+    "Gwen        Anna",
+    "Gwen        Leh",
+    "",
+    "          Anna Sophie   Gwen    Leh",
+    "Anna         0      1      0      0",
+    "Sophie       0      0      1      0",
+    "Gwen         1      0      0      1",
+    "Leh          0      0      0      0"
+   ],
+   "body": [
+    "The edge list has one row per tie, the matrix one row and column per node.",
+    "Four of 12 possible arcs are present: density 4/12 = .33.",
+    "A person without ties does not appear in an edge list."
+   ],
+   "notes": "Do both by hand on the whiteboard before Stata: row Anna, column Sophie is 1; row Sophie, column Anna is 0 because the tie is directed. Density is the share of possible ties that are present: 4 / 12 = 0.33; Stata prints the same number on the next slide. Both representations also carry values and signs (third column in the edge list; cell value in the matrix); a -1 is not the same as the 0 of a pair with no tie. Source: Chapter 2, Section 2.5.\n\nAlso on this topic:\nEdge list: one row per tie; its length grows with the number of ties.\nAdjacency matrix: row = sender, column = receiver; its size grows with the number of nodes.\n4 / 12: four ties among 4 × 3 possible ordered pairs: density 0.33\nTwo weaknesses: A person with no ties does not appear in an edge list. A matrix is wasteful for a large sparse network. Pick the form by the task.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Declaring a network with nwset",
+   "code": [
+    ". nwclear",
+    ". clear",
+    ". input str8 ego str8 alter",
+    "  \"Anna\" \"Sophie\"",
+    "  \"Sophie\" \"Gwen\"",
+    "  \"Gwen\" \"Anna\"",
+    "  \"Gwen\" \"Leh\"",
+    "  end",
+    ". nwset ego alter, edgelist directed name(mini)",
+    ". nwsummarize mini",
+    "   Directed: true",
+    "   Nodes: 4",
+    "   Arcs: 4",
+    "   Density:  .333",
+    "   Mean outdegree:  1.00"
+   ],
+   "body": [
+    "nwset declares the two variables as a directed edge list.",
+    "nwsummarize reads the type, size and density from the network.",
+    "The density .333 is the 4/12 computed by hand."
+   ],
+   "notes": "Type it live. nwclear first (then clear) so no network from earlier work is in memory. Output trimmed to the lines that matter; the full nwsummarize prints also the network name and id, Two-mode, Selfloop, minimum and maximum value, and Temporal. nwdegree mini, generate(_outdegree _indegree) gives Gwen an outdegree of 2 and everyone else at most 1: a first, informal sense that Gwen is more active; Chapter 8 makes 'more active' precise, and Chapter 3 asks whether the instrument (a limit on the number of names) could produce the same number. Source: Chapter 2, Section 2.6 listing.\n\nAlso on this topic:\nnwset: Declares the two variables as an edge list and the network as directed. Typed once; stored; every later command already knows it.\nnwsummarize: Reads directedness, node and arc counts and density from the object. Density .333 is the 4/12 computed by hand.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Eight of the 71 lawyers",
+   "code": [
+    ". nwwebuse lazega, nwclear",
+    ". nwset",
+    "(3 networks)",
+    "      lazega_adv",
+    "      lazega_cow",
+    "      lazega_fr",
+    ". list _nwnode seniority status office practice ///",
+    ">     if mod(seniority, 9) == 1, clean noobs",
+    ". nwsubset lazega_adv if mod(seniority, 9) == 1, ///",
+    ">     name(adv8)"
+   ],
+   "body": [
+    "The label number is the seniority rank.",
+    "Every ninth lawyer by seniority gives a network small enough to check by hand."
+   ],
+   "notes": "nwwebuse lazega loads three directed networks (advice, work, friendship) among the same 71 lawyers, plus the attributes as ordinary variables; nwset with no arguments lists the networks. The lawyers carry only labels n1 to n71 and the number is the seniority rank. Choosing every ninth lawyer is a neutral-looking rule for picking eight without choosing by hand; nwsubset cuts the advice network down to them and names the result adv8. Source: Chapter 2, Section 2.7 listing.\n\nAlso on this topic:\nEvery ninth lawyer by seniority, starting from the top: four partners and four associates, five in Boston, two in Hartford, one in Providence. The number in the label is the seniority rank.\nThe whole firm: 71 lawyers, 36 partners (ranks 1 to 36), 35 associates, 3 offices.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "The eight lawyers",
+   "colW": [
+    2.0,
+    2.0,
+    2.5,
+    2.7,
+    2.7
+   ],
+   "size": 16,
+   "rows": [
+    [
+     "_nwnode",
+     "seniority",
+     "status",
+     "office",
+     "practice"
+    ],
+    [
+     "n1",
+     "1",
+     "partner",
+     "Boston",
+     "litigation"
+    ],
+    [
+     "n10",
+     "10",
+     "partner",
+     "Boston",
+     "corporate"
+    ],
+    [
+     "n19",
+     "19",
+     "partner",
+     "Boston",
+     "corporate"
+    ],
+    [
+     "n28",
+     "28",
+     "partner",
+     "Hartford",
+     "corporate"
+    ],
+    [
+     "n37",
+     "37",
+     "associate",
+     "Providence",
+     "corporate"
+    ],
+    [
+     "n46",
+     "46",
+     "associate",
+     "Hartford",
+     "corporate"
+    ],
+    [
+     "n55",
+     "55",
+     "associate",
+     "Boston",
+     "litigation"
+    ],
+    [
+     "n64",
+     "64",
+     "associate",
+     "Boston",
+     "corporate"
+    ]
+   ],
+   "body": [
+    "Four partners and four associates; five work in Boston, two in Hartford and one in Providence."
+   ],
+   "notes": "The attributes of the eight lawyers kept by nwsubset on the previous slide.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "The eight-lawyer advice network",
+   "code": [
+    ". nwsummarize adv8",
+    "   Nodes: 8",
+    "   Arcs: 9",
+    "   Density:  .161",
+    "   Mean outdegree:  1.12",
+    ". set seed 42",
+    ". nwplot adv8, label(_nwnode)"
+   ],
+   "body": [
+    "Nine of the 56 possible arcs are present.",
+    "n37 and n55 have no tie to the other seven. In the full firm neither is isolated."
+   ],
+   "notes": "Ask participants to draw the nine arcs from the edge list on the next slide before showing the figure. A subset is not the network: the eight lawyers have a density of .161 and two look isolated, the whole firm has .179 and nobody is isolated. A node's position is always a position in a particular network; a rule as neutral as 'every ninth lawyer' changes what the network shows. This is the boundary problem of Chapter 3. Source: Chapter 2, Section 2.7.\n\nAlso on this topic:\n9 / (8 × 7) = 9 / 56 = .161   n37 and n55 have no advice tie to any of the other seven. In the full firm neither is isolated: only the set of people counted changed, and with it their position.\nAdvice among eight lawyers; an arrow runs from the lawyer who asks to the advisor.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "pic",
+   "title": "Advice among eight lawyers",
+   "pic": "tools/slide_template/img/courseC_day1_networks_as_data/s23_1.png",
+   "ratio": 1.2769886363636365,
+   "body": [
+    "An arrow runs from the lawyer who asks to the advisor.",
+    "A node's position is always a position in a particular network."
+   ],
+   "code": null,
+   "alt": "Advice among eight lawyers",
+   "notes": "The picture drawn by the nwplot command of the previous slide.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "The edge list omits isolates",
+   "code": [
+    ". quietly nwtoedge adv8, ego(sender) alter(receiver)",
+    ". list sender receiver if adv8 == 1, clean noobs",
+    "    sender   receiver",
+    "       n10        n46",
+    "       n19         n1",
+    "       n19        n28",
+    "       n19        n46",
+    "       n19        n64",
+    "       n28        n10",
+    "       n28        n19",
+    "       n46        n19",
+    "       n64        n10"
+   ],
+   "body": [
+    "nwtoedge writes the network as a list of pairs.",
+    "n37 and n55 appear in no row of this list."
+   ],
+   "notes": "nwtoedge writes one row for every ordered pair, with the tie value in a variable named after the network, so 'if adv8 == 1' keeps only the ties. Read it: n19 names four of the other seven; n28 and n46 name n19 back, so there are two mutual pairs; n1 names no one among the eight. Rows and columns of the matrix follow the node order n1, n10, n19, n28, n37, n46, n55, n64 (alphabetical by label, not numerical: Chapter 4 returns to this). This is the isolates problem Chapter 4 solves with a row that has a sender and an empty receiver. Source: Chapter 2, Section 2.7 listings.\n\nAlso on this topic:\nn37 and n55 appear in no row of the list, but own the all-zero rows and columns 5 and 7 of the matrix. The diagonal is missing because a lawyer cannot ask himself or herself. Rows are senders (who asks), columns receivers; a source with the opposite convention flips every arrow without an error message.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "The matrix keeps everyone",
+   "code": [
+    ". nwsummarize adv8, matonly",
+    "       1   2   3   4   5   6   7   8",
+    "    +---------------------------------+",
+    "  1 |  .   0   0   0   0   0   0   0  |",
+    "  2 |  0   .   0   0   0   1   0   0  |",
+    "  3 |  1   0   .   1   0   1   0   1  |",
+    "  4 |  0   1   1   .   0   0   0   0  |",
+    "  5 |  0   0   0   0   .   0   0   0  |",
+    "  6 |  0   0   1   0   0   .   0   0  |",
+    "  7 |  0   0   0   0   0   0   .   0  |",
+    "  8 |  0   1   0   0   0   0   0   .  |",
+    "    +---------------------------------+"
+   ],
+   "body": [
+    "Rows and columns 5 and 7 (n37 and n55) are all zero.",
+    "Rows are senders, columns receivers. A lawyer cannot ask himself or herself."
+   ],
+   "notes": "The same network as a matrix.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "All 71 lawyers: density and degrees",
+   "code": [
+    ". nwwebuse lazega, nwclear",
+    ". nwsummarize lazega_adv",
+    "   Nodes: 71",
+    "   Arcs: 892",
+    "   Density:  .179",
+    "   Mean outdegree:  12.56",
+    ". display 892 / (71 * 70)",
+    ".17947686",
+    ". quietly nwdegree lazega_adv, generate(adv_out adv_in)",
+    ". summarize adv_out adv_in",
+    "    Variable |   Obs       Mean   Std. dev.   Min   Max",
+    "     adv_out |    71   12.56338    8.294116     2    37",
+    "      adv_in |    71   12.56338    5.615622     3    26"
+   ],
+   "body": [
+    "The density is 892 of 4,970 ordered pairs.",
+    "Outdegree runs from 2 to 37 and indegree from 3 to 26.",
+    "Their means are equal in every directed network."
+   ],
+   "notes": "The density is an average over all pairs and hides the spread: some lawyers name 2 colleagues, others 37. Naming is spread more unevenly (sd 8.29) than being named (sd 5.62); Chapter 8 asks what that means. Output trimmed to the lines needed (the printed summarize table has the same numbers). Source: Chapter 2, Section 2.8 listing.\n\nAlso on this topic:\n.179: = 892 / 4,970 ordered pairs\n2 to 37: outdegree (asking), against 3 to 26 for indegree (being asked)\nMean outdegree and mean indegree are both 12.56: an identity of every directed network, not a finding.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Symmetrizing the advice network",
+   "code": [
+    ". nwsym lazega_adv, generate(adv_und)",
+    ". nwsummarize adv_und",
+    "   Directed: false",
+    "   Nodes: 71",
+    "   Edges: 700",
+    "   Density:  .282",
+    "   Mean degree:  19.72"
+   ],
+   "body": [
+    "Of 2,485 pairs, 700 have at least one advice arc.",
+    "The density .282 divides by unordered pairs, .179 by ordered pairs.",
+    "The direction of advice is lost."
+   ],
+   "notes": "nwsym (alias nwsymmetrize) turns a directed network into an undirected one in which two lawyers are tied if either names the other. State every such conversion explicitly: silently converting one type into another is the first mistake of the chapter. Chapter 1 suggested that advice may be an act of deference, running from associates toward partners; that argument is about direction, and the undirected network has thrown away exactly what it needs. Source: Chapter 2, Section 2.8 listing and text.\n\nAlso on this topic:\n700: edges, down from 892 arcs: the 192 mutual pairs lose one tie each\n.282: density of the undirected network (÷ 2,485), against .179 for the directed one (÷ 4,970)\nWhat the result supports: In 700 of the 2,485 pairs of lawyers at least one names the other: 192 name each other and in 508 only one does.\nWhat it does not support: That the lawyers are more connected than a moment ago: .282 divides by 2,485 unordered pairs and .179 by 4,970 ordered pairs. Nor who went to whom for advice, which the status argument of Chapter 1 needs.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 2, no. 2",
+   "task": "Draw the eight-lawyer advice network adv8 from its nine arcs (the edge list on the earlier slide) before looking at the figure. Then count the pairs of lawyers that name each other (mutual), the pairs in which only one names the other (asymmetric) and the pairs with no tie (null), and check that the three counts add up to 8 · 7 / 2 = 28. Finally, compute the share of tied pairs that are mutual.",
+   "hint": "Rewrite each arc so that the lawyer with the lower seniority number comes first. A pair that then appears twice is mutual, a pair that appears once is asymmetric, and every other pair is null. Chapter 6 introduces nwdyads, which gives the three counts directly.",
+   "notes": "Individual work at the computer, then compare. Ex. 2 (by hand): the nine arcs of adv8 give two mutual pairs (n19 and n28, n19 and n46), five asymmetric pairs and 21 null pairs, 2 + 5 + 21 = 28; the share of tied pairs that are mutual is 2 / 7 = .286. The same counts come from nwdyads (Chapter 6). Ex. 3: lazega_cow has 1,104 arcs (printed in Chapter 4), density 1,104 / 4,970 = .222; cow_und has 816 edges, density 816 / 2,485 = .328 (run 17 Nov 2026, not printed in the book). The undirected density is higher because the denominator halves while the 288 mutual pairs lose one tie each (1,104 - 816 = 288): 816 of 2,485 against 1,104 of 4,970. Drop Ex. 2 if time is short.\n\nAlso on this topic:\nHint  Rewrite each arc so that the lawyer with the lower seniority number comes first. A pair that then appears twice is mutual, a pair that appears once is asymmetric, and every other pair is null. Chapter 6 introduces nwdyads, which gives the three counts directly.\nHint  The directed network divides by 71 · 70 = 4,970 ordered pairs, the undirected one by 71 · 70 / 2 = 2,485 unordered pairs. Take one pair with an arc in only one direction: how much does it add to the count of ties and to the number of pairs before and after symmetrizing?",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 2, no. 3",
+   "task": "Load the lawyers with nwwebuse lazega, nwclear and run nwsummarize lazega_cow, the work network. Compute its density by hand from the number of arcs and compare it with the printed value. Then symmetrize it with nwsym lazega_cow, generate(cow_und), run nwsummarize cow_und, and compute the density of the undirected network by hand as well. Why is the undirected density higher, although no lawyer gained a tie?",
+   "hint": "The directed network divides by 71 · 70 = 4,970 ordered pairs, the undirected one by 71 · 70 / 2 = 2,485 unordered pairs. Take one pair with an arc in only one direction: how much does it add to the count of ties and to the number of pairs before and after symmetrizing?",
+   "notes": "Second exercise of this hands-on block; the answers are in the notes of the previous slide.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "Summary of Chapter 2",
+   "body": [
+    "Directed or undirected, binary or valued, signed or not: each choice keeps some information and discards other information.",
+    "Symmetrizing, dichotomizing and taking a subset change the network and should be stated.",
+    "Density is an average. Report it with the degrees behind it."
+   ],
+   "notes": "Summary of Chapter 2 plus the 'subset is not the network' pitfall. Bridge: the advice network of 892 ties and the friendship network of 575 ties come from a survey. Somebody decided who counts as a node and what counts as a tie. That is the next block. Source: Chapter 2, What can go wrong and the closing box.\n\nAlso on this topic:\nEdge list and matrix are exact and interchangeable; conversions are not: Symmetrizing, dichotomizing and restricting to a subset each change the network, and each should be made on purpose and stated.\nDensity is an average and says nothing about the spread: Report it with the degrees behind it: .179 for advice hides outdegrees from 2 to 37. A subset is not the network: .161 and two isolates among eight lawyers, .179 and none among 71.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Break",
+   "sub": "15 minutes, back at 11:00",
+   "notes": "Fifteen minutes. Anyone whose set-up does not work: now is the time to fix it, before Block 4 depends on it.\n\nAlso on this topic:\n15 minutes Back at 11:00",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "From a question to a network",
+   "sub": "Chapter 3, 50 minutes: the reporting checklist",
+   "num": "3",
+   "notes": "Where did the 71 lawyers and the 892 ties come from? Someone decided which units are nodes, which relation is a tie, where the population stops and what to do about non-respondents. The block ends in the six-question reporting checklist, which participants will apply to their own data.\n\nAlso on this topic:\nFrom a research question to a network and a method\n50 min · Chapter 3 · the reporting checklist",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "One school class, two friendship networks",
+   "body": [
+    "One researcher lets each pupil name up to three friends and keeps only pairs who named each other.",
+    "Another uses a class list with yes or no for every name and keeps every pair named by at least one.",
+    "Neither is false. The instrument shapes the result."
+   ],
+   "notes": "The classic mistake is to forget this once the data sit in a file and to treat the edge list as the thing itself. Because the choices are research design, they belong at the start of a study, not after data collection is underway. Ask participants for a relation from their own field and two ways it could be measured. Source: Chapter 3, Section 3.2 (A tie is a measurement decision, not a fact of nature).\n\nAlso on this topic:\nResearcher A: Each pupil names up to three friends. A tie is kept only for pairs who named each other.\nResearcher B: A class list with a yes or no for every name. A tie is kept for every pair named by at least one.\nNobody made an error, and neither network is false.  How many friends a pupil may name, whether a one-sided nomination counts, who is inside the school, how often the question is asked: each choice produces a different network. The instrument shapes the result, and a network is an operationalization of a social fact, like a survey item for an attitude.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Decisions that turn a question into a network",
+   "colW": [
+    3.0,
+    8.9
+   ],
+   "size": 16,
+   "rows": [
+    [
+     "Decision",
+     "Question"
+    ],
+    [
+     "Boundary",
+     "Realist (the actors' own sense of who belongs) or nominalist (the researcher's criterion)?"
+    ],
+    [
+     "Tie",
+     "Which relation exactly? Directed? Valued?"
+    ],
+    [
+     "Instrument",
+     "Name generator, with or without a ceiling on names, or a roster of everybody?"
+    ],
+    [
+     "Design and reports",
+     "Whole network or ego network? One-sided reports: AND, OR, or kept directed?"
+    ],
+    [
+     "Missing data",
+     "Response rate; missing ties dropped, imputed or treated as structural zeros?"
+    ],
+    [
+     "Time",
+     "One wave, repeated waves, a continuous record?"
+    ]
+   ],
+   "body": [
+    "Running question: how is informal advice-seeking organized in the firm, and does it follow the formal hierarchy?"
+   ],
+   "notes": "The running question comes from Chapter 1 and runs through the whole book. The six decisions are collected as the reporting checklist near the end of the block; the next slides go through them one by one, with the lawyers' data as the example. In the running question: advice is directed (hierarchy is about who asks whom), so the directed network is kept and no reconciliation rule is needed. Source: Chapter 3, introduction and Sections 3.2 to 3.9.\n\nAlso on this topic:\nTie: Which relation exactly: affective bond or recent interaction? Directed? Valued?\nThe running question: how is informal advice-seeking organized within the firm, and does it follow the formal hierarchy or cut across it?",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "The boundary of the network",
+   "body": [
+    "A realist boundary follows the actors' own sense of who belongs. A nominalist boundary is set by the researcher, such as a membership list.",
+    "Distance and betweenness are computed inside the boundary and say nothing about paths that leave it.",
+    "Choose the boundary from the relation studied and say what it leaves out."
+   ],
+   "notes": "A formal membership list can serve either approach, and counts as realist only if the actors treat that membership as the limit of the relation in question. The lawyers' roster is a positional rule that happens to coincide with the researchers' criterion; the three offices are attributes of nodes, not boundaries. For a question about how the firm works internally the boundary is defensible; for a study of how lawyers find outside referrals it would not be. Named actors who are not surveyed can be kept as nodes with no further data or reached through a snowball design. Source: Chapter 3, Section 3.3.\n\nAlso on this topic:\nRealist boundary: Follows the actors' own sense of who belongs: a club, a gang. Fails where members disagree or the group is one nobody has named.\nNominalist boundary: Imposed by the researcher: a membership list, authors of a set of papers. Fails where the criterion cuts across the relation.\nDistance and betweenness are computed inside the boundary and say nothing about paths that leave it. A firm's roster is reasonable for reporting lines and a poor boundary for informal advice, which routinely leaves the building. Choose the boundary from the relation being studied, not from administrative convenience, and say what it leaves out.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Name generator or roster",
+   "colW": [
+    1.8,
+    5.2,
+    4.9
+   ],
+   "size": 16,
+   "rows": [
+    [
+     "",
+     "Name generator",
+     "Roster"
+    ],
+    [
+     "Asks",
+     "'Who do you turn to for advice?' The respondent supplies names",
+     "Full list of possible alters; a relation to each"
+    ],
+    [
+     "Strength",
+     "Scales to large, unbounded populations",
+     "Nobody forgets a colleague on the list"
+    ],
+    [
+     "Weakness",
+     "Recall suffers past a handful of names; wording matters",
+     "Burden grows with population; fatigue on late names"
+    ]
+   ],
+   "body": [
+    "Name ceilings cut off degrees: up to 6 friends in the Glasgow study and 12 classmates in klas12b. Report the ceiling and how many respondents reached it."
+   ],
+   "notes": "Two data sets of the book were collected with a ceiling: the Teenage Friends and Lifestyle Study (Glasgow, up to six friends) and the Dutch classroom study (klas12b, up to twelve). The two cases look the same in the network and every degree distribution is cut off at the ceiling; one cannot repair this afterwards. For the lawyers: a roster (every lawyer saw a list of all members); the maximum outdegree of 37 rules out a ceiling as low as six or twelve, but not a higher one nobody reached. Network Canvas and similar tools run name generators on a tablet and export edge lists and attribute tables, the shapes Chapter 4 reads into Stata. Source: Chapter 3, Sections 3.5 and 3.6 and the lawyers' example.\n\nAlso on this topic:\nAsks | 'Who do you turn to for advice?' Respondent supplies names, up to a ceiling or without one | Full list of possible alters; a relation to each\nStrength | Scales to large, unbounded populations | Reduces recall problems; nobody forgets a colleague on the list\nWeakness | Recall suffers past a handful of names; wording matters | Burden grows with population; late names tend to get 'no' (fatigue)\n6: friends per pupil allowed in the Glasgow study\n12: classmates allowed in the klas12b study\nA pupil with exactly six nominations might have exactly six friends, or more. Report the ceiling and how many respondents reached it.\nRandomize the order of a roster across respondents, so that fatigue hits different names for different respondents.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Whole network or ego network",
+   "colW": [
+    2.0,
+    4.9,
+    5.0
+   ],
+   "size": 16,
+   "rows": [
+    [
+     "",
+     "Whole network",
+     "Ego network"
+    ],
+    [
+     "Collects",
+     "ties among every member of a bounded population",
+     "each respondent's alters, at most the ties among them"
+    ],
+    [
+     "Reaches",
+     "bounded groups: firm, class, gang",
+     "large or loosely bounded populations: a national sample"
+    ],
+    [
+     "Cannot give",
+     "ego-network scale at low cost",
+     "closeness, betweenness, communities (Chapters 8, 9)"
+    ],
+    [
+     "Survives",
+     "everything of Part II",
+     "ego size, density, composition, effective size, constraint (Chapter 11)"
+    ]
+   ],
+   "body": [
+    "A missing respondent removes every tie they would have reported. Report the response rate and how missing ties were handled."
+   ],
+   "notes": "If the question is about positions or paths, the ego design cannot be rescued later: the choice between designs is a choice, in advance, of which questions the data will be able to answer. The bias from non-response is harder to correct than in an ordinary survey because the missingness belongs to relations between units; the people who skip a survey are often the isolated or the unpopular. In the lawyers' data a missing respondent leaves out the advice that lawyer seeks, but colleagues' reports still show how often that lawyer is asked. Also mention the temporal boundary (sixth decision): a cross-section cannot separate influence from selection; claims about change need the same units more than once (Chapter 14). Source: Chapter 3, Sections 3.7 to 3.9.\n\nAlso on this topic:\nMissing data is not a missing cell: A missing respondent removes every tie they would have reported. A class with 80% response is not a smaller version of the full network.\nA response rate is not a footnote: Report it, say how missing ties were handled, and check whether the main results change when non-respondents are dropped.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "The reporting checklist",
+   "colW": [
+    0.6,
+    2.6,
+    8.7
+   ],
+   "size": 15,
+   "rows": [
+    [
+     "",
+     "Topic",
+     "The question"
+    ],
+    [
+     "1",
+     "Boundary",
+     "What defines population membership: a positional, event-based or reputational rule, or a combination?"
+    ],
+    [
+     "2",
+     "Tie",
+     "What relation does a tie represent, and how was 'present versus absent' (or its level) operationalized?"
+    ],
+    [
+     "3",
+     "Instrument",
+     "Name generator or roster? A nomination ceiling, and how many respondents reached it?"
+    ],
+    [
+     "4",
+     "Design and reports",
+     "Whole or ego network? If whole, which convention resolved disagreement (AND, OR, kept directed)?"
+    ],
+    [
+     "5",
+     "Response and missing",
+     "What was the response rate, and how were non-responding units' missing ties handled?"
+    ],
+    [
+     "6",
+     "Time",
+     "What is the temporal boundary, and does the research question need more than one wave?"
+    ]
+   ],
+   "notes": "The central slide of the block; leave it up for a moment and suggest that participants photograph it or keep the slide. Each decision is defensible on its own terms; what makes a network study hard to evaluate is leaving them unstated. The book's bundled examples are held to the same standard. For the next ten minutes the checklist is applied to the lawyers: which answers can be read off the file, and which only the study's documentation can establish. Source: Chapter 3, Section 3.10 (A reporting checklist), shortened.\n\nAlso on this topic:\n1 | Boundary | What defines population membership: a positional rule (an organization), an event-based rule or a reputational rule, or a combination?\n2 | Tie | What relation, exactly, does a tie represent, and how was 'present versus absent' (or the level of a valued tie) operationalized in the instrument?\n3 | Instrument | Name generator or roster? If a name generator: a stated nomination ceiling, and how many respondents actually reached it?\n4 | Design and reports | Whole or ego network? If whole: which convention resolved disagreement between ego and alter (AND, OR, or kept directed)?\n5 | Response and missing | What was the response rate, and how were non-responding units' missing ties handled (dropped, imputed, structural zeros)?\n6 | Time | What is the temporal boundary (one wave, or intervals), and does the research question need more than one wave?",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "The checklist for the lawyers' data",
+   "colW": [
+    0.6,
+    2.6,
+    8.7
+   ],
+   "size": 15,
+   "rows": [
+    [
+     "",
+     "Question",
+     "The lawyers' data"
+    ],
+    [
+     "1",
+     "Boundary",
+     "All members of one firm, three offices, partners and associates. Outside advisors are not in the network."
+    ],
+    [
+     "2",
+     "Relation",
+     "Three directed relations: advice, work together, friendship. Binary."
+    ],
+    [
+     "3",
+     "Instrument",
+     "A roster. No low ceiling is evident (outdegree 2 to 37)."
+    ],
+    [
+     "4",
+     "Design, reports",
+     "Whole network. Directed ties kept as reported; OR and AND give 501 and 74 friendship edges."
+    ],
+    [
+     "5",
+     "Response, missing",
+     "Every lawyer has outgoing advice nominations. The response rate is not given with the data."
+    ],
+    [
+     "6",
+     "Time",
+     "One wave."
+    ]
+   ],
+   "notes": "This is the table of the book, shortened. What the file shows: the number of nodes, the offices, the largest outdegree and the effect of the reconciliation rule. What only the documentation can establish: the exact question ('To whom did you go for basic professional advice?'), the response rate and the reference period (the past year before the 1991 survey). A data file records the outcome of design decisions, not the decisions themselves. Next two slides: the commands that read the boundary and the reconciliation rule off the data. Source: Chapter 3, Section 3.11.\n\nAlso on this topic:\n1 | Boundary | All members of one firm, three offices, partners and associates: a positional boundary. Outside advisors are not in the network.\n3 | Instrument | A roster. No low ceiling is evident (outdegree 2 to 37); a formal ceiling would have to come from the documentation.\n5 | Response, missing | Every lawyer has outgoing advice nominations, which is not the same as participation. The response rate is not given with the data.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Office and status of the lawyers",
+   "code": [
+    ". nwwebuse lazega, nwclear",
+    ". tab office status",
+    "           |        status",
+    "    office | associate    partner |     Total",
+    "-----------+----------------------+----------",
+    "    Boston |        26         22 |        48",
+    "  Hartford |         6         13 |        19",
+    "Providence |         3          1 |         4",
+    "-----------+----------------------+----------",
+    "     Total |        35         36 |        71"
+   ],
+   "body": [
+    "48 lawyers work in Boston, 19 in Hartford and 4 in Providence.",
+    "The file cannot show the advisors outside the firm."
+   ],
+   "notes": "The office and status of each lawyer are ordinary Stata variables next to the networks; a plain tab works. Most Hartford lawyers are partners, Boston has slightly more associates than partners. The same holds for the Glasgow data: its 50 girls are a subset of the pupils of the study. Where membership has to be reconstructed rather than read from a list, as for a gang assembled from records, the boundary is a nominalist decision to be reported as one. Source: Chapter 3, Section 3.11 listing.\n\nAlso on this topic:\nWhat the file shows: 71 nodes: 48 in Boston, 19 in Hartford, 4 in Providence; 35 associates and 36 partners. Office and status are not independent.\nWhat it cannot show: The lawyers had advisors outside the firm. Every distance computed later is computed inside it: a limit to state, not to hide.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "501 friendship ties or 74",
+   "code": [
+    ". nwdyads lazega_fr",
+    "    Mutual |      Asym |      Null",
+    "        74 |       427 |      1984",
+    "    Reciprocity: .148",
+    ". nwsym lazega_fr, generate(fr_or) mode(max)",
+    ". nwsym lazega_fr, generate(fr_and) mode(min)"
+   ],
+   "body": [
+    "74 pairs name each other and 427 rest on one report.",
+    "The OR rule gives 501 ties (density .202), the AND rule 74 (.030).",
+    "Neither is the true friendship network."
+   ],
+   "notes": "For any question about who names whom keep the directed network, using the OR and AND versions as a bracket when a symmetric network is required. Three conventions: AND (mode(min), sparser, discards one-sided reports), OR (mode(max), denser, counts a claim the other would not recognize), or keep each report directed and treat the asymmetry as substantively interesting. Densities: 501/2,485 = .202; 74/2,485 = .030 (printed .0298); directed 575/4,970 = .116. The denominators differ (ordered against unordered pairs), so the three densities are not differences in how connected the firm is. A write-up that reports 'the friendship network of the firm' without naming its rule leaves the reader not knowing which network it is about. Source: Chapter 3, Section 3.11; Chapter 4 prints the same two networks (501 edges .202, 74 edges .0298).\n\nAlso on this topic:\n501: OR rule, mode(max): density .202\n74: AND rule, mode(min): density .030\n575: arcs, directed: density .116\nWhat the result supports: The same survey answers give about 6.8 times as many ties under the OR rule as under the AND rule. In the 74 pairs both lawyers agree; the other 427 pairs rest on one report only.\nWhat it does not support: Which network is the true friendship network. The AND rule is not cleaner for being stricter, since it discards every one-sided report, and the OR rule is not more complete for being larger.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Describe, test or model",
+   "colW": [
+    2.6,
+    9.3
+   ],
+   "size": 18,
+   "rows": [
+    [
+     "Goal",
+     "What it covers"
+    ],
+    [
+     "Describe",
+     "What does the network look like? Chapters 5 to 14"
+    ],
+    [
+     "Compare or test",
+     "Is a pattern unusual? Baselines and simulation (Part III), Chapters 18 to 20"
+    ],
+    [
+     "Model",
+     "Which processes could account for ties and change? Chapters 21 to 28"
+    ]
+   ],
+   "body": [
+    "The data set limits what is possible: one network up to Chapter 23, panel waves for Chapters 24 to 26, timestamped events for Chapters 27 and 28."
+   ],
+   "notes": "This is the map of the book and of the workshop: Days 2 and 3 describe (Chapters 6 to 11), Day 4 compares and tests for one network, Day 5 starts on a model. The method follows from the question and not from the availability of a command; a single network does not by itself call for an ERGM. The tables of Section 3.12 pair questions with chapters, evidence and assumptions: a good reference to keep. The firm's own question breaks into a sequence: which relations exist and overlap (Chapters 4, 13); reciprocated, closed, sorted by office (6); can advice reach everyone (7); who is prominent (8); groups (9, 10); what would density alone produce (15 to 18); permutation tests and QAP (19, 20); ERGM (21, 22); careers over time: not answerable from one wave. Source: Chapter 3, Section 3.12.\n\nAlso on this topic:\nDescribe: What does the network look like? Chapters 5 to 14: pictures, density and census, paths, centrality, groups, positions, ego networks, change.\nCompare or test: Is a pattern unusual, or associated with something else? Baselines and simulation (Part III), then Chapters 18 to 20.\nModel: Which dependencies and processes could account for ties and change? Chapters 21 to 28.\nThe data structure says what is possible: one observed network up to Chapter 23; panel waves for Chapters 24 to 26; timestamped events for Chapters 27 and 28. A centrality score is evidence of a position, not of influence; a significant coefficient is evidence against a stated null, not of a cause.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 3, no. 2",
+   "task": "Five respondents report their friendships. For 6 pairs of them, both people in the pair name each other; for 4 further pairs, one person names the other but is not named back; no other pair is named. How many undirected ties does the AND rule produce, how many does the OR rule produce, and how many arcs does the directed network have?",
+   "hint": "The AND rule keeps only the pairs in which both name each other; the OR rule keeps those and the one-sided pairs. In the directed network a pair in which both name each other holds two arcs.",
+   "notes": "Ex. 2 is by hand (5 minutes): AND rule 6 undirected ties, OR rule 6 + 4 = 10, directed network 6 · 2 + 4 = 16 arcs. Ex. 3 at the computer (numbers printed in Chapters 6, 2 and 9): nwdyads lazega_adv gives 192 mutual, 508 asymmetric, 1,785 null; adv_or has 700 edges, density .282; adv_and has 192 edges, density .0773; the ratio is 700 / 192 = 3.65, against 6.8 for friendship, so the reconciliation rule matters more for friendship. Both exercises are in Chapter 3 (these two use only commands shown in the demonstration). Next slide: the open exercise, Ex. 6, with participants' own data.\n\nAlso on this topic:\nHint  The AND rule keeps only the pairs in which both name each other; the OR rule keeps those and the one-sided pairs. In the directed network a pair in which both name each other holds two arcs.\nHint  The AND rule keeps the mutual pairs; the OR rule keeps the mutual and the asymmetric pairs. Both densities divide by the 71 · 70 / 2 = 2,485 unordered pairs.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 3, no. 3",
+   "task": "The chapter applied the OR and AND rules to friendship and found 501 against 74 edges. Do the same for advice: after nwwebuse lazega, nwclear, run nwdyads lazega_adv, predict the edges under each rule from the dyad census, then check with nwsym lazega_adv, generate(adv_or) mode(max), nwsym lazega_adv, generate(adv_and) mode(min) and nwsummarize adv_or adv_and. Report both edge counts, densities and their ratio. Does the rule matter more for advice or for friendship?",
+   "hint": "The AND rule keeps the mutual pairs; the OR rule keeps the mutual and the asymmetric pairs. Both densities divide by the 71 · 70 / 2 = 2,485 unordered pairs.",
+   "notes": "Second exercise of this hands-on block; the answers are in the notes of the previous slide.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Your own data: the checklist",
+   "colW": [
+    4.4,
+    7.5
+   ],
+   "size": 16,
+   "rows": [
+    [
+     "Question",
+     "Your data set"
+    ],
+    [
+     "1  Boundary",
+     ""
+    ],
+    [
+     "2  Relation",
+     ""
+    ],
+    [
+     "3  Instrument, ceiling",
+     ""
+    ],
+    [
+     "4  Whole or ego; reconciliation of reports",
+     ""
+    ],
+    [
+     "5  Response rate and missing ties",
+     ""
+    ],
+    [
+     "6  Temporal boundary",
+     ""
+    ]
+   ],
+   "body": [
+    "Chapter 3, Exercise 6. Which answer was hardest to find? What would you change if the question were about information diffusion rather than emotional support?"
+   ],
+   "notes": "Open exercise, 10 minutes of individual work and a short round (one hardest answer per participant). Ex. 6 of Chapter 3 (the open exercise); the hint is to use the checklist table of the lawyers' data as a model and, for the last part, to ask whether information and emotional support travel over the same kind of tie: many casual contacts or a few close ones, inside the boundary or beyond it. Participants without data of their own use the Glasgow or Florentine data. Ask them to keep the answers: tomorrow's descriptive statistics only mean something relative to them.\n\nAlso on this topic:\n | Question | Your data set\n1 | Boundary | \n2 | Relation | \n3 | Instrument, ceiling | \n4 | Whole or ego; reconciliation of reports | \n5 | Response rate and missing ties | \n6 | Temporal boundary | \nCh. 3, Ex. 6: Choose a data set from your own field, or one of the book's, and answer the six questions for it. Which answer was hardest to find? Which choice would you change if the question were about information diffusion rather than emotional support?",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "Summary of Chapter 3",
+   "body": [
+    "Boundary, tie definition, design, missing data and time window shape what a network can answer. Decide them deliberately and report them.",
+    "The rule that turns reports into ties changes the count: friendship gives 501 ties under OR and 74 under AND.",
+    "The question, the data and the goal point to a family of methods."
+   ],
+   "notes": "Summary of Chapter 3. Bridge to lunch and the afternoon: after lunch the decisions of this morning become commands. The declaration of directedness and the rule that turns nominations into ties are claims about the relation, and in Stata they become binding for everything after. Source: Chapter 3, What can go wrong and the closing box.\n\nAlso on this topic:\nA network is constructed, not found: Boundary, tie definition, design, missing data and time window each shape what it can answer, and each should be decided deliberately and reported.\nThe rule that turns reports into ties can change the number of ties several times over: Friendship gives 501 ties under the OR rule and 74 under the AND rule; the rule belongs in every description of the data.\nThe choice of method is the second half of the same design: The question, the data structure and the goal (describe, compare or test, model) together point to a family of methods.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Lunch",
+   "sub": "60 minutes, back at 12:50",
+   "notes": "Lunch. Ask participants to open the do-files of Chapters 4 and 5 (nwcommands.org/book/dofiles) after lunch and to check that nwwebuse works, since the afternoon is mostly hands-on.\n\nAlso on this topic:\n60 minutes Back at 12:50",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Working with networks in Stata",
+   "sub": "Chapter 4, 85 minutes, mostly at the computer",
+   "num": "4",
+   "notes": "The decisions of the morning become commands. A wrong declaration does not produce an error; it produces a network of the wrong size or the wrong direction, and every later number inherits the mistake. Two hands-on slides: after the ways of getting a network in, and at the end of the block. Participants run the do-file of Chapter 4 alongside (nwcommands.org/book/dofiles).\n\nAlso on this topic:\n85 min · Chapter 4 · mostly at the computer",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Networks and data side by side",
+   "colW": [
+    3.2,
+    8.7
+   ],
+   "size": 18,
+   "rows": [
+    [
+     "In memory",
+     "Content"
+    ],
+    [
+     "The data set",
+     "71 lawyers, one row each, 13 variables"
+    ],
+    [
+     "lazega_adv",
+     "advice: 892 arcs, density .179"
+    ],
+    [
+     "lazega_cow",
+     "work together: 1,104 arcs, density .222"
+    ],
+    [
+     "lazega_fr",
+     "friendship: 575 arcs, density .116"
+    ]
+   ],
+   "body": [
+    "Commands find a network by its name. Results for each node come back as variables, so tabulate, regress and the rest of Stata work on them."
+   ],
+   "notes": "nwwebuse lazega loads three networks among the same 71 lawyers and thirteen variables: the node label, an inclusion flag, eight attributes and numeric, labeled versions of three of them. describe, short shows 71 observations and 13 variables; nwset with no arguments lists the networks. Rows are sorted by node label as a string, so n10 follows n1. An ordinary Stata data set assumes that a row's values do not depend on any other row; relational data break that assumption, which is why the unit of observation is the pair of actors, written as an edge list or an adjacency matrix. Source: Chapter 4, Sections 4.1 and 4.5 listing.\n\nAlso on this topic:\n_nwnode | seniority | status | office | practice\nn1 | 1 | partner | Boston | litigation\nn10 | 10 | partner | Boston | corporate\nn11 | 11 | partner | Boston | litigation\nn12 | 12 | partner | Boston | corporate\n... | ... | ... | ... | ...\nThe data set: 71 lawyers, one row each, 13 variables; attributes are ordinary variables.\nlazega_adv advice · 892 arcs · density .179\nlazega_cow work together · 1,104 arcs · density .222\nlazega_fr friendship · 575 arcs · density .116\nNetwork objects: not variables, stored beside the data, found by name (nwset lists them).\nEvery command finds a network by name; every result that belongs to a node comes back as a variable. So tabulate, regress and the rest of Stata work on network measures directly.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Declaring a network from a matrix",
+   "code": [
+    ". nwclear",
+    ". nwset, mat((0,1,0,0\\0,0,1,0\\1,0,0,1\\0,0,0,0)) ///",
+    ">         directed name(toy) labs(Anna, Sophie, Gwen, Leh)",
+    ". nwdegree toy, generate(_outdegree _indegree)",
+    "(output omitted)"
+   ],
+   "body": [
+    "Row i, column j holds the arc from i to j.",
+    "Every actor has a row, so isolates are kept.",
+    "An edge list drops them unless you add a row with an empty receiver."
+   ],
+   "notes": "Start every example from an empty session: nwclear (or nwwebuse with its nwclear option) removes the networks of earlier work, and Stata's clear does not. The data cannot tell nwset whether a row means 'i points to j' or 'i and j are tied'; that is typed once, as directed, and stored. The Pucci family of the Florentine marriage network is absent from a list of ties, and so were lawyers n37 and n55 from the eight-lawyer edge list. Source: Chapter 4, Section 4.2 listing.\n\nAlso on this topic:\nThe same four arcs as in the edge list of the morning: a network does not change when it is written down in another format.\nRow i, column j holds the arc from i to j; rows are separated by a backslash; labs() names the nodes in row order.\nThe matrix keeps every actor: Every actor owns a row, so isolates are safe. The limit is size: a cell for every pair.\nThe edge list drops isolates: A person nobody names and who names nobody vanishes: n shrinks, density rises. Remedy: a row with a sender and an empty receiver.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "pic",
+   "title": "Importing a file with nwimport",
+   "pic": "tools/slide_template/img/courseC_day1_networks_as_data/s48_1.png",
+   "ratio": 1.126453488372093,
+   "body": [
+    "nwimport reads Pajek, UCINET, GML and edge list files.",
+    "Here it infers that the network is directed.",
+    "Check Directed and Valued in nwsummarize."
+   ],
+   "code": [
+    ". nwclear",
+    ". nwimport ///",
+    ">     \"https://nwcommands.org/examples/edgelist_example.txt\", ///",
+    ">     type(edgelist) name(tiny)"
+   ],
+   "alt": "Network imported from an example edge list",
+   "notes": "nwimport reads from an internet address as from a folder. It reads Pajek, UCINET, GML, raw and compressed edge lists and spreadsheet matrices; a file with tie values gives a valued network, a file without them a binary one; a file with a two-mode network keeps its modes. Appendix C lists the formats for import and export. The model: whatever your collaborator sends, get it into a declared network and then run nwsummarize and check the type. Source: Chapter 4, Section 4.3 listing.\n\nOutput of nwsummarize tiny on this file: Directed true, Nodes 4, Arcs 5, Density .417.\n\nAlso on this topic:\nInference is a convenience, not a guarantee. Here nwimport infers directedness correctly (Thomas to Peter and Peter to Thomas are separate rows). Check the Directed and Valued lines of nwsummarize against what you know about the relation before going on.\nFour people, five arcs, read from a two-column file.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "pic",
+   "title": "Drawing a network with nwdraw",
+   "pic": "tools/slide_template/img/common/nwdraw_window.png",
+   "ratio": 1.3225806451612903,
+   "body": [
+    "Click to add a person, and drag from one person to another to add a tie.",
+    "Send to Stata gives you the network. Colours, shapes and positions become variables.",
+    "Useful when the network is only on paper or in an interview."
+   ],
+   "code": [
+    ". nwdraw drawn"
+   ],
+   "alt": "The nwdraw window with a drawn network of nine people",
+   "notes": "nwdraw is another way of getting a network in: click on empty space to add a person, drag from the small circle on one node to another to tie them. When you press Send to Stata, the drawing becomes a network in Stata, and the colours, shapes and positions become variables. The option directed starts with directed ties; the option attributes lets you show and change node variables in the window. What to look for afterwards: nwsummarize gives the number of nodes and ties you drew. The variables nwd_x and nwd_y keep your layout, so nwplot with the option nodexy draws the network exactly as you placed it.\n\nThe window shown was opened for a network named drawn, read from a saved drawing with nwdraw using. For a new drawing type nwdraw alone. nwdraw is not in the book and needs a newer version of nwcommands than the 3.53.1 named on the first slide, so update first.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "A survey export: reshape long",
+   "code": [
+    ". nwclear",
+    ". clear",
+    ". input str6 id str6 friend1 str6 friend2 str6 friend3",
+    "  \"anna\"   \"sophie\" \"gwen\"   \"\"",
+    "  \"sophie\" \"anna\"   \"\"       \"\"",
+    "  \"gwen\"   \"anna\"   \"leh\"    \"fion\"",
+    "  \"leh\"    \"\"       \"\"       \"\"",
+    "  \"fion\"   \"gwen\"   \"sophie\" \"\"",
+    "  end",
+    ". reshape long friend, i(id) j(nomination)",
+    ". drop if missing(friend) & nomination > 1",
+    "(6 observations deleted)"
+   ],
+   "body": [
+    "5 respondents give 15 rows, and 9 after the empty slots are dropped.",
+    "nomination > 1 keeps one row for Leh, who names nobody."
+   ],
+   "notes": "A name-generator survey (Chapter 3) typically exports one row per respondent and one column per nomination slot; an empty string means the slot was not used. reshape long turns the three nomination columns into three rows per respondent, with a slot indicator and empty rows wherever a respondent named fewer than three (15 rows); dropping the empty slots except the first slot of someone who names nobody leaves 9 rows, an ordinary two-column edge list. Only ordinary Stata commands are needed here; the network commands start on the next slide. Source: Chapter 4, Section 4.4 listing.\n\nAlso on this topic:\n5 → 15 → 9: respondents, rows after reshape long, rows after dropping empty slots\nnomination > 1 keeps Leh: Leh names nobody, so his first slot stays as a row with an empty receiver. A plain drop if missing(friend) would delete all three of his rows.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "From nominations to ties",
+   "code": [
+    ". nwfromedge id friend, name(friends) undirected",
+    ". nwsummarize friends",
+    "   Directed: false",
+    "   Nodes: 5",
+    "   Edges: 5",
+    "   Density:  .5"
+   ],
+   "body": [
+    "The 8 nominations become 5 undirected ties.",
+    "A tie exists if either person reports it.",
+    "Requiring both reports would leave 3 ties and a density of .3."
+   ],
+   "notes": "Eight nominations are in the listing (Anna names Sophie and Gwen; Sophie names Anna; Gwen names Anna, Leh and Fion; Fion names Gwen and Sophie) and five undirected ties come out. The union rule treats a nomination as evidence of a relation and counts a claim of friendship the other person would not recognize; the intersection rule requires confirmation and throws away a real tie one side forgot. What the relation is supposed to mean decides between them (Chapter 3). On the lawyers' friendship network the same two rules give 501 and 74 ties. nwfromedge accepts a third variable when a nomination carries a value (closeness rated 1 to 5). Hands-on next. Source: Chapter 4, Section 4.4 listing and text.\n\nAlso on this topic:\n8 → 5: nominations become undirected ties under the union rule (either person reports it)\n3: ties under the intersection rule: only ties both persons report\nDensity .5 is 5 of 10 possible ties; under the intersection rule it would be 3 of 10 = .3. The rule changes density before a single substantive measure is computed.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Who reported each tie",
+   "colW": [
+    5.9,
+    6.0
+   ],
+   "size": 18,
+   "rows": [
+    [
+     "Tie",
+     "Named from"
+    ],
+    [
+     "Anna-Sophie",
+     "both ends"
+    ],
+    [
+     "Anna-Gwen",
+     "both ends"
+    ],
+    [
+     "Gwen-Fion",
+     "both ends"
+    ],
+    [
+     "Gwen-Leh",
+     "one end"
+    ],
+    [
+     "Fion-Sophie",
+     "one end"
+    ]
+   ],
+   "notes": "The five undirected ties of the previous slide and who reported them.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 4, no. 1",
+   "task": "Declare a five-person network from an adjacency matrix with nwset, mat(): Anna names Sophie and Magalie, Sophie names Anna, Gwen names Leh, Leh names Gwen and Magalie, and Magalie names no one. Name it mini5. Before running nwsummarize, work out the nodes, arcs and density by hand, then check. Which pairs are reciprocated?",
+   "hint": "Row i, column j holds a 1 for an arc from i to j; rows are separated by a backslash; labs() gives the names in row order. Add directed. The density divides the arcs by n(n-1). A pair is reciprocated when both its cells hold a 1.",
+   "notes": "Ex. 1 (run 17 Nov 2026, not printed in the book): mini5 has 5 nodes, 6 arcs, density 6 / 20 = .3, mean outdegree 1.20; the reciprocated pairs are Anna and Sophie, and Gwen and Leh (nwdyads: 2 mutual, 2 asymmetric, 6 null). Command: nwset, mat((0,1,0,0,1\\1,0,0,0,0\\0,0,0,1,0\\0,0,1,0,1\\0,0,0,0,0)) directed name(mini5) labs(Anna, Sophie, Gwen, Leh, Magalie). Ex. 2: the chapter's rule gives 5 nodes, 4 edges, density .4 and keeps Leh; the plain drop gives 4 nodes, 4 edges, density .667 and loses Leh; the first version is right because Leh is part of the population and the second inflates density. Note for the instructor: nwfromedge replaces the data in memory, so a second nwfromedge on the same long data needs preserve and restore (Ex. 2 says so). Drop Ex. 2 if time is short.\n\nAlso on this topic:\nHint  Row i, column j holds a 1 for an arc from i to j; rows are separated by a backslash; labs() gives the names in row order. Add directed. The density divides the arcs by n(n-1). A pair is reciprocated when both its cells hold a 1.\nHint  After reshape long, remove Gwen's nomination of Leh with drop if id == \"gwen\" & friend == \"leh\", then nwfromedge id friend, name(name) undirected after each drop rule. Use preserve and restore so both versions start from the same data.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 4, no. 2",
+   "task": "In the survey example, suppose Gwen had not named Leh, so that nobody names Leh and Leh names nobody. Rebuild the undirected network twice from the long data: once with drop if missing(friend) & nomination > 1, once with a plain drop if missing(friend). Report nodes, edges and density for each, and say which version is right and why.",
+   "hint": "After reshape long, remove Gwen's nomination of Leh with drop if id == \"gwen\" & friend == \"leh\", then nwfromedge id friend, name(name) undirected after each drop rule. Use preserve and restore so both versions start from the same data.",
+   "notes": "Second exercise of this hands-on block; the answers are in the notes of the previous slide.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Several networks: wildcards",
+   "code": [
+    ". nwwebuse lazega, nwclear",
+    ". nwsummarize lazega_*",
+    "(prints advice, work and friendship in turn)",
+    ". quietly nwdegree *_adv, generate(adv_out adv_in)",
+    ". summarize adv_out adv_in",
+    "  Variable |  Obs      Mean   Std. dev.  Min  Max",
+    "   adv_out |   71  12.56338  8.294116    2   37",
+    "    adv_in |   71  12.56338  5.615622    3   26"
+   ],
+   "body": [
+    "* stands for any characters, ? for exactly one.",
+    "One command can name all three relations or one of them."
+   ],
+   "notes": "A command takes one network by its exact name, or a netlist: a name, a wildcard pattern or several names. Time is the other way of having several networks of the same actors: the Glasgow study observed the same 50 girls three times, and nwset after nwwebuse glasgow, nwclear lists glasgow1, glasgow2, glasgow3 (Chapter 14 compares the waves). Mean outdegree and mean indegree are equal in every directed network: an identity, not a finding. Source: Chapter 4, Section 4.5 listings.\n\nAlso on this topic:\n* stands for any string of characters, ? for exactly one. Choose names that sort and match well: a common prefix for one data source, a common suffix for one relation. The name is the only handle you have.\n892 advice, 1,104 work and 575 friendship arcs: three relations among the same 71 lawyers.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Name patterns",
+   "colW": [
+    3.2,
+    8.7
+   ],
+   "size": 18,
+   "rows": [
+    [
+     "Pattern",
+     "Matches"
+    ],
+    [
+     "lazega_adv",
+     "that network only"
+    ],
+    [
+     "lazega_*",
+     "all three lawyers' networks"
+    ],
+    [
+     "*_adv",
+     "the advice network"
+    ],
+    [
+     "*_fr",
+     "the friendship network"
+    ],
+    [
+     "glasgow?",
+     "glasgow1, glasgow2, glasgow3: the three waves"
+    ]
+   ],
+   "body": [
+    "A common prefix for one data source and a common suffix for one relation make names easy to match."
+   ],
+   "notes": "Examples of netlists with wildcards.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Saving and loading",
+   "code": [
+    ". nwclear",
+    ". set seed 12345",
+    ". nwrandom 20, ntimes(5) prob(.2)",
+    ". nwsave mynets, replace",
+    ". nwclear",
+    ". nwuse mynets, nwclear",
+    ". nwset",
+    "(5 networks)",
+    "      random_1 ... random_5"
+   ],
+   "body": [
+    "A .nwdta file holds the networks and the data.",
+    "Stata's own save would lose the networks.",
+    "nwload writes a network as one variable per node, if you ask for it."
+   ],
+   "notes": "The five random networks (20 nodes, each tie present with probability .2) come from nwrandom, Chapter 15, after a seed is set so the example can be repeated. nwwebuse is the same idea pointed at a remote URL. nwload: after nwwebuse florentine, nwclear and drop _all, nwload flomarriage gives 16 observations and 18 variables (node label, one variable per family and more); in Stata/BE (2,048 variables) a network of more than about 2,000 nodes cannot be loaded this way at all (Appendix A). Most commands never touch this form. Source: Chapter 4, Section 4.6 listings.\n\nAlso on this topic:\nnwsave and nwuse: Mirror Stata's save and use. A .nwdta file holds the networks together with the variables in memory; Stata's own save would lose the networks.\nnwload: opt-in: Writes a network as one variable per node: 18 variables for the 16 Florentine families, 71 more for the lawyers. For writing a new command or handing the network to a non-network procedure.\nThe file holds the networks, not the commands or the seed that produced them: the do-file remains the record of how they came about.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Checking what was declared: nwname",
+   "code": [
+    ". nwwebuse lazega, nwclear",
+    ". nwname lazega_adv",
+    ". return list",
+    "scalars:",
+    "              r(nodes) =  71",
+    "          r(selfloops) =  0",
+    "      r(missing_edges) =  71",
+    "macros:",
+    "             r(valued) : \"false\"",
+    "           r(directed) : \"true\"",
+    "               r(labs) : \"n1,n10,n11,n12,n13,n14,..\""
+   ],
+   "body": [
+    "directed is true because nwset was told so.",
+    "Nodes are stored in alphabetical order: n1, n10, n11. 'Node 2' is n10."
+   ],
+   "notes": "r(missing_edges) counts the 71 cells of the diagonal, which are undefined because a lawyer cannot name herself. Most network commands store what they compute in r(): nwsummarize the number of nodes, arcs and density; nwtriads the transitivity; nwpath the length and number of shortest paths. The next command of this kind overwrites r(), so copy a result into a local macro or scalar if needed later. Estimation commands (Part IV) store in e(). Results for each node become ordinary variables: next slide. The stored order matters for nwreplace, which addresses ties by position (next slides: both[4,5] is the tie from n12 to n13). Source: Chapter 4, Section 4.7 listing.\n\nAlso on this topic:\nCheck the declaration: directed is true because nwset was told so; checking it against the design is still up to you. Every other command reads this silently.\nNodes are stored alphabetically: n1, n10, n11, ... not n1, n2, n3. 'Node 2' is n10. Commands that take a node by position count in this order.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Node results are variables",
+   "code": [
+    ". nwdegree lazega_adv, generate(adv_out adv_in) silent",
+    ". tabstat adv_in adv_out, by(status) ///",
+    ">         statistics(mean sd n)",
+    "  status |    adv_in   adv_out",
+    "---------+--------------------",
+    "associate |  9.428571  7.885714",
+    "  partner | 15.61111  17.11111",
+    "    Total | 12.56338  12.56338"
+   ],
+   "body": [
+    "Partners are asked more, 15.6 against 9.4.",
+    "They also ask more, 17.1 against 7.9.",
+    "tabstat, ttest and regress work on both degrees."
+   ],
+   "notes": "This is the main advantage of doing network analysis in Stata: once a centrality score is a variable, everything Stata does with variables applies, from tabstat and graph to regress and margins, and a variable that one network command computes can be the attribute of the next. Chapter 6 groups the lawyers by the number of colleagues they ask; Chapter 8 relates betweenness to status and seniority. Numbers: run 17 Nov 2026 (tabstat output trimmed to the means; standard deviations are 4.35 and 5.40 for associates, 5.03 and 8.13 for partners). The raw difference says nothing about why partners are asked more: position, selection and shared cause (the three accounts of the morning). Source: Chapter 4, Section 4.7 text.\n\nAlso on this topic:\nPartners are asked more (15.6 against 9.4) and ask more (17.1 against 7.9). Both degrees are variables now: tabstat, ttest, regress, graph work on them like on any other variable. What the difference means is the rival-accounts question of Chapter 1.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "New networks from old ones",
+   "code": [
+    ". capture noisily nwgenerate lazega_fr = lazega_adv * lazega_fr",
+    "Network lazega_fr already exists. Change netname",
+    "or specify option replace.",
+    ". nwgenerate both = lazega_adv * lazega_fr",
+    ". nwsummarize both",
+    "   Arcs: 358",
+    "   Density:  .072",
+    ". nwgenerate both = lazega_adv * lazega_fr, replace",
+    ". nwreplace both[4,5] = 0"
+   ],
+   "body": [
+    "358 arcs are both advice and friendship: 62 percent of friendship arcs, 40 percent of advice arcs.",
+    "Overwriting an existing network needs the option replace."
+   ],
+   "notes": "The product of two binary networks is 1 only where both are 1. nwreplace also edits individual tie values, dyad by dyad: both[4,5], the tie from the node in position 4 to the node in position 5, is addressed like a Stata matrix element, with positions in the stored order, so this is the tie from n12 to n13, which was 1 and is now 0 (the book regenerates both with the option replace first). 358 / 575 = 62 percent; 358 / 892 = 40 percent. Source: Chapter 4, Section 4.8 listing (the error message is printed as in the book).\n\nAlso on this topic:\n358: arcs along which a lawyer both asks a colleague for advice and names that colleague a friend\n62% of the 575 friendship arcs, but only 40% of the 892 advice arcs. It says nothing about the direction of influence; how much two unrelated relations of these densities would overlap is the benchmark of Chapter 13.\nAs for variables: generate creates something that must not exist yet, replace overwrites something that must. The failed command would have overwritten the friendship network.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Subsets, symmetrizing and copies",
+   "code": [
+    ". nwsubset lazega_adv if office == \"Boston\", name(adv_boston)",
+    ". nwsummarize adv_boston",
+    "   Nodes: 48",
+    "   Arcs: 539",
+    "   Density:  .239",
+    ". nwkeepnodes lazega_adv, nodes(1/10) generate(adv_first10)",
+    ". nwsymmetrize lazega_fr, mode(max) generate(fr_or)",
+    ". nwsymmetrize lazega_fr, mode(min) generate(fr_and)",
+    ". nwduplicate lazega_adv, name(adv_copy)"
+   ],
+   "body": [
+    "Each command makes a new network and leaves the original as it was.",
+    "Within Boston the density is .239, against .179 in the whole firm."
+   ],
+   "notes": "These variations are not new data but new networks derived from a declared one, each under its own name, with the original untouched; that makes the robustness checks of Chapter 29 cheap. nwsubset and nwkeepnodes drop the ties of the removed nodes and renumber the rest. The two symmetrized networks reproduce the counts of Chapter 3: 501 and 74 edges, density .202 and .0298 (printed in Chapter 4). Further commands extend a network instead of restricting it: nwaddnodes, nwappend, nwstack. After these commands nwset lists eight networks (the three lawyers' networks and adv_boston, adv_first10, fr_or, fr_and, adv_copy). nwtranspose lazega_adv, generate(adv_t) gives 892 arcs and density .179 (the same arcs, reversed; not printed in the book). Source: Chapter 4, Section 4.9 listing.\n\nAlso on this topic:\nnwsymmetrize (nwsym) | mode(max) OR rule, mode(min) AND rule\nnwtranspose | reverses every arc: who is asked by whom\nThe originals stay untouched, so the same analysis can run on several versions and report how much the answer depends on the choice.\nBoston keeps 48 lawyers and 539 of 892 arcs: density .239 against .179, because the pairs across offices are no longer counted.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Commands that derive a network",
+   "colW": [
+    4.0,
+    7.9
+   ],
+   "size": 18,
+   "rows": [
+    [
+     "Command",
+     "Derives"
+    ],
+    [
+     "nwsubset ... if",
+     "nodes that satisfy a condition on the attributes"
+    ],
+    [
+     "nwkeepnodes",
+     "nodes named by number or label"
+    ],
+    [
+     "nwsymmetrize (nwsym)",
+     "mode(max) is the OR rule, mode(min) the AND rule"
+    ],
+    [
+     "nwtranspose",
+     "every arc reversed: who is asked by whom"
+    ],
+    [
+     "nwduplicate",
+     "an exact copy"
+    ]
+   ],
+   "notes": "What each command of the previous slide does, and nwtranspose.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 4, no. 3",
+   "task": "After nwwebuse lazega, nwclear, write one nwsummarize command with a wildcard that reports all three networks without naming them, and one nwdegree command with a suffix pattern for friendship only, storing fr_out and fr_in. Summarize them and compare with the advice degrees. Then nwsave, nwclear, nwuse, and confirm with nwname lazega_fr and return list that r(directed) is still true.",
+   "hint": "lazega_* for all three, *_adv for advice; the friendship name ends in _fr. nwdegree needs generate(fr_out fr_in). nwsave lawyers, replace and nwuse lawyers, nwclear read it back.",
+   "notes": "Ex. 3 (run 17 Nov 2026, not printed in the book): summarize gives fr_out mean 8.10, sd 4.63, range 0 to 22 and fr_in mean 8.10, sd 3.47, range 2 to 17, against advice outdegree 2 to 37 and indegree 3 to 26; after nwsave, nwclear and nwuse, nwname lazega_fr still returns r(directed) = true (and r(nodes) = 71, r(id) = 3). Friendship is sparser and its degrees less spread; one lawyer names no friend (fr_out minimum 0). Ex. 4 (same run): cowfr has 304 arcs, so 304 / 575 = 53% of the friendship arcs are also work arcs, a smaller share than the 62% (358 / 575) that are also advice arcs. Circulate during the exercise; the usual errors are a missing nwclear before nwuse, a network name that exists already (Ex. 4: do not call it lazega_fr), and forgetting that nwsave writes to the working directory. Ex. 5 of the chapter (three data sources and the route into Stata for each) is the next step if participants are fast.\n\nAlso on this topic:\nHint  lazega_* for all three, *_adv for advice; the friendship name ends in _fr. nwdegree needs generate(fr_out fr_in). nwsave lawyers, replace and nwuse lawyers, nwclear read it back.\nHint  Give the new network a name that does not exist yet, for example nwgenerate cowfr = lazega_cow * lazega_fr. The count is on the Arcs line of nwsummarize cowfr; divide it by 575.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 4, no. 4",
+   "task": "Build the network of arcs that are both work ties and friendship ties, lazega_cow * lazega_fr, with nwgenerate, and report how many of the 575 friendship arcs are also work arcs. Is that share larger or smaller than the share of friendship arcs that are also advice arcs (358 of 575)?",
+   "hint": "Give the new network a name that does not exist yet, for example nwgenerate cowfr = lazega_cow * lazega_fr. The count is on the Arcs line of nwsummarize cowfr; divide it by 575.",
+   "notes": "Second exercise of this hands-on block; the answers are in the notes of the previous slide.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Summary of Chapter 4: which command for which data",
+   "colW": [
+    4.0,
+    7.9
+   ],
+   "size": 18,
+   "rows": [
+    [
+     "You have",
+     "Use"
+    ],
+    [
+     "A list of ties",
+     "nwset ego alter, edgelist"
+    ],
+    [
+     "A matrix",
+     "nwset, mat() with labs()"
+    ],
+    [
+     "A file",
+     "nwimport"
+    ],
+    [
+     "A survey export",
+     "reshape long, then nwfromedge"
+    ],
+    [
+     "Work from an earlier session",
+     "nwsave and nwuse"
+    ]
+   ],
+   "body": [
+    "Declare a network once. nwload, one variable per node, is rarely needed."
+   ],
+   "notes": "The 'which command for which data' row condenses the table at the end of Chapter 4 (the whichcmd box). Bridge: the networks are now in Stata and checked with nwsummarize. The obvious next step is to look at them, and the chapter that follows is about how much a picture can and cannot say. Source: Chapter 4, What can go wrong and the table of commands.\n\nAlso on this topic:\nDeclare a network once; every later command finds it by name and knows its type: The declaration of directedness and the rule that turns nominations into ties are claims about the relation, and they change density before anything else is computed.\nWhich command for which data: A list of ties: nwset ego alter, edgelist (directed or undirected, a row with an empty alter keeps an isolate). A matrix: nwset, mat() with labs(). A file: nwimport. A survey export: reshape long, then nwfromedge. Between sessions: nwsave and nwuse.\nMaterializing a network as plain variables is opt-in: nwload adds one variable per node; most commands never need it. Node-level results come back as ordinary variables, and r() holds the whole-network results.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Break",
+   "sub": "15 minutes, back at 14:30",
+   "notes": "Fifteen minutes. Block 5 needs a browser for the interactive pages: check that participants can open nwcommands.org/book/interactive/ on their machines.\n\nAlso on this topic:\n15 minutes Back at 14:30",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Seeing networks",
+   "sub": "Chapter 5, 75 minutes, with the interactive pages",
+   "num": "5",
+   "notes": "A picture is the most persuasive view of a network, and it implies more than the data support. The rule of the block: separate what the picture takes from the data (the ties, and any attribute explicitly mapped) from what it adds (the positions). Participants need a browser for the interactive pages at nwcommands.org/book/interactive/.\n\nAlso on this topic:\n75 min · Chapter 5 · the interactive pages",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "pic",
+   "title": "A first picture",
+   "pic": "tools/slide_template/img/courseC_day1_networks_as_data/s62_1.png",
+   "ratio": 1.296875,
+   "body": [
+    "Twenty marriages connect fifteen of the sixteen families; Pucci has none.",
+    "Medici, near the middle, has six ties.",
+    "The layout starts from random positions, hence the seed."
+   ],
+   "code": [
+    ". nwwebuse florentine, nwclear",
+    ". set seed 42",
+    ". nwplot flomarriage, label(_nwnode)"
+   ],
+   "alt": "Florentine marriage network",
+   "notes": "The book uses this network whenever a result should be checked by hand. The outcome is known independently of the network: the Medici rose to power at the expense of the older elite around the Strozzi and the Albizzi, so what a measure says about the families can be checked against what happened. label(_nwnode) writes the family names. Source: Chapter 5, Section 5.2 listing; figure from the manuscript (la_ch05_flo_first).\n\nAlso on this topic:\nTwenty marriages connect fifteen of the sixteen families. Pucci has no marriage tie to any other family. Medici, near the middle, has six ties.\nThese facts are read from the lines and are true in any layout. The layout starts from random positions, hence the seed.\nMarriage ties among sixteen Florentine families around 1430 (Padgett).",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "pics",
+   "title": "One network in different layouts",
+   "pics": [
+    {
+     "pic": "tools/slide_template/img/courseC_day1_networks_as_data/s63_part1.png",
+     "ratio": 1.2778761061946902,
+     "caption": "Default layout (kk)",
+     "alt": "Default layout (kk)"
+    },
+    {
+     "pic": "tools/slide_template/img/courseC_day1_networks_as_data/s63_part2.png",
+     "ratio": 1.2778761061946902,
+     "caption": "layout(circle)",
+     "alt": "layout(circle)"
+    }
+   ],
+   "code": [
+    ". nwplot flomarriage, label(_nwnode)",
+    ". nwplot flomarriage, label(_nwnode) layout(circle)"
+   ],
+   "notes": "Run the three commands live and let participants spot differences before saying anything: where Medici sits, where Pucci sits, how crowded the picture is. Medici is near the middle in the default and in the Fruchterman-Reingold picture and on the rim of the circle; the isolate Pucci is at the right edge, at the bottom, and in the circle just below the middle: its position carries nothing. The same betweenness of 47.5 (nwbetween flomarriage, generate(...)) holds in all three. The figure was produced for this deck with the commands of Exercise 1 plus graph combine (scheme s1network); the comments after // are for the slide only and not part of the commands. This is the demonstration behind Exercise 1 on the hands-on slide: do not give the answers before participants have tried. Source: Chapter 5, Section 5.5 (worked example: one network, several layouts) and Exercise 1.\n\nThe default layout is drawn after set seed 42.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "pic",
+   "title": "A third layout",
+   "pic": "tools/slide_template/img/courseC_day1_networks_as_data/s63_part3.png",
+   "ratio": 1.2778761061946902,
+   "body": [
+    "The ties are the same in all three pictures.",
+    "Only the positions differ.",
+    "Pucci's place in each picture means nothing."
+   ],
+   "code": [
+    ". set seed 42",
+    ". nwplot flomarriage, label(_nwnode) layout(frucht)"
+   ],
+   "alt": "Florentine marriage network in the frucht layout",
+   "notes": "The Fruchterman-Reingold layout of the same network, drawn after set seed 42.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "What in a picture is data",
+   "colW": [
+    4.6,
+    1.2,
+    6.1
+   ],
+   "size": 16,
+   "rows": [
+    [
+     "Part of the picture",
+     "Data?",
+     "Why"
+    ],
+    [
+     "Lines and arrows",
+     "Yes",
+     "They are the ties"
+    ],
+    [
+     "Color, size, symbol mapped to a variable",
+     "Yes",
+     "A measured attribute: color(office), size(wealth)"
+    ],
+    [
+     "Labels",
+     "Yes",
+     "A variable written next to each node"
+    ],
+    [
+     "Position in kk, mds, frucht, circle, grid",
+     "No",
+     "An algorithm chose it so the picture is readable"
+    ],
+    [
+     "Position with real coordinates (map)",
+     "Yes",
+     "Longitude and latitude mean what they say"
+    ]
+   ],
+   "body": [
+    "Medici's betweenness is 47.5 in every layout. A picture can illustrate a claim that a measure has established; it cannot establish one."
+   ],
+   "notes": "A layout is a model of the network: a procedure that compresses many pairwise relations into two numbers per node, and loses something in doing so. In a scatterplot the axes encode two measured variables; in a network layout they usually encode nothing at all. The distance-based layouts (kk, mds) place nodes so that network distance is approximated by distance on the page; frucht only pulls tied nodes together and pushes all others apart, so it depends on the seed; circle and grid encode nothing structural, which is exactly their use: the layout cannot be mistaken for a finding. Also hierarchy and bipartite layouts exist. nodexy(x y) draws with coordinates you supply, measured or saved from an earlier plot with generate(x y). Source: Chapter 5, Sections 5.4 and 5.5 (layouts table).\n\nAlso on this topic:\nPosition in kk, mds, frucht, circle, grid | No | An algorithm chose it so the picture is readable; the coordinates mean nothing about the actors\nPosition with real coordinates (map) | Yes | Longitude and latitude mean what they say, whatever the ties\n47.5: Medici's betweenness in every layout\nReading a layout invites circularity. If the algorithm puts highly connected nodes in the middle, concluding from the middle that a node is important adds nothing. Claims about who is central belong to the measures of Chapter 8. A picture can illustrate a claim that a measure has established; it cannot establish one.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "pics",
+   "title": "Attributes and subsets in a large network",
+   "pics": [
+    {
+     "pic": "tools/slide_template/img/courseC_day1_networks_as_data/s65_1.png",
+     "ratio": 0.8753280839895013,
+     "caption": "71 lawyers, 892 ties, colored by office",
+     "alt": "71 lawyers, 892 ties, colored by office"
+    },
+    {
+     "pic": "tools/slide_template/img/courseC_day1_networks_as_data/s65_2.png",
+     "ratio": 1.0497159090909092,
+     "caption": "Advice among the 19 Hartford lawyers",
+     "alt": "Advice among the 19 Hartford lawyers"
+    }
+   ],
+   "code": [
+    ". nwplot lazega_adv, color(office)",
+    ". nwsubset lazega_adv if office == \"Hartford\", name(hartford)",
+    ". nwplot hartford, label(_nwnode)"
+   ],
+   "notes": "Each line is preceded by set seed 42 in the book (the layout starts from random positions). The color is the office, a variable measured outside the picture, and the arrows are the ties; position is not. That the Hartford lawyers end up mostly at the left, apart from the Boston lawyers at the right, is a statement about ties, since the layout was given no office information; the four Providence lawyers are scattered and too few for a picture to say anything. Way out of a hairball: draw less. nwsubset keeps one office as a network of its own, and a picture of a part is honest about what it leaves out only if the text says so: the figure shows advice inside one office, not the advice that the Hartford lawyers seek in Boston. Source: Chapter 5, Section 5.2 listings.\n\nDrawing less helps with a crowded picture: one office as a network of its own shows single ties.\n\nAlso on this topic:\n71 lawyers, 892 ties: a hairball. Color is the office, a measured variable.\n19 lawyers of one office: single ties can be read.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "pic",
+   "title": "The network as a matrix",
+   "pic": "tools/slide_template/img/courseC_day1_networks_as_data/s66_1.png",
+   "ratio": 1.0263852242744063,
+   "body": [
+    "A row is the lawyer who asks, a column the lawyer who is asked.",
+    "Boston and Hartford show as dark blocks on the diagonal.",
+    "No algorithm placed anything here."
+   ],
+   "code": [
+    ". nwwebuse lazega, nwclear",
+    ". nwplotmatrix lazega_adv, group(office) ///",
+    ">         scheme(s1mono)"
+   ],
+   "alt": "Advice matrix grouped by office",
+   "notes": "The order is fixed by the office and, within an office, by the order of the data, so no aesthetic choice can be mistaken for a structural one. How much darker the diagonal blocks are than the office sizes alone would make them is the number Chapter 6 computes (nwmixing and the E-I index; do not anticipate it today). For a larger network compute the density within and between groups (nwcollapse, Chapter 10) and put the numbers in a table. Source: Chapter 5, Section 5.6 (matrix plots).\n\nAlso on this topic:\nA row is the lawyer who asks, a column the lawyer who is asked. Boston and Hartford show as dark diagonal blocks: advice stays within offices. The four Providence rows send most ties into the Boston columns.\nWeak spot: paths, and size. With 71 lawyers the matrix has 5,041 cells. Use it when the question is about blocks of an attribute, the interactive node-link page when it is about the shape of the network.\nnwplotmatrix lazega_adv, group(office): nothing here was placed by an algorithm.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "pic",
+   "title": "Node size from a variable",
+   "pic": "tools/slide_template/img/courseC_day1_networks_as_data/s67_1.png",
+   "ratio": 1.1268163804491413,
+   "body": [
+    "Medici (103) and Strozzi (146) have the largest dots.",
+    "Whether wealth and ties go together is a correlation to compute.",
+    "A rank such as seniority draws the most senior smallest."
+   ],
+   "code": [
+    ". set seed 42",
+    ". nwplot flomarriage, label(_nwnode) ///",
+    ">         size(wealth)"
+   ],
+   "alt": "Florentine network sized by wealth",
+   "notes": "Node positions are not data, but a node's color, size and symbol can be, when each is mapped to a measured attribute and not chosen for appearance. A size needs a quantity that grows with what it shows. A color or size with no variable behind it carries no more information than an arbitrary layout; two attributes at once are easy to read, a third is about as many as a reader can decode. nwplot options: color(), size(), symbol(), label(); edgecolor(), edgesize() for ties; layout(), nodexy(), basemap() for the picture. Source: Chapter 5, Section 5.7 listing and table of channels.\n\nAlso on this topic:\nMedici (103) and Strozzi (146) are the largest dots; Medici has six ties, Strozzi four. Whether wealth and marriage ties go together is a correlation to compute, not a reading of dot sizes. The lawyers' seniority is 1 for the most senior: as a size it draws the most senior smallest.\nsize(wealth): a measured variable, not an aesthetic choice. Same seed, same positions.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Shortest paths with nwpath",
+   "code": [
+    ". nwpath flomarriage, ego(medici) alter(peruzzi) generate(sp)",
+    "    Shortest path length : 3",
+    "  Path 1: medici <=> barbadori <=> castellani <=> peruzzi",
+    "  Path 2: medici <=> ridolfi <=> strozzi <=> peruzzi",
+    ". nwplot flomarriage, label(_nwnode) edgecolor(sp_1, legendoff)",
+    ". nwplot flomarriage, label(_nwnode) edgecolor(sp_2, legendoff)"
+   ],
+   "body": [
+    "There are two shortest paths of length 3.",
+    "Show both: a single colored path looks like the only route."
+   ],
+   "notes": "nwpath stores one network per path, sp_1 and sp_2, and edgecolor() redraws each as a different color. With set seed 42 before each nwplot the families stay in the same place in both panels (the book combines the two panels with graph combine; the commands after // are shortened for the slide). A legitimate use of a picture in an argument, with one trap: the single colored path. Paths and reachability are Chapter 7, Day 2. Source: Chapter 5, Section 5.8 listing and Figure 5.7.\n\nAlso on this topic:\nWhere several paths tie, a single colored path looks like the only route. A highlight shows what the author chose to compute and hides everything else.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "pics",
+   "title": "The two shortest paths",
+   "pics": [
+    {
+     "pic": "tools/slide_template/img/courseC_day1_networks_as_data/s68_part1.png",
+     "ratio": 1.311387900355872,
+     "caption": "Path 1",
+     "alt": "Path 1"
+    },
+    {
+     "pic": "tools/slide_template/img/courseC_day1_networks_as_data/s68_part2.png",
+     "ratio": 1.311387900355872,
+     "caption": "Path 2",
+     "alt": "Path 2"
+    }
+   ],
+   "body": [
+    "Medici to Peruzzi, one highlighted path in each picture."
+   ],
+   "notes": "The two pictures of the plot commands on the previous slide, combined with graph combine.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "pic",
+   "title": "Drawing with real coordinates",
+   "pic": "tools/slide_template/img/courseC_day1_networks_as_data/s69_1.png",
+   "ratio": 1.9974715549936788,
+   "body": [
+    "nodexy() takes longitude and latitude, basemap() draws the state outlines.",
+    "Thin, transparent routes show the busy corridors.",
+    "Here the positions are data."
+   ],
+   "code": null,
+   "alt": "US airports on a map with routes",
+   "wide": true,
+   "notes": "usair: the 50 busiest US airports and the direct routes between them, built from the OpenFlights databases (Open Database License). The first if keeps the airports of the mainland, without Anchorage and Honolulu (the message '(2 observations deleted)' counts them; the data in memory are not changed), the second keeps the mainland states of the map. The pictures with real positions need the caption to say which kind of layout it is: nothing in a picture without a map tells the reader. nodexy() draws any coordinates, also ones saved from an earlier plot with generate(x y): this keeps positions fixed across pictures, for example across waves. Source: Chapter 5, Section 5.10 listing and Figure 5.9.\n\nAlso on this topic:\nnodexy() uses longitude and latitude instead of a computed layout; basemap() draws the state outlines. Routes are drawn thin and transparent: where many run together, busy corridors show through. With real coordinates, moving a node on the interactive page destroys information: recolor and resize, but leave the nodes.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "The command for the airport map",
+   "code": [
+    ". nwwebuse usair, nwclear",
+    ". nwplot usair if Lat < 50 & Lon > -125, nodexy(Lon Lat) ///",
+    ">         basemap(usmap if !inlist(state, \"AK\", \"HI\")) arcstyle(straight) ///",
+    ">         nodefactor(0.3) edgefactor(0.1) lineopt(lcolor(gs6%15)) ///",
+    ">         arrowfactor(0) xsize(8) ysize(4.6)"
+   ],
+   "body": [
+    "The first if keeps the airports of the mainland.",
+    "The second keeps the mainland states of the map."
+   ],
+   "notes": "The command that drew the map on the previous slide.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "From exploring to the figure",
+   "colW": [
+    2.2,
+    9.7
+   ],
+   "size": 18,
+   "rows": [
+    [
+     "Step",
+     "What to do"
+    ],
+    [
+     "1  Explore",
+     "Write the page, open it in a browser; move, recolor, resize"
+    ],
+    [
+     "2  Save",
+     "Keep what you want with the button Save do-file; it records the hand edits"
+    ],
+    [
+     "3  Decide",
+     "Each impression is a hypothesis: it dissolves when you move a node, or it names a measure to compute"
+    ],
+    [
+     "4  Draw",
+     "Run the do-file in Stata; say in the caption how the positions were obtained"
+    ]
+   ],
+   "notes": "The explore-then-decide routine of the chapter. Explore first, because the page lets you change your mind cheaply; decide before drawing, because the browser lets you find a layout that shows whatever you want to show. generate(x y) keeps the computed positions in two variables, so the same starting layout can be drawn again with nodexy(x y); noopen writes the page without opening it; fname() names the file. Save do-file downloads nwedit_plot.do (move it into Stata's working directory) which writes nwedit_nodes.csv and nwedit_edges.csv and ends with an nwplot call with importcoords() and edgeimport(); the edits are matched to nodes and ties by row number, so the do-file belongs to this version of the network. This is why a do-file is saved and not only a picture: a hand-arranged figure is otherwise the one step of an analysis that cannot be repeated. Chapter 30 treats reproducible figures. Source: Chapter 5, Section 5.9 (Exploring interactively, then drawing the figure).\n\nAlso on this topic:\n1  Explore: Write the page, open it in a browser; move, recolor, resize until you have seen what there is to see.\n2  Save: Save what you keep as a do-file with the button Save do-file; it records the hand edits.\n3  Decide: Each impression is a hypothesis: it dissolves when you move a node, or it names a measure to compute.\n4  Draw: Run the do-file in Stata with the options print needs; say in the caption how the positions were obtained.\nThe page computes nothing: no measure changes when you move a node. What you do on it is the analyst's choice, not data.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Saving an edited picture as a do-file",
+   "code": [
+    ". set seed 42",
+    ". nwplot flomarriage, label(_nwnode) generate(x y) ///",
+    ">     interactive noopen fname(florentine_explore.html)",
+    ". run nwedit_plot.do          // after Save do-file on the page"
+   ],
+   "body": [
+    "The page computes nothing: no measure changes when you move a node.",
+    "What you do on it is your choice, not data."
+   ],
+   "notes": "The commands for the steps on the previous slide.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Interactive pages to try",
+   "colW": [
+    2.9,
+    9.0
+   ],
+   "size": 16,
+   "rows": [
+    [
+     "Page",
+     "What to try"
+    ],
+    [
+     "florentine/",
+     "Drag Medici to the edge; betweenness stays 47.5"
+    ],
+    [
+     "lazega/",
+     "Color is office, shape practice, size indegree; recolor, move the sliders, save"
+    ],
+    [
+     "glasgow-smoking/",
+     "Drag the most conspicuous girl and bring the layout back with nodexy()"
+    ],
+    [
+     "chesapeake/",
+     "Food web: why the edge-width slider cannot replace a log transformation"
+    ]
+   ],
+   "body": [
+    "All pages are under nwcommands.org/book/interactive/ and run in the browser without Stata."
+   ],
+   "notes": "Live demonstration, 5 minutes: open nwcommands.org/book/interactive/florentine/ on the projector, pick up the Medici family and put it at the edge; ask the room whether Medici is still central. Then the Lazega page: drag one of the large symbols away from the center and watch how many ties go with it; click a color swatch to recolor an office; move the node size and edge width sliders (they correspond to nodefactor() and edgefactor() of nwplot, so a value you like can be typed into the next call). Save nodes and Save edges write nwedit_nodes.csv and nwedit_edges.csv; Export PNG writes the picture. The page needs about 900 pixels of width. Page names as on the site index. Check for the owner: the site labels glasgow-smoking as 'Chapter 5, exercise', but no printed exercise of Chapter 5 uses it. Source: Chapter 5, Section 5.9 and website/book/interactive.\n\nAlso on this topic:\nflorentine/ | Drag Medici to the edge: its six ties stretch across the page; betweenness stays 47.5\nlazega/ | The chapter's workflow: color is office, shape practice, size indegree; recolor a group, move the sliders, Save nodes and Save edges\nglasgow-smoking/ | Glasgow friendship at wave 1, colored by smoking: drag the most conspicuous girl and bring the layout back with nodexy()\nThe page after one drag: Medici moved to the upper right.\nEach page is a single file with its plotting library inside it: it runs in the browser, does not contact a server and does not need Stata.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "pic",
+   "title": "The Florentine page after one drag",
+   "pic": "tools/slide_template/img/courseC_day1_networks_as_data/s71_1.png",
+   "ratio": 1.7374701670644392,
+   "body": [
+    "Medici has been moved to the upper right.",
+    "Its six ties stretch across the page.",
+    "Each page is a single file that contacts no server."
+   ],
+   "code": null,
+   "alt": "Interactive page of the Florentine network after dragging Medici",
+   "notes": "Live demonstration of the interactive page.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 5, no. 1",
+   "task": "After nwwebuse florentine, nwclear, draw the marriage network flomarriage with label(_nwnode) in three layouts: the default kk, layout(circle) and layout(frucht), each after set seed 42. Name one visual feature that differs across the three pictures although the network is identical, and explain in one sentence why it is not evidence of anything structural.",
+   "hint": "Look at where the Medici family sits relative to the edge of the picture, and where the isolated Pucci family is placed. Then check in the layouts table what each layout places nodes by.",
+   "notes": "Ex. 1 answer: where Medici sits (middle in kk and frucht, on the rim in circle) and where Pucci sits; none of it is evidence, because the layouts place nodes by an algorithm (kk: shortest-path distances; frucht: attraction and repulsion; circle: the order of the data) and the ties and every structural measure are identical. Ex. 2: the layout algorithm and its random start (the seed), whether the positions of the first picture were kept for the second (generate(x y) and nodexy(x y)) or computed anew, and what size and color map to; none of this is a measurement of the network. A number to compute instead: the centralization of the degrees that nwdegree prints, for each year. If time allows: Ex. 3 (nwplot lazega_adv, color(status) symbol(practice)) and Ex. 4 (nwplotmatrix lazega_adv, group(status) scheme(s1mono)) turn visual impressions into questions for Chapter 6; Ex. 5 asks which display answers which question.\n\nAlso on this topic:\nHint  Look at where the Medici family sits relative to the edge of the picture, and where the isolated Pucci family is placed. Then check in the layouts table what each layout places nodes by.\nHint  Go through the choices that turn a network into a picture: the layout algorithm, its random start, and whether positions were kept from one picture to the next (generate() and nodexy()). Ask which of them could differ between the two pictures. The centralization lines of nwdegree (Chapter 2) are one candidate for the number.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 5, no. 2",
+   "task": "A colleague shows two node-link pictures of the same organization's advice network, measured a year apart, and says the network has become \"more centralized\" because one node looks more central in the second picture. List what you would need to know about how the two pictures were produced before accepting the claim, and name a number you could compute instead of reading the pictures.",
+   "hint": "Go through the choices that turn a network into a picture: the layout algorithm, its random start, and whether positions were kept from one picture to the next (generate() and nodexy()). Ask which of them could differ between the two pictures. The centralization lines of nwdegree (Chapter 2) are one candidate for the number.",
+   "notes": "Second exercise of this hands-on block; the answers are in the notes of the previous slide.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "Summary of Chapter 5",
+   "body": [
+    "Ties are data; in most layouts positions are not. A claim about structure needs a measure defined on the ties.",
+    "Explore interactively, then keep the do-file and say in the caption how the positions were obtained.",
+    "Color, size and symbol carry information only when mapped to measured variables."
+   ],
+   "notes": "Summary of Chapter 5. Fill the last few minutes with the question 'which display for which question' (Exercise 5 of the chapter, with the three questions about the advice network: whether advice stays within offices, whether a few lawyers are asked by many, whether two lawyers in the same office go to the same advisors). Source: Chapter 5, What can go wrong and the table 'Which plot for what'.\n\nAlso on this topic:\nTies are data; in most layouts positions are not: A claim about structure needs a measure defined on the ties. Medici's betweenness is 47.5 whether it sits in the middle or on the rim.\nExplore interactively, then draw the figure for reporting: Keep the do-file, and say in the caption how the positions were obtained. Where positions are real coordinates, leave the nodes where they are.\nColor, size and symbol carry information only when mapped to measured variables: A rank is not a size. Where positions are not coordinates, a matrix plot avoids the coordinate question altogether.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Day 1 from question to picture",
+   "colW": [
+    2.0,
+    7.4,
+    2.5
+   ],
+   "size": 18,
+   "rows": [
+    [
+     "Step",
+     "What you do",
+     "Chapters"
+    ],
+    [
+     "Question",
+     "A relation on pairs",
+     "1, 3"
+    ],
+    [
+     "Construct",
+     "Boundary, tie, instrument, rule for one-sided reports",
+     "3"
+    ],
+    [
+     "Declare",
+     "nwset, nwfromedge, nwimport",
+     "4"
+    ],
+    [
+     "Check",
+     "nwsummarize: Directed, Nodes, density",
+     "2, 4"
+    ],
+    [
+     "Draw",
+     "nwplot, nwplotmatrix; positions are not data",
+     "5"
+    ]
+   ],
+   "body": [
+    "Tomorrow: Chapters 6 to 8. Bring the filled-in checklist for your own data."
+   ],
+   "notes": "Return to the three ideas of the morning: a relational question needs data on pairs and every construction decision changes the network; a network is declared once and found by name; node positions in a picture are not data. Ask each participant for one thing from today that they will do differently with their own data (the common answers: state the rule for one-sided reports; check the Directed line; keep the isolates). Day 2 (Chapters 6 to 8) uses only lazega_adv and the other lawyers' networks, plus gang and glasgow; participants whose set-up failed today should fix it this evening. The do-files of Chapters 2 to 5 are at nwcommands.org/book/dofiles; the interactive pages at nwcommands.org/book/interactive/.\n\nAlso on this topic:\nChapters 1, 3\nChapter 3\nChapter 4\nChapters 2, 4\nChapter 5\nTomorrow: Day 2: Chapters 6 to 8: describing a network (density, dyads, triads, mixing), paths and reachability, centrality and brokerage.\nFor tomorrow: Bring the filled-in checklist for your own data (Ch. 3, Ex. 6), and the three ideas of the day.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "To read after the session",
+   "colW": [
+    2.6,
+    9.3
+   ],
+   "size": 18,
+   "rows": [
+    [
+     "Task",
+     "Where"
+    ],
+    [
+     "Read",
+     "Chapters 1 to 5; Chapter 6 for tomorrow"
+    ],
+    [
+     "Run",
+     "Do-files of Chapters 2 to 5 and the interactive pages"
+    ],
+    [
+     "Exercises left",
+     "Ch. 1, Ex. 3; Ch. 2, Ex. 1 and 5; Ch. 3, Ex. 6; Ch. 4, Ex. 5 and 6; Ch. 5, Ex. 3 and 4"
+    ],
+    [
+     "Material",
+     "nwcommands.org/book"
+    ]
+   ],
+   "body": [
+    "Instructors are free to use, adapt and share these slides."
+   ],
+   "notes": "What to read and do after the session. The exercises listed are the ones from today's hands-on slides and the notes that participants did not reach; each is in the 'Exercises' section of its chapter with a hint, and the chapter notes (nwcommands.org/book/teaching) list all exercises by level.\n\nAlso on this topic:\nRead: Chapters 1 to 5; Chapter 6 for tomorrow Run the do-files of Chapters 2 to 5 (nwcommands.org/book/dofiles) and the interactive pages (nwcommands.org/book/interactive/) Exercises not done today: Ch. 1, Ex. 3; Ch. 2, Ex. 1 and 5; Ch. 3, Ex. 6; Ch. 4, Ex. 5 and 6; Ch. 5, Ex. 3 and 4 Do-files and teaching material: nwcommands.org/book Instructors are free to use, adapt and share these slides.",
+   "pkg": "nwcommands"
+  }
+ ]
+}

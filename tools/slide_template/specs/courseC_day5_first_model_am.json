@@ -1,0 +1,1042 @@
+{
+ "title": "A first network model",
+ "slides": [
+  {
+   "type": "title",
+   "title": "A first network model",
+   "sub": "Course C, Day 5, morning: exponential random graph models",
+   "notes": "Morning of day five, three hours with a 15-minute break. One chapter: the exponential random graph model, built on the law firm's advice network in four steps, then checked. The afternoon offers two options (panel data, or the capstone on the law firm); a slide at the end of this deck introduces both. Everything runs with nwergm 1.21.1 on nwcommands 3.53.1; every fit takes seconds to a minute on a laptop.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "table",
+   "title": "Today, morning",
+   "rows": [
+    [
+     "Start",
+     "Block",
+     "Minutes"
+    ],
+    [
+     "0:00",
+     "Ties that depend on ties",
+     "30"
+    ],
+    [
+     "0:30",
+     "The advice model in four steps",
+     "55"
+    ],
+    [
+     "1:25",
+     "Break",
+     "15"
+    ],
+    [
+     "1:40",
+     "Checking the simulation and the fit",
+     "60"
+    ],
+    [
+     "2:40",
+     "What the model says, and the afternoon",
+     "15"
+    ]
+   ],
+   "colW": [
+    1.6,
+    8.3,
+    2.0
+   ],
+   "notes": "Block 1 is concept (30 minutes), block 2 is the live demonstration with one exercise, block 3 is diagnostics with the second exercise. The timings assume the fits are run live; if time is short, show the printed output from the slides and run only step 4. Lunch follows at about 2:55.\n\nFurther points for the talk:\n1 Ties that depend on ties\n2 The advice model in four steps\n55 min\n15 min\n3 Checking the simulation and the fit\n60 min\n4 What the model says, and the afternoon\n15 min",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "activity",
+   "title": "In class: what makes a tie likely?",
+   "question": "Four pairs are not friends yet. Which tie is most likely to appear next?",
+   "body": [
+    "In pairs, 5 to 10 minutes, without Stata.",
+    "Write down your guess before you try the exercise."
+   ],
+   "qr": "tools/slide_template/img/courseC_day5_first_model_am/s3_1.png",
+   "url": "nwcommands.org/play/ergm-ties/",
+   "notes": "In class activity, about 8 minutes: 5 minutes in pairs on the exercise page, 3 minutes for the discussion. Students open nwcommands.org/play/ergm-ties/ on a laptop or a phone (the QR code on the slide leads there). No Stata is needed for this step.\n\nHow to run it: ask for the guesses before anyone starts (show of hands or a poll), let the pairs play, then ask who was surprised and why. Do not explain the idea first; the exercise names it after the reveal.\n\nQuestion of the exercise: Four pairs are not friends yet. Which tie is most likely to appear next?\nWhat students find out (from the exercise page): ERGMs: the chance of a tie depends on what it would add to the network: a tie, a triangle, a tie inside a group.\n\nIf time is short, run it as a demonstration on the projector and take the guesses from the room. The last step of the page shows the same network in Stata, with the do-file ergm-ties.do; use it as homework, or as a follow-up when Stata is open.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "text",
+   "title": "Where Day 4 left off",
+   "body": [
+    "Advice is more reciprocal (.274) and more clustered (.329) than random networks, and it goes with friendship and a shared office.",
+    "QAP cannot weigh these tendencies, because one advice tie may depend on another.",
+    "An ERGM puts this dependence into the model."
+   ],
+   "notes": "Reminder of Day 4 in one slide. Numbers: Chapter 18 (reciprocity 0.274, transitivity 0.329 against random networks), Chapter 19 (advice and friendship correlated at 0.418), Chapter 20 (office and friendship in the QAP regression); they are restated in the first section of Chapter 21 and in Chapter 29. Ask one participant to say why a logistic regression over all dyads is not enough: it treats dependence as noise. QAP keeps the dependence in the reference distribution but does not model it. The ERGM makes it the object of the model.\n\nFurther points for the talk:\nWhat Day 4 showed. The advice network's reciprocity (0.274) and transitivity (0.329) are far above random networks of the same density. Advice and friendship correlate at 0.418, and friends and colleagues in one office ask each other for advice.\nWhat it could not do. Weigh the tendencies against each other. QAP has no term for a lawyer who asks a colleague because that colleague asked her the day before: her request depends on another advice tie.\nToday. An ERGM puts the dependence among ties into the model, so that reciprocity, closure, homophily and status are estimated together, each net of the others.\nThe question: which local tendencies are associated with the observed advice network, and how strongly, once the others are taken into account?",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "out",
+   "title": "Before we start",
+   "code": [
+    ". which nwergm",
+    ". nwwebuse lazega, nwclear",
+    ". nwsummarize lazega_adv"
+   ],
+   "body": [
+    "nwergm is a separate package, installed after the core.",
+    "The law firm has 71 lawyers and 892 advice ties. Every fit takes seed(), so results repeat."
+   ],
+   "notes": "Two minutes. Have everybody type which nwergm; if it fails, install with nwinstall, everything (or the package list in Getting started). The Lazega data are loaded with nwwebuse, which reads the local copy. The do-files of the book are on nwcommands.org/book. A reduced number of repetitions is never needed this morning: all fits are short.\n\nFurther points for the talk:\nnwergm is a separate package, installed after the core (Getting started).\nLaw firm. 71 lawyers; advice network lazega_adv with 892 arcs; office, practice and status.\nEvery fit takes seed(). Results then repeat exactly, on every machine.\nOpen the do-file. The book's do-file for Chapter 21 holds every command of this morning.\nCheck at the start that every participant can run nwergm: a missing package costs ten minutes later.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Ties that depend on ties",
+   "sub": "30 minutes, Chapter 21",
+   "num": "1",
+   "notes": "Concept block: why a model of a whole network must let ties depend on each other, and how a coefficient is read. About 30 minutes, almost no Stata. The aim is that participants can say, before any output, what a coefficient will mean.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "table",
+   "title": "Four tendencies and their ERGM terms",
+   "rows": [
+    [
+     "Tendency",
+     "Claim about a tie from i to j",
+     "ERGM term"
+    ],
+    [
+     "Reciprocity",
+     "likelier when the tie from j to i exists",
+     "mutual"
+    ],
+    [
+     "Closure",
+     "likelier when i and j share a partner",
+     "gwesp(.5)"
+    ],
+    [
+     "Homophily",
+     "likelier when i and j share an attribute",
+     "nodematch(office practice)"
+    ],
+    [
+     "Status",
+     "likelier toward, and from, the senior",
+     "nodeofactor(status) nodeifactor(status)"
+    ]
+   ],
+   "colW": [
+    2.0,
+    4.9,
+    5.0
+   ],
+   "size": 17,
+   "body": [
+    "The tendencies overlap. Lawyers of one office share many colleagues, so a tie within an office also tends to be mutual and to close a triangle."
+   ],
+   "notes": "The four mechanisms are those of Chapter 1, now written as ERGM terms: reciprocity becomes mutual, triadic closure gwesp, homophily nodematch, status the sender and receiver terms for the status variable. The tendencies overlap in what they produce, which is why they must be weighed in one model. Chapter 21, sections Research question and Networks as outcomes. Do not explain gwesp yet; it comes in step 4.\n\nFurther points for the talk:\nEach predicts a local pattern; the observed network shows the sum of all of them. Lawyers of one office share many colleagues, so a tie within an office also tends to be mutual and to close a triangle.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "text",
+   "title": "Dependence among ties",
+   "body": [
+    "Reciprocity makes the tie i to j depend on the tie j to i. Transitivity and popularity make it depend on several other ties.",
+    "Homophily depends only on the pair and its attributes, which QAP already handles."
+   ],
+   "notes": "Chapter 21, section Ties depending on other ties. A tie is more likely because another tie exists. A logistic regression over all dyads would treat that dependence as noise, and QAP keeps it in the reference distribution without modeling it. The ERGM makes the dependence itself the object of the model. Homophily is the contrast case: it is a dyad-level effect, which is why a model with only edges and covariates is still dyad-independent.\n\nFurther points for the talk:\nReciprocity. The tie i to j depends on one specific other tie, j to i.\nTransitivity. The tie i to j depends on the joint presence of two others, through a shared partner k.\nPopularity. A tie to j is likelier the more ties j already has: it depends on the whole configuration at j.\nHomophily. Reduces to the pair and its attributes: QAP already handles it, with no ERGM needed.\nThe first three cannot be written as a function of i, j and their attributes alone.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "text",
+   "title": "The network as the outcome",
+   "body": [
+    "P(Y = y) = exp{ θ1 s1(y) + θ2 s2(y) + ... } / κ(θ)",
+    "s(y) counts patterns such as edges, mutual pairs and closed triads, and θ gives each a weight.",
+    "κ(θ) sums over every possible network. For 71 lawyers that is 2 to the power 4,970 networks, so it cannot be computed."
+   ],
+   "notes": "A QAP regression treats the observed network as fixed data. An ERGM treats the whole network Y as random and asks how probable this network is among all networks on the same nodes. The number of directed networks on 71 lawyers without self-loops is 2^4970, about 10^1496 (Exercise 2 of Chapter 21 asks for it). The weights are chosen so that networks drawn from the model reproduce the observed statistics on average. Chapter 21, section Networks as outcomes, not fixed data (Equation 1).\n\nFurther points for the talk:\ns(y): counts of patterns. Edges, mutual pairs, closed triads, ties within an office. A count of closed triads is a joint property of several ties: that is where dependence enters.\nθ: one weight each. A positive weight makes networks with more of that pattern more probable than networks with less.\nκ(θ): the normalizer. A sum over every possible network on the same nodes. For 71 lawyers there are 2 to the power 4,970 directed networks: it cannot be computed.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "text",
+   "title": "Change statistics",
+   "body": [
+    "logit P(Yij = 1 | all other ties) = θ1 δ1(y)ij + θ2 δ2(y)ij + ...",
+    "δ is how much a statistic changes if one tie is switched on, with every other tie held fixed.",
+    "Closing an open path B - A - C adds one triangle. Adding B→A to A→B adds one mutual pair."
+   ],
+   "notes": "Chapter 21, section Reading a coefficient: conditional log-odds. This is the one formula of the morning that participants must own. Draw the two small examples on the board. A coefficient is the change in the conditional log-odds of one tie per unit of its change statistic, with the rest of the network held fixed; its exponential is the odds ratio. The same logic returns in the afternoon in the SAOM, where each actor evaluates the change statistics of its own ties.\n\nFurther points for the talk:\nOpen path B - A - C. Lawyer A is tied to B and to C, B and C are not tied. Toggling B-C closes the triad: the triangle count goes from 0 to 1, so δ = 1 for this pair. A tie from B to a lawyer D with no shared contact closes nothing: δ = 0.\nPath A→B→C→D. Adding B→A, the reverse of the present A→B, turns one asymmetric pair into a mutual one: the change statistic of mutual is 1 for this toggle.\nδ is how much a statistic changes if one tie is switched on, every other tie held fixed. Every term works this way; they differ only in which configurations make δ nonzero.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "text",
+   "title": "What an ERGM describes",
+   "body": [
+    "It says which local patterns are over-represented in the observed network, once the others are taken into account.",
+    "It does not say why they arise or how the network changed. The afternoon's panel option models change with a SAOM."
+   ],
+   "notes": "Chapter 21, section An ERGM is a model for networks, not for their history. The ERGM has a dynamic reading (a Gibbs sampler or Metropolis-Hastings chain visits networks with a stable frequency), but the dynamics are implicit: the model makes no claim about how the network actually changed. In their standard forms the ERGM is tie-oriented and the SAOM actor-oriented (Block, Stadtfeld and Snijders 2019); temporal ERGMs and single-network SAOMs exist, but that is advanced. Keep this slide short.\n\nFurther points for the talk:\nReading: Which local configurations (mutual pairs, closed triads, ties within offices) are over-represented in the observed network, once the others are taken into account.\nLimit of the reading: Why they arise, or how the network changed. A reciprocity coefficient from one snapshot cannot say whether lawyers came to return each other's requests, or whether pairs who return requests are the ones who stayed in the data.\nTie-oriented. A probability over whole networks; each tie given the rest follows from it.\nThe SAOM differs. Actors change their own ties, step by step, between waves: this afternoon's option for panel data.\nThis is the standard form of each model: temporal ERGMs and single-network SAOMs exist, and are advanced.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "table",
+   "title": "Two ways of estimating",
+   "rows": [
+    [
+     "",
+     "MPLE",
+     "MCMLE"
+    ],
+    [
+     "Idea",
+     "each dyad's conditional probability is a logistic observation",
+     "draw networks from the model with a Markov chain; move θ until simulated statistics match the observed ones"
+    ],
+    [
+     "When",
+     "exact if the model has only edges and dyadic covariates",
+     "needed once mutual or gwesp make ties depend on ties"
+    ],
+    [
+     "Cost",
+     "seconds for a thousand nodes",
+     "each iteration simulates networks; seconds to minutes here"
+    ],
+    [
+     "Check",
+     "standard errors, deviance",
+     "estat mcmcdiag: autocorrelation, effective sample size"
+    ]
+   ],
+   "colW": [
+    1.6,
+    4.6,
+    5.7
+   ],
+   "size": 14,
+   "body": [
+    "The coefficients are only as good as the simulation, so the diagnostics come before the interpretation."
+   ],
+   "notes": "nwergm chooses automatically: MPLE for dyad-independent models, MCMLE otherwise; the header of the output says which (Estimation: MPLE or MCMLE). MPLE for a model with tie dependence is only an approximation and its standard errors are typically too small. MCMLE estimates the ratio of normalizing constants for a trial value against a reference value by drawing networks at the reference value, and repeats until the estimate converges. Chapter 21, section Reading a coefficient.\n\nFurther points for the talk:\nThe coefficients are only as trustworthy as the simulation, which is why the diagnostics come before the interpretation.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "table",
+   "title": "Building the model in stages",
+   "rows": [
+    [
+     "Stage",
+     "Adds",
+     "Estimation"
+    ],
+    [
+     "1",
+     "edges",
+     "MPLE"
+    ],
+    [
+     "2",
+     "nodematch(), nodeofactor(), nodeifactor()",
+     "MPLE (dyad-independent)"
+    ],
+    [
+     "3",
+     "mutual",
+     "MCMLE"
+    ],
+    [
+     "4",
+     "gwesp(.5)",
+     "MCMLE"
+    ],
+    [
+     "5",
+     "diagnostics: estat mcmcdiag",
+     ""
+    ],
+    [
+     "6",
+     "comparison and fit: estimates stats, lrtest, estat gof",
+     ""
+    ]
+   ],
+   "colW": [
+    1.3,
+    7.6,
+    3.0
+   ],
+   "body": [
+    "Add one dependence term at a time, so that a problem can be traced to its term."
+   ],
+   "notes": "The workflow of Chapter 21, section A model-building workflow (the last step, reporting the whole process including terms tried and rejected, belongs to Chapter 30). This is also the structure of the next 55 minutes. Always include edges. Covariate terms first, because they create no tie-to-tie dependence. gwesp rather than a raw triangle count, which tends to produce degenerate models (Chapter 22).\n\nFurther points for the talk:\nOne dependence term at a time, so that a problem can be traced to the term that caused it. Edges alone is never the model of interest, but it confirms that the network and the software behave.",
+   "pkg": "nwergm",
+   "size": 18
+  },
+  {
+   "type": "section",
+   "title": "The advice model in four steps",
+   "sub": "55 minutes, Chapter 21",
+   "num": "2",
+   "notes": "Live demonstration. Run each fit in Stata, then read the slide. About 55 minutes including Exercise 1.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "out",
+   "title": "The advice network",
+   "code": [
+    ". nwwebuse lazega, nwclear"
+   ],
+   "body": [
+    "An arc from i to j means that i names j as a source of advice. There are 892 arcs, density .179 and reciprocity .274.",
+    "Do office, practice and status matter, and is there reciprocity and closure beyond them?"
+   ],
+   "notes": "Chapter 21, section The advice network as an outcome; counts from Chapter 6. The categorical terms take the string variables office, practice and status directly, with levels in alphabetical order, so for status the first level is associate and the second partner; this is why the status terms are named nodeofactor_status_2 (partner sends) and nodeifactor_status_2 (partner is asked).\n\nFurther points for the talk:\n892 — advice arcs among 71 lawyers: an arc from i to j means i names j as a source of advice\n0.179 — density; of 2,485 pairs 192 are mutual, 508 asymmetric and 1,785 null\n0.274 — reciprocity\nTwo questions. Do lawyers seek advice from colleagues in their own office and practice, and do partners attract and give advice more than associates? And once these are controlled, is advice reciprocated and does it cluster into closed triads beyond what the attributes imply?\nString attributes office, practice and status enter as they are; levels in alphabetical order.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "out",
+   "title": "Step 1: edges only",
+   "code": [
+    ". nwergm lazega_adv, edges seed(12345)",
+    "",
+    "Estimation:            =  MPLE",
+    "",
+    "---------------------------------------------------",
+    "  lazega_adv | Coefficient  Std. err.      z    P>|z|",
+    "-------------+---------------------------------------",
+    "       edges |  -1.519896   .0369634   -41.12   0.000",
+    "---------------------------------------------------"
+   ],
+   "body": [
+    "The coefficient, −1.52, is the log-odds of the density, ln(0.1795/0.8205).",
+    "Without tie dependence MPLE is exact. The log-likelihood is −2338.88."
+   ],
+   "notes": "Chapter 21, Step 1. The model is exact by MPLE because it has no tie dependence. Log-likelihood -2338.88, AIC 4679.8 (Residual deviance 4677.8 on 4969 degrees of freedom, null deviance 6889.9). The output also prints the deviances and the log-likelihood as R's ergm does; the table leaves out the confidence interval so that Stata has room at 80 columns for the full term names (ci adds it back). Run it live.\n\nFurther points for the talk:\n−1.52 — = ln(0.1795 / 0.8205), the log-odds of the density\nWith edges alone every possible arc is independent and equally likely: all 71 lawyers are alike and advice ties are scattered at random. This is the null model that the later steps improve on.\nLog-likelihood −2338.88. AIC 4679.8; the model of later comparisons starts here.\nEstimation: MPLE. exact for a model without tie dependence.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "out",
+   "title": "Step 2: attributes",
+   "code": [
+    ". nwergm lazega_adv, edges nodematch(office practice) ///",
+    ">     nodeofactor(status) nodeifactor(status) seed(12345)",
+    "",
+    "---------------------+---------------------------------------",
+    "               edges |  -4.095448   .1309373   -31.28   0.000",
+    "    nodematch_office |   1.422373   .0887433    16.03   0.000",
+    "  nodematch_practice |   1.037945   .0837376    12.40   0.000",
+    "nodeofactor_status_2 |   1.125832   .0842818    13.36   0.000",
+    "nodeifactor_status_2 |   .7831546   .0819723     9.55   0.000",
+    ". estimates store covariates"
+   ],
+   "body": [
+    "All four attribute effects are positive.",
+    "The model is still dyad-independent, so a logistic regression over the 4,970 pairs would give the same results."
+   ],
+   "notes": "Chapter 21, Step 2. Ask participants to say what exp(1.42) = 4.1 compares: an advice arc between two lawyers of the same office has 4.1 times the odds of an arc between lawyers of different offices, net of density and the other terms. Partners send at 3.1 times the odds of associates and receive at 2.2 times: the difference is larger on the sending side. They measure homophily only net of density: lawyers who share an office and practice also share colleagues and return each other's requests, and a model without terms for that credits those ties to the attributes. Level 2 of status is partner, associate is the base. Store the fit (estimates store covariates).\n\nFurther points for the talk:\nexp(1.42), exp(1.04), exp(1.13), exp(0.78)\nAll four are positive. The model is still dyad-independent, so MPLE is exact and a logistic regression of the 4,970 ordered pairs would give the same results: these are effects QAP could already give.\nnodematch(office practice). same office, same practice\nnodeofactor(status). partners send more\nnodeifactor(status). partners are asked more",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "table",
+   "title": "Odds ratios of the attribute terms",
+   "rows": [
+    [
+     "Term",
+     "Meaning",
+     "Odds ratio"
+    ],
+    [
+     "nodematch(office)",
+     "same office",
+     "4.1"
+    ],
+    [
+     "nodematch(practice)",
+     "same practice",
+     "2.8"
+    ],
+    [
+     "nodeofactor(status)",
+     "partner sends",
+     "3.1"
+    ],
+    [
+     "nodeifactor(status)",
+     "partner is asked",
+     "2.2"
+    ]
+   ],
+   "colW": [
+    4.2,
+    4.9,
+    2.8
+   ],
+   "body": [
+    "The odds ratios are exp() of 1.42, 1.04, 1.13 and 0.78."
+   ],
+   "notes": "Chapter 21, Step 2. Ask participants to say what exp(1.42) = 4.1 compares: an advice arc between two lawyers of the same office has 4.1 times the odds of an arc between lawyers of different offices, net of density and the other terms. Partners send at 3.1 times the odds of associates and receive at 2.2 times: the difference is larger on the sending side. They measure homophily only net of density: lawyers who share an office and practice also share colleagues and return each other's requests, and a model without terms for that credits those ties to the attributes. Level 2 of status is partner, associate is the base. Store the fit (estimates store covariates).",
+   "pkg": "nwergm",
+   "size": 18
+  },
+  {
+   "type": "out",
+   "title": "Step 3: reciprocity",
+   "code": [
+    ". nwergm lazega_adv, edges mutual nodematch(office practice) ///",
+    ">     nodeofactor(status) nodeifactor(status) seed(12345)",
+    "",
+    "Estimation:            =  MCMLE",
+    "",
+    "               edges |  -3.961329   .1247155   -31.76   0.000",
+    "              mutual |   1.083464   .1279072     8.47   0.000",
+    "    nodematch_office |   1.198955   .0882039    13.59   0.000",
+    "(...)",
+    "MCMLE converged after 7 iteration(s).",
+    ". estimates store reciprocity"
+   ],
+   "body": [
+    "With mutual, ties depend on ties, and nwergm switches to MCMLE.",
+    "An arc has about 3.0 times the odds when the reverse arc exists. This is an odds ratio, not a ratio of probabilities."
+   ],
+   "notes": "Chapter 21, Step 3. mutual makes an arc depend on the reverse arc, so the model is no longer dyad-independent and nwergm switches to Monte Carlo maximum likelihood on its own (header: MCMLE; MCMC sample size 913). Chapter 20 rejected z statistics for the QAP logit because they assume independent dyads; here they come from a likelihood that contains the dependence. The mutual coefficient changes to 1.03 once closure is added in step 4. Store the fit (estimates store reciprocity). Do not read the MCMC diagnostics yet: that is block 3.\n\nFurther points for the talk:\nReading: Compared with an otherwise identical pair, an advice arc i to j has about 3.0 times the odds when the arc j to i exists (mutual 1.08).\nLimit of the reading: That an arc is three times as probable: near a probability of 0.2 the ratio of probabilities is nearer 2.\n3.0 — odds ratio of mutual, exp(1.083)\nThe z column can be read here: it comes from a likelihood that contains the dependence terms, so it is valid as far as the model is adequate.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "out",
+   "title": "Step 4: closure with gwesp",
+   "code": [
+    ". nwergm lazega_adv, edges mutual nodematch(office practice) ///",
+    ">     nodeofactor(status) nodeifactor(status) gwesp(.5) seed(12345)",
+    "",
+    "               edges |  -4.662469   .1821854   -25.59   0.000",
+    "              mutual |   1.031625   .1244439     8.29   0.000",
+    "    nodematch_office |   1.016895   .0839039    12.12   0.000",
+    "  nodematch_practice |   .7571778   .0784148     9.66   0.000",
+    "nodeofactor_status_2 |   .8242996   .0907388     9.08   0.000",
+    "nodeifactor_status_2 |   .4019506   .0892556     4.50   0.000",
+    "            gwesp_.5 |   .5597618   .1091626     5.13   0.000",
+    ". estimates store closure"
+   ],
+   "body": [
+    "gwesp counts closed two-paths with diminishing returns and avoids the degeneracy of a triangle count.",
+    "The coefficient is 0.56, and the log-likelihood rises from −1970.5 to −1954.3."
+   ],
+   "notes": "Chapter 21, Step 4; MCMC sample size 541, 5 iterations. The decay 0.5 is the default of the book's examples; Exercise 4 of Chapter 21 tries 0.25 and 1. gwesp is the geometrically weighted edgewise shared partner statistic (Hunter 2007). Store the fit as closure: estimates store closure; the exercises and block 3 continue from it. This is the final advice model of the chapter. Raw triangle counts degenerate (Chapter 22).\n\nFurther points for the talk:\ngwesp(.5). Counts closed two-paths with diminishing returns: each further shared contact adds less. It replaces the raw triangle count, which tends to give degenerate models.\n0.56 — gwesp coefficient (standard error 0.11)\n−1954.3 — log-likelihood, from −1970.5 without gwesp\nAn advice arc is likelier when it closes paths through shared contacts. MCMLE converged after 5 iterations.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "table",
+   "title": "Coefficients of the attribute terms by step",
+   "rows": [
+    [
+     "Term",
+     "Step 2",
+     "Step 3 (+ mutual)",
+     "Step 4 (+ gwesp)"
+    ],
+    [
+     "same office",
+     "1.42",
+     "1.20",
+     "1.02"
+    ],
+    [
+     "same practice",
+     "1.04",
+     "0.87",
+     "0.76"
+    ],
+    [
+     "partner sends",
+     "1.13",
+     "1.02",
+     "0.82"
+    ],
+    [
+     "partner is asked",
+     "0.78",
+     "0.59",
+     "0.40"
+    ]
+   ],
+   "colW": [
+    4.1,
+    2.6,
+    2.6,
+    2.6
+   ],
+   "body": [
+    "The attribute effects shrink as reciprocity and closure enter. Coefficients of different models are not on a common scale."
+   ],
+   "notes": "Numbers from the three listings of Chapter 21 (steps 2, 3 and 4). Office homophily falls from 1.42 to 1.20 to 1.02, practice from 1.04 to 0.87 to 0.76, the partner sender effect from 1.13 to 1.02 to 0.82, the partner receiver effect from 0.78 to 0.59 to 0.40. The mutual coefficient barely moves between steps 3 and 4 (1.08 to 1.03). The point: size of a homophily coefficient depends on whether reciprocity and closure are in the model.\n\nFurther points for the talk:\nTies within an office also tend to be mutual and to close triangles. Without those terms, the attribute coefficients absorb the overlap. Coefficients of differently specified models are not on a common scale: the drop is not a share of homophily that turned out to be closure.",
+   "pkg": "nwergm",
+   "size": 18
+  },
+  {
+   "type": "out",
+   "title": "The final model as odds ratios",
+   "code": [
+    ". foreach t in mutual nodematch_office nodematch_practice ///",
+    ">     nodeofactor_status_2 nodeifactor_status_2 {",
+    "  2.     display %-24s \"`t'\" %8.2f exp(_b[`t'])",
+    "  3. }",
+    "mutual                      2.81",
+    "nodematch_office           2.76",
+    "nodematch_practice         2.13",
+    "nodeofactor_status_2       2.28",
+    "nodeifactor_status_2       1.49"
+   ],
+   "body": [
+    "Each odds ratio is net of the other terms.",
+    "gwesp has no single odds ratio, because its change statistic depends on the shared contacts. The model does not say why a tendency arises."
+   ],
+   "notes": "Chapter 21, section Reading the final model. Each odds ratio is net of the other terms and compares two arcs that differ only in that term, with the rest of the network held fixed. Only data on who moved offices or on when ties formed could separate access from preference. Participants now have what they need for Exercise 1.\n\nFurther points for the talk:\ngwesp has no single odds ratio. Its change statistic depends on how many shared contacts the arc would close.\nHow to report it. All three tendencies with their odds ratios, and in the same sentence that the model does not tell us why: the coefficients cannot distinguish cheap access through a shared office from a preference for similar colleagues.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "table",
+   "title": "Comparing the three models",
+   "rows": [
+    [
+     "Model",
+     "df",
+     "ll(model)",
+     "AIC",
+     "BIC"
+    ],
+    [
+     "covariates (step 2)",
+     "5",
+     "-2004.493",
+     "4018.985",
+     "4051.541"
+    ],
+    [
+     "reciprocity (step 3)",
+     "6",
+     "-1970.514",
+     "3953.028",
+     "3992.095"
+    ],
+    [
+     "closure (step 4)",
+     "7",
+     "-1954.322",
+     "3922.643",
+     "3968.222"
+    ]
+   ],
+   "colW": [
+    4.3,
+    1.2,
+    2.2,
+    2.1,
+    2.1
+   ],
+   "body": [
+    "Both AIC and BIC prefer each larger model."
+   ],
+   "notes": "Chapter 21, section Comparing models. nwergm stores the log-likelihood, AIC and BIC after every fit (e(ll), e(aic), e(bic)); for MCMLE fits the log-likelihood is evaluated by bridge sampling, with a Monte Carlo standard error in e(ll_se). The models must have been stored with estimates store at each step (covariates, reciprocity, closure). The BIC uses the 4,970 ordered pairs as the sample size. The first two log-likelihoods are exact; the last (closure) is a simulated value, good to about one log-likelihood unit across seeds. After method(mple) for a model with tie dependence the log-likelihood is a pseudolikelihood and must not be used for such comparisons.\n\nFurther points for the talk:\nEach term earns its place. Each added term raises the log-likelihood and both criteria prefer each larger model. The chi-square reference is only approximate for one network and an estimated log-likelihood, but a statistic this large leaves no doubt.",
+   "pkg": "nwergm",
+   "size": 18
+  },
+  {
+   "type": "out",
+   "title": "Likelihood-ratio test",
+   "code": [
+    ". estimates stats covariates reciprocity closure",
+    ". lrtest reciprocity closure",
+    "Likelihood-ratio test",
+    "Assumption: reciprocity nested within closure",
+    " LR chi2(1) =  32.38",
+    "Prob > chi2 = 0.0000"
+   ],
+   "body": [
+    "gwesp improves the reciprocity model with a chi-square of 32.38 on 1 degree of freedom.",
+    "For one network and a simulated log-likelihood the reference distribution is only approximate."
+   ],
+   "notes": "Chapter 21, section Comparing models. nwergm stores the log-likelihood, AIC and BIC after every fit (e(ll), e(aic), e(bic)); for MCMLE fits the log-likelihood is evaluated by bridge sampling, with a Monte Carlo standard error in e(ll_se). The models must have been stored with estimates store at each step (covariates, reciprocity, closure). The BIC uses the 4,970 ordered pairs as the sample size. The first two log-likelihoods are exact; the last (closure) is a simulated value, good to about one log-likelihood unit across seeds. After method(mple) for a model with tie dependence the log-likelihood is a pseudolikelihood and must not be used for such comparisons.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "out",
+   "title": "In class: what makes a tie likely? (in Stata)",
+   "code": [
+    "* files: nwcommands.org/play/ergm-ties/",
+    ". do ergm-ties.do"
+   ],
+   "body": [
+    "Add the row 10,12,Jack,Lena to ergm_ties_edges.csv. Predict whether a tie Hugo-Lena becomes more or less likely.",
+    "Then rerun and compare P[8,12]."
+   ],
+   "notes": "In class activity, 5 to 10 minutes, with Stata. Students download the data files and the do-file ergm-ties.do from the Stata step at nwcommands.org/play/ergm-ties/ (the QR code leads there), put them in one folder and run the do-file. Run it yourself before class and keep the log: the numbers they should see are in that log, and the page shows the same output.\n\nFacilitation: ask for the written prediction first; then the edit of the data file; then the rerun. Stronger students can try the variation named in the do-file; others only read the output of the unchanged file.\n\nExpected observation (from the exercise page): ERGMs: the chance of a tie depends on what it would add to the network: a tie, a triangle, a tie inside a group.\nThe prediction task is the one printed in the do-file: add the row 10,12,Jack,Lena to ergm_ties_edges.csv. Is a tie Hugo-Lena now more or less likely? Count the triangles it would close, then rerun and compare P[8,12].",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 21, no. 1",
+   "task": "In the final advice model, the coefficient of nodematch_office is 1.017, an odds ratio of 2.76. Using the conditional log-odds form of this chapter, state precisely what this says about an advice arc from one lawyer to another of the same office. Then name two things it does not say, for example about two lawyers of the same office chosen at random from the firm, or about why lawyers of one office ask each other for advice.",
+   "hint": "Write the conditional log-odds of the arc i to j for a pair in the same office and for an otherwise identical pair in different offices, with every other arc held fixed. The two differ by the coefficient times the change statistic of nodematch_office, which is 1 for a pair in the same office.",
+   "notes": "Pen and paper, no Stata, ten minutes, in pairs. A good answer: an advice arc from i to j between two lawyers of the same office has 2.76 times the odds of an otherwise identical arc between lawyers of different offices, given every other arc of the network (same reciprocation, same shared contacts). It does not say that two same-office lawyers chosen at random are 2.76 times as likely to be tied (the marginal probability also depends on the other terms, through reciprocity and closure), and it does not say why lawyers of one office ask each other (access, preference, shared work). Source: Chapter 21, Exercise 1 (basic), checked against the current book.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "section",
+   "title": "Break",
+   "sub": "15 minutes",
+   "notes": "Fifteen minutes. If participants have not stored the four models (covariates, reciprocity, closure), tell them to re-run the four fits of block 2 during the break; the next block continues from the stored closure fit and needs the active estimates of the final model.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "section",
+   "title": "Checking the simulation and the fit",
+   "sub": "60 minutes, Chapter 21",
+   "num": "3",
+   "notes": "Two kinds of check: did the simulation behind the estimates mix (estat mcmcdiag), and does the fitted model reproduce the network (estat gof). About 60 minutes including Exercise 3.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "out",
+   "title": "MCMC diagnostics",
+   "code": [
+    ". estat mcmcdiag, plot",
+    "",
+    "           Statistic |  Autocorr       ESS   Geweke z",
+    "---------------------+-------------------------------",
+    "               edges |     0.218     348.4     -1.11",
+    "              mutual |     0.219     347.1     -1.09",
+    "    nodematch_office |     0.259     319.5     -0.66",
+    "  nodematch_practice |     0.301     292.2      0.39",
+    "nodeofactor_status_2 |     0.236     335.4     -2.25*",
+    "nodeifactor_status_2 |     0.231     338.7     -0.76",
+    "            gwesp_.5 |     0.207     356.3     -1.09"
+   ],
+   "body": [
+    "Effective sample sizes of 292 to 356 meet the working rule of 200.",
+    "One Geweke z of seven beyond 1.96 is what chance gives. Converged alone is not enough."
+   ],
+   "notes": "Chapter 21, section Step 4 (diagnostics) and Figure 18. The message MCMLE converged records only that the algorithm stopped. Autocorr is the correlation between successive recorded draws, ESS turns it into the number of independent draws carrying the same information; a few hundred is comfortable, a few dozen is not. The Geweke test compares the first tenth with the last half; one star among seven statistics is within what chance produces, but it is a reason to look at the trace plots: each row should look like a fuzzy caterpillar. Option report adds the report of R's summary() for the sample; heidel adds the Heidelberger-Welch tests. The sampler raised the interval from 1,024 to 4,096 adaptively.\n\nFurther points for the talk:\nFinal model. Columns Mean and SD omitted; sample size 541, interval 4,096, acceptance rate 0.4998.\nEffective sample sizes of 292 to 356 meet the working rule of 200 or more. One Geweke z of seven beyond 1.96 is what chance gives; the trace plots decide.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "pic",
+   "title": "Trace and density plots",
+   "pic": "tools/slide_template/img/courseC_day5_first_model_am/s27_1.png",
+   "ratio": 0.875,
+   "body": [
+    "Each trace should look like a fuzzy caterpillar without drift."
+   ],
+   "code": null,
+   "alt": "Trace and density plots of the MCMC sample of the final advice model",
+   "notes": "Chapter 21, section Step 4 (diagnostics) and Figure 18. The message MCMLE converged records only that the algorithm stopped. Autocorr is the correlation between successive recorded draws, ESS turns it into the number of independent draws carrying the same information; a few hundred is comfortable, a few dozen is not. The Geweke test compares the first tenth with the last half; one star among seven statistics is within what chance produces, but it is a reason to look at the trace plots: each row should look like a fuzzy caterpillar. Option report adds the report of R's summary() for the sample; heidel adds the Heidelberger-Welch tests. The sampler raised the interval from 1,024 to 4,096 adaptively.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "out",
+   "title": "A chain that is too short",
+   "code": [
+    ". nwergm lazega_adv, edges mutual nodematch(office practice) ///",
+    ">     nodeofactor(status) nodeifactor(status) seed(12345) ///",
+    ">     mcmcinterval(50) mcmcburnin(3000) mcmleeffectivesize(0)"
+   ],
+   "body": [
+    "This fit reports convergence, yet the autocorrelation is 0.98 and there are only 22 to 28 effective draws among 3,000.",
+    "Only estat mcmcdiag shows this."
+   ],
+   "notes": "Chapter 21, section Checking the MCMC simulation. The first fit uses a short, fixed-size chain (burn-in 3,000, a draw every 50 proposals, adaptive sample switched off, 3,000 draws); it again reports convergence, yet the autocorrelation is 0.98 and there are only 22 to 28 effective draws. The values are those of the book: with burn-in 16,384 and 3,000 draws, lengthening the interval from 50 to 250, 1,024 and 4,096 raises the smallest ESS from 30 to 109, 345 and 1,427, roughly in proportion to the interval and to the run time. When your own model gives small ESS: raise mcmleeffectivesize(), lengthen mcmcinterval() or raise mcmcsamplesize(), and read estat mcmcdiag again. If statistics stop varying altogether, the cause is the model, not the length of the chain (Chapter 22).\n\nFurther points for the talk:\n0.98 — autocorrelation of every statistic\nThe fit reports convergence and every Geweke and Heidelberger-Welch test passes. The coefficients happen to lie close to the default fit (edges −3.948 against −3.961), but that is luck: only the diagnostics warn.\nBurn-in 16,384, 3,000 draws (Chapter 21).",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "table",
+   "title": "Effective sample size and interval",
+   "rows": [
+    [
+     "Interval",
+     "Smallest effective sample size"
+    ],
+    [
+     "50",
+     "30"
+    ],
+    [
+     "250",
+     "109"
+    ],
+    [
+     "1,024",
+     "345"
+    ],
+    [
+     "4,096",
+     "1,427"
+    ]
+   ],
+   "colW": [
+    4.0,
+    7.9
+   ],
+   "body": [
+    "Burn-in 16,384 and 3,000 draws. A longer interval raises the effective sample size roughly in proportion."
+   ],
+   "notes": "Chapter 21, section Checking the MCMC simulation. The first fit uses a short, fixed-size chain (burn-in 3,000, a draw every 50 proposals, adaptive sample switched off, 3,000 draws); it again reports convergence, yet the autocorrelation is 0.98 and there are only 22 to 28 effective draws. The values are those of the book: with burn-in 16,384 and 3,000 draws, lengthening the interval from 50 to 250, 1,024 and 4,096 raises the smallest ESS from 30 to 109, 345 and 1,427, roughly in proportion to the interval and to the run time. When your own model gives small ESS: raise mcmleeffectivesize(), lengthen mcmcinterval() or raise mcmcsamplesize(), and read estat mcmcdiag again. If statistics stop varying altogether, the cause is the model, not the length of the chain (Chapter 22).",
+   "pkg": "nwergm",
+   "size": 18
+  },
+  {
+   "type": "out",
+   "title": "Goodness of fit",
+   "code": [
+    ". quietly nwergm lazega_adv, edges mutual nodematch(office practice) ///",
+    ">     nodeofactor(status) nodeifactor(status) gwesp(.5) seed(12345)",
+    ". estat gof, gof(model distance odegree ///",
+    ">     idegree espartners) seed(12345) plot"
+   ],
+   "body": [
+    "estat gof simulates 100 networks from the fitted model and compares them with the observed one.",
+    "The model statistics must fit, so they are no evidence that the model is correct."
+   ],
+   "notes": "Chapter 21, section Goodness of fit (Hunter, Goodreau and Handcock 2008). By default estat gof simulates 100 networks with the MCMC settings of the fit, as R's gof() does. For each statistic it reports observed, minimum, mean and maximum over the simulated networks and a Monte Carlo p-value, twice the smaller of the share of simulated values at least as large and the share at most as large as the observed one. The first panel is the model panel; agreement there is no evidence the model is correct. The next slides show the panels that are evidence.\n\nFurther points for the talk:\nestat gof simulates 100 networks from the fitted coefficients and compares them with the observed network, first on the statistics in the model. The Monte Carlo p-value is twice the smaller tail share.\nAll p-values are 0.80 or higher: guaranteed, since the estimation matched these statistics.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "table",
+   "title": "Statistics in the model",
+   "rows": [
+    [
+     "Statistic",
+     "Observed",
+     "Mean",
+     "MC p"
+    ],
+    [
+     "edges",
+     "892",
+     "893.20",
+     "0.96"
+    ],
+    [
+     "mutual",
+     "192",
+     "192.55",
+     "0.98"
+    ],
+    [
+     "nodematch_office",
+     "674",
+     "679.34",
+     "0.80"
+    ],
+    [
+     "nodematch_practice",
+     "610",
+     "611.17",
+     "0.98"
+    ],
+    [
+     "nodeofactor_status_2",
+     "616",
+     "615.94",
+     "0.92"
+    ],
+    [
+     "nodeifactor_status_2",
+     "562",
+     "561.23",
+     "0.94"
+    ],
+    [
+     "gwesp_.5",
+     "1284.86",
+     "1288.29",
+     "0.94"
+    ]
+   ],
+   "colW": [
+    4.7,
+    2.4,
+    2.4,
+    2.4
+   ],
+   "body": [
+    "All p-values are 0.80 or higher, as expected."
+   ],
+   "notes": "Chapter 21, section Goodness of fit (Hunter, Goodreau and Handcock 2008). By default estat gof simulates 100 networks with the MCMC settings of the fit, as R's gof() does. For each statistic it reports observed, minimum, mean and maximum over the simulated networks and a Monte Carlo p-value, twice the smaller of the share of simulated values at least as large and the share at most as large as the observed one. The first panel is the model panel; agreement there is no evidence the model is correct. The next slides show the panels that are evidence.",
+   "pkg": "nwergm",
+   "size": 18
+  },
+  {
+   "type": "pic",
+   "title": "Out-degree and geodesic distance",
+   "pic": "tools/slide_template/img/courseC_day5_first_model_am/s30_1.png",
+   "ratio": 1.7777777777777777,
+   "body": [
+    "These statistics are not in the model.",
+    "The observed network has two lawyers with 33 and 37 named colleagues, more than in any simulated network."
+   ],
+   "code": null,
+   "alt": "Out-degree and distance panels of estat gof",
+   "wide": true,
+   "notes": "Chapter 21, Figure 19 and the text after the listing. Advice paths in the firm are somewhat longer than the model makes them; the out-degree panel shows that activity is more dispersed than the model allows (the observed network has two lawyers with out-degrees 33 and 37, values no simulated network reaches, mean 0.00). The Inf row counts pairs that cannot reach each other: none in the observed network, 46.8 on average in the simulated ones, up to 209 in one draw (Exercise 6 asks for a statistic that summarizes this). Table numbers are from the printed listing: distance 2: observed 3074, min 3104, mean 3282.93, max 3461; distance 3: 991, 527, 729.97, 963.\n\nFurther points for the talk:\nOut-degree and distance panels of estat gof (Chapter 21)\nFewer pairs at distance 2 and more at distance 3 than in any draw. In the simulated networks 47 pairs on average cannot reach each other, while in the observed network every lawyer reaches every other. Two lawyers who name 33 and 37 colleagues lie beyond every simulated network.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "table",
+   "title": "Geodesic distances",
+   "rows": [
+    [
+     "Distance",
+     "Observed",
+     "Mean",
+     "Min–max",
+     "MC p"
+    ],
+    [
+     "1",
+     "892",
+     "893.2",
+     "819–993",
+     "0.96"
+    ],
+    [
+     "2",
+     "3,074",
+     "3,283",
+     "3,104–3,461",
+     "0.00"
+    ],
+    [
+     "3",
+     "991",
+     "730",
+     "527–963",
+     "0.00"
+    ],
+    [
+     "Inf",
+     "0",
+     "46.8",
+     "0–209",
+     "1.00"
+    ]
+   ],
+   "colW": [
+    2.3,
+    2.4,
+    2.4,
+    2.8,
+    2.0
+   ],
+   "body": [
+    "The observed network has fewer pairs at distance 2 and more at distance 3 than any draw. Everyone reaches everyone, unlike in many draws."
+   ],
+   "notes": "Chapter 21, Figure 19 and the text after the listing. Advice paths in the firm are somewhat longer than the model makes them; the out-degree panel shows that activity is more dispersed than the model allows (the observed network has two lawyers with out-degrees 33 and 37, values no simulated network reaches, mean 0.00). The Inf row counts pairs that cannot reach each other: none in the observed network, 46.8 on average in the simulated ones, up to 209 in one draw (Exercise 6 asks for a statistic that summarizes this). Table numbers are from the printed listing: distance 2: observed 3074, min 3104, mean 3282.93, max 3461; distance 3: 991, 527, 729.97, 963.",
+   "pkg": "nwergm",
+   "size": 18
+  },
+  {
+   "type": "table",
+   "title": "Edgewise shared partners",
+   "rows": [
+    [
+     "Shared partners",
+     "Observed arcs",
+     "Simulated mean"
+    ],
+    [
+     "2",
+     "95",
+     "155"
+    ],
+    [
+     "10",
+     "34",
+     "8.7"
+    ],
+    [
+     "12",
+     "17",
+     "1.9"
+    ]
+   ],
+   "colW": [
+    4.1,
+    3.9,
+    3.9
+   ],
+   "body": [
+    "The advice network is more tightly clustered than the model. Another closure decay or degree terms may close part of the gap."
+   ],
+   "notes": "Chapter 21, edgewise shared partner panel of the estat gof listing: ESP 10: observed 34, simulated mean 8.71; ESP 12: 17 against 1.91; ESP 15: 5 against 0.16; ESP 2: 95 against 154.99. Rerun with another seed to show which rows move. Do not try to repair the model now; the repair (gwodegree, another decay) is Exercise 4, and the investigation of departures is Chapter 22.\n\nFurther points for the talk:\n34 | 8.7 — arcs with 10 shared partners: observed | simulated mean\n17 | 1.9 — arcs with 12 shared partners\n95 | 155 — arcs with 2 shared partners: fewer than simulated\nThe firm is more clustered than the model. Denser local clusters than the model reproduces: a closure term with another decay, or degree terms for the very active lawyers, may close part of the gap (Exercise 4).\nBorderline p-values move. Rows with p between 0.02 and 0.06 can change with another seed. The large gaps do not.",
+   "pkg": "nwergm",
+   "size": 18
+  },
+  {
+   "type": "text",
+   "title": "A useful and incomplete model",
+   "body": [
+    "The coefficients describe reciprocity, closure, homophily and status, each net of the others.",
+    "The model misses the spread of the out-degrees and the number of pairs at distance 2.",
+    "Report both, and refit where the gof output points."
+   ],
+   "notes": "Chapter 21, end of the section Goodness of fit, and the mistakes box. Fit on statistics a model does not contain is the main evidence that it is more than a re-description of the data. This is the sentence participants should take home: converged is not a verdict, and fitting its own statistics is not proof.\n\nFurther points for the talk:\nReading: The coefficients describe the over-represented patterns: reciprocity, closure, homophily and status, each net of the others.\nLimit of the reading: That the model is correct. Agreement on the statistics it contains is guaranteed. It still misses the spread of the out-degrees and the number of pairs at distance 2, so two heavy advice-seekers and a core of tightly clustered colleagues are not explained.\nIn the write-up. Say both. Add what the gof output points to (a sender term for the heavy advice-seekers, a closure term with another decay), refit, run estat gof again. Where the gaps cannot be closed, report them.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "text",
+   "title": "Two common mistakes",
+   "body": [
+    "Reporting a coefficient because MCMLE converged. Read estat mcmcdiag after every MCMLE fit.",
+    "Taking agreement on the fitted statistics as proof. That agreement is guaranteed by the estimation."
+   ],
+   "notes": "The two mistakes of the box What can go wrong in Chapter 21. Both have been shown in this block: the 22 to 28 effective draws behind a fit that reported convergence, and the distance 2 and 3 rows.\n\nFurther points for the talk:\nReporting a coefficient because MCMLE converged. The message reads like a verdict on the model, but it only records that the algorithm stopped. A fit can report convergence while the effective sample sizes are a few dozen among thousands of draws. Read estat mcmcdiag after every MCMLE fit.\nTreating agreement on the fitted statistics as proof. Agreement is guaranteed, since the estimation matched those statistics by construction. The final advice model reproduces every statistic it contains (p of 0.80 or higher) and still misses the spread of the out-degrees and the number of pairs at distance 2.\nBoth were shown in this block: the 22 to 28 effective draws behind a fit that reported convergence, and the distance 2 and 3 rows of a model that fits every statistic it contains.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 21, no. 3",
+   "task": "Extend the final advice model with homophily on gender (gender, a string variable like office): nwergm lazega_adv, edges mutual nodematch(office practice gender) nodeofactor(status) nodeifactor(status) gwesp(.5) seed(12345). Report the coefficient of nodematch_gender, its odds ratio and its p-value, and say whether the other coefficients change when it is added. Then run estat mcmcdiag and report the smallest effective sample size and any Geweke test that is flagged.",
+   "hint": "Store the final model with estimates store closure as in Step 4 and the new fit under another name, for example gender; estimates table closure gender puts the two side by side. Several flagged Geweke tests among the statistics, all with the same sign, are more than chance: look at the trace plots (estat mcmcdiag, plot), and lengthen the run if they show a drift.",
+   "notes": "Twenty-five minutes, individually or in pairs; the fit takes well under a minute. Source: Chapter 21, Exercise 3 (applied), checked against the current book. Reference answer (run 17 November 2026, seed 12345): nodematch_gender 0.161 (standard error 0.077, p = 0.036), odds ratio 1.17; the other coefficients hardly move (office 1.017 in both fits, practice 0.757 to 0.772, mutual 1.032 to 1.019, gwesp 0.560 to 0.558, partner receiver 0.402 to 0.364); smallest effective sample size 276.8; four of the eight Geweke tests carry a star (edges -2.65, partner sender -2.84, partner receiver -2.56, gwesp -2.70), which is more than chance gives among eight statistics, so the trace plots (estat mcmcdiag, plot) should be looked at before the stars are dismissed. Use this to practise the reading rule: the ESS is comfortable, the stars call for the plots, and a flagged test is not a verdict. Cautious wording for gender: a small positive coefficient at p near 0.04 among several tests is not strong evidence.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "section",
+   "title": "What the model says",
+   "sub": "15 minutes, with the afternoon options",
+   "num": "4",
+   "notes": "A short wrap-up: what the firm's advice network shows, the commands, and the two afternoon options.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "table",
+   "title": "Results of the advice model",
+   "rows": [
+    [
+     "Term",
+     "Odds ratio",
+     "Note"
+    ],
+    [
+     "mutual",
+     "2.81",
+     "advice is returned"
+    ],
+    [
+     "same office",
+     "2.76",
+     "4.1 before reciprocity and closure"
+    ],
+    [
+     "partner sends",
+     "2.28",
+     ""
+    ],
+    [
+     "partner is asked",
+     "1.49",
+     ""
+    ]
+   ],
+   "colW": [
+    3.6,
+    2.2,
+    6.1
+   ],
+   "body": [
+    "The model still produces too many pairs at distance 2 and misses the two lawyers with 33 and 37 colleagues."
+   ],
+   "notes": "Chapter 21, the box The law firm: what we have learnt. Partners are asked more, which deference would produce, though so would competence or the assignment of work (that is the question of Chapter 29 this afternoon, capstone option). Odds ratios from the final model: mutual 2.81, nodematch_office 2.76, nodematch_practice 2.13, nodeofactor_status_2 2.28, nodeifactor_status_2 1.49. In the book's learnt box the prose says about 2.8 for both mutual and office.\n\nFurther points for the talk:\n2.81 — odds ratio of mutual: advice is returned\n2.76 — same office (4.1 before reciprocity and closure)\n2.28 — partner sends; partner is asked 1.49\nAdvice follows the formal structure (office, practice, status), is reciprocated and clustered, each net of the others. The size of a homophily coefficient depends on whether the local patterns are in the model: office falls from 4.1 to 2.8 and practice from 2.8 to 2.1 in odds ratios.\nThe model is incomplete. Too many pairs at distance 2 are produced, and two lawyers with 33 and 37 named colleagues lie beyond anything it simulates.",
+   "pkg": "nwergm",
+   "size": 18
+  },
+  {
+   "type": "table",
+   "title": "Four commands of the morning",
+   "rows": [
+    [
+     "Question",
+     "Command",
+     "Look at"
+    ],
+    [
+     "Which local tendencies go with the ties, net of each other?",
+     "nwergm",
+     "edges, nodematch(), gwesp(), mutual"
+    ],
+    [
+     "Did the simulation behind the estimates mix?",
+     "estat mcmcdiag",
+     "effective sample size, autocorrelation, Geweke"
+    ],
+    [
+     "Does the model reproduce the observed network?",
+     "estat gof",
+     "degree, shared partners, distances"
+    ],
+    [
+     "Which of two models is better?",
+     "estimates stats, lrtest",
+     "AIC, BIC, likelihood ratio"
+    ]
+   ],
+   "colW": [
+    5.6,
+    2.8,
+    3.5
+   ],
+   "size": 15,
+   "body": [
+    "An ERGM describes which local patterns are over-represented, not why they arise."
+   ],
+   "notes": "The which-command box of Chapter 21. Next steps in the book: Chapter 22 draws networks from the fitted model (nwergm simulate), switches single tendencies off to see what each contributes, and treats degeneracy; it is not part of this day. For R users: nwergm follows ergm of the statnet project, which remains the reference (Appendix C lists equivalents).\n\nFurther points for the talk:\nTake away. An ERGM makes the dependence among ties the object of the model. Build it in stages, check the simulation, then compare simulated and observed networks on statistics the model does not contain. It describes which local configurations are over-represented, not why they arise.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "text",
+   "title": "This afternoon",
+   "body": [
+    "Option A is panel data (Chapters 14 and 25): how a network changes between waves, and a model of that change with nwsaom.",
+    "Option B is the capstone (Chapter 29): one question about the law firm, followed through QAP and ERGM.",
+    "Choose A if your own data are panel waves."
+   ],
+   "notes": "The afternoon deck for each option starts with a one-slide reminder of this morning. Option A: courseC_day5_first_model_pm_panel. Option B: courseC_day5_first_model_pm_capstone. Both use the specification built this morning; the capstone adds friendship as a dyadic covariate and the nodemix() term, the panel option moves from a model of one network to a model of change between waves.\n\nFurther points for the talk:\nOption A: panel data. Chapters 14 and 25. How much does a network change between waves (nwturnover), and what do actors' choices look like in a model of change (nwsaom describe, nwsaom on the three Glasgow waves)? Exercise: Ch. 25, Ex. 2, the second period and a restart.\nOption B: the capstone. Chapter 29. One question about the law firm (do lawyers seek advice from those above them?) carried from theory to conclusion with the QAP and ERGM models of this week. Exercise: Ch. 29, Ex. 3, a step or a slope.\nChoose A if your own data are panel waves of the same actors; choose B to bring the week together on one worked analysis.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "table",
+   "title": "To read after the session",
+   "rows": [
+    [
+     "Topic",
+     "In the book"
+    ],
+    [
+     "Exponential random graph models",
+     "Chapter 21"
+    ],
+    [
+     "Simulation and degeneracy",
+     "Chapter 22"
+    ],
+    [
+     "Afternoon",
+     "Chapters 14 and 25, or Chapter 29"
+    ]
+   ],
+   "colW": [
+    5.0,
+    6.9
+   ],
+   "body": [
+    "Do-files and teaching material: nwcommands.org/book. You are free to use, adapt and share these slides."
+   ],
+   "notes": "To read after the session: Chapter 21 in full, with the exercises not done today (Ex. 2 on the normalizing constant, Ex. 4 on closure and degree terms after the goodness-of-fit check, Ex. 5 on co-work as a rival to closure, Ex. 6 on a reachability statistic). Appendix C lists every command with its R equivalent; the package manual of nwergm documents every term.",
+   "pkg": "nwergm",
+   "size": 18
+  }
+ ]
+}

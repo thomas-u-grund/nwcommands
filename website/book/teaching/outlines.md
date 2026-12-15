@@ -390,7 +390,7 @@ Each week has a deck with speaker notes, a hands-on slide for each block and the
 
 ## C. Workshop or summer school (5 days)
 
-Each day has a deck of 60 to 75 slides, with speaker notes, a hands-on slide for each block and the book's exercises; the decks are PowerPoint files with PDFs, and instructors are free to use, adapt and share them.
+Each day has a deck of about 90 to 120 slides, with speaker notes, a hands-on slide for each block and the book's exercises; the decks are PowerPoint files with PDFs, and instructors are free to use, adapt and share them.
 
 For participants who know Stata and want to apply network analysis to their own data. The first three days cover
 the common ground and the main descriptive tools, the fourth the inference for one network, and the fifth the

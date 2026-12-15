@@ -1,0 +1,1153 @@
+{
+ "title": "Networks from attributes",
+ "slides": [
+  {
+   "type": "title",
+   "title": "Networks from attributes",
+   "sub": "Course B, Week 2: Chapter 16",
+   "notes": "Week 2 of Course B (statistical models for networks, for students who know the material of Chapters 1 to 8). The week follows Chapter 16, Generating networks from attributes and tie probabilities. Week 1 made networks that treat every node alike (random graphs, ring, lattice, small world, preferential attachment). This week the tie probability depends on who the two nodes are: their group, their office, their status. The week has one question and one theme. The question: if a given amount of homophily is built in, does a homophily measure recover it? The theme: what an attribute-only theory of the law firm does and does not reproduce, which prepares the ERGM weeks (Weeks 5 to 7), where reciprocity and closure enter the model next to the attributes. The deck holds the lecture (four blocks), a ten-minute break and the lab (two blocks); the agenda on the next slide shows the timing. All numbers are from the printed listings of Chapter 16; where a number comes from a separate run, the notes say so. Instructors are free to use, adapt and share these slides.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Today",
+   "rows": [
+    [
+     "Start",
+     "Block",
+     "Minutes"
+    ],
+    [
+     "0:00",
+     "1  Tie probabilities from group membership",
+     "25"
+    ],
+    [
+     "0:25",
+     "2  Homophily as a log-odds ratio",
+     "25"
+    ],
+    [
+     "0:50",
+     "3  Preference or opportunity",
+     "15"
+    ],
+    [
+     "1:05",
+     "4  An estimated generator: a logit on the edge list",
+     "25"
+    ],
+    [
+     "1:30",
+     "Break",
+     "10"
+    ],
+    [
+     "1:40",
+     "5  Lab: a block model and homophily draws",
+     "45"
+    ],
+    [
+     "2:25",
+     "6  Lab: the sweep, the estimated generator, opportunity",
+     "45"
+    ]
+   ],
+   "colW": [
+    1.6,
+    8.3,
+    2.0
+   ],
+   "size": 18,
+   "notes": "Lecture about 90 minutes (blocks 1 to 4), break 10 minutes, lab about 90 minutes (blocks 5 and 6): about three hours with the break. Block 1 builds a stochastic block model by hand from two probabilities set by the instructor, .08 within a practice and .01 between practices. Block 2 introduces nwhomophily, reads its coefficient as the log of a probability ratio and asks whether the E-I index recovers what was built in. Block 3 separates preference from opportunity with group sizes. Block 4 estimates the tie probabilities from five attributes at once with a logit on the edge list and asks what the generated networks fail to reproduce. The lab repeats the commands as run-alongs with checkpoint numbers, then has two hands-on slides (Ex. 1 and 2; Ex. 3 and 5) with a debrief after each. If time is short, shorten block 3 (it is a discussion) and let students read the debrief slides. Chapter 16 is added to Course B because its logit on the edge list leads directly to dyadic models.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "activity",
+   "title": "In class: like with like",
+   "question": "Do people mostly stay inside their own group?",
+   "body": [
+    "In pairs, 5 to 10 minutes, without Stata.",
+    "Write down your guess before you try the exercise."
+   ],
+   "qr": "tools/slide_template/img/courseB_week02_networks_from_attributes/s3_1.png",
+   "url": "nwcommands.org/play/like-with-like/",
+   "notes": "In class activity, about 8 minutes: 5 minutes in pairs on the exercise page, 3 minutes for the discussion. Students open nwcommands.org/play/like-with-like/ on a laptop or a phone (the QR code on the slide leads there). No Stata is needed for this step.\n\nHow to run it: ask for the guesses before anyone starts (show of hands or a poll), let the pairs play, then ask who was surprised and why. Do not explain the idea first; the exercise names it after the reveal.\n\nQuestion of the exercise: Do people mostly stay inside their own group?\nWhat students find out (from the exercise page): Homophily and the E-I index, and why you need a baseline.\n\nIf time is short, run it as a demonstration on the projector and take the guesses from the room. The last step of the page shows the same network in Stata, with the do-file like-with-like.do; use it as homework, or as a follow-up when Stata is open.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "Attributes and other ties",
+   "body": [
+    "A tie can depend on who the two nodes are, for example whether they share an office or a practice.",
+    "A tie can also depend on the network around it, such as a request returned or a colleague of a colleague.",
+    "Does a homophily measure recover the homophily built into a generated network?",
+    "What does a theory with attributes only fail to reproduce in the law firm?"
+   ],
+   "notes": "Open with the question, before any command. Ask the room: in a firm, who asks whom for advice? Most answers name someone from the same office or the same practice. That is the attribute story: a tie depends on who the two people are. The structural story is that ties depend on other ties: I ask you because you asked me, or because we both ask the same colleague. The two look alike. A generator that draws every tie independently, with a higher probability within a group, can produce strong homophily without any tendency toward closure; and observed clustering can arise partly because two of my colleagues know each other simply because they work in the same office. The Week 1 generators cannot show any of this because they treat nodes as interchangeable. The chapter states the attribute-only theory, so that we can see how much of the firm's advice network it accounts for and what remains. It also makes it possible to check a method against a known truth: if a given amount of homophily is built in, does a homophily measure recover it? Source: Chapter 16, objectives and research question. Timing: 5 minutes.\n\nOn the slide before, in more detail:\nAttributes\nA tie depends on who the two nodes are: the same office, the same practice, the status of the one who asks.\nOther ties\nA tie depends on the network around it: a request returned, a colleague of a colleague.\nAlike\nIndependent draws with a higher chance inside groups give strong sorting, and some closure, with no dependence at all.\nTwo questions. Does a homophily measure recover the homophily built in? And what does a theory with attributes only fail to reproduce in the law firm?\n\nOn the slide before, in more detail:\nAttributes\nA tie depends on who the two nodes are: the same office, the same practice, the status of the one who asks.\nOther ties\nA tie depends on the network around it: a request returned, a colleague of a colleague.\nAlike\nIndependent draws with a higher chance inside groups give strong sorting, and some closure, with no dependence at all.\nTwo questions. Does a homophily measure recover the homophily built in? And what does a theory with attributes only fail to reproduce in the law firm?",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Tie probabilities from group membership",
+   "sub": "Chapter 16, about 25 minutes",
+   "num": "1",
+   "notes": "Block 1 is the most general attribute generator: every ordered pair of nodes gets its own tie probability and nwdyadprob draws each tie independently. For 71 nodes the probabilities are computed from node attributes. The running case is the advice network of the 71 lawyers, which is tied more often within a practice than between practices. About 25 minutes: the four generators of the chapter (3 minutes), two probabilities set by hand (6), drawing a network from them (6), what the draw reproduces and what not (6), and the name of this model (4).\n\n25 min · Chapter 16: nwexpand, nwtoedge, nwgen, nwdyadprob",
+   "pkg": "nwsbm"
+  },
+  {
+   "type": "table",
+   "title": "Generators that use attributes",
+   "rows": [
+    [
+     "Generator",
+     "A tie depends on",
+     "Commands"
+    ],
+    [
+     "Random graph (Week 1)",
+     "nothing but the density",
+     "nwrandom"
+    ],
+    [
+     "Block model",
+     "the groups of the two nodes",
+     "nwexpand, nwgen, nwdyadprob"
+    ],
+    [
+     "Homophily network",
+     "same or different value, one coefficient",
+     "nwhomophily"
+    ],
+    [
+     "Estimated generator",
+     "several attributes, weights from a logit",
+     "nwexpand, nwtoedge, logit, nwfromedge"
+    ]
+   ],
+   "colW": [
+    3.1,
+    4.3,
+    4.5
+   ],
+   "size": 18,
+   "body": [
+    "nwdyadprob draws each ordered pair with its own probability, taken from a network with values between 0 and 1."
+   ],
+   "notes": "The chapter in one table. Chapter 15 generators fix only size and density: the nodes are interchangeable. A block model gives every pair a probability that depends on the groups of the two nodes. nwhomophily is a special case with one coefficient and a density. The estimated generator takes the weights from a logit fitted to the observed network, so several attributes count at once. All four draw every tie independently; that is what the generated networks cannot reproduce, and the chapter returns to it at the end. Say that nwdyadprob is also an nwgen function (Table 15.1, Section 15.7), so everything can be scripted either way. Source: Chapter 16, whichcmd table at the end of the chapter and Section 16.2. Timing: 3 minutes.\n\nOn the slide before, in more detail:\nOne engine\nnwdyadprob takes a network whose values are tie probabilities, between 0 and 1, and draws each ordered pair on its own with its own probability. Everything else in the chapter is a way of filling in that probability network.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Two probabilities set by hand",
+   "code": [
+    ". nwwebuse lazega, nwclear",
+    ". nwexpand practice, name(samepractice)",
+    ". nwgen blockprob = .01 + .07 * samepractice"
+   ],
+   "body": [
+    "The probability is .08 within a practice and .01 between practices.",
+    "2,510 ordered pairs lie within a practice and 2,460 between.",
+    "The design expects 225.4 ties."
+   ],
+   "notes": "Chapter 16, Section 16.2, first part of the listing. The lawyers belong to two practices, corporate (30 lawyers) and litigation (41). nwexpand turns an attribute into a network with value 1 for every pair of nodes that share its value; nwgen then combines such networks arithmetically (a plain expression, passed on to nwgenerate). Here every ordered pair gets .01 plus .07 if the two share a practice, so .08 within a practice and .01 between. The numbers are chosen, not estimated: the example is sparse on purpose, so that the two practices show as two clusters in the figure. Count the pairs with the students: 30·29 + 41·40 = 2,510 ordered pairs within a practice, and 71·70 − 2,510 = 2,460 between. The design expects 2,510 × .08 + 2,460 × .01 = 225.4 ties (this is Ex. 1, which the lab takes up; do not give the answer here). Source: Chapter 16, Section 16.2. Timing: 6 minutes.\n\nOn the slide before, in more detail:\nThe pairs, not the lawyers, are the units. 2,510 ordered pairs lie within a practice (30·29 + 41·40) and 2,460 between practices. The design expects 2,510 × .08 + 2,460 × .01 = 225.4 ties.\nnwexpand and nwgen\nnwexpand gives 1 for every pair that shares the attribute; nwgen computes with such networks like generate with variables.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "One draw from the block model",
+   "code": [
+    ". set seed 12345",
+    ". nwdyadprob blockprob, name(blocks)",
+    ". quietly nwsummarize blocks, detail",
+    ". display \"arcs \" r(arcs) \", density \" %5.3f r(density)",
+    "arcs 221, density 0.044",
+    ". quietly nwmixing blocks, attribute(practice) permutations(1)",
+    ". display \"E-I index by practice: \" %6.3f r(EI_index)",
+    "E-I index by practice: -0.765"
+   ],
+   "body": [
+    "The draw has 221 arcs, against 225.4 expected.",
+    "The draw is directed. Add undirected for an undirected relation."
+   ],
+   "notes": "Chapter 16, Section 16.2, listing. set seed 12345 makes the draw repeat; the draw has 221 arcs, density .044, against the 225.4 the design expects. The E-I index runs from -1 (all ties within groups) to +1 (all between), and is -0.765 here (permutations(1) skips the permutation test of nwmixing, which is not needed; Course B Week 4 takes it up). The chapter's listing also draws the network (nwplot ..., color(practice) symbol(practice)); the figure is on the next slides. Pitfall: nwdyadprob makes a directed network by default, even from a symmetric probability network; add undirected for an undirected relation. Source: Chapter 16, Section 16.2. Timing: 6 minutes.\n\nOn the slide before, in more detail:\nDesign against draw\nExpected arcs: 2,510 × .08 + 2,460 × .01 = 225.4. The draw has 221, density .044.\nDirected by default\nnwdyadprob draws a directed network even from symmetric probabilities. Add undirected for an undirected relation.\nSame code path, new rule. The only thing that changed from a Week 1 random graph is that the probability now depends on the practice of both lawyers.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Sorting and closure in the block draw",
+   "rows": [
+    [
+     "Block draw (seed 12345)",
+     "Value"
+    ],
+    [
+     "Arcs (expected 225.4)",
+     "221"
+    ],
+    [
+     "Density",
+     ".044"
+    ],
+    [
+     "E-I index by practice",
+     "-0.765"
+    ],
+    [
+     "Reciprocity",
+     ".028"
+    ],
+    [
+     "Transitivity",
+     ".057"
+    ]
+   ],
+   "colW": [
+    7.0,
+    4.9
+   ],
+   "size": 18,
+   "body": [
+    "The sorting by practice is built in.",
+    "Reciprocity and transitivity stay near the density, because each pair is drawn on its own."
+   ],
+   "notes": "Chapter 16, end of the block part of Section 16.2. The draw has an E-I index of -0.765, two clusters in the figure with few ties between them: the generator has produced the sorting it was built from. It is a made-up example at density .044 and sorts more strongly than the firm does (-0.368 at density .179), so the table does not compare the draw with the firm. Every ordered pair is drawn independently, so mutual ties and closed triads appear only as often as the probabilities make them. Reciprocity .028 and transitivity .057 (the book does not print them) lie near the .044 that the density gives, far below the firm's .274 and .329. Asking back and asking the colleagues of colleagues are not in the generator; Course B Weeks 5 and 6 put such terms into a model. Source: Chapter 16, Section 16.2. Timing: 6 minutes.\n\nOn the slide before, in more detail:\nThe sorting is built in; the closure is not. Reciprocity and transitivity are close to the density, .044, as for any graph drawn tie by tie.\nIt says\nGroup-based probabilities reproduce how ties sort by practice: an E-I index of -0.765 with two clusters.\nIt does not say\nThat asking back or asking colleagues of colleagues is explained. Each ordered pair is drawn on its own, so reciprocity and closure stay near chance.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "pic",
+   "title": "A stochastic block model",
+   "pic": "tools/slide_template/img/courseB_week02_networks_from_attributes/s10_1.png",
+   "ratio": 1.375,
+   "body": [
+    "Color and symbol show practice. The two practices form two clusters with few ties between.",
+    "The true groups are known. With .05 instead of .01 between, does nwcommunity still find them?"
+   ],
+   "code": null,
+   "alt": "Network drawn from group-based tie probabilities",
+   "notes": "A network whose tie probabilities depend only on the groups (the blocks) of the two nodes is a stochastic block model. It is the natural generator for testing community-detection methods (Chapter 9), because the true communities are known in advance: a natural test raises the between-practice probability from .01 to .05 and checks when nwcommunity still finds the practices. The figure is the book's Figure 16.1: at density .044 the two practices appear as two clusters with few ties between them. Source: Chapter 16, Section 16.2 and Figure 16.1 (fig17_blocks_lz.pdf, converted at 200 dpi). Timing: 4 minutes.\n\nOn the slide before, in more detail:\nBlocks are the groups\nThe probability of a tie depends only on the groups of the two nodes: here .08 within a practice, .01 between.\nA test bed for communities\nThe true communities are known. With .05 instead of .01 between practices, does nwcommunity still find the practices?\nFigure 16.1\nAt density .044 the two practices appear as two clusters with few ties between them.\nChapter 16, Figure 16.1: probabilities .08 within and .01 between practices; color and symbol show practice.",
+   "pkg": "nwsbm"
+  },
+  {
+   "type": "section",
+   "title": "Homophily as a log-odds ratio",
+   "sub": "Chapter 16, about 25 minutes",
+   "num": "2",
+   "notes": "Block 2 asks the question in reverse. Descriptively, homophily is a measure on an observed network. For a generator the question is: if a given amount of homophily is built in, what does the network look like and what does a measure report? nwhomophily wraps nwdyadprob; it takes a homophily coefficient, the log of how much more likely a tie within a group is than a tie between groups, and the density the network should have. About 25 minutes: the command and its two draws (5 minutes), the coefficient as a probability ratio (4), the picture (3), the sweep (7), the sweep as a picture (3), and the two caveats on the index (3).\n\n25 min · Chapter 16: nwhomophily, nwmixing, the E-I index",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "nwhomophily",
+   "code": [
+    ". set seed 12345",
+    ". quietly nwhomophily practice, density(.05) homophily(3) ///",
+    ">     name(plus3)",
+    ". set seed 12345",
+    ". quietly nwhomophily practice, density(.05) homophily(-3) ///",
+    ">     name(minus3)",
+    ". quietly nwmixing plus3, attribute(practice) permutations(1)",
+    ". display \"homophily(3):   E-I index = \" %6.3f r(EI_index)",
+    "homophily(3):   E-I index = -0.936",
+    ". quietly nwmixing minus3, attribute(practice) permutations(1)",
+    ". display \"homophily(-3):  E-I index = \" %6.3f r(EI_index)",
+    "homophily(-3):  E-I index =  0.936"
+   ],
+   "body": [
+    "nwhomophily takes a coefficient and a density.",
+    "The E-I index is -1 if all ties are inside a group and +1 if all are between groups."
+   ],
+   "notes": "Chapter 16, Section 16.3. nwhomophily builds the probabilities of the last section from two numbers and passes them to nwdyadprob. We ask for a sparse network, density .05, on the practice attribute: once with a strongly positive coefficient and once reversed. The seed is set before each draw so that both repeat. permutations(1) in nwmixing skips the permutation test: we only need the E-I index. The two E-I indices are -0.936 under homophily(3), nearly all ties within a practice, and +0.936 under homophily(-3), nearly all across. Read the E-I index as (external minus internal ties) over all ties: -1 means all ties internal, +1 all external. Both draws have 249 arcs, the density .05 asked for (the book prints the E-I indices). The nwplot calls of the listing are on the next slide's figure. Source: Chapter 16, Section 16.3. Timing: 5 minutes.\n\nOn the slide before, in more detail:\nTwo inputs\nA coefficient, the log of a probability ratio, and the density of the network.\nE-I index\n-1: all ties inside a group. +1: all ties between groups.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "What the coefficient means",
+   "rows": [
+    [
+     "Coefficient",
+     "Probability of a within-group tie multiplied by"
+    ],
+    [
+     "0",
+     "1 (no homophily)"
+    ],
+    [
+     "0.5",
+     "1.65"
+    ],
+    [
+     "1",
+     "2.72 (e)"
+    ],
+    [
+     "2",
+     "7.39"
+    ],
+    [
+     "3",
+     "20.09"
+    ],
+    [
+     "-3",
+     "0.05 (about 1/20)"
+    ]
+   ],
+   "colW": [
+    4.0,
+    7.9
+   ],
+   "size": 18,
+   "body": [
+    "The coefficient is the log of a probability ratio. homophily(3) means about 20 times as likely, not 3 times."
+   ],
+   "notes": "Chapter 16, Section 16.3 and the mistakes box. The coefficient of nwhomophily is the log of how much more likely a tie within a group is than a tie between groups: homophily(3) makes a within-group tie about e^3, 20 times as likely, not 3 times (the odds ratio is larger still, because the density is fixed). The table lists the factors used in the rest of the week; compute them live with display exp(3). A negative coefficient gives a factor below 1: ties within a group become less likely than between groups, which is heterophily. Let students predict e^3 and e^-3 before showing the table. Pitfall: the effect on the probability of a tie in percentage points depends on the density, so there is no single 'percentage points per unit'. Source: Chapter 16, Section 16.3 and the mistakes box (e^3 is about 20.1); the other factors are computed with display exp(h). Timing: 4 minutes.\n\nOn the slide before, in more detail:\nIt says\nhomophily(3) makes a within-group tie about e^3, 20 times as likely as a tie between groups.\nIt does not say\n3 times as likely. The coefficient is a logarithm: the factor is e^3. The odds ratio is larger still, because the density is fixed.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "pic",
+   "title": "Homophily in both directions",
+   "pic": "tools/slide_template/img/courseB_week02_networks_from_attributes/s14_1.png",
+   "ratio": 2.0,
+   "body": [
+    "homophily(3) gives an E-I index of -0.936, homophily(-3) gives +0.936.",
+    "Density is .05. One coefficient makes every group equally inward-looking."
+   ],
+   "code": null,
+   "alt": "Networks generated with homophily(3) and homophily(-3)",
+   "wide": true,
+   "notes": "Chapter 16, Figure 16.2: the two networks of the previous listing on the 71 lawyers at density .05, color shows practice. Left: homophily(3), two clumps with few ties between them. Right: homophily(-3), the practices interleaved, nearly all ties across. The generator delivered what was asked for. One caveat to state: one coefficient makes every group equally inward-looking; if a small group is more closed than a large one, nwhomophily cannot say so, and dyad-specific probabilities built as in block 1 can. Source: Chapter 16, Section 16.3, figure fig17_homophily_lz.pdf; E-I values from the listing. Timing: 3 minutes.\n\nOn the slide before, in more detail:\nChapter 16, Figure 16.2: homophily(3) (left) and homophily(-3) (right), density .05; color shows practice.\nOne coefficient, every group equally inward-looking. A small group that is more closed than a large one needs dyad-specific probabilities, as in block 1.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Twenty draws at each coefficient",
+   "code": [
+    ". frame create rec homophily ei",
+    ". set seed 12345",
+    ". foreach h in 0 .5 1 2 3 {",
+    ">     forvalues k = 1/20 {",
+    ">         quietly nwhomophily practice, density(.179) homophily(`h') name(tmp)",
+    ">         quietly nwmixing tmp, attribute(practice) permutations(1)",
+    ">         frame post rec (`h') (r(EI_index))",
+    ">         nwdrop tmp",
+    ">     }",
+    "> }",
+    ". frame rec: collapse (mean) mean=ei (min) min=ei (max) max=ei, by(homophily)"
+   ],
+   "body": [
+    "One draw shows only that the measure works in that draw.",
+    "Do the ranges at neighboring coefficients overlap?"
+   ],
+   "notes": "Chapter 16, Section 16.4. Because the networks are random, a single draw per coefficient would show only that the measure works in that draw; the question is how reliably the E-I index separates the levels. As in Week 1, a loop draws 20 networks at each of five coefficients, at the density of the advice network, .179, so that the draws can be compared with the observed network, and posts the E-I index of each draw to a frame (frame post); collapse then gives the mean and the range of the 20 draws at each level. The slide shows the loop and the collapse; the output is the table of the next slide. The single homophily(1) draw of the lab (-0.519, seed 12345) lies inside the range of the sweep (-0.555 to -0.413): that is the point of the repetition. Source: Chapter 16, Section 16.4. Timing: 7 minutes.\n\nOn the slide before, in more detail:\nWhat the loop does\n20 draws at each coefficient, density .179; the E-I index of each goes to a frame.\nWhy 20\nOne draw shows only that the measure works in that draw.\nThe question is reliability. Do the ranges at neighboring coefficients overlap? The next slide shows them.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "pic",
+   "title": "E-I index over twenty draws",
+   "pic": "tools/slide_template/img/courseB_week02_networks_from_attributes/s16_chart.png",
+   "ratio": 2.4380952380952383,
+   "body": [
+    "Bars show the range of 20 draws, points the mean.",
+    "The ranges at neighboring levels do not overlap.",
+    "The dashed line is the observed advice network, -0.368."
+   ],
+   "code": null,
+   "alt": "Range and mean of the E-I index at five homophily coefficients",
+   "wide": true,
+   "notes": "Draw the picture from the sweep output: each bar is the range of the 20 E-I indices, the dot is the mean. The ranges of neighboring levels do not overlap, so the index separates the levels reliably, not only on average. The dashed line is the observed advice network by practice, -0.368, between the averages for homophily(0.5) (-0.260) and homophily(1) (-0.468) and outside the ranges of the draws at both levels. That is a statement about the index only: like the block model, these draws have none of the advice network's reciprocity and clustering. Source: the five rows of the Section 16.4 listing and the observed value in the text after it. Timing: 3 minutes.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "The index is bounded",
+   "rows": [
+    [
+     "Step of the coefficient",
+     "Fall of the mean E-I index"
+    ],
+    [
+     "0 to 1",
+     ".46"
+    ],
+    [
+     "1 to 2",
+     ".29"
+    ],
+    [
+     "2 to 3",
+     ".15"
+    ]
+   ],
+   "colW": [
+    6.0,
+    5.9
+   ],
+   "size": 18,
+   "body": [
+    "The same step in the coefficient moves the index less and less.",
+    "With groups of 30 and 41 the chance value is -0.01, and the mean at homophily(0) is -0.012."
+   ],
+   "notes": "Two caveats, both from Section 16.4. First, the relationship is not linear: per unit of the coefficient the mean index falls by .46 between 0 and 1, by .29 between 1 and 2 and by only .15 between 2 and 3, because the index is bounded at -1. Second, the index is not 0 without homophily: with 30 corporate and 41 litigation lawyers, random mixing gives an expected E-I index of 1 - 2 × [(30·29 + 41·40)/(71·70)] = -0.01, and the mean at homophily(0) is -0.012. The E-I index needs a reference point that accounts for group sizes, which the permutation test of nwmixing provides (Chapter 19, Week 4). Say what the table does not say: a step of 1 in the coefficient is not a fixed step in the index. Source: Chapter 16, Section 16.4. Timing: 3 minutes.\n\nOn the slide before, in more detail:\nBounded at -1. The same step in the coefficient moves the index less and less.\nChance value from group sizes\nE-I at no homophily = 1 - 2 × (share of ordered pairs within a group). Practice (30, 41): -0.01. The mean at homophily(0) is -0.012.\nIt says\nThe index ranks the draws in the order of the homophily built in.\nIt does not say\nThat homophily(0) means an index of 0, or that a step of 1 is a fixed step in the index.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Preference or opportunity",
+   "sub": "Chapter 16, about 15 minutes",
+   "num": "3",
+   "notes": "Block 3 is the interpretive heart of the week and is mostly discussion. A sorted network does not tell us whether people prefer similar partners or whether the settings bring similar people together. The generator is useful because its probabilities are set by hand: a researcher can switch a preference on or off, or change group sizes, and see which of the two moves the measure. About 15 minutes: mild preferences and strong sorting (4 minutes), group sizes as chance level (6), the office figure (5).\n\n15 min · Chapter 16: sorting without sorters, the size of the groups",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "Mild preferences and strong sorting",
+   "body": [
+    "At homophily(1) a within-practice tie is about 2.7 times as likely as a tie between practices.",
+    "The mean E-I index moves from -0.012 to -0.468.",
+    "A strongly sorted network does not require strongly sorting individuals.",
+    "This is not Schelling's mechanism. The ties are drawn once and nothing feeds back."
+   ],
+   "notes": "Chapter 16, Section 16.4, after the sweep. Schelling (1971) showed that groups can end up strongly segregated even when everyone merely prefers a small share of similar neighbors. The generator shows a related logic in ties, but not Schelling's mechanism: his model is dynamic, with actors relocating according to the composition of their neighborhood, while here ties are drawn once and independently, with a higher probability within a group, and nothing feeds back. In the sweep, homophily(1) makes a within-group tie about e, 2.7 times as likely as a between-group tie, and moves the mean E-I index from -0.012 to -0.468: no node in the model is a strong sorter. A strongly sorted pattern does not require strongly sorting individuals, and a measured pattern (the E-I index, or the assortativity coefficient) cannot by itself tell us whether preference or opportunity produced it. Source: Chapter 16, Section 16.4 (the sweep and the Schelling box). Timing: 4 minutes.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Group sizes and chance",
+   "rows": [
+    [
+     "Attribute",
+     "Group sizes",
+     "Ordered pairs within",
+     "E-I by chance",
+     "E-I observed"
+    ],
+    [
+     "Practice",
+     "30, 41",
+     "2,510 of 4,970 (.505)",
+     "-0.01",
+     "-0.368"
+    ],
+    [
+     "Office",
+     "48, 19, 4",
+     "2,610 of 4,970 (.525)",
+     "-0.05",
+     "-0.511"
+    ]
+   ],
+   "colW": [
+    2.2,
+    2.0,
+    3.5,
+    2.1,
+    2.1
+   ],
+   "size": 16,
+   "body": [
+    "Compare the observed index with the chance value that the group sizes give. The chance value is 1 - 2 × share."
+   ],
+   "notes": "Chapter 16, Section 16.4, the paragraph on opportunity. Opportunity is the rival source of the same number, and among the lawyers it enters through the very unequal sizes of the offices: 48 in Boston, 19 in Hartford, 4 in Providence. With these sizes random mixing already puts about 52% of the ordered pairs within an office (48·47 + 19·18 + 4·3 = 2,610 of 4,970), so by the arithmetic used for the practices, 1 - 2 × share, the expected E-I index at no homophily is -0.05 (the sweep for office in Ex. 3 gives a mean of -0.056). For the practices (30 and 41 lawyers) the chance value is -0.01 and the mean at homophily(0) is -0.012. The observed advice network has -0.511 by office and -0.368 by practice. Both are far from the chance values. Source: Chapter 16, Section 16.4; the office sweep is a run for this deck. Timing: 6 minutes.\n\nOn the slide before, in more detail:\nAbout 52% of all ordered pairs lie within an office, so random mixing already sorts. Chance value of the E-I index: 1 - 2 × share.\nA reference point, not zero\nCompare the observed index with the chance value that the group sizes give, not with zero. Both attributes are far from their chance value; the next slide asks which figure is more open to a second reading.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "Office as evidence of preference",
+   "body": [
+    "Advice sorts by office (-0.511) and by practice (-0.368), both far from their chance values.",
+    "This does not show that lawyers prefer colleagues in their own office. They share a building and a corridor and meet more often.",
+    "Hand-set probabilities let you switch a preference on or off, or change the group sizes.",
+    "Exercises 5 and 6 ask how to separate preference from opportunity."
+   ],
+   "notes": "Chapter 16, Section 16.4, the same paragraph. Lawyers who share an office also share a building and a corridor, so they meet more. In school friendship networks the sorting by race depends on the racial composition of the school and not only on the preferences of students (Moody 2001), and the opportunity to meet is itself shaped by the settings in which ties form (Feld 1981). Currarini et al. (2009) give a model in which choice and opportunity combine; Kossinets and Watts (2009) study where homophily comes from in an evolving network. Ask the room, before moving on: what would change your mind? That question is Ex. 5 in the lab, and Ex. 6 (open) asks for a design: which parameters to vary, which to hold fixed, which measure to report. Source: Chapter 16, Section 16.4 and Exercises 5 and 6. Timing: 5 minutes.\n\nOn the slide before, in more detail:\nIt says\nAdvice sorts by office (E-I -0.511) and by practice (-0.368), both far from their chance values (-0.05 and -0.01).\nIt does not say\nThat lawyers prefer colleagues in their own office. Lawyers of one office share a building and a corridor and meet more often, with or without a preference.\nHand-set probabilities\nSwitch a preference on or off, or change the group sizes, and see which of the two moves the measure.\nEx. 5 and 6\nEx. 5: name a pattern that favors preference over opportunity. Ex. 6: design the experiment that separates them.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "An estimated generator",
+   "sub": "A logit on the edge list, Chapter 16, about 25 minutes",
+   "num": "4",
+   "notes": "Block 4 states the firm's attribute-only theory in full: the chance of an advice tie depends on everything we know about the two lawyers, and on nothing else. The weights are estimated from the observed network with a logistic regression on the edge list; the predicted probabilities become a network again and nwdyadprob draws new networks from it. The test of the generator is what it was not fitted to: reciprocity and transitivity. About 25 minutes: the five attribute networks (4 minutes), the logit (5), the odds ratios (5), the pipeline (4), the draws (4), what is left (3).\n\n25 min · Chapter 16: nwexpand with mode(), nwtoedge, logit, predict, nwfromedge",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Five attribute networks",
+   "rows": [
+    [
+     "Network",
+     "Command",
+     "Value for the pair (asker, asked)"
+    ],
+    [
+     "samepractice",
+     "nwexpand practice",
+     "1 if they share the practice"
+    ],
+    [
+     "sameoffice",
+     "nwexpand office",
+     "1 if they share the office"
+    ],
+    [
+     "frompartner",
+     "nwexpand partner, mode(sender)",
+     "status of the lawyer who asks"
+    ],
+    [
+     "topartner",
+     "nwexpand partner, mode(receiver)",
+     "status of the lawyer who is asked"
+    ],
+    [
+     "senioritygap",
+     "nwexpand seniority, mode(absdist)",
+     "absolute difference in rank (1 to 71)"
+    ]
+   ],
+   "colW": [
+    2.6,
+    4.1,
+    5.2
+   ],
+   "size": 18,
+   "body": [
+    "Office and practice overlap, so their effects are estimated together."
+   ],
+   "notes": "Chapter 16, Section 16.5. Office and practice overlap, and each can carry some of the sorting that the other seems to show: that is why one attribute at a time is not enough. The theory says that the chance of an advice tie depends on whether the two share an office and a practice, on whether the lawyer who asks and the lawyer who is asked are partners, and on how far apart they are in seniority. Partner status enters twice, once for each side of the tie, because advice is directed and status may work differently for the one who asks and the one who is asked. nwexpand makes these networks too: mode(sender) gives every pair the value of the lawyer who asks, mode(receiver) that of the lawyer who is asked, mode(absdist) the absolute difference in seniority rank (1 to 71). samepractice is the network made in block 1. Source: Chapter 16, Section 16.5. Timing: 4 minutes.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "A logit on 4,970 ordered pairs",
+   "code": [
+    ". nwexpand office, name(sameoffice)",
+    ". nwexpand partner, mode(sender) name(frompartner)",
+    ". nwexpand partner, mode(receiver) name(topartner)",
+    ". nwexpand seniority, mode(absdist) name(senioritygap)",
+    ". preserve",
+    ". nwtoedge lazega_adv samepractice sameoffice frompartner ///",
+    ">     topartner senioritygap",
+    ". drop if _ego == _alter",
+    ". logit lazega_adv samepractice sameoffice frompartner ///",
+    ">     topartner senioritygap, nolog",
+    "                       Number of obs =  4,970",
+    "                       LR chi2(5)    = 725.98",
+    "                       Log likelihood = -1975.8876",
+    "  lazega_adv | Coefficient  Std. err.      z    P>|z|",
+    "samepractice |   1.061619   .0847898    12.52   0.000",
+    "  sameoffice |   1.473366   .0901376    16.35   0.000",
+    " frompartner |   1.061607   .0848395    12.51   0.000",
+    "   topartner |   .6700245   .0834287     8.03   0.000",
+    "senioritygap |  -.0192894   .0026131    -7.38   0.000",
+    "       _cons |  -3.595981   .1414789   -25.42   0.000"
+   ],
+   "body": [
+    "One row per ordered pair, self pairs dropped.",
+    "The pairs share nodes, so only the point estimates are used (Week 4)."
+   ],
+   "notes": "Chapter 16, Section 16.5, first listing. In the edge list of all ordered pairs, a logistic regression of the advice tie on the five attribute networks gives each pair a predicted probability. The four nwexpand calls of the previous slide come first, preserve is run before nwtoedge (the edge list replaces the data in memory) and restore after nwfromedge. The output shown is the coefficient block of the listing; the standard errors treat the 4,970 pairs as independent, which they are not, so they are not interpreted. Only the point estimates are used, as the tie probabilities of a generator. Source: Chapter 16, Section 16.5 (the interval columns of the listing are not shown). Timing: 5 minutes.\n\nOn the slide before, in more detail:\n4,970 pairs\n71 × 70 ordered pairs, the self pairs dropped. One row per pair.\nPoint estimates only\nThe pairs share nodes, so the standard errors are not valid (Week 4).",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Odds ratios",
+   "rows": [
+    [
+     "Attribute",
+     "Coefficient",
+     "Odds ratio"
+    ],
+    [
+     "Same office",
+     "1.473",
+     "4.4"
+    ],
+    [
+     "Same practice",
+     "1.062",
+     "2.9"
+    ],
+    [
+     "The lawyer who asks is a partner",
+     "1.062",
+     "2.9"
+    ],
+    [
+     "The lawyer who is asked is a partner",
+     "0.670",
+     "2.0"
+    ],
+    [
+     "Seniority gap, per rank",
+     "-0.019",
+     "0.98"
+    ],
+    [
+     "Seniority gap, 20 ranks",
+     "-0.386",
+     "0.68"
+    ]
+   ],
+   "colW": [
+    5.9,
+    3.0,
+    3.0
+   ],
+   "size": 18,
+   "body": [
+    "Each attribute changes the odds of an advice tie with the others held fixed.",
+    "The pairs are not independent, so the table says nothing about uncertainty."
+   ],
+   "notes": "Chapter 16, Section 16.5 text. All five attributes matter, and in the expected direction. Sharing an office multiplies the odds of an advice tie by e^1.473, about 4.4, and sharing a practice by e^1.062, about 2.9, the other attributes held fixed. Partners ask for advice more often than associates (2.9 times the odds) and are asked more often (e^0.670, about 2.0), and every step of difference in seniority rank lowers the odds by about 2 percent, so a gap of 20 ranks lowers them by a third (e^-0.386 = 0.68). The odds ratios are computed from the printed coefficients with display exp(); the chapter prints 4.4, 2.9, 2.9, 2.0 and 0.68. Link back to block 2: a logit coefficient is a log odds ratio, whereas the coefficient of nwhomophily is the log of a probability ratio; in sparse networks the two are close. Source: Chapter 16, Section 16.5. Timing: 5 minutes.\n\nOn the slide before, in more detail:\nIt says\nEach attribute raises or lowers the odds of an advice tie, with the others held fixed.\nIt does not say\nHow certain the numbers are: the 4,970 pairs are not independent. Only the point estimates are used.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "From the logit back to a network",
+   "code": [
+    ". predict p",
+    "(option pr assumed; Pr(lazega_adv))",
+    ". nwfromedge _ego _alter p, name(attrprob)",
+    ". restore",
+    ". quietly nwdyadprob attrprob, name(attrdraw)"
+   ],
+   "body": [
+    "predict gives a probability for each pair and nwfromedge turns it into a network.",
+    "nwdyadprob draws from it.",
+    "The test is reciprocity and transitivity, which the model was not fitted to."
+   ],
+   "notes": "The whole pipeline in one picture, then the three remaining commands. predict p adds the predicted probability of every ordered pair; nwfromedge turns the edge list with the variable p back into a probability network named attrprob; nwdyadprob then draws new networks from it, exactly as from the block probabilities. Since the probabilities were estimated from the observed network, the generated networks reproduce on average the totals that the coefficients were fitted to: the number of advice ties within an office and within a practice, and the numbers sent and received by partners. The question is what else they reproduce. Source: Chapter 16, Section 16.5 (predict and nwfromedge in the listing, nwdyadprob in the loop). Timing: 4 minutes.\n\nOn the slide before, in more detail:\nnwexpand\nfive attribute networks\nnwtoedge\none row per ordered pair\nlogit\na weight for each attribute\npredict p\na probability per pair\nnwfromedge\nnetwork attrprob\nFitted to totals\nOn average the draws reproduce what the coefficients were fitted to: ties within an office and a practice, ties sent and received by partners.\nThe test is what the model was not fitted to. Reciprocity and transitivity.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Twenty draws from the estimated generator",
+   "rows": [
+    [
+     "Measure",
+     "Observed",
+     "Mean of 20 draws",
+     "Range of the draws"
+    ],
+    [
+     "E-I by office (fitted)",
+     "-0.511",
+     "-0.515",
+     "-0.545 to -0.481"
+    ],
+    [
+     "E-I by practice (fitted)",
+     "-0.368",
+     "-0.368",
+     "-0.418 to -0.341"
+    ],
+    [
+     "Reciprocity",
+     ".274",
+     ".177",
+     ".156 to .197"
+    ],
+    [
+     "Transitivity",
+     ".329",
+     ".259",
+     ".243 to .275"
+    ]
+   ],
+   "colW": [
+    4.1,
+    2.2,
+    2.6,
+    3.0
+   ],
+   "size": 18,
+   "body": [
+    "A random graph gives about .10 reciprocity and .18 transitivity. The attributes raise both.",
+    "No draw comes close to the observed values."
+   ],
+   "notes": "Chapter 16, Section 16.5, last listing: 20 draws from attrprob with set seed 12345, and in each the reciprocity and transitivity (not fitted) and the two E-I indices (fitted). The E-I indices of the draws average -0.515 by office and -0.368 by practice, against -0.511 and -0.368 observed: the sorting is reproduced, as it must be. A random graph of the same density has a reciprocity of about 0.10 and a transitivity of about 0.18 (Chapter 15). The attributes raise both, to an average of .177 and .259, because lawyers who share an office and a practice are likely to ask each other and to ask the same colleagues. Yet no draw comes close to the observed reciprocity of .274 or transitivity of .329; the largest values among the 20 draws are .197 and .275. Source: Chapter 16, Section 16.5 (the listing and Table 16.1). Timing: 4 minutes.\n\nOn the slide before, in more detail:\nRandom graph\nAbout .10 reciprocity and .18 transitivity at the firm's density (Week 1).\nPlus attributes\nReciprocity .177 and transitivity .259: the attributes raise both.\nObserved\nReciprocity .274 and transitivity .329: no draw comes close.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "What the attributes explain",
+   "body": [
+    "Part of the firm's closure comes from the attributes: lawyers of one office and practice ask each other and the same colleagues.",
+    "The rest is more than these attributes produce. It may be dependence between ties, unrecorded attributes or unmodeled opportunities.",
+    "Week 3 tests such comparisons. Weeks 5 and 6 add reciprocity and closure to the model."
+   ],
+   "notes": "Chapter 16, end of Section 16.5. Part of the firm's closure is the attributes, of exactly the kind the opening of the chapter described: two of my colleagues may know each other simply because they work in the same office. The rest, more returned requests and more closed triads than everything we know about the lawyers can produce, points to dependence between ties, which a generator that draws each pair on its own cannot make; it could also come from attributes we did not record or from opportunities we did not model, so the simulation shows that these attributes are not enough, not yet what else is at work. Week 3 turns comparisons of this kind into tests (conditional uniform graphs); Weeks 5 and 6 put reciprocity and closure into the model next to the attributes. A logit of this kind is the simplest such model, one with attribute terms only. Source: Chapter 16, Section 16.5 and the learnt box. Timing: 3 minutes.\n\nOn the slide before, in more detail:\nIt says\nPart of the firm's closure is the attributes: lawyers of one office and practice ask each other and the same colleagues. The rest is more than these attributes produce.\nIt does not say\nThat the rest is dependence between ties. It could also be attributes we did not record or opportunities we did not model.\nA model with attributes only\nThe logit is the simplest model of this kind: attribute terms, every tie independent.\nWhat comes next\nWeek 3 tests such comparisons. Weeks 5 and 6 add reciprocity and closure to the model.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "Summary of the lecture",
+   "body": [
+    "The structure built into a generated network is known, so it can check whether a measure recovers it.",
+    "Group sizes and opportunity can produce the same sorting as preference.",
+    "The homophily coefficient acts on tie probabilities by multiplication, so the E-I index does not move linearly.",
+    "An estimated generator is judged by reciprocity and closure, which it was not fitted to."
+   ],
+   "notes": "Close the lecture with the four points of the chapter's objectives. Ask a student to restate the reading of the coefficient before the break: the log of a probability ratio, so homophily(3) is a factor of 20, not 3 (Chapter 16 mistakes box: reading a homophily coefficient as a probability). The other mistakes of the box: getting the direction wrong (nwdyadprob is directed by default), passing values that are not probabilities (values outside 0 to 1 are treated as log-odds and transformed, without a warning), and judging an estimated generator by what it was fitted to. Source: Chapter 16, objectives and What can go wrong. Timing: 3 minutes.\n\nOn the slide before, in more detail:\nKnown structure\nBecause the structure built into a generated network is known, it is the right tool for checking whether a measure recovers it.\nPreference or opportunity\nGroup sizes and opportunity can produce the same sorting as preference; hand-set probabilities separate them.\nA ratio, not a step\nThe homophily coefficient works multiplicatively on the tie probabilities, so its effect on a bounded index such as the E-I index is not linear.\nWhat it fails to reproduce\nAn estimated generator is judged by reciprocity and closure, which it was not fitted to.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Break",
+   "sub": "10 minutes",
+   "notes": "Ten minutes. Students who want to start early: run nwwebuse lazega, nwclear and nwexpand practice, name(samepractice), which the lab starts with. The lab has two blocks of about 45 minutes. Make sure that every student has the packages released with the book (nwcommands 3.39.0) and the data set lazega; nwwebuse reads the local copy.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Lab: a block model and homophily draws",
+   "sub": "Chapter 16, Sections 16.2 to 16.4, about 45 minutes",
+   "num": "5",
+   "notes": "Lab part 1. Students run the block model and the homophily draws with checkpoint numbers, then answer two exercises: Ex. 1 (the expected number of arcs of the block model) and Ex. 2 (the E-I index to expect if advice ignored status). About 15 minutes of run-along, 20 minutes on the exercises, 10 minutes of debrief. Remind students that the do-file of the book contains every printed command in order; they can copy lines from it.\n\n45 min · Chapter 16, Sections 16.2 to 16.4 · Ex. 1 and 2",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Run along: the block model",
+   "code": [
+    ". nwwebuse lazega, nwclear",
+    ". nwexpand practice, name(samepractice)",
+    ". nwgen blockprob = .01 + .07 * samepractice",
+    ". set seed 12345",
+    ". nwdyadprob blockprob, name(blocks)",
+    ". nwsummarize blocks, detail",
+    ". quietly nwmixing blocks, attribute(practice) permutations(1)",
+    ". display \"E-I index by practice, block draw:  \" %6.3f r(EI_index)"
+   ],
+   "body": [
+    "If your numbers differ, set the seed right before nwdyadprob.",
+    "Check that the second coefficient is .07."
+   ],
+   "notes": "Students type the commands (or copy them from the do-file of the book). The probabilities .01 and .08 are typed in as .01 + .07 × samepractice. With set seed 12345 right before nwdyadprob the draw must have 221 arcs, density .044 and an E-I index by practice of -0.765, as in the book's listing; the reciprocity (.028) and the transitivity (.057) are from a run for this deck. If a student gets different numbers, the usual causes: a different seed position (the seed must be set immediately before nwdyadprob) or a different probability (.07 versus .08 as the second coefficient). Timing: 8 minutes.\n\nOn the slide before, in more detail:\nIf the numbers differ: set the seed immediately before nwdyadprob, and check that the second coefficient is .07, not .08.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Checkpoints for the block model",
+   "rows": [
+    [
+     "Checkpoint",
+     "Your output"
+    ],
+    [
+     "Arcs",
+     "221"
+    ],
+    [
+     "Density",
+     ".044"
+    ],
+    [
+     "Reciprocity, transitivity",
+     ".028, .057"
+    ],
+    [
+     "E-I index",
+     "-0.765"
+    ]
+   ],
+   "colW": [
+    7.0,
+    4.9
+   ],
+   "size": 18,
+   "notes": "Students type the commands (or copy them from the do-file of the book). The probabilities .01 and .08 are typed in as .01 + .07 × samepractice. With set seed 12345 right before nwdyadprob the draw must have 221 arcs, density .044 and an E-I index by practice of -0.765, as in the book's listing; the reciprocity (.028) and the transitivity (.057) are from a run for this deck. If a student gets different numbers, the usual causes: a different seed position (the seed must be set immediately before nwdyadprob) or a different probability (.07 versus .08 as the second coefficient). Timing: 8 minutes.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Run along: one homophily draw",
+   "code": [
+    ". set seed 12345",
+    ". quietly nwhomophily practice, density(.179) homophily(1) name(plus1)",
+    ". quietly nwmixing plus1, attribute(practice) permutations(1)",
+    ". display \"homophily(1):   E-I index = \" %6.3f r(EI_index)",
+    "homophily(1):   E-I index = -0.519"
+   ],
+   "body": [
+    "nwsummarize plus1 shows 890 arcs and density .179.",
+    "One draw lies inside the range of the sweep, not at its mean."
+   ],
+   "notes": "Students repeat the lecture's homophily listing with a different coefficient, homophily(1), and compare the E-I index of a single draw with the sweep of the lecture. With set seed 12345 the single draw has 890 arcs (density .179, the density asked for) and an E-I index of -0.519. It lies inside the range of the 20-draw sweep at homophily(1) (-0.555 to -0.413) but not at the mean (-0.468): one draw is one draw. Ask students to run homophily(3) and homophily(-3) at density(.05), as in the book's listing of Section 16.3 (-0.936 and +0.936), as well. Source: sweep from Section 16.4. Timing: 7 minutes.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "One draw and the sweep",
+   "rows": [
+    [
+     "homophily(1)",
+     "E-I index"
+    ],
+    [
+     "One draw (seed 12345)",
+     "-0.519"
+    ],
+    [
+     "Mean of 20 draws",
+     "-0.468"
+    ],
+    [
+     "Range of 20 draws",
+     "-0.555 to -0.413"
+    ]
+   ],
+   "colW": [
+    7.0,
+    4.9
+   ],
+   "size": 18,
+   "notes": "Students repeat the lecture's homophily listing with a different coefficient, homophily(1), and compare the E-I index of a single draw with the sweep of the lecture. With set seed 12345 the single draw has 890 arcs (density .179, the density asked for) and an E-I index of -0.519. It lies inside the range of the 20-draw sweep at homophily(1) (-0.555 to -0.413) but not at the mean (-0.468): one draw is one draw. Ask students to run homophily(3) and homophily(-3) at density(.05), as in the book's listing of Section 16.3 (-0.936 and +0.936), as well. Source: sweep from Section 16.4. Timing: 7 minutes.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "activity",
+   "title": "In class: like with like in Stata",
+   "question": "Delete one friendship and run the do-file again.",
+   "body": [
+    "Delete the row 5,9,Eva,Ines from like-with-like_edges.csv, then run do like-with-like.do.",
+    "First predict whether the E-I index for course goes up or down, and whether its p-value changes much."
+   ],
+   "qr": "tools/slide_template/img/courseB_week02_networks_from_attributes/s34_1.png",
+   "url": "nwcommands.org/play/like-with-like/",
+   "notes": "In class activity, 5 to 10 minutes, with Stata. Students download the data files and the do-file like-with-like.do from the Stata step at nwcommands.org/play/like-with-like/ (the QR code leads there), put them in one folder and run the do-file. Run it yourself before class and keep the log: the numbers they should see are in that log, and the page shows the same output.\n\nFacilitation: ask for the written prediction first; then the edit of the data file; then the rerun. Stronger students can try the variation named in the do-file; others only read the output of the unchanged file.\n\nExpected observation (from the exercise page): Homophily and the E-I index, and why you need a baseline.\nThe prediction task is the one printed in the do-file: delete the friendship Eva-Ines (the row 5,9,Eva,Ines) from like-with-like_edges.csv. Does the E-I index for course go up or down? Does its p-value change much? Then run this file again. Add the option eiplot to nwmixing to see the shuffled values as a curve.\n\nOn the slide before, in more detail:\nIn pairs · 5 to 10 minutes · with Stata\nTask. Predict first and write it down. Delete the friendship Eva-Ines (the row 5,9,Eva,Ines) from like-with-like_edges.csv. Does the E-I index for course go up or down? Does its p-value change much? Then run this file again. Add the option eiplot to nwmixing to see the shuffled values as a curve.\nLook at. Homophily and the E-I index, and why you need a baseline.\nDiscuss with your neighbour. Was your prediction right? Which line of the output shows it?\nDo-file: like-with-like.do\non the exercise page, in the Stata step",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 16, no. 1",
+   "task": "In the block model of Section 16.2, 2,510 ordered pairs of lawyers lie within a practice, each tied with probability 0.08, and 2,460 lie between practices, each tied with probability 0.01. Compute by hand the expected number of ties (arcs) in a network drawn from this model, and compare it with the 221 arcs of the printed draw.",
+   "hint": "Multiply each number of ordered pairs by its probability and add the two products. (The 2,510 within-practice pairs are 30·29 + 41·40: every lawyer paired with every other lawyer of the same practice, in both directions.)",
+   "notes": "Two exercises in pairs, 20 minutes. Ex. 1 is a few minutes of arithmetic (display 2510*.08 + 2460*.01); the real work is to see that the ordered pairs, not the lawyers, are the units, and that a draw varies around its expected number. Ex. 2 is arithmetic first and interpretation second; it can be done with display. Walk around and ask students to say what the E-I index of a network that ignored status would be before they compute it. Exercise wording checked against Chapter 16, exercises 1 and 2 (basic). Timing: 20 minutes.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 16, no. 2",
+   "task": "The 71 lawyers are 36 partners and 35 associates. Compute the share of ordered pairs with the same status, and the E-I index by status you would expect if advice ignored status. Compare it with the chance values for practice (-0.01) and office (-0.05). Why are status and practice both close to zero, and office somewhat lower?",
+   "hint": "Same-status ordered pairs: 36·35 + 35·34, out of 71·70 = 4,970. Expected E-I = 1 - 2 × (that share). For the office, use the group sizes 48, 19 and 4, and ask how one large group changes the share of pairs within a group.",
+   "notes": "Two exercises in pairs, 20 minutes. Ex. 1 is a few minutes of arithmetic (display 2510*.08 + 2460*.01); the real work is to see that the ordered pairs, not the lawyers, are the units, and that a draw varies around its expected number. Ex. 2 is arithmetic first and interpretation second; it can be done with display. Walk around and ask students to say what the E-I index of a network that ignored status would be before they compute it. Exercise wording checked against Chapter 16, exercises 1 and 2 (basic). Timing: 20 minutes.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Answers to Chapter 16, no. 1",
+   "rows": [
+    [
+     "Ordered pairs",
+     "Pairs × probability",
+     "Arcs"
+    ],
+    [
+     "Within a practice",
+     "2,510 × .08",
+     "200.8"
+    ],
+    [
+     "Between practices",
+     "2,460 × .01",
+     "24.6"
+    ],
+    [
+     "Expected",
+     "",
+     "225.4"
+    ],
+    [
+     "Printed draw",
+     "",
+     "221"
+    ]
+   ],
+   "colW": [
+    5.9,
+    3.0,
+    3.0
+   ],
+   "size": 18,
+   "body": [
+    "The design fixes the probabilities, not the number of ties."
+   ],
+   "notes": "Answers, computed with display. Ex. 1: 2,510 × .08 = 200.8 and 2,460 × .01 = 24.6, so 225.4 arcs are expected (the book says about 225); the printed draw has 221. The design fixes the probabilities, not the number of ties, so a draw varies around its expectation. Ex. 2: 36·35 + 35·34 = 2,450 same-status ordered pairs of 4,970, a share of .493, so the expected E-I index is 1 - 2 × .493 = +0.014. Practice gives -0.010 (share .505) and office -0.050 (share .525: 48·47 + 19·18 + 4·3 = 2,610 pairs). Point to make: with two groups of similar size the share is near one half and the chance value near 0; the one big office (48 of 71) pushes the share within offices above one half, but the difference to zero is still small in absolute terms (-0.05); what matters is that the observed values (-0.511 by office, -0.368 by practice, -0.152 by status, Chapter 6) are far from their chance values. The observed -0.152 by status is from nwmixing lazega_adv, attribute(status); the chance values and shares are arithmetic from the group sizes. Source: Chapter 16, Section 16.4 and the Chapter 6 listing. Timing: 8 minutes.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Answers to Chapter 16, no. 2",
+   "rows": [
+    [
+     "Attribute (group sizes)",
+     "Share within",
+     "E-I by chance",
+     "Observed"
+    ],
+    [
+     "Status (36, 35)",
+     ".493",
+     "+0.014",
+     "-0.152"
+    ],
+    [
+     "Practice (30, 41)",
+     ".505",
+     "-0.010",
+     "-0.368"
+    ],
+    [
+     "Office (48, 19, 4)",
+     ".525",
+     "-0.050",
+     "-0.511"
+    ]
+   ],
+   "colW": [
+    4.4,
+    2.5,
+    2.5,
+    2.5
+   ],
+   "size": 18,
+   "body": [
+    "Two groups of similar size give a share near one half and an index near zero.",
+    "One large group raises the share."
+   ],
+   "notes": "Answers, computed with display. Ex. 1: 2,510 × .08 = 200.8 and 2,460 × .01 = 24.6, so 225.4 arcs are expected (the book says about 225); the printed draw has 221. The design fixes the probabilities, not the number of ties, so a draw varies around its expectation. Ex. 2: 36·35 + 35·34 = 2,450 same-status ordered pairs of 4,970, a share of .493, so the expected E-I index is 1 - 2 × .493 = +0.014. Practice gives -0.010 (share .505) and office -0.050 (share .525: 48·47 + 19·18 + 4·3 = 2,610 pairs). Point to make: with two groups of similar size the share is near one half and the chance value near 0; the one big office (48 of 71) pushes the share within offices above one half, but the difference to zero is still small in absolute terms (-0.05); what matters is that the observed values (-0.511 by office, -0.368 by practice, -0.152 by status, Chapter 6) are far from their chance values. The observed -0.152 by status is from nwmixing lazega_adv, attribute(status); the chance values and shares are arithmetic from the group sizes. Source: Chapter 16, Section 16.4 and the Chapter 6 listing. Timing: 8 minutes.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Lab: sweep, generator and opportunity",
+   "sub": "Chapter 16, Sections 16.4 and 16.5, about 45 minutes",
+   "num": "6",
+   "notes": "Lab part 2. Students run the chapter's sweep loop for practice, then the estimated generator, and finally do Ex. 3 (the sweep for office) and Ex. 5 (preference or opportunity). The 20-draw loops take only a few seconds each on a laptop. About 20 minutes of run-along, 15 on the exercises, 10 of debrief. Ex. 6 (the open exercise) is discussed in the first ten minutes of the next meeting if time is short.\n\n45 min · Chapter 16, Sections 16.4 and 16.5 · Ex. 3 and 5",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Run along: the sweep",
+   "code": [
+    ". frame create rec homophily ei",
+    ". set seed 12345",
+    ". foreach h in 0 .5 1 2 3 {",
+    "...   (the loop of Section 16.4)"
+   ],
+   "body": [
+    "Copy the whole loop of Section 16.4 from the do-file of the book.",
+    "Set the seed right before it and collapse the frame at the end."
+   ],
+   "notes": "Students run the loop of Chapter 16, Section 16.4 (copy it from the do-file of the book, do not retype) with the frame lines before and after it. With set seed 12345 immediately before the foreach loop, the five rows must match the checkpoints exactly; otherwise the seed was set at a different point. The loop takes a few seconds. Then they compare the mean in each row with the observed -0.368 by practice (it lies between homophily(.5) and homophily(1)) and look at the max of one level against the min of the next. This sets up Ex. 3. Source: Chapter 16, Section 16.4 listing. Timing: 7 minutes.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Checkpoints for the sweep by practice",
+   "rows": [
+    [
+     "Coefficient",
+     "Mean",
+     "Min",
+     "Max"
+    ],
+    [
+     "homophily(0)",
+     "-0.012",
+     "-0.056",
+     "0.031"
+    ],
+    [
+     "homophily(.5)",
+     "-0.260",
+     "-0.306",
+     "-0.178"
+    ],
+    [
+     "homophily(1)",
+     "-0.468",
+     "-0.555",
+     "-0.413"
+    ],
+    [
+     "homophily(2)",
+     "-0.759",
+     "-0.798",
+     "-0.735"
+    ],
+    [
+     "homophily(3)",
+     "-0.909",
+     "-0.933",
+     "-0.890"
+    ]
+   ],
+   "colW": [
+    4.4,
+    2.5,
+    2.5,
+    2.5
+   ],
+   "size": 18,
+   "notes": "Students run the loop of Chapter 16, Section 16.4 (copy it from the do-file of the book, do not retype) with the frame lines before and after it. With set seed 12345 immediately before the foreach loop, the five rows must match the checkpoints exactly; otherwise the seed was set at a different point. The loop takes a few seconds. Then they compare the mean in each row with the observed -0.368 by practice (it lies between homophily(.5) and homophily(1)) and look at the max of one level against the min of the next. This sets up Ex. 3. Source: Chapter 16, Section 16.4 listing. Timing: 7 minutes.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Checkpoints for the estimated generator",
+   "rows": [
+    [
+     "Checkpoint",
+     "Your output"
+    ],
+    [
+     "Number of obs",
+     "4,970"
+    ],
+    [
+     "Log likelihood",
+     "-1975.8876"
+    ],
+    [
+     "Coefficient of samepractice",
+     "1.061619"
+    ],
+    [
+     "Coefficient of sameoffice",
+     "1.473366"
+    ],
+    [
+     "Mean reciprocity of 20 draws",
+     ".1770069"
+    ],
+    [
+     "Mean transitivity of 20 draws",
+     ".2589306"
+    ]
+   ],
+   "colW": [
+    7.0,
+    4.9
+   ],
+   "size": 18,
+   "body": [
+    "Run nwexpand, preserve, nwtoedge, drop, logit, predict, nwfromedge, restore, then the loop.",
+    "Without preserve the edge list replaces the data."
+   ],
+   "notes": "Students run the Section 16.5 listing in order: the four nwexpand calls, preserve, nwtoedge with the five networks, drop if _ego == _alter, logit, predict p, nwfromedge, restore, then the loop of 20 draws with set seed 12345 immediately before it. The checkpoints are from the book's listing: 4,970 observations, log likelihood -1975.8876, the coefficient of samepractice 1.061619 and of sameoffice 1.473366, and the 20-draw means. Typical mistakes: forgetting preserve (the edge list replaces the data and students lose lazega), forgetting nwdrop attrdraw in the loop (the name is then taken), and naming the probability network differently from the name used in nwdyadprob. Timing: 10 minutes.\n\nOn the slide before, in more detail:\nIn order\nFour nwexpand calls, preserve, nwtoedge, drop, logit, predict, nwfromedge, restore, then the loop with set seed 12345.\nTypical slips\nNo preserve: the edge list replaces lazega. No capture nwdrop in the loop: the draw name is taken.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 16, no. 3",
+   "task": "Rerun the homophily sweep for the office instead of the practice, at the levels 0, 0.5, 1, 2 and 3. Which level gives a mean E-I index closest to the observed -0.511 by office? Do the ranges of the 20 draws at neighboring levels still not overlap, although the offices are as unequal in size as 48, 19 and 4?",
+   "hint": "In the loop of Section 16.4, replace practice by office in the nwhomophily line and in the nwmixing line, and run it again. Compare the mean in each output line with -0.511, and the max of one level with the min of the next.",
+   "notes": "Two exercises, 25 minutes. Ex. 3 is mechanical and takes ten minutes; it brings out the group-size point of block 3. Ex. 5 is a discussion: students write two sentences and compare. Exercise wording checked against Chapter 16, exercises 3 and 5 (applied). If the class is fast, add Ex. 4 (gender and law school added to the logit). Timing: 25 minutes.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 16, no. 5",
+   "task": "The office figure (-0.511) is open to two readings: lawyers prefer colleagues in their own office, or they simply meet them more often. Name one pattern in the law firm's data, or one further kind of data, that would favor the first reading over the second.",
+   "hint": "Section 16.4 says what lawyers of one office share besides any preference. A preference should show where that opportunity is equal: which lawyers, or which kind of tie, would let you hold the chance of meeting fixed?",
+   "notes": "Two exercises, 25 minutes. Ex. 3 is mechanical and takes ten minutes; it brings out the group-size point of block 3. Ex. 5 is a discussion: students write two sentences and compare. Exercise wording checked against Chapter 16, exercises 3 and 5 (applied). If the class is fast, add Ex. 4 (gender and law school added to the logit). Timing: 25 minutes.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Answers to Chapter 16, no. 3",
+   "rows": [
+    [
+     "Coefficient",
+     "Mean E-I by office",
+     "Range"
+    ],
+    [
+     "homophily(0)",
+     "-0.056",
+     "-0.097 to -0.018"
+    ],
+    [
+     "homophily(.5)",
+     "-0.279",
+     "-0.348 to -0.222"
+    ],
+    [
+     "homophily(1)",
+     "-0.505",
+     "-0.553 to -0.454"
+    ],
+    [
+     "homophily(2)",
+     "-0.791",
+     "-0.827 to -0.737"
+    ],
+    [
+     "homophily(3)",
+     "-0.913",
+     "-0.935 to -0.874"
+    ]
+   ],
+   "colW": [
+    4.1,
+    3.9,
+    3.9
+   ],
+   "size": 18,
+   "body": [
+    "homophily(1) is closest to the observed -0.511. The ranges still do not overlap."
+   ],
+   "notes": "Ex. 3, run for this deck: means -0.056, -0.279, -0.505, -0.791, -0.913 for 0, .5, 1, 2, 3. The level closest to the observed -0.511 is homophily(1) (-0.505). The ranges of neighboring levels do not overlap (for example max -0.454 at homophily(1) against min -0.827 at homophily(2)), although the offices are as unequal as 48, 19 and 4; the mean at homophily(0), -0.056, matches the chance value -0.05. Ex. 5 has no key in the book; this slide shows one defensible answer from a run for this deck (it uses only the observed network): within the same office, where the chance of meeting is about equal, advice ties are .344 likely between lawyers of the same practice against .170 between lawyers of different practices; across offices the figures are .130 and .054. Practice sorting persists where opportunity is equal. Caution to say aloud: lawyers of one practice in one office still share tasks and cases, so this favors a preference, it does not prove one. Other good answers: data on whom lawyers would like to ask (stated preferences), or ties before and after a move of offices. Timing: 10 minutes.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "One answer to Chapter 16, no. 5",
+   "rows": [
+    [
+     "Advice tie rate",
+     "Other practice",
+     "Same practice"
+    ],
+    [
+     "Different office",
+     ".054",
+     ".130"
+    ],
+    [
+     "Same office",
+     ".170",
+     ".344"
+    ]
+   ],
+   "colW": [
+    5.9,
+    3.0,
+    3.0
+   ],
+   "size": 18,
+   "body": [
+    "Inside one office the chance of meeting is about equal, and advice is still twice as likely within a practice.",
+    "That favors a preference but does not prove one."
+   ],
+   "notes": "Ex. 3, run for this deck: means -0.056, -0.279, -0.505, -0.791, -0.913 for 0, .5, 1, 2, 3. The level closest to the observed -0.511 is homophily(1) (-0.505). The ranges of neighboring levels do not overlap (for example max -0.454 at homophily(1) against min -0.827 at homophily(2)), although the offices are as unequal as 48, 19 and 4; the mean at homophily(0), -0.056, matches the chance value -0.05. Ex. 5 has no key in the book; this slide shows one defensible answer from a run for this deck (it uses only the observed network): within the same office, where the chance of meeting is about equal, advice ties are .344 likely between lawyers of the same practice against .170 between lawyers of different practices; across offices the figures are .130 and .054. Practice sorting persists where opportunity is equal. Caution to say aloud: lawyers of one practice in one office still share tasks and cases, so this favors a preference, it does not prove one. Other good answers: data on whom lawyers would like to ask (stated preferences), or ties before and after a move of offices. Timing: 10 minutes.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "To read after the session",
+   "body": [
+    "Before next week, read Chapter 18 on random networks and null models.",
+    "Left over from Chapter 16: no. 4 (gender and law school in the logit) and no. 6 (design a generator experiment).",
+    "Start Stata and run nwwebuse lazega, nwclear. Next week uses nwcug on lazega_adv.",
+    "Do-files and teaching material are at nwcommands.org/book. You are free to use, adapt and share these slides."
+   ],
+   "notes": "Next week is Week 3, null models (Chapter 18): the conditional uniform graph test compares an observed statistic with networks that share some of its features; conditioning on density, the dyad census or the degrees answers different questions, and rejecting a null leaves every mechanism that could produce the pattern in play. The exercises for Week 3 are Ch. 18 Ex. 1, 2, 4 and 6. The same deck serves Course A (Week 10). Left over from Chapter 16: Ex. 4 (the logit with the same gender and the same law school added: the two new coefficients, then the mean reciprocity and transitivity of 20 new draws against the observed .274 and .329) and Ex. 6 (open: a generator experiment that separates preference from opportunity, with the parameters to vary, the ones to hold fixed and the measure to report). Weeks 5 to 7 return to the question this week ended on: which dependence between ties do reciprocity and closure need, beyond attributes.",
+   "pkg": "nwcommands"
+  }
+ ]
+}
