@@ -20,10 +20,11 @@ nwset sender receiver, directed eventtime(t) name(chat)
 nwdynam chat
 
 * --- the real log: the first 60 events, then more, up to all 631 of the first five days ---
-* (the same 154 employees in the risk set every time)
-nwwebuse manufacturing_nodes, nwclear
-quietly levelsof label, local(everyone) clean
+* (the same 144 employees in the risk set every time)
 nwwebuse manufacturing, nwclear
+quietly levelsof sender, local(a0) clean
+quietly levelsof receiver, local(b0) clean
+local everyone : list a0 | b0
 keep if t < 5
 tempfile all
 save `all'

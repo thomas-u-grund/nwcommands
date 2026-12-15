@@ -318,5 +318,21 @@ chk "msymbol with two symbols for one model: r(198)" `=(_rc == 198)'
 nwcoefplot g1 g2, msymbol(Oh Th) title("") name(ms_hol, replace)
 graph describe ms_hol
 
+capture program drop fake_sub
+program fake_sub, eclass
+    ereturn local submodel "`1'"
+end
+* axis title of the exponentiated plot follows the kind of coefficient
+fake_fit nwdynam rate
+fake_sub choice
+nwcoefplot ., eform name(ax1, replace)
+chk "nwdynam choice sub-model, eform: axis says Odds ratio" `=("`r(xtitle)'" == "Odds ratio (95% CI)")'
+fake_sub rate
+nwcoefplot ., eform name(ax2, replace)
+chk "nwdynam rate sub-model, eform: axis says Rate ratio" `=("`r(xtitle)'" == "Rate ratio (95% CI)")'
+fake_fit nwrem rate
+nwcoefplot ., eform name(ax3, replace)
+chk "nwrem, eform: axis says Rate ratio" `=("`r(xtitle)'" == "Rate ratio (95% CI)")'
+
 if $NWC_FAIL == 0 di as txt "PASS nwcoefplot plots, nwcompare graph and error paths"
 else di as err "FAIL nwcoefplot: $NWC_FAIL checks"

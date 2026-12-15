@@ -6,6 +6,13 @@ versions follow [Semantic Versioning](https://semver.org/). The model families h
 
 ## [Unreleased]
 
+## [3.57.1] - 2026-12-15
+
+**Summary.** `nwcoefplot, eform` after `nwdynam` labelled odds ratios as rate ratios; fixed. No change to the plugin or the Mata library; the model packages are unaffected.
+
+### Fixed
+- `nwcoefplot, eform` after the choice sub-models of `nwdynam` labelled the axis "Rate ratio"; those coefficients are odds ratios, so the axis now says "Odds ratio". The rate sub-model and `nwrem` still say "Rate ratio". New stored result `r(xtitle)`.
+
 ## [3.57.0] - 2026-12-15
 
 **Summary.** New command `nwdraw`: draw a network on screen and send it to Stata. No change to the plugin or the Mata library; the model packages are unaffected.

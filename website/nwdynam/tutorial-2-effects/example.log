@@ -1,29 +1,30 @@
 . * nwdynam tutorial 2: effects, covariates and comparing models
 . * Requires the core nwcommands and the package nwdynam.
-. * The data (manufacturing company emails and the reporting hierarchy) are loaded
->  from the web.
+. * The data (manufacturing company emails and the reporting hierarchy) are loaded from the web.
 . 
-. * --- the actor attributes: level in the hierarchy and division (one row per emp
-> loyee) ---
+. * --- the actor attributes: level in the hierarchy and division (one row per employee) ---
 . nwwebuse manufacturing_nodes, nwclear
-(plain Stata dataset loaded - not a saved network file; build a network from it
-directly, e.g. with nwfromedge or nwgenerate)
+(plain Stata dataset loaded - not a saved network file; build a network from it directly, e.g.
+with nwfromedge or nwgenerate)
 
 . encode division, generate(div)
 
 . tempfile actors
 
 . save `actors'
-file /var/folders/hx/2zp2k5ps2y7d_6hx015fcr1h0000gn/T//S_75918.000001 saved as
-    .dta format
-
-. quietly levelsof label, local(everyone) clean
+file /var/folders/hx/2zp2k5ps2y7d_6hx015fcr1h0000gn/T//S_61528.000001 saved as .dta format
 
 . 
 . * --- declare the events (see tutorial 1) ---
 . nwwebuse manufacturing, nwclear
-(plain Stata dataset loaded - not a saved network file; build a network from it
-directly, e.g. with nwfromedge or nwgenerate)
+(plain Stata dataset loaded - not a saved network file; build a network from it directly, e.g.
+with nwfromedge or nwgenerate)
+
+. quietly levelsof sender, local(a0) clean
+
+. quietly levelsof receiver, local(b0) clean
+
+. local everyone : list a0 | b0
 
 . keep if t < 5
 (49,602 observations deleted)
@@ -49,8 +50,7 @@ directly, e.g. with nwfromedge or nwgenerate)
 . nwaddnodes mail, nodenames(`miss')
 
 . 
-. * --- put the actor attributes into the data, in the actor order of the network 
-> ---
+. * --- put the actor attributes into the data, in the actor order of the network ---
 . nwload mail, xvars
 
 . gen long row = _n
@@ -62,7 +62,7 @@ directly, e.g. with nwfromedge or nwgenerate)
     Result                      Number of obs
     -----------------------------------------
     Not matched                             0
-    Matched                               154  
+    Matched                               144  
     -----------------------------------------
 
 . sort row
@@ -80,14 +80,14 @@ directly, e.g. with nwfromedge or nwgenerate)
 
 . list label level div in 130/133
 
-     +---------------------+
-     | label   level   div |
-     |---------------------|
-130. |   E28       4   E69 |
-131. |   E29       3   E69 |
-132. |   E31       3   E69 |
-133. |   E32       4   E69 |
-     +---------------------+
+     +----------------------+
+     | label   level    div |
+     |----------------------|
+130. |   E49       4    E69 |
+131. |    E5       2    E36 |
+132. |   E53       2    E85 |
+133. |   E63       2   E104 |
+     +----------------------+
 
 . tabulate level
 
@@ -98,31 +98,31 @@ directly, e.g. with nwfromedge or nwgenerate)
   hierarchy |
   (0 = CEO) |      Freq.     Percent        Cum.
 ------------+-----------------------------------
-          0 |          1        0.65        0.65
-          1 |         11        7.14        7.79
-          2 |         64       41.56       49.35
-          3 |         33       21.43       70.78
-          4 |         44       28.57       99.35
-          5 |          1        0.65      100.00
+          0 |          1        0.69        0.69
+          1 |         11        7.64        8.33
+          2 |         59       40.97       49.31
+          3 |         29       20.14       69.44
+          4 |         43       29.86       99.31
+          5 |          1        0.69      100.00
 ------------+-----------------------------------
-      Total |        154      100.00
+      Total |        144      100.00
 
 . 
 . * --- the baseline choice model, then homophily on the division ---
 . nwdynam mail, inertia recip indeg
 ------------------------------------------------------------
 Dynamic Network Actor Model - choice sub-model (MLE)
-Network: mail                          Actors: 154
-Events: 631                            Log likelihood: -2.31e+03
-Note: 3 events share a time point with an earlier event; events with equal times
-are simultaneous (as in goldfish).
+Network: mail                          Actors: 144
+Events: 631                            Log likelihood: -2.29e+03
+Note: 3 events share a time point with an earlier event; events with equal times are simultaneous
+(as in goldfish).
 ------------------------------------------------------------
 ------------------------------------------------------------------------------
         mail | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
 -------------+----------------------------------------------------------------
-     inertia |   1.764848   .1422702    12.40   0.000     1.486004    2.043693
-       recip |   2.922411   .1401072    20.86   0.000     2.647806    3.197016
-       indeg |   .1096219   .0083143    13.18   0.000     .0933262    .1259177
+     inertia |   1.756284   .1412129    12.44   0.000     1.479512    2.033056
+       recip |   2.879844   .1393917    20.66   0.000     2.606641    3.153047
+       indeg |   .1061632   .0083429    12.73   0.000     .0898115    .1225149
 ------------------------------------------------------------------------------
 
 . estimates store base
@@ -130,18 +130,19 @@ are simultaneous (as in goldfish).
 . nwdynam mail, inertia recip indeg same(div)
 ------------------------------------------------------------
 Dynamic Network Actor Model - choice sub-model (MLE)
-Network: mail                          Actors: 154
-Events: 631                            Log likelihood: -2.29e+03
-Note: 3 events share a time point with an earlier event; events with equal times
-are simultaneous (as in goldfish).
+Network: mail                          Actors: 144
+Events: 631                            Log likelihood: -2.27e+03
+Note: 3 events share a time point with an earlier event; events with equal times are simultaneous
+(as in goldfish).
+Covariate terms: same = div.
 ------------------------------------------------------------
 ------------------------------------------------------------------------------
         mail | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
 -------------+----------------------------------------------------------------
-     inertia |   1.712635   .1401034    12.22   0.000     1.438038    1.987233
-       recip |   2.870494   .1379326    20.81   0.000     2.600152    3.140837
-       indeg |   .1142529   .0084148    13.58   0.000     .0977601    .1307456
-        same |   .5954606   .1025454     5.81   0.000     .3944754    .7964459
+     inertia |   1.705131   .1391619    12.25   0.000     1.432379    1.977883
+       recip |   2.830031   .1372911    20.61   0.000     2.560946    3.099117
+       indeg |   .1107398   .0084404    13.12   0.000     .0941969    .1272827
+        same |   .5825866   .1028872     5.66   0.000     .3809313    .7842418
 ------------------------------------------------------------------------------
 
 . estimates store samediv
@@ -151,12 +152,12 @@ are simultaneous (as in goldfish).
 --------------------------------------
     Variable |   base       samediv   
 -------------+------------------------
-     inertia |     1.765       1.713  
-       recip |     2.922       2.870  
-       indeg |     0.110       0.114  
-        same |                 0.595  
+     inertia |     1.756       1.705  
+       recip |     2.880       2.830  
+       indeg |     0.106       0.111  
+        same |                 0.583  
 -------------+------------------------
-          ll | -2307.397   -2290.415  
+          ll | -2287.728   -2271.560  
            N |       631         631  
 --------------------------------------
 
@@ -165,7 +166,7 @@ are simultaneous (as in goldfish).
 Likelihood-ratio test
 Assumption: base nested within samediv
 
- LR chi2(1) =  33.96
+ LR chi2(1) =  32.34
 Prob > chi2 = 0.0000
 
 . 
@@ -173,98 +174,98 @@ Prob > chi2 = 0.0000
 . nwdynam mail, inertia recip indeg trans
 ------------------------------------------------------------
 Dynamic Network Actor Model - choice sub-model (MLE)
-Network: mail                          Actors: 154
-Events: 631                            Log likelihood: -2.30e+03
-Note: 3 events share a time point with an earlier event; events with equal times
-are simultaneous (as in goldfish).
+Network: mail                          Actors: 144
+Events: 631                            Log likelihood: -2.28e+03
+Note: 3 events share a time point with an earlier event; events with equal times are simultaneous
+(as in goldfish).
 ------------------------------------------------------------
 ------------------------------------------------------------------------------
         mail | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
 -------------+----------------------------------------------------------------
-     inertia |   1.732406   .1417938    12.22   0.000     1.454496    2.010317
-       recip |   2.978471   .1384791    21.51   0.000     2.707057    3.249885
-       indeg |   .0947766   .0091763    10.33   0.000     .0767914    .1127618
-       trans |    .502668   .1032237     4.87   0.000     .3003533    .7049827
+     inertia |   1.725086   .1407608    12.26   0.000       1.4492    2.000973
+       recip |   2.935146   .1378161    21.30   0.000     2.665031    3.205261
+       indeg |   .0914751    .009192     9.95   0.000     .0734592    .1094911
+       trans |   .4979757   .1029408     4.84   0.000     .2962154    .6997359
 ------------------------------------------------------------------------------
 
 . display "log likelihood: " %9.2f e(ll)
-log likelihood:  -2296.49
+log likelihood:  -2276.96
 
 . nwdynam mail, inertia recip indeg nodetrans
 ------------------------------------------------------------
 Dynamic Network Actor Model - choice sub-model (MLE)
-Network: mail                          Actors: 154
-Events: 631                            Log likelihood: -2.31e+03
-Note: 3 events share a time point with an earlier event; events with equal times
-are simultaneous (as in goldfish).
+Network: mail                          Actors: 144
+Events: 631                            Log likelihood: -2.29e+03
+Note: 3 events share a time point with an earlier event; events with equal times are simultaneous
+(as in goldfish).
 ------------------------------------------------------------
 ------------------------------------------------------------------------------
         mail | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
 -------------+----------------------------------------------------------------
-     inertia |   1.773283   .1423464    12.46   0.000      1.49429    2.052277
-       recip |    2.86861   .1431842    20.03   0.000     2.587974    3.149246
-       indeg |   .1078818   .0084966    12.70   0.000     .0912287    .1245348
-   nodetrans |   .0428565   .0230401     1.86   0.063    -.0023012    .0880142
+     inertia |   1.764079   .1413056    12.48   0.000     1.487125    2.041033
+       recip |   2.831326   .1423337    19.89   0.000     2.552358    3.110295
+       indeg |   .1045824   .0085131    12.28   0.000     .0878971    .1212677
+   nodetrans |   .0395802   .0229601     1.72   0.085    -.0054207    .0845811
 ------------------------------------------------------------------------------
 
 . display "log likelihood: " %9.2f e(ll)
-log likelihood:  -2305.71
+log likelihood:  -2286.28
 
 . 
 . * --- recency: should an old email still count? ---
 . nwdynam mail, inertiawindow(0.5) recip indeg
 ------------------------------------------------------------
 Dynamic Network Actor Model - choice sub-model (MLE)
-Network: mail                          Actors: 154
-Events: 631                            Log likelihood: -2.31e+03
-Note: 3 events share a time point with an earlier event; events with equal times
-are simultaneous (as in goldfish).
+Network: mail                          Actors: 144
+Events: 631                            Log likelihood: -2.29e+03
+Note: 3 events share a time point with an earlier event; events with equal times are simultaneous
+(as in goldfish).
 ------------------------------------------------------------
 ------------------------------------------------------------------------------
         mail | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
 -------------+----------------------------------------------------------------
-     inertia |   1.651971   .1348708    12.25   0.000     1.387629    1.916312
-       recip |   3.225301    .126903    25.42   0.000     2.976576    3.474027
-       indeg |   .1241474   .0077913    15.93   0.000     .1088768     .139418
+     inertia |   1.645431   .1342069    12.26   0.000      1.38239    1.908471
+       recip |   3.180657   .1264564    25.15   0.000     2.932807    3.428507
+       indeg |   .1205117   .0078405    15.37   0.000     .1051447    .1358787
 ------------------------------------------------------------------------------
 
 . display "log likelihood: " %9.2f e(ll)
-log likelihood:  -2312.85
+log likelihood:  -2293.29
 
 . nwdynam mail, weightedinertia recip indeg
 ------------------------------------------------------------
 Dynamic Network Actor Model - choice sub-model (MLE)
-Network: mail                          Actors: 154
-Events: 631                            Log likelihood: -2.35e+03
-Note: 3 events share a time point with an earlier event; events with equal times
-are simultaneous (as in goldfish).
+Network: mail                          Actors: 144
+Events: 631                            Log likelihood: -2.33e+03
+Note: 3 events share a time point with an earlier event; events with equal times are simultaneous
+(as in goldfish).
 ------------------------------------------------------------
 ------------------------------------------------------------------------------
         mail | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
 -------------+----------------------------------------------------------------
-     inertia |   .4343398   .0509665     8.52   0.000     .3344473    .5342323
-       recip |   3.499136   .1203136    29.08   0.000     3.263326    3.734946
-       indeg |   .1305183   .0076684    17.02   0.000     .1154886    .1455481
+     inertia |    .435188   .0507835     8.57   0.000     .3356541    .5347219
+       recip |   3.448747   .1201109    28.71   0.000     3.213334    3.684161
+       indeg |   .1268333   .0077187    16.43   0.000      .111705    .1419616
 ------------------------------------------------------------------------------
 
 . display "log likelihood: " %9.2f e(ll)
-log likelihood:  -2350.15
+log likelihood:  -2330.25
 
 . 
 . * --- the rate model with a covariate ---
 . nwdynam mail, submodel(rate) indeg outdeg
 ------------------------------------------------------------
 Dynamic Network Actor Model - rate sub-model, no intercept (MLE)
-Network: mail                          Actors: 154
-Events: 631                            Log likelihood: -2.99e+03
-Note: 3 events share a time point with an earlier event; events with equal times
-are simultaneous (as in goldfish).
+Network: mail                          Actors: 144
+Events: 631                            Log likelihood: -2.96e+03
+Note: 3 events share a time point with an earlier event; events with equal times are simultaneous
+(as in goldfish).
 ------------------------------------------------------------
 ------------------------------------------------------------------------------
         mail | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
 -------------+----------------------------------------------------------------
-       indeg |    .032447   .0121149     2.68   0.007     .0087021    .0561918
-      outdeg |   .2981679   .0176337    16.91   0.000     .2636064    .3327294
+       indeg |   .0308616   .0120501     2.56   0.010     .0072439    .0544794
+      outdeg |   .2861161    .017717    16.15   0.000     .2513915    .3208407
 ------------------------------------------------------------------------------
 
 . estimates store rate0
@@ -272,17 +273,18 @@ are simultaneous (as in goldfish).
 . nwdynam mail, submodel(rate) indeg outdeg ego(level)
 ------------------------------------------------------------
 Dynamic Network Actor Model - rate sub-model, no intercept (MLE)
-Network: mail                          Actors: 154
-Events: 631                            Log likelihood: -2.98e+03
-Note: 3 events share a time point with an earlier event; events with equal times
-are simultaneous (as in goldfish).
+Network: mail                          Actors: 144
+Events: 631                            Log likelihood: -2.96e+03
+Note: 3 events share a time point with an earlier event; events with equal times are simultaneous
+(as in goldfish).
+Covariate terms: ego = level.
 ------------------------------------------------------------
 ------------------------------------------------------------------------------
         mail | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
 -------------+----------------------------------------------------------------
-       indeg |   .0317144   .0119843     2.65   0.008     .0082255    .0552032
-      outdeg |    .289142   .0177914    16.25   0.000     .2542714    .3240126
-         ego |  -.1205667   .0423815    -2.84   0.004     -.203633   -.0375005
+       indeg |   .0299723   .0119162     2.52   0.012      .006617    .0533276
+      outdeg |   .2764382   .0178773    15.46   0.000     .2413993    .3114771
+         ego |  -.1267997   .0418054    -3.03   0.002    -.2087369   -.0448626
 ------------------------------------------------------------------------------
 
 . estimates store rate1
@@ -292,13 +294,12 @@ are simultaneous (as in goldfish).
 Likelihood-ratio test
 Assumption: rate0 nested within rate1
 
- LR chi2(1) =   8.12
-Prob > chi2 = 0.0044
+ LR chi2(1) =   9.23
+Prob > chi2 = 0.0024
 
 . 
-
-. * --- several variables at once: the number of direct reports as a second charac
-> teristic of the candidate ---
+. * --- several variables at once: the number of direct reports as a second characteristic of the ca
+> ndidate ---
 . set linesize 100
 
 . preserve
@@ -316,7 +317,7 @@ Prob > chi2 = 0.0044
 . tempfile spans
 
 . save `spans'
-file /var/folders/hx/2zp2k5ps2y7d_6hx015fcr1h0000gn/T//S_32151.000003 saved as .dta format
+file /var/folders/hx/2zp2k5ps2y7d_6hx015fcr1h0000gn/T//S_61528.000003 saved as .dta format
 
 . restore
 
@@ -324,37 +325,34 @@ file /var/folders/hx/2zp2k5ps2y7d_6hx015fcr1h0000gn/T//S_32151.000003 saved as .
 
     Result                      Number of obs
     -----------------------------------------
-    Not matched                           120
-        from master                       120  
+    Not matched                           112
+        from master                       112  
         from using                          0  
 
-    Matched                                34  
+    Matched                                32  
     -----------------------------------------
 
 . replace span = 0 if missing(span)
-(120 real changes made)
+(112 real changes made)
 
 . sort row
 
 . nwdynam mail, inertia recip indeg alter(level span)
 ------------------------------------------------------------
 Dynamic Network Actor Model - choice sub-model (MLE)
-Network: mail                          Actors: 154
-Events: 631                            Log likelihood: -2.31e+03
+Network: mail                          Actors: 144
+Events: 631                            Log likelihood: -2.29e+03
 Note: 3 events share a time point with an earlier event; events with equal times are simultaneous
 (as in goldfish).
 ------------------------------------------------------------
 ------------------------------------------------------------------------------
         mail | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
 -------------+----------------------------------------------------------------
-     inertia |   1.762256   .1422158    12.39   0.000     1.483518    2.040994
-       recip |   2.920755   .1405502    20.78   0.000     2.645282    3.196229
-       indeg |   .1073418   .0084257    12.74   0.000     .0908276    .1238559
- alter_level |  -.0686311   .0497295    -1.38   0.168    -.1660992    .0288369
-  alter_span |   .0048729   .0170772     0.29   0.775    -.0285978    .0383436
+     inertia |     1.7526     .14119    12.41   0.000     1.475873    2.029327
+       recip |   2.879855   .1398525    20.59   0.000     2.605749    3.153961
+       indeg |   .1038978   .0084401    12.31   0.000     .0873556      .12044
+ alter_level |  -.0773313   .0493943    -1.57   0.117    -.1741424    .0194798
+  alter_span |   .0010322   .0170296     0.06   0.952    -.0323452    .0344095
 ------------------------------------------------------------------------------
-
-. 
-end of do-file
 
 . 

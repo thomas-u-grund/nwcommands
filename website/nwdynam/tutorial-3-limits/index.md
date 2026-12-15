@@ -17,7 +17,7 @@ command refuses and what it does not do.
 [Tutorial 1](../tutorial-1-first-dynam/) (the manufacturing company email data, `nwwebuse manufacturing, nwclear`; Michalski 2020, Harvard Dataverse,
 [doi:10.7910/DVN/6Z3CGX](https://doi.org/10.7910/DVN/6Z3CGX), CC0 1.0; Nurek and Michalski 2020, *Applied Sciences* 10(5), 1699;
 see [Data sets](../../datasets/)). You need the core `nwcommands` and
-`nwdynam` (see [Install](../install/)); the commands were run with `nwdynam` 1.4.0 and the core 3.25.1.
+`nwdynam` (see [Install](../install/)); the commands were run with `nwdynam` 1.14.1 and the core 3.57.0.
 Script and log: [example.do](example.do), [example.log](example.log).
 
 ## A toy log gives degenerate estimates
@@ -27,7 +27,6 @@ The help file shows how to type in a tiny event log. It is good for learning the
 ```stata
 . nwset sender receiver, directed eventtime(t) name(chat)
 . nwdynam chat
-cannot compute an improvement -- flat region encountered
 ------------------------------------------------------------
 Dynamic Network Actor Model - choice sub-model (MLE)
 Network: chat                          Actors: 3
@@ -36,17 +35,17 @@ Events: 10                             Log likelihood:   -3.9890
 ------------------------------------------------------------------------------
         chat | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
 -------------+----------------------------------------------------------------
-     inertia |  -16.95435   4803.848    -0.00   0.997    -9432.324    9398.415
-       recip |  -.6931435   1.224744    -0.57   0.571    -3.093598    1.707311
-       indeg |  -19.78143   13962.73    -0.00   0.999    -27386.22    27346.66
+     inertia |  -33.78431   2.17e+07    -0.00   1.000    -4.25e+07    4.25e+07
+       recip |  -.6931472   1.224745    -0.57   0.571    -3.093603    1.707309
+       indeg |   -34.4772   2.11e+07    -0.00   1.000    -4.14e+07    4.14e+07
 ------------------------------------------------------------------------------
 Note: no usable standard error for inertia indeg.
       These effects are probably not identified (too few events, a perfectly predicted pattern, or effects that are
       linear functions of each other). Do not interpret their estimates; drop or recode the effect.
 ```
 
-Three things in this output say "do not use": the message *flat region encountered* from the optimizer, coefficients of
--17 and -20 that are about as far from zero as a log odds can sensibly get, and standard errors in the thousands.
+Two things in this output say "do not use": coefficients of
+about -34 that are far from zero for a log odds, and standard errors in the millions (the exact values depend on where the optimizer stops; sometimes it also prints the message *flat region encountered*).
 With three actors, a sender has only two possible choices; if some effect (here `inertia` and `indeg`)
 happens to predict the observed choices perfectly or never, the likelihood has no maximum and the
 estimate runs off to infinity. Whenever a coefficient is huge and its standard error is huger, suspect this, and
@@ -55,35 +54,35 @@ fit fewer effects or find more events.
 ## How much data is enough?
 
 A realistic log is bigger in two ways: more actors, which gives each choice many alternatives, and more events.
-Take the first 60 emails among the same 154 employees and fit two effects, then do the same with all 631 emails:
+Take the first 60 emails among the same 144 employees and fit two effects, then do the same with all 631 emails:
 
 ```stata
 . nwdynam first60, inertia recip
 ...
-Events: 60                             Log likelihood: -267.2627
+Events: 60                             Log likelihood: -264.0122
 ...
-     inertia |   3.412971   .4530379     7.53   0.000     2.525033    4.300909
-       recip |   4.147044   .5934088     6.99   0.000     2.983984    5.310104
+     inertia |   3.346858   .4523893     7.40   0.000     2.460191    4.233524
+       recip |    4.08212   .5922695     6.89   0.000     2.921294    5.242947
 
 . nwdynam first631, inertia recip
 ...
-Events: 631                            Log likelihood: -2.37e+03
+Events: 631                            Log likelihood: -2.35e+03
 ...
-     inertia |   2.420863   .1392213    17.39   0.000     2.147995    2.693732
-       recip |   2.639499   .1456453    18.12   0.000      2.35404    2.924959
+     inertia |   2.380207   .1377348    17.28   0.000     2.110252    2.650162
+       recip |   2.606006   .1441755    18.08   0.000     2.323427    2.888585
 ```
 
-With 60 events the fit converges and both effects are clearly positive, but they are estimated roughly: `recip` is 4.15 with
-a standard error of 0.59, an interval from 2.98 to 5.31. With 631 events the standard error falls to 0.15 and the
-interval narrows to 2.35 to 2.92. The point estimates moved as well, `inertia` from 3.4 to 2.4 and `recip` from 4.1 to 2.6:
+With 60 events the fit converges and both effects are clearly positive, but they are estimated roughly: `recip` is 4.08 with
+a standard error of 0.59, an interval from 2.92 to 5.24. With 631 events the standard error falls to 0.14 and the
+interval narrows to 2.32 to 2.89. The point estimates moved as well, `inertia` from 3.3 to 2.4 and `recip` from 4.1 to 2.6:
 estimates from a short window of a process are estimates of that window, and a short window is also a noisy one.
 Running the same model on the first 60, 150, 300 and all 631 events shows the gradual change:
 
 ```stata
-events   60:  recip =  4.147   s.e. =  0.593
-events  150:  recip =  2.329   s.e. =  0.423
-events  300:  recip =  1.985   s.e. =  0.229
-events  631:  recip =  2.639   s.e. =  0.146
+events   60:  recip =  4.082   s.e. =  0.592
+events  150:  recip =  2.298   s.e. =  0.420
+events  300:  recip =  1.962   s.e. =  0.228
+events  631:  recip =  2.606   s.e. =  0.144
 ```
 
 The standard error falls steadily, while the point estimate does not settle down monotonically: it dips to 2.0 at 300 events and
@@ -95,16 +94,16 @@ More effects need more events. On the 60-event log, adding `indeg` and `trans` g
 ```stata
 . nwdynam first60, inertia recip indeg trans
 ...
-     inertia |   2.398553   .5312518     4.51   0.000     1.357319    3.439788
-       recip |   4.430292   .5908879     7.50   0.000     3.272173    5.588411
-       indeg |   .5318019   .0833205     6.38   0.000     .3684967    .6951071
-       trans |   1.389937   1.264229     1.10   0.272    -1.087907    3.867781
+     inertia |   2.367271   .5272808     4.49   0.000     1.333819    3.400722
+       recip |   4.366977   .5899676     7.40   0.000     3.210661    5.523292
+       indeg |   .5203111   .0833412     6.24   0.000     .3569654    .6836568
+       trans |   1.379467   1.258232     1.10   0.273    -1.086623    3.845557
 ```
 
-The standard error of `trans` is 1.26 and its interval runs from -1.09 to 3.87: the first 60 events give this effect little
+The standard error of `trans` is 1.26 and its interval runs from -1.09 to 3.85: the first 60 events give this effect little
 variation to work with, so it is estimated imprecisely. In a smaller or more regular log the same situation turns into the
 symptom of the toy log above, a coefficient with an enormous standard error. The other estimates changed as well
-(`inertia` fell from 3.41 to 2.40 and its standard error rose from 0.45 to 0.53), and the coefficient of `indeg` is now very different from its value on the full log (0.11 in Tutorial 1).
+(`inertia` fell from 3.35 to 2.37 and its standard error rose from 0.45 to 0.53), and the coefficient of `indeg` is now very different from its value on the full log (0.11 in Tutorial 1).
 
 ## What the command refuses
 

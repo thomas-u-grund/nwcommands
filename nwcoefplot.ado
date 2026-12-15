@@ -60,11 +60,13 @@ program nwcoefplot, rclass
 	postfile __nwcp_h int mod str80 eq str80 nm double(b se df) byte efok using `"`pf'"'
 	local mlabs ""
 	local cmds ""
+	local kinds ""
 	local mi = 0
 	local nposted = 0
 	// the active results are read first: restoring a stored model replaces them
 	local acmd "`e(cmd)'"
 	local afam "`e(family)'"
+	local asub "`e(submodel)'"
 	local adf = e(df_r)
 	tempname Ba Va
 	capture matrix `Ba' = e(b)
@@ -82,6 +84,7 @@ program nwcoefplot, rclass
 			local lab "active"
 			local cmd "`acmd'"
 			local fam "`afam'"
+			local sub "`asub'"
 			local dfr = `adf'
 			local rcb = `arcb'
 			local rcv = `arcv'
@@ -101,6 +104,7 @@ program nwcoefplot, rclass
 			local lab "`nmod'"
 			local cmd "`e(cmd)'"
 			local fam "`e(family)'"
+			local sub "`e(submodel)'"
 			local dfr = e(df_r)
 			capture matrix `B' = e(b)
 			local rcb = _rc
@@ -124,6 +128,10 @@ program nwcoefplot, rclass
 		if "`cmd'" == "nwlsm" & !inlist("`fam'", "bernoulli", "binomial", "poisson") local efok = 0
 		local mlabs `"`mlabs' `lab'"'
 		local cmds `cmds' `cmd'
+		// nwdynam: the choice sub-models give odds ratios, the rate sub-model rate ratios
+		local kind "`cmd'"
+		if "`cmd'" == "nwdynam" & "`sub'" == "rate" local kind "nwdynamrate"
+		local kinds `kinds' `kind'
 		local cn : colnames `B'
 		local ce : coleq `B'
 		local kk = colsof(`B')
@@ -243,10 +251,11 @@ program nwcoefplot, rclass
 	local xt "Coefficient"
 	if "`eform'" != "" {
 		local xt "Exponentiated coefficient"
-		local uc : list uniq cmds
+		local k1 : word 1 of `kinds'
+		local uc : list uniq kinds
 		local nuc : word count `uc'
-		if `nuc' == 1 & inlist("`c1'", "nwergm", "nwalaam") local xt "Odds ratio"
-		if `nuc' == 1 & inlist("`c1'", "nwdynam", "nwrem") local xt "Rate ratio"
+		if `nuc' == 1 & inlist("`k1'", "nwergm", "nwalaam", "nwdynam") local xt "Odds ratio"
+		if `nuc' == 1 & inlist("`k1'", "nwdynamrate", "nwrem") local xt "Rate ratio"
 		if `nuc' == 1 & "`c1'" == "nwlsm" {
 			local fam1 "`e(family)'"
 			local xt "Odds ratio"
@@ -383,5 +392,6 @@ program nwcoefplot, rclass
 	return scalar n_panels = `nep'
 	return scalar n_models = `mi'
 	return local models "`mlabs'"
+	return local xtitle "`xtp'"
 	restore
 end

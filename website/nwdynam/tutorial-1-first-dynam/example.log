@@ -1,20 +1,30 @@
 . * nwdynam tutorial 1: a first DyNAM on an email event log
 . * Requires the core nwcommands and the package nwdynam.
-. * The data (manufacturing company emails) are loaded from the web; no files are 
-> needed.
+. * The data (manufacturing company emails) are loaded from the web; no files are needed.
 . 
 . nwdynam version
-nwdynam version 1.4.0, 15nov2026
+nwdynam version 1.14.1, 12dec2026
   core package nwcommands : installed (development copy, no distribution date)
-  native plugin           : .../nwdynam/lib/plugins/macos/dynam_sim_macos.plugin (ships with the package, no separate version number)
+  native plugin           : .../nwdynam/lib/plugins/macos/dynam_sim_mac
+> os.plugin (ships with the package, no separate version number)
   compared with           : R goldfish 1.6.12
   license                 : GNU GPL-3
 
 . 
 . * --- the event data: one row per email, with the time it was sent (in days) ---
 . nwwebuse manufacturing, nwclear
-(plain Stata dataset loaded - not a saved network file; build a network from it
-directly, e.g. with nwfromedge or nwgenerate)
+(plain Stata dataset loaded - not a saved network file; build a network from it directly, e.g.
+with nwfromedge or nwgenerate)
+
+. * All 144 employees who send or receive an email anywhere in the full log are the possible actors.
+. quietly levelsof sender, local(a0) clean
+
+. quietly levelsof receiver, local(b0) clean
+
+. local everyone : list a0 | b0
+
+. display "employees in the full log: " `: word count `everyone''
+employees in the full log: 144
 
 . keep if t < 5
 (49,602 observations deleted)
@@ -55,38 +65,21 @@ Duplicates in terms of sender receiver
 
 . 
 . * --- declare the events as an event network ---
-. * The log mentions some of the 154 employees of the company; the others neither 
-> send nor receive
-. * an email in these five days. They still belong to the risk set, so we add them
->  as isolates.
+. * The first five days mention some of the 144 employees; the others neither send nor receive
+. * an email in these days. They still belong to the risk set, so we add them as isolates.
 . quietly levelsof sender, local(a) clean
 
 . quietly levelsof receiver, local(b) clean
 
 . local seen : list a | b
 
-. display "employees in the log: " `: word count `seen''
-employees in the log: 102
-
-. tempfile mail
-
-. save `mail'
-file /var/folders/hx/2zp2k5ps2y7d_6hx015fcr1h0000gn/T//S_72982.000001 saved as
-    .dta format
-
-. nwwebuse manufacturing_nodes, nwclear
-(plain Stata dataset loaded - not a saved network file; build a network from it
-directly, e.g. with nwfromedge or nwgenerate)
-
-. quietly levelsof label, local(everyone) clean
-
-. display "employees in the company file: " `: word count `everyone''
-employees in the company file: 154
+. display "employees in the window: " `: word count `seen''
+employees in the window: 102
 
 . local without : list everyone - seen
 
-. display "employees without an email: " `: word count `without''
-employees without an email: 52
+. display "employees without an email in the window: " `: word count `without''
+employees without an email in the window: 42
 
 . local miss
 
@@ -95,9 +88,6 @@ employees without an email: 52
   3. }
 
 . local miss = substr("`miss'", 2, .)
-
-. use `mail', clear
-(Manufacturing company emails, 2010 (Nurek and Michalski 2020; CC0))
 
 . nwset sender receiver, directed eventtime(t) name(mail)
 
@@ -113,37 +103,37 @@ employees without an email: 52
 . nwdynam mail
 ------------------------------------------------------------
 Dynamic Network Actor Model - choice sub-model (MLE)
-Network: mail                          Actors: 154
-Events: 631                            Log likelihood: -2.31e+03
-Note: 3 events share a time point with an earlier event; events with equal times
-are simultaneous (as in goldfish).
+Network: mail                          Actors: 144
+Events: 631                            Log likelihood: -2.29e+03
+Note: 3 events share a time point with an earlier event; events with equal times are simultaneous
+(as in goldfish).
 ------------------------------------------------------------
 ------------------------------------------------------------------------------
         mail | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
 -------------+----------------------------------------------------------------
-     inertia |   1.764848   .1422702    12.40   0.000     1.486004    2.043693
-       recip |   2.922411   .1401072    20.86   0.000     2.647806    3.197016
-       indeg |   .1096219   .0083143    13.18   0.000     .0933262    .1259177
+     inertia |   1.756284   .1412129    12.44   0.000     1.479512    2.033056
+       recip |   2.879844   .1393917    20.66   0.000     2.606641    3.153047
+       indeg |   .1061632   .0083429    12.73   0.000     .0898115    .1225149
 ------------------------------------------------------------------------------
 
 . display "log likelihood: " %9.2f e(ll)
-log likelihood:  -2307.40
+log likelihood:  -2287.73
 
 . 
 . * --- the rate sub-model ---
 . nwdynam mail, submodel(rate)
 ------------------------------------------------------------
 Dynamic Network Actor Model - rate sub-model, no intercept (MLE)
-Network: mail                          Actors: 154
-Events: 631                            Log likelihood: -2.99e+03
-Note: 3 events share a time point with an earlier event; events with equal times
-are simultaneous (as in goldfish).
+Network: mail                          Actors: 144
+Events: 631                            Log likelihood: -2.96e+03
+Note: 3 events share a time point with an earlier event; events with equal times are simultaneous
+(as in goldfish).
 ------------------------------------------------------------
 ------------------------------------------------------------------------------
         mail | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
 -------------+----------------------------------------------------------------
-       indeg |    .032447   .0121149     2.68   0.007     .0087021    .0561918
-      outdeg |   .2981679   .0176337    16.91   0.000     .2636064    .3327294
+       indeg |   .0308616   .0120501     2.56   0.010     .0072439    .0544794
+      outdeg |   .2861161    .017717    16.15   0.000     .2513915    .3208407
 ------------------------------------------------------------------------------
 
 . 
@@ -152,6 +142,6 @@ are simultaneous (as in goldfish).
 sub-model: rate, effects: indeg outdeg
 
 . display "events: " e(N) ", actors: " e(nodes) ", log likelihood: " %9.2f e(ll)
-events: 631, actors: 154, log likelihood:  -2986.28
+events: 631, actors: 144, log likelihood:  -2963.38
 
 . 
