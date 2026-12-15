@@ -62,7 +62,8 @@ each, with its own scale. The axis of a panel always contains all intervals and 
 2, 5 times powers of ten.
 
 {pstd}
-{opt eform} gives odds ratios after {cmd:nwergm}, {cmd:nwalaam} and {cmd:nwlsm} with the Bernoulli or binomial family, odds ratios after the choice sub-models of {cmd:nwdynam}, and rate ratios after the rate sub-model of {cmd:nwdynam} and after {cmd:nwrem} (and after {cmd:nwlsm} with
+{opt eform} gives odds ratios after {cmd:nwergm}, {cmd:nwalaam} and {cmd:nwlsm} with the Bernoulli or binomial family, odds ratios after the choice
+sub-models of {cmd:nwdynam}, and rate ratios after the rate sub-model of {cmd:nwdynam} and after {cmd:nwrem} (and after {cmd:nwlsm} with
 the
 Poisson family). It is refused for {cmd:nwsaom} and {cmd:nwsbm}, whose parameters are not log odds or log rates; in the outcome equation of {cmd:nwlsm} the coefficients stay on their own scale. For
 other
