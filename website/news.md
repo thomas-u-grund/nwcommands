@@ -12,6 +12,12 @@ has_toc: false
 
 Announcements about workshops, talks, the book and teaching material, newest first. They also go to the [nwcommands mailing list](https://groups.google.com/g/nwcommands). New versions of the software are listed on the [Release notes](../releases/) page, with the current version of every package.
 
+## 15 December 2026: Draw your network, with nwdraw
+
+A new way to get data into Stata: draw it. `nwdraw` opens a drawing window. Click to add people, drag from one person to another to add a tie, give the ties kinds (support, conflict, ...) and colours, and press *Send to Stata*. You get a network (and one network for each kind of tie) and the positions, groups and shapes you drew as node variables, ready for `nwplot` and every other command. Tick the map box to draw an interview *network map*, with rings and sectors around "you", the way ego networks are often collected. The drawing can be saved as a JPEG or EPS picture, and a saved drawing is a plain text file that `nwdraw using` reads again.
+
+It is useful when the network exists only in someone's head or on paper, in teaching (students draw a network and analyse it), and for collecting ego networks in interviews. It comes with nwcommands 3.57 ([release notes](../releases/)); the [reference page](../reference/nwdraw) has the details, and [Tutorial 3](../tutorials/03-importing-exporting/) and [Tutorial 10](../tutorials/10-paths-ego-networks/) show it step by step.
+
 ## 8 December 2026: Try it first, exercises for learning the idea before the command
 
 [Try it first](../play/) is a set of short network exercises that teach the intuition before any command. Each one takes about five minutes and needs no Stata: it starts with a question, asks for your guess, lets you try the idea on a small network, and only then gives it a name. Many exercises are about the idea and concept behind a measure: what makes someone important in a network, what distance means, why triangles matter, what like-with-like means. The model packages have exercises as well, on what each model asks of a network. The last step of every exercise shows the same network in Stata, with a do-file to download and a link to the tutorial that goes further. The exercises also suit a class: let students play them in pairs and compare their guesses before the reveal.
