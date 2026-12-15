@@ -223,6 +223,7 @@ complete syntax is in each package's own Stata help (`help nwsaom` etc.).
 - [`nwmovie`](nwmovie) --- Interactive, animated network movie (panel waves or a relational-event timeline)
 - [`nwmoviexy`](nwmoviexy) --- Animate a sequence of networks (alias for nwmovie)
 - [`nwplot`](nwplot) --- Plot a network
+- [`nwdraw`](nwdraw) --- Draw a network on screen and send it to Stata
 - [`nwegoplot`](nwegoplot) --- Draw the ego network of one node, ego in the center
 - [`nwplotmatrix`](nwplotmatrix) --- Plot a network as sociomatrix
 - [`nwplotevents`](nwplotevents) --- Plot the sequence of relational events

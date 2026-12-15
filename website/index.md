@@ -31,7 +31,16 @@ network models, from the Stata command line or from dialog boxes.
 
 ## What's new
 
-**Version 3.56 (13 December 2026).** The latest additions to the core:
+**Version 3.57 (15 December 2026).** Draw a network instead of typing it in. `nwdraw` opens a drawing window: click to add people, drag from one to another to add a tie, give the ties kinds and colours, and press *Send to Stata*. You get a network and node variables for the positions, ready for `nwplot`. Tick the map box to draw an interview network map with rings and sectors around "you". You can also save the drawing as a JPEG or EPS picture. See [`nwdraw`](reference/nwdraw).
+
+<div class="home-figs">
+  <figure>
+    <a href="{{ '/reference/nwdraw/' | relative_url }}"><img src="{{ '/assets/images/whats-new/wn_nwdraw.png' | relative_url }}" alt="The nwdraw window: a network map with rings and sectors around you, and the panel for kinds of ties on the right"></a>
+    <figcaption>Drawing a network map with <code>nwdraw</code></figcaption>
+  </figure>
+</div>
+
+**Version 3.56 (13 December 2026).** Earlier additions to the core:
 
 - **Degree centralization of valued networks:** from the tie values or from the numbers of ties (`nwdegree, centralization()`).
 - **Node borders:** a ring around every node whose colour and width show two more variables (`nwplot, bordercolor() borderwidth()`).
