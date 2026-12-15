@@ -252,7 +252,29 @@ function kindList() {
   k.textContent = "";
   if (!kinds.length) { html("p", {className: "help", textContent: "One kind of tie. Add names to distinguish several."}, k); return; }
   kindButtons(k, current, i => { current = i; kindList(); });
-  html("p", {className: "help", textContent: "New ties get the marked kind."}, k);
+  const row = html("div", {className: "add"}, k);
+  const name = html("input", {type: "text", id: "kindname", value: kinds[current - 1] || "", title: "rename the marked kind"}, row);
+  name.addEventListener("change", () => renameKind(name.value));
+  html("button", {textContent: "Delete", title: "delete the marked kind; its ties stay as ordinary ties"}, row).addEventListener("click", deleteKind);
+  html("p", {className: "help", textContent: "New ties get the marked kind. Type a new name to rename it."}, k);
+}
+function renameKind(text) {
+  const n = safe(text, 16);
+  if (n && !kinds.some((k, i) => k === n && i !== current - 1)) kinds[current - 1] = n;
+  kindList(); draw(); panel();
+}
+function deleteKind() {
+  if (!current) return;
+  const gone = current;
+  kinds.splice(gone - 1, 1);
+  // ties of the deleted kind stay, as ordinary ties; later kinds move up one place
+  ties.forEach(t => { if (t.kind === gone) t.kind = 0; else if (t.kind > gone) t.kind--; });
+  // an ordinary tie and a tie of a kind between the same pair are kept; two ordinary ties are one
+  const seen = [];
+  ties = ties.filter(t => { if (seen.some(u => u.kind === t.kind && pairSame(u, t.a, t.b))) return false; seen.push(t); return true; });
+  current = kinds.length ? 1 : 0;
+  if (sel && !ties.includes(sel) && !nodes.includes(sel)) sel = null;
+  kindList(); draw(); panel();
 }
 function panel() {
   const p = document.getElementById("panel");
@@ -411,7 +433,7 @@ window.addEventListener("keydown", ev => {
   if ((ev.key === "Delete" || ev.key === "Backspace") && ev.target.type !== "text") { ev.preventDefault(); remove(); }
   if (ev.key === "Enter" && ev.target.id === "newattr") addAttr();
   if (ev.key === "Enter" && ev.target.id === "newkind") addKind();
-  if (ev.key === "Enter" && ev.target.closest("#panel")) ev.target.blur();
+  if (ev.key === "Enter" && ev.target.closest("#panel, #kinds")) ev.target.blur();
   if (ev.key === "Escape") { sel = null; draw(); panel(); }
 });
 document.getElementById("directed").addEventListener("change", ev => {

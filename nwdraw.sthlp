@@ -63,7 +63,7 @@ the window, or {bf:Break}, cancels. Nothing is changed unless you send.
 {p2col:Edit}click a node (name, group colour, attributes) or a tie (value){p_end}
 {p2col:Delete}select a node or tie and press the Delete key{p_end}
 {p2col:New attribute}type its name, for example {bf:age}, and press {bf:Add}; then fill it in node by node{p_end}
-{p2col:Kinds of ties}type names such as {bf:support, conflict} and press {bf:Add}; new ties get the marked kind{p_end}
+{p2col:Kinds of ties}type names such as {bf:support, conflict} and press {bf:Add}; new ties get the marked kind. Type a new name in the box below the kinds to rename the marked kind, or press {bf:Delete}: its ties stay as ordinary ties{p_end}
 {p2col:Shape and colour}click a node and choose{p_end}
 {p2col:Interview map}tick the box, and type the names of rings and sectors{p_end}
 {p2col:Save a picture}{bf:Save as JPEG} or {bf:Save as EPS}: the drawing as it is, without the handles, cut to its size (a map with all its rings). The window stays open. In EPS, names are set in Helvetica; letters outside Western European (Latin-1) print as ?{p_end}
