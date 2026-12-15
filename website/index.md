@@ -36,7 +36,11 @@ network models, from the Stata command line or from dialog boxes.
 <div class="home-figs">
   <figure>
     <a href="{{ '/reference/nwdraw/' | relative_url }}"><img src="{{ '/assets/images/whats-new/wn_nwdraw.png' | relative_url }}" alt="The nwdraw window: a network map with rings and sectors around you, and the panel for kinds of ties on the right"></a>
-    <figcaption>Drawing a network map with <code>nwdraw</code></figcaption>
+    <figcaption>An interview network map with rings and sectors (<code>nwdraw, map</code>)</figcaption>
+  </figure>
+  <figure>
+    <a href="{{ '/reference/nwdraw/' | relative_url }}"><img src="{{ '/assets/images/whats-new/wn_nwdraw_plain.png' | relative_url }}" alt="The nwdraw window: a drawn network with nine people, node colours and shapes, and two kinds of ties"></a>
+    <figcaption>A plain drawing with two kinds of ties (<code>nwdraw</code>)</figcaption>
   </figure>
 </div>
 
