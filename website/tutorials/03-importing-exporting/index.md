@@ -137,3 +137,92 @@ that the edgelist's own ties did not reproduce - no manual bookkeeping needed. T
 because `nwtoedge` produced this particular edgelist; an edgelist typed in by hand or brought in
 from another source carries no such list, so genuinely use [nwaddnodes](../../reference/nwaddnodes)
 for that case, same as always.
+
+## Drawing a network
+
+Sometimes there is no file to import: the network is in your head, on a whiteboard or on paper.
+[nwdraw](../../reference/nwdraw) lets you draw it. Type `nwdraw` and a drawing window opens (in the nwcommands viewer, or
+in your web browser where the viewer is not available). Click on empty space to add a person, drag from the small circle
+on a person to another person to add a tie, and press *Send to Stata*.
+
+![The nwdraw window with a drawn network](nwdraw_window.png)
+
+On the right you can name the person, set a group (the group colours the node), choose a shape, and add
+*kinds of ties*, for example `support` and `conflict`. Each kind has its own name and colour; new ties get the kind that
+is marked. Press *Save as JPEG* or *Save as EPS* for a picture of the drawing.
+
+A drawing can also be saved and read again. `nwdraw using` reads a saved drawing, which is a plain text file. We use
+a drawing of nine people with two kinds of ties:
+
+```stata
+. copy "https://nwcommands.org/examples/drawing_example.nwdraw" drawing_example.nwdraw
+
+. nwdraw using drawing_example.nwdraw, name(drawn) nwclear
+Network drawn (undirected): 9 nodes, 13 ties.
+One network for each kind of tie: drawn_support drawn_conflict
+Node variables: nwd_group nwd_x nwd_y nwd_shape
+See it with: nwplot drawn, nodexy(nwd_x nwd_y) label(_nwnode)
+
+. nwsummarize drawn
+--------------------------------------------------
+   Network name:  drawn
+   Network id:  1
+   Directed: false
+   Valued: false
+   Two-mode: false
+   Nodes: 9
+   Selfloop: false
+   Edges: 13
+   Minimum value:  0
+   Maximum value:  1
+   Density:  .361
+   Mean degree:  2.89
+   Temporal: false
+
+. nwsummarize drawn_conflict
+--------------------------------------------------
+   Network name:  drawn_conflict
+   Network id:  3
+   Directed: false
+   Valued: false
+   Two-mode: false
+   Nodes: 9
+   Selfloop: false
+   Edges: 3
+   Minimum value:  0
+   Maximum value:  1
+   Density:  .0833
+   Mean degree:  0.67
+   Temporal: false
+
+. list _nwnode nwd_group nwd_shape nwd_x nwd_y
+
+     +-----------------------------------------------+
+     | _nwnode   nwd_gr~p   nwd_sh~e   nwd_x   nwd_y |
+     |-----------------------------------------------|
+  1. |     Ada          1     circle    -150      70 |
+  2. |      Bo          1     square     -60     130 |
+  3. |      Cy          1   triangle      20      60 |
+  4. |      Di          2    diamond     130     110 |
+  5. |     Eli          2     circle     190      10 |
+     |-----------------------------------------------|
+  6. |     Fay          2     circle     120     -70 |
+  7. |     Gus          3     circle      20    -110 |
+  8. |     Hal          3     circle     -80     -60 |
+  9. |     Ida          3     circle    -170     -40 |
+     +-----------------------------------------------+
+```
+
+You get the network itself, `drawn`, with every tie of any kind, and one network for each kind of tie, `drawn_support`
+and `drawn_conflict`. With a single kind there is only the network itself. The positions you drew are
+stored in `nwd_x` and `nwd_y`, the groups in `nwd_group` and the shapes in `nwd_shape`, so the drawing can be shown again
+with [nwplot](../../reference/nwplot):
+
+```stata
+. nwplot drawn, nodexy(nwd_x nwd_y) label(_nwnode) color(nwd_group)
+```
+
+![The drawn network, plotted with nwplot](drawn.png)
+
+To change a drawing, open it again with `nwdraw drawn`. The people, positions, groups and kinds of ties come
+back, and you can add to them and send the result to Stata again.
