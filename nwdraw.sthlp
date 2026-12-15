@@ -65,8 +65,8 @@ the window, or {bf:Break}, cancels. Nothing is changed unless you send.
 {p2col:New attribute}type its name, for example {bf:age}, and press {bf:Add}; then fill it in node by node{p_end}
 {p2col:Kinds of ties}type names such as {bf:support, conflict} and press {bf:Add}; new ties get the marked kind. Type a new name in the box below the kinds to rename the marked kind, or press
 {bf:Delete}: its ties stay as ordinary ties{p_end}
-{p2col:Colour of a tie}click a tie and choose a colour; ties are grey unless chosen. Kinds of ties are told apart by the line pattern (solid, dashed, dotted, ...). Colours and patterns appear in the
-picture ({bf:Save as JPEG}, {bf:Save as EPS}) but are not stored in Stata{p_end}
+{p2col:Colour of ties}under the kinds of ties, choose the colour of the marked kind (of all ties, if there are no kinds); ties are grey unless chosen. The colours appear in the picture
+({bf:Save as JPEG}, {bf:Save as EPS}) but are not stored in Stata{p_end}
 {p2col:Shape and colour}click a node and choose{p_end}
 {p2col:Interview map}tick the box, and type the names of rings and sectors{p_end}
 {p2col:Save a picture}{bf:Save as JPEG} or {bf:Save as EPS}: the drawing as it is, without the handles, cut to its size (a map with all its rings). The window stays open. In EPS, names are set in

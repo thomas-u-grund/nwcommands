@@ -93,11 +93,10 @@ const COLORS = DATA.colors || ["#1a476f", "#90353b", "#55752f", "#e37e00", "#6e8
 const KINDCOLORS = ["#2f855a", "#c53030", "#2b6cb0", "#b7791f", "#6b46c1", "#4a5568"];
 const SHAPES = ["circle", "square", "triangle", "diamond"];
 const PLAIN = "#7b8794";
-// colours of ties: grey unless chosen; kinds of ties are told apart by the line pattern
+// colours of ties: grey unless chosen
 const TIEPAL = [PLAIN, "#1d2733"].concat(KINDCOLORS);
-const KINDDASH = [[], [8, 5], [2, 4], [10, 4, 2, 4], [14, 6], [4, 3]];     // kind 1 is solid
-const tieColor = t => TIEPAL[t.color || 0];
-const tieDash = t => t.kind ? KINDDASH[t.kind - 1] : [];
+let kcol = [0, 0, 0, 0, 0, 0, 0];     // colour (place in TIEPAL) of the ordinary ties and of each kind
+const tieColor = t => TIEPAL[kcol[t.kind] || 0];
 const R = 14;
 const svg = document.getElementById("svg");
 const NS = "http://www.w3.org/2000/svg";
@@ -221,8 +220,8 @@ function draw() {
     const nx = -dy / l, ny = dx / l, off = (i - (list.length - 1) / 2) * 7;
     let ux = t.b.x - t.a.x, uy = t.b.y - t.a.y; const ul = Math.hypot(ux, uy) || 1; ux /= ul; uy /= ul;
     const p = {x1: t.a.x + ux * R + nx * off, y1: t.a.y + uy * R + ny * off, x2: t.b.x - ux * R + nx * off, y2: t.b.y - uy * R + ny * off};
-    const line = el("line", Object.assign({stroke: sel === t ? "#1f6feb" : tieColor(t), "stroke-dasharray": tieDash(t).join(" "), "stroke-width": (sel === t ? 2 : 0) + Math.min(8, 1.8 * Math.max(0.5, Math.abs(t.value)))}, p), gt);
-    if (directed) line.setAttribute("marker-end", "url(#arrow" + (t.color || 0) + ")");
+    const line = el("line", Object.assign({stroke: sel === t ? "#1f6feb" : tieColor(t), "stroke-width": (sel === t ? 2 : 0) + Math.min(8, 1.8 * Math.max(0.5, Math.abs(t.value)))}, p), gt);
+    if (directed) line.setAttribute("marker-end", "url(#arrow" + (kcol[t.kind] || 0) + ")");
     el("line", Object.assign({class: "hit"}, p), gt).addEventListener("pointerdown", ev => { ev.stopPropagation(); sel = t; draw(); panel(); });
   }));
   nodes.forEach(v => {
@@ -246,11 +245,7 @@ function field(parent, label, value, onchange) {
 function kindButtons(parent, chosen, choose) {
   kinds.forEach((k, i) => {
     const b = html("button", {className: "kind" + (chosen === i + 1 ? " on" : "")}, parent);
-    const sv = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    sv.setAttribute("width", 24); sv.setAttribute("height", 8); sv.style.cssText = "vertical-align:middle;margin-right:5px";
-    const ln = document.createElementNS("http://www.w3.org/2000/svg", "line");
-    [["x1", 0], ["y1", 4], ["x2", 24], ["y2", 4], ["stroke", "#4a5560"], ["stroke-width", 2], ["stroke-dasharray", KINDDASH[i].join(" ")]].forEach(a => ln.setAttribute(a[0], a[1]));
-    sv.appendChild(ln); b.appendChild(sv);
+    html("span", {className: "dot"}, b).style.background = TIEPAL[kcol[i + 1] || 0];
     b.append(k);
     b.addEventListener("click", () => choose(i + 1));
   });
@@ -258,13 +253,28 @@ function kindButtons(parent, chosen, choose) {
 function kindList() {
   const k = document.getElementById("kinds");
   k.textContent = "";
-  if (!kinds.length) { html("p", {className: "help", textContent: "One kind of tie. Add names to distinguish several."}, k); return; }
+  if (!kinds.length) {
+    html("p", {className: "help", textContent: "One kind of tie. Add names to distinguish several."}, k);
+    colourRow(k);
+    return;
+  }
   kindButtons(k, current, i => { current = i; kindList(); });
   const row = html("div", {className: "add"}, k);
   const name = html("input", {type: "text", id: "kindname", value: kinds[current - 1] || "", title: "rename the marked kind"}, row);
   name.addEventListener("change", () => renameKind(name.value));
   html("button", {textContent: "Delete", title: "delete the marked kind; its ties stay as ordinary ties"}, row).addEventListener("click", deleteKind);
+  colourRow(k);
   html("p", {className: "help", textContent: "New ties get the marked kind. Type a new name to rename it."}, k);
+}
+// the colour of the marked kind of tie (of all ties, if there are no kinds); grey unless chosen
+function colourRow(parent) {
+  html("div", {className: "help", textContent: kinds.length ? "Colour of this kind" : "Colour of the ties"}, parent);
+  const row = html("div", {className: "row"}, parent);
+  TIEPAL.forEach((c, i) => {
+    const w = html("div", {className: "sw" + ((kcol[current] || 0) === i ? " on" : ""), title: i ? "colour" : "grey (default)"}, row);
+    w.style.background = c;
+    w.addEventListener("click", () => { kcol[current] = i; kindList(); draw(); panel(); });
+  });
 }
 function renameKind(text) {
   const n = safe(text, 16);
@@ -275,6 +285,7 @@ function deleteKind() {
   if (!current) return;
   const gone = current;
   kinds.splice(gone - 1, 1);
+  kcol.splice(gone, 1); kcol.push(0);
   // ties of the deleted kind stay, as ordinary ties; later kinds move up one place
   ties.forEach(t => { if (t.kind === gone) t.kind = 0; else if (t.kind > gone) t.kind--; });
   // an ordinary tie and a tie of a kind between the same pair are kept; two ordinary ties are one
@@ -294,12 +305,6 @@ function panel() {
     if (kinds.length) kindButtons(html("div", {className: "row"}, p), sel.kind, i => {
       if (!ties.some(t => t !== sel && t.kind === i && pairSame(t, sel.a, sel.b))) sel.kind = i;
       draw(); panel();
-    });
-    const cr = html("div", {className: "row"}, p), tie = sel;
-    TIEPAL.forEach((c, i) => {
-      const w = html("div", {className: "sw" + ((tie.color || 0) === i ? " on" : ""), title: i ? "colour of the tie" : "grey (default)"}, cr);
-      w.style.background = c;
-      w.addEventListener("click", () => { tie.color = i; draw(); panel(); });
     });
     field(p, "Value (strength)", sel.value, v => { const x = Number(v.replace(",", ".")); if (v.trim() !== "" && isFinite(x) && x !== 0) { sel.value = x; draw(); } });
   } else {
@@ -551,14 +556,14 @@ function picture() {
     const nx = -dy / l, ny = dx / l, off = (i - (list.length - 1) / 2) * 7;
     let ux = t.b.x - t.a.x, uy = t.b.y - t.a.y; const ul = Math.hypot(ux, uy) || 1; ux /= ul; uy /= ul;
     const xa = t.a.x + ux * R + nx * off, ya = t.a.y + uy * R + ny * off, xb = t.b.x - ux * R + nx * off, yb = t.b.y - uy * R + ny * off;
-    const col = tieColor(t), dash = tieDash(t);
+    const col = tieColor(t);
     if (directed) {
       // the arrow head of the screen: 9 long, 9 wide, its tip at the end of the line
       const bx = xb - ux * 9, by = yb - uy * 9;
-      P.push({t: "line", x1: xa, y1: ya, x2: bx + ux * 1, y2: by + uy * 1, color: col, dash: dash, w: Math.min(8, 1.8 * Math.max(0.5, Math.abs(t.value)))});
+      P.push({t: "line", x1: xa, y1: ya, x2: bx + ux * 1, y2: by + uy * 1, color: col, w: Math.min(8, 1.8 * Math.max(0.5, Math.abs(t.value)))});
       P.push({t: "poly", pts: [[xb, yb], [bx - uy * 4.5, by + ux * 4.5], [bx + uy * 4.5, by - ux * 4.5]], fill: col});
     }
-    else P.push({t: "line", x1: xa, y1: ya, x2: xb, y2: yb, color: col, dash: dash, w: Math.min(8, 1.8 * Math.max(0.5, Math.abs(t.value)))});
+    else P.push({t: "line", x1: xa, y1: ya, x2: xb, y2: yb, color: col, w: Math.min(8, 1.8 * Math.max(0.5, Math.abs(t.value)))});
   }));
   nodes.forEach(v => {
     const col = COLORS[v.group - 1], x = v.x, y = v.y;
