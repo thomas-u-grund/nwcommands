@@ -891,6 +891,9 @@ program nwinstall_menu
 	window menu append submenu "Network Analysis" "Visualize Networks"
 	window menu append item "Visualize Networks" "Plot a wheel dendrogram" "db nwdendrogram"
 	window menu append item "Visualize Networks" "Animate a sequence of networks" "db nwmovie"
+	// no dialog: the drawing window opens at once (an empty canvas, or the interview map)
+	window menu append item "Visualize Networks" "Draw a network on screen" "nwdraw"
+	window menu append item "Visualize Networks" "Draw an interview network map on screen" "nwdraw, map"
 	window menu append item "Visualize Networks" "Draw the ego network of one node" "db nwegoplot"
 	window menu append item "Visualize Networks" "Plot a network" "db nwplot"
 	window menu append item "Visualize Networks" "Plot a network as sociomatrix" "db nwplotmatrix"
