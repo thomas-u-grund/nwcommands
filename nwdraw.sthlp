@@ -40,6 +40,7 @@
 {synopt:{opt rin:gs(# | words)}}number of rings, or one name for each from the inside out; default {cmd:3}{p_end}
 {synopt:{opt kin:ds(words)}}several kinds of ties, for example {cmd:support conflict}{p_end}
 {synopt:{opt nwclear}}remove the networks and data in memory first (new drawings){p_end}
+{synopt:{opt sch:eme(name)}}graph scheme that gives the node colours; default {cmd:s1network}, as in {help nwplot}{p_end}
 {synoptline}
 
 
@@ -81,7 +82,7 @@ Helvetica; letters outside Western European (Latin-1) print as ?{p_end}
 The network, with the names as node names, and these variables in the rows of the nodes:
 
 {p2colset 8 24 26 2}{...}
-{p2col:{cmd:nwd_group}}the colour, 1 to 6 (the colours of {help nwplot}: those of your graph scheme){p_end}
+{p2col:{cmd:nwd_group}}the colour, 1 to 6 (the colours of {help nwplot}: red first; those of its graph scheme){p_end}
 {p2col:{cmd:nwd_shape}}circle, square, triangle or diamond{p_end}
 {p2col:{cmd:nwd_x}, {cmd:nwd_y}}the position, for {cmd:nwplot, nodexy(nwd_x nwd_y)}{p_end}
 {p2col:{cmd:nwd_ring}, {cmd:nwd_sector}}network maps only{p_end}

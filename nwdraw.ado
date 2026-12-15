@@ -5,8 +5,10 @@ capture program drop nwdraw
 program define nwdraw, rclass
 	version 17.0
 	syntax [anything(name=netname)] [using/] [, NAME(string) REPLACE DIRected ATTRibutes(varlist) MAP ///
-		SECtors(string asis) RINgs(string asis) KINds(string) NWCLEAR AUTOsend HTML(string) ]
+		SECtors(string asis) RINgs(string asis) KINds(string) NWCLEAR SCHeme(string) AUTOsend HTML(string) ]
 	_nwlibcheck
+	// the colours of the nodes are those of nwplot: its graph scheme
+	if "`scheme'" == "" local scheme "s1network"
 	if `"`using'"' != "" & `"`netname'`attributes'`sectors'`rings'`kinds'"' != "" {
 		di as err "with {bf:using}, give only {bf:name()}, {bf:replace} and {bf:nwclear}"
 		exit 198
@@ -136,7 +138,7 @@ program define nwdraw, rclass
 	local answer "`tmp'nwdraw_`id'.nwdraw"
 	if `"`html'"' != "" local page `"`html'"'
 	// the node colours of nwplot: p1 to p6 of the graph scheme in use
-	mata: _nwdraw_colors = _nwdraw_scheme(st_global("c(scheme)"))
+	mata: _nwdraw_colors = _nwdraw_scheme(st_local("scheme"))
 	mata: _nwdraw_page(st_local("template"), st_local("page"), `A', `isdir', "`map'" != "", tokens(st_local("rings")), ///
 		tokens(st_local("sectors")), tokens(st_local("kinds")), "`autosend'" != "")
 	mata: mata drop `A' _nwdraw_names _nwdraw_vals _nwdraw_xy _nwdraw_K _nwdraw_colors
@@ -536,7 +538,7 @@ string scalar _nwdraw_list(string rowvector x)
 	return("[" + s + "]")
 }
 
-// the colours p1 to p6 of a graph scheme as #rrggbb; those of s2color where a scheme file does not say
+// the colours p1 to p6 of a graph scheme as #rrggbb; red, blue, green, orange, cyan, magenta (nwplot) where a scheme file does not say
 string rowvector _nwdraw_scheme(string scalar scheme)
 {
 	string rowvector name, out
@@ -562,7 +564,7 @@ string rowvector _nwdraw_scheme(string scalar scheme)
 		}
 		if (all(name :!= "")) break
 	}
-	out = ("#1a476f", "#90353b", "#55752f", "#e37e00", "#6e8e84", "#c10534")
+	out = ("#ff0000", "#0000ff", "#00ff00", "#ff8000", "#00ffff", "#ff00ff")
 	for (k = 1; k <= 6; k++) {
 		file = _nwdraw_hex(name[k])
 		if (file != "") out[k] = file
