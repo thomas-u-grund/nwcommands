@@ -1,0 +1,2549 @@
+{
+ "title": "Describing networks and positions: Course C, day 2",
+ "slides": [
+  {
+   "type": "title",
+   "title": "Describing networks and positions in them",
+   "sub": "Course C, day 2: Chapters 6, 7 and 8 of Network Analysis with Stata",
+   "notes": "Welcome back. Day 1 got networks into Stata and onto the screen. Today the question is what to say about a network once it is there, and about the people in it. Three chapters: 6 (pairs, triples, mixing), 7 (paths and distance) and 8 (centrality, structural holes, brokerage). Participants know Stata, so the pace is that of a demonstration followed by a short practice; every command on the slides is printed in the book and runs as shown, and the do-files of the book (nwcommands.org/book/dofiles) contain them chapter by chapter. The deck holds the lecture parts and the hands-on parts of the day in one file; the agenda on the next slide shows the timing. Instructors are free to use, adapt and share the slides.\n\nAlso on this topic:\nCourse C · Workshop · Day 2 Chapters 6, 7 and 8 of Network Analysis with Stata (Stata Press) · about six hours Instructors are free to use, adapt and share these slides.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Today",
+   "colW": [
+    1.6,
+    8.3,
+    2.0
+   ],
+   "rows": [
+    [
+     "Start",
+     "Block",
+     "Minutes"
+    ],
+    [
+     "9:00",
+     "1  Pairs and triples: density, reciprocity, closure",
+     "60"
+    ],
+    [
+     "10:00",
+     "2  Mixing: do ties stay within groups?",
+     "55"
+    ],
+    [
+     "10:55",
+     "Break",
+     "15"
+    ],
+    [
+     "11:10",
+     "3  Paths, reachability and distance",
+     "70"
+    ],
+    [
+     "12:20",
+     "Lunch break",
+     "60"
+    ],
+    [
+     "13:20",
+     "4  Centrality: which position, which mechanism?",
+     "70"
+    ],
+    [
+     "14:30",
+     "Break",
+     "15"
+    ],
+    [
+     "14:45",
+     "5  Structural holes and brokerage",
+     "60"
+    ],
+    [
+     "15:45",
+     "6  What to take from the day",
+     "15"
+    ]
+   ],
+   "size": 16,
+   "notes": "Each block has the same shape: a question, a short demonstration on the law firm data (and a second network where it helps), and a hands-on slide with exercises from the book. Times include the hands-on part (15 to 20 minutes per block). The first block also holds the ten-minute opening, so its demonstration is 50 minutes. If a demonstration runs long, shorten the hands-on part and assign the rest as homework; the slides marked in the notes as optional can be skipped without losing the thread. A six-hour day here means 9:00 to 16:00 with a one-hour lunch break.\n\nAlso on this topic:\n60 min\n55 min\n15 min\n70 min\n60 min\n70 min\n15 min\n60 min\n15 min",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "activity",
+   "title": "In class: like with like",
+   "question": "Do people mostly stay inside their own group?",
+   "body": [
+    "In pairs, 5 to 10 minutes, without Stata.",
+    "Write down your guess before you try the exercise."
+   ],
+   "qr": "tools/slide_template/img/courseC_day2_describing_positions/s3_1.png",
+   "url": "nwcommands.org/play/like-with-like/",
+   "notes": "In class activity, about 8 minutes: 5 minutes in pairs on the exercise page, 3 minutes for the discussion. Students open nwcommands.org/play/like-with-like/ on a laptop or a phone (the QR code on the slide leads there). No Stata is needed for this step.\n\nHow to run it: ask for the guesses before anyone starts (show of hands or a poll), let the pairs play, then ask who was surprised and why. Do not explain the idea first; the exercise names it after the reveal.\n\nQuestion of the exercise: Do people mostly stay inside their own group?\nWhat students find out (from the exercise page): Homophily and the E-I index, and why you need a baseline.\n\nIf time is short, run it as a demonstration on the projector and take the guesses from the room. The last step of the page shows the same network in Stata, with the do-file like-with-like.do; use it as homework, or as a follow-up when Stata is open.\n\nAlso on this topic:\nTry it first · in pairs · 5 to 10 minutes · no Stata needed\nThe question. Do people mostly stay inside their own group?\nDiscuss with your neighbour. Where did your guess differ from what you saw? What would you tell a classmate who has not played it? You will find out: Homophily and the E-I index, and why you need a baseline.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "The data sets of the day",
+   "colW": [
+    3.0,
+    8.9
+   ],
+   "rows": [
+    [
+     "Data set",
+     "Content"
+    ],
+    [
+     "Lazega: 71 lawyers",
+     "Advice, co-work and friendship; office, status, age, tenure"
+    ],
+    [
+     "Florentine families: 16",
+     "Marriage and business ties; Pucci has no marriage tie"
+    ],
+    [
+     "Glasgow girls: 50",
+     "Friendship nominations, wave 1: 113 arcs, density .046"
+    ],
+    [
+     "London gang: 54",
+     "Co-offending ties; birthplace groups of 12, 6, 24 and 12 members"
+    ]
+   ],
+   "size": 18,
+   "body": [
+    "Every example starts with nwwebuse and nwclear."
+   ],
+   "notes": "Run the two commands before the first block. The Lazega data are the lawyers of a New England law firm: 71 lawyers, three relations among the same people (advice lazega_adv, co-work lazega_cow, friendship lazega_fr) and node attributes. The advice network is the main example of all three chapters: a tie from lawyer i to lawyer j means that i reports turning to j for advice. Florentine families (16 nodes) are small enough to check numbers by hand; the Glasgow girls (50 nodes, three waves, today wave 1) are the contrast in size and connectedness; the gang (54 members, co-offending) is the case with very unequal groups. Source: Chapter 6 and Chapter 8 data notes; Appendix D lists the variables.\n\nAlso on this topic:\nLazega: 71 lawyers: Advice, co-work and friendship; office (48, 19, 4 lawyers), status (35 associates, 36 partners), age, tenure.\nFlorentine families: 16: Marriage and business ties; one family, Pucci, has no marriage tie.\nGlasgow girls: 50: Friendship nominations in a school year group, wave 1 (glasgow1): 113 arcs, density .046.\nLondon gang: 54: Co-offending ties; birthplace groups of 12, 6, 24 and 12 members.\nRun first. Every example starts with nwwebuse ..., nwclear.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "The advice network",
+   "code": [
+    ". nwwebuse lazega, nwclear",
+    ". nwsummarize lazega_adv"
+   ],
+   "body": [
+    "Directed, 71 lawyers, 892 advice arcs.",
+    "nwclear removes networks of earlier work."
+   ],
+   "notes": "The two commands to run before the first block.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "Rules for the day",
+   "body": [
+    "Say which relation and which network every number describes.",
+    "Read each number against what chance and group sizes would produce.",
+    "Ask whether one actor can reach another before asking how far, and name the mechanism before the centrality measure."
+   ],
+   "notes": "This slide is the whole day in three sentences; return to it at the break and in the last block. Rule 1: say which relation and which network. The lawyers' advice transitivity is .33 and their friendship transitivity .19 and these are two different statements. Rule 2: a statistic alone is not a finding. Density depends on size, an E-I index near zero can be a strong pattern when groups are unequal, and a short average distance is no surprise in a dense network. Rule 3 is the order of the two later chapters: before asking how far apart two lawyers are, ask whether one can reach the other at all; before choosing a centrality measure, name the mechanism. Source: the closing boxes of Chapters 6, 7 and 8 and the course C core idea.\n\nAlso on this topic:\nOne relation, one network: Every statistic describes a named relation in a named network. Say which one with every number you quote.\nA reference value: Read each number against what chance and group sizes would produce: density against size, E-I against group sizes, distance against a random network.\nOrder of questions: Reachability comes before distance. The mechanism (activity, access, control, standing) comes before the centrality measure.\nThe running question: is advice in the firm returned, closed into triangles, kept within offices, and who sits where?",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Pairs and triples",
+   "sub": "Chapter 6: density, dyad census, reciprocity, transitivity and triads",
+   "num": "1",
+   "notes": "Block 1 of 5. Chapter 6 asks three descriptive questions about the firm. This block takes the first two: is advice returned (dyads) and does it close into triangles (triples). The third, whether advice stays within offices, is Block 2. About 35 minutes of demonstration and 15 minutes of hands-on.\n\nAlso on this topic:\n50 min plus the opening · Chapter 6: size and density, dyad census, reciprocity, transitivity and the triad census",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Questions about advice in the firm",
+   "colW": [
+    5.0,
+    4.4,
+    2.5
+   ],
+   "rows": [
+    [
+     "Question",
+     "Description",
+     "Command"
+    ],
+    [
+     "Is advice returned?",
+     "Dyad census and reciprocity",
+     "nwdyads"
+    ],
+    [
+     "Does advice close into triangles?",
+     "Transitivity and the triad census",
+     "nwtriads"
+    ],
+    [
+     "Does advice stay within offices?",
+     "Mixing and the E-I index (Block 2)",
+     "nwmixing"
+    ]
+   ],
+   "size": 18,
+   "body": [
+    "The counts describe how much exchange, closure and sorting there is. None of them says why."
+   ],
+   "notes": "Chapter 6 opens with Chapter 1's three expectations. Reciprocity: if Anna asks Sophie for advice, does Sophie ask back (norm of reciprocity), or does advice run one way (status)? Closure: do the colleagues a lawyer turns to also turn to one another, so that colleagues can watch and sanction each other? Sorting: does advice stay within offices more than the office sizes alone would produce? Each has a descriptive count; all describe the whole network, not a single lawyer, and say how much exchange, closure and sorting there is, not why. Ask the room which of the three they would expect to be strongest before showing numbers. About 3 minutes.\n\nAlso on this topic:\nIs advice returned?: Dyad census and reciprocity.   nwdyads lazega_adv\nDoes advice close into triangles?: Transitivity and the triad census.   nwtriads lazega_adv\nDoes advice stay within offices?: Mixing and the E-I index, read against group sizes.   nwmixing lazega_adv (Block 2)\nNone of the counts says why. They describe how much exchange, closure and sorting there is.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Density of the advice network",
+   "code": [
+    ". nwsummarize lazega_adv",
+    "   Nodes: 71",
+    "   Arcs: 892",
+    "   Density:  .179",
+    "   Mean outdegree:  12.56"
+   ],
+   "body": [
+    "892 of 4,970 possible arcs are present.",
+    "Each lawyer names 12.56 colleagues on average, out of 70."
+   ],
+   "notes": "nwsummarize reports size, arcs, density and mean outdegree (arcs divided by nodes). Density is the share of possible ties present: for a directed network n(n-1) = 71 x 70 = 4,970 possible arcs, so 892 / 4,970 = .179. Because all three lawyer networks have the same n = 71, their densities can be compared: friendship is the sparsest, work the densest. Source: Chapter 6, Section 'Size and density' (listing), values for cow and fr from the text of that section. Pitfall: density for a directed network divides by n(n-1), not by n(n-1)/2.\n\nAlso on this topic:\n.179: density of advice: 892 of 4,970 possible arcs\n12.56: mean outdegree: advisors named per lawyer\nSame size, so comparable: friendship is the sparsest of the three relations, work the densest.\nEach lawyer names 12.56 colleagues on average, out of 70 possible. The densities are the same information divided by 70.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Density of the three relations",
+   "colW": [
+    5.9,
+    3.0,
+    3.0
+   ],
+   "rows": [
+    [
+     "Relation (71 lawyers)",
+     "Density",
+     "Mean outdegree"
+    ],
+    [
+     "Advice, lazega_adv",
+     ".179",
+     "12.56"
+    ],
+    [
+     "Co-work, lazega_cow",
+     ".222",
+     "15.55"
+    ],
+    [
+     "Friendship, lazega_fr",
+     ".116",
+     "8.10"
+    ]
+   ],
+   "size": 18,
+   "body": [
+    "The networks have the same size, so the densities can be compared."
+   ],
+   "notes": "Densities of co-work and friendship, from the chapter text.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Networks of different size",
+   "colW": [
+    4.9,
+    1.6,
+    1.6,
+    1.6,
+    2.2
+   ],
+   "rows": [
+    [
+     "Network",
+     "Nodes",
+     "Arcs",
+     "Density",
+     "Mean outdegree"
+    ],
+    [
+     "Lawyers, advice",
+     "71",
+     "892",
+     ".179",
+     "12.56"
+    ],
+    [
+     "Glasgow girls, friendship, wave 1",
+     "50",
+     "113",
+     ".046",
+     "about 2.3"
+    ]
+   ],
+   "size": 18,
+   "body": [
+    "At density .1, a typical node has about 2 ties among 20 nodes and about 200 among 2,000. Report mean degree beside density."
+   ],
+   "notes": "A typical node of a 20-node and of a 2,000-node network with density .1 has about 2 and about 200 ties. People cannot keep up ties in proportion to group size, so density falls as groups grow. The lawyers' .179 and the Glasgow girls' .046 are not a comparison of cohesion: the networks differ in size, in the meaning of the relation and in the process that makes ties. Advice: report mean degree next to density. Source: Chapter 6, density section and 'What can go wrong'; Glasgow wave 1: 50 girls, 113 arcs, mean outdegree about 2.3 (113 / 50 = 2.26). Ask: what would a school of 500 look like?\n\nAlso on this topic:\nSame density, different people: At a density of .1, a typical node of a 20-node network has about 2 ties and a typical node of a 2,000-node network about 200.\nReport mean degree beside density: Mean degree does not shrink mechanically as n grows. Neither number says how the ties are spread over actors.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Dyad census and reciprocity",
+   "code": [
+    ". nwdyads lazega_adv, plot",
+    "    Mutual |      Asym |      Null",
+    "-----------+-----------+-----------",
+    "       192 |       508 |      1785",
+    "    Reciprocity: .274"
+   ],
+   "body": [
+    "Each pair is mutual, asymmetric or null.",
+    "Reciprocity is 192 / (192 + 508) = .274."
+   ],
+   "notes": "Every pair of nodes in a directed network is mutual (both directions), asymmetric (one direction) or null. The 2,485 pairs (71 x 70 / 2) sort into 192 mutual, 508 asymmetric and 1,785 null for advice. Reciprocity here is mutual / (mutual + asymmetric) = 192 / 700 = .274. The option plot draws the three states with counts. Source: Chapter 6, Section 'Dyad census and reciprocity' (listing and Figure 6.1). Demonstrate nwdyads lazega_adv, plot live; the figure is the book's.\n\nAlso on this topic:\nnwdyads lazega_adv, plot (Chapter 6)\n.274: of tied pairs are mutual: 192 / (192 + 508)\n2,485: pairs in all: 71 × 70 / 2\nDensity cannot see this. A workplace where colleagues consult one another and one where everyone consults the same person can have the same number of ties.\nMutual: both directions. Asymmetric: one direction. Null: neither.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "pic",
+   "title": "The dyad census as a picture",
+   "pic": "tools/slide_template/img/courseC_day2_describing_positions/s10_1.png",
+   "ratio": 2.5,
+   "body": [
+    "The option plot draws the three states with their counts.",
+    "The 2,485 pairs are 71 × 70 / 2."
+   ],
+   "code": null,
+   "alt": "Dyad census of the advice network",
+   "wide": true,
+   "notes": "The figure drawn by nwdyads with the option plot.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Two definitions of reciprocity",
+   "colW": [
+    2.6,
+    1.7,
+    2.2,
+    1.7,
+    3.7
+   ],
+   "rows": [
+    [
+     "Relation",
+     "Mutual",
+     "Asymmetric",
+     "Null",
+     "Reciprocity (pairs)"
+    ],
+    [
+     "Advice",
+     "192",
+     "508",
+     "1,785",
+     ".274"
+    ],
+    [
+     "Friendship",
+     "74",
+     "427",
+     "1,984",
+     ".148"
+    ]
+   ],
+   "size": 18,
+   "body": [
+    "Counted on arcs, advice reciprocity is 384 / 892 = .430. Say which definition you use.",
+    "On pairs, advice is returned about twice as often as friendship."
+   ],
+   "notes": "Two definitions circulate. Dyad-based: the share of non-null dyads that are mutual (.274 for advice). Arc-based: the share of arcs that are returned, 2M / (2M + A) = 384 / 892 = .430. Another package or paper may report the other figure, so say which. For friendship: 74 / (74 + 427) = .148 on pairs. Advice is returned nearly twice as often as friendship. Source: Chapter 6 reciprocity section.\n\nAlso on this topic:\n.274: advice, pairs: mutual over mutual plus asymmetric\n.430: advice, arcs: 384 returned arcs of 892\nName the denominator. Pairs and nominations are different things; ask which one answers your question.\nFriendship on pairs: 74 / (74 + 427) = .148. Advice is returned about twice as often.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "Reading a reciprocity of .27",
+   "body": [
+    "Advice is returned in 27 percent of the pairs with any tie, nearly twice the rate of friendship.",
+    "This does not tell us whether 27 percent is high or low, or that either lawyer sees an exchange.",
+    "A capped nomination list or a hierarchical relation forces asymmetry."
+   ],
+   "notes": "Reciprocity is usually read as a sign of an exchange norm. Three reasons to hold back: a survey that caps the number of nominations forces asymmetry; a hierarchical relation is asymmetric by construction; and mutual advice can arise because both lawyers sit in the same office, practice or cohort and so meet the same people. A mutual tie is consistent with Gouldner's norm of reciprocity but does not say whether the exchange is balanced. Chapter 18 builds the random baseline; here just state the limits. Source: Chapter 6, reciprocity section.\n\nAlso on this topic:\nWhat the result supports: Advice is returned in 27 percent of the pairs that have any tie, nearly twice the rate of friendship (15 percent).\nWhat it does not support: That 27 percent is high or low, that the exchange is balanced, or that either lawyer thinks of it as an exchange. A shared office or practice can produce mutual ties without any norm.\nNomination caps: A capped list forces some asymmetry.\nHierarchy: A relation hierarchical by construction is asymmetric by construction.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Transitivity",
+   "code": [
+    ". nwtriads lazega_adv, plot",
+    "    Measure: binary",
+    "    Average clustering coefficient: .361",
+    "    Global clustering coefficient: .329",
+    "    (triad census omitted)",
+    "     Transitivity: .329"
+   ],
+   "body": [
+    "About a third of the directed two-paths are closed (.329).",
+    "The average of the node-wise coefficients is .361.",
+    "With ties at random it would be about the density, .179."
+   ],
+   "notes": "nwtriads reports the global clustering coefficient of the directed network: the share of directed two-paths i -> j -> k for which i -> k is present too. It is .329 for advice. It is not the coefficient of the symmetrized network, which ignores direction, and not the average of the nodes' own coefficients (.361, node-wise). In the firm, closure matters because Chapter 1 tied it to lateral control. Transitivity is only an indirect sign: a shared office or team can give a triangle as easily as trust. Source: Chapter 6, Section 'Triples' (listing). The triad census part of the output is shown on the next slide.\n\nAlso on this topic:\n.329: transitivity: about a third of the directed two-paths are closed\nClosure needs a chance level. In a network with ties placed at random, transitivity is about equal to the density, here .179. Chapter 18 tests this; the next slides compare with density only.\nNot the same number: the coefficient of the symmetrized network and the node-wise average give other values.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "pic",
+   "title": "The triad census",
+   "pic": "tools/slide_template/img/courseC_day2_describing_positions/s14_1.png",
+   "ratio": 0.9090909090909091,
+   "body": [
+    "The counts of the sixteen kinds of triple add up to 57,155.",
+    "39 percent of the triples (22,352) hold no advice tie.",
+    "The code counts mutual, asymmetric and null pairs."
+   ],
+   "code": null,
+   "alt": "Triad census of the advice network",
+   "notes": "Holland and Leinhardt's census classifies every set of three nodes into one of 16 configurations by how many of its three dyads are mutual, asymmetric or null. Code: first digit = mutual dyads, second = asymmetric, third = null; letters separate arrangements. The 16 counts add up to 57,155 = C(71,3). Most triples are bystanders at a density of .179: 22,352 empty (39 percent) and 17,348 with one asymmetric tie. At the other end 99 triples are fully mutual (300). Source: Chapter 6 listing and Figure 6.2 (nwtriads lazega_adv, plot). Exercise 2 of Chapter 6 checks the sum and the codes.\n\nAlso on this topic:\n57,155: triples of 71 lawyers: all sixteen counts add up to it\n39%: of the triples (22,352) hold no advice tie at all\nReading a code. 003 has no ties. 102 has one mutual pair and one empty pair. 300 has three mutual pairs. The first digit counts mutual dyads, the second asymmetric, the third null.\nThe census is where closure meets direction: it separates cycles from transitive triples.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Triples that show exchange or ranking",
+   "colW": [
+    4.0,
+    2.4,
+    5.5
+   ],
+   "rows": [
+    [
+     "Pattern",
+     "Triples",
+     "Meaning"
+    ],
+    [
+     "030T (transitive)",
+     "597",
+     "Ordering, as in a ranking"
+    ],
+    [
+     "030C (cycle)",
+     "105",
+     "Ties running in a circle"
+    ],
+    [
+     "021U",
+     "1,108",
+     "Two lawyers both ask a third who asks neither"
+    ],
+    [
+     "102",
+     "6,173",
+     "One mutual pair and an empty pair"
+    ]
+   ],
+   "size": 18,
+   "body": [
+    "Advice shows both exchange and a one-way ordering consistent with a hierarchy."
+   ],
+   "notes": "Chapter 1 asked whether advice is exchanged (reciprocity norm) or follows a ranking (status). The census gives both: advice that follows a ranking produces transitive triples without mutual pairs (030T, 597) and no cycles (030C, 105). Almost six times as many 030T as 030C, against three times as many expected from the number of ways each can be arranged. 021U (two lawyers who both ask a third who asks neither) occurs 1,108 times, the shape of a shared advisor. Yet 6,173 triples hold a single mutual pair (102). Descriptive answer: about a quarter of connected pairs exchange advice, and the triples show a one-way ordering consistent with a hierarchy; whether it follows status is for the mixing table and Chapter 29. Source: Chapter 6 triad census text.\n\nAlso on this topic:\nRanking: 030T: 597 030C: 105   Almost six transitive triples for each cycle.\nShared advisor: 021U: 1,108   Two lawyers both ask a third, who asks neither.\nExchange: 102: 6,173   A single mutual pair and an empty pair: the most common triple with a mutual tie.\nThe descriptive answer is both: a quarter of the connected pairs exchange advice, and the triples show a one-way ordering consistent with a hierarchy.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Comparing relations",
+   "code": [
+    ". foreach r in adv cow fr {",
+    "  2.     quietly nwtriads lazega_`r'",
+    "  3.     display \"`r': transitivity = \" %5.3f r(transitivity)",
+    "  4. }",
+    "adv: transitivity = 0.329",
+    "cow: transitivity = 0.356",
+    "fr: transitivity = 0.186"
+   ],
+   "body": [
+    "The relations differ in density.",
+    "Compare each transitivity with its density."
+   ],
+   "notes": "A loop computes transitivity for each relation. The raw values .329 (advice), .356 (work) and .186 (friendship) mislead because the relations differ in density; in a network with ties at random, transitivity is about the density. Measured against that: advice .329 / .179 = 1.8, work .356 / .222 = 1.6 and friendship .186 / .116 = 1.6. Friendship is not the less clustered relation, only the sparser one. Whether the values are beyond chance in a statistical sense is Chapter 18 (Day 4). Source: Chapter 6 listing (foreach loop) and text; the ratios are arithmetic on the printed numbers. Pitfall: mixing relations in one comparison; name the network with every number.\n\nAlso on this topic:\nFriendship is not less clustered, only sparser. Divide by density before comparing relations.\nAdvice .329 / .179 = 1.8; co-work .356 / .222 = 1.6; friendship .186 / .116 = 1.6.\nRatio: the printed transitivity divided by the printed density.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Transitivity against density",
+   "colW": [
+    4.0,
+    2.7,
+    2.6,
+    2.6
+   ],
+   "rows": [
+    [
+     "Relation",
+     "Transitivity",
+     "Density",
+     "Ratio"
+    ],
+    [
+     "Advice",
+     ".329",
+     ".179",
+     "1.8"
+    ],
+    [
+     "Co-work",
+     ".356",
+     ".222",
+     "1.6"
+    ],
+    [
+     "Friendship",
+     ".186",
+     ".116",
+     "1.6"
+    ]
+   ],
+   "size": 18,
+   "body": [
+    "Friendship is not less clustered, only sparser."
+   ],
+   "notes": "The ratios are arithmetic on the printed numbers.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "activity",
+   "title": "In class: how many handshakes?",
+   "question": "How many steps from one person to another, and can you get back?",
+   "body": [
+    "In pairs, 5 to 10 minutes, without Stata.",
+    "Write down your guess before you try the exercise."
+   ],
+   "qr": "tools/slide_template/img/courseC_day2_describing_positions/s17_1.png",
+   "url": "nwcommands.org/play/how-far/",
+   "notes": "In class activity, about 8 minutes: 5 minutes in pairs on the exercise page, 3 minutes for the discussion. Students open nwcommands.org/play/how-far/ on a laptop or a phone (the QR code on the slide leads there). No Stata is needed for this step.\n\nHow to run it: ask for the guesses before anyone starts (show of hands or a poll), let the pairs play, then ask who was surprised and why. Do not explain the idea first; the exercise names it after the reveal.\n\nQuestion of the exercise: How many steps from one person to another, and can you get back?\nWhat students find out (from the exercise page): Geodesic distance, reachability with one-way ties, and ego networks.\n\nIf time is short, run it as a demonstration on the projector and take the guesses from the room. The last step of the page shows the same network in Stata, with the do-file how-far.do; use it as homework, or as a follow-up when Stata is open.\n\nAlso on this topic:\nTry it first · in pairs · 5 to 10 minutes · no Stata needed\nThe question. How many steps from one person to another, and can you get back?\nDiscuss with your neighbour. Where did your guess differ from what you saw? What would you tell a classmate who has not played it? You will find out: Geodesic distance, reachability with one-way ties, and ego networks.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 6, no. 1",
+   "task": "The dyad census of the advice network has 192 mutual, 508 asymmetric and 1,785 null dyads. From these three numbers alone, compute the number of lawyers, the number of arcs and the density of the directed network, and check them against the nwsummarize output.",
+   "hint": "The dyads add up to n(n − 1) / 2; solve for n. A mutual dyad holds two arcs and an asymmetric dyad one. Density divides the arcs by n(n − 1).",
+   "notes": "Ex. 1 is by hand: 192 + 508 + 1,785 = 2,485 = n(n − 1) / 2, so n(n − 1) = 4,970 and n = 71; arcs 2 x 192 + 508 = 892; density 892 / 4,970 = .179, as nwsummarize prints. Ex. 3: transitivity .356 for work and the ratios to density (1.84 advice, 1.60 work, 1.60 friendship) follow from the numbers printed in Chapter 6: advice is the most clustered once density is taken into account. The work dyad counts (288 mutual, 528 asymmetric, 1,669 null, reciprocity .353, more reciprocal than advice at .274) are from a run in Stata and not printed in the book; they are consistent with the 1,104 work arcs printed in Chapter 4 (2 x 288 + 528). 15 minutes: Ex. 1 takes 5, Ex. 3 takes 10. Ex. 3 combines results with return values: check r(transitivity) after quietly nwtriads. The counts of mutual, asymmetric and null are printed but not stored as r() scalars; read them from the printed table.\n\nAlso on this topic:\nHint  The dyads add up to n(n − 1) / 2; solve for n. A mutual dyad holds two arcs and an asymmetric dyad one. Density divides the arcs by n(n − 1).\nHint  r(transitivity) holds the value after nwtriads; the densities are 0.179, 0.222 and 0.116. Check that the three dyad counts of each relation add up to 2,485.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 6, no. 3",
+   "task": "After nwwebuse lazega, nwclear, run nwdyads and nwtriads on the work network lazega_cow and put it beside advice and friendship in one table: mutual, asymmetric, null, reciprocity, transitivity. Is work more or less reciprocal than advice, more or less transitive? Then divide each transitivity by the density of its network: which relation is the most clustered?",
+   "hint": "r(transitivity) holds the value after nwtriads; the densities are 0.179, 0.222 and 0.116. Check that the three dyad counts of each relation add up to 2,485.",
+   "notes": "Second exercise of this hands-on block; the answers are in the notes of the previous slide.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "Summary of pairs and triples",
+   "body": [
+    "Each measure describes one named relation. Transitivity is .33, .36 or .19 depending on the relation.",
+    "Report mean degree beside density when sizes differ.",
+    "Advice is both exchanged and ranked, and closes into triangles about 1.8 times as often as density alone would give."
+   ],
+   "notes": "Three sentences to close the block. Ask the room to restate them with the numbers: advice returned in .274 of the tied pairs, transitivity .329 against a density of .179, friendship sparser rather than less clustered. Next block: whether advice stays within offices. Source: Chapter 6, 'What can go wrong' and the box 'The law firm: what we have learnt'.\n\nAlso on this topic:\nOne named relation: Each measure describes one named relation in one named network. Transitivity is .33, .36 or .19 depending on the relation.\nSize and degree: Report mean degree beside density. Two networks of different size are not compared by density alone.\nA further question: Every number raises the same question: would a random network of this size and density produce it? Chance values come from group sizes and, later, from Part IV.\nLaw firm so far: advice is both exchanged and ranked, and closes into triangles about 1.8 times as often as density alone would give.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Mixing: do ties stay within groups?",
+   "sub": "Chapter 6: assortativity, the E-I index and its chance value",
+   "num": "2",
+   "notes": "Block 2 of 5, the second half of Chapter 6. The question: does advice stay within offices more than office sizes alone would produce? The key idea is the reference value. About 35 minutes of demonstration and 20 minutes of hands-on, including Exercise 4 (gender and the expected E-I index).\n\nAlso on this topic:\n55 min · Chapter 6: assortativity, the E-I index and its chance value",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Two measures of sorting",
+   "colW": [
+    3.3,
+    2.6,
+    6.0
+   ],
+   "rows": [
+    [
+     "Measure",
+     "Command",
+     "What it is"
+    ],
+    [
+     "Assortativity coefficient",
+     "nwassortativity",
+     "A correlation across the two ends of every tie, for degree or a numeric attribute"
+    ],
+    [
+     "E-I index",
+     "nwmixing",
+     "(between-group ties minus within-group ties) / all ties: −1 all within, +1 all between"
+    ]
+   ],
+   "size": 18,
+   "body": [
+    "With random labels the expected E-I index is one minus twice the share of pairs inside groups, so it is not zero in general."
+   ],
+   "notes": "Assortativity (Newman 2002) is a correlation between the values at the two ends of every tie: positive when similar actors are tied, near zero when the attribute is unrelated to who is tied to whom; it works for degree and for any numeric attribute. The E-I index (Krackhardt) counts ties between categories minus ties within, over all ties: near -1 almost all ties stay within category, near +1 they systematically cross. The words mixing (how ties are distributed over categories), assortative mixing (the tendency of similar actors to be tied) and homophily (a mechanism, which need not be a preference) are easily run together. Source: Chapter 6, Section 'Assortativity and mixing'.\n\nAlso on this topic:\nAssortativity coefficient: nwassortativity   A correlation across the two ends of every tie, for degree or a numeric attribute.\nE-I index: nwmixing   (ties between groups minus ties within) over all ties: −1 all within, +1 all between.\nThe reference value: Random labels put a share Σ n_k(n_k−1) / [n(n−1)] of the arcs inside groups. The expected E-I index is one minus twice that share.\nZero is not the reference, unless the chance share within groups is one half. Group sizes decide it.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Mixing by status",
+   "code": [
+    ". nwmixing lazega_adv, attribute(status)",
+    "   E-I Index: -.152   p-value: .02"
+   ],
+   "body": [
+    "Of the advice arcs, 514 stay within a status group and 378 cross: E-I = −.152.",
+    "For friendship E-I is −.117."
+   ],
+   "notes": "For a directed network the mixing table counts arcs, sender (ego) in the rows and receiver (alter) in the columns. Of the 892 advice arcs, 514 (114 + 400) stay within a status group and 378 cross it, so E-I = (378 - 514) / 892 = -.152. For friendship, 321 of 575 stay within and 254 cross, -.117. nwmixing prints a permutation p-value with 100 permutations by default; do not interpret it yet (see the slide on the floor of the p-value). Source: Chapter 6 listing, status. Partners send 616 and receive 562 arcs; an associate asks a partner (162 arcs, density .129) less often than a partner asks an associate (216, .171): read the two cells only after dividing by the possible arcs.\n\nAlso on this topic:\nego → alter | associate | partner | Total\n−.152: E-I by status, advice: 514 arcs within a group, 378 across\n−.117: E-I by status, friendship: 321 within, 254 across\nWeak sorting. With 35 associates and 36 partners, random labels would put about half the arcs within groups.\nRows: the lawyer who asks (ego). Columns: the lawyer asked (alter).",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Advice arcs by status",
+   "colW": [
+    3.2,
+    2.9,
+    2.9,
+    2.9
+   ],
+   "rows": [
+    [
+     "ego \\ alter",
+     "associate",
+     "partner",
+     "Total"
+    ],
+    [
+     "associate",
+     "114",
+     "162",
+     "276"
+    ],
+    [
+     "partner",
+     "216",
+     "400",
+     "616"
+    ],
+    [
+     "Total",
+     "330",
+     "562",
+     "892"
+    ]
+   ],
+   "size": 18,
+   "body": [
+    "Rows are the lawyers who ask, columns the lawyers asked."
+   ],
+   "notes": "The mixing table printed by nwmixing.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Mixing by office",
+   "code": [
+    ". nwmixing lazega_adv, attribute(office)",
+    "   E-I Index: -.511   p-value: .02"
+   ],
+   "body": [
+    "674 of the 892 advice arcs stay within an office: E-I = −.511.",
+    "For friendship it is −.503."
+   ],
+   "notes": "Office sizes are very unequal (48, 19, 4). 674 of 892 advice arcs (539 + 131 + 4) stay within an office and 218 cross: E-I = (218 - 674) / 892 = -.511. For friendship 432 of 575 stay within, -.503: the two relations are almost identical in this respect. Hartford lawyers send 131 of 223 arcs to other Hartford lawyers (59 percent), although Hartford holds only 19 of 71 lawyers; Boston lawyers send 539 of 626 within Boston (86 percent). The four Providence lawyers send 4 of their 43 arcs to one another. Sorting by office does not show a preference: a shared office is also a shared corridor and shared cases. Source: Chapter 6 listing, office.\n\nAlso on this topic:\nego → alter | Boston | Hartford | Providence | Total\n−.511: E-I by office, advice: 674 of 892 arcs within an office\n−.503: friendship: 432 of 575 within\nBoston lawyers send 86 percent of their advice arcs to Boston colleagues, Hartford lawyers 59 percent to Hartford colleagues, although Hartford holds 19 of the 71 lawyers.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Advice arcs by office",
+   "colW": [
+    2.7,
+    2.3,
+    2.3,
+    2.6,
+    2.0
+   ],
+   "rows": [
+    [
+     "ego \\ alter",
+     "Boston",
+     "Hartford",
+     "Providence",
+     "Total"
+    ],
+    [
+     "Boston",
+     "539",
+     "71",
+     "16",
+     "626"
+    ],
+    [
+     "Hartford",
+     "86",
+     "131",
+     "6",
+     "223"
+    ],
+    [
+     "Providence",
+     "30",
+     "9",
+     "4",
+     "43"
+    ],
+    [
+     "Total",
+     "655",
+     "211",
+     "26",
+     "892"
+    ]
+   ],
+   "size": 18,
+   "body": [
+    "Boston lawyers send 86 percent of their advice arcs inside Boston, Hartford lawyers 59 percent inside Hartford."
+   ],
+   "notes": "The mixing table by office.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "The chance value of the E-I index",
+   "code": [
+    ". display \"status: \" (35*34 + 36*35) / (71*70)",
+    "status: .49295775",
+    ". display \"office: \" (48*47 + 19*18 + 4*3) / (71*70)",
+    "office: .52515091"
+   ],
+   "body": [
+    "Offices have 48, 19 and 4 lawyers; 35 are associates and 36 partners.",
+    "The expected E-I is +.014 by status and −.050 by office."
+   ],
+   "notes": "If office labels were assigned to the 71 lawyers at random, the expected share of arcs inside a group is the sum over groups of n_k(n_k - 1) divided by n(n - 1); the expected E-I index is one minus twice that. By status: .493, expected E-I about +.014; by office .525, expected -.050. Against these references the observed values stand out: -.511 is far below -.050, and -.152 clearly below +.014. Stata is a calculator here; do it live. This is the calculation behind Chapter 1's remark that a Boston lawyer choosing at random would still mostly choose Boston colleagues. Source: Chapter 6 listing (display lines) and text.\n\nAlso on this topic:\n+.014: expected E-I by status: 1 − 2 × .493\n−.050: expected E-I by office: 1 − 2 × .525\nAgainst these references the observed values stand out: −.511 by office against −.050, −.152 by status against +.014. Advice and friendship run within offices and, less so, within status groups.\nOffices of 48, 19 and 4 lawyers; 35 associates and 36 partners.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Observed and expected E-I",
+   "colW": [
+    5.9,
+    3.0,
+    3.0
+   ],
+   "rows": [
+    [
+     "Network and attribute",
+     "Expected under random labels",
+     "Observed"
+    ],
+    [
+     "Advice, by status",
+     ".014",
+     "−.152"
+    ],
+    [
+     "Advice, by office",
+     "−.050",
+     "−.511"
+    ],
+    [
+     "Gang, by birthplace",
+     ".409",
+     ".053"
+    ]
+   ],
+   "size": 18,
+   "body": [
+    "The gap between observed and expected carries the information, not the sign of the index."
+   ],
+   "notes": "Chart of the E-I index observed and expected under random labels, for three cases: advice by status (-.152 vs +.014), advice by office (-.511 vs -.050) and the gang's co-offending by birthplace (.053 vs about +.41). The gang bars show why the raw index misleads: .053 looks like no pattern but is far below the .41 that random labels would give. Source: observed values from the Chapter 6 listings; expected values from the chapter's formula and group sizes (status 35/36, office 48/19/4, birthplace 12/6/24/12 as in the interpretation box of Chapter 6: 846 / 2,862 = .296, 1 - 2 x .296 = .409). Next slide shows the gang.\n\nAlso on this topic:\nThe gap, not the sign, carries the information. By office: −.511 against −.050. By status: −.152 against +.014. By birthplace in the gang: .053 against +.41, which reads as strong sorting although the index is near zero.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "The gang by birthplace",
+   "code": [
+    ". nwwebuse gang, nwclear",
+    ". nwmixing gang, attribute(Birthplace)",
+    "   E-I Index: .053   p-value: .02",
+    ". tab Birthplace",
+    " Birthplace |      Freq.     Percent",
+    "------------+--------------------",
+    "  Caribbean |         12       22.22",
+    "East Africa |          6       11.11",
+    "         UK |         24       44.44",
+    "West Africa |         12       22.22"
+   ],
+   "body": [
+    "The observed E-I is .053.",
+    "With groups of 12, 6, 24 and 12, random labels give +.41.",
+    "So birthplace strongly organizes who offends with whom."
+   ],
+   "notes": "In the co-offending network of 54 gang members the raw E-I index by birthplace is .053, with p = .02: it is tempting to read it as no pattern. The mixing table's row and column totals (75, 33, 84, 74) are tie endpoints, not group sizes, because each edge is counted twice for an undirected network. The real group sizes (tab Birthplace) are 12, 6, 24 and 12, much more uneven. With four groups this unequal, random relabeling puts only about 30 percent of the ties within a group, so the null lies near +.41. Judged against that, .053 is far out in the tail: birthplace organizes who co-offends with whom, the opposite of what the raw index suggests. Source: Chapter 6 listings (gang). Data: Grund and Densley, collected in London.\n\nAlso on this topic:\n.053: observed E-I, gang by birthplace\n+.41: expected under random labels: 846 / 2,862 = .296 within, 1 − 2 × .296\nGroups of 12, 6, 24 and 12 put only about 30 percent of the ties within a group by chance. Judged against +.41, .053 is far in the tail.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "Reading an index near zero",
+   "body": [
+    "In the gang, tie ends that cross birthplace groups are only slightly more common than those that stay inside.",
+    "That does not mean birthplace does not matter.",
+    "Random labels would put the index near +.4. An observed .053 lies far below that, which is sorting by birthplace."
+   ],
+   "notes": "This is the interpretation box of Chapter 6. Stress the last point: random labels would put the E-I index near +.4 (expected within-group share 846 / 2,862 = .30, so .70 - .30 = .41). An observed .053 lies far below that reference, so the chapter reads it as assortative mixing by birthplace. Ask participants to write a one-sentence caption for the E-I result in their own study. Source: Chapter 6, interpretation box 'an E-I index of 0.053 (gang, by birthplace)'.\n\nAlso on this topic:\nWhat the result supports: Among all tie endpoints in the gang network, the share that crosses birthplace groups is only slightly larger than the share that stays inside them.\nWhat it does not support: That birthplace does not matter. With groups as unequal as 12, 6, 24 and 12 of 54 members, random labels would put the index near +.4; an observed .053 lies far below that and is read as assortative mixing by birthplace.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "The smallest possible p-value",
+   "code": [
+    ". set seed 12345",
+    ". nwmixing lazega_adv, attribute(office) permutations(1000)",
+    "   E-I Index: -.511   p-value: .002"
+   ],
+   "body": [
+    "With 100 permutations no p can be below 2/101 = .02, with 1,000 none below .002.",
+    "Set a seed and report p ≤ the floor."
+   ],
+   "notes": "nwmixing permutes the attribute labels; the default is 100 permutations and the observed value counts as one more draw, so the two-sided p-value cannot be smaller than 2/101 = .0198, printed as .02. The honest report is p <= .02, not p = .02. Ask for more permutations if a finer value matters: with permutations(1000) the floor is .002 (office run 17 Nov 2026, set seed 12345: E-I -.511, p-value .002). Pitfall: five different p-values of .02 are not five equal results. Source: Chapter 6, gang example and 'What can go wrong'.\n\nAlso on this topic:\n.02: floor with the default 100 permutations\n.002: floor with 1,000 permutations\nA floor: 100 permutations: no p below 2/101 = .02. 1,000 permutations: .002. Report p ≤ the floor.\nOne more draw: The observed value counts as one more draw of the null, so p is never zero.\nSet a seed: Permutations are random: set seed before nwmixing so a rerun gives the same p-value.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Assortativity",
+   "code": [
+    ". nwassortativity lazega_adv, sym",
+    "    Attribute: degree",
+    "    Assortativity coefficient: -.08",
+    ". nwassortativity lazega_adv, attribute(age) sym",
+    "    Assortativity coefficient: .101",
+    ". nwassortativity lazega_fr, attribute(age) sym",
+    "    Ties: 501",
+    "    Assortativity coefficient: .118"
+   ],
+   "body": [
+    "sym counts the 700 pairs with at least one advice arc.",
+    "Degree assortativity is −.08 and age assortativity .101.",
+    "The coefficients are measured against zero, not chance."
+   ],
+   "notes": "nwassortativity of a directed network compares the sender of each arc with its receiver; the option sym works on the undirected version, which is used here: the output counts 700 ties (the 700 pairs with at least one advice arc), not 892 arcs. Degree assortativity of advice is -.08: well-connected lawyers are, if anything, slightly less likely to be tied to other well-connected lawyers, the pattern of a few much-sought lawyers tied to many less connected ones. Age assortativity is weakly positive (.101 for advice, .118 for friendship, 501 ties). Neither is large; whether it could arise by chance needs a null distribution (Chapters 19 and 20, Day 4). The Glasgow girls (glasgow1, with sym): degree .172, sport1 .069, over 74 pairs. Source: Chapter 6 listing.\n\nAlso on this topic:\n−.08: advice, by degree: no hub-to-hub pattern\n.101: advice, by age: older tied to older, a little\nCounts pairs, not arcs (with sym): 700 ties are the pairs with at least one advice arc. A coefficient measured against zero, not against chance.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "A node measure as the attribute",
+   "code": [
+    ". nwdegree lazega_adv, generate(adv_out adv_in) silent",
+    ". xtile asks = adv_out, nquantiles(3)",
+    ". label define asks 1 \"few\" 2 \"middle\" 3 \"many\"",
+    ". label values asks asks",
+    ". set seed 12345",
+    ". nwmixing lazega_adv, attribute(asks)",
+    "   E-I Index: .357   p-value: .535"
+   ],
+   "body": [
+    "Lawyers who ask many colleagues do not keep to one another (p = .535).",
+    "This agrees with the degree assortativity of −.08."
+   ],
+   "notes": "A node measure is an ordinary Stata variable, so it can serve as the attribute of another command. nwdegree stores out-degree (and in-degree); xtile cuts the out-degree into three groups of about equal size; nwmixing tabulates the advice arcs by the groups of sender and receiver. Lawyers who ask many colleagues send most of the arcs (477 of 892) but spread them almost evenly over the three groups: those who ask much do not keep to one another. The E-I index of .357 with p = .535 is what random labels would give, the same answer as the degree assortativity of -.08, now with the table that shows it. Source: Chapter 6 listing.\n\nAlso on this topic:\nasks: ego → alter | few | middle | many | Total\nEven spread, p = .535: lawyers who ask many colleagues do not keep to one another. The same answer as the degree assortativity of −.08, with the table that shows it.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Advice arcs by activity of sender and receiver",
+   "colW": [
+    3.5,
+    2.1,
+    2.1,
+    2.1,
+    2.1
+   ],
+   "rows": [
+    [
+     "asks: ego \\ alter",
+     "few",
+     "middle",
+     "many",
+     "Total"
+    ],
+    [
+     "few",
+     "48",
+     "55",
+     "69",
+     "172"
+    ],
+    [
+     "middle",
+     "78",
+     "72",
+     "93",
+     "243"
+    ],
+    [
+     "many",
+     "151",
+     "159",
+     "167",
+     "477"
+    ]
+   ],
+   "size": 18,
+   "body": [
+    "Lawyers who ask many colleagues send most arcs, spread almost evenly over the three groups."
+   ],
+   "notes": "The mixing table of the previous slide.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 6, no. 4",
+   "task": "The variable gender records 53 men and 18 women among the 71 lawyers. Compute the share of within-gender arcs that random labels would produce, and from it the expected E-I index, as the chapter does for status and office. Then run nwmixing lazega_adv, attribute(gender) and the same for lazega_fr, each after set seed 1 and with permutations(1000). Which relation lies further below its expected value, and do the two permutation p-values agree?",
+   "hint": "The expected share is (53 · 52 + 18 · 17) / (71 · 70); the expected E-I index is one minus twice that share. Read each p-value as the chapter reads those for status and office.",
+   "notes": "Ex. 4 (answer key from a run in Stata, set seed 1, permutations(1000), not printed in the book): expected share (53 x 52 + 18 x 17) / (71 x 70) = .616, expected E-I = 1 - 2 x .616 = -.232. Advice: E-I -.395, p-value .006; friendship: E-I -.329, p-value .062. Advice lies further below its expected value (-.163 below against -.097) and its p-value is the smaller; the friendship value at .062 is not below .05 with 1,000 permutations. So the two p-values agree with the reading, with friendship weaker. Mixing tables: advice men to men 582, men to women 147, women to men 123, women to women 40 (892 arcs); friendship 342, 93, 100, 40 (575 arcs). Ex. 5: (a) the E-I index by office or the office mixing table answers it: -.511 against -.050 expected, 674 of 892 arcs inside an office, 218 across; reciprocity and transitivity describe pairs and triples without groups. (b) needs the direction of a crossing arc: the E-I index counts both crossing directions together, so the status mixing table is needed, with each cell divided by its possible arcs: associates asking partners 162 / 1,260 = .129, partners asking associates 216 / 1,260 = .171 (35 x 36 = 1,260 possible arcs each way), so partners ask associates somewhat more often, not less. Timing: Ex. 4 10 to 12 minutes with the runs, Ex. 5 8 minutes. Participants who finish early: Ex. 6 (a stricter comparison of the advice transitivity of .33 than the density of .179; open discussion, Chapter 18 supplies the tools). Pitfall: set seed 1 before each nwmixing call, otherwise the p-values differ from run to run.\n\nAlso on this topic:\nHint  The expected share is (53 · 52 + 18 · 17) / (71 · 70); the expected E-I index is one minus twice that share. Read each p-value as the chapter reads those for status and office.\nHint  For (b), ask whether a measure keeps the direction of a crossing arc, from associate to partner or from partner to associate. Two cells of the mixing table can be compared only after each is divided by its number of possible arcs.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 6, no. 5",
+   "task": "A partner asks two questions about the firm: (a) whether the offices work as separate organizations, and (b) whether associates ask partners for advice more often than partners ask associates. For each, say which of reciprocity, transitivity, the E-I index (by office or by status) and the mixing table can answer it and which cannot, and what comparison value you would need. Use the numbers of the chapter.",
+   "hint": "For (b), ask whether a measure keeps the direction of a crossing arc, from associate to partner or from partner to associate. Two cells of the mixing table can be compared only after each is divided by its number of possible arcs.",
+   "notes": "Second exercise of this hands-on block; the answers are in the notes of the previous slide.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "Summary of mixing",
+   "body": [
+    "Read an E-I index against its chance value, which the group sizes decide.",
+    "With 100 permutations, write p ≤ .02 or ask for more permutations.",
+    "Sorting by office does not show a preference: a shared corridor does the same."
+   ],
+   "notes": "Close the block with the reading rule: observed against expected, with the p-value stated honestly. The 'law firm: what we have learnt' paragraph of Chapter 6: advice stays within offices far beyond what office sizes alone would produce (674 of 892 arcs; E-I -.51 against about -.05 expected), whereas status sorts it only weakly (-.15 against about +.01). Partners are more active in both directions. A snapshot cannot separate preference from a shared corridor. Source: Chapter 6 learnt box and 'What can go wrong'.\n\nAlso on this topic:\nRead E-I against its chance value: Zero is the reference only when the chance share within groups is one half. Group sizes decide the value: +.41 for the gang, −.05 for the offices.\nReport the floor: With 100 permutations the smallest p is .02. Write p ≤ .02, or ask for more permutations.\nSorting is not preference: Sorting by office shows that ties stay within offices; a shared corridor and shared cases do the same as a preference. A snapshot cannot tell them apart.\nLaw firm: advice stays within offices far beyond office sizes (E-I −.51 against −.05 expected) and sorts only weakly by status (−.15 against +.01).",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Break",
+   "sub": "15 minutes",
+   "notes": "Fifteen minutes. If the first two blocks left questions about the E-I index, the chance-value slide is the one to return to. At 11:10 the day turns from whole-network description to paths between actors.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Paths, reachability and distance",
+   "sub": "Chapter 7: paths, reachability, distance and small worlds",
+   "num": "3",
+   "notes": "Block 3 of 5. Chapter 7 asks whether advice can reach every lawyer and through how many hands. The order matters: reachability first, then distance. The block ends with the small-world idea and two exercises on the Florentine business network (Exercises 3 and 4). About 50 minutes of demonstration and 20 minutes of hands-on.\n\nAlso on this topic:\n70 min · Chapter 7: walks, paths and geodesics; reachability; distance; disconnected networks; small worlds",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Walks, paths and geodesics",
+   "colW": [
+    2.4,
+    9.5
+   ],
+   "rows": [
+    [
+     "Term",
+     "Definition"
+    ],
+    [
+     "Walk",
+     "Any sequence of ties from i to j; nodes and ties may repeat"
+    ],
+    [
+     "Path",
+     "A walk that visits no node twice"
+    ],
+    [
+     "Geodesic",
+     "A shortest path; its length is the distance d(i, j)"
+    ]
+   ],
+   "size": 18,
+   "body": [
+    "A node is reachable if at least one path leads to it. Otherwise the distance is undefined unless you state a convention."
+   ],
+   "notes": "Definitions. A walk from i to j is any sequence of ties connecting them, possibly revisiting nodes or ties. A path visits no node twice. Among all paths, the shortest is a geodesic, and its length is the geodesic distance d(i,j). Two nodes are reachable if at least one path connects them; if not, d(i,j) is undefined unless a convention such as a penalty handles it. Example on the chain Anna - Sophie - Gwen: Anna, Sophie, Anna, Sophie, Gwen is a walk but not a path. Using the shortest path is itself an assumption about the flow: it fits an introduction passed from friend to friend and poorly a rumor that follows all ties at once. If you do not know which flow your question is about, report the geodesic as a measure of access, not of flow. Source: Chapter 7, first two sections.\n\nAlso on this topic:\nWalk: Any sequence of ties from i to j. Nodes and ties may repeat: Anna, Sophie, Anna, Sophie, Gwen.\nPath: A walk that visits no node twice: Anna, Sophie, Gwen.\nGeodesic: A shortest path. Its length, the number of ties crossed, is the distance d(i, j).\nReachable: at least one path leads from i to j. Otherwise d(i, j) is undefined unless a convention, such as a penalty distance, is stated.\nDistance stands in for the effort, delay or loss a flow suffers. That fits an introduction and fits a rumor poorly.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Shortest advice chains with nwpath",
+   "code": [
+    ". nwpath lazega_adv, ego(n40) alter(n3)",
+    "    Ego                  : n40",
+    "    Alter                : n3",
+    "    Shortest path length : 3",
+    "  Path 1: n40 => n1 => n4 => n3",
+    "  Path 2: n40 => n22 => n4 => n3",
+    "  Path 3: n40 => n43 => n19 => n3",
+    "  Path 4: n40 => n43 => n4 => n3"
+   ],
+   "body": [
+    "Four chains of three steps lead from the associate n40 to the partner n3.",
+    "n4 lies on three of them.",
+    "Arrows read as 'goes to for advice'."
+   ],
+   "notes": "Take an associate, n40, and a partner, n3, who are not tied directly. nwpath follows the arrows, so the output reads as a chain of 'goes to for advice': n40 goes to n1, who goes to n4, who goes to the partner n3. Four chains of three steps exist, and n4 lies on three of them, a small instance of the brokerage logic that Block 5 formalizes. Whether the pair is typical needs all pairs at once: that is nwgeodesic, two slides on. Source: Chapter 7 worked example (listing). Live demo; also try nwneighbor lazega_adv, ego(n40), which lists the eight advisors of n40.\n\nAlso on this topic:\n3: steps from the associate n40 to the partner n3\n4: shortest chains; n4 lies on three of them\nReads as 'goes to for advice'. A path follows the arrows. The first step of every chain is one of the eight lawyers n40 asks directly.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Reachability",
+   "code": [
+    ". nwreach lazega_adv",
+    ". nwsummarize _reach",
+    "   Nodes: 71",
+    "   Arcs: 4970",
+    "   Density:  1"
+   ],
+   "body": [
+    "All 4,970 ordered pairs are connected.",
+    "Sorting by office cuts nobody off.",
+    "Nothing reaches a node that no path leads to."
+   ],
+   "notes": "nwreach stores a new network _reach with a tie from i to j whenever some chain of arcs leads from i to j. Its density is the share of ordered pairs that are connected. For the lawyers all 71 x 70 = 4,970 ordered pairs are connected: every lawyer can reach every other along advice arcs, so the sorting by office cuts nobody off. Reachability is the precondition of any spreading process: nothing reaches a node that no path leads to, however long the process runs. In a directed network it need not be symmetric; option sym asks for the undirected reading. Source: Chapter 7 listing. Block: the Glasgow friendship network will give a very different answer, three slides on.\n\nAlso on this topic:\n4,970: of 4,970 ordered pairs are connected: density 1\n0: lawyers cut off by the sorting into offices\nReachability is the precondition of any spread. Nothing reaches a node that no path leads to, however long the process runs.\nIn a directed network reachability need not be symmetric; the option sym asks for the undirected reading.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Distances across the firm",
+   "code": [
+    ". nwgeodesic lazega_adv",
+    "    Nodes: 71",
+    "    Symmetrized : false",
+    "    Paths: 4970",
+    "    Unconnected paths:  0",
+    "    Average shortest path length:  2.025",
+    "    Diameter:  4",
+    "    Radius:  2"
+   ],
+   "body": [
+    "On average a chain has 2.025 steps.",
+    "The longest has four.",
+    "The best-placed lawyer reaches everyone within two."
+   ],
+   "notes": "nwgeodesic computes the shortest-path distance for every pair. Three numbers summarize: the average shortest path length (how far apart two random actors typically are), the diameter (the largest distance, the worst case, set by one pair) and the radius (the smallest eccentricity: how close the best-placed node comes to reaching everyone). The average hides a long tail, so read all three together. All three need a distance for every pair; if even one pair has no path they are undefined (next slides). The lawyers: the average advice chain has 2.025 steps, the longest four, and the best-placed lawyer reaches everyone within two. Short, which fits a density of .179. Source: Chapter 7 listing.\n\nAlso on this topic:\n2.025: average steps\nRead the three together. The average hides a long tail, the diameter is set by one pair, and the radius says how close the best-placed lawyer comes to everyone.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Distance in a directed network",
+   "code": [
+    ". preserve",
+    ". quietly nwtoedge _geodesic, egovars(status) altervars(status)",
+    ". drop if _ego == _alter",
+    ". list _ego _alter _geodesic if inlist(_ego, \"n59\", \"n23\") & ///",
+    ">         inlist(_alter, \"n59\", \"n23\"), clean noobs ///",
+    ">     abbreviate(9)",
+    "    _ego   _alter   _geodesic",
+    "     n23      n59           3",
+    "     n59      n23           4",
+    ". restore"
+   ],
+   "body": [
+    "n59 reaches n23 in four steps, n23 reaches n59 in three.",
+    "Report the two directions separately."
+   ],
+   "notes": "Turn the distance network into a data set with one row per ordered pair (nwtoedge) and look at the associate n59 and the partner n23: n59 reaches n23 in four steps, n23 reaches n59 in three, because advice nominations need not be returned. This is also the one pair among 1,260 associate-to-partner pairs that is four steps apart. By status the mean distances show no gap: associates reach partners in 2.083 steps, partners reach associates in 2.010; the shortest distances are among partners (1.762), the longest among associates (2.258). A status gap would show as a large difference between the two off-diagonal cells, and there is none: by advice no group is far from any other. Source: Chapter 7 listings (preserve ... restore). For directed data, report the two directions separately.\n\nAlso on this topic:\nMean distance, ego → alter | associate | partner\nn59 to n23: 4 steps. n23 to n59: 3. Report the two directions separately. By status there is no gap: associates reach partners in 2.08 steps, partners reach associates in 2.01.\nThe table of mean distances comes from tabulate status_ego status_alter, summarize(_geodesic) means.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Mean distance by status",
+   "colW": [
+    5.9,
+    3.0,
+    3.0
+   ],
+   "rows": [
+    [
+     "ego → alter",
+     "associate",
+     "partner"
+    ],
+    [
+     "associate",
+     "2.258",
+     "2.083"
+    ],
+    [
+     "partner",
+     "2.010",
+     "1.762"
+    ]
+   ],
+   "size": 18,
+   "body": [
+    "Associates reach partners in 2.08 steps and partners reach associates in 2.01. There is no status gap."
+   ],
+   "notes": "The table comes from tabulate status_ego status_alter, summarize(_geodesic) means.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Unconnected pairs",
+   "code": [
+    ". nwwebuse florentine, nwclear",
+    ". nwgeodesic flomarriage",
+    "    Nodes: 16",
+    "    Paths: 120",
+    "    Unconnected paths:  15",
+    "    Average shortest path length:  (not defined)",
+    "    Diameter:  (not defined)",
+    "    Radius:  (not defined)",
+    "    Share of pairs connected:  .875",
+    "    Average over connected pairs:  2.486",
+    "    Longest over connected pairs:  5"
+   ],
+   "body": [
+    "Pucci has no marriage tie, so 15 pairs have no path.",
+    "Describe the connected pairs, analyze components or set a penalty."
+   ],
+   "notes": "In the Florentine marriage network the Pucci have no marriage tie, and an isolate is enough to leave distances undefined: of the 120 pairs among sixteen families, 15 have no path (every pair involving Pucci). nwgeodesic prints the average, diameter and radius as not defined and adds the share of pairs connected (.875), the average over connected pairs (2.486) and the longest over connected pairs (5). There are three ways to proceed: describe the connected pairs only (and report the share of pairs they cover), analyze the components separately (Chapter 9, Day 3), or give every unconnected pair a penalty distance with option unconnected(). Source: Chapter 7 listing (nwgeodesic flomarriage).\n\nAlso on this topic:\nDescribe the connected pairs: The 105 connected pairs (87.5 percent): 2.49 steps on average, at most 5.\nAnalyze the components: Separately, here the fifteen connected families.\nGive a penalty: unconnected() sets a distance for unreachable pairs. The natural choice is the number of nodes.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "A penalty distance",
+   "code": [
+    ". nwgeodesic flomarriage, unconnected(16)",
+    "    Unconnected paths:  15",
+    "    Unconnected paths replaced with:  16",
+    "    Average shortest path length:  4.175",
+    "    Diameter:  16",
+    "    Radius:  16"
+   ],
+   "body": [
+    "With a penalty of 16 the average moves from 2.49 to 4.175.",
+    "Compare only networks of the same size and penalty."
+   ],
+   "notes": "With unconnected(16), the number of nodes, one more than the longest path a network of that size can have, the average jumps from 2.49 to 4.175: the 15 penalized pairs contribute 15 x 16 = 240 of the total 4.175 x 120 = about 501. The printed diameter and radius of 16 are the penalty itself, not path lengths: every family has some unreachable partner, namely Pucci, so every eccentricity equals 16. A penalty is useful when every pair must have a number, as in a closeness score (Block 4), but the summary then mixes how far apart connected pairs are with how many are not connected. The average over the connected pairs follows from the printed summary: (4.175 x 120 - 15 x 16) / 105 = 2.486. Source: Chapter 7 listing and interpretation box.\n\nAlso on this topic:\n4.175: average with the penalty\n2.49: average over the 105 connected pairs\nWhat the result supports: With a penalty of 16 for each of the 15 pairs that involve the isolated Pucci, the average shortest path length is 4.175; among the 105 connected pairs it is 2.49.\nWhat it does not support: That two families are typically four marriages apart. One isolate moved the average from 2.5 to 4.2; a different penalty would move it elsewhere. Compare only with networks of the same size and penalty.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Reachability in Glasgow",
+   "code": [
+    ". nwwebuse glasgow, nwclear",
+    ". nwreach glasgow1",
+    ". nwsummarize _reach",
+    "   Nodes: 50",
+    "   Arcs: 639",
+    "   Density:  .261"
+   ],
+   "body": [
+    "Only 639 of 2,450 ordered pairs are connected.",
+    "Among the lawyers it is 4,970 of 4,970."
+   ],
+   "notes": "In wave 1 of the Glasgow study, 50 girls and 113 arcs, only 639 of the 2,450 ordered pairs (density .261) are connected by a directed chain; for three quarters of the pairs, nothing could pass from the first girl to the second along friendship nominations. Any average distance here describes a minority of the pairs and the share of reachable pairs is the first number to report. Keep three things apart: an observed shortest path of length d, no path at all, and a numerical penalty inserted only so that a summary can be computed. Source: Chapter 7 listing.\n\nAlso on this topic:\n.261: of the 2,450 ordered pairs are reachable (639 of 2,450)\n1.00: the lawyers' share: 4,970 of 4,970\nA shortest path of length d: Something can pass, in d steps.\nNo path at all: Nothing can pass along the arrows.\nA penalty: A number inserted only so that a summary can be computed.\nKeep three things apart.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "A path, no path and a penalty",
+   "colW": [
+    4.0,
+    7.9
+   ],
+   "rows": [
+    [
+     "Case",
+     "Meaning"
+    ],
+    [
+     "A shortest path of length d",
+     "Something can pass, in d steps"
+    ],
+    [
+     "No path at all",
+     "Nothing can pass along the arrows"
+    ],
+    [
+     "A penalty",
+     "A number inserted only so that a summary can be computed"
+    ]
+   ],
+   "size": 18,
+   "notes": "Keep these three things apart.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "Small worlds",
+   "body": [
+    "In a ring of 20 nodes, each tied to two neighbors on either side, transitivity is .50 and average distance 2.89.",
+    "Two shortcuts across the ring lower the distance to 2.35 and transitivity only to .44.",
+    "A small world has short distances and clustering far above the random level."
+   ],
+   "notes": "Watts and Strogatz: a ring in which everyone is tied to near neighbors is highly clustered and its distances are long. Add a few ties across the ring and average distance collapses while clustering hardly changes. The figure is arithmetic on the drawing, not a Stata run: the ring of 20 nodes, each tied to its two nearest neighbors on either side, is highly clustered (transitivity .50), average distance 550 / 190 = 2.89 over the 190 pairs, longest distance 5; two shortcuts bring the average to 446 / 190 = 2.35, the longest distance to 4, and transitivity falls only to .44. A small-world network has two properties at once: short average distances close to those of a random network of the same size and density, and clustering far above it. The sociological reading of shortcuts is Granovetter's weak tie. Source: Chapter 7 concept figure caption. Pitfall: calling any network with short distances a small world.\n\nAlso on this topic:\nRing: transitivity .50, average distance 2.89, longest 5.\nWith two shortcuts: transitivity .44, average distance 2.35, longest 4.\n20 nodes, each tied to its two nearest neighbors on either side; dashed: two ties across the ring. Figures are arithmetic on the drawing (Chapter 7).",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "A random network for comparison",
+   "code": [
+    ". set seed 12345",
+    ". nwrandom 71, prob(.1795)",
+    ". nwgeodesic random",
+    "    Average shortest path length:  1.918",
+    "    Diameter:  3",
+    ". quietly nwtriads random",
+    ". display \"random network: transitivity = \" %5.3f ///",
+    ">     r(transitivity)",
+    "random network: transitivity = 0.181"
+   ],
+   "body": [
+    "In a dense network short distances are expected by chance.",
+    "Clustering is about twice the random level."
+   ],
+   "notes": "In a dense network short distances come for free. A random network of the same size and density should have short distances too: nwrandom draws one with probability .1795 per arc. Result (seed 12345): 881 arcs against 892 for the lawyers, average distance 1.918 against 2.025, diameter 3 against 4. Transitivity differs far more: .181 for the random draw and .329 for the advice network. Short distances with clustering well above the random level is the small-world signature; the lawyers' network shows it, modestly. One draw is not a distribution: Chapters 15 and 18 (Day 4) do the comparison properly, and nwcug, condition(degrees) gives a stricter baseline. Source: Chapter 7 listing.\n\nAlso on this topic:\nDistances: as chance gives. Clustering: about twice as high. One draw is not a distribution; Day 4 builds the comparison.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "The lawyers against one random draw",
+   "colW": [
+    4.9,
+    3.5,
+    3.5
+   ],
+   "rows": [
+    [
+     "",
+     "Lawyers, advice",
+     "Random draw"
+    ],
+    [
+     "Arcs",
+     "892",
+     "881"
+    ],
+    [
+     "Average distance",
+     "2.025",
+     "1.918"
+    ],
+    [
+     "Diameter",
+     "4",
+     "3"
+    ],
+    [
+     "Transitivity",
+     ".329",
+     ".181"
+    ]
+   ],
+   "size": 18,
+   "body": [
+    "One draw is not a distribution. Day 4 builds the comparison."
+   ],
+   "notes": "In a dense network short distances come for free. A random network of the same size and density should have short distances too: nwrandom draws one with probability .1795 per arc. Result (seed 12345): 881 arcs against 892 for the lawyers, average distance 1.918 against 2.025, diameter 3 against 4. Transitivity differs far more: .181 for the random draw and .329 for the advice network. Short distances with clustering well above the random level is the small-world signature; the lawyers' network shows it, modestly. One draw is not a distribution: Chapters 15 and 18 (Day 4) do the comparison properly, and nwcug, condition(degrees) gives a stricter baseline. Source: Chapter 7 listing.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 7, no. 3",
+   "task": "The Florentine data hold a second network, flobusiness, of business ties. Use nwpath to find the shortest business path from the Medici to the Guadagni and compare its length and the number of shortest paths with the marriage network (nwpath flomarriage, ego(medici) alter(guadagni)). Then ask for the business path from the Medici to the Strozzi, and say what the output means.",
+   "hint": "Type nwpath flobusiness, ego(medici) alter(guadagni); the output lists every shortest path. If the second nwpath prints no path, look at the Strozzi's business ties with nwdegree flobusiness, generate(bdeg).",
+   "notes": "Answer key. The business results are not printed in the book and not checked here (unverified): run the commands live. Ex. 3: compare the length and the number of shortest paths with the marriage network; if the second nwpath prints no path, the Strozzi have no business tie to the Medici's component (the hint points to nwdegree flobusiness), and no path means no chain of business ties at all, not a long one. Ex. 4: the share of connected pairs does not depend on the penalty, because it is a count of pairs; the average, the diameter and the radius are computed over the penalized pairs as well and change with the penalty. As for the marriage network in the chapter (penalty 16: diameter and radius equal the penalty because every family has an unreachable partner), values summarized with different penalties are not comparable: state the penalty. Timing: Ex. 3 about 7 minutes, Ex. 4 about 8. For participants who finish early: Ex. 2 (recompute the mean distance from associates to partners from the counts, (162 + 2 x 832 + 3 x 265 + 4 x 1) / 1,260 = 2.083) is a calculator exercise. Chapter 7 Ex. 1 (nwreach flomarriage and the Pucci row) is a good extra for those unfamiliar with nwsummarize, matonly.\n\nAlso on this topic:\nHint  Type nwpath flobusiness, ego(medici) alter(guadagni); the output lists every shortest path. If the second nwpath prints no path, look at the Strozzi's business ties with nwdegree flobusiness, generate(bdeg).\nHint  The penalty replaces the distance of every pair counted on the Unconnected paths line of nwgeodesic. Ask which of the four reported numbers are computed over those pairs.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 7, no. 4",
+   "task": "Run nwgeodesic on the Florentine business network flobusiness three times: without a penalty, with unconnected(16) and with unconnected(32). Report the share of connected pairs, and the average path length, diameter and radius under each penalty. Which of these change with the penalty, and what does that imply for comparing two networks summarized with different conventions?",
+   "hint": "The penalty replaces the distance of every pair counted on the Unconnected paths line of nwgeodesic. Ask which of the four reported numbers are computed over those pairs.",
+   "notes": "Second exercise of this hands-on block; the answers are in the notes of the previous slide.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "Summary of paths and distance",
+   "body": [
+    "State the convention for unconnected pairs before reading any distance.",
+    "Report reachability as well as distance for a process that spreads.",
+    "Every lawyer reaches every other in 2.03 steps on average and never more than four. The clustering needs explaining."
+   ],
+   "notes": "Close with the order of questions. Law firm: the associate of Chapter 1 with a difficult case can reach any lawyer in the firm: every ordered pair is connected by advice, in 2.03 steps on average and never more than four; nor does status separate lawyers by distance. A random network of the same size and density has a similar average distance (1.92) but far lower transitivity (.18 against .33), so the short distances come with the density and the clustering is what needs explaining. Source: Chapter 7 learnt box and 'What can go wrong'.\n\nAlso on this topic:\nState the convention: A network that is not fully connected needs a stated convention before any distance is read: a penalty, or the share of reachable pairs.\nReachability first: Reachability asks whether anything can flow at all; distance asks how far. Report both for a process that spreads.\nShort is not small-world: A small-world claim needs clustering and a random baseline, not short distances alone.\nLaw firm: every lawyer reaches every other in 2.03 steps on average and never more than four; the clustering, not the distance, needs explaining.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Lunch break",
+   "sub": "60 minutes",
+   "notes": "One hour. After lunch the unit changes from the network to the position: who is central, in what sense, and who brokers between whom. Remind participants that Block 4 uses the distances of the morning (closeness is built from them).",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Centrality: which position, which mechanism?",
+   "sub": "Chapter 8: degree, closeness, betweenness, eigenvector",
+   "num": "4",
+   "notes": "Block 4 of 5. Chapter 8 starts from the point that centrality is several ideas, not one. Name the mechanism first: activity, access, control or standing. Then choose the measure, and say whether ties are counted in their direction. This block covers the vertex measures; Block 5 turns to structural holes and brokerage. About 50 minutes of demonstration and 20 minutes of hands-on.\n\nAlso on this topic:\n70 min · Chapter 8: degree, closeness, betweenness, eigenvector centrality; no universally best measure",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Mechanisms and measures",
+   "colW": [
+    5.8,
+    2.4,
+    3.7
+   ],
+   "rows": [
+    [
+     "Substantive question",
+     "Mechanism",
+     "Measures"
+    ],
+    [
+     "Who has many direct contacts, or is sought by many?",
+     "activity, popularity",
+     "degree, in-degree"
+    ],
+    [
+     "Who can reach others efficiently, or is tied to important others?",
+     "access, standing",
+     "closeness, eigenvector, distance decay"
+    ],
+    [
+     "Who sits between otherwise disconnected others?",
+     "control",
+     "betweenness, constraint, brokerage roles"
+    ]
+   ],
+   "size": 16,
+   "body": [
+    "A score measures position, not power or influence. Say which measure your hypothesis predicts."
+   ],
+   "notes": "The measures answer different questions: who has many direct contacts or is sought by many (degree, in-degree); who can reach others efficiently or is tied to important others (closeness, eigenvector, distance decay); who sits between otherwise disconnected or weakly connected others (betweenness, constraint, brokerage roles). Freeman (1979) separated degree, closeness and betweenness; Borgatti and Everett link each index to a kind of flow along walks, paths or trails. A hypothesis therefore has to say which measure it predicts: 'brokers occupy structural holes' is a betweenness or constraint hypothesis, 'well-connected actors become more so' an eigenvector hypothesis. A centrality score measures position, not power or influence. Source: Chapter 8 table of substantive questions and text.\n\nAlso on this topic:\nA score measures position, not power or influence. What a position is worth needs outcome data. Say which measure your hypothesis predicts, not just \"centrality\".",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Measures for the Florentine families",
+   "code": [
+    ". nwwebuse florentine, nwclear",
+    ". quietly nwdegree flomarriage, generate(_degree)",
+    ". quietly nwcloseness flomarriage, unconnected(16) ///",
+    ">     generate(_closeness _farness _nearness)",
+    ". quietly nwbetween flomarriage, generate(_between)",
+    ". quietly nwburt flomarriage",
+    ". list _nwnode _degree _closeness _between _effsize ///",
+    ">     _constraint, clean"
+   ],
+   "body": [
+    "The measures are stored as variables and listed.",
+    "The Medici lead on all of them."
+   ],
+   "notes": "The block computes four of the chapter's measures on the Florentine marriage network, small enough to check every number by hand. The Medici have the highest degree (six marriage ties against four for Guadagni and Strozzi), the highest closeness (.366, farness 41), by far the highest betweenness (47.5, more than twice Guadagni's 23.2); their effective size is 5.67 of six contacts and constraint .21, the lowest apart from the isolate Pucci. Read this as consistent with the argument of Padgett and Ansell about the Medici's rise, not as an explanation of it: that rests on institutional and historical mechanisms no centrality score contains. Two details: Pucci's closeness of .0625 is a pure artifact of the convention that an unreachable pair counts as 16 (farness 15 x 16 = 240); and Salviati has two ties but betweenness 13, because its pendant neighbor Pazzi reaches the other thirteen connected families only through Salviati. Source: Chapter 8, opening listing (the table shows six of the sixteen rows, rounded).\n\nAlso on this topic:\nSix of the sixteen families. Pucci's closeness of .0625 is the penalty convention at work: an isolate with farness 15 × 16 = 240.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Six of the sixteen families",
+   "colW": [
+    2.4,
+    1.7,
+    1.9,
+    2.0,
+    2.0,
+    1.9
+   ],
+   "rows": [
+    [
+     "Family",
+     "Degree",
+     "Closeness",
+     "Betweenness",
+     "Effective size",
+     "Constraint"
+    ],
+    [
+     "medici",
+     "6",
+     ".366",
+     "47.5",
+     "5.67",
+     ".210"
+    ],
+    [
+     "guadagni",
+     "4",
+     ".326",
+     "23.2",
+     "4.00",
+     ".250"
+    ],
+    [
+     "albizzi",
+     "3",
+     ".333",
+     "19.3",
+     "3.00",
+     ".333"
+    ],
+    [
+     "salviati",
+     "2",
+     ".288",
+     "13.0",
+     "2.00",
+     ".500"
+    ],
+    [
+     "strozzi",
+     "4",
+     ".313",
+     "9.3",
+     "3.00",
+     ".458"
+    ],
+    [
+     "pucci",
+     "0",
+     ".0625",
+     "0",
+     "0",
+     "0"
+    ]
+   ],
+   "size": 16,
+   "body": [
+    "Pucci's closeness of .0625 comes from the penalty: an isolate has farness 15 × 16 = 240."
+   ],
+   "notes": "Rows rounded, from the listing of the previous slide.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "pic",
+   "title": "A toy network",
+   "pic": "tools/slide_template/img/courseC_day2_describing_positions/s51_1.png",
+   "ratio": 1.375,
+   "body": [
+    "A path from A to E with three leaves at C.",
+    "Every measure puts C first.",
+    "They part company on everything else."
+   ],
+   "code": null,
+   "alt": "Path A to E with leaves F, G and H attached to C",
+   "notes": "The path A-B-C-D-E with three leaves (F, G, H) attached to C. C has the highest degree (5), closeness (.778) and betweenness (19): on who is most central every measure agrees. They part company on everything else. B and D both have degree 2 and identical closeness (.538), yet each has betweenness 6, because each sits on the one path connecting C's side of the network to A and to E. F, G and H have degree 1 and betweenness 0, like A and E, but a higher closeness (.467 against .368), because they sit one step closer to the hub. Degree and betweenness cannot tell A from F; closeness can. Betweenness puts a gap of 6 between B and F where degree puts a gap of one tie. The measures are not three estimates of one thing. Source: Chapter 8, Figure 8.1 and Table 8.1 (nwdegree, nwcloseness and nwbetween give the same values). Exercises 1 and 2 of Chapter 8 work with this network and a star by hand.\n\nAlso on this topic:\nEverything agrees on C. Nothing else is settled: B and D have degree 2 and betweenness 6; F has degree 1 and betweenness 0, like A, but is closer to C.\nChapter 8, Figure 8.1 and Table 8.1",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "The measures on the toy network",
+   "colW": [
+    5.9,
+    2.0,
+    2.0,
+    2.0
+   ],
+   "rows": [
+    [
+     "Node",
+     "Degree",
+     "Closeness",
+     "Betweenness"
+    ],
+    [
+     "A, E",
+     "1",
+     ".368",
+     "0"
+    ],
+    [
+     "B, D",
+     "2",
+     ".538",
+     "6"
+    ],
+    [
+     "C",
+     "5",
+     ".778",
+     "19"
+    ],
+    [
+     "F, G, H",
+     "1",
+     ".467",
+     "0"
+    ]
+   ],
+   "size": 18,
+   "body": [
+    "B and D have degree 2 but betweenness 6. F is as peripheral as A in degree but closer to C."
+   ],
+   "notes": "Chapter 8, Table 8.1.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Degree: activity and being sought",
+   "code": [
+    ". nwdegree lazega_adv, generate(adv_out adv_in) silent",
+    ". summarize adv_out adv_in",
+    "    Variable |        Obs        Mean    Std. dev.       Min        Max",
+    "-------------+---------------------------------------------------------",
+    "     adv_out |         71    12.56338    8.294116          2         37",
+    "      adv_in |         71    12.56338    5.615622          3         26"
+   ],
+   "body": [
+    "Outdegree counts whom a lawyer asks, indegree who asks the lawyer.",
+    "Both means are 12.56; indegree is spread less.",
+    "Tenure or a nomination cap can also raise degree."
+   ],
+   "notes": "In a directed network the count splits into out-degree (ties sent: expansiveness, activity) and in-degree (ties received: popularity, prestige). nwdegree takes two new variable names for a directed network, out-degree first; option silent suppresses the long frequency tables. Everyone sends and receives ties, so the two means are identical (12.56); the spread is not: in-degree 3 to 26 (sd 5.6), out-degree 2 to 37 (sd 8.3). Lawyers differ much more in how many colleagues they turn to than in how many turn to them. Degree has rival sources: longer tenure, a larger network to draw from, a survey nomination cap. Source: Chapter 8 listing. For 'who is sought' use in-degree; keep out-degree for activity.\n\nAlso on this topic:\n12.56: mean degree, both ways: every arc is sent and received\nOut-degree: activity: Ranges 2 to 37, sd 8.3. How many colleagues a lawyer asks.\nIn-degree: sought: Ranges 3 to 26, sd 5.6. How many colleagues ask the lawyer.\nRival sources: Tenure, a larger pool to draw from, or a cap on nominations raise degree without a change in standing.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "The most sought lawyers",
+   "code": [
+    ". gsort -adv_in _nwnode",
+    ". list _nwnode adv_in adv_out status office yrs_frm in 1/8, ///",
+    ">     clean",
+    ". tabstat adv_in adv_out, by(partner) statistics(mean sd n)"
+   ],
+   "body": [
+    "gsort lists the lawyers by indegree.",
+    "Partners and associates are compared with tabstat."
+   ],
+   "notes": "gsort -adv_in _nwnode sorts the lawyers by in-degree, ties broken by name. The eight most sought lawyers are all Boston partners, headed by n17 (26 requests), n13 (25) and n26 (23). Partners are asked more often than associates (15.6 against 9.4 on average) and also ask more often (17.1 against 7.9): in this firm status goes with both sending and receiving. In-degree and out-degree measure different things: n20 is asked by 22 colleagues and asks only 10, while n24, with the highest out-degree (37), is asked by 20. For the question who is sought, use in-degree. The raw difference 15.6 against 9.4 is a description, not an explanation: partners may be sought because they know more, or know more because they are sought (Exercise 6 of Chapter 8). Source: Chapter 8 listing (list, tabstat).\n\nAlso on this topic:\nAll eight are Boston partners. n20 is asked by 22 and asks 10; n24 asks 37 and is asked by 20.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "The eight most sought lawyers",
+   "colW": [
+    4.0,
+    3.9,
+    4.0
+   ],
+   "rows": [
+    [
+     "Lawyer",
+     "In-degree",
+     "Out-degree"
+    ],
+    [
+     "n17",
+     "26",
+     "25"
+    ],
+    [
+     "n13",
+     "25",
+     "24"
+    ],
+    [
+     "n26",
+     "23",
+     "29"
+    ],
+    [
+     "n20",
+     "22",
+     "10"
+    ],
+    [
+     "n16",
+     "20",
+     "33"
+    ],
+    [
+     "n2",
+     "20",
+     "14"
+    ],
+    [
+     "n24",
+     "20",
+     "37"
+    ],
+    [
+     "n34",
+     "20",
+     "8"
+    ]
+   ],
+   "size": 16,
+   "body": [
+    "All eight are Boston partners."
+   ],
+   "notes": "From the listing of the previous slide.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Mean advice ties by status",
+   "colW": [
+    5.9,
+    3.0,
+    3.0
+   ],
+   "rows": [
+    [
+     "Mean ties per lawyer",
+     "Associates (35)",
+     "Partners (36)"
+    ],
+    [
+     "asked (in-degree)",
+     "9.43",
+     "15.61"
+    ],
+    [
+     "asking (out-degree)",
+     "7.89",
+     "17.11"
+    ]
+   ],
+   "size": 18,
+   "body": [
+    "Partners are asked more often and also ask more often."
+   ],
+   "notes": "The means shown as a chart in the earlier version of this slide.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Closeness",
+   "code": [
+    ". nwcloseness lazega_adv, generate(clo far near) sym",
+    "    Variable |        Obs        Mean    Std. dev.       Min        Max",
+    "         clo |         71    .5755441    .0530426   .4761905   .7291667",
+    ". nwcloseness lazega_adv, generate(clo_d far_d near_d)",
+    "       clo_d |         71    .5034817     .071041   .3589744   .6796117"
+   ],
+   "body": [
+    "Closeness is (n − 1) / farness.",
+    "The mean is .576 ignoring direction (sym) and .503 following it."
+   ],
+   "notes": "Farness is the sum of an actor's geodesic distances to every other node, closeness its reciprocal normalized by n - 1: closeness = (n-1) / farness. It is read as speed of access: it assumes that what moves does so along shortest paths and that every other actor is a relevant destination. For a directed network nwcloseness follows the direction of the ties by default: the distances are those a person's own requests have to travel; the option sym ignores the direction. On the undirected reading (sym) the lawyers are close to one another: mean closeness .576 (range .476 to .729). Following the direction the mean falls to .503 and the range widens (.359 to .680). unconnected() sets the penalty for unreachable pairs (not needed here: the advice network is connected). Source: Chapter 8 listing.\n\nAlso on this topic:\n.576: mean closeness with sym, direction ignored (range .476 to .729)\n.503: mean closeness following the direction (range .359 to .680)\nCloseness = (n − 1) / farness. Farness is the sum of the distances to everyone else. By default the distances follow the direction of the ties and measure how far a person's own requests travel; sym ignores the direction.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Directed and symmetrized closeness",
+   "code": [
+    ". correlate clo clo_d adv_in adv_out",
+    "             |      clo    clo_d   adv_in  adv_out",
+    "         clo |   1.0000",
+    "       clo_d |   0.8578   1.0000",
+    "      adv_in |   0.7989   0.5014   1.0000",
+    "     adv_out |   0.8921   0.9597   0.5439   1.0000"
+   ],
+   "body": [
+    "Directed closeness correlates .96 with outdegree.",
+    "Symmetrized closeness mixes asking and being asked."
+   ],
+   "notes": "The correlations show what each version measures. The directed closeness correlates .96 with out-degree: it is largely a function of how many colleagues a lawyer asks. The symmetrized closeness correlates .89 with out-degree and .80 with in-degree, so it mixes the two sources. Whenever a research question is about asking, receiving or both, the choice between the two versions is the choice of the question. With a range this narrow, closeness separates the lawyers only weakly. Say which version you used; for 'who is sought' use in-degree. Source: Chapter 8 listing (correlate).\n\nAlso on this topic:\n.96: directed closeness with out-degree\n.89: symmetrized closeness with out-degree\nSymmetrized closeness mixes asking and being asked (.89 with out-degree, .80 with in-degree). Directed closeness is almost a count of the ties a lawyer sends. The choice of version is the choice of the question.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Betweenness",
+   "code": [
+    ". nwbetween lazega_adv, generate(bet) sym",
+    ". gsort -bet _nwnode",
+    ". list _nwnode bet adv_in adv_out status office in 1/8, clean"
+   ],
+   "body": [
+    "The command gives each lawyer's betweenness.",
+    "The list shows the eight highest."
+   ],
+   "notes": "Betweenness (Freeman 1977) sums, over every pair of other nodes, the proportion of shortest paths that pass through the node. It stands for control over flow and carries the assumptions of its flow model: goods or information travel along shortest paths only, and an intermediary can delay, filter or charge. When two shortest paths tie, each intermediary receives a share, which is why the printed values are fractions. On a directed network the default follows the direction of the ties; the values of the book are for the undirected reading (sym). The most between lawyer is n24 (119.6), then n13 (103.1) and n31 (101.9). n24 has the highest out-degree, so sits on many shortest paths because of the many colleagues approached. n31 is the telling case: an in-degree of 15 would put it only about 25th in the firm, yet its betweenness is third, and it is the most between lawyer of the Hartford office. Source: Chapter 8 listing.\n\nAlso on this topic:\nn31 is the telling case. An in-degree of 15 puts n31 about 25th, yet its betweenness is third highest: rarely asked, but on many of the shortest paths between others. Mean betweenness is 26.3.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "The eight highest betweenness scores",
+   "colW": [
+    2.4,
+    2.8,
+    1.8,
+    1.8,
+    3.1
+   ],
+   "rows": [
+    [
+     "Lawyer",
+     "Betweenness",
+     "In",
+     "Out",
+     "Office"
+    ],
+    [
+     "n24",
+     "119.6",
+     "20",
+     "37",
+     "Boston"
+    ],
+    [
+     "n13",
+     "103.1",
+     "25",
+     "24",
+     "Boston"
+    ],
+    [
+     "n31",
+     "101.9",
+     "15",
+     "29",
+     "Hartford"
+    ],
+    [
+     "n26",
+     "83.4",
+     "23",
+     "29",
+     "Boston"
+    ],
+    [
+     "n22",
+     "81.6",
+     "19",
+     "21",
+     "Boston"
+    ],
+    [
+     "n17",
+     "75.7",
+     "26",
+     "25",
+     "Boston"
+    ],
+    [
+     "n16",
+     "74.6",
+     "20",
+     "33",
+     "Boston"
+    ],
+    [
+     "n15",
+     "66.8",
+     "15",
+     "26",
+     "Providence"
+    ]
+   ],
+   "size": 16,
+   "body": [
+    "n31 is rarely asked but on many shortest paths. Mean betweenness is 26.3."
+   ],
+   "notes": "From the listing of the previous slide.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Betweenness by status",
+   "code": [
+    ". tabstat bet, by(partner) statistics(mean sd n)",
+    "  partner |      Mean        SD         N",
+    "associate |  11.20098  12.44483        35",
+    "  partner |  40.99905  30.82022        36",
+    "    Total |  26.30986  27.84376        71"
+   ],
+   "body": [
+    "Partners average 41.0, associates 11.2.",
+    "Holding years with the firm fixed, a partner's score is 37.4 higher.",
+    "A cross-section cannot say why."
+   ],
+   "notes": "Because nwbetween stores the scores as an ordinary variable, tabstat and regress take them. Partners average 41.0 and associates 11.2. In a regression of betweenness on a partner indicator and the years with the firm (the book reports the result in words, not as a listing), the partner coefficient is 37.4 (standard error 8.6, from the chapter's closing box), while the years with the firm add nothing once status is known (-.53); this describes these 71 lawyers and is not a test. Not printed in the book and unverified: p-values (partner < .001; years .245, se .45), R-squared .304 and the constant. The comparison describes who occupies the in-between positions: partners may sit in the middle because the firm asks them to advise, because they have the competence others seek, or because they were promoted from positions that were already central; a cross-section cannot separate these. Source: Chapter 8, betweenness section (tabstat) and closing box.\n\nAlso on this topic:\n41.0: mean betweenness, partners\n11.2: mean betweenness, associates\nWhat the result supports: At the same years with the firm, a partner has a betweenness 37.4 higher (se 8.6); tenure adds nothing once status is known.\nWhat it does not support: Why: partners may sit in the middle because they are asked to advise, because they have the competence, or because they were promoted from central positions. A cross-section cannot separate these.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Eigenvector centrality and ranks",
+   "code": [
+    ". nwevcent lazega_adv, generate(evc) sym",
+    ". egen r_in = rank(-adv_in)   // likewise r_clo, r_bet, r_evc",
+    ". spearman adv_in clo bet evc, stats(rho)"
+   ],
+   "body": [
+    "The ranks are built with egen.",
+    "The measures agree on the whole and differ at the top."
+   ],
+   "notes": "Eigenvector centrality (Bonacich 1972): a node is important if it is tied to other important nodes, recursively. On a directed network the default scores a lawyer from the actors who nominate it (in-ties: prestige from being sought), and the option out from the ties it sends; the values of the book use sym, which ignores the direction, so they are not a directed prestige measure. For prestige from being sought use in-degree. nwkatz by default sums over shortest-path distances, not walks; option walks gives the textbook version. The rank correlations among in-degree, closeness, betweenness and eigenvector centrality are between .76 and .97; closeness and eigenvector are nearly interchangeable (.97) because in a network where almost everyone is within two steps of almost everyone, being close and being tied to well-connected others come to the same thing. The top of the list is where they part: n24 is first on three measures but about 6.5th on in-degree; n17 is the most sought but sixth on betweenness; n31 is third on betweenness, 25th on in-degree. I would report the one or two measures that match the mechanism, not the whole table. Source: Chapter 8 listing (egen rank, spearman).\n\nAlso on this topic:\nStrong rank correlations do not make the measures interchangeable for the question who is at the top.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Ranks of the leading lawyers",
+   "colW": [
+    3.5,
+    2.1,
+    2.1,
+    2.1,
+    2.1
+   ],
+   "rows": [
+    [
+     "Lawyer",
+     "r_in",
+     "r_clo",
+     "r_bet",
+     "r_evc"
+    ],
+    [
+     "n24",
+     "6.5",
+     "1",
+     "1",
+     "1"
+    ],
+    [
+     "n13",
+     "2",
+     "3",
+     "2",
+     "4"
+    ],
+    [
+     "n31",
+     "25",
+     "5",
+     "3",
+     "7"
+    ],
+    [
+     "n26",
+     "3",
+     "2",
+     "4",
+     "2"
+    ],
+    [
+     "n22",
+     "10.5",
+     "10.5",
+     "5",
+     "16"
+    ],
+    [
+     "n17",
+     "1",
+     "5",
+     "6",
+     "3"
+    ],
+    [
+     "n16",
+     "6.5",
+     "5",
+     "7",
+     "5"
+    ],
+    [
+     "n15",
+     "25",
+     "7",
+     "8",
+     "8"
+    ]
+   ],
+   "size": 16,
+   "notes": "From egen rank in the previous slide.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Rank correlations between measures",
+   "colW": [
+    3.9,
+    2.7,
+    2.7,
+    2.6
+   ],
+   "rows": [
+    [
+     "Spearman",
+     "in-degree",
+     "closeness",
+     "betweenness"
+    ],
+    [
+     "closeness",
+     ".81",
+     "",
+     ""
+    ],
+    [
+     "betweenness",
+     ".76",
+     ".94",
+     ""
+    ],
+    [
+     "eigenvector",
+     ".84",
+     ".97",
+     ".88"
+    ]
+   ],
+   "size": 18,
+   "body": [
+    "High rank correlations do not make the measures interchangeable for the question who is at the top."
+   ],
+   "notes": "From spearman.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 8, no. 3",
+   "task": "Load the Florentine data and compute closeness on flomarriage twice, with unconnected(16) as in the chapter's first table and with unconnected(20). Report Pucci's closeness under each penalty, say how much the farness of each of the other fifteen families changes, and say whether the ranking of those fifteen families by closeness changes. What follows for comparing closeness across two studies that used different penalties?",
+   "hint": "Generate a separate set of variables in each run, for example generate(c16 f16 n16) and generate(c20 f20 n20), and list them side by side. Then count, for each family, how many families it cannot reach: each of them adds the penalty to its farness.",
+   "notes": "Answer key. Ex. 3 (run 17 Nov 2026, not printed in the book except Pucci's .0625 with unconnected(16)): Pucci's closeness .0625 with unconnected(16) (farness 240) and .05 with unconnected(20) (farness 300). Every other family's farness rises by exactly 4: each of them cannot reach Pucci and the penalty rises by 4 (e.g. medici 41 to 45, guadagni 46 to 50). The ranking of the fifteen families by closeness is unchanged (Spearman 1.0, no family changes rank), but every closeness value shrinks and the gaps change. Consequence: closeness values from studies with different penalties are not comparable; state the penalty. Ex. 6: results that fit both accounts: partners are asked more (15.6 against 9.4 on average), average a betweenness of 41.0 against 11.2 and a constraint of .101 against .137 (Chapter 8). One wave cannot show whether being sought or knowing more came first. A design that could: expertise measured before and after, with advice ties at several waves, or a change that moves a lawyer's position (a promotion) for lawyers with comparable knowledge. Timing: Ex. 3 about 10 minutes, Ex. 6 about 8. A warm-up by hand, if the room is slow: Ex. 2 (a star network: center degree 4, betweenness 6, closeness 4/4 = 1; a leaf degree 1, betweenness 0, farness 1 + 2 x 3 = 7, closeness 4/7 = .571; these are arithmetic).\n\nAlso on this topic:\nHint  Generate a separate set of variables in each run, for example generate(c16 f16 n16) and generate(c20 f20 n20), and list them side by side. Then count, for each family, how many families it cannot reach: each of them adds the penalty to its farness.\nHint  Ask what each account says comes first in time, knowledge or being sought, and whether a single wave of data can show an order in time.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 8, no. 6",
+   "task": "Partners are sought more often than associates. One account says that partners are sought because they know more; a rival account says that they know more because they are sought, so that the position is the source of the knowledge. Write down which results of this chapter fit each account, what the cross-sectional data cannot show, and a design (which data, collected when) that could separate the two.",
+   "hint": "Ask what each account says comes first in time, knowledge or being sought, and whether a single wave of data can show an order in time.",
+   "notes": "Second exercise of this hands-on block; the answers are in the notes of the previous slide.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "Summary of centrality",
+   "body": [
+    "Name the mechanism, then the measure. A score measures position, not power.",
+    "nwcloseness and nwbetween follow the direction of the ties unless you add sym.",
+    "State the rule for unreachable pairs, and control for rival explanations such as tenure."
+   ],
+   "notes": "Three choices to state in every paper: which mechanism (and so which measure), whether ties are counted in their direction, and how unreachable pairs are handled. Chapter 8, in summary: 'important' is several properties; each measure leaves something open that the next picks up (degree does not see beyond the first step, closeness does not see who depends on whom, betweenness does not see the quality of the contacts, eigenvector centrality does not see whether the contacts are tied to one another, and constraint does not see between whom the gap lies). Next: constraint and brokerage. Source: Chapter 8 'What can go wrong' and the closing box.\n\nAlso on this topic:\nName the mechanism: Activity, access, control or standing; then the measure. Degree is not influence, and a score measures position, not power.\nState the direction: nwcloseness and nwbetween follow the direction of the ties by default; sym ignores it. Use in-degree for who is sought.\nState the penalty: Closeness needs a rule for unreachable pairs. Changing the rule changes the score of every node not fully connected to the rest.\nRival explanations: a high in-degree can reflect tenure. Treat measures as covariates and control for the rivals.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Break",
+   "sub": "15 minutes",
+   "notes": "Fifteen minutes. The last block turns to what degree, closeness and betweenness leave open: how an actor's contacts are related to one another, and between which kinds of people the gap lies.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Structural holes and brokerage",
+   "sub": "Chapter 8: constraint, bridges and brokerage roles",
+   "num": "5",
+   "notes": "Block 5 of 5. Burt's structural holes and the Gould-Fernandez roles: first the actor's own neighborhood (are my contacts tied to one another?), then the groups (between whom does the broker sit?). About 40 minutes of demonstration and 20 minutes of hands-on, including Exercise 4.\n\nAlso on this topic:\n60 min · Chapter 8: Burt's constraint, bridges and Simmelian ties, Gould-Fernandez brokerage roles",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Effective size and constraint",
+   "colW": [
+    2.8,
+    9.1
+   ],
+   "rows": [
+    [
+     "Measure",
+     "Definition"
+    ],
+    [
+     "Effective size",
+     "Contacts minus redundancy: k − 2t / k (k contacts, t ties among them, undirected binary)"
+    ],
+    [
+     "Constraint",
+     "How far the actor's time and energy are concentrated in contacts who are tied to one another"
+    ]
+   ],
+   "size": 18,
+   "body": [
+    "Medici: 6 contacts and one tie among them, 6 − 2 · 1 / 6 = 5.67. Peruzzi: 3 contacts and two ties, 3 − 2 · 2 / 3 = 1.67."
+   ],
+   "notes": "A lawyer who asks five colleagues who all ask one another has the same degree as a lawyer who asks five who never speak to each other, and only the second can pass something from one to another. A structural hole is the absence of a tie between two of an actor's contacts; Burt's argument is that an actor whose contacts are otherwise unconnected can broker between them, profit from the differences (arbitrage) and control flow. Effective size = k - 2t / k for an undirected binary network (k contacts, t ties among them); efficiency = effective size / k; constraint is the extent to which the actor's investment is concentrated in contacts who are tied to one another (low constraint is the structural signature of access to holes). Check by hand with the Florentine numbers: the Medici have six contacts and exactly one tie among them: 6 - 2 x 1 / 6 = 5.67; Peruzzi has three contacts with two ties among them: 3 - 2 x 2 / 3 = 1.67. Source: Chapter 8, structural-holes section.\n\nAlso on this topic:\nEffective size: Contacts minus the redundancy among them: k − 2t / k in an undirected binary network (k contacts, t ties among them). Efficiency is effective size divided by k.\nConstraint: How far the actor's time and energy are concentrated in contacts who are tied to one another. Low constraint is the signature of access to holes.\n5.67: the Medici: six contacts, one tie among them: 6 − 2 · 1 / 6\n1.67: Peruzzi: three contacts, two ties among them: 3 − 2 · 2 / 3",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Burt's measures with nwburt",
+   "code": [
+    ". nwburt lazega_adv",
+    "    (directed network: both directions of a tie count)",
+    "    Variable |        Obs        Mean    Std. dev.       Min        Max",
+    "-------------+---------------------------------------------------------",
+    "    _effsize |         71    13.98648    6.806147        3.5   32.97368",
+    " _efficiency |         71    .6963192    .0760879      .4375   .8928571",
+    " _constraint |         71    .1188408     .036464   .0730527   .2315293",
+    "  _hierarchy |         71    .0567991    .0166543   .0061992   .0926335"
+   ],
+   "body": [
+    "The mean effective size is 13.99 and the mean constraint .119.",
+    "For a directed network both directions of a tie count."
+   ],
+   "notes": "For a directed network nwburt follows Burt and counts both directions of a tie: the strength of the relation between i and j is z_ij + z_ji, and the share p_ij is taken from it, as the line printed above the table says. The closed form k - 2t/k is then no longer exact, and the numbers come from the command. The average lawyer has an effective size of 14.0 (range 3.5 to 33.0), an efficiency of .70 and a constraint of .119, ranging from .073 to .232. The command stores four variables (_effsize, _efficiency, _constraint, _hierarchy) in the data. Hierarchy measures how far the constraint is concentrated on a single contact. Low constraint is only half of the debate: Coleman (1988) makes the opposite case for closed sets of contacts, which can hold one another to account. Which pays depends on the outcome and the setting. Source: Chapter 8 listing.\n\nAlso on this topic:\n13.99: mean effective size (range 3.5 to 33.0)\n.119: mean constraint (range .073 to .232)\nDirected network: both directions of a tie count. The strength of the relation between two lawyers is the sum of the two directions, so the closed form of the Florentine check does not apply here.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Constraint by status",
+   "code": [
+    ". tabstat _effsize _constraint, by(partner) statistics(mean ///",
+    ">     sd n)",
+    ". gsort _constraint _nwnode",
+    ". list _nwnode _effsize _constraint adv_in adv_out status ///",
+    ">     in 1/6, clean"
+   ],
+   "body": [
+    "Partners have lower constraint (.101) than associates (.137).",
+    "They also have more contacts."
+   ],
+   "notes": "Constraint is lower for partners (.101) than for associates (.137), and effective size is larger (17.9 against 10.0). Partners also have more contacts, and low constraint can arise partly from that alone, so the comparison shows an association between status and position, not yet a difference in how contacts are arranged. The six lowest-constraint lawyers are all partners, and two of them, n13 and n26, are among the four most sought lawyers. n22 has the lowest constraint (.073), with an effective size of 24.4, an in-degree of 19 and an out-degree of 21; n24, who has the highest out-degree (37) and an in-degree of 20, has the largest effective size (33.0) and is third in constraint (.075). Constraint correlates -.77 with in-degree and -.68 with out-degree, so more contacts, whether sought or sent, go with less constraint. Counting both directions is Burt's convention for the opportunities in a person's neighborhood; it treats a lawyer who is asked like one who asks, and it does not say who can broker advice. Even the stronger correlation is far from perfect: two lawyers with the same number of advisors can have very different structural freedom. Source: Chapter 8 listing (tabstat, gsort, correlate).\n\nAlso on this topic:\n.101: mean constraint, partners\n.137: mean constraint, associates\nMore contacts, less constraint: r = −.68 with out-degree, −.77 with in-degree. Far from perfect, so two lawyers with equal degree can differ in freedom.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "The least constrained lawyers",
+   "colW": [
+    2.0,
+    2.4,
+    2.2,
+    1.5,
+    1.5,
+    2.3
+   ],
+   "rows": [
+    [
+     "Lawyer",
+     "Constraint",
+     "Eff. size",
+     "In",
+     "Out",
+     "Status"
+    ],
+    [
+     "n22",
+     ".073",
+     "24.4",
+     "19",
+     "21",
+     "partner"
+    ],
+    [
+     "n31",
+     ".075",
+     "27.6",
+     "15",
+     "29",
+     "partner"
+    ],
+    [
+     "n24",
+     ".075",
+     "33.0",
+     "20",
+     "37",
+     "partner"
+    ],
+    [
+     "n13",
+     ".076",
+     "28.7",
+     "25",
+     "24",
+     "partner"
+    ],
+    [
+     "n26",
+     ".077",
+     "28.0",
+     "23",
+     "29",
+     "partner"
+    ],
+    [
+     "n15",
+     ".081",
+     "24.0",
+     "15",
+     "26",
+     "partner"
+    ]
+   ],
+   "size": 16,
+   "body": [
+    "Constraint correlates −.68 with outdegree and −.77 with indegree."
+   ],
+   "notes": "From the listing of the previous slide.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Bridges and Simmelian ties",
+   "code": [
+    ". nwsym lazega_adv, mode(min) generate(advm)",
+    ". nwbridges advm, name(advbridges)",
+    "    Bridges      : 8",
+    ". nwbridges advm, type(local) name(advlocal)",
+    "    Bridges      : 66",
+    ". nwsimmelian advm, name(simm)",
+    ". nwsummarize simm",
+    "   Edges: 126"
+   ],
+   "body": [
+    "The reciprocated network has 192 ties.",
+    "66 are local bridges and 126 are Simmelian.",
+    "8 ties are global bridges."
+   ],
+   "notes": "Burt and Coleman describe the two sides for an actor; the same contrast can be drawn for a single tie. A bridge is a tie whose removal disconnects the network; a local bridge is a tie whose two ends have no common neighbor, so that removing it lengthens their distance to at least three steps. A tie is Simmelian (Krackhardt) when it is reciprocated and the two people also share at least one reciprocated contact. All three are defined for an undirected network, so use the reciprocated advice network (nwsym with mode(min)). The reciprocated network has 192 ties: 66 local bridges plus 126 Simmelian ties (a tie in a triangle cannot be a local bridge, and a tie in no triangle is one). Eight are global bridges, each the only reciprocated tie of a lawyer at the edge of the network; none joins two larger parts of the firm. One shared contact is enough to make a tie Simmelian, so compare the counts with degree before reading them as embeddedness. Source: Chapter 8 listing and Figure 8.2. Optional slide: skip if time is short.\n\nAlso on this topic:\nThe eight global bridges (blue), each the only reciprocated tie of a lawyer at the edge (Chapter 8)\n192 reciprocated ties = 66 local bridges + 126 Simmelian ties. A tie in a triangle is not a local bridge; a tie in no triangle is one.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "pic",
+   "title": "The global bridges",
+   "pic": "tools/slide_template/img/courseC_day2_describing_positions/s66_1.png",
+   "ratio": 1.375,
+   "body": [
+    "Each blue tie is the only reciprocated tie of a lawyer at the edge.",
+    "None joins two larger parts of the firm."
+   ],
+   "code": null,
+   "alt": "Reciprocated advice network with the eight global bridges in blue",
+   "notes": "The figure of the chapter.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Gould and Fernandez brokerage roles",
+   "colW": [
+    2.7,
+    3.0,
+    3.2,
+    3.0
+   ],
+   "rows": [
+    [
+     "Role",
+     "a (asks)",
+     "b (the broker)",
+     "c (is asked)"
+    ],
+    [
+     "coordinator",
+     "same group",
+     "same group",
+     "same group"
+    ],
+    [
+     "gatekeeper",
+     "outside the group",
+     "inside",
+     "inside"
+    ],
+    [
+     "representative",
+     "inside",
+     "inside",
+     "outside the group"
+    ],
+    [
+     "consultant",
+     "one group",
+     "a different group",
+     "the same group as a"
+    ],
+    [
+     "liaison",
+     "three different groups",
+     "",
+     ""
+    ]
+   ],
+   "size": 18,
+   "body": [
+    "a asks b, who asks c, and a does not ask c directly. The group is an attribute, here officenum."
+   ],
+   "notes": "Gould and Fernandez distinguish five brokerage roles for a node b on a two-path a -> b -> c in which a has no direct tie to c, based on whether a, b and c belong to the same group. In the advice network a two-path means that a asks b, who asks c, while a does not ask c directly: a reaches c only through b. The grouping variable is a real attribute, here the office, with three groups so that all five roles are possible. The command wants a numeric group variable, which is why we use officenum, not office. With a binary grouping the liaison role requires three groups and cannot occur. Source: Chapter 8, Gould-Fernandez section.\n\nAlso on this topic:\nA two-path a → b → c: a asks b, who asks c, while a does not ask c directly. a reaches c only through b. The group is a real attribute, here the office; the command wants it numeric (officenum).",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Brokerage between offices",
+   "code": [
+    ". nwbrokerage lazega_adv, ///",
+    ">     generate(brk) group(officenum)"
+   ],
+   "body": [
+    "55 percent of the two-paths stay within one office.",
+    "45 percent cross offices, fewer than the 68 percent random draws give."
+   ],
+   "notes": "nwbrokerage classifies all 8,448 two-paths. Brokerage within a single office is the most common (4,620 coordinator two-paths, 55 percent) and 45 percent cross an office boundary, less than the 68 percent that three lawyers drawn at random from offices of 48, 19 and 4 would give, as the within-office sorting of advice leads us to expect: 1,686 gatekeeper, 1,505 representative, 434 consultant and 203 liaison two-paths (the last join three different offices). The five totals sum to the number of classified two-paths: the open two-paths with no tie from a to c. The command stores the counts per lawyer as variables (brk_coordinator and so on). Source: Chapter 8 listing. These counts describe opportunity, not payoff: whether brokers gain anything would require outcome data measured after the network.\n\nAlso on this topic:\n55 percent of the two-paths stay within one office. 45 percent cross an office boundary, fewer than the 68 percent that random drawing from offices of 48, 19 and 4 would give.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Two-paths by role",
+   "colW": [
+    7.9,
+    4.0
+   ],
+   "rows": [
+    [
+     "Role",
+     "Two-paths"
+    ],
+    [
+     "coordinator",
+     "4,620"
+    ],
+    [
+     "gatekeeper",
+     "1,686"
+    ],
+    [
+     "representative",
+     "1,505"
+    ],
+    [
+     "consultant",
+     "434"
+    ],
+    [
+     "liaison",
+     "203"
+    ]
+   ],
+   "size": 18,
+   "body": [
+    "The five counts add up to 8,448 two-paths."
+   ],
+   "notes": "The counts shown as a chart in the earlier version of this slide.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Liaisons and group size",
+   "code": [
+    ". rename (brk_coordinator brk_gatekeeper brk_representative brk_consultant ///",
+    ">         brk_liaison) (coord gatek repr consult liais)",
+    ". gsort -liais _nwnode"
+   ],
+   "body": [
+    "The roles are renamed and the lawyers sorted by liaison count.",
+    "n15 plays 89 of the 203 liaison roles."
+   ],
+   "notes": "Rename the generated variables (brk_coordinator and so on) to short names and sort by the liaison count. Lawyer n15, one of the four Providence lawyers, plays the liaison role 89 times, by far the most (the next is n16 with 13), and the consultant role 124 times; with only four lawyers in Providence, four in five of the 260 two-paths through n15 involve two people from other offices, so the cross-group roles are close to mechanical for a member of a tiny group. A role count is not a measure of effort or strategy. Among Boston lawyers, n24 brokers within the Boston office 329 times and passes advice across office lines (138 representative and 39 gatekeeper two-paths) as well. Source: Chapter 8 listing (rename, gsort, list).\n\nAlso on this topic:\nn15 plays 89 of the 203 liaison roles. With four lawyers in Providence, four in five of the 260 two-paths through n15 involve two people from other offices: cross-group roles are close to mechanical for a tiny group. A count is not effort or strategy.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "The lawyers with most liaison roles",
+   "colW": [
+    1.6,
+    2.5,
+    1.6,
+    1.6,
+    1.4,
+    1.6,
+    1.6
+   ],
+   "rows": [
+    [
+     "Lawyer",
+     "Office",
+     "coord",
+     "gatek",
+     "repr",
+     "consult",
+     "liais"
+    ],
+    [
+     "n15",
+     "Providence",
+     "1",
+     "27",
+     "19",
+     "124",
+     "89"
+    ],
+    [
+     "n16",
+     "Boston",
+     "207",
+     "91",
+     "110",
+     "14",
+     "13"
+    ],
+    [
+     "n4",
+     "Boston",
+     "110",
+     "60",
+     "66",
+     "6",
+     "12"
+    ],
+    [
+     "n24",
+     "Boston",
+     "329",
+     "39",
+     "138",
+     "2",
+     "8"
+    ],
+    [
+     "n44",
+     "Providence",
+     "0",
+     "2",
+     "3",
+     "4",
+     "7"
+    ],
+    [
+     "n30",
+     "Hartford",
+     "43",
+     "58",
+     "50",
+     "27",
+     "6"
+    ]
+   ],
+   "size": 16,
+   "body": [
+    "Providence has only four lawyers, so cross-group roles are close to mechanical there."
+   ],
+   "notes": "From the listing of the previous slide.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "A grouping with two categories",
+   "code": [
+    ". nwbrokerage lazega_adv, generate(brs) group(partner)",
+    "      liaison  |       0",
+    ". egen brs_total = rowtotal(brs_coordinator brs_gatekeeper ///",
+    ">         brs_representative brs_consultant)",
+    ". generate share_gate = brs_gatekeeper / brs_total",
+    ". generate share_rep = brs_representative / brs_total",
+    ". tabstat brs_total share_gate share_rep, by(partner) ///",
+    ">     statistics(mean)"
+   ],
+   "body": [
+    "With two groups no liaison role can occur.",
+    "Compare shares: counts grow with the number of two-paths."
+   ],
+   "notes": "With two groups (associate or partner) the liaison role requires three groups, so the liaison count is zero by construction. The 8,448 two-paths divide into 2,728 coordinator, 1,909 gatekeeper, 2,328 representative and 1,483 consultant. Partners sit on far more two-paths than associates (185.7 against 50.4 on average), so their role counts are larger in absolute terms for that reason alone. The shares are more informative: an associate's brokerage is on average more often gatekeeping (26.7 against 20.2 percent for partners) and a partner's more often representative (27.1 against 21.0 percent). Betweenness cannot tell these kinds of brokerage apart; the grouped role breakdown can, and the choice of the grouping variable decides which question is asked. Source: Chapter 8 listing.\n\nAlso on this topic:\nCounts grow with the number of two-paths; compare shares. An associate's brokerage is more often gatekeeping, a partner's more often representative.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Brokerage by status",
+   "colW": [
+    3.0,
+    2.6,
+    3.2,
+    3.1
+   ],
+   "rows": [
+    [
+     "Mean per lawyer",
+     "Two-paths",
+     "Gatekeeping share",
+     "Representative share"
+    ],
+    [
+     "associates",
+     "50.4",
+     ".267",
+     ".210"
+    ],
+    [
+     "partners",
+     "185.7",
+     ".202",
+     ".271"
+    ]
+   ],
+   "size": 18,
+   "body": [
+    "An associate's brokerage is more often gatekeeping, a partner's more often representative."
+   ],
+   "notes": "From tabstat on the previous slide.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 8, no. 4",
+   "task": "Are the lawyers who are sought for advice also the ones who broker between offices? Using lazega_adv, compute in-degree with nwdegree and, from nwbrokerage lazega_adv, generate(brk) group(officenum), the number of cross-office two-paths of each lawyer (gatekeeper plus representative plus consultant plus liaison). Report the Spearman correlation of the two, and name the lawyers who rank more than 20 places higher on cross-office brokerage than on in-degree. Which office do they come from most often?",
+   "hint": "Add the four variables brk_gatekeeper, brk_representative, brk_consultant and brk_liaison. Rank both variables with egen r_in = rank(-adv_in) and the same for the cross-office count, generate d = r_brk − r_in, and list the lawyers with d < −20.",
+   "notes": "Answer key. Ex. 4 (run 17 Nov 2026, not printed in the book): Spearman correlation of in-degree with the cross-office two-path count .649 (p < .001). Eight lawyers rank more than 20 places higher on cross-office brokerage than on in-degree: n15 (Providence, in-degree rank 25, brokerage rank 2), n31 (Hartford, 25 and 1), n32 (Hartford), n33 (Hartford), n35 (Hartford), n42 (Boston), n44 (Providence), n66 (Boston); four are in Hartford, two in Boston, two in Providence. So the largest group, four of the eight, works in Hartford, one of the two smaller offices; the Boston majority is not over-represented. Pitfall: egen rank with a minus sign for descending order; ties get the mean rank (that is why ranks such as 53.5 appear). Ex. 5 has no single answer; use the printed lists. The three most sought lawyers are n17, n13 and n26 (in-degree), the three most between n24, n13 and n31 (betweenness), the three highest on closeness n24, n26 and n13, the three with the most liaison two-paths n15, n16 and n4. A policy that must reach all three offices needs reach, not popularity: betweenness or the cross-office roles fit that better than in-degree, with the caveat that n15's liaison count owes much to Providence having four lawyers. For who is asked for expertise, betweenness and liaison counts would be the wrong choice: n31 is third on betweenness and about 25th on in-degree, rarely asked but on many paths. Timing: Ex. 4 about 12 minutes, Ex. 5 about 8. If time is short, assign Ex. 5 as homework and keep Ex. 4 in the room.\n\nAlso on this topic:\nHint  Add the four variables brk_gatekeeper, brk_representative, brk_consultant and brk_liaison. Rank both variables with egen r_in = rank(-adv_in) and the same for the cross-office count, generate d = r_brk − r_in, and list the lawyers with d < −20.\nHint  Keep apart two things a measure can count: how often a lawyer is asked, and how far and how quickly what a lawyer knows can travel. Ask which of the two the policy needs, and which the expertise question needs.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 8, no. 5",
+   "task": "A managing partner wants a new conflict-of-interest policy to become known quickly in all three offices and plans to brief a handful of lawyers first. Choose one of in-degree, closeness, betweenness and the cross-office Gould-Fernandez roles for selecting them, name the three lawyers your measure selects (from the tables of the chapter or your own run), and defend the choice in a paragraph. Then say which of these measures would be the wrong choice if the question were who is most often asked for expertise, and why.",
+   "hint": "Keep apart two things a measure can count: how often a lawyer is asked, and how far and how quickly what a lawyer knows can travel. Ask which of the two the policy needs, and which the expertise question needs.",
+   "notes": "Second exercise of this hands-on block; the answers are in the notes of the previous slide.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "Summary of holes and brokerage",
+   "body": [
+    "Low constraint means access to holes; Coleman makes the case for closure. Which pays depends on the setting.",
+    "The grouping variable and group sizes decide what role counts can detect.",
+    "Counts describe positions. Whether brokers gain needs outcome data measured later."
+   ],
+   "notes": "Chapter 8, in summary: constraint and brokerage roles refine centrality into kinds of opportunity, and the grouping variable and group sizes decide what the role counts can detect; closure is the other side of the structural-hole debate. The law firm: status (the sought-after and the in-between positions belong to the partners, who have a lower constraint and, at equal years with the firm, a betweenness 37.4 higher). Brokerage between offices: 45 percent of the 8,448 open two-paths cross an office boundary, fewer than office sizes alone would give (68 percent), and one Providence lawyer, n15, accounts for 89 of the 203 liaison two-paths, a count that owes much to Providence having only four lawyers. Source: Chapter 8 learnt box and 'What can go wrong'.\n\nAlso on this topic:\nHoles or closure: Low constraint is the signature of access to holes; Coleman makes the case for closure. Which pays depends on the outcome and the setting. Report constraint with the number of contacts beside it.\nGroups decide the roles: The grouping variable and the group sizes decide what the role counts can detect. A binary grouping cannot produce a liaison; compare shares as well as counts.\nOpportunity, not payoff: Counts describe positions. Whether brokers gain anything needs outcome data measured after the network.\nLaw firm: partners are sought more, have lower constraint and a higher betweenness; 45 percent of two-paths cross offices, fewer than office sizes give (68 percent).",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "What to take from the day",
+   "sub": "Chapters 6, 7 and 8, 15 minutes",
+   "num": "6",
+   "notes": "Close the day. Fifteen minutes: a command-to-question table, the three law-firm answers, and the preview of tomorrow. Leave five minutes for questions from participants' own data.\n\nAlso on this topic:\n15 min · Chapters 6, 7 and 8",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Which command answers which question",
+   "colW": [
+    5.9,
+    2.6,
+    3.4
+   ],
+   "rows": [
+    [
+     "Question",
+     "Command",
+     "Reports"
+    ],
+    [
+     "How many ties relative to the possible number?",
+     "nwsummarize",
+     "size, arcs, density, mean degree"
+    ],
+    [
+     "Are ties returned? Do they close into triangles?",
+     "nwdyads, nwtriads",
+     "censuses, reciprocity, transitivity"
+    ],
+    [
+     "Do ties stay within groups?",
+     "nwmixing, nwassortativity",
+     "mixing table, E-I, correlation"
+    ],
+    [
+     "Can one actor reach another, and how far?",
+     "nwreach, nwgeodesic, nwpath",
+     "reachability, distances, chains"
+    ],
+    [
+     "Who has many contacts, or is sought?",
+     "nwdegree",
+     "in- and out-degree"
+    ],
+    [
+     "Who reaches everyone fastest, who lies between?",
+     "nwcloseness, nwbetween",
+     "closeness, betweenness"
+    ],
+    [
+     "Whose contacts are not tied to one another?",
+     "nwburt",
+     "effective size, constraint"
+    ],
+    [
+     "What kind of broker, relative to groups?",
+     "nwbrokerage",
+     "five roles, group() numeric"
+    ]
+   ],
+   "size": 15,
+   "notes": "A one-page reference for the day, assembled from the 'which command' tables at the end of Chapters 6, 7 and 8. Participants may photograph it. Ask each participant to name one question from their own data and the command they would run first. Source: Chapters 6, 7 and 8, 'Which command?' tables.\n\nAlso on this topic:\nAre ties returned? Do they close into triangles? | nwdyads, nwtriads | dyad and triad census, reciprocity, transitivity\nDo ties stay within groups, or are similar actors tied? | nwmixing, nwassortativity | mixing table, E-I index, correlation\nCan one actor reach another, and how far? | nwreach, nwgeodesic, nwpath | reachability, distances, shortest chains\nWho reaches everyone fastest, who lies between? | nwcloseness, nwbetween | closeness (unconnected(), sym), betweenness (sym)",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "What the law firm data showed",
+   "colW": [
+    2.4,
+    9.5
+   ],
+   "rows": [
+    [
+     "Chapter",
+     "Result"
+    ],
+    [
+     "6",
+     "Advice is exchanged (27 percent of tied pairs) and ranked, closes into triangles (.33) and stays within offices (E-I −.51 against −.05)"
+    ],
+    [
+     "7",
+     "Every lawyer reaches every other in 2.03 steps on average, at most four; transitivity .33 against .18 in a random network"
+    ],
+    [
+     "8",
+     "Partners are sought more (15.6 against 9.4) and have lower constraint; one Providence lawyer holds 89 of 203 liaison roles"
+    ]
+   ],
+   "size": 16,
+   "body": [
+    "These are descriptions, not tests. Day 4 asks what counts as evidence beyond chance."
+   ],
+   "notes": "Learnt boxes of Chapters 6, 7 and 8. These are the descriptive answers to the three expectations from Chapter 1 (reciprocity or status, closure, sorting by office) and to the question where the in-between positions are. None of them is a test: the next days ask what would count as evidence beyond chance (Day 4) and what a model adds (Day 5). Day 3 starts with cohesive groups and communities: the sorting into offices found today is the reason to ask whether an algorithm finds the offices back. Source: Chapter 6, 7 and 8 'The law firm: what we have learnt'.\n\nAlso on this topic:\nChapter 6: described: Advice is exchanged (27 percent of tied pairs mutual) and ranked (030T outnumber 030C almost six to one), closes into triangles (.33, about 1.8 times its density) and stays within offices (E-I −.51 against −.05) far more than within status groups (−.15 against +.01).\nChapter 7: reached: Every lawyer can reach every other in 2.03 steps on average, never more than four. A random network of the same density has a similar distance (1.92) but far lower transitivity (.18 against .33).\nChapter 8: positioned: Partners are sought more (15.6 against 9.4), have lower constraint and a betweenness 37.4 higher. 45 percent of the two-paths cross offices; one Providence lawyer, n15, holds 89 of the 203 liaison roles.\nDescriptions, not tests. Day 4 asks what would count as evidence beyond chance.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "To read after the session",
+   "colW": [
+    2.6,
+    9.3
+   ],
+   "rows": [
+    [
+     "Task",
+     "Where"
+    ],
+    [
+     "Read",
+     "Chapters 6, 7 and 8"
+    ],
+    [
+     "Exercises of the day",
+     "Ch. 6 Ex. 1, 3, 4, 5; Ch. 7 Ex. 3, 4; Ch. 8 Ex. 3, 4, 5, 6"
+    ],
+    [
+     "Day 3",
+     "Chapters 9 (cohesion), 10 (positions), 11 (ego networks)"
+    ],
+    [
+     "Material",
+     "nwcommands.org/book"
+    ]
+   ],
+   "size": 18,
+   "body": [
+    "Instructors are free to use, adapt and share these slides."
+   ],
+   "notes": "Point participants to the do-files of the book for the printed commands, and to the exercises of the three chapters (six exercises in each chapter, by level). Homework suggestion: the exercises of the day that were not reached in the room. Day 3 builds on today's reachability (components) and on the office sorting (communities against offices).\n\nAlso on this topic:\nChapters 6, 7 and 8: describing networks, paths and distance, centrality and brokerage Exercises of the day: Ch. 6 Ex. 1, 3, 4, 5; Ch. 7 Ex. 3, 4; Ch. 8 Ex. 3, 6, 4, 5 Day 3: Chapters 9 (cohesion), 10 (positions), 11 (ego networks) Do-files and teaching material: nwcommands.org/book Instructors are free to use, adapt and share these slides.",
+   "pkg": "nwcommands"
+  }
+ ]
+}

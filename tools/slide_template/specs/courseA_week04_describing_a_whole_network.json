@@ -1,0 +1,1259 @@
+{
+ "title": "Describing a whole network",
+ "slides": [
+  {
+   "type": "title",
+   "title": "Describing a whole network",
+   "sub": "Course A, week 4 (Chapter 6)",
+   "notes": "Week 4 of Course A. Weeks 1 to 3 gave students the vocabulary, the data in Stata and the pictures; this week they put numbers on a whole network. Chapter 6 asks three descriptive questions about the law firm of Chapters 1 to 5: is advice returned, does it close into triangles, does it stay within offices. The core idea runs through the whole week: a number about a network means something only next to a reference value, and the reference value is often not zero. The deck holds the lecture (four blocks, about 90 minutes with live demonstration), a break, and the lab (demonstration and four exercises, about 90 minutes). Every command on the slides is printed in Chapter 6 and runs as shown; the book's do-files (nwcommands.org/book/dofiles) contain them in order and can be run in class. Instructors are free to use, adapt and share the slides.\n\nAlso on the original slide:\nCourse A · Week 4 · Chapter 6 One lecture and one lab, about 90 minutes each Instructors are free to use, adapt and share these slides.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "This week",
+   "rows": [
+    [
+     "Start",
+     "Block",
+     "Minutes"
+    ],
+    [
+     "0:00",
+     "Size and density",
+     "20"
+    ],
+    [
+     "0:20",
+     "Pairs: the dyad census and reciprocity",
+     "20"
+    ],
+    [
+     "0:40",
+     "Triples: transitivity and the triad census",
+     "25"
+    ],
+    [
+     "1:05",
+     "Mixing: do ties stay within groups?",
+     "25"
+    ],
+    [
+     "1:30",
+     "Break",
+     "15"
+    ],
+    [
+     "1:45",
+     "Lab: run it, then check your answers",
+     "90"
+    ]
+   ],
+   "colW": [
+    1.6,
+    8.3,
+    2.0
+   ],
+   "notes": "Lecture 90 minutes, break 15, lab 90, so about three hours with the break. The lecture slides carry about 45 minutes of talk; the rest of the lecture time is live Stata (run the commands while the slide is up) and questions. The first block includes the five-minute opening (data slide and the running question). If time is short, cut the toy-network slides in block 2 and the gang null in block 4 to a single sentence and keep every hands-on. The lab block has a warm-up of commands to run together, four exercises in two rounds with a worked check after each round, and a slide of optional exercises for fast students.\n\nAlso on the original slide:\n1  Size and density\n20 min\n2  Pairs: the dyad census and reciprocity\n20 min\n3  Triples: transitivity and the triad census\n25 min\n4  Mixing: do ties stay within groups?\n25 min\n15 min\n90 min",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "activity",
+   "title": "In class: close the triangle",
+   "question": "A friend of a friend: who becomes friends next? And can enemies be balanced?",
+   "body": [
+    "In pairs, 5 to 10 minutes, without Stata.",
+    "Write down your guess before you try the exercise."
+   ],
+   "qr": "tools/slide_template/img/courseA_week04_describing_a_whole_network/s3_1.png",
+   "url": "nwcommands.org/play/triangles/",
+   "notes": "In class activity, about 8 minutes: 5 minutes in pairs on the exercise page, 3 minutes for the discussion. Students open nwcommands.org/play/triangles/ on a laptop or a phone (the QR code on the slide leads there). No Stata is needed for this step.\n\nHow to run it: ask for the guesses before anyone starts (show of hands or a poll), let the pairs play, then ask who was surprised and why. Do not explain the idea first; the exercise names it after the reveal.\n\nQuestion of the exercise: A friend of a friend: who becomes friends next? And can enemies be balanced?\nWhat students find out (from the exercise page): Triadic closure and structural balance.\n\nIf time is short, run it as a demonstration on the projector and take the guesses from the room. The last step of the page shows the same network in Stata, with the do-file triangles.do; use it as homework, or as a follow-up when Stata is open.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Three data sets",
+   "rows": [
+    [
+     "Data",
+     "Networks and attributes"
+    ],
+    [
+     "Lazega: 71 lawyers",
+     "Advice, co-work, friendship; office, status, gender, age, years with the firm"
+    ],
+    [
+     "Glasgow: 50 girls",
+     "Friendship nominations, wave 1 (glasgow1): 113 arcs"
+    ],
+    [
+     "London gang: 54",
+     "Co-offending ties; birthplace groups of 12, 6, 24 and 12"
+    ]
+   ],
+   "colW": [
+    3.0,
+    8.9
+   ],
+   "body": [
+    "Every example starts with nwwebuse ..., nwclear."
+   ],
+   "notes": "Run the commands before block 1 and let students run them too. The Lazega data are the 71 lawyers of a New England law firm: three relations among the same people (advice lazega_adv, co-work lazega_cow, friendship lazega_fr) and attributes (office, status, gender, age, years with the firm). A tie from lawyer i to lawyer j means that i reports turning to j for advice. The Glasgow girls (50 girls in one school year, friendship nominations, wave 1 is glasgow1) are the contrast in size; the London gang (54 members, co-offending) is the case with very unequal groups. Source: Chapter 6 data notes and listings; variables in the data appendix of the book.\n\nAlso on the original slide:\nDirected, 71 lawyers, 892 advice arcs. nwclear removes networks of earlier work.\nLazega: 71 lawyers: Advice, co-work and friendship; office (48, 19, 4 lawyers), status (35 associates, 36 partners), gender (53 men, 18 women), age, years with the firm.\nGlasgow girls: 50: Friendship nominations in a school year group, wave 1 (glasgow1): 113 arcs.\nLondon gang: 54: Co-offending ties; birthplace groups of 12, 6, 24 and 12 members.\nRun first. Every example starts with nwwebuse ..., nwclear.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Loading the lawyers",
+   "code": [
+    ". nwwebuse lazega, nwclear",
+    ". nwsummarize lazega_adv"
+   ],
+   "body": [
+    "The advice network is directed, with 71 lawyers and 892 arcs.",
+    "Offices hold 48, 19 and 4 lawyers; 35 are associates and 36 partners."
+   ],
+   "notes": "Goes with the previous slide; see the notes there.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Three expectations about the firm",
+   "rows": [
+    [
+     "Expectation",
+     "What to count",
+     "Command"
+    ],
+    [
+     "Advice is returned",
+     "Dyad census and reciprocity",
+     "nwdyads lazega_adv"
+    ],
+    [
+     "Advice closes into triangles",
+     "Transitivity and the triad census",
+     "nwtriads lazega_adv"
+    ],
+    [
+     "Advice stays within offices",
+     "Mixing and the E-I index",
+     "nwmixing lazega_adv"
+    ]
+   ],
+   "colW": [
+    3.7,
+    4.6,
+    3.6
+   ],
+   "body": [
+    "The counts say how much exchange, closure and sorting there is. They do not say why."
+   ],
+   "notes": "Chapter 6 opens with the three expectations of Chapter 1. Reciprocity: if Anna asks Sophie for advice, does Sophie ask back (norm of reciprocity), or does advice run one way, from associates to partners (status)? Closure: do the colleagues a lawyer turns to also turn to one another, so that colleagues can watch and sanction each other? Sorting: does advice stay within offices more than the office sizes alone would produce, when Boston holds 48 of the 71 lawyers? Each question has a descriptive count. All of them describe the whole network and its dyads and triads, not a single lawyer, and say how much exchange, closure and sorting there is, not why. Ask the room which of the three they expect to be strongest before showing any number. About 3 minutes.\n\nAlso on the original slide:\nDoes advice stay within offices?: Mixing and the E-I index, read against group sizes.   nwmixing lazega_adv\nNone of the counts says why. They describe how much exchange, closure and sorting there is.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Size and density",
+   "sub": "Chapter 6, about 20 minutes",
+   "num": "1",
+   "notes": "Block 1 of 4. Density is the oldest measure of how tightly knit a group is and the easiest to misuse. The block has three slides: the number for the firm, the contrast with Glasgow, and the advice to report mean degree next to density.\n\nAlso on the original slide:\n20 min including the opening · Chapter 6: density, mean degree, why networks of different size cannot be compared",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Density of the advice network",
+   "code": [
+    ". nwsummarize lazega_adv",
+    "   Nodes: 71",
+    "   Arcs: 892",
+    "   Density:  .179",
+    "   Mean outdegree:  12.56"
+   ],
+   "body": [
+    "892 of 4,970 possible arcs are present, a density of .179.",
+    "Each lawyer names 12.56 colleagues on average. The output is trimmed."
+   ],
+   "notes": "nwsummarize reports size, arcs, density and mean outdegree (arcs divided by nodes). Density is the share of possible ties present: for a directed network n(n-1) = 71 x 70 = 4,970 possible arcs, so 892 / 4,970 = .179. All three lawyer networks have the same n = 71, so their densities can be compared: friendship is the sparsest, work the densest. Source: Chapter 6, Section 'Size and density' (listing for advice; the densities .222 and .116 and the mean outdegrees 15.55 and 8.10 for work and friendship are in the text of that section; the arc counts follow: 15.55 x 71 = 1,104 and 575, which Chapter 6 prints with the friendship mixing table). Pitfall: for a directed network the denominator is n(n-1), not n(n-1)/2. Demonstrate live: nwsummarize lazega_cow and lazega_fr.\n\nAlso on the original slide:\n.179: density of advice: 892 of 4,970 possible arcs\n12.56: mean outdegree: advisors named per lawyer\nSame size, so comparable: friendship is the sparsest of the three relations, work the densest.\nEach lawyer names 12.56 colleagues on average, out of 70 possible. The densities are the same information divided by 70.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Density of the three relations",
+   "rows": [
+    [
+     "Relation (71 lawyers)",
+     "Density",
+     "Mean outdegree"
+    ],
+    [
+     "Advice, lazega_adv",
+     ".179",
+     "12.56"
+    ],
+    [
+     "Co-work, lazega_cow",
+     ".222",
+     "15.55"
+    ],
+    [
+     "Friendship, lazega_fr",
+     ".116",
+     "8.10"
+    ]
+   ],
+   "colW": [
+    5.9,
+    3.0,
+    3.0
+   ],
+   "body": [
+    "The networks have the same size, so the densities can be compared."
+   ],
+   "notes": "Goes with the previous slide; see the notes there.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Density of the Glasgow friendship network",
+   "code": [
+    ". nwwebuse glasgow, nwclear",
+    ". nwsummarize glasgow1",
+    "   Nodes: 50",
+    "   Arcs: 113",
+    "   Density:  .0461",
+    "   Mean outdegree:  2.26"
+   ],
+   "body": [
+    "The density is .046 and each girl names 2.26 others on average."
+   ],
+   "notes": "The Glasgow friendship network (wave 1) has density .046 against the lawyers' .179. That gap does not show that the lawyers form the more cohesive group: the networks differ in size (71 against 50), in the meaning of the relation (advice against friendship nominations by schoolgirls) and in the process that produces ties. Source: Chapter 6, Section 'Size and density'; the chapter gives 50 nodes, 113 arcs, a density of 0.046 and a mean outdegree of about 2.3; the panel's .0461 and 2.26 are 113 / 2,450 and 113 / 50. Ask: what would a school of 500 look like? Keep the answer for the next slide.\n\nAlso on the original slide:\nThree differences at once: Size (71 and 50), the meaning of the relation (advice and friendship), and the process that makes ties. The density gap mixes all three.\nNo ranking of cohesion: Density says how much of the possible is present. It does not say which group holds together better.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Comparing networks of different size",
+   "rows": [
+    [
+     "Network",
+     "Nodes",
+     "Arcs",
+     "Density",
+     "Mean outdegree"
+    ],
+    [
+     "Lawyers, advice",
+     "71",
+     "892",
+     ".179",
+     "12.56"
+    ],
+    [
+     "Glasgow girls, friendship, wave 1",
+     "50",
+     "113",
+     ".046",
+     "2.26"
+    ]
+   ],
+   "colW": [
+    5.1,
+    1.5,
+    1.5,
+    1.6,
+    2.2
+   ],
+   "body": [
+    "The networks differ in size, in the meaning of the relation and in how ties arise.",
+    "The gap in density does not say which group holds together better."
+   ],
+   "notes": "Goes with the previous slide; see the notes there.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Density and mean degree",
+   "rows": [
+    [
+     "Nodes",
+     "Possible pairs",
+     "Typical ties per node at density .1"
+    ],
+    [
+     "20",
+     "190",
+     "1.9"
+    ],
+    [
+     "50 (Glasgow year group)",
+     "1,225",
+     "4.9"
+    ],
+    [
+     "500 (a whole school)",
+     "124,750",
+     "49.9"
+    ],
+    [
+     "2,000",
+     "1,999,000",
+     "199.9"
+    ]
+   ],
+   "colW": [
+    4.3,
+    3.0,
+    4.6
+   ],
+   "body": [
+    "Mean degree does not fall mechanically as the network grows, so report it next to density.",
+    "Neither number shows how unevenly ties are spread."
+   ],
+   "notes": "The argument is about people, not arithmetic. Time and attention are limited, so the number of ties a person can keep up does not grow with the size of the group (Dunbar argues that humans can maintain only a limited number of stable relationships, an estimate that is debated). In a larger group the same effort is spread over many more possible partners and density falls: the 50 Glasgow girls offer 1,225 possible friendships, a school of 500 about 125,000 (124,750), and no girl befriends ten times as many classmates because the school is ten times larger. At density .1 a typical node of a 20-node network has about 2 ties and of a 2,000-node network about 200. Anderson, Butts and Carley (1999) show that many graph-level indices depend on size and density. Advice: report mean degree next to density. Even then, neither number says how ties are distributed over actors. Numbers in the table are arithmetic: possible pairs n(n-1)/2, typical ties (n-1) x .1.\n\nAlso on the original slide:\nSame density, other people: At .1 a typical node has about 2 ties in a 20-node network and about 200 in a 2,000-node network.\nMean degree stays put: It does not shrink mechanically as n grows. Report it with density.\nNeither number shows the spread. Everyone with a few friends and a handful of people with nearly all the ties can have the same mean degree and the same density.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Pairs: the dyad census and reciprocity",
+   "sub": "Chapter 6, about 20 minutes",
+   "num": "2",
+   "notes": "Block 2 of 4. Density counts ties without asking which way they point. The dyad census does ask. Four slides: why density cannot see exchange, the census for the firm, the two definitions of reciprocity, and what a reciprocity value does not say. The second definition is the arc-based one: the chapter prints it for advice only, so do not work out the friendship value here.\n\nAlso on the original slide:\n20 min · Chapter 6: mutual, asymmetric and null dyads; reciprocity of pairs and of arcs",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "pic",
+   "title": "Two networks with the same density",
+   "pic": "tools/slide_template/img/courseA_week04_describing_a_whole_network/crop11.png",
+   "ratio": 2.477272727272727,
+   "body": [
+    "Both have 6 arcs among 6 nodes, a density of .20.",
+    "Left: 3 mutual dyads. Right: one person consulted by all, 1 mutual and 4 asymmetric dyads."
+   ],
+   "code": null,
+   "wide": true,
+   "alt": "Three exchanges and one person consulted by all",
+   "notes": "A toy example built to make one point (not data). Six nodes, six arcs, density 6/30 = .20 in both pictures. On the left three pairs exchange advice: three mutual dyads, no asymmetric dyad. On the right one person is consulted by everyone; only one of the five pairs with a tie is mutual. Density cannot tell them apart. The book gives the same contrast with a workplace where colleagues consult one another against one where everyone consults the same senior person, and with a platform where friends reply to each other against one where thousands follow a single account and none is returned. Ask students which picture looks like the firm. About 3 minutes.\n\nAlso on the original slide:\nThree exchanges\nBoth pictures: 6 arcs among 6 nodes, density 6/30 = .20. Left: 3 mutual dyads, 0 asymmetric. Right: 1 mutual, 4 asymmetric.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Dyad census of the advice network",
+   "code": [
+    ". nwdyads lazega_adv, plot",
+    "    Mutual |      Asym |      Null",
+    "-----------+-----------+-----------",
+    "       192 |       508 |      1785",
+    "    Reciprocity: .274"
+   ],
+   "body": [
+    "192 of the 700 tied pairs are mutual, so reciprocity is .274.",
+    "Friendship reaches .148."
+   ],
+   "notes": "Every pair of nodes in a directed network is mutual (both directions present), asymmetric (one direction only) or null (neither). The 2,485 pairs of lawyers (71 x 70 / 2) sort into 192 mutual, 508 asymmetric and 1,785 null dyads for advice. Reciprocity here is the proportion of non-null dyads that are mutual: 192 / (192 + 508) = .274. With the option plot, nwdyads draws the three states with their counts (the figure is the book's Figure 6.1). Source: Chapter 6, Section 'Dyad census and reciprocity' (listing). Demonstrate nwdyads lazega_adv, plot live. Null dyads do not enter the denominator.\n\nAlso on the original slide:\nnwdyads lazega_adv, plot (Chapter 6)\n.274: of tied pairs are mutual: 192 / (192 + 508)\n2,485: pairs in all: 71 × 70 / 2\nMutual: both directions. Asymmetric: one direction. Null: neither. Null dyads stay out of the denominator.\nAdvice is returned nearly twice as often as friendship: .274 against .148.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "pic",
+   "title": "The dyad census as a plot",
+   "pic": "tools/slide_template/img/courseA_week04_describing_a_whole_network/s12_1.png",
+   "ratio": 2.5,
+   "body": [
+    "The 2,485 pairs are mutual, asymmetric or null.",
+    "Null pairs stay out of the reciprocity."
+   ],
+   "code": null,
+   "wide": true,
+   "alt": "Dyad census drawn by nwdyads",
+   "notes": "Goes with the previous slide; see the notes there.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Two definitions of reciprocity",
+   "rows": [
+    [
+     "Advice network",
+     "Counts",
+     "Formula",
+     "Value"
+    ],
+    [
+     "Pairs (what nwdyads prints)",
+     "mutual and asymmetric dyads",
+     "192 / (192 + 508)",
+     ".274"
+    ],
+    [
+     "Arcs (returned nominations)",
+     "arcs in mutual dyads",
+     "384 / 892",
+     ".430"
+    ]
+   ],
+   "colW": [
+    3.9,
+    3.6,
+    2.9,
+    1.5
+   ],
+   "body": [
+    "Say which denominator you use.",
+    "A mutual dyad holds two arcs, an asymmetric one holds one: 2 x 192 + 508 = 892."
+   ],
+   "notes": "Two definitions circulate. Pair-based: the share of non-null dyads that are mutual, mutual / (mutual + asymmetric) = 192 / 700 = .274 for advice; this is what nwdyads prints. Arc-based: the share of arcs that are returned, 2M / (2M + A) with M mutual and A asymmetric dyads, = 384 / 892 = .430. Another package or paper may report the arc-based figure, so say which one. The two count different things, pairs and nominations. Source: Chapter 6, reciprocity section (both numbers are printed there for advice). Do not work out friendship here: ask students now only to say which of the two answers 'when a lawyer names a colleague, how often does the colleague name the lawyer back?'.\n\nAlso on the original slide:\n.274: pairs: how many tied pairs exchange\n.430: arcs: how many nominations are returned (2M / (2M + A))\nName the denominator. Pairs and nominations are different things; ask which one answers your question.\nA mutual dyad holds two arcs, an asymmetric dyad one: 2 × 192 + 508 = 892.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "Reference values for reciprocity",
+   "body": [
+    "Advice is returned in 27 percent of the tied pairs, friendship in 15 percent.",
+    "That alone does not say whether 27 percent is high or low.",
+    "A shared office, a cap on nominations or a hierarchy can each shape the value."
+   ],
+   "notes": "Whether .27 is high or low for advice needs a reference value. Reciprocity is usually read as a sign of an exchange norm, and the book trusts that reading only if nominations mean the same thing in both directions. It breaks down when a survey caps the number of nominations (a capped list forces some asymmetry), when the relation is hierarchical by construction, and when the figure is read without a reference value. Mutual advice could be an exchange between colleagues, but it could also arise because both lawyers sit in the same office, practice or cohort. A mutual tie is consistent with the exchange that Gouldner's norm predicts, but it does not say whether the exchange is balanced, or whether either side thinks of it as an exchange at all. A figure close to 1 would deserve a second look. Source: Chapter 6, reciprocity section. Chapter 18 (null models) builds the random baseline later in the course.\n\nAlso on the original slide:\nWhat the result shows: Advice is returned in 27 percent of the pairs that have any tie, nearly twice the rate of friendship (15 percent).\nWhat the result does not tell us: That 27 percent is high or low, that the exchange is balanced, or that either lawyer thinks of it as an exchange. A shared office or practice can produce mutual ties without any norm.\nNomination caps: A capped list forces some asymmetry.\nHierarchy: A relation hierarchical by construction is asymmetric by construction.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Transitivity and the triad census",
+   "sub": "Chapter 6, about 25 minutes",
+   "num": "3",
+   "notes": "Block 3 of 4. Reciprocity looks at pairs; a third person matters only from the triple upward. Five slides: transitivity, the triad census, what the census says about exchange against ranking, why raw transitivity values mislead across relations, and what a triangle does not show.\n\nAlso on the original slide:\n25 min · Chapter 6: transitivity, the sixteen triad types, comparing relations against their own density",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Transitivity of the advice network",
+   "code": [
+    ". nwtriads lazega_adv, plot expected",
+    "    (directed network: a path a -> i -> b is",
+    "    closed by the tie a -> b, the direction of",
+    "    the ties is used)",
+    "    Measure: binary",
+    "    Average clustering coefficient: .361",
+    "    Global clustering coefficient: .329",
+    "    (triad census omitted)",
+    "     Transitivity: .329"
+   ],
+   "body": [
+    "Transitivity .329 means that a third of the directed two-paths are closed.",
+    "The node-wise average is .361, so say which number you report."
+   ],
+   "notes": "Triadic closure is the claim that two people with a common friend are likely to become friends: they meet through that friend, the friend can vouch for each, and a relation held by three is more comfortable. Transitivity is the directed version: if i chooses j and j chooses k, then i also chooses k. nwtriads reports it as the share of directed two-paths i -> j -> k for which i -> k is present too. This is the global clustering coefficient computed on the directed network (.329); it is not the coefficient of the symmetrized network and not the average of the nodes' own coefficients (.361, node-wise). In the firm, closure matters because Chapter 1 tied it to lateral control. In nwcommands 3.53.1 the output states that the direction of the ties is used. Source: Chapter 6, Section 'Triples: transitivity and the triad census' (listing; the triad census part of the output is omitted here and shown on the next slide). The toy triples are drawn for this slide.\n\nAlso on the original slide:\n.329: transitivity: about a third of the directed two-paths are closed\n.361: average of the node-wise coefficients\nTwo other numbers carry the same name. The coefficient of the symmetrized network and the node-wise average give other values; say which one you report.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "pic",
+   "title": "An open and a closed two-path",
+   "pic": "tools/slide_template/img/courseA_week04_describing_a_whole_network/crop16.png",
+   "ratio": 2.1876208897485494,
+   "body": [
+    "Transitivity is the share of two-paths i to j to k that also have the arc i to k."
+   ],
+   "code": null,
+   "wide": true,
+   "alt": "Open and closed two-path",
+   "notes": "Goes with the previous slide; see the notes there.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "pic",
+   "title": "The triad census",
+   "pic": "tools/slide_template/img/courseA_week04_describing_a_whole_network/s17_1.png",
+   "ratio": 0.9090909090909091,
+   "body": [
+    "The sixteen counts add up to 57,155 triples; 22,352 (39 percent) have no tie.",
+    "In a code the digits count mutual, asymmetric and null dyads."
+   ],
+   "code": null,
+   "wide": false,
+   "alt": "Triad census with sixteen configurations",
+   "notes": "Holland and Leinhardt's census classifies every set of three nodes into one of 16 configurations by how many of its three dyads are mutual, asymmetric or null. In the codes, from 003 (no ties) to 300 (all three dyads mutual), the first digit counts mutual dyads, the second asymmetric, the third null; letters separate arrangements with the same digits. The 16 counts add up to 57,155, the number of triples of 71 lawyers (71 x 70 x 69 / 6). 22,352 (39 percent) contain no advice tie (003) and 17,348 exactly one asymmetric tie (012): what a network of density .179 looks like when most triples are bystanders. At the other end 99 triples are fully mutual (300). Source: Chapter 6 listing and Figure 6.2 (the book draws it with nwtriads lazega_adv, plot expected and prints the expected counts under the observed ones; the slide's picture shows the observed counts). Exercise 2 of the chapter, on the optional slide of the lab, checks the sum and the codes.\n\nAlso on the original slide:\n57,155: triples of 71 lawyers: all sixteen counts add up to it\n39%: of the triples (22,352) hold no advice tie at all\nReading a code. 003 has no ties. 102 has one mutual pair and one empty pair. 300 has three mutual pairs. The first digit counts mutual dyads, the second asymmetric, the third null.\nThe census is where closure meets direction: it separates cycles from transitive triples.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Exchange and ranking in the triad census",
+   "rows": [
+    [
+     "Pattern",
+     "Triad types",
+     "Count"
+    ],
+    [
+     "Ranking",
+     "030T (transitive) and 030C (cycle)",
+     "597 and 105"
+    ],
+    [
+     "Shared advisor",
+     "021U: two ask a third who asks neither",
+     "1,108"
+    ],
+    [
+     "Exchange",
+     "102: one mutual pair and one empty pair",
+     "6,173"
+    ]
+   ],
+   "colW": [
+    2.8,
+    6.3,
+    2.8
+   ],
+   "body": [
+    "A quarter of the tied pairs exchange advice, and the triples show a one-way order consistent with a hierarchy."
+   ],
+   "notes": "Chapter 1 asked whether advice is exchanged (reciprocity norm) or follows a ranking (status). The census gives both. Advice that follows a ranking produces transitive triples without any mutual pair (030T, 597 triads) and no cycles, in which advice would go round in a circle (030C, 105). There are almost six times as many 030T as 030C, against three times as many expected from the number of ways each can be arranged. Type 021U, two lawyers who both ask a third who asks neither (the shape of a shared advisor), occurs 1,108 times. Yet 6,173 triples hold a single mutual pair (102). Descriptive answer: about a quarter of the connected pairs exchange advice, and the triples show a one-way ordering consistent with a hierarchy; whether it follows status is a question for the mixing table in block 4 and for Chapter 29. Source: Chapter 6 triad census text and listing.\n\nAlso on the original slide:\nRanking: 030T: 597 030C: 105   Almost six transitive triples for each cycle.\nShared advisor: 021U: 1,108   Two lawyers both ask a third, who asks neither.\nExchange: 102: 6,173   A single mutual pair and an empty pair: the most common triple with a mutual tie.\nThe descriptive answer is both: a quarter of the connected pairs exchange advice, and the triples show a one-way ordering consistent with a hierarchy.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Transitivity of the three relations",
+   "code": [
+    ". foreach r in adv cow fr {",
+    "  2.     quietly nwtriads lazega_`r'",
+    "  3.     display \"`r': transitivity = \" ///",
+    ">                  %5.3f r(transitivity)",
+    "  4. }",
+    "adv: transitivity = 0.329",
+    "cow: transitivity = 0.356",
+    "fr: transitivity = 0.186"
+   ],
+   "body": [
+    "Raw values differ because the densities differ.",
+    "Divide by the density before comparing."
+   ],
+   "notes": "A loop computes transitivity for each of the three relations. The raw values .329 (advice), .356 (work) and .186 (friendship) mislead because the relations differ in density, and in a network whose ties are placed at random the transitivity is about equal to the density (Chapter 15). Measured against that chance level: advice .329 / .179 = 1.8, work .356 / .222 = 1.6, friendship .186 / .116 = 1.6. Friendship is not the less clustered relation, only the sparser one. Whether these values are beyond chance in a statistical sense is the question of Chapter 18. Source: Chapter 6 listing (foreach loop) and text; the ratios are arithmetic on the printed numbers (rounded to one decimal, as in the book). Exercise 3 in the lab asks students to do this for all three relations in one table. Pitfall: mixing relations in one comparison; name the network with every number.\n\nAlso on the original slide:\nFriendship is not less clustered, only sparser. Divide by density before comparing relations. The ratio is a reference to the density, not yet a test: Chapter 18 supplies that.\nRaw: friendship looks about half as transitive as work. Against density: about the same.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Transitivity against density",
+   "rows": [
+    [
+     "Relation",
+     "Transitivity",
+     "Density",
+     "Ratio"
+    ],
+    [
+     "Advice",
+     ".329",
+     ".179",
+     "1.8"
+    ],
+    [
+     "Co-work",
+     ".356",
+     ".222",
+     "1.6"
+    ],
+    [
+     "Friendship",
+     ".186",
+     ".116",
+     "1.6"
+    ]
+   ],
+   "colW": [
+    4.4,
+    2.5,
+    2.5,
+    2.5
+   ],
+   "body": [
+    "Friendship is as clustered for its density as co-work.",
+    "The ratio is a reference and not yet a test (Chapter 18)."
+   ],
+   "notes": "Goes with the previous slide; see the notes there.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "What a triangle can come from",
+   "body": [
+    "Advice has transitivity .329, about 1.8 times the density of .179.",
+    "A shared office or case can close a triangle just as trust can, and the census does not look at who is in it.",
+    "The next question is whether ties stay within offices more than office sizes would produce."
+   ],
+   "notes": "The triad census does not look at who is in the triangles. A triangle of three Boston lawyers and a triangle with one lawyer from each office count the same, although the first could form by sharing a corridor and the second could not. Transitivity is only an indirect sign of lateral control: shared foci such as an office or a team put people in contact whatever their friends do, so a triangle can come from a shared assignment as easily as from trust. This is the bridge to block 4: if offices put people in contact, how much of the tie pattern is just offices? Source: Chapter 6, Section 'Triples' and the start of 'Assortativity and mixing'.\n\nAlso on the original slide:\nWhat the result shows: Advice closes into triangles: transitivity .329, about 1.8 times the density of .179. This is the structure lateral control would need.\nWhat the result does not tell us: That the triangles come from trust or watching. Three lawyers who share a corridor or a case form a triangle without any of that. The census does not look at who is in the triangles.\nShared foci: An office or team puts people in contact whatever their friends do.\nNext question: Do ties stay within offices more than office sizes alone would produce?",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Mixing within and across groups",
+   "sub": "E-I index and assortativity, about 25 minutes",
+   "num": "4",
+   "notes": "Block 4 of 4. The last descriptive question: are ties sorted by who people are? Two measures, the E-I index and the assortativity coefficient. The one rule of the block: read the E-I index against the value the group sizes alone would produce, not against zero. The chapter's data are the lawyers by status and office, and the gang by birthplace. About 25 minutes with the live commands; the gang case is the surprise and deserves the time.\n\nAlso on the original slide:\n25 min · Chapter 6: E-I index and its chance value, assortativity",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Two measures of mixing",
+   "rows": [
+    [
+     "E-I index, (E - I) / (E + I)",
+     "Reads as"
+    ],
+    [
+     "near -1",
+     "almost all ties stay within a category"
+    ],
+    [
+     "near +1",
+     "ties cross categories"
+    ],
+    [
+     "near 0",
+     "depends on the group sizes"
+    ]
+   ],
+   "colW": [
+    4.5,
+    7.4
+   ],
+   "body": [
+    "E counts ties across categories and I ties within them.",
+    "The assortativity coefficient is a correlation across ties."
+   ],
+   "notes": "The E-I index (E for external, I for internal), proposed by Krackhardt and Stern (1988), is the number of ties that run between categories of a grouping variable, minus the number that run within categories, divided by the total. An index near -1 means almost all ties stay within category; near +1 the opposite. What counts as 'no pattern' is not zero but the value that random labels would produce, and that depends on the group sizes. Assortativity (Newman 2002) is the correlation between the values at the two ends of every tie. Terms: mixing describes how ties are distributed across the categories of an attribute; assortative mixing is the observed tendency of similar actors to be tied, which both measures quantify; homophily as a mechanism names the processes that produce such a pattern, which need not be a preference for similar others. Source: Chapter 6, Section 'Assortativity and mixing'. Offices are very unequal (48, 19, 4 lawyers), status is balanced (35 associates, 36 partners).\n\nAlso on the original slide:\nE-I index: (E - I) / (E + I) E: ties across categories. I: ties within categories.\nAssortativity coefficient: A correlation across ties Positive when similar actors are tied; for degree or any numeric attribute.\nTable on the original slide: Index near | Reads as; +1 | ties systematically cross categories; 0 | not 'no pattern': the chance value depends on the group sizes.\nOffices are very unequal (48, 19 and 4 lawyers); status is balanced (35 associates, 36 partners).",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Mixing by status",
+   "code": [
+    ". nwmixing lazega_adv, attribute(status)",
+    "status_ego | status_alter",
+    "           | associate   partner      Total",
+    "-----------+-------------------------------",
+    "associate  |       114       162        276",
+    "partner    |       216       400        616",
+    "Total      |       330       562        892",
+    "   E-I Index: -.152   p-value: .02"
+   ],
+   "body": [
+    "514 arcs stay within a status group and 378 cross it.",
+    "For friendship the index is -.117.",
+    "An associate asks a partner less often (.129) than the reverse (.171)."
+   ],
+   "notes": "For a directed network the mixing table counts arcs, with the sender (ego) in the rows and the receiver (alter) in the columns. Of 892 advice arcs, 514 (114 + 400) stay within a status group and 378 cross it, so the E-I index is (378 - 514) / 892 = -.152. For friendship, 321 of 575 arcs stay within and 254 cross: -.117. The p-value is a permutation p-value; with the default 100 permutations the smallest value is .02 (2/101, two-sided), so the honest report is p <= .02. Partners are more active in both directions: they receive 562 of the 892 advice arcs and send 616, and an associate asks a partner (162 arcs, 162/(35 x 36) = .129) less often than a partner asks an associate (216 arcs, .171). Source: Chapter 6 listing (status), friendship from the text. The panel omits the header lines of the output, among them the note that the table counts every tie from ego (row) to alter (column). Demonstrate live.\n\nAlso on the original slide:\nWithin and across: 514 arcs within a status group (114 + 400), 378 across. E-I = (378 - 514) / 892 = -.152.\nFriendship: 321 of 575 arcs stay within a status group: E-I = -.117.\nPartners are more active. They send 616 of the 892 advice arcs and receive 562; an associate asks a partner less often (162 arcs, .129) than a partner asks an associate (216 arcs, .171).",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Mixing by office",
+   "code": [
+    ". nwmixing lazega_adv, attribute(office)",
+    "office_ego | office_alter",
+    "           |     Boston   Hartford Providence       Total",
+    "-----------+---------------------------------------------",
+    "Boston     |        539         71         16         626",
+    "Hartford   |         86        131          6         223",
+    "Providence |         30          9          4          43",
+    "   E-I Index: -.511   p-value: .02"
+   ],
+   "body": [
+    "674 of the 892 arcs stay within an office; Boston keeps 539 of 626, Hartford 131 of 223.",
+    "Friendship is similar (-.503). A shared office is also shared cases."
+   ],
+   "notes": "Here the pattern is much stronger. For advice, 674 of the 892 arcs (539 + 131 + 4) stay within an office and 218 cross, an index of -.511; for friendship 432 of 575 stay within and 143 cross, -.503. The two relations are almost identical in this respect. Hartford lawyers send 131 of their 223 advice arcs to other Hartford lawyers (59 percent), although Hartford holds only 19 of the 71 lawyers; Boston lawyers send 539 of 626 within Boston (86 percent); the few Providence lawyers send 4 of their 43 advice arcs to one another. Sorting by office does not show that lawyers prefer colleagues from their own office: a shared office is also a shared corridor and shared cases, and a snapshot cannot separate that from preference. Source: Chapter 6 listing (office).\n\nAlso on the original slide:\n674 of 892: advice arcs stay within an office (539 + 131 + 4); 218 cross\nHartford and Boston: Hartford lawyers send 131 of 223 advice arcs within Hartford (59 percent), with 19 of the 71 lawyers. Boston: 539 of 626 (86 percent).\nFriendship looks the same: E-I index -.503 for friendship, -.511 for advice. A shared office is also a shared corridor and shared cases.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Chance shares within a group",
+   "code": [
+    ". display \"status: \" (35*34 + 36*35) / (71*70)",
+    "status: .49295775",
+    ". display \"office: \" (48*47 + 19*18 + 4*3) / (71*70)",
+    "office: .52515091"
+   ],
+   "body": [
+    "The expected E-I index is 1 - 2 x this share."
+   ],
+   "notes": "The reference value follows from the group sizes. If office labels were assigned to the 71 lawyers at random, the expected share of arcs inside a group is the sum over groups of n_k (n_k - 1) divided by n (n - 1), and the expected E-I index is one minus twice that share. By status the chance share is .493, an expected E-I of about +.014; by office .525, an expected E-I of about -.050. Against these references the observed values stand out: by office -.511 is far below -.050, and by status -.152 is clearly below +.014, so advice and friendship both run within offices and, less so, within status groups. The permutation p-values say the same. This is the calculation behind Chapter 1's remark that a Boston lawyer choosing at random would still mostly choose Boston colleagues. Source: Chapter 6 listing (the two display lines) and text; expected E-I = 1 - 2 x share is arithmetic on the printed shares (1 - 2 x .49296 = +.014; 1 - 2 x .52515 = -.050).\n\nAlso on the original slide:\nExpected E-I: 1 - 2 × chance share share = sum of n(n-1) over groups, divided by 71 × 70",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Observed and chance E-I, advice network",
+   "rows": [
+    [
+     "Grouping",
+     "Observed",
+     "Chance"
+    ],
+    [
+     "Office",
+     "-.511",
+     "-.050"
+    ],
+    [
+     "Status",
+     "-.152",
+     "+.014"
+    ]
+   ],
+   "colW": [
+    5.9,
+    3.0,
+    3.0
+   ],
+   "body": [
+    "Compare the index with its chance value and not with zero."
+   ],
+   "notes": "Goes with the previous slide; see the notes there.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Mixing in the London gang",
+   "code": [
+    ". nwwebuse gang, nwclear",
+    ". nwmixing gang, attribute(Birthplace)",
+    "   (4 × 4 table omitted: each edge twice)",
+    "   E-I Index: .053   p-value: .02",
+    ". tab Birthplace",
+    "   (four groups, table on the next slide)"
+   ],
+   "body": [
+    "The raw index of .053 looks like no pattern.",
+    "Each edge is counted twice in the omitted table."
+   ],
+   "notes": "The gang data show what happens when group sizes are extremely unequal. Ties among the 54 members of a London youth gang (data note in Chapter 6; terms of use in the data appendix); the tie is co-offending. The E-I index by birthplace is .053 with a permutation p-value of .02: no permutation among the default 100 gave a value as low as the observed one. A value of .053 is close to 0, and it is tempting to read that as no pattern. Note that the table's row and column totals (75, 33, 84, 74) are not group sizes: each edge is counted twice, once from each endpoint, so they describe tie endpoints, not members. The actual birthplace groups are 12, 6, 24 and 12. Source: Chapter 6 listings for nwmixing gang and tab Birthplace (the 4 x 4 mixing table is omitted on the slide). Ask: what E-I value would random labels give for groups this unequal?\n\nAlso on the original slide:\n.053: raw E-I index by birthplace: close to zero\nClose to zero is not no pattern. The groups are very unequal, so zero is the wrong reference. The next slide computes the right one.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Birthplace groups of the gang",
+   "rows": [
+    [
+     "Birthplace",
+     "Members"
+    ],
+    [
+     "Caribbean",
+     "12"
+    ],
+    [
+     "East Africa",
+     "6"
+    ],
+    [
+     "UK",
+     "24"
+    ],
+    [
+     "West Africa",
+     "12"
+    ],
+    [
+     "Total",
+     "54"
+    ]
+   ],
+   "colW": [
+    6.0,
+    3.0
+   ],
+   "body": [
+    "The groups are very unequal."
+   ],
+   "notes": "Goes with the previous slide; see the notes there.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Gang: observed and chance E-I",
+   "rows": [
+    [
+     "Grouping",
+     "Observed",
+     "Chance"
+    ],
+    [
+     "Birthplace",
+     "+.053",
+     "+.41"
+    ]
+   ],
+   "colW": [
+    5.9,
+    3.0,
+    3.0
+   ],
+   "body": [
+    "Random labels would put 846 / 2,862 = .296 of the ties inside a group.",
+    "The observed value is far below chance. With 100 permutations report p <= .02."
+   ],
+   "notes": "With four groups this unequal, random relabeling puts only about 30 percent of the ties within a group: the expected within-group share is (12 x 11 + 6 x 5 + 24 x 23 + 12 x 11) / (54 x 53) = 846 / 2,862 = .296, so the expected E-I index is 1 - 2 x .296 = +.41. Judged against that null the observed .053 sits far out in the tail: strong evidence that birthplace organizes who co-offends with whom, the opposite of what the raw index suggests. The p-value of .02 is the floor of the default 100 permutations: the observed value counts as one more draw, so the two-sided p-value is 2/101 = .0198; report p <= .02 and ask for more permutations (the option permutations()) if a finer value matters. Source: Chapter 6 (gang section and the interpretation box; the chapter gives the share as 846 / 2,862, about .30, and the null near +0.41; to four digits the share is .2956 and the expected E-I +.4088).\n\nAlso on the original slide:\nThe chance value: Random labels would put 846 / 2,862 = .296 of the ties inside a group. Expected E-I = 1 - 2 × .296 = +.41.\nA floor, not a precise value: With the default 100 permutations the smallest p-value is 2/101 = .02. Report p <= .02.\nAgainst +.41, the observed .053 is far out in the tail: strong evidence that birthplace organizes who co-offends with whom, the opposite of what the raw index suggests.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Assortativity of degree and age",
+   "code": [
+    ". nwassortativity lazega_adv, sym",
+    "    (directed network symmetrized: the larger of",
+    "    the two directions of a tie)",
+    "    Ties: 700",
+    "    Assortativity coefficient: -.08",
+    ". nwassortativity lazega_adv, attribute(age) sym",
+    "    Assortativity coefficient: .101",
+    ". nwassortativity lazega_fr, attribute(age) sym",
+    "    Assortativity coefficient: .118"
+   ],
+   "body": [
+    "On the symmetrized network (700 ties) degree assortativity is -.08.",
+    "Age is weakly positive."
+   ],
+   "notes": "For a numeric attribute and for degree, nwassortativity answers the same question as the E-I index. On a directed network it compares the sender of each arc with its receiver; the option sym works on the undirected version instead (the larger of the two directions of a tie), which is what we want here: the output counts 700 ties, the 700 pairs with at least one advice arc, not 892 arcs. Degree assortativity of advice is -.08: well-connected lawyers are, if anything, slightly less likely to be tied to other well-connected lawyers, the pattern of a few much-sought lawyers who are tied to many less connected ones. Age assortativity is weakly positive (.101 for advice, .118 for friendship). Neither is large, and whether a value of this size could arise by chance needs a null distribution (Chapters 19 and 20). Glasgow wave 1 (from the chapter): degree .172, sport1 .069, 74 pairs; the contrast is that degree assortativity there is positive, and that the coefficient is measured against zero, not against chance. Source: Chapter 6 listings.\n\nAlso on the original slide:\nSmall, but against what? Degree assortativity of -.08 reads as a few much-sought lawyers tied to many less connected ones. Age .10: older lawyers tie to older ones, a little. Whether a value of this size could arise by chance needs a null distribution (Chapters 19 and 20).\nThe output counts 700 ties: pairs with at least one advice arc, not 892 arcs.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Assortativity values",
+   "rows": [
+    [
+     "Coefficient",
+     "Network, attribute",
+     "Value"
+    ],
+    [
+     "Degree",
+     "Lawyers, advice",
+     "-.08"
+    ],
+    [
+     "Age",
+     "Lawyers, advice",
+     ".101"
+    ],
+    [
+     "Age",
+     "Lawyers, friendship",
+     ".118"
+    ],
+    [
+     "Degree",
+     "Glasgow, wave 1",
+     ".172"
+    ],
+    [
+     "sport1",
+     "Glasgow, wave 1",
+     ".069"
+    ]
+   ],
+   "colW": [
+    4.0,
+    5.5,
+    2.4
+   ],
+   "body": [
+    "Whether such small values could arise by chance needs a null distribution (Chapters 19 and 20)."
+   ],
+   "notes": "Goes with the previous slide; see the notes there.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Which statistic answers which question",
+   "rows": [
+    [
+     "Question",
+     "Command",
+     "Reports"
+    ],
+    [
+     "How many ties and nodes?",
+     "nwsummarize",
+     "Size, arcs, density, mean degree"
+    ],
+    [
+     "Are ties returned?",
+     "nwdyads",
+     "Mutual, asymmetric, null; reciprocity"
+    ],
+    [
+     "Do ties close into triangles?",
+     "nwtriads",
+     "Triad census, transitivity, clustering"
+    ],
+    [
+     "Are tied nodes similar?",
+     "nwassortativity",
+     "Correlation, attribute()"
+    ],
+    [
+     "Do ties cross groups?",
+     "nwmixing",
+     "Table, E-I index, p-value"
+    ]
+   ],
+   "colW": [
+    4.3,
+    2.8,
+    4.8
+   ],
+   "body": [
+    "Each number describes one relation in one network. Name both."
+   ],
+   "notes": "The chapter's summary table of commands. Use it as the index to the whole week. Each command reports one named relation in one named network; every number raises the same further question, whether a random network of this size and density would produce it. Reference values that follow from group sizes answer part of that before Part IV (the inference chapters) answers the rest. Source: 'Which command' table of Chapter 6.\n\nAlso on the original slide:\nTable on the original slide: How many ties relative to the possible number, and how many nodes? | nwsummarize | size, arcs, density, mean degree; Do ties close into triangles? | nwtriads | sixteen-type census; transitivity, clustering; Do tied nodes have similar degree or attribute values? | nwassortativity | attribute(); Do ties stay within or cross groups, and by how much? | nwmixing | mixing table, E-I index and permutation p-value.\nEach number describes one relation in one network. Name both with every number you quote.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Common mistakes",
+   "rows": [
+    [
+     "Mistake",
+     "What to do"
+    ],
+    [
+     "Comparing densities across sizes",
+     "Report mean degree beside density"
+    ],
+    [
+     "Reading E-I against zero",
+     "Compare with the chance value or the permutation test"
+    ],
+    [
+     "Quoting a precise p-value",
+     "With 100 permutations the floor is .02; report p <= .02"
+    ],
+    [
+     "Mixing relations",
+     "Name the network with every number"
+    ]
+   ],
+   "colW": [
+    4.6,
+    7.3
+   ],
+   "notes": "These are the four mistakes of the chapter's 'What can go wrong' box and the points students most often miss (chapter notes for Chapter 6). They are also the takeaway of the lecture: say each in one sentence and point back to the slide where it appeared. The 0.41 and -0.05 chance values and the 0.02 floor are on the preceding slides. Source: Chapter 6, 'What can go wrong' and the box 'The law firm: what we have learnt'.\n\nAlso on the original slide:\nDensity across sizes: The lawyers' .179 and the Glasgow girls' .046 are not a comparison of cohesion. Report mean degree beside density.\nE-I against zero: The chance value is about +.41 for the gang's birthplace groups and -.05 for the lawyers' offices. Compare with it, or with the permutation null.\nA precise p-value: With 100 permutations the smallest p-value is .02 (2/101). Report p <= .02, or ask for more permutations.\nRelations mixed in one comparison: Transitivity is .33, .36 or .19 depending on the relation of the firm. Name the network with every number.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Break",
+   "sub": "15 minutes",
+   "notes": "Fifteen minutes. Ask students to leave Stata open with the lawyers loaded (nwwebuse lazega, nwclear) so that the lab starts without delay. If you have time at the start of the lab, collect two or three questions from the lecture on the board; they usually concern the E-I index.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Lab: run it, then check",
+   "sub": "About 90 minutes: commands, four exercises in two rounds, optional exercises",
+   "num": "5",
+   "notes": "The lab has a 15-minute warm-up with the commands of the lecture, two rounds of two exercises (about 25 minutes each, with a 10-minute worked check after each round), and optional exercises for fast students. The checks give the numbers (printed in the book where it prints them; a few come from a run in Stata and are named in the notes); show them only after students have tried. Exercises are numbered as in the book: Ch. 6, Ex. 1 and 3, then Ex. 4 and 5; Ex. 2 and 6 are optional.\n\nAlso on the original slide:\n90 min · Chapter 6: commands to run together, four exercises in two rounds, optional exercises",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Warm-up commands",
+   "code": [
+    ". nwwebuse lazega, nwclear",
+    ". nwsummarize lazega_adv",
+    ". nwdyads lazega_adv",
+    ". nwtriads lazega_adv",
+    ". nwmixing lazega_adv, attribute(office)",
+    ". nwassortativity lazega_adv, sym",
+    ". nwassortativity lazega_adv, attribute(age) sym"
+   ],
+   "body": [
+    "Run the six commands and compare with the next slide."
+   ],
+   "notes": "Students type the commands as printed; the p-value of nwmixing is a permutation p-value, so its smallest possible value is .02. Check that everyone sees 71 nodes and 892 arcs in nwsummarize, mutual 192 in nwdyads, transitivity .329 in nwtriads, E-I -.511 in nwmixing by office and degree assortativity -.08 (with the option sym). Source: the listings of Chapter 6, in the order of the chapter; the book's do-file for Chapter 6 (nwcommands.org/book/dofiles) contains all of them. Use about 15 minutes; students who are done early try nwmixing lazega_adv, attribute(gender).\n\nAlso on the original slide:\nIf a number differs, check that nwclear ran and that the right network name was typed.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Numbers you should see",
+   "rows": [
+    [
+     "You should see",
+     "Value"
+    ],
+    [
+     "Nodes, arcs",
+     "71, 892"
+    ],
+    [
+     "Mutual dyads",
+     "192"
+    ],
+    [
+     "Transitivity",
+     ".329"
+    ],
+    [
+     "E-I index by office",
+     "-.511"
+    ],
+    [
+     "Degree assortativity",
+     "-.08"
+    ]
+   ],
+   "colW": [
+    6.0,
+    3.0
+   ],
+   "body": [
+    "If a number differs, check that nwclear ran and the network name."
+   ],
+   "notes": "Goes with the previous slide; see the notes there.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "pic",
+   "title": "In class: close the triangle (in Stata)",
+   "pic": "tools/slide_template/img/courseA_week04_describing_a_whole_network/s34_1.png",
+   "ratio": 1.0,
+   "body": [
+    "Predict first, then change the last row of triangles_edges.csv to 2,8,Ben,Hugo,2.",
+    "Does the clustering coefficient of later go up or down?",
+    "nwcommands.org/play/triangles/"
+   ],
+   "code": [
+    ". do triangles.do"
+   ],
+   "wide": false,
+   "alt": "QR code of the exercise page",
+   "notes": "In class activity, 5 to 10 minutes, with Stata. Students download the data files and the do-file triangles.do from the Stata step at nwcommands.org/play/triangles/ (the QR code leads there), put them in one folder and run the do-file. Run it yourself before class and keep the log: the numbers they should see are in that log, and the page shows the same output.\n\nFacilitation: ask for the written prediction first; then the edit of the data file; then the rerun. Stronger students can try the variation named in the do-file; others only read the output of the unchanged file.\n\nExpected observation (from the exercise page): Triadic closure and structural balance.\nThe prediction task is the one printed in the do-file: if Ben and Hugo became friends instead of Cleo and Iris (replace the last row of triangles_edges.csv by  2,8,Ben,Hugo,2 ), would the clustering coefficient of \"later\" go up or down? Then rerun. And: if only Uma and Vik made up (sign 1 instead of -1), how many triangles of \"signed\" stay unbalanced?\n\nThe task as given to students: Task. Predict first and write it down. If Ben and Hugo became friends instead of Cleo and Iris (replace the last row of triangles_edges.csv by  2,8,Ben,Hugo,2 ), would the clustering coefficient of \"later\" go up or down? Then rerun. And: if only Uma and Vik made up (sign 1 instead of -1), how many triangles of \"signed\" stay unbalanced? Look at. Triadic closure and structural balance. Discuss with your neighbour. Was your prediction right? Which line of the output shows it?",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 6, no. 1",
+   "task": "The dyad census of the lawyers' advice network has 192 mutual, 508 asymmetric and 1,785 null dyads. From these three numbers alone, compute the number of lawyers, the number of arcs and the density of the directed network, and check them against the nwsummarize output at the start of the chapter.",
+   "hint": "The dyads add up to n(n-1)/2; solve for n. A mutual dyad holds two arcs and an asymmetric dyad one. Density divides the arcs by n(n-1).",
+   "notes": "Round 1: two exercises, one on the arithmetic of the dyad census (Ex. 1, about 5 minutes: n, arcs and density from three printed numbers) and one on putting three relations in one table with the density correction (Ex. 3). Students work alone or in pairs for about 20 minutes. Ex. 1 needs only a calculator or display; Ex. 3 needs the commands. Walk around and look for the common mistake in Ex. 3: comparing raw transitivity across relations without the density. Wording follows the book's exercises 1 and 3 of Chapter 6.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 6, no. 3",
+   "task": "After nwwebuse lazega, nwclear, run nwdyads and nwtriads on the work network lazega_cow and put it beside advice and friendship in one table with the columns mutual, asymmetric, null, reciprocity and transitivity. Is work more or less reciprocal than advice, and more or less transitive? Then divide each transitivity by the density of its network and say which relation is the most clustered once density is taken into account.",
+   "hint": "The advice and friendship values are in the chapter; r(transitivity) holds the value after nwtriads, and the densities are 0.179, 0.222 and 0.116. Check that the three dyad counts of each relation add up to 2,485.",
+   "notes": "Goes with the previous slide; see the notes there.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Check round 1: three relations",
+   "rows": [
+    [
+     "Relation",
+     "Mutual",
+     "Asym.",
+     "Null",
+     "Reciprocity",
+     "Transitivity",
+     "Density",
+     "Ratio"
+    ],
+    [
+     "Advice",
+     "192",
+     "508",
+     "1,785",
+     ".274",
+     ".329",
+     ".179",
+     "1.8"
+    ],
+    [
+     "Co-work",
+     "288",
+     "528",
+     "1,669",
+     ".353",
+     ".356",
+     ".222",
+     "1.6"
+    ],
+    [
+     "Friendship",
+     "74",
+     "427",
+     "1,984",
+     ".148",
+     ".186",
+     ".116",
+     "1.6"
+    ]
+   ],
+   "colW": [
+    2.2,
+    1.2,
+    1.2,
+    1.2,
+    1.7,
+    1.8,
+    1.4,
+    1.2
+   ],
+   "body": [
+    "Ex. 1: 71 lawyers (2,485 pairs), 892 arcs, density .179.",
+    "Ex. 3: work is more reciprocal than advice; against density, advice is the most clustered."
+   ],
+   "size": 16,
+   "notes": "Ex. 1 answer (arithmetic on the printed census): 192 + 508 + 1,785 = 2,485 = n(n-1)/2, so n(n-1) = 4,970 and n = 71; arcs = 2 x 192 + 508 = 892; density 892 / 4,970 = .179, which is what nwsummarize prints. Ex. 3 answer: the advice and friendship rows are the book's (dyad census and reciprocity of Chapter 6, transitivity .329 and .186, densities .179 and .116). The work row has transitivity .356 and density .222 (printed in Chapter 6) and ratio 1.60 (arithmetic); its dyad counts, 288 mutual, 528 asymmetric, 1,669 null (sum 2,485) and the reciprocity .353 come from a run in Stata and are not printed in the book. Work is more reciprocal than advice (.353 against .274) and slightly more transitive in the raw value (.356 against .329). After dividing by density advice is the most clustered (1.8 against 1.6 and 1.6).\n\nAlso on the original slide:\n71: Ex. 1, lawyers: 192 + 508 + 1,785 = 2,485 = n(n-1)/2\n892: Ex. 1, arcs: 2 × 192 + 508; density 892 / 4,970 = .179\nEx. 3. Work is more reciprocal than advice and a little more transitive. Once density is taken into account, advice is the most clustered relation (1.8 against 1.6).\nThe three dyad counts of each relation add up to the 2,485 pairs of lawyers.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 6, no. 4",
+   "task": "The variable gender records 53 men and 18 women among the 71 lawyers. Compute the share of within-gender arcs that random labels would produce, and from it the expected E-I index, as the chapter does for status and office. Then run nwmixing lazega_adv, attribute(gender) and the same for lazega_fr, each after set seed 1 and with the option permutations(1000). Which relation lies further below its expected value, and do the two permutation p-values agree with that reading?",
+   "hint": "The expected share is (53 · 52 + 18 · 17) / (71 · 70), and the expected E-I index is one minus twice that share. Read each p-value as the chapter reads those for status and office.",
+   "notes": "Round 2: Ex. 4 repeats the chapter's reference-value argument for a new attribute (gender, groups of 53 and 18); it needs set seed 1 and permutations(1000) so that everyone gets the same p-values. Ex. 5 is an argument in a few sentences per question; ask two students to read their answers. Wording follows the book's exercises 4 and 5 of Chapter 6. Exercise numbers checked against the \\begin{exercises} block of ch06_describing_networks.tex.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 6, no. 5",
+   "task": "A partner asks two questions about the firm: (a) whether the offices work as separate organizations, and (b) whether associates ask partners for advice more often than partners ask associates. For each, say which of reciprocity, transitivity, the E-I index (by office or by status) and the mixing table can answer it and which cannot, and what comparison value you would need. Use the numbers of the chapter in your answer.",
+   "hint": "For (b), ask whether a measure keeps the direction of a crossing arc, from associate to partner or from partner to associate. Two cells of the mixing table can be compared only after each is divided by its number of possible arcs.",
+   "notes": "Goes with the previous slide; see the notes there.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Check round 2: mixing by gender",
+   "rows": [
+    [
+     "Relation",
+     "Expected E-I",
+     "Observed E-I",
+     "p-value (1,000 perm.)"
+    ],
+    [
+     "Advice",
+     "-.232",
+     "-.395",
+     ".006"
+    ],
+    [
+     "Friendship",
+     "-.232",
+     "-.329",
+     ".062"
+    ]
+   ],
+   "colW": [
+    3.4,
+    2.8,
+    2.8,
+    2.9
+   ],
+   "body": [
+    "The chance share of within-gender arcs is .616.",
+    "Advice lies further below its expected value; friendship is not quite significant at 5 percent."
+   ],
+   "notes": "Ex. 4 answer (these numbers are not printed in the book): chance share of within-gender arcs (53 x 52 + 18 x 17) / (71 x 70) = .616, expected E-I = 1 - 2 x .616 = -.232. Advice: E-I -.395, p-value .006; friendship: E-I -.329, p-value .062. Advice lies further below its expected value (by .163, against .097 for friendship), and the p-values agree: advice is clearly beyond what random labels give, friendship is not quite at the usual 5 percent level. With 1,000 permutations the smallest p-value is about .002, not .02. The mixing table for advice: men to men 582, men to women 147, women to men 123, women to women 40. Ex. 5 answer, from the numbers of Chapter 6: (a) the E-I index by office, read against its chance value, answers it: -.511 against about -.050, with 674 of 892 arcs inside an office; reciprocity and transitivity say nothing about offices. (b) The mixing table by status keeps the direction: 162 arcs from associates to partners out of 35 x 36 = 1,260 possible (.129) against 216 from partners to associates (.171); the E-I index counts crossing arcs in both directions together and cannot answer it, and reciprocity and transitivity do not use status.\n\nAlso on the original slide:\nEx. 4. Chance share of within-gender arcs: (53 · 52 + 18 · 17) / (71 · 70) = .616, so the expected E-I is -.232. Advice lies further below it (-.395, p = .006); friendship (-.329, p = .062) is not quite significant at 5 percent.\nEx. 5 (a): offices: The E-I index by office against its chance value: -.511 against about -.050. Reciprocity and transitivity do not use offices.\nEx. 5 (b): who asks whom: The mixing table by status, with each crossing cell divided by its possible arcs: .129 (associate asks partner) against .171. The E-I index drops the direction.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Check round 2: the partner's questions",
+   "rows": [
+    [
+     "Question",
+     "What answers it"
+    ],
+    [
+     "(a) Do the offices work separately?",
+     "E-I by office against chance: -.511 against -.050"
+    ],
+    [
+     "(b) Who asks whom?",
+     "Mixing table by status per possible arc: .129 against .171"
+    ]
+   ],
+   "colW": [
+    4.6,
+    7.3
+   ],
+   "body": [
+    "Reciprocity and transitivity do not use offices or status, and the E-I index drops the direction."
+   ],
+   "notes": "Goes with the previous slide; see the notes there.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Optional exercises",
+   "rows": [
+    [
+     "Exercise",
+     "Task",
+     "You should get"
+    ],
+    [
+     "Ch. 6, Ex. 2",
+     "Check the 16 triad counts; read the codes 003, 102, 201 and 300",
+     "57,155"
+    ],
+    [
+     "Ch. 6, Ex. 6",
+     "Design a stricter comparison for the transitivity of .33",
+     "a design, not a number"
+    ]
+   ],
+   "colW": [
+    2.0,
+    7.4,
+    2.5
+   ],
+   "notes": "Optional exercises for fast students. Ex. 2: 71 x 70 x 69 / 6 = 57,155, the sum of the 16 triad counts printed in the chapter; codes 003 (0 mutual, 0 asymmetric, 3 null), 102 (1, 0, 2), 201 (2, 0, 1), 300 (3, 0, 0); the first digit counts mutual dyads, the second asymmetric, the third null. Ex. 6 is a design question without a number: the chapter judges the transitivity of .33 only against the density of .18; a stricter comparison holds fixed the number of nodes and the density (random networks of the same size and density, Chapter 15), and then, for a further step, the degree sequence (Chapter 18 gives the tools); each choice rules out a different explanation of the clustering. Ask for a sketch in words before Chapter 18.\n\nAlso on the original slide:\nTable on the original slide: Ch. 6, Ex. 2 | Check that the 16 triad counts sum to the number of triples; read the codes 003, 102, 201 and 300. | 57,155; Ch. 6, Ex. 6 | Design, in words, a stricter comparison for the advice transitivity of .33: what you would hold fixed in the comparison networks (size, density, degree sequence) and what each choice would let you conclude. | a design, not a number.\nEx. 2 is arithmetic on the printed census. Ex. 6 prepares the null models of Chapter 18.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Summary of the week",
+   "rows": [
+    [
+     "The firm",
+     "Numbers"
+    ],
+    [
+     "Returned, and ranked",
+     "27 percent of tied pairs are mutual; transitive triples outnumber cycles almost six to one"
+    ],
+    [
+     "Closed",
+     "Transitivity .33, about 1.8 times the .18 of the density"
+    ],
+    [
+     "Sorted by office",
+     "674 of 892 arcs; E-I -.51 against about -.05 (status: -.15 against +.01)"
+    ]
+   ],
+   "colW": [
+    3.0,
+    8.9
+   ],
+   "body": [
+    "Every number needs a reference value, and zero is not always it."
+   ],
+   "size": 17,
+   "notes": "Close the lab with these four sentences and ask each student to name one number from this week and the reference value it needs. The law firm's answers to the three expectations: advice is both exchanged and ranked (27 percent of the connected pairs are mutual, yet transitive one-way triples outnumber cycles almost six to one); it closes into triangles (transitivity .33, about 1.8 times the .18 its density alone would give); and it stays within offices far beyond what office sizes alone would produce (674 of 892 arcs; E-I -.51 against about -.05 expected), whereas status sorts it only weakly (-.15 against about +.01). Source: 'The law firm: what we have learnt' box of Chapter 6.\n\nAlso on the original slide:\nReturned, and ranked: 27 percent of the connected pairs are mutual, and one-way transitive triples outnumber cycles almost six to one.\nClosed: Transitivity .33, about 1.8 times the .18 that the density alone would give.\nSorted by office: 674 of 892 arcs stay within an office; E-I -.51 against about -.05 expected. Status sorts only weakly: -.15 against +.01.\nEvery number needs a reference value, and zero is not always it. Name the relation and the network with every number.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "Before next week",
+   "body": [
+    "Read Chapter 7, Paths, distance, and reachability.",
+    "Finish Chapter 6, exercises 1, 3, 4 and 5; try 2 and 6.",
+    "Bring one number from this week and the reference value it needs.",
+    "Do-files and teaching material: nwcommands.org/book. You are free to use, adapt and share these slides."
+   ],
+   "notes": "Before next week (Week 5): Chapter 7. Leftover exercises of Chapter 6 are optional: Ex. 2 (the triad census arithmetic) and Ex. 6 (a stricter comparison for the advice transitivity) make good short written answers. Remind students that next week asks the question that precedes distance: can one lawyer reach another at all. Do-files and teaching material: nwcommands.org/book.\n\nAlso on the original slide:\nBefore next week Read Chapter 7, Paths, distance, and reachability Finish Exercises 1, 3, 4 and 5 of Chapter 6; try 2 and 6 Bring one number from this week and the reference value it needs Do-files and teaching material: nwcommands.org/book Instructors are free to use, adapt and share these slides.",
+   "pkg": "nwcommands"
+  }
+ ]
+}

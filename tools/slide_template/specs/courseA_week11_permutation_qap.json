@@ -1,0 +1,1203 @@
+{
+ "title": "Permutation tests and QAP regression",
+ "slides": [
+  {
+   "type": "title",
+   "title": "Permutation tests and QAP regression",
+   "sub": "Course A, Week 11 and Course B, Week 4: Chapters 19 and 20",
+   "notes": "This deck serves two courses. It is Week 11 of Course A (descriptive and inferential network analysis, for students new to network analysis) and Week 4 of Course B (statistical models for networks, for students who know Chapters 1 to 8). The two outline blocks cover the same chapters, 19 (Permutation inference and comparing networks) and 20 (QAP regression), with the same data set, the Lazega law firm, and almost the same commands, so the deck is built once with the union of both: the demonstrations of both outlines, and the exercises of both. Course A stresses that significance and predictive accuracy are different claims, and sets Ch. 19 Ex. 2 and 4 and Ch. 20 Ex. 1 and 4; Course B stresses the permutation p-value as a statement about the data in hand, odds ratios and fitted probabilities, and what QAP does not model, and sets Ch. 19 Ex. 5 and Ch. 20 Ex. 2, 3 and 6. A class can do all eight exercises if it is quick; otherwise assign the four of its course and keep the others for homework. The deck holds the lecture (two blocks), a ten-minute break and the lab (two blocks); the agenda on the next slide shows the timing, about three hours with the break. Every command on the slides is printed in the chapters and runs as shown; the do-files of the book (nwcommands.org/book/dofiles) contain them in order. Software: nwcommands 3.53.1. Instructors are free to use, adapt and share the slides.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Today",
+   "rows": [
+    [
+     "Start",
+     "Block",
+     "Minutes"
+    ],
+    [
+     "0:00",
+     "1  Permutation tests: relabel the nodes",
+     "35"
+    ],
+    [
+     "0:35",
+     "2  QAP regression: several predictors, one model",
+     "45"
+    ],
+    [
+     "1:20",
+     "Break",
+     "10"
+    ],
+    [
+     "1:30",
+     "3  Lab: permutation tests",
+     "40"
+    ],
+    [
+     "2:10",
+     "4  Lab: QAP regression",
+     "45"
+    ]
+   ],
+   "colW": [
+    1.6,
+    8.3,
+    2.0
+   ],
+   "size": 18,
+   "notes": "Lecture 80 minutes (blocks 1 and 2), break 10 minutes, lab 85 minutes (blocks 3 and 4): about three hours with the break. The lecture follows the two chapters: block 1 (Chapter 19) asks whether two networks, or a network and an attribute, line up more than relabeling the nodes would give; block 2 (Chapter 20) puts several predictors in one model and judges each coefficient against permutation distributions. The lab repeats the commands as a run-along with checkpoint numbers, so that every student has the same results in memory before the exercises, and then has hands-on slides with the exercises of the book, each followed by a debrief slide with the results. If the lecture runs long, shorten the Glasgow slide and the mode() slides of block 2: the thread of the week is the advice model. Students need Stata with nwcommands 3.53.1 installed and internet access for nwwebuse, or the local copies of the data. Run times on a laptop: nwcorrelate with 1,000 permutations 0.7 seconds; nwqap with 500 permutations about 9 seconds with plot and 6.5 seconds without. A shared server with thirty students is several times slower: let the whole class use permutations(100) for nwqap if that happens, and see the notes of the lab slides.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "activity",
+   "title": "In class: like with like",
+   "question": "Do people mostly stay inside their own group?",
+   "body": [
+    "In pairs, 5 to 10 minutes, without Stata.",
+    "Write down your guess before you try the exercise."
+   ],
+   "qr": "tools/slide_template/img/courseA_week11_permutation_qap/s3_1.png",
+   "url": "nwcommands.org/play/like-with-like/",
+   "notes": "In class activity, about 8 minutes: 5 minutes in pairs on the exercise page, 3 minutes for the discussion. Students open nwcommands.org/play/like-with-like/ on a laptop or a phone (the QR code on the slide leads there). No Stata is needed for this step.\n\nHow to run it: ask for the guesses before anyone starts (show of hands or a poll), let the pairs play, then ask who was surprised and why. Do not explain the idea first; the exercise names it after the reveal.\n\nQuestion of the exercise: Do people mostly stay inside their own group?\nWhat students find out (from the exercise page): Homophily and the E-I index, and why you need a baseline.\n\nIf time is short, run it as a demonstration on the projector and take the guesses from the room. The last step of the page shows the same network in Stata, with the do-file like-with-like.do; use it as homework, or as a follow-up when Stata is open.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "The two chapters of this session",
+   "rows": [
+    [
+     "",
+     "Course A, Week 11",
+     "Course B, Week 4"
+    ],
+    [
+     "Follows",
+     "Week 10: baselines and the CUG test",
+     "Week 3: null models (Chapter 18)"
+    ],
+    [
+     "Stress",
+     "Significant is not predictive accuracy",
+     "Odds ratios, fitted probabilities, what QAP leaves out"
+    ],
+    [
+     "Leads to",
+     "Week 12: the QAP model in the capstone",
+     "Week 5: ERGMs, where ties depend on ties"
+    ]
+   ],
+   "colW": [
+    1.5,
+    4.6,
+    5.8
+   ],
+   "size": 16,
+   "body": [
+    "Chapter 19 asks whether two networks, or a network and an attribute, line up more than relabeling the nodes would give.",
+    "Chapter 20 puts several networks and attributes into one model."
+   ],
+   "notes": "Set the question of the week and say where it sits in each course. Chapter 19: advice goes with friendship (Lazega's cooperation among peers), and advice goes with office (homophily). Both are claims about association between two things measured on the same 71 lawyers. The correlation is bivariate, so it cannot tell a direct link from a shared cause: lawyers of one office may both befriend and consult each other because they share a floor. Chapter 20 therefore puts friendship, office, practice and status in one model. Course A: the previous week was baselines (Chapter 18, the conditional uniform graph test with density, census and degree conditioning); this week's permutation null is the second kind of reference distribution; next week's capstone (Chapter 29) uses the QAP model of this week. Course B: the previous week was the same Chapter 18 material (null models), and the next week starts the exponential random graph models of Chapter 21, which put ties depending on ties into the model; QAP is the last model in which dependence between ties is only a nuisance. About 3 minutes.\n\nOn the slide before, in more detail:\nChapter 19: does advice go with friendship?\nIs a relationship between two networks, or between a network and an attribute, stronger than relabeling the nodes would produce?\nChapter 20: and net of office, practice, status?\nDoes one network predict another once several other networks and attributes are held fixed in the same model?",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Permutation tests: relabel the nodes",
+   "sub": "Chapter 19, about 35 minutes",
+   "num": "1",
+   "notes": "Block 1 of 4 (lecture, first half). Chapter 18 compared one statistic of the observed network with freshly generated random networks. Here the reference distribution comes from relabeling the nodes of the observed network, which keeps its structure and breaks the link between identity and position. The block moves from the reason (dyads share nodes) through one relabeling by hand to the two commands, nwcorrelate for network against network and nwmixing for network against attribute, and ends with what a permutation p-value means. About 35 minutes: 8 slides at 4 minutes.\n\n35 min · Chapter 19: why ordinary tests fail, relabeling, nwpermute, nwcorrelate, nwmixing",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Two claims about advice",
+   "rows": [
+    [
+     "Claim",
+     "What it compares"
+    ],
+    [
+     "Advice goes with friendship",
+     "Two networks on the same 71 lawyers"
+    ],
+    [
+     "Office predicts who asks whom",
+     "A network and a node attribute"
+    ]
+   ],
+   "colW": [
+    5.0,
+    6.9
+   ],
+   "size": 18,
+   "body": [
+    "Three quarters of the advice arcs lie inside an office.",
+    "A test keeps the observed network and randomizes which lawyer is which."
+   ],
+   "notes": "Chapter 19, research question. Two expectations of Chapter 1 are claims about association: Lazega's question of cooperation among peers suggests that advice is embedded in friendship, and the homophily argument suggests that office predicts who asks whom. Chapter 6 found the office pattern descriptively (three quarters of the advice arcs inside an office), and 358 of the 575 friendship arcs (62 percent) are also advice arcs, 40 percent of the 892 advice arcs (Chapter 13's counts). Each claim compares two things measured on the same lawyers, and each comparison must say what it preserves (the observed network, with all its internal dependence) and what it randomizes (which lawyer is which). Chapter 18's null keeps size and density and throws away everything else, so it cannot say what the structure lines up with. The sharper question is whether an apparent relationship is stronger than coincidence. The permutation test serves both comparisons, a network with a network and a network with an attribute. About 3 minutes.\n\nOn the slide before, in more detail:\nAdvice goes with friendship\nLazega's cooperation among peers: advice is embedded in friendship. Compares two networks on the same 71 lawyers.\nOffice predicts who asks whom\nThe homophily argument. Compares a network with a node attribute. Three quarters of the advice arcs lie inside an office.\nEach comparison must say what it preserves and what it randomizes. Preserved: the observed network, with all its internal dependence. Randomized: which lawyer is which.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "pic",
+   "title": "Dyads that share a lawyer",
+   "pic": "tools/slide_template/img/courseA_week11_permutation_qap/s7_diagram.png",
+   "ratio": 1.5284848484848486,
+   "body": [
+    "The three pairs of lawyer i share that lawyer, so they are not independent.",
+    "A test that treats 4,970 ordered pairs as separate evidence uses information that comes from 71 people.",
+    "The uncertainty is then understated."
+   ],
+   "code": null,
+   "alt": "Lawyer i with ties to j, k and l",
+   "notes": "Chapter 19, why ordinary tests do not apply. An ordinary correlation test assumes each observation is independent of every other, and a network's dyads cannot be assumed to be. Dyad (i,j) and dyad (i,k) share the actor i, and if i has some property that makes it more or less likely to form ties in general (a senior lawyer who is asked by everyone, a sociable colleague), that property shows up in every dyad involving i at once. Feeding an edge list into an ordinary correlation or regression counts 4,970 ordered pairs of 71 lawyers as 4,970 separate pieces of evidence when 71 actors generate them; the true uncertainty is understated, sometimes severely. This is the first item of the chapter's mistakes box: the software will happily run the test, because an edge list looks like any data set with thousands of rows. Draw the picture on the board with participants' own network if there is time. Course B: this is the reason QAP regression keeps the point estimates and replaces the inference in block 2. About 3 minutes.\n\nOn the slide before, in more detail:\nThe dyads (i,j), (i,k) and (i,l) share the lawyer i.\nA sociable or senior lawyer raises the probability in every dyad that involves her at once.\nFed into a correlation or a regression, 4,970 ordered pairs count as 4,970 separate pieces of evidence, when 71 actors generate them.\nThe effective amount of information is smaller, so the uncertainty is understated, sometimes severely.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Random graphs and relabeling",
+   "rows": [
+    [
+     "Property",
+     "Random-graph CUG test",
+     "Node-label permutation"
+    ],
+    [
+     "Number of nodes",
+     "preserved",
+     "preserved"
+    ],
+    [
+     "Number of ties",
+     "preserved under density conditioning",
+     "preserved"
+    ],
+    [
+     "Degree sequence",
+     "generally changes",
+     "preserved up to relabeling"
+    ],
+    [
+     "Reciprocity",
+     "may change (fixed under census)",
+     "preserved"
+    ],
+    [
+     "Triadic structure",
+     "may change",
+     "preserved"
+    ],
+    [
+     "Alignment with another network or attribute",
+     "randomized by generating new networks",
+     "randomized by relabeling"
+    ]
+   ],
+   "colW": [
+    4.5,
+    4.0,
+    3.4
+   ],
+   "size": 16,
+   "body": [
+    "Use the CUG test for a feature of one network, and relabeling for how two observed networks line up."
+   ],
+   "notes": "This is the table of Chapter 19. For a network the shuffle randomly relabels which row and column of the adjacency matrix belongs to which node, the same relabeling for rows and columns, leaving the entries and every property that does not depend on node identity untouched. Relabeling the whole network, rather than shuffling dyads one by one, is what keeps the dependence between dyads that share a node intact; shuffling dyads independently would reintroduce the independence assumption the test is meant to avoid. The permutation null cannot test a feature of one network by itself, such as its reciprocity, which every relabeling reproduces exactly; that is what the CUG test of Chapter 18 is for. The density- or census-conditioned CUG null in turn lets the degrees change, so it cannot hold a busy lawyer's many ties fixed. Krackhardt's use of the idea for network data is the quadratic assignment procedure, QAP (Hubert 1976; Krackhardt 1987, 1988). About 4 minutes.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "One relabeling",
+   "code": [
+    ". set seed 12345",
+    ". nwpermute lazega_fr, generate(fr_perm)",
+    ". nwcorrelate lazega_adv lazega_fr",
+    "   .41767433",
+    ". nwcorrelate lazega_adv fr_perm",
+    "   .00295191"
+   ],
+   "body": [
+    "The correlation of advice with friendship is .418, and with the relabeled friendship network .003.",
+    "fr_perm has the same 575 arcs, density .116, reciprocity .148 and transitivity .186 as lazega_fr."
+   ],
+   "notes": "Run it live. nwpermute relabels the nodes of one network once. nwsummarize fr_perm, detail (printed in the book) shows the same 575 arcs, density .116, reciprocity .148, transitivity .186 and the same centralization as the original: every property that depends only on structure and not on which specific lawyer occupies which position. The correlation with the advice network falls from .418 to .003. Repeating the relabeling many times and recomputing a statistic that does depend on node identity builds the null distribution; nwcorrelate does that in one line on the next slide. Source: Chapter 19 listing, set seed 12345. Ask the room before running the second nwcorrelate: what do you expect for the relabeled network? Pitfall: students think the permuted network is a different network. It is the same network with the names shuffled.\n\nOn the slide before, in more detail:\nCorrelations as printed in a one-column table. Chapter 19, node-label permutation.\nThe relabeled network is as clustered and as reciprocal as the original. Only its alignment with the lawyers' other relations is gone.\nEverything else is unchanged\nfr_perm has the same 575 arcs, density .116, reciprocity .148 and transitivity .186 as lazega_fr; only the link between identity and position is broken.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Correlating two networks",
+   "code": [
+    ". set seed 12345",
+    ". nwcorrelate lazega_adv lazega_fr, permutations(1000)",
+    " ",
+    " Correlation     P-value   [95% permutation interval]",
+    "----------------------------------------------------------",
+    "   .41767433      0.0020      -.03147169   .03327747"
+   ],
+   "body": [
+    "The observed correlation is .418. 95% of the 1,000 relabelings lie between −.031 and .033.",
+    "p = .002 is the smallest value possible with 1,000 relabelings.",
+    "The correlation is computed over all pairs, so .42 does not mean 42% of advice ties are friendship ties."
+   ],
+   "notes": "Source: Chapter 19 listing, set seed 12345: correlation .41767433, two-sided permutation p .0020, permutation interval -.03147169 to .03327747; about 0.7 seconds on a laptop (timing from a run in Stata). The correlation is the ordinary correlation of the matching cells of the two adjacency matrices; the permutation supplies the test. The interval is the middle 95 percent of the permuted correlations. The share of advice arcs that are also friendship arcs is 358 of 892, 40 percent, a different number from the correlation: the correlation runs over all eligible cells, including the many pairs in which neither relation is present. Pitfall: reading the p-value as the strength of the association. The correlation gives the size of the association in the observed networks, and the p-value says how unusual it is in the permutation distribution; the two differ. Course A: this is the place for Ch. 19 Ex. 2, the floor of the p-value.\n\nOn the slide before, in more detail:\np = .002 is the floor for 1,000 relabelings. The correlation is computed over all eligible cells, including the many pairs with neither relation, so .42 does not mean 42% of advice ties are friendship ties.\nSize and surprise are different\nThe correlation gives the size of the association in the observed networks; the p-value says how unusual it is among relabelings.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "pic",
+   "title": "The permutation distribution",
+   "pic": "tools/slide_template/img/courseA_week11_permutation_qap/s11_1.png",
+   "ratio": 1.6666666666666667,
+   "body": [
+    "1,000 relabelings of the friendship network against advice. The dashed line is the observed .418.",
+    "None of them reached .418, so p ≤ 2/1001."
+   ],
+   "code": null,
+   "alt": "Permutation distribution of the correlation",
+   "wide": true,
+   "notes": "The command's own plot option draws this distribution (a figure of the book, Chapter 19). Compare it with the histogram of the CUG test: there the nulls were random networks of the same density; here they are relabelings of the observed friendship network, which keep its structure. The permuted correlations are centered on zero, between about -.03 and .03, and the dashed line at .418 is far outside. None of the 1,000 relabelings reached .418, so p <= 2/1001: the observed arrangement counts as one more draw, and nwcorrelate doubles the smaller tail. The floor says only that no relabeling matched the observed value, not how far in the tail it lies; Phipson and Smyth (2010) is why a randomly drawn permutation p-value is never reported as zero. About 2 minutes.\n\nOn the slide before, in more detail:\n1,000 relabelings of the friendship network against advice; dashed line at the observed .418. Chapter 19.\nCentered on zero\nRelabeling destroys the alignment, so the permuted correlations fall between −.03 and .03.\nThe line is far outside\nNone of the 1,000 relabelings reached .418: p ≤ 2/1001.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "Reading the correlation",
+   "body": [
+    "Lawyers linked by friendship were much more often linked by advice too than a random alignment of the two networks would give.",
+    "The p-value is not zero: 2/1001 is the smallest value for 1,000 draws.",
+    "The correlation does not show that friendship caused advice, or advice friendship.",
+    "It cannot separate a direct link from a shared cause. Lawyers of one office may befriend and consult each other because they share a floor."
+   ],
+   "size": 22,
+   "notes": "This slide restates the chapter's paragraphs on the p-value and on the correlation as a bivariate measure. The p-value never reads zero: 2/1001 is the floor for 1,000 draws. The correlation is bivariate: it asks only whether the two networks line up, and it cannot tell a direct link between friendship and advice from a shared cause. Lawyers of one office may both befriend and consult each other simply because they share a floor. Partialling out a third network or attribute (Krackhardt 1987) and full multiple regression (Krackhardt 1988) are the subject of block 2. Ask the room for a rival explanation before showing the right-hand card; Ch. 19 Ex. 6, an open exercise left for homework, asks exactly this. About 3 minutes.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "A network and an attribute",
+   "code": [
+    ". nwmixing lazega_adv, attribute(office) ///",
+    ">     permutations(1000)",
+    "   E-I Index: -.511   p-value: .002",
+    "",
+    ". nwmixing lazega_adv, attribute(status) ///",
+    ">     permutations(1000)",
+    "   E-I Index: -.152   p-value: .002",
+    "",
+    "(tables of the arcs by office and status omitted)"
+   ],
+   "body": [
+    "The p-value of the E-I index is this permutation test.",
+    "With the default 100 relabelings the smallest value was .02; with 1,000 it is .002."
+   ],
+   "notes": "Source: Chapter 19 listing (output omitted there), set seed 12345 before each call: E-I -.511, p .002 for office and E-I -.152, p .002 for status (both p-values are at the floor, so they do not depend on the seed). Chapter 6's E-I index applied this logic with the default 100 relabelings, where the floor was .02; with 1,000 it is .002. The reference point of the test is what relabeling gives, not zero: with offices of 48, 19 and 4 lawyers relabeling puts 52.5 percent of the arcs inside an office (E-I about -.05), and with 35 associates and 36 partners 49 percent inside a status group (about +.014), as Chapter 6 computed. Against these, 76 percent of the advice arcs stay within an office and 58 percent within a status group: office sorting is strong, status sorting modest. Course B: Ch. 19 Ex. 5 (gender) uses exactly this command in the lab.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Arcs inside offices and status groups",
+   "rows": [
+    [
+     "Attribute",
+     "Arcs inside",
+     "Under relabeling",
+     "E-I index"
+    ],
+    [
+     "Office",
+     "76%",
+     "52.5%",
+     "−.511"
+    ],
+    [
+     "Status",
+     "58%",
+     "49%",
+     "−.152"
+    ]
+   ],
+   "colW": [
+    4.1,
+    2.6,
+    2.6,
+    2.6
+   ],
+   "size": 18,
+   "body": [
+    "Compare with what relabeling gives: an E-I index of about −.05 for office and +.014 for status.",
+    "Sorting by office is strong, sorting by status modest."
+   ],
+   "notes": "Source: Chapter 19 listing (output omitted there), set seed 12345 before each call: E-I -.511, p .002 for office and E-I -.152, p .002 for status (both p-values are at the floor, so they do not depend on the seed). Chapter 6's E-I index applied this logic with the default 100 relabelings, where the floor was .02; with 1,000 it is .002. The reference point of the test is what relabeling gives, not zero: with offices of 48, 19 and 4 lawyers relabeling puts 52.5 percent of the arcs inside an office (E-I about -.05), and with 35 associates and 36 partners 49 percent inside a status group (about +.014), as Chapter 6 computed. Against these, 76 percent of the advice arcs stay within an office and 58 percent within a status group: office sorting is strong, status sorting modest. Course B: Ch. 19 Ex. 5 (gender) uses exactly this command in the lab.\n\nOn the slide before, in more detail:\nThe p-value of the E-I index is this permutation test. With the default 100 relabelings the floor was .02; with 1,000 it is .002.\nThe reference point is what relabeling gives, not zero: an E-I of about −.05 for office, +.014 for status. Office sorting is strong, status sorting modest.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "What may be exchanged",
+   "body": [
+    "Relabeling treats every lawyer as interchangeable. Office, status and practice make them differ, and relabeling also breaks the alignment with those attributes.",
+    "The 71 lawyers are the whole firm at one time. The p-value says how unusual the alignment is among relabelings of this network.",
+    "The two-sided p cannot be smaller than 2/(R+1): .002 for 1,000 relabelings, about .02 for 100.",
+    "Is friendship still related to advice once office, practice and status are in the same model?"
+   ],
+   "notes": "Chapter 19: a permutation test needs a defensible argument that the arrangements being compared are exchangeable under the null hypothesis; which labels may be exchanged is part of the research design. Relabeling all the nodes of the friendship network treats every lawyer as interchangeable with every other, which is a substantive assumption, because the lawyers differ systematically in office, status and practice; an unrestricted relabeling also destroys the friendship network's alignment with those characteristics, which may themselves explain advice ties. The test of this block therefore asks only whether the two networks are more aligned than unrestricted relabeling would give; block 2 holds office, practice and status in the same model. The 71 lawyers are the members of one firm at one time, not a sample (Freedman and Lane 1983): the p-value says how unusual the alignment is among relabelings of this very network, not how it would generalize to other firms. Third card: the mistakes box (too few permutations). Also the second mistake: confusing permutation with random-graph generation. Close the block with the learnt box: friendship and advice correlate at .418 while 95% of 1,000 relabelings lie between -.031 and .033; advice is sorted by office (76% against 52.5%) and less by status (58% against 49%). About 4 minutes.\n\nThe firm so far: advice and friendship correlate at .418 against a permutation range of −.031 to .033; 76% of advice arcs are inside an office against 52.5% under relabeling.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "QAP regression: several predictors",
+   "sub": "Chapter 20, about 45 minutes",
+   "num": "2",
+   "notes": "Block 2 of 4 (lecture, second half). One question carries the block: do lawyers turn to their friends for advice, net of working in the same office, the same practice and the same status? The block fits the advice model, reads its coefficients as odds ratios, looks at the permutation distributions behind the p-values, repeats the test with double semi-partialling, shows how a nodal attribute becomes a dyadic predictor, then a valued outcome, fitted probabilities and an earlier wave as a predictor, and ends with what QAP cannot do. About 45 minutes: 13 slides at 3 to 4 minutes; the mode() slides and the Glasgow slide can be shortened. If the class is Course A, give the most time to the advice model, the odds ratios and the predicted probabilities; if it is Course B, also to mode(), type(regress) and the limits.\n\n45 min · Chapter 20: nwqap, odds ratios, qapspp, mode(), type(regress), predict(), Glasgow",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "pic",
+   "title": "Friendship, office and advice",
+   "pic": "tools/slide_template/img/courseA_week11_permutation_qap/s16_diagram.png",
+   "ratio": 1.524891774891775,
+   "body": [
+    "Friends tend to share an office, and lawyers in one office tend to ask each other for advice.",
+    "A correlation cannot separate the two.",
+    "A model with several predictors reads each coefficient with the others held fixed."
+   ],
+   "code": null,
+   "alt": "Friendship, same office and advice are linked to each other",
+   "notes": "Chapter 20, research question. Block 1 tested one association at a time. Lawyers who are friends also tend to share an office, and lawyers who share an office tend to ask each other for advice, so a correlation between the friendship and advice networks may be a correlation between the office and advice networks in disguise (the shared cause of Chapter 1). The claim this block evaluates is the conditional one: do lawyers turn to their friends for advice, net of working in the same office, the same practice and the same status? That needs several predictors in one model, with each coefficient read holding the others fixed. The dependent variable is a tie, though, and block 1 showed why that breaks the assumptions ordinary regression needs. A model can also serve three goals, which Chapter 3 separated as describing a pattern, testing an explanation of it and predicting ties; the goal decides how the output is read. The slide on predicted probabilities returns to this. About 3 minutes.\n\nOn the slide before, in more detail:\nFriends tend to share an office\nLawyers who are friends also tend to share an office, and lawyers who share an office tend to ask each other for advice.\nA bivariate correlation cannot separate the two: friendship may be the office in disguise.\nSo: several predictors in one model, each coefficient read holding the others fixed.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "A regression on pairs of lawyers",
+   "code": [
+    "logit Pr(Y_ij = 1) = b0 + b1 X_ij + b2 Z_ij"
+   ],
+   "body": [
+    "Each ordered pair is one observation. Y is 1 if there is a tie, X and Z are dyadic predictors.",
+    "The 70 rows with the same sender are not independent, so the standard errors are wrong.",
+    "The predictors are correlated with each other as well."
+   ],
+   "notes": "Chapter 20, section on a dyadic regression. A dyad is an ordered pair of nodes, and in a dyadic regression each dyad is one observation. X and Z may be another network, or a nodal attribute turned into a dyadic 'do i and j share this value' indicator. The point estimates of an ordinary logistic regression on these rows are fine as summaries. The standard errors are not, for the reason of block 1: the 70 rows in which a given lawyer is the sender share that lawyer, and a lawyer who is generally sociable raises the probability in all of them at once, so the logit treats them as 70 independent pieces of evidence and understates the true uncertainty. A second problem comes from the predictors: they are networks that correlate with one another (friends tend to work in the same office), so a coefficient can borrow strength from, or be confused with, a neighbor. Dekker, Krackhardt and Snijders (2007) study these two conditions, collinearity among predictors and autocorrelation in the network, and show that the way a QAP test is carried out matters when they are present. Course B: Ch. 20 Ex. 9 (open) asks students to write this slide as a paragraph.\n\nOn the slide before, in more detail:\nlogit Pr(Y_ij = 1) = b0 + b1 X_ij + b2 Z_ij\nRows share lawyers\nThe 70 rows in which a given lawyer is the sender move together: a generally sociable lawyer raises the probability in all of them at once. The logit counts 70 independent pieces of evidence.\nPredictors correlate\nFriends tend to work in the same office, so a coefficient can borrow strength from, or be confused with, a neighbor (Dekker, Krackhardt and Snijders 2007).\nEach dyad is one observation; Y is 1 if there is a tie, X and Z are dyadic predictors. The point estimates of an ordinary logit are fine as summaries; the standard errors are not.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "How QAP works",
+   "body": [
+    "Fit the logit of advice on friendship and the three same-value indicators. The point estimates stay.",
+    "Permute the rows and columns of the dependent network together, keep the predictors, and refit the model on each permutation.",
+    "Compare each coefficient with its own permutation distribution. The observed value counts as one more draw.",
+    "The smallest p-value is 1/(R+1) for R permutations."
+   ],
+   "notes": "Chapter 20, section on QAP's fix extended to multiple predictors. The quadratic assignment procedure keeps the regression's point estimates and replaces the inference. By default nwqap permutes the rows and columns of the dependent network together (the same relabeling for both), keeps the predictors as they are, refits the full model on each permuted network and compares each coefficient with its own permutation distribution. The default is logistic regression, which models whether a tie is present. A coefficient's p-value is the share of those permuted fits, counted in both tails around the mean of the permutation distribution, that are at least as far from it as the observed coefficient, with the observed value counted as one more draw, so the smallest value is 1/(R+1) for R permutations. Note the floor: it is 1/(R+1), not the 2/(R+1) of the doubled smaller tail used by nwcug, nwcorrelate and nwmixing. Because whole networks are relabeled, the dependence between dyads that share a lawyer stays in the reference distribution. Honest caveat, from the chapter: QAP is not a general repair for dependence; its validity depends on the permutation scheme and on the structure of the predictors. About 3 minutes.\n\nOn the slide before, in more detail:\n1  Fit the logit\nAdvice on friendship and three same-value indicators. The point estimates stay.\n2  Relabel the outcome\nPermute the rows and columns of the dependent network together, keep the predictors, refit the whole model on each permutation.\n3  Compare\nEach coefficient with its own permutation distribution. The p-value counts both tails around its mean; the observed value is one more draw.\nThe smallest p-value is 1/(R+1) for R permutations. The dependence between dyads that share a lawyer stays in the reference distribution, because whole networks are relabeled (Krackhardt 1987, 1988).",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Predicting advice with nwqap",
+   "code": [
+    ". set seed 12345",
+    ". nwqap lazega_adv lazega_fr office practice status, ///",
+    ">         permutations(500) plot",
+    " ",
+    "  Regression            =  logit",
+    "  Permutations          =  500",
+    "  Number of vertices    =  71",
+    "  Number of arcs        =  892",
+    " ",
+    "            lazega_adv |      Coef.    P-value",
+    "-----------------------+-------------------------",
+    "             lazega_fr |      2.198     .002",
+    "           same_office |      1.062     .002",
+    "         same_practice |       .752     .002",
+    "           same_status |       .407     .002",
+    "                 _cons |     -3.228"
+   ],
+   "body": [
+    "The three attributes become same_office, same_practice and same_status by the default mode(same).",
+    "The network gives 4,970 ordered pairs.",
+    "All four p-values are at the floor, 1/501."
+   ],
+   "notes": "Run it live: about 9 seconds with plot. Source: Chapter 20, worked example (set seed 12345). The output is trimmed by the plot note and the blank lines. nwqap reshapes the 71-node directed network into 4,970 dyad-level observations and expands each nodal attribute (office, practice, status) automatically into a dyadic same-value predictor (same_office, same_practice, same_status) via the default mode(same) expansion. It is the same idea as the E-I index of block 1, now built into the regression's predictor construction. The four p-values are at the floor 1/501 = .002. The plot option draws the permutation distributions (two slides on). In a crowded lab use permutations(100), which prints the p-values as .01 (1/101 = .0099); the coefficients do not change.\n\nOn the slide before, in more detail:\nAttributes become dyads\noffice, practice and status turn into same_office, same_practice and same_status by the default mode(same).\n4,970 rows\nThe 71-node directed network is reshaped into dyad-level observations.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Odds ratios",
+   "rows": [
+    [
+     "Predictor",
+     "Coefficient",
+     "Odds ratio",
+     "p"
+    ],
+    [
+     "Friendship tie (lazega_fr)",
+     "2.198",
+     "9.0",
+     ".002"
+    ],
+    [
+     "Same office",
+     "1.062",
+     "2.9",
+     ".002"
+    ],
+    [
+     "Same practice",
+     ".752",
+     "2.1",
+     ".002"
+    ],
+    [
+     "Same status",
+     ".407",
+     "1.5",
+     ".002"
+    ]
+   ],
+   "colW": [
+    5.0,
+    2.5,
+    2.4,
+    2.0
+   ],
+   "size": 18,
+   "body": [
+    "In Stata, display exp(2.198) gives the odds ratio of friendship, about 9.0.",
+    "The crude odds ratio from the cross-table is 11.9; ratios from different models are not on a common scale."
+   ],
+   "notes": "Chapter 20, interpretation box and the paragraph after it. Odds ratios are arithmetic from the printed coefficients: in Stata, display exp(2.198). Friendship is still the strongest predictor: its odds ratio of 9.0 is somewhat smaller than the crude odds ratio of 11.9 that the counts of Chapter 13's cross-tabulation give (358 pairs with both ties, 217 with friendship only, 534 with advice only and 3,861 with neither: 358 x 3,861 / (217 x 534) = 11.9). The gap is not a share of the association that the attributes carry: odds ratios from a cross-tabulation and from a model with more predictors are not on a common scale, and an odds ratio can change when a predictor is added even if that predictor is unrelated to friendship. Office is the strongest of the attributes, in line with the high share of advice that stays within an office; status is the weakest. Course B: this is the numerical foundation for Ch. 20 Ex. 1 and 2 in the lab. These are odds ratios, not probability ratios.\n\nOn the slide before, in more detail:\nexp(2.198) ≈ 9.0, exp(1.062) ≈ 2.9, exp(.752) ≈ 2.1, exp(.407) ≈ 1.5. Arithmetic from the printed coefficients: in Stata, display exp(2.198).\nCrude odds ratio: 11.9\nFrom the cross-tabulation (358 × 3,861)/(217 × 534). Odds ratios from tables and from models with other predictors are not on a common scale.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "Reading the coefficients",
+   "body": [
+    "A friendship tie from i to j multiplies the odds of an advice tie from i to j by about 9.0, holding office, practice and status fixed (p = .002).",
+    "The three shared attributes multiply the odds by about 2.9, 2.1 and 1.5.",
+    "These are odds ratios, not probability ratios, and they do not show that friendship causes advice.",
+    "Separate bivariate tests would not hold the other predictors fixed."
+   ],
+   "notes": "This is the interpretation box of Chapter 20. The answer to the question of the block: the friendship association does not disappear when office, practice and status are in the model. A series of separate bivariate tests would have answered 'is this one predictor related to advice?' without holding the others fixed, and since friends tend to work in the same office, each association would be partly borrowed from another predictor. A cross-section cannot say whether friends become advisors or advisors friends. Ch. 20 Ex. 5 (what else could produce the office coefficient, such as opportunity: colleagues in one office meet on an ordinary working day whether or not they are alike) is the open question to leave with the class. About 3 minutes.\n\nOn the slide before, in more detail:\nIt says\nA friendship tie from i to j multiplies the odds of an advice tie from i to j by about 9.0, holding office, practice and status fixed (p = .002). The three shared attributes multiply the odds by about 2.9, 2.1 and 1.5.\nIt does not say\nHow the effects add up for a specific pair: these are odds ratios, not probability ratios. Nor that friendship causes advice.\nA bivariate test would borrow\nSeparate bivariate tests would answer “is this predictor related to advice?” without holding the others fixed; because friends share offices, each association would be partly borrowed from another predictor.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "pic",
+   "title": "The permutation distributions",
+   "pic": "tools/slide_template/img/courseA_week11_permutation_qap/s22_1.png",
+   "ratio": 1.6666666666666667,
+   "body": [
+    "One panel per coefficient, 500 permutations. The dashed lines are the observed values.",
+    "Every observed value lies outside its histogram.",
+    "Status is the closest: the permuted coefficients reach about .25, the observed one is .41."
+   ],
+   "code": null,
+   "alt": "Permutation distributions of the four coefficients and the constant",
+   "wide": true,
+   "notes": "The plot option of the first model drew this figure (Chapter 20, Figure of the permutation null distributions), one panel per coefficient, the constant included. The permuted friendship coefficients are centered near 0 and stay between about -.45 and .4; the observed 2.20 lies far to the right. The permuted attribute coefficients are also centered near 0, spread over roughly +/- .4 for office and +/- .25 for practice and status; status is the closest call, with .41 only a little beyond a null that reaches about .25. The constant has a different null: with the predictors permuted away it is centered near -1.5, because the permuted model has to reproduce the network's density of .179 on its own, and the observed -3.23 lies far to the left. Where a result is borderline, the dashed line would fall inside the histogram's bulk or at its edge, and the table's p-value alone would not tell the reader which of the two cases it is. Course B, Ch. 20 Ex. 9: this figure is what to show a skeptical reader. About 3 minutes.\n\nOn the slide before, in more detail:\nOne panel per coefficient, 500 permutations, dashed lines at the observed values. Chapter 20.\nOutside every histogram\nThe dashed line sits outside each panel: what p = .002 looks like.\nStatus is the closest call\nThe permuted coefficients reach about .25; the observed .41 lies only a little beyond.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Double semi-partialling",
+   "code": [
+    ". set seed 12345",
+    ". nwqap lazega_adv lazega_fr office practice status, ///",
+    ">         permutations(500) qapspp",
+    " ",
+    "  Estimation            =  QAP, double semi-partialling",
+    " ",
+    "             lazega_fr |      2.198     .002",
+    "           same_office |      1.062     .002",
+    "         same_practice |       .752     .002",
+    "           same_status |       .407     .002"
+   ],
+   "body": [
+    "The output shows the coefficient rows only. Coefficients and p-values are the same as before.",
+    "qapspp permutes each predictor's residuals from the others, which is less sensitive to correlated predictors."
+   ],
+   "notes": "Source: Chapter 20 prints the call and states that the output is the same table headed QAP, double semi-partialling (output omitted there): the same table headed QAP, double semi-partialling, the coefficients identical and every p-value .002 (the 6.5 seconds are from a run in Stata, set seed 12345). The point estimates do not depend on the test. For these data the conclusion does not depend on the permutation scheme. Where the two procedures disagree and the predictors are correlated, the book reports the semi-partialled p-value, as Dekker et al. (2007) found it to perform better in their simulations. Plain QAP permutes the whole outcome network, so it tests whether a predictor has some association with the outcome, not strictly its association net of the others; qapspp permutes each predictor's residuals from the other predictors. A paragraph of the chapter: by the Frisch-Waugh-Lovell theorem the test statistic is the linear partial coefficient, even when the model is a logit. The Glasgow slide shows a case where the two p-values differ.\n\nOn the slide before, in more detail:\nCoefficient rows only; the rest of the table is as before. Chapter 20.\nSame coefficients, same conclusion. Only the test differs: for these data the result does not depend on the permutation scheme.\nPlain QAP\nPermutes the whole outcome network: some association, not strictly net of the others.\nqapspp\nPermutes each predictor's residuals from the others (Dekker et al. 2007): much less sensitive to correlated predictors.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Turning an attribute into a predictor",
+   "rows": [
+    [
+     "mode()",
+     "Dyadic variable",
+     "Use for"
+    ],
+    [
+     "same (default)",
+     "1 if v_i = v_j",
+     "A categorical attribute (office, practice)"
+    ],
+    [
+     "dist",
+     "v_i − v_j",
+     "A signed difference"
+    ],
+    [
+     "absdist",
+     "|v_i − v_j|",
+     "A ranked attribute where only the size of the gap matters"
+    ],
+    [
+     "sender / receiver",
+     "v_i / v_j",
+     "Does the lawyer who asks, or is asked, have a characteristic?"
+    ]
+   ],
+   "colW": [
+    2.7,
+    2.3,
+    6.9
+   ],
+   "size": 16,
+   "body": [
+    "The choice is part of the research question. With several attributes, mode() takes one entry per attribute, in order."
+   ],
+   "notes": "Chapter 20, section on turning a nodal attribute into a dyadic predictor. A nodal attribute (age, seniority, status, a category) belongs to one node, and the regression needs a value for every pair, so nwqap has to decide how to turn it into one. This is a modeling choice with substantive consequences, and mode() makes it explicit. same is the right choice for a categorical attribute (office, practice); absdist for a continuous or ranked one where only the size of the gap should matter, not its direction; receiver asks whether the lawyer who is asked has a characteristic, whoever asks; sender is the mirror image. With several attributes, mode() takes one entry per attribute, in the order the attributes appear. Next slide: the example, with the two modes receiver and absdist. About 3 minutes.\n\nOn the slide before, in more detail:\nThe choice is part of the research question. A preference for partners and a preference for similar seniority are different ideas; the same indicator measures neither. With several attributes, mode() takes one entry per attribute, in order.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Receivers and seniority gaps",
+   "code": [
+    ". nwqap lazega_adv lazega_fr partner seniority, ///",
+    ">         mode(receiver absdist) permutations(500)",
+    " ",
+    "             lazega_fr |      2.472     .002",
+    "      receiver_partner |       .647     .002",
+    "     absdist_seniority |      -.017     .002",
+    "                 _cons |     -1.955"
+   ],
+   "body": [
+    "A partner has about 1.9 times the odds of an associate of being asked.",
+    "Each step of seniority rank multiplies the odds by about .98; over 50 ranks by about .43.",
+    "The friendship coefficient is 2.47 here and 2.20 before."
+   ],
+   "notes": "Left: Chapter 20, mode() example (printed table). A positive coefficient on receiver_partner (.647) says that, given friendship and seniority distance, a partner has exp(.647) = 1.9 times the odds of an associate of being asked, whoever asks. A negative coefficient on absdist_seniority (-.017) says that each step of rank multiplies the odds by exp(-.017) = .98, small per step, but over a gap of 50 ranks the multiplier is exp(-.85) = .43. The seniority gap is the gap in the rank coded in the data, from 1 to 71, not in years; in this model it also stands in for office and practice, which are left out. The friendship coefficient is 2.47 here against 2.20 before: a coefficient controls only for what is in the model. Right: type(regress) models tie strength. The lawyers have no valued relation of their own, but the number of relations in each pair (advice plus co-work plus friendship, 0 to 3, Chapter 13) is one. The 1,574 arcs in the header are the ordered pairs with at least one of the three relations, while the regression uses all 4,970 pairs. Pairs in the same office have on average .48 more of the three relations, in the same practice .39 more, with the same status .18 more. The coefficients are conditional linear associations with a count bounded between 0 and 3; this is a simple regression approach to valued ties, not a model of the count. Both sets of p-values are at the floor 1/501 = .002.\n\nOn the slide before, in more detail:\nmode(receiver absdist)\nA partner has about 1.9 times the odds of an associate of being asked (exp(.647)). Per rank step exp(−.017) ≈ .98; over a gap of 50 ranks ≈ .43.\ntype(regress)\nSame office: .48 more of the three relations on average; practice .39; status .18. A linear summary of a bounded count.\nFriendship: 2.47 here, 2.20 before. A coefficient controls only for what is in the model; the seniority gap also stands in for office and practice, which are left out.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "A valued outcome",
+   "code": [
+    ". nwgen strength = lazega_adv + lazega_cow + lazega_fr",
+    ". nwqap strength office practice status, ///",
+    ">         type(regress) permutations(500)",
+    " ",
+    "           same_office |       .477     .002",
+    "         same_practice |       .391     .002",
+    "           same_status |       .178     .002",
+    "                 _cons |      -.018"
+   ],
+   "body": [
+    "strength counts the relations in each pair, from 0 to 3.",
+    "Pairs in the same office have .48 more relations on average, same practice .39, same status .18."
+   ],
+   "notes": "Left: Chapter 20, mode() example (printed table). A positive coefficient on receiver_partner (.647) says that, given friendship and seniority distance, a partner has exp(.647) = 1.9 times the odds of an associate of being asked, whoever asks. A negative coefficient on absdist_seniority (-.017) says that each step of rank multiplies the odds by exp(-.017) = .98, small per step, but over a gap of 50 ranks the multiplier is exp(-.85) = .43. The seniority gap is the gap in the rank coded in the data, from 1 to 71, not in years; in this model it also stands in for office and practice, which are left out. The friendship coefficient is 2.47 here against 2.20 before: a coefficient controls only for what is in the model. Right: type(regress) models tie strength. The lawyers have no valued relation of their own, but the number of relations in each pair (advice plus co-work plus friendship, 0 to 3, Chapter 13) is one. The 1,574 arcs in the header are the ordered pairs with at least one of the three relations, while the regression uses all 4,970 pairs. Pairs in the same office have on average .48 more of the three relations, in the same practice .39 more, with the same status .18 more. The coefficients are conditional linear associations with a count bounded between 0 and 3; this is a simple regression approach to valued ties, not a model of the count. Both sets of p-values are at the floor 1/501 = .002.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Fitted probabilities",
+   "code": [
+    ". nwqap lazega_adv lazega_fr office practice status, ///",
+    ">         permutations(500) predict(adv_fitted)",
+    ". nwtoedge adv_fitted lazega_adv",
+    ". gsort -adv_fitted _ego _alter",
+    ". tabulate lazega_adv if adv_fitted == adv_fitted[1]",
+    " ",
+    " lazega_adv |      Freq.     Percent        Cum.",
+    "------------+-----------------------------------",
+    "          0 |         54       33.54       33.54",
+    "          1 |        107       66.46      100.00",
+    "      Total |        161      100.00"
+   ],
+   "body": [
+    "The highest fitted probability, .767, is shared by 161 pairs.",
+    "107 of them, 66%, have an advice tie, so the model overstates this group by about ten points.",
+    "Low p-values do not show that the predictions are accurate."
+   ],
+   "notes": "Chapter 20, section on predicted tie probabilities (set seed 12345 before the nwqap call, with the predict option as printed). predict() stores the fitted dyad-level values as a new valued network; nwtoedge turns the networks into an edge list, one row per ordered pair, that can be sorted and tabulated (it replaces the data in memory, so it is used last). The five highest fitted probabilities are identical, .767, because the model has only binary predictors: any two dyads with the same friendship status, the same office, practice and status receive the same fitted probability. By hand: -3.228 + 2.198 + 1.062 + .752 + .407 = 1.191 and invlogit(1.191) = .767. In fact 161 dyads share this top prediction and 107 of them, 66 percent, are actual advice ties, below the predicted .767: the model overstates the probability for this group by about ten percentage points, because it is an additive logit and the data need not agree with it in each cell. The baseline: no friendship tie and a different office, practice and status gives log-odds -3.228, a probability of about .038. The gap shows miscalibration in the fitted data; it says nothing about performance on new data. Significance (all coefficients here were highly significant) and predictive power are different claims, and predict() lets a reader check the second directly instead of inferring it from the first. Course A: this is the central message of the week.\n\nOn the slide before, in more detail:\nAll four coefficients are at the floor, yet the model overstates the top group by about ten points. It is an additive logit: the same effects are added for every combination. This shows miscalibration in the fitted data; it says nothing about new data.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "An earlier wave as a predictor",
+   "code": [
+    ". nwwebuse glasgow, nwclear",
+    ". set seed 12345",
+    ". nwqap glasgow2 glasgow1 smoke1 sport1, permutations(200)",
+    " ",
+    "              glasgow2 |      Coef.    P-value",
+    "-----------------------+-------------------------",
+    "              glasgow1 |      3.653     .005",
+    "           same_smoke1 |       .514      .03",
+    "           same_sport1 |       .217     .378",
+    "                 _cons |     -4.125"
+   ],
+   "body": [
+    "Friendship at wave 1 is by far the strongest predictor of friendship at wave 2.",
+    "200 permutations give coarse p-values.",
+    "One wave of attributes cannot separate selection from influence."
+   ],
+   "notes": "Source: Chapter 20, Glasgow example (the printed table: 50 vertices, 116 arcs, 200 permutations). When a relation is observed at two points in time, the earlier network can serve as a predictor of the later one. The 50-node directed network becomes 2,450 dyad-level observations (50 x 49). Odds ratios: exp(3.653) = 38.6, exp(.514) = 1.67, exp(.217) = 1.24. Prior friendship is by far the strongest predictor, as one would expect of friendships that persist from one wave to the next. Shared smoking status is positively associated with wave-2 friendship after adjustment for observed wave-1 friendship and shared sport participation; sport is not statistically distinguishable from chance. One wave of attributes cannot separate selection from influence, and with 200 permutations the p-values are coarse (the floor is 1/201 = .005, the p-value of glasgow1). The p = .03 of same_smoke1 comes from plain QAP; wave-1 friendship is the dominant predictor and hardly correlated with shared smoking (a dyadic correlation of 0.03), but the semi-partialled test, the test of the net association, gives a p-value of about .06, as the chapter reports (set seed 12345, permutations(200) qapspp; the other two p-values, glasgow1 .005 and same_sport1 .368, come from a run of this deck and are not printed). So the smoking association is borderline once the test is semi-partialled. Say this to Course B especially; Ex. 3 of the lab fits two more Glasgow models. This slide can be skipped if time is short. Course B continues with change over time in Weeks 8 to 10.\n\nOn the slide before, in more detail:\nPrior friendship is by far the strongest predictor. Only 200 permutations: the p-values are coarse, and one wave of attributes cannot separate selection from influence.\nWith qapspp: smoking p = .06\nThe chapter reports about .06 for the semi-partialled test (same seed, 200 permutations): the coefficients are the same, but the p-value of same_smoke1 is .06, not .03.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Odds ratios for the Glasgow girls",
+   "rows": [
+    [
+     "Predictor",
+     "Odds ratio"
+    ],
+    [
+     "Wave-1 friendship",
+     "38.6"
+    ],
+    [
+     "Same smoking",
+     "1.67"
+    ],
+    [
+     "Same sport",
+     "1.24"
+    ]
+   ],
+   "colW": [
+    7.0,
+    4.9
+   ],
+   "size": 18,
+   "body": [
+    "With qapspp the p-value of same_smoke1 is about .06 instead of .03.",
+    "The coefficients are the same."
+   ],
+   "notes": "Source: Chapter 20, Glasgow example (the printed table: 50 vertices, 116 arcs, 200 permutations). When a relation is observed at two points in time, the earlier network can serve as a predictor of the later one. The 50-node directed network becomes 2,450 dyad-level observations (50 x 49). Odds ratios: exp(3.653) = 38.6, exp(.514) = 1.67, exp(.217) = 1.24. Prior friendship is by far the strongest predictor, as one would expect of friendships that persist from one wave to the next. Shared smoking status is positively associated with wave-2 friendship after adjustment for observed wave-1 friendship and shared sport participation; sport is not statistically distinguishable from chance. One wave of attributes cannot separate selection from influence, and with 200 permutations the p-values are coarse (the floor is 1/201 = .005, the p-value of glasgow1). The p = .03 of same_smoke1 comes from plain QAP; wave-1 friendship is the dominant predictor and hardly correlated with shared smoking (a dyadic correlation of 0.03), but the semi-partialled test, the test of the net association, gives a p-value of about .06, as the chapter reports (set seed 12345, permutations(200) qapspp; the other two p-values, glasgow1 .005 and same_sport1 .368, come from a run of this deck and are not printed). So the smoking association is borderline once the test is semi-partialled. Say this to Course B especially; Ex. 3 of the lab fits two more Glasgow models. This slide can be skipped if time is short. Course B continues with change over time in Weeks 8 to 10.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "What QAP does not model",
+   "body": [
+    "There is no term for ties that depend on other ties, such as a returned request or a closed triangle.",
+    "Reciprocity and closure may load onto predictors that correlate with them, friendship in particular.",
+    "Exponential random graph models put reciprocity, closure and degree into the model as terms (Chapter 21).",
+    "If the question is only whether friendship and the formal organization go with advice, QAP with double semi-partialling is enough."
+   ],
+   "notes": "Chapter 20, section on what QAP does not model. QAP regression takes the dependence between ties as a nuisance: the permutations keep the dependence among dyads that share a lawyer in the reference distribution, and the model itself has no place for it. A QAP model can include another network as a predictor, as lazega_fr was used here, or a network of prior ties, as glasgow1 was, but it cannot let the outcome network's own ties influence each other's probability. There is no term for 'this tie is more likely because two other ties in the same network exist': a lawyer who asks a colleague for advice because that colleague asked her the day before, or because the colleague has just helped a friend of hers. The advice network, whose ties are visibly reciprocated and clustered (Chapters 6 and 18), contains plenty of such dependence. QAP can only leave it in the error, where it may load onto whichever predictors correlate with it; friendship is the likeliest candidate, since friends also return each other's requests. Exponential random graph models put reciprocity, closure and degree into the model as terms to be estimated (Chapter 21). If the question is only whether friendship and the formal organization go with advice, QAP with double semi-partialling is enough, and the write-up should say that it takes no position on how ties depend on each other. Course B: this is the bridge to Week 5. Course A: Chapter 29 reports the ERGM results without the code.\n\nOn the slide before, in more detail:\nTies that depend on ties\nThere is no term for “this tie is more likely because two other ties in the same network exist”: a returned request, a triangle closed.\nLeft in the error\nReciprocity and closure may load onto predictors that correlate with them. Friendship is the likeliest candidate: friends also return each other's requests.\nThe next step\nExponential random graph models put reciprocity, closure and degree into the model as terms to estimate (Chapter 21).\nIf the question is only whether friendship and the formal organization go with advice, QAP with double semi-partialling is enough, and the write-up should say that it takes no position on how ties depend on one another.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "Summary of the lecture",
+   "body": [
+    "Permuting node labels keeps the observed structure and breaks the link between identity and position.",
+    "QAP keeps the logit estimates and judges them against permutations. Report the routine, mode() and the number of permutations.",
+    "predict() shows whether a model with low p-values is also accurate.",
+    "In the firm, a friendship tie goes with about 9.0 times the odds of an advice tie, net of office, practice and status."
+   ],
+   "notes": "The learnt boxes of Chapters 19 and 20. Block 1: permuting node labels preserves the observed structure and destroys the link between identity and position; the p-value concerns the data in hand; a p-value at its floor says only that no relabeling matched the observed value. Block 2: QAP keeps an ordinary regression's point estimates and replaces the inference with permutation-based p-values that take some forms of dyadic dependence into account; generating random networks (Chapter 18), relabeling an observed one (Chapter 19) and permuting within a regression each rest on their own assumptions about what may be exchanged; statistical significance and predictive accuracy are different claims, as predict() shows. The firm: net of office, practice and status, a friendship tie goes with about 9.0 times the odds of an advice tie, and the three shared attributes with about 2.9, 2.1 and 1.5 times (p = .002 each); advice overlaps with the formal organization without being reducible to it, so the friendship association of Chapter 19 is not the office in disguise, although a cross-section cannot say whether friends become advisors or advisors friends. Also mention the mistakes boxes: report which routine and how many permutations you used; 500 permutations cannot tell a p-value of .003 from one of .004. Then the break.\n\nOn the slide before, in more detail:\nRelabel, do not regenerate\nPermuting node labels preserves the observed structure and destroys the link between identity and position. The p-value concerns the data in hand.\nSame estimates\nQAP keeps the logit's point estimates and judges them against permutations. Report the routine, mode() and the number of permutations.\nSignificant is not accurate\nA model can have every coefficient at the floor and still miscalibrate a group of pairs. predict() shows it.\nThe firm: net of office, practice and status, a friendship tie goes with about 9.0 times the odds of an advice tie; the shared attributes with 2.9, 2.1 and 1.5. Advice overlaps with the formal organization without being reducible to it.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Break",
+   "sub": "10 minutes",
+   "notes": "Ten minutes. After the break the students work at the computer. Ask them to start Stata, to run nwwebuse lazega, nwclear once and to keep one do-file open for the whole lab, because the run-along slides build on each other.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Lab: permutation tests",
+   "sub": "Chapter 19, about 40 minutes",
+   "num": "3",
+   "notes": "Block 3 of 4 (lab, first half). Students type the commands from the slide into a do-file and compare their numbers with the checkpoints. Walk around and look for three things: a missing set seed (the permutation interval then differs a little, the p-values at the floor do not), a different data set in memory (nwclear removes the networks of an earlier session), and nwcorrelate called with a variable that does not exist (the network names are lazega_adv, lazega_fr and lazega_cow). About 12 minutes of run-along, 20 minutes for the exercises, 8 minutes of debrief. Course A assigns Ex. 2 and Ex. 4, Course B Ex. 5; if the class is fast, give all three.\n\n40 min · Run along: nwpermute, nwcorrelate, nwmixing; Ch. 19, Ex. 2, 4 and 5",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Run along: relabel, correlate, test",
+   "code": [
+    ". nwwebuse lazega, nwclear",
+    ". set seed 12345",
+    ". nwpermute lazega_fr, generate(fr_perm)",
+    ". nwcorrelate lazega_adv lazega_fr",
+    ". nwcorrelate lazega_adv fr_perm",
+    ". set seed 12345",
+    ". nwcorrelate lazega_adv lazega_fr, permutations(1000)",
+    ". nwmixing lazega_adv, attribute(office) permutations(1000)",
+    ". nwmixing lazega_adv, attribute(status) permutations(1000)"
+   ],
+   "body": [
+    "What will the correlation of advice with the relabeled friendship network be? Guess before you press return.",
+    "The next slide lists the numbers to compare."
+   ],
+   "notes": "Students type these nine commands into their do-file. All are printed in Chapter 19; the checkpoints on the right are the numbers of the chapter's listing (printed in Chapter 19). The seed is set before the permutation commands so that the interval -.03147169 to .03327747 repeats; the p-values of nwmixing are at the floor .002 and do not depend on the seed. nwmixing prints the cross-tabulation of the arcs before the E-I line (omitted in the book). Predict first: let the students say what they expect for the correlation with fr_perm before pressing return. Pitfall: generate() names must be new variables; if a student runs nwpermute twice, Stata stops because fr_perm already exists. Remedy: nwwebuse lazega, nwclear and start again. Timing: 12 minutes.\n\nOn the slide before, in more detail:\nPredict first. What will the correlation of advice with the relabeled friendship network be? Then press return.\nA mismatch in the interval usually means a missing set seed; a missing network means nwwebuse was not run.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Checkpoints",
+   "rows": [
+    [
+     "Checkpoint",
+     "Value"
+    ],
+    [
+     "advice with friendship",
+     ".41767433"
+    ],
+    [
+     "advice with fr_perm",
+     ".00295191"
+    ],
+    [
+     "p-value, 1,000 relabelings",
+     "0.0020"
+    ],
+    [
+     "permutation interval, lower",
+     "-.03147169"
+    ],
+    [
+     "permutation interval, upper",
+     ".03327747"
+    ],
+    [
+     "E-I index, office (p)",
+     "-.511 (.002)"
+    ],
+    [
+     "E-I index, status (p)",
+     "-.152 (.002)"
+    ]
+   ],
+   "colW": [
+    7.0,
+    4.9
+   ],
+   "size": 16,
+   "body": [
+    "A different interval usually means set seed is missing."
+   ],
+   "notes": "Students type these nine commands into their do-file. All are printed in Chapter 19; the checkpoints on the right are the numbers of the chapter's listing (printed in Chapter 19). The seed is set before the permutation commands so that the interval -.03147169 to .03327747 repeats; the p-values of nwmixing are at the floor .002 and do not depend on the seed. nwmixing prints the cross-tabulation of the arcs before the E-I line (omitted in the book). Predict first: let the students say what they expect for the correlation with fr_perm before pressing return. Pitfall: generate() names must be new variables; if a student runs nwpermute twice, Stata stops because fr_perm already exists. Remedy: nwwebuse lazega, nwclear and start again. Timing: 12 minutes.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "activity",
+   "title": "In class: like with like in Stata",
+   "question": "Delete one friendship and run the do-file again.",
+   "body": [
+    "Delete the row 5,9,Eva,Ines from like-with-like_edges.csv.",
+    "First predict whether the E-I index for course goes up or down, and whether its p-value changes much."
+   ],
+   "qr": "tools/slide_template/img/courseA_week11_permutation_qap/s33_1.png",
+   "url": "nwcommands.org/play/like-with-like/",
+   "notes": "In class activity, 5 to 10 minutes, with Stata. Students download the data files and the do-file like-with-like.do from the Stata step at nwcommands.org/play/like-with-like/ (the QR code leads there), put them in one folder and run the do-file. Run it yourself before class and keep the log: the numbers they should see are in that log, and the page shows the same output.\n\nFacilitation: ask for the written prediction first; then the edit of the data file; then the rerun. Stronger students can try the variation named in the do-file; others only read the output of the unchanged file.\n\nExpected observation (from the exercise page): Homophily and the E-I index, and why you need a baseline.\nThe prediction task is the one printed in the do-file: delete the friendship Eva-Ines (the row 5,9,Eva,Ines) from like-with-like_edges.csv. Does the E-I index for course go up or down? Does its p-value change much? Then run this file again. Add the option eiplot to nwmixing to see the shuffled values as a curve.\n\nOn the slide before, in more detail:\nIn pairs · 5 to 10 minutes · with Stata\nTask. Predict first and write it down. Delete the friendship Eva-Ines (the row 5,9,Eva,Ines) from like-with-like_edges.csv. Does the E-I index for course go up or down? Does its p-value change much? Then run this file again. Add the option eiplot to nwmixing to see the shuffled values as a curve.\nLook at. Homophily and the E-I index, and why you need a baseline.\nDiscuss with your neighbour. Was your prediction right? Which line of the output shows it?\nDo-file: like-with-like.do\non the exercise page, in the Stata step",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 19, no. 2",
+   "task": "With permutations(1000), what is the smallest two-sided p-value that nwcorrelate can report when the observed correlation is more extreme than every relabeling? Compare it with the p-value printed for the advice–friendship correlation of 0.418, and say what that printed value does and does not tell you about how unusual 0.418 is.",
+   "hint": "Count the observed arrangement as one more draw, 1,001 in all, and remember that nwcorrelate doubles the smaller tail.",
+   "notes": "Verified against the exercises block of Chapter 19 (counted in order: Ex. 1 to 3 basic, 4 and 5 applied, 6 open). Course A sets Ex. 2 and Ex. 4; Course B sets Ex. 5; fast students of either course do all three. Answers from a run in Stata: Ex. 2: smallest two-sided p = 2/1001 = .001998 (.002); the printed .0020 for the advice-friendship correlation is at that floor, which says only that none of the 1,000 relabelings reached .418, not how far in the tail it lies. Ex. 4: correlation .4842, interval -.0355 to .0339, p = .002, so p <= 2/1001 with 1,000 permutations; larger than advice and friendship (.418): lawyers ask the colleagues they work with for advice, and work is the more obvious channel than friendship (an expectation, not a test). Ex. 5: expected E-I under relabeling: (53*52 + 18*17)/(71*70) = .6161 of the pairs within a gender, E-I = 1 - 2*.6161 = -.232; observed E-I -.395, p = .004: advice leans toward homophily on gender, more than relabeling alone would give. The p-value is not at the floor (.004 with 1,000 relabelings), which is a useful teaching moment. Timing: 5 minutes for Ex. 2, 8 for Ex. 4, 8 for Ex. 5. Ex. 1 (density by hand), Ex. 3 (number of relabelings, 71! is about 10^102) and Ex. 6 (open) are left for homework.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 19, no. 4",
+   "task": "Test the correlation of the advice network with the co-work network lazega_cow: set seed 12345, then nwcorrelate lazega_adv lazega_cow, permutations(1000). Report the correlation, the 95% permutation interval and the p-value as an inequality. Larger or smaller than advice and friendship (0.418)? Which would you expect to overlap more with advice, and why?",
+   "hint": "When no relabeling reaches the observed value, write p ≤ 2/1001 and name the number of permutations. For the last question, think about what the lawyers ask one another for advice about.",
+   "notes": "Verified against the exercises block of Chapter 19 (counted in order: Ex. 1 to 3 basic, 4 and 5 applied, 6 open). Course A sets Ex. 2 and Ex. 4; Course B sets Ex. 5; fast students of either course do all three. Answers from a run in Stata: Ex. 2: smallest two-sided p = 2/1001 = .001998 (.002); the printed .0020 for the advice-friendship correlation is at that floor, which says only that none of the 1,000 relabelings reached .418, not how far in the tail it lies. Ex. 4: correlation .4842, interval -.0355 to .0339, p = .002, so p <= 2/1001 with 1,000 permutations; larger than advice and friendship (.418): lawyers ask the colleagues they work with for advice, and work is the more obvious channel than friendship (an expectation, not a test). Ex. 5: expected E-I under relabeling: (53*52 + 18*17)/(71*70) = .6161 of the pairs within a gender, E-I = 1 - 2*.6161 = -.232; observed E-I -.395, p = .004: advice leans toward homophily on gender, more than relabeling alone would give. The p-value is not at the floor (.004 with 1,000 relabelings), which is a useful teaching moment. Timing: 5 minutes for Ex. 2, 8 for Ex. 4, 8 for Ex. 5. Ex. 1 (density by hand), Ex. 3 (number of relabelings, 71! is about 10^102) and Ex. 6 (open) are left for homework.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 19, no. 5",
+   "task": "Is advice sorted by gender? Compute from the group sizes (53 men and 18 women; tabulate gender) the E-I index that relabeling alone would give. Then set seed 12345 and run nwmixing lazega_adv, attribute(gender) permutations(1000). Report the observed E-I index and its p-value: homophily, heterophily or neither?",
+   "hint": "The share of ordered pairs within a group is (53·52 + 18·17)/(71·70); the E-I index expected under relabeling is one minus twice that share. Compare with this value, not with zero.",
+   "notes": "Verified against the exercises block of Chapter 19 (counted in order: Ex. 1 to 3 basic, 4 and 5 applied, 6 open). Course A sets Ex. 2 and Ex. 4; Course B sets Ex. 5; fast students of either course do all three. Answers from a run in Stata: Ex. 2: smallest two-sided p = 2/1001 = .001998 (.002); the printed .0020 for the advice-friendship correlation is at that floor, which says only that none of the 1,000 relabelings reached .418, not how far in the tail it lies. Ex. 4: correlation .4842, interval -.0355 to .0339, p = .002, so p <= 2/1001 with 1,000 permutations; larger than advice and friendship (.418): lawyers ask the colleagues they work with for advice, and work is the more obvious channel than friendship (an expectation, not a test). Ex. 5: expected E-I under relabeling: (53*52 + 18*17)/(71*70) = .6161 of the pairs within a gender, E-I = 1 - 2*.6161 = -.232; observed E-I -.395, p = .004: advice leans toward homophily on gender, more than relabeling alone would give. The p-value is not at the floor (.004 with 1,000 relabelings), which is a useful teaching moment. Timing: 5 minutes for Ex. 2, 8 for Ex. 4, 8 for Ex. 5. Ex. 1 (density by hand), Ex. 3 (number of relabelings, 71! is about 10^102) and Ex. 6 (open) are left for homework.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Results of the Chapter 19 exercises",
+   "rows": [
+    [
+     "Exercise",
+     "Result",
+     "Reading"
+    ],
+    [
+     "No. 2",
+     "smallest p = 2/1001 = .001998; printed .0020",
+     "No relabeling reached .418"
+    ],
+    [
+     "No. 4",
+     "r = .484, interval −.035 to .034, p ≤ 2/1001",
+     "Larger than with friendship (.418)"
+    ],
+    [
+     "No. 5",
+     "expected E-I −.232; observed −.395, p = .004",
+     "Homophily by gender"
+    ]
+   ],
+   "colW": [
+    1.4,
+    5.8,
+    4.7
+   ],
+   "size": 16,
+   "body": [
+    "For gender the reference point of the E-I index is −.232, because 61.6% of ordered pairs lie within a gender."
+   ],
+   "notes": "Debrief for block 3, with the numbers of a run in Stata. Ex. 2: 2/1001 = .001998. The printed 0.0020 sits at this floor. Ex. 4: co-work with advice .484, interval -.035 to .034, p <= 2/1001, against .418 for friendship: co-work is the more obvious channel for advice, because lawyers ask the colleagues they work with about the cases they work on. Ex. 5: gender, 53 men and 18 women, relabeling alone gives 61.6 percent of the ordered pairs within a gender and an E-I index of -.232; the observed index is -.395 (p .004): more ties within a gender than relabeling gives. Teaching point: compare with what relabeling gives, not with zero: an E-I of -.395 might look like homophily against zero, and it is, but the reference point is -.232, so the excess is smaller than the raw number suggests. About 6 minutes. If a student gets a different p-value for Ex. 5 (for example .002 or .006), the seed was not set; the draws change the third digit, not the conclusion.\n\nOn the slide before, in more detail:\nCompare with what relabeling gives, not with zero. For gender the reference point of the E-I index is −.232 (61.6% of ordered pairs lie within a gender), so the excess is smaller than the raw −.395 suggests.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Lab: QAP regression",
+   "sub": "Chapter 20, about 45 minutes",
+   "num": "4",
+   "notes": "Block 4 of 4 (lab, second half). Students fit the advice model and its variants, then work hand calculations and fits. Plan: about 15 minutes of run-along (two slides), 10 minutes for the hand calculations (Ex. 1 and 2) and their debrief, 15 minutes for the fits and the discussion (Ex. 4, 3, 6) and 5 minutes for the debrief. Watch the time: nwqap with 500 permutations takes about 9 seconds with plot and 6.5 without, and a shared server is slower. If thirty students fit seven models, let everybody use permutations(100) (the p-values then print as .01 and .005 for Glasgow-like data); one or two students per row run the book's permutations(500) so that the class sees the printed numbers. Course A sets Ex. 1 and 4; Course B sets Ex. 2, 3 and 6.\n\n45 min · Run along: nwqap, qapspp, mode(), type(regress), predict(); Ch. 20, Ex. 1, 2, 3, 4 and 6",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Run along: the advice model",
+   "code": [
+    ". nwwebuse lazega, nwclear",
+    ". set seed 12345",
+    ". nwqap lazega_adv lazega_fr office practice status, ///",
+    ">         permutations(500) plot",
+    ". set seed 12345",
+    ". nwqap lazega_adv lazega_fr office practice status, ///",
+    ">         permutations(500) qapspp"
+   ],
+   "body": [
+    "Do the coefficients change when qapspp is added? Guess first.",
+    "With permutations(100) the p-values print as .01; the coefficients are the same."
+   ],
+   "notes": "Students type these commands. The checkpoints are the coefficients of the chapter's table (set seed 12345 before each call). The second call, with qapspp, gives the same coefficients and, as the chapter states, the header QAP, double semi-partialling. The plot option draws the permutation distributions in a graph window (the table of the chapter prints the note '(plot saved as qap; ...)'); students who have no graphics can drop plot. Predict first: do the coefficients change with qapspp? (No: the point estimates do not depend on the test.) Timing: 6 minutes, longer if the server is slow. Pitfall: forgetting nwclear after nwwebuse leaves earlier networks in memory; the model still runs, but nwqap output then has other networks around. Another: the line continuation /// must be at the end of the line with nothing after it.\n\nOn the slide before, in more detail:\nPredict first. Do the coefficients change when qapspp is added?\nWith permutations(100) the p-values print as .01 (1/101 = .0099); the coefficients are the same.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Checkpoints for the advice model",
+   "rows": [
+    [
+     "Checkpoint",
+     "Value"
+    ],
+    [
+     "lazega_fr",
+     "2.198"
+    ],
+    [
+     "same_office",
+     "1.062"
+    ],
+    [
+     "same_practice",
+     ".752"
+    ],
+    [
+     "same_status",
+     ".407"
+    ],
+    [
+     "_cons",
+     "-3.228"
+    ],
+    [
+     "every p-value (500 permutations)",
+     ".002"
+    ],
+    [
+     "header of the second run",
+     "QAP, double semi-partialling"
+    ]
+   ],
+   "colW": [
+    7.0,
+    4.9
+   ],
+   "size": 16,
+   "notes": "Students type these commands. The checkpoints are the coefficients of the chapter's table (set seed 12345 before each call). The second call, with qapspp, gives the same coefficients and, as the chapter states, the header QAP, double semi-partialling. The plot option draws the permutation distributions in a graph window (the table of the chapter prints the note '(plot saved as qap; ...)'); students who have no graphics can drop plot. Predict first: do the coefficients change with qapspp? (No: the point estimates do not depend on the test.) Timing: 6 minutes, longer if the server is slow. Pitfall: forgetting nwclear after nwwebuse leaves earlier networks in memory; the model still runs, but nwqap output then has other networks around. Another: the line continuation /// must be at the end of the line with nothing after it.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Run along: further models",
+   "code": [
+    ". set seed 12345",
+    ". nwqap lazega_adv lazega_fr partner seniority, ///",
+    ">         mode(receiver absdist) permutations(500)",
+    ". nwgen strength = lazega_adv + lazega_cow + lazega_fr",
+    ". nwqap strength office practice status, ///",
+    ">         type(regress) permutations(500)",
+    ". nwqap lazega_adv lazega_fr office practice status, ///",
+    ">         permutations(500) predict(adv_fitted)",
+    ". nwtoedge adv_fitted lazega_adv",
+    ". gsort -adv_fitted _ego _alter",
+    ". tabulate lazega_adv if adv_fitted == adv_fitted[1]"
+   ],
+   "body": [
+    "The last three lines turn the fitted values into an edge list and tabulate the top group.",
+    "How many different fitted probabilities can four binary predictors give?"
+   ],
+   "notes": "Second run-along: the models of the lecture, in the order of the chapter, with predict() last because nwtoedge replaces the data in memory by the edge list. One set seed at the top is enough here: all p-values are at the floor, so they do not depend on the seed (the book sets the seed before each call; the numbers on the slide are the book's). Checkpoints as printed in Chapter 20: receiver_partner .647, absdist_seniority -.017 (friendship 2.472); strength model same_office .477, same_practice .391, same_status .178; after nwtoedge and gsort the first fitted value is .7667885, shared by 161 dyads of which 54 have no advice tie and 107 have one. Ask: how many different fitted values can this model give at most? (2^4 = 16, since each of the four predictors is binary.) Timing: 9 minutes. Pitfall: nwgen strength must be run before nwtoedge, because afterwards the networks are gone from memory as networks.\n\nOn the slide before, in more detail:\nPredict first. How many different fitted probabilities can a model with four binary predictors give at most?",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Checkpoints for the further models",
+   "rows": [
+    [
+     "Checkpoint",
+     "Value"
+    ],
+    [
+     "receiver_partner",
+     ".647"
+    ],
+    [
+     "absdist_seniority",
+     "-.017"
+    ],
+    [
+     "strength: same_office",
+     ".477"
+    ],
+    [
+     "strength: same_practice",
+     ".391"
+    ],
+    [
+     "strength: same_status",
+     ".178"
+    ],
+    [
+     "highest fitted value",
+     ".7667885"
+    ],
+    [
+     "dyads with that value (advice 0 / 1)",
+     "161 (54 / 107)"
+    ]
+   ],
+   "colW": [
+    7.0,
+    4.9
+   ],
+   "size": 16,
+   "notes": "Second run-along: the models of the lecture, in the order of the chapter, with predict() last because nwtoedge replaces the data in memory by the edge list. One set seed at the top is enough here: all p-values are at the floor, so they do not depend on the seed (the book sets the seed before each call; the numbers on the slide are the book's). Checkpoints as printed in Chapter 20: receiver_partner .647, absdist_seniority -.017 (friendship 2.472); strength model same_office .477, same_practice .391, same_status .178; after nwtoedge and gsort the first fitted value is .7667885, shared by 161 dyads of which 54 have no advice tie and 107 have one. Ask: how many different fitted values can this model give at most? (2^4 = 16, since each of the four predictors is binary.) Timing: 9 minutes. Pitfall: nwgen strength must be run before nwtoedge, because afterwards the networks are gone from memory as networks.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 20, no. 1",
+   "task": "From the printed coefficients of the four-predictor advice model compute the fitted probability of an advice tie for two kinds of dyad: (a) a friendship tie, the same office and the same practice, but a different status; (b) the same dyad without the friendship tie. By how many percentage points does the friendship tie raise the probability for this kind of dyad, and why is that difference not the same for every kind of dyad, although the coefficient is?",
+   "hint": "Add to the constant the coefficients of the predictors that equal 1: for (a), −3.228 + 2.198 + 1.062 + .752. Then turn the log-odds x into a probability with 1/(1 + e^−x), in Stata display invlogit(x).",
+   "notes": "Two hand calculations, no new fits. Verified against the exercises block of Chapter 20 (counted in order: Ex. 1 and 2 basic, 3 to 5 applied, 6 open). Course A sets Ex. 1, Course B Ex. 2; both are five-minute exercises, so do both. Arithmetic from the printed coefficients (display in Stata): (a) -3.228 + 2.198 + 1.062 + .752 = .784, invlogit(.784) = .6865; (b) -3.228 + 1.062 + .752 = -1.414, invlogit(-1.414) = .1956; difference .4909, about 49 percentage points. For a dyad that shares no attribute the friendship tie raises the probability from .038 to .263, 22.5 points: the same coefficient of 2.198 on the log-odds scale gives different differences in probability, because the logistic curve is steepest in the middle. Ex. 2: exp(.5) = 1.6487; floor 1/(200 + 1) = .004975, which prints as .005, the p-value of glasgow1 in the Glasgow table (the observed coefficient beat every permutation). Hint to repeat: nwqap does not double the tail, unlike nwcorrelate (floor 2/(R+1)), so with 1,000 draws the floors are .001 and .002.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 20, no. 2",
+   "task": "A QAP logit gives a coefficient of 0.5 for a predictor. Compute the odds ratio. If the p-value is based on 200 permutations and the observed coefficient is farther from the mean of the permutation distribution than every permuted one, what is the smallest p-value that nwqap can report? Find it in the Glasgow table.",
+   "hint": "The odds ratio is e^0.5. For the p-value, use the floor of nwqap, 1/(R + 1) with R permutations; unlike nwcorrelate, nwqap does not double it.",
+   "notes": "Two hand calculations, no new fits. Verified against the exercises block of Chapter 20 (counted in order: Ex. 1 and 2 basic, 3 to 5 applied, 6 open). Course A sets Ex. 1, Course B Ex. 2; both are five-minute exercises, so do both. Arithmetic from the printed coefficients (display in Stata): (a) -3.228 + 2.198 + 1.062 + .752 = .784, invlogit(.784) = .6865; (b) -3.228 + 1.062 + .752 = -1.414, invlogit(-1.414) = .1956; difference .4909, about 49 percentage points. For a dyad that shares no attribute the friendship tie raises the probability from .038 to .263, 22.5 points: the same coefficient of 2.198 on the log-odds scale gives different differences in probability, because the logistic curve is steepest in the middle. Ex. 2: exp(.5) = 1.6487; floor 1/(200 + 1) = .004975, which prints as .005, the p-value of glasgow1 in the Glasgow table (the observed coefficient beat every permutation). Hint to repeat: nwqap does not double the tail, unlike nwcorrelate (floor 2/(R+1)), so with 1,000 draws the floors are .001 and .002.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Answers to Chapter 20, no. 1",
+   "rows": [
+    [
+     "Dyad",
+     "Log-odds",
+     "Probability"
+    ],
+    [
+     "(a) friends, same office, same practice, other status",
+     ".784",
+     ".687"
+    ],
+    [
+     "(b) the same without friendship",
+     "−1.414",
+     ".196"
+    ],
+    [
+     "no friendship, nothing shared",
+     "−3.228",
+     ".038"
+    ],
+    [
+     "friendship, nothing shared",
+     "−1.030",
+     ".263"
+    ]
+   ],
+   "colW": [
+    7.1,
+    2.4,
+    2.4
+   ],
+   "size": 18,
+   "body": [
+    "Friendship raises the probability by 49 points in (a) and by 22.5 points when nothing is shared."
+   ],
+   "notes": "Debrief for the hand calculations (arithmetic from the printed coefficients). Ex. 1: log-odds (a) .784, probability .687; (b) -1.414, probability .196; the friendship tie raises the probability by 49 percentage points for this kind of dyad. The coefficient is the same for every kind of dyad on the log-odds scale (an odds ratio of 9.0), but the effect on the probability depends on where the dyad starts: for a dyad that shares no attribute the same friendship tie moves the probability from .038 to .263, 22.5 points. This is the reason odds ratios 'say nothing about how the effects add up for a specific pair' in the interpretation box. Ex. 2: odds ratio exp(.5) = 1.65. The floor of nwqap with 200 permutations is 1/201 = .005 (nwqap counts both tails by distance from the mean and does not double), the value in the glasgow1 row of the Glasgow table. About 5 minutes. Ask a student to say in a sentence why 'the friendship tie raises the probability by 49 points' would be a wrong summary of the model.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "Answers to Chapter 20, no. 2",
+   "body": [
+    "The odds ratio is exp(.5), about 1.65.",
+    "The smallest p-value with 200 permutations is 1/201 = .005, the value of glasgow1 in the Glasgow table.",
+    "nwqap does not double the tail, unlike nwcorrelate."
+   ],
+   "notes": "Debrief for the hand calculations (arithmetic from the printed coefficients). Ex. 1: log-odds (a) .784, probability .687; (b) -1.414, probability .196; the friendship tie raises the probability by 49 percentage points for this kind of dyad. The coefficient is the same for every kind of dyad on the log-odds scale (an odds ratio of 9.0), but the effect on the probability depends on where the dyad starts: for a dyad that shares no attribute the same friendship tie moves the probability from .038 to .263, 22.5 points. This is the reason odds ratios 'say nothing about how the effects add up for a specific pair' in the interpretation box. Ex. 2: odds ratio exp(.5) = 1.65. The floor of nwqap with 200 permutations is 1/201 = .005 (nwqap counts both tails by distance from the mean and does not double), the value in the glasgow1 row of the Glasgow table. About 5 minutes. Ask a student to say in a sentence why 'the friendship tie raises the probability by 49 points' would be a wrong summary of the model.\n\nOn the slide before, in more detail:\n(a) minus (b): 49 points. Friendship alone: 22.5 points. The coefficient adds the same log-odds everywhere; the probability moves most where the dyad starts near the middle of the logistic curve.\nEx. 2: odds ratio\nexp(.5) ≈ 1.65. A coefficient of .5 multiplies the odds of a tie by about 1.65.\nEx. 2: the floor\n1/(200 + 1) = .005: the p-value of glasgow1. nwqap does not double the tail, unlike nwcorrelate.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 20, no. 4",
+   "task": "Fit the advice model without lazega_fr: set seed 12345, then nwqap lazega_adv office practice status, permutations(500). Report the three coefficients next to those of the four-predictor model, and say in which direction they moved and why that direction is expected. Why can the size of the change not be read as the share of the friendship–advice association that the attributes carry?",
+   "hint": "Ask how friends are spread over offices, practices and status groups, and what an attribute coefficient can pick up when friendship is no longer in the model. For the last question, reread the paragraph after the interpretation box on comparing odds ratios across models.",
+   "notes": "Verified against the exercises block of Chapter 20. Course A sets Ex. 4 (the advice model without friendship). Course B sets Ex. 3 (Glasgow with fewer predictors) and Ex. 6 (open, a paragraph). The Glasgow data need nwwebuse glasgow, nwclear first: the lazega networks are not in memory afterwards. With 500 permutations Ex. 4 takes 9 seconds, 1.3 seconds with permutations(100) (timings from a run in Stata). Answers from that run (set seed 12345 before each call; not printed in the book). Ex. 4: office 1.261 (was 1.062), practice .957 (.752), status .437 (.407), all p = .002, constant -3.086; every coefficient moved up, as expected, because friends tend to share offices, practices and status, so without friendship in the model an attribute coefficient picks up part of the friendship effect. The change cannot be read as a share because odds ratios from models with different predictors are not on a common scale (the crude 11.9 against the model's 9.0 is the chapter's example). Ex. 3: same_smoke1 .514 (p .03) with glasgow1 and sport1; .496 (p .035) with glasgow1 and smoke1; .544 (p .025) with smoke1 alone: little change, so holding wave-1 friendship fixed barely moves the smoking coefficient. A large change would have meant that shared smoking was mostly a marker of earlier friendships (girls who were friends already smoked alike), a small one that the smoking association is not carried by persistence of earlier ties; neither says anything about selection or influence. Ex. 6: the 70 rows in which a lawyer is the sender share that lawyer, so the logit treats 70 dependent rows as independent evidence and its standard errors are too small; show the permutation distributions of the plot option (dashed line outside the histogram) and the table of QAP p-values from refits on permuted networks. Timing: 8 minutes for Ex. 4, 7 for Ex. 3; Ex. 6 follows on the next slide (5 minutes as a discussion in pairs). Leave Ex. 5 for homework (see the closing slide).",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 20, no. 3",
+   "task": "Fit the Glasgow model twice more, each time after set seed 12345 and with permutations(200): once with sport1 dropped (nwqap glasgow2 glasgow1 smoke1) and once with smoke1 alone. Report the coefficient of same_smoke1 and its p-value in all three models. Does holding wave-1 friendship fixed change the smoking coefficient much? What would a large change have told you that a small one does not?",
+   "hint": "Setting the same seed before each call makes the differences come from the model, not from the draws. Compare the model with smoke1 alone with the one that also contains glasgow1.",
+   "notes": "Verified against the exercises block of Chapter 20. Course A sets Ex. 4 (the advice model without friendship). Course B sets Ex. 3 (Glasgow with fewer predictors) and Ex. 6 (open, a paragraph). The Glasgow data need nwwebuse glasgow, nwclear first: the lazega networks are not in memory afterwards. With 500 permutations Ex. 4 takes 9 seconds, 1.3 seconds with permutations(100) (timings from a run in Stata). Answers from that run (set seed 12345 before each call; not printed in the book). Ex. 4: office 1.261 (was 1.062), practice .957 (.752), status .437 (.407), all p = .002, constant -3.086; every coefficient moved up, as expected, because friends tend to share offices, practices and status, so without friendship in the model an attribute coefficient picks up part of the friendship effect. The change cannot be read as a share because odds ratios from models with different predictors are not on a common scale (the crude 11.9 against the model's 9.0 is the chapter's example). Ex. 3: same_smoke1 .514 (p .03) with glasgow1 and sport1; .496 (p .035) with glasgow1 and smoke1; .544 (p .025) with smoke1 alone: little change, so holding wave-1 friendship fixed barely moves the smoking coefficient. A large change would have meant that shared smoking was mostly a marker of earlier friendships (girls who were friends already smoked alike), a small one that the smoking association is not carried by persistence of earlier ties; neither says anything about selection or influence. Ex. 6: the 70 rows in which a lawyer is the sender share that lawyer, so the logit treats 70 dependent rows as independent evidence and its standard errors are too small; show the permutation distributions of the plot option (dashed line outside the histogram) and the table of QAP p-values from refits on permuted networks. Timing: 8 minutes for Ex. 4, 7 for Ex. 3; Ex. 6 follows on the next slide (5 minutes as a discussion in pairs). Leave Ex. 5 for homework (see the closing slide).",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 20, no. 6",
+   "task": "A colleague fits an ordinary logit to all 4,970 dyads of the advice network and reports its standard errors as they come. Write a short paragraph that explains what is wrong with those standard errors, and say which output of nwqap, and of its option plot, you would show a skeptical reader to make the point.",
+   "hint": "The section on the dyadic regression says why the rows are not independent observations; the section on plotting the permutation distributions shows the distributions that replace the standard errors.",
+   "notes": "Ch. 20 Ex. 6, the open exercise, as a discussion in pairs (Course B sets it as the written exercise). Verified against the exercises block of Chapter 20 (Ex. 6, open). A good answer: the 70 rows in which a lawyer is the sender share that lawyer, so the logit treats 70 dependent rows as independent evidence and its standard errors are too small; and the predictors are correlated networks, so a coefficient can borrow strength from a neighbor. For a skeptical reader show the table of QAP p-values, which come from refitting the model on permuted networks, and the permutation distributions of the plot option: the dashed line of each observed coefficient lies outside its histogram, and in a borderline case it would not. The figure is the book's (Chapter 20, permutation null distributions for the four-predictor advice model). Hint of the book: the dyadic regression section and the visualizing section.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "pic",
+   "title": "What to show a skeptical reader",
+   "pic": "tools/slide_template/img/courseA_week11_permutation_qap/s42_1.png",
+   "ratio": 1.6666666666666667,
+   "body": [
+    "The plot option of nwqap draws the permutation distributions.",
+    "They take the place of the standard errors of an ordinary logit."
+   ],
+   "code": null,
+   "alt": "Permutation distributions drawn by nwqap",
+   "wide": true,
+   "notes": "Ch. 20 Ex. 6, the open exercise, as a discussion in pairs (Course B sets it as the written exercise). Verified against the exercises block of Chapter 20 (Ex. 6, open). A good answer: the 70 rows in which a lawyer is the sender share that lawyer, so the logit treats 70 dependent rows as independent evidence and its standard errors are too small; and the predictors are correlated networks, so a coefficient can borrow strength from a neighbor. For a skeptical reader show the table of QAP p-values, which come from refitting the model on permuted networks, and the permutation distributions of the plot option: the dashed line of each observed coefficient lies outside its histogram, and in a borderline case it would not. The figure is the book's (Chapter 20, permutation null distributions for the four-predictor advice model). Hint of the book: the dyadic regression section and the visualizing section.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Answers to Chapter 20, no. 4",
+   "rows": [
+    [
+     "Coefficient",
+     "with lazega_fr",
+     "without"
+    ],
+    [
+     "same_office",
+     "1.062",
+     "1.261"
+    ],
+    [
+     "same_practice",
+     ".752",
+     ".957"
+    ],
+    [
+     "same_status",
+     ".407",
+     ".437"
+    ]
+   ],
+   "colW": [
+    5.1,
+    3.4,
+    3.4
+   ],
+   "size": 18,
+   "body": [
+    "All p-values are .002. Friends share offices, practices and status, so without friendship these coefficients rise.",
+    "The change is not a share of the association."
+   ],
+   "notes": "Debrief for Ex. 4, 3 and 6 (the numbers come from a run with set seed 12345 before each call and are not printed in the book). Ex. 4: the three attribute coefficients all rise when friendship is left out (office 1.062 to 1.261, practice .752 to .957, status .407 to .437), because friends tend to share offices, practices and status groups, so the attribute coefficients absorb part of the friendship effect; the same lesson as the friendship coefficient of 2.47 against 2.20 on the mode() slide. Ex. 3: the smoking coefficient barely moves (.544, .496, .514), and its p-value stays between .025 and .035, so wave-1 friendship does not absorb the smoking association; remember that the semi-partialled test of the full model gives about .06 (Chapter 20) when talking about borderline results. Ex. 6: a good answer says that the 70 rows of a sender share that lawyer, so the standard errors are too small, and shows the permutation distributions of the plot option and the QAP p-values from refits on permuted networks. The point of the three exercises together: a coefficient depends on what else is in the model, and the p-value depends on how the reference distribution was built. About 6 minutes.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Answers to Chapter 20, no. 3 and 6",
+   "rows": [
+    [
+     "No. 3: predictors with same_smoke1",
+     "Coefficient",
+     "p"
+    ],
+    [
+     "glasgow1, smoke1, sport1",
+     ".514",
+     ".03"
+    ],
+    [
+     "glasgow1, smoke1",
+     ".496",
+     ".035"
+    ],
+    [
+     "smoke1 alone",
+     ".544",
+     ".025"
+    ]
+   ],
+   "colW": [
+    7.1,
+    2.4,
+    2.4
+   ],
+   "size": 18,
+   "body": [
+    "Holding wave-1 friendship fixed changes the smoking coefficient little.",
+    "No. 6: rows of one sender are not independent, so the ordinary standard errors are too small."
+   ],
+   "notes": "Debrief for Ex. 4, 3 and 6 (the numbers come from a run with set seed 12345 before each call and are not printed in the book). Ex. 4: the three attribute coefficients all rise when friendship is left out (office 1.062 to 1.261, practice .752 to .957, status .407 to .437), because friends tend to share offices, practices and status groups, so the attribute coefficients absorb part of the friendship effect; the same lesson as the friendship coefficient of 2.47 against 2.20 on the mode() slide. Ex. 3: the smoking coefficient barely moves (.544, .496, .514), and its p-value stays between .025 and .035, so wave-1 friendship does not absorb the smoking association; remember that the semi-partialled test of the full model gives about .06 (Chapter 20) when talking about borderline results. Ex. 6: a good answer says that the 70 rows of a sender share that lawyer, so the standard errors are too small, and shows the permutation distributions of the plot option and the QAP p-values from refits on permuted networks. The point of the three exercises together: a coefficient depends on what else is in the model, and the p-value depends on how the reference distribution was built. About 6 minutes.\n\nOn the slide before, in more detail:\nAll p = .002; every coefficient moves up. Friends share offices, practices and status, so without friendship the attributes pick up part of its effect. The change is not a share: odds ratios across models are not on a common scale.\nHolding wave-1 friendship fixed changes little. A large change would have meant that shared smoking mostly marked earlier friendships; a small one, that it does not. Neither separates selection from influence.\nEx. 6  The 70 rows in which a lawyer is the sender share that lawyer, so an ordinary logit counts dependent rows as independent evidence and its standard errors are too small. Show the QAP p-values (refits on permuted networks) and the permutation histograms of the plot option.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "To read after the session",
+   "body": [
+    "Course A: read Chapters 29 and 30 for Week 12.",
+    "Course B: read Chapter 21, from the start through the reciprocity step and the MCMC check, for Week 5.",
+    "Left over: Chapter 19, no. 1, 3 and 6, and Chapter 20, no. 5.",
+    "Do-files and teaching material are at nwcommands.org/book. You are free to use, adapt and share these slides."
+   ],
+   "notes": "Course A: Week 12 is the complete analysis (Chapter 29, theory, data, description and QAP) and reporting it (Chapter 30); the QAP model of this week is the one Chapter 29 uses, so Ch. 20 Ex. 4 is good preparation. Course B: Week 5 begins the exponential random graph models (Chapter 21): dependence between ties and change statistics, with nwergm lazega_adv, edges seed(12345) as the first model; reread the last section of Chapter 20, what QAP does not model. Left over from Chapter 19 (exercises counted in order): Ex. 1 (the density of fr_perm by hand and why every relabeling gives the same density and reciprocity), Ex. 3 (a five-node directed network has 5! = 120 relabelings; 71! is about 10^102 (lnfactorial(71)/ln(10) = 101.93), which is why nwcorrelate draws a sample), Ex. 6 (open: a rival explanation for the correlation of .42 that runs through the lawyers' attributes). Left over from Chapter 20: Ex. 5 (what else could produce the office coefficient, such as opportunity: colleagues in one office meet on an ordinary working day whether or not they are alike). The do-files of the book contain every printed command of both chapters. A suggested homework for the whole class: Ch. 19 Ex. 6 and Ch. 20 Ex. 5.",
+   "pkg": "nwcommands"
+  }
+ ]
+}

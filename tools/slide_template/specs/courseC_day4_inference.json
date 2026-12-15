@@ -1,0 +1,1796 @@
+{
+ "title": "Inference for one network",
+ "slides": [
+  {
+   "type": "title",
+   "title": "Inference for one network",
+   "sub": "Course C, Day 4: chance levels, permutation tests and QAP",
+   "notes": "Day 4 turns description into inference for one observed network. Days 2 and 3 produced statistics: a transitivity of .329, a reciprocity of .274, centrality scores, communities. Today the question is whether such numbers are more than chance, and what a regression of one network on others can and cannot say. Four chapters carry the day: Chapter 15 (the sections on density and random graphs), Chapter 18 (conditional uniform graph tests), Chapter 19 (permutation inference and comparing networks) and Chapter 20 (QAP regression). Participants know Stata, so no time goes to regress or tabulate; the new element is where the reference distribution comes from. Every command runs as printed; the numbers are those printed in the book (nwcommands 3.43.1; rerun with 3.53.1). Run time: about six hours of teaching, three short breaks and a lunch break.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Today",
+   "rows": [
+    [
+     "Start",
+     "Block",
+     "Minutes"
+    ],
+    [
+     "9:00",
+     "Chance levels: density and random graphs",
+     "75"
+    ],
+    [
+     "10:15",
+     "Break",
+     "15"
+    ],
+    [
+     "10:30",
+     "The conditional uniform graph test",
+     "85"
+    ],
+    [
+     "11:55",
+     "Lunch",
+     "60"
+    ],
+    [
+     "12:55",
+     "Permutation inference and comparing networks",
+     "70"
+    ],
+    [
+     "14:05",
+     "Break",
+     "15"
+    ],
+    [
+     "14:20",
+     "QAP regression",
+     "90"
+    ],
+    [
+     "15:50",
+     "Choosing a test, and reporting it",
+     "30"
+    ]
+   ],
+   "colW": [
+    1.6,
+    8.3,
+    2.0
+   ],
+   "notes": "The day has one thread. Block 1 shows that size and density alone fix the chance level of many statistics (Chapter 15). Block 2 turns that baseline into a test (Chapter 18). Blocks 3 and 4 answer a different question: does one network line up with another, or with attributes, more than relabeling the nodes would produce (Chapters 19 and 20). Block 5 sets the three tests side by side and says what to put in a paper. Every block has a hands-on slide with exercises from the book, and blocks 2 to 4 have a second slide with further practice built from the demonstration commands. Times are a guide: the first break (10:15) and the lunch break are the natural places to catch up. The first block includes ten minutes of setup. The lunch break of 60 minutes can be shortened if the room has no lunch plan.\n\nFurther points for the talk:\n1 Chance levels: density and random graphs\n75 min\n15 min\n2 The conditional uniform graph test\n85 min\n3 Permutation inference and comparing networks\n70 min\n15 min\n4 QAP regression\n90 min\n5 Choosing a test, and reporting it\n30 min",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "activity",
+   "title": "In class: compared with what?",
+   "question": "Is this a lot of triangles? Compared with what?",
+   "body": [
+    "In pairs, 5 to 10 minutes, without Stata.",
+    "Write down your guess before you try the exercise."
+   ],
+   "qr": "tools/slide_template/img/courseC_day4_inference/s3_1.png",
+   "url": "nwcommands.org/play/compared-with-what/",
+   "notes": "In class activity, about 8 minutes: 5 minutes in pairs on the exercise page, 3 minutes for the discussion. Students open nwcommands.org/play/compared-with-what/ on a laptop or a phone (the QR code on the slide leads there). No Stata is needed for this step.\n\nHow to run it: ask for the guesses before anyone starts (show of hands or a poll), let the pairs play, then ask who was surprised and why. Do not explain the idea first; the exercise names it after the reveal.\n\nQuestion of the exercise: Is this a lot of triangles? Compared with what?\nWhat students find out (from the exercise page): Conditional uniform graph tests: compare with random networks of the same size and density.\n\nIf time is short, run it as a demonstration on the projector and take the guesses from the room. The last step of the page shows the same network in Stata, with the do-file compared-with-what.do; use it as homework, or as a follow-up when Stata is open.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Before we start",
+   "code": [
+    ". nwwebuse lazega, nwclear",
+    ". nwsummarize lazega_adv, detail",
+    "   Nodes: 71",
+    "   Arcs: 892",
+    "   Density:  .179",
+    "   Mean outdegree:  12.56",
+    "   Reciprocity:  .274",
+    "   Transitivity:  .329"
+   ],
+   "body": [
+    "The data are 71 lawyers with three networks: advice, co-work and friendship.",
+    "Today asks whether a reciprocity of .274 and a transitivity of .329 are a lot for a network of this size and density."
+   ],
+   "notes": "Ask participants to run these two lines before block 1; this is the ten-minute setup. nwwebuse reads the lazega data set (71 lawyers of a New England law firm, three networks among them) and nwclear removes networks left from earlier work. The printed values match Chapter 15: 892 arcs, density .179, reciprocity .274, transitivity .329. These two statistics, the transitivity of the advice network and its reciprocity, are the running example of Blocks 1 and 2. If a participant sees a different number, they have not cleared earlier networks or the data set did not load; nwwebuse needs the internet or the local copy that the install provides.\n\nFurther points for the talk:\nOutput trimmed to the lines used today. Chapter 15, listing in the section on random graphs.\n71 lawyers, three relations. lazega_adv (advice), lazega_cow (co-work) and lazega_fr (friendship), with office, practice, status and gender as variables.\nTwo numbers to explain. Reciprocity .274 and transitivity .329. Is that a lot, for a network of this size and density?\nSeeds. Every simulation today is preceded by set seed or has a seed() option, so your numbers match the slides.\nCheck the installation: nwsummarize should print 71 nodes, 892 arcs, density .179. If it does, every command of the day will run.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Four ways to compare with chance",
+   "rows": [
+    [
+     "Tool",
+     "What is randomized",
+     "Question it answers",
+     "Command"
+    ],
+    [
+     "Random baseline (Ch. 15)",
+     "A new random network of the same size and density",
+     "What would chance give?",
+     "nwrandom"
+    ],
+    [
+     "CUG test (Ch. 18)",
+     "Random networks that share density, dyad census or degrees",
+     "Is a statistic of one network unusual?",
+     "nwcug"
+    ],
+    [
+     "Permutation (Ch. 19)",
+     "The labels of the nodes of the observed network",
+     "Do two networks, or a network and an attribute, line up?",
+     "nwcorrelate, nwmixing"
+    ],
+    [
+     "QAP regression (Ch. 20)",
+     "The labels of the outcome network, then the model is refitted",
+     "Which predictors go with ties, taken together?",
+     "nwqap"
+    ]
+   ],
+   "colW": [
+    2.7,
+    3.9,
+    3.7,
+    1.6
+   ],
+   "size": 14,
+   "body": [
+    "Each rests on its own assumption about what may be exchanged."
+   ],
+   "notes": "This is the map for the day; return to it in Block 5. The tools differ in what they randomize. A random baseline and a CUG test generate new networks that share some features with the observed one. A permutation keeps the observed network and relabels which node is which. QAP regression is the permutation idea applied inside a regression with several predictors. The common reason is the one from Chapter 18: dyads share nodes, so ordinary tests, which assume independent observations, do not apply as they stand.\n\nFurther points for the talk:\nEach rests on its own assumption about what may be exchanged. The day compares them, then asks which to use when.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Number of repetitions and run times",
+   "rows": [
+    [
+     "Test",
+     "Book",
+     "Run time here",
+     "Lab with many students",
+     "Smallest p"
+    ],
+    [
+     "nwcug, density",
+     "reps(1000)",
+     "14 s",
+     "reps(200)",
+     "2/(R+1): .002; .010"
+    ],
+    [
+     "nwcug, degrees",
+     "reps(1000)",
+     "6 s",
+     "reps(200)",
+     "2/(R+1): .002; .010"
+    ],
+    [
+     "nwcorrelate",
+     "permutations(1000)",
+     "under 1 s",
+     "keep 1000",
+     "2/(R+1): .002"
+    ],
+    [
+     "nwqap",
+     "permutations(500)",
+     "9 s",
+     "permutations(100)",
+     "1/(R+1): .002; .0099"
+    ]
+   ],
+   "colW": [
+    2.6,
+    2.3,
+    1.8,
+    2.5,
+    2.7
+   ],
+   "size": 17,
+   "body": [
+    "Fewer repetitions save time and give a coarser p-value. Run times are from one Mac laptop with Stata/BE 18."
+   ],
+   "notes": "Source: runs of 17 November 2026, seed 12345 as in the book. nwcug reps(1000) with condition(density): 14.3 s; with condition(degrees): 6.0 s; reps(100): 1.4 s. nwcorrelate with permutations(1000): 0.7 s. nwqap with permutations(500): 8.9 s with plot, 6.5 s with qapspp; with permutations(100): 1.3 s. These are single runs on a laptop; a shared server with thirty students will be several times slower, so in a lab use reps(200) for nwcug and permutations(100) for nwqap, and let two or three participants run the book's numbers. The floors follow from the plus-one correction: the observed network counts as one more draw. nwcug, nwcorrelate and nwmixing double the smaller tail, so the smallest two-sided p is 2/(R+1): .002 with 1,000 draws, .0198 with 100, .0100 with 200. nwqap counts both tails by distance from the mean of the permutation distribution, so its floor is 1/(R+1): .002 with 500 permutations and .0099 with 100, which prints as .01.\n\nFurther points for the talk:\nA smaller number gives the same lesson in less time, with a coarser p-value. Say the number of repetitions in every result; the smallest p-value depends on it.\nRun times: one Mac laptop, Stata/BE 18, one run at a time, 17 November 2026. Appendix A of the book advises setting reps() or permutations() deliberately.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Chance levels and random graphs",
+   "sub": "75 minutes, Chapter 15",
+   "num": "1",
+   "notes": "Block 1 builds the baseline that Block 2 turns into a test. The question: what would a network of the firm's size and density show if nobody sought anything? The answer is not zero. Chapter 15 shows it by drawing random networks with nwrandom. About 10 minutes of setup were done in the opening slides; the block itself is about an hour: nine slides of demonstration with commands run live, then 20 minutes of exercises.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Transitivity and reciprocity of the advice network",
+   "rows": [
+    [
+     "Statistic",
+     "Advice network"
+    ],
+    [
+     "Transitivity",
+     ".329"
+    ],
+    [
+     "Reciprocity",
+     ".274"
+    ]
+   ],
+   "colW": [
+    6.0,
+    5.9
+   ],
+   "body": [
+    "Neither value is large or small by itself. It depends on what a network of 71 lawyers and 892 ties shows by chance."
+   ],
+   "notes": "Chapter 6 gave the firm's advice network a transitivity of .329 and a reciprocity of .274 (the share of mutual pairs among pairs with any tie). Chapter 1 gave two expectations: closure among partners and exchange among peers. Before reading either number as support, ask what chance gives. Ask the room for a guess: what transitivity would a random network with the firm's density have? Collect two or three answers on the board, then reveal it on the next slides. The most common guess is close to zero; the answer is about the density, .18.\n\nFurther points for the talk:\n.329 — transitivity of the advice network\n.274 — reciprocity of the advice network\nNot large or small by itself. It depends on what a network of 71 lawyers and 892 ties would show if no one closed a triangle or returned a request on purpose.\nA generator is a theory, run. State a mechanism, run it, and see what that mechanism alone produces.\nThe question for the first hour: how much of the clustering and of the returned requests would appear from chance alone?",
+   "pkg": "nwcommands",
+   "size": 18
+  },
+  {
+   "type": "text",
+   "title": "Size and density affect many statistics",
+   "body": [
+    "With more ties, more pairs can reach each other and paths are shorter.",
+    "More two-paths also close into triangles, and more requests are returned.",
+    "This happens without any tendency toward closure or reciprocity."
+   ],
+   "notes": "Chapter 15, section on what density does by itself. The point is that descriptive indices depend mechanically on size and density (Anderson, Butts and Carley 1999), so a transitivity of .33 or an average path of two steps is large or small only against what a network of the same size and density would show anyway. Keep this slide short; the next slides show it with numbers.\n\nFurther points for the talk:\nMore ties, more reachability. With nothing else changed, more pairs can reach each other.\nMore ties, shorter paths. Paths shorten by sheer opportunity.\nMore ties, more closed triangles. More two-paths happen to close.\nMore ties, more returned ties. More requests happen to be answered.\nNone of this needs a tendency toward closure or reciprocity; it is arithmetic. Size and density set the chance level.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "A random graph as a baseline",
+   "code": [
+    ". nwwebuse lazega, nwclear",
+    ". set seed 12345",
+    ". nwrandom 71, density(.179) name(rand71)",
+    ". nwsummarize rand71, detail",
+    "   Arcs: 889",
+    "   Density:  .179",
+    "   Reciprocity:  .1",
+    "   Transitivity:  .174"
+   ],
+   "body": [
+    "density() fixes the number of ties and places them at random.",
+    "prob() draws every tie independently with probability p."
+   ],
+   "notes": "Run it live. The random graph of Erdos and Renyi: every possible tie has the same probability, independent of all others. nwrandom with density() places a fixed number of ties at random among the 4,970 possible directed ties: here 889 arcs against the observed 892. The difference between density() and prob() is small for a network of this size, but it matters when the random graph serves as a null model (Block 2): conditioning on the observed number of ties, as nwcug does, corresponds to density(). The draw has a transitivity of .174, almost exactly the density, and a reciprocity of .100. Source: the first of the five draws of the Chapter 15 listing, set seed 12345; the arc count follows from density(.179) and is not printed there.\n\nFurther points for the talk:\nOutput trimmed. Chapter 15, section on random graphs.\ndensity(): fixed number of ties. The number of ties is fixed in advance and placed at random among the possible pairs.\nprob(): the Bernoulli graph. Every tie is present independently with probability p; the number of ties varies from draw to draw.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "The firm and one random graph of its size and density",
+   "rows": [
+    [
+     "",
+     "Advice network",
+     "Random draw"
+    ],
+    [
+     "Arcs",
+     "892",
+     "889"
+    ],
+    [
+     "Reciprocity",
+     ".274",
+     ".100"
+    ],
+    [
+     "Transitivity",
+     ".329",
+     ".174"
+    ],
+    [
+     "In-degree centralization",
+     ".195",
+     ".137"
+    ],
+    [
+     "Out-degree centralization",
+     ".354",
+     ".166"
+    ],
+    [
+     "Average shortest path",
+     "2.025",
+     "1.898"
+    ]
+   ],
+   "colW": [
+    5.3,
+    3.3,
+    3.3
+   ],
+   "body": [
+    "The firm is more clustered and more reciprocal than this draw. The short paths are what the density alone gives."
+   ],
+   "notes": "Source: the first listing of Chapter 15 (advice network and the first draw: reciprocity .274 and .100, transitivity .329 and .174, in-degree centralization .195 and .137, out-degree centralization .354 and .166) and Chapter 7 (average path 2.025 for the advice network; the random graph printed there, another draw, has 1.92). The 1.898 of this draw is not printed in the book. The draw has 889 arcs against 892 and the same density to three digits. Short paths are not informative at this density: every lawyer can reach every other in about two steps whatever the arrangement. The centralizations show that some lawyers send far more requests than a random graph would produce (.354 against .166). Do not read the comparison as a test; one draw cannot say how much a random graph varies. That is the point of the slides on draws and of the CUG test.\n\nFurther points for the talk:\nClustered and reciprocal. Transitivity almost twice, and reciprocity nearly three times, the chance level of the draw.\nShort paths prove little. At this density a random graph has paths of 1.9 steps; the firm has 2.0.\nOne draw is one network from a distribution. Block 2 turns the comparison into a test.",
+   "pkg": "nwcommands",
+   "size": 18
+  },
+  {
+   "type": "out",
+   "title": "Random graphs at six densities",
+   "code": [
+    ". frame create bydens density reciprocity transitivity",
+    ". set seed 12345",
+    ". foreach d in .02 .05 .1 .179 .3 .5 {",
+    ">     forvalues k = 1/20 {",
+    ">         quietly nwrandom 71, density(`d') name(tmp)",
+    ">         quietly nwsummarize tmp, detail",
+    ">         frame post bydens (`d') (r(reciprocity)) (r(transitivity))",
+    ">         nwdrop tmp",
+    ">     }",
+    "> }",
+    ". frame bydens: collapse (mean) reciprocity transitivity, by(density)"
+   ],
+   "body": [
+    "The loop draws 20 graphs of 71 nodes at each density and averages them.",
+    "The results are on the next slide."
+   ],
+   "notes": "This is the loop of Chapter 15, Section 15.3, as printed (the inner lines are numbered in the book's stlog). For each of six densities it draws 20 random graphs of 71 nodes, posts the reciprocity and transitivity of each draw to a frame (a second data set held in memory, with frame post) and averages the 20 rows with collapse; the seed is set once, before the loops. The table is the book's table. Let participants type the loop; it is a first example of a few lines combining commands they know. The chart shows what the table says: transitivity follows the diagonal (the chance level of transitivity is the density), reciprocity rises more slowly.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Reciprocity and transitivity by density",
+   "rows": [
+    [
+     "density",
+     "reciprocity",
+     "transitivity"
+    ],
+    [
+     ".020",
+     ".012",
+     ".020"
+    ],
+    [
+     ".050",
+     ".025",
+     ".051"
+    ],
+    [
+     ".100",
+     ".052",
+     ".102"
+    ],
+    [
+     ".179",
+     ".101",
+     ".179"
+    ],
+    [
+     ".300",
+     ".179",
+     ".300"
+    ],
+    [
+     ".500",
+     ".335",
+     ".499"
+    ]
+   ],
+   "colW": [
+    4.0,
+    4.0,
+    3.9
+   ],
+   "size": 17,
+   "body": [
+    "In a random graph transitivity is close to the density. The row at .179 is the firm's density."
+   ],
+   "notes": "Source: the table printed in Chapter 15, Section 15.3, same seed (mean of 20 draws per row). Read the row at .179 aloud: it is the firm's density, and its numbers are the baseline that the advice network will be compared with in Block 2. The reciprocity of a random graph with density p is close to p/(2-p): .179/(2-.179) = .098 (printed .101); .3/(1.7) = .176 (printed .179). Pitfall: reciprocity here is the share of mutual pairs among pairs with any tie, as nwsummarize and nwdyads report it.\n\nFurther points for the talk:\nTransitivity is the density. Two contacts of one person are tied with the probability of any tie.\nReciprocity is p/(2−p). The share of mutual pairs among connected pairs when each direction is drawn independently.\nShort paths come free. At the firm's density a random graph has paths of 1.9 steps (the next slide's first row).\nThe row at .179 is the firm’s density: a network with no tendency of any kind would show a transitivity of about .18, a reciprocity of about .10 and paths of about 1.9 steps.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Network size at the same number of contacts",
+   "rows": [
+    [
+     "nodes",
+     "density",
+     "transitivity",
+     "avgpath"
+    ],
+    [
+     "71",
+     ".179",
+     ".179",
+     "1.906"
+    ],
+    [
+     "142",
+     ".089",
+     ".088",
+     "2.208"
+    ],
+    [
+     "284",
+     ".044",
+     ".045",
+     "2.334"
+    ],
+    [
+     "710",
+     ".018",
+     ".018",
+     "2.852"
+    ]
+   ],
+   "colW": [
+    3.0,
+    3.0,
+    3.0,
+    2.9
+   ],
+   "body": [
+    "The loop keeps 12.56 contacts per node. A transitivity of .329 is about twice the chance level at 71 nodes and about 18 times at 710."
+   ],
+   "notes": "Source: Chapter 15, Section 15.3, second listing (same seed, 12.56 ties per node kept fixed while the network grows, mean of 20 draws per row). A ten times larger network has a tenth of the density, a tenth of the chance transitivity (.018 against .179) and paths about one step longer (2.85 against 1.91). A transitivity of .33 is about twice the chance level in a firm of 71 (.329/.179 = 1.8) and about eighteen times at 710 nodes (.329/.018). Consequence for the course: friendship has transitivity .19 and advice .33, but friendship is sparser (density .116 against .179), so relative to chance they are clustered by similar factors (about 1.6 and 1.8).\n\nFurther points for the talk:\nBody of the loop over `n' = 71, 142, 284, 710 (Chapter 15): 12.56 contacts per node throughout.\n2× — the chance level that .329 is in a firm of 71\n18× — the chance level that .329 would be at 710 nodes, with the same contacts per person\nPaths grow only slowly with size, roughly with its logarithm. A raw statistic cannot be compared across networks of different size or density.",
+   "pkg": "nwcommands",
+   "size": 18
+  },
+  {
+   "type": "pic",
+   "title": "Twenty random graphs with 16 nodes",
+   "pic": "tools/slide_template/img/courseC_day4_inference/draws.png",
+   "ratio": 1.378743961352657,
+   "body": [
+    "Transitivity ranges from 0 to .364, and nine draws have no closed triad.",
+    "Five draws of 71 nodes lie between .173 and .181."
+   ],
+   "code": [
+    ". set seed 1",
+    ". quietly nwrandom 16, density(.125) ///",
+    ">     undirected ntimes(20) name(small)"
+   ],
+   "alt": "Bar chart of the transitivity of twenty random graphs with 16 nodes",
+   "notes": "Source: Chapter 15, What can go wrong and Ex. 5 (set seed 1, 20 draws of 16 nodes at density .125; run of 2026-11-22, which plots here as small_1 to small_20). The five 71-node draws of the chapter's first listing (set seed 12345) have transitivities .174, .179, .173, .181 and .175: they range only from .173 to .181, far from the .329 of the advice network, but they are not the same number every time. A smaller network varies much more, and for such a network a single draw says little. This is the reason Block 2 uses 1,000 draws, not one.\n\nFurther points for the talk:\n71 nodes: .173 to .181. Five draws of the firm’s random graph hardly move.\n16 nodes: 0 to .364. Nine of twenty draws have no closed triad at all.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "What a random network holds fixed",
+   "rows": [
+    [
+     "Held fixed",
+     "What it fixes",
+     "Command"
+    ],
+    [
+     "Size and density",
+     "Nodes and number of ties",
+     "nwrandom; nwcug, condition(density)"
+    ],
+    [
+     "Also the dyad census",
+     "Counts of mutual, asymmetric and null dyads (directed only)",
+     "condition(census)"
+    ],
+    [
+     "Also every degree",
+     "Ties each lawyer sends and receives",
+     "condition(degrees)"
+    ]
+   ],
+   "colW": [
+    2.7,
+    5.4,
+    3.8
+   ],
+   "size": 17,
+   "body": [
+    "A comparison is only as informative as what the baseline holds fixed."
+   ],
+   "notes": "This closes Chapter 15 and opens Block 2. A baseline that preserves only size and density answers: is this unusual for a network this sparse? One that also fixes each lawyer's number of ties would have a different chance level again, because lawyers with many ties close more triangles and shorten more paths than the same ties spread evenly; the preferential-attachment network of Chapter 15 reaches a transitivity of .264 at a density of .163 with no closure rule. Chapter 18 shows the three conditions; do not preview numbers here.\n\nFurther points for the talk:\nSize and density. Fixes nodes and the number of ties. Chance level of transitivity: .179 for the firm. nwrandom, and nwcug with condition(density).\nPlus the dyad census. Also fixes the counts of mutual, asymmetric and null dyads. Directed networks only. condition(census).\nPlus every degree. Also fixes each lawyer’s number of requests sent and received. A few busy lawyers close more triangles by chance. condition(degrees).\nEach choice answers a narrower question. A comparison with the firm is only as informative as what the baseline holds fixed.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "In class: compared with what? (in Stata)",
+   "code": [
+    "* files: nwcommands.org/play/compared-with-what/",
+    ". do compared-with-what.do",
+    ". nwcug lunch, stat(nwtriads) rname(transitivity) reps(1000) seed(2026)"
+   ],
+   "body": [
+    "Predict first whether the transitivity of the lunch network is unusually low for its density. Then run the lines and read the column P <= obs."
+   ],
+   "notes": "In class activity, 5 to 10 minutes, with Stata. Students download the data files and the do-file compared-with-what.do from the Stata step at nwcommands.org/play/compared-with-what/ (the QR code leads there), put them in one folder and run the do-file. Run it yourself before class and keep the log: the numbers they should see are in that log, and the page shows the same output.\n\nFacilitation: ask for the written prediction first; then the edit of the data file; then the rerun. Stronger students can try the variation named in the do-file; others only read the output of the unchanged file.\n\nExpected observation (from the exercise page): Conditional uniform graph tests: compare with random networks of the same size and density.\nThe prediction task is the one printed in the do-file: is the transitivity of the lunch network unusually LOW for its density? Then run and read the column P <= obs. Add the option plot to see the histogram.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 15, no. 2",
+   "task": "Before generating it, predict the transitivity and the reciprocity of a directed random graph with 71 nodes and density 0.25, using the density sweep of Section 15.3. Then check your prediction with one draw: nwrandom 71, density(.25), followed by nwsummarize, detail.",
+   "hint": "In the sweep the transitivity of each random graph is close to its density. For reciprocity, nwsummarize reports the share of connected pairs whose tie is mutual, which at density p is about p/(2−p); check the formula against the printed rows for 0.179 and 0.3 before using it for 0.25.",
+   "notes": "Both exercises are from the exercises of Chapter 15. Answers from the run of 2026-11-22, set seed 12345 for Ex. 2: nwrandom 71, density(.25) gives 1,242 arcs, transitivity .242, reciprocity .145 (formula: .25/1.75 = .143; the transitivity is close to the density, not equal). Ex. 5, set seed 1 before each size, 20 draws: 16 nodes: 9 zeros, sd .110; 30 nodes: 0 zeros, sd .045; 60 nodes: 0 zeros, sd .015. Implication: a single draw of a small network says little, so a comparison needs many draws. Ex. 5 reuses the hint's listing; the file name differs per run. Timing: 10 minutes for Ex. 2 including discussion, 10 for Ex. 5.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 15, no. 5",
+   "task": "Draw 20 random graphs with 16 nodes and density 0.125, and count how many have a transitivity of zero. Repeat the 20 draws with 30 and with 60 nodes at the same density. For each size, report the number of draws with a transitivity of zero and the standard deviation of the transitivity across the 20 draws. What does the result imply for reading a single draw of a small network?",
+   "hint": "Use set seed 1 and nwrandom 16, density(.125) undirected ntimes(20) name(small), then nwsummarize small_*, detail save(small16). In the saved file, count if transitivity == 0 counts the zeros and summarize transitivity gives the standard deviation. For 30 and 60 nodes, change only the number of nodes and the name of the saved file. With 16 nodes, nine of the 20 draws have no closed triple at all.",
+   "notes": "Both exercises are from the exercises of Chapter 15. Answers from the run of 2026-11-22, set seed 12345 for Ex. 2: nwrandom 71, density(.25) gives 1,242 arcs, transitivity .242, reciprocity .145 (formula: .25/1.75 = .143; the transitivity is close to the density, not equal). Ex. 5, set seed 1 before each size, 20 draws: 16 nodes: 9 zeros, sd .110; 30 nodes: 0 zeros, sd .045; 60 nodes: 0 zeros, sd .015. Implication: a single draw of a small network says little, so a comparison needs many draws. Ex. 5 reuses the hint's listing; the file name differs per run. Timing: 10 minutes for Ex. 2 including discussion, 10 for Ex. 5.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "Summary of block 1",
+   "body": [
+    "At the firm's density a random network has a transitivity of about .18, a reciprocity of about .10 and paths of about 1.9 steps.",
+    "Both size and density change the chance level, and small networks vary a lot from draw to draw.",
+    "Next the comparison becomes a test with 1,000 random networks."
+   ],
+   "notes": "Three points for the break. A statistic is large or small only against what size and density would give. Random is a choice of what to hold fixed. A single draw is one network from a distribution. If participants ask about the other generators of Chapter 15 (ring, lattice, small-world, preferential attachment), say that they are the subject of the simulation chapters (Course B, week 1) and are not needed for inference today.\n\nFurther points for the talk:\nChance is not zero. At the firm’s density a random network has transitivity .18, reciprocity .10 and paths of 1.9 steps.\nSize and density matter. The same contacts per person give a tenth of the chance transitivity in a network ten times larger.\nOne draw says little. Small networks vary a lot between draws. A comparison rests on many.\nNext: make the comparison a test, with 1,000 random networks and a stated list of what they share with the firm.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "The conditional uniform graph test",
+   "sub": "85 minutes, Chapter 18",
+   "num": "2",
+   "notes": "Block 2 turns the baseline of Block 1 into a test. Ties are not independent, so the reference distribution comes from random networks that share some features with the observed one. The block moves from one test (density) to three (density, census, degrees) and ends with a test that is not significant. Plan: about 45 minutes of demonstration, 25 minutes for the exercises, 10 minutes of further practice, 5 minutes for the take-away.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "Dyads are not independent observations",
+   "body": [
+    "The 4,970 ordered pairs come from 71 lawyers. A tie from A to B and one from A to C both involve A.",
+    "Ordinary tests assume independent observations, so they cannot be applied as they stand.",
+    "A statistic also needs a baseline that holds size and density fixed."
+   ],
+   "notes": "Chapter 18, first sections. The unit of observation is the pair, but pairs overlap. A senior lawyer who is asked by everyone raises all the dyads that involve her at once. This is the reason for everything that follows today: the reference distribution must come from random or relabeled networks, not from a formula that assumes independent rows. Early descriptive work already counted triads to detect exactly this dependence (Holland and Leinhardt 1970). Do not linger: the slide only sets the need.\n\nFurther points for the talk:\n4,970 — ordered pairs among the 71 lawyers\n71 — lawyers who generate them\nA tie from A to B and one from A to C both involve A, with her own need for advice, office and standing. Pairs that share a lawyer tend to be more alike than independent draws would be. Ordinary tests assume independent observations, so they cannot be applied as they stand.\nAlso, a statistic needs a baseline. More ties close more triangles and return more requests by sheer opportunity. A value is high or low only relative to a baseline that holds size and density fixed.\nThe question is how ties depend. Whether they do is rarely in doubt. Part IV responds with tests (this day) and models (Day 5).",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "A test built from random networks",
+   "body": [
+    "First compute the statistic on the observed network.",
+    "Then draw 1,000 networks uniformly from all those that share what is held fixed, and compute the statistic on each.",
+    "The p-value says how far in the tail the observed value lies. This is the conditional uniform graph (CUG) test."
+   ],
+   "notes": "The logic is that of any significance test, applied to a whole network. The key point to say aloud: the null distribution is built, not looked up. Because the comparison networks are random draws, the p-value is a Monte Carlo p-value, and the number of draws matters (see the slide on the floor). The reference is the book's phrase: the values the same statistic takes in many random networks that share some features with the observed one.\n\nFurther points for the talk:\n1  Compute the statistic. On the observed network: the transitivity of lazega_adv is .329.\n2  Draw random networks. 1,000 networks drawn uniformly from all those that share what you hold fixed; compute the statistic on each.\n3  Locate the observed value. Near the middle: chance produces it easily. Far in a tail: it does not.\nConditional uniform graph (CUG) test. Uniform: every network that meets the conditions is equally likely to be drawn. Conditional: the conditions, such as size and density, are held fixed (Anderson, Wasserman and Crouch 1999).",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "A CUG test of the advice clustering",
+   "code": [
+    ". nwcug lazega_adv, stat(nwclustering) rname(cluster_global) reps(1000) ///",
+    ">         seed(12345) condition(density) plot",
+    "",
+    "Conditional uniform graph test                   Number of draws =      1,000",
+    "Network: lazega_adv                              Condition       =    density",
+    "---------------+-------------------------------------------------------------",
+    "               |  Observed Null mean   Null sd  P >= obs  P <= obs Two-sided",
+    "cluster_global |  .3293109  .1791272  .0040803    0.0010    1.0000    0.0020"
+   ],
+   "body": [
+    "None of the 1,000 random networks reaches the observed .329.",
+    "The null mean, .179, equals the density. The observed value is almost 37 null standard deviations above it."
+   ],
+   "notes": "Run it live; it takes about 14 seconds with reps(1000). The command is as printed in the book. stat() names the command that computes the statistic; rname() the result it leaves in r(): nwclustering returns the global clustering coefficient, the transitivity, as r(cluster_global). nwcug runs that command once on the observed network and once on every draw. Source: Chapter 18, the first nwcug listing (output identical to a run in Stata).\n\nFurther points for the talk:\nOutput trimmed to the header and the table row. Chapter 18, section on the conditional uniform graph test.\n.329 — observed transitivity\n.179 — null mean, equal to the density (sd .004)\nNone of the 1,000 random networks reaches .329. Almost 37 null standard deviations above the mean: (.3293 − .1791)/.0041 = 36.8.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Reading the nwcug table",
+   "rows": [
+    [
+     "Column",
+     "Advice transitivity",
+     "What it is"
+    ],
+    [
+     "Observed",
+     ".329",
+     "The statistic on the real network"
+    ],
+    [
+     "Null mean",
+     ".179",
+     "Average over the 1,000 random networks; equal to the density"
+    ],
+    [
+     "Null sd",
+     ".004",
+     "Spread of the draws; the observed value is almost 37 sd above the mean"
+    ],
+    [
+     "P >= obs",
+     "0.0010",
+     "Share of draws at least as large; the observed network is one more draw"
+    ],
+    [
+     "P <= obs",
+     "1.0000",
+     "Share of draws at most as large"
+    ],
+    [
+     "Two-sided",
+     "0.0020",
+     "Twice the smaller tail, capped at 1; the definition used throughout the book"
+    ]
+   ],
+   "colW": [
+    2.2,
+    2.6,
+    7.1
+   ],
+   "size": 15,
+   "body": [
+    "A claim that a statistic is larger than chance concerns the column P >= obs."
+   ],
+   "notes": "Source: Chapter 18 text under the first nwcug listing. The header names the network, the statistic, the number of draws and what was held fixed. A claim that a statistic is larger than chance concerns one tail of the null distribution (Exercise 1 of Chapter 18 asks for exactly this choice). The two-sided value is twice the smaller tail; other definitions are possible for asymmetric or discrete null distributions, and this is the one used throughout the book.\n\nFurther points for the talk:\nThe claim “larger than chance” concerns one tail: the P >= obs column. Choose the column before you run the test.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "pic",
+   "title": "Null distribution of the transitivity",
+   "pic": "tools/slide_template/img/courseC_day4_inference/s25_1.png",
+   "ratio": 1.6666666666666667,
+   "body": [
+    "The 1,000 draws lie between about .17 and .19.",
+    "The dashed line at .329 is far outside them."
+   ],
+   "code": null,
+   "alt": "Histogram of 1,000 null draws of transitivity with the observed value",
+   "notes": "The plot option draws the histogram. A p-value compresses a whole null distribution into one number, and the histogram shows what it compresses. In a marginal test the line would fall near the edge of the bulk rather than off it, the borderline case where a bare p-value close to a conventional threshold can mislead a reader about the shape of the null. Figure from the book (fig19_cug_lz in the book's figures, Chapter 18).\n\nFurther points for the talk:\nThe 1,000 density-conditioned null draws and the observed .329 (dashed). Chapter 18.\nA tight null. The draws cluster between about .17 and .19.\nA wide gap. The dashed line sits far off the histogram: the picture of an overwhelming result. A marginal result would fall at the edge of the bulk.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "The smallest p-value with 1,000 draws",
+   "body": [
+    "The observed network counts as one more draw, so the upper-tail p-value cannot be below 1/1001.",
+    "The two-sided value cannot be below 2/1001. Write p ≤ 2/1001 with 1,000 draws rather than p = 0."
+   ],
+   "notes": "Source: Chapter 18, text after the first listing. With 1,000 draws no p-value can be smaller than 1/1001 = .001 (upper tail), and the two-sided value, twice the smaller tail, cannot be smaller than .002. nwcorrelate and nwmixing use the same floor; nwqap, in Block 4, counts both tails by distance from the mean and has the floor 1/(R+1). Return to this slide when a result is at the floor in Blocks 3 and 4.\n\nFurther points for the talk:\n1/1001 — smallest upper-tail p with 1,000 draws\nThe observed network is a draw. The plus-one correction (Phipson and Smyth 2010): a Monte Carlo p-value is never reported as exactly zero.\nThe two-sided value doubles. The smaller tail times two: 2/1001 = .002, the floor for 1,000 draws.\nWrite “p ≤ 2/1001 with 1,000 draws”, not “p = 0”. A value at the floor means no draw reached the observed value; more draws would give a finer value.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "A CUG test of reciprocity",
+   "code": [
+    ". nwcug lazega_adv, stat(nwdyads) rname(reciprocity) reps(1000) ///",
+    ">         seed(12345) condition(density)",
+    "",
+    "-------------+-------------------------------------------------------------",
+    "             |  Observed Null mean   Null sd  P >= obs  P <= obs Two-sided",
+    " reciprocity |  .2742857  .0990426  .0101065    0.0010    1.0000    0.0020"
+   ],
+   "body": [
+    "The null mean is .099, and the observed .274 is more than ten null standard deviations above it.",
+    "Any result left in r() can be tested. ##net## marks where the network name goes when it is not the first argument."
+   ],
+   "notes": "Source: Chapter 18, second nwcug listing: observed .2742857, null mean .0990426, sd .0101065, two-sided .0020. The reciprocity here is the share of mutual pairs among pairs with any tie; nwdyads returns it as r(reciprocity). Lawyers who ask a colleague for advice are asked back by that colleague far more often than density implies. The ##net## placeholder is shown in the book as stat(nwcorrelate lazega_fr ##net##) rname(corr); the further-practice slide runs it.\n\nFurther points for the talk:\n.099 — null mean of the reciprocity, again the value that density alone gives\nPlaceholder and your own programs. If the network is not the first argument, ##net## marks where its name goes: stat(nwcorrelate lazega_fr ##net##) rname(corr). A program of your own that leaves a number in r() can be tested the same way.\nObserved .274: more than ten null standard deviations above the mean.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "What a significant result does not say",
+   "body": [
+    "Advice ties close more triangles and are returned more often than in random networks of the same size and density.",
+    "This does not show that lawyers close triangles on purpose. Office sorting, shared settings and a few busy lawyers can also raise transitivity."
+   ],
+   "notes": "Chapter 18: a CUG test with density fixed answers a narrow question, and it cannot say why the numbers are high. Triadic closure is one reason for high transitivity; homophily, shared settings and busy nodes are others. Separating them takes a baseline that keeps the degrees (three slides ahead) or a model that holds sorting and closure side by side (Day 5, ERGM). This is the slide to which the mistakes box of Chapter 18 refers: reading a significant CUG result as evidence for a mechanism.\n\nFurther points for the talk:\nReading: Advice ties close more triangles, and are returned more often, than a random network of the same size and density produces. Density alone does not account for the pattern.\nLimit of the reading: That lawyers close triangles on purpose. Office sorting, shared settings and a few very busy lawyers can all raise transitivity, and a density null leaves every one of them in play.\nImagine a firm sorted by office. If people ask for advice almost only inside their own office, transitivity is high with nobody closing a triangle on purpose: two colleagues of one office share most of their contacts. The next slides hold more fixed to separate some of these rivals.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Three conditioning choices",
+   "rows": [
+    [
+     "Option",
+     "Held fixed",
+     "The question it answers"
+    ],
+    [
+     "condition(density)",
+     "Number of nodes and of ties",
+     "Is this unusual for a network this sparse?"
+    ],
+    [
+     "condition(census)",
+     "Also the counts of mutual, asymmetric and null dyads (directed networks only)",
+     "What comes on top of the observed reciprocity?"
+    ],
+    [
+     "condition(degrees)",
+     "Also every node’s out- and in-degree; ties are swapped, trades() sets how many",
+     "Is this unusual given the busy lawyers?"
+    ]
+   ],
+   "colW": [
+    3.2,
+    4.9,
+    3.8
+   ],
+   "size": 15,
+   "body": [
+    "State the choice with every result."
+   ],
+   "notes": "Under condition(density) the number of nodes and the observed number of ties are fixed; this is the fixed-tie-count graph of Chapter 15, not a Bernoulli graph with the same expected density. Under condition(census) the counts of mutual, asymmetric and null dyads are fixed as well, and only their allocation among the pairs varies; the set of networks that can be drawn is more restrictive. Under condition(degrees) the draws are made by swapping the ends of ties (Maslov and Sneppen 2002), so successive draws form a chain; trades() sets the swaps between draws (default ten times the number of ties). In the book, a tenth of the default and ten times the default give null means and standard deviations within .001 of the printed ones. Pitfall: a test conditioned on density answers a different question than one conditioned on the census.\n\nFurther points for the talk:\nThe calls differ by one word, and the output differs only in the condition named in its header. State the choice in every result.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Conditioning on the dyad census",
+   "code": [
+    ". nwcug lazega_adv, stat(nwclustering) rname(cluster_global) reps(1000) ///",
+    ">         seed(12345) condition(census)",
+    "               |  Observed Null mean   Null sd  P >= obs  P <= obs Two-sided",
+    "cluster_global |  .3293109  .1793014  .0047774    0.0010    1.0000    0.0020",
+    "",
+    ". nwcug lazega_adv, stat(nwdyads) rname(reciprocity) reps(1000) ///",
+    ">         seed(12345) condition(census)",
+    "Note: the null standard deviation is 0 under condition(census); this statistic",
+    "is fixed by the dyad census, so the test is uninformative.",
+    "             |  Observed Null mean   Null sd  P >= obs  P <= obs Two-sided",
+    " reciprocity |  .2742857  .2742857         0    1.0000    1.0000    1.0000"
+   ],
+   "body": [
+    "For transitivity the answer does not change.",
+    "The census fixes the mutual pairs, so it cannot test reciprocity. Use it for statistics the census does not determine."
+   ],
+   "notes": "Source: Chapter 18, third nwcug listing. The reciprocity test is not wrong, but it carries no information: holding the mutual pairs fixed makes it impossible to ask whether there are more of them than chance would give, and the command prints a note to that effect. Census conditioning can only be used for statistics that the census does not determine, such as the transitivity. Rule of thumb in the book: density conditioning as the default, census conditioning when the question is what comes on top of the observed reciprocity. Exercise 2 of Chapter 18 explains why census is refused for undirected networks.\n\nFurther points for the talk:\nRule of thumb: density conditioning as the default; census conditioning when the question is what comes on top of the observed reciprocity.\nTransitivity. Null mean .179, sd .005: the answer does not change.\nReciprocity. The census counts the mutual pairs, so every draw has exactly .274: sd 0, two-sided p = 1.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Conditioning on the degrees",
+   "code": [
+    ". nwcug lazega_adv, stat(nwclustering) rname(cluster_global) reps(1000) ///",
+    ">         seed(12345) condition(degrees)",
+    "               |  Observed Null mean   Null sd  P >= obs  P <= obs Two-sided",
+    "cluster_global |  .3293109  .2719183  .0043436    0.0010    1.0000    0.0020",
+    "",
+    " reciprocity |  .2742857  .1363848  .0099951    0.0010    1.0000    0.0020",
+    "(same call with stat(nwdyads) rname(reciprocity))"
+   ],
+   "body": [
+    "With every lawyer's degrees fixed, the chance transitivity rises from .179 to .272.",
+    "That covers about three fifths of the distance to .329, and no draw reaches it."
+   ],
+   "notes": "Source: Chapter 18, fourth listing (condition(degrees), reps(1000), seed(12345)); the second row is the reciprocity test with the same condition: null mean .136, sd .010, two-sided .002. Run time about 6 seconds with reps(1000) here. Lawyers who send many requests and lawyers who receive many are tied to one another often enough to close many triangles by chance, the effect of unequal degrees that the preferential-attachment network of Chapter 15 showed. The degrees alone would bring much of the clustering, but not all of it, and little of the reciprocity (.099 under density, .136 under degrees, .274 observed). This rules out the rival of a few very busy lawyers for the clustering; it does not rule out office sorting.\n\nFurther points for the talk:\n.272 — chance transitivity once every lawyer’s degrees are fixed (.179 under density)\nThree fifths of the way: (.272 − .179)/(.329 − .179) = .62. Unequal degrees raise the chance level, but no draw reaches .329 or .274.\nEntangled. Closure can itself make some lawyers busier: the degrees say how much clustering they would bring, not how much they cause.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Six tests side by side",
+   "rows": [
+    [
+     "Network and statistic",
+     "Conditioning",
+     "Observed",
+     "Null mean",
+     "Null sd"
+    ],
+    [
+     "Advice, transitivity",
+     "density",
+     ".329",
+     ".179",
+     ".004"
+    ],
+    [
+     "Advice, transitivity",
+     "census",
+     ".329",
+     ".179",
+     ".005"
+    ],
+    [
+     "Advice, reciprocity",
+     "density",
+     ".274",
+     ".099",
+     ".010"
+    ],
+    [
+     "Advice, reciprocity",
+     "census",
+     ".274",
+     ".274",
+     "0"
+    ],
+    [
+     "Advice, transitivity",
+     "degrees",
+     ".329",
+     ".272",
+     ".004"
+    ],
+    [
+     "Advice, reciprocity",
+     "degrees",
+     ".274",
+     ".136",
+     ".010"
+    ]
+   ],
+   "colW": [
+    3.9,
+    2.6,
+    1.8,
+    1.8,
+    1.8
+   ],
+   "size": 17,
+   "body": [
+    "Only degree conditioning raises the baseline for transitivity. Census conditioning leaves nothing to test for reciprocity."
+   ],
+   "notes": "Source: Chapter 18, the table comparing null models for the advice network under three conditionings (all with reps(1000), seed(12345)). Use it to rehearse the reading: observed minus null mean over null sd. This is also the slide that supports Exercise 1: for density, (.2743 - .0990)/.0101 = 17.3; for degrees, (.2743 - .1364)/.0100 = 13.8.\n\nFurther points for the talk:\nOnly degrees raise the baseline. For transitivity: the census leaves it at .179.\nOnly census can void a test. Sd 0 for reciprocity: nothing to test.\nThe same two observed values, three different questions. Choose, then say which.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "A result that is not unusual",
+   "code": [
+    ". set seed 2024",
+    ". nwrandom 71, density(.179) name(draw)",
+    ". nwcug draw, stat(nwclustering) rname(cluster_global) reps(1000) ///",
+    ">         seed(12345) condition(density)",
+    "",
+    "               |  Observed Null mean   Null sd  P >= obs  P <= obs Two-sided",
+    "cluster_global |  .1737822  .1784492  .0040069    0.8831    0.1179    0.2358"
+   ],
+   "body": [
+    "A random graph tested against its own null lies about one standard deviation below the mean, with a two-sided p of .236.",
+    "A large p-value is consistent with chance. It does not prove it."
+   ],
+   "notes": "Source: Chapter 18, section on a result that is not unusual (set seed 2024, one draw at density .179, then the usual test). The observed transitivity, .174, lies about one standard deviation below the null mean and the two-sided p-value is .236. With a standard deviation of .004 even a small departure, such as .19, would lie about three standard deviations above the null mean; whether a difference that size matters substantively is a separate question that the p-value does not answer. This makes the procedure look less like a machine for rejecting.\n\nFurther points for the talk:\n.236 — two-sided p of a draw from the null itself\nA calibration. A random graph tested against its own null sits well inside the distribution: about one sd below the mean.\nLarge p is not proof. It is consistent with chance. A small network gives a wide null and little power.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 18, no. 3",
+   "task": "lazega_fr has density 0.116 and transitivity 0.186. Before running anything, say what null mean you expect under condition(density), and why. Then run the test with reps(1000) seed(12345) plot. Report the null mean, the null sd and how many sd 0.186 lies above the mean. Why could 0.186 alone not show closure?",
+   "hint": "Ask with what probability two neighbors of a node are tied in a random graph of this density. The command is the first nwcug call of the block with lazega_fr in place of lazega_adv.",
+   "notes": "Verified against the exercises block of Chapter 18 (Ex. 1 to 3 are the basic exercises, Ex. 4 and 5 applied, Ex. 6 open). Answers from a run in Stata: Ex. 3: expected null mean about the density, .116; printed .1150, sd .0053; (.1863 - .1150)/.0053 = 13.5 sd above the mean; no draw reaches .186, so the upper tail is at the floor (.001, two-sided .002); 0.186 alone says nothing because chance at this density gives .115. Ex. 5: Boston observed .3774; null mean .2381 under density, .3400 under degrees; both p at the floor; so the clustering inside Boston is above both baselines, and office sorting cannot be the whole explanation (the margin above the degrees baseline is smaller, .377 against .340). Ex. 1: density (.2743 - .0990)/.0101 = 17.3; degrees (.2743 - .1364)/.0100 = 13.8; the column P >= obs, .0010. Timing: 10 minutes for Ex. 3, 10 for Ex. 5, 5 for Ex. 1; with many students use reps(200), which gives p = .01 (two-sided) at the floor and about 3 seconds per run. Ex. 5 is the more demanding; if time is short, make it homework.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 18, no. 5",
+   "task": "Within one office, sorting by office has nothing to work with. Keep the Boston lawyers: nwsubset lazega_adv if office == \"Boston\", name(adv_boston). Test adv_boston with condition(density) and condition(degrees), reps(1000) seed(12345). Is the clustering above both baselines? What does that say about office sorting as the whole explanation?",
+   "hint": "The Boston network is denser than the whole firm (0.239): compare its transitivity with its own null means, not with 0.179.",
+   "notes": "Verified against the exercises block of Chapter 18 (Ex. 1 to 3 are the basic exercises, Ex. 4 and 5 applied, Ex. 6 open). Answers from a run in Stata: Ex. 3: expected null mean about the density, .116; printed .1150, sd .0053; (.1863 - .1150)/.0053 = 13.5 sd above the mean; no draw reaches .186, so the upper tail is at the floor (.001, two-sided .002); 0.186 alone says nothing because chance at this density gives .115. Ex. 5: Boston observed .3774; null mean .2381 under density, .3400 under degrees; both p at the floor; so the clustering inside Boston is above both baselines, and office sorting cannot be the whole explanation (the margin above the degrees baseline is smaller, .377 against .340). Ex. 1: density (.2743 - .0990)/.0101 = 17.3; degrees (.2743 - .1364)/.0100 = 13.8; the column P >= obs, .0010. Timing: 10 minutes for Ex. 3, 10 for Ex. 5, 5 for Ex. 1; with many students use reps(200), which gives p = .01 (two-sided) at the floor and about 3 seconds per run. Ex. 5 is the more demanding; if time is short, make it homework.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 18, no. 1",
+   "task": "For the reciprocity tests of lazega_adv, compute for density and for degree conditioning how many null sd the observed 0.274 lies above the null mean. Which of the three p-value columns answers the claim that advice is more reciprocal than chance, and what is its value?",
+   "hint": "Use the unrounded numbers: (observed − null mean)/null sd, for density (0.2743 − 0.0990)/0.0101. A claim that a statistic is larger than chance concerns one tail.",
+   "notes": "Verified against the exercises block of Chapter 18 (Ex. 1 to 3 are the basic exercises, Ex. 4 and 5 applied, Ex. 6 open). Answers from a run in Stata: Ex. 3: expected null mean about the density, .116; printed .1150, sd .0053; (.1863 - .1150)/.0053 = 13.5 sd above the mean; no draw reaches .186, so the upper tail is at the floor (.001, two-sided .002); 0.186 alone says nothing because chance at this density gives .115. Ex. 5: Boston observed .3774; null mean .2381 under density, .3400 under degrees; both p at the floor; so the clustering inside Boston is above both baselines, and office sorting cannot be the whole explanation (the margin above the degrees baseline is smaller, .377 against .340). Ex. 1: density (.2743 - .0990)/.0101 = 17.3; degrees (.2743 - .1364)/.0100 = 13.8; the column P >= obs, .0010. Timing: 10 minutes for Ex. 3, 10 for Ex. 5, 5 for Ex. 1; with many students use reps(200), which gives p = .01 (two-sided) at the floor and about 3 seconds per run. Ex. 5 is the more demanding; if time is short, make it homework.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Further practice for block 2, no. 1",
+   "task": "Is the friendship network more reciprocal than chance? Test lazega_fr with stat(nwdyads) rname(reciprocity), condition(density), reps(1000) seed(12345). Compare the observed reciprocity with the null mean.",
+   "hint": "nwdyads lazega_fr prints the observed reciprocity. Read the P >= obs column.",
+   "notes": "Further practice built from the demonstration commands; none is a book exercise. Answers from a run in Stata: Practice 1: observed .1477 (nwdyads lazega_fr: 74 mutual, 427 asymmetric, 1,984 null dyads), null mean .0611, sd .0101, upper tail at the floor (.001, two-sided .002): friendship is more reciprocal than chance. Practice 2: observed .3555 (global clustering of lazega_cow); null mean .2218 under density, .2857 under degrees, both at the floor; the degrees raise the baseline (.2857 - .2218)/(.3555 - .2218) = .48 of the way, about half. Practice 3: the statistic is the correlation of friendship with each random network of the advice density: observed .4177, null mean .0008, sd .0139, two-sided .0100 (floor with 200 draws), 2.5 seconds. It asks about random networks of the same density, not relabelings; Block 3 asks the relabeling question and finds the same direction (correlation .418, p = .002). This is a good bridge to Block 3: the CUG and permutation nulls are different nulls.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Further practice for block 2, no. 2",
+   "task": "What do the degrees do to the chance level of co-work? Test the transitivity of lazega_cow (observed .356) with condition(density) and with condition(degrees), reps(1000) seed(12345). By what share of the distance to the observed value do the degrees raise the null mean?",
+   "hint": "Same call as the advice test with lazega_cow. Share = (null mean under degrees − null mean under density) / (observed − null mean under density).",
+   "notes": "Further practice built from the demonstration commands; none is a book exercise. Answers from a run in Stata: Practice 1: observed .1477 (nwdyads lazega_fr: 74 mutual, 427 asymmetric, 1,984 null dyads), null mean .0611, sd .0101, upper tail at the floor (.001, two-sided .002): friendship is more reciprocal than chance. Practice 2: observed .3555 (global clustering of lazega_cow); null mean .2218 under density, .2857 under degrees, both at the floor; the degrees raise the baseline (.2857 - .2218)/(.3555 - .2218) = .48 of the way, about half. Practice 3: the statistic is the correlation of friendship with each random network of the advice density: observed .4177, null mean .0008, sd .0139, two-sided .0100 (floor with 200 draws), 2.5 seconds. It asks about random networks of the same density, not relabelings; Block 3 asks the relabeling question and finds the same direction (correlation .418, p = .002). This is a good bridge to Block 3: the CUG and permutation nulls are different nulls.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Further practice for block 2, no. 3",
+   "task": "Does advice line up with friendship more than a random network of the same density does? Run nwcug lazega_adv, stat(nwcorrelate lazega_fr ##net##) rname(corr) reps(200) seed(12345) condition(density). Compare with the permutation test of Block 3.",
+   "hint": "##net## marks where nwcug puts the name of each random network. With reps(200) the two-sided floor is 2/201 = .01.",
+   "notes": "Further practice built from the demonstration commands; none is a book exercise. Answers from a run in Stata: Practice 1: observed .1477 (nwdyads lazega_fr: 74 mutual, 427 asymmetric, 1,984 null dyads), null mean .0611, sd .0101, upper tail at the floor (.001, two-sided .002): friendship is more reciprocal than chance. Practice 2: observed .3555 (global clustering of lazega_cow); null mean .2218 under density, .2857 under degrees, both at the floor; the degrees raise the baseline (.2857 - .2218)/(.3555 - .2218) = .48 of the way, about half. Practice 3: the statistic is the correlation of friendship with each random network of the advice density: observed .4177, null mean .0008, sd .0139, two-sided .0100 (floor with 200 draws), 2.5 seconds. It asks about random networks of the same density, not relabelings; Block 3 asks the relabeling question and finds the same direction (correlation .418, p = .002). This is a good bridge to Block 3: the CUG and permutation nulls are different nulls.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "Summary of block 2",
+   "body": [
+    "The reference comes from random networks that share some features with the observed one, and the choice of features is part of the question.",
+    "The advice network has a transitivity of .329 against .179 (density) and .272 (degrees), and a reciprocity of .274 against .099 and .136.",
+    "More than chance does not say why."
+   ],
+   "notes": "Three points before the lunch break. The key sentence from the book: the claim is about the stated random model and about this firm, not a wider population. Rejecting the density null leaves closure, office sorting and a few very busy lawyers all in play. Which source, friendship, office or status, lines up most strongly with who asks whom is the question of Chapters 19 and 20, after lunch.\n\nFurther points for the talk:\nBuild the reference. Ties are not independent, so the comparison comes from random networks that share some features with the observed one.\nThe conditions matter. Density, census or degrees: each fixes more, and each answers a narrower question. State it.\nSignificant is not explained. More than chance at one level of structure leaves closure, sorting and busy lawyers in play.\nThe firm: transitivity .329 against .179 (density) and .272 (degrees); reciprocity .274 against .099 and .136. Report the number of draws and the seed.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Permutation tests and comparing networks",
+   "sub": "70 minutes, Chapter 19",
+   "num": "3",
+   "notes": "After lunch the question changes. Block 2 asked whether one statistic of one network is unusual. Block 3 asks whether two things measured on the same lawyers line up more than coincidence: two networks, or a network and an attribute. The tool relabels the nodes of the observed network instead of generating new ones. Plan: about 30 minutes of demonstration, 20 minutes of exercises, 10 of further practice, 5 for the take-away.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "Two claims about association",
+   "body": [
+    "Advice goes with friendship. This compares two networks on the same 71 lawyers.",
+    "Office predicts who asks whom. This compares a network with a node attribute.",
+    "Each comparison keeps the observed network and randomizes which lawyer is which."
+   ],
+   "notes": "Chapter 19, research question. Block 2's null keeps size and density and throws away everything else, so it cannot say what the structure lines up with. The sharper question: given the network actually observed, is an apparent relationship, between two networks or between a network and an attribute, stronger than coincidence would produce? The permutation test serves both comparisons. Most friendship arcs are also advice arcs (358 of the 892 advice arcs are friendship arcs, 40 percent), and 76 percent of advice arcs are within an office.\n\nFurther points for the talk:\nAdvice goes with friendship. Lazega’s cooperation among peers: advice is embedded in friendship. Compares two networks on the same 71 lawyers.\nOffice predicts who asks whom. The homophily argument. Compares a network with a node attribute. Three quarters of the advice arcs lie inside an office.\nEach comparison must say what it preserves and what it randomizes. Preserved: the observed network, with all its internal dependence. Randomized: which lawyer is which.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "pic",
+   "title": "Dyads that share a lawyer",
+   "pic": "tools/slide_template/img/courseC_day4_inference/shared.png",
+   "ratio": 1.3793103448275863,
+   "body": [
+    "A sociable or senior lawyer raises the probability of every dyad that involves her.",
+    "71 actors generate the 4,970 ordered pairs, so treating them as independent understates the uncertainty."
+   ],
+   "code": null,
+   "alt": "Lawyer i linked to lawyers j, k and l",
+   "notes": "Chapter 19, why ordinary tests do not apply. An ordinary correlation test assumes each observation is independent of every other; a network's dyads cannot be assumed to be. The software will happily run the test on an edge list, which is the mistake in the book's mistakes box: the rows share nodes. Draw the same picture on the board with participants' own network if you have time. This is the central reason network statistics need their own inferential machinery.\n\nFurther points for the talk:\nThe dyads (i,j), (i,k) and (i,l) share the lawyer i.\nA sociable or senior lawyer raises the probability in every dyad that involves her at once. Fed into a correlation or a regression, 4,970 ordered pairs count as 4,970 separate pieces of evidence, when 71 actors generate them. The effective amount of information is smaller, so the uncertainty is understated, sometimes severely.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Random networks and relabeling compared",
+   "rows": [
+    [
+     "Property",
+     "Random-graph CUG test",
+     "Node-label permutation"
+    ],
+    [
+     "Number of nodes",
+     "preserved",
+     "preserved"
+    ],
+    [
+     "Number of ties",
+     "preserved under density conditioning",
+     "preserved"
+    ],
+    [
+     "Degree sequence",
+     "generally changes",
+     "preserved up to relabeling"
+    ],
+    [
+     "Reciprocity",
+     "may change (fixed under census)",
+     "preserved"
+    ],
+    [
+     "Triadic structure",
+     "may change",
+     "preserved"
+    ],
+    [
+     "Alignment with another network or attribute",
+     "randomized by generating new networks",
+     "randomized by relabeling"
+    ]
+   ],
+   "colW": [
+    4.6,
+    3.9,
+    3.4
+   ],
+   "size": 17,
+   "body": [
+    "Use the CUG test for a feature of one network and relabeling for how two observed structures line up."
+   ],
+   "notes": "This is the table of Chapter 19. Relabeling the whole network, rather than shuffling dyads one by one, is what keeps the dependence between dyads that share a node intact; shuffling dyads independently would reintroduce the independence assumption the test is meant to avoid. The permutation null cannot test a feature of one network by itself, such as its reciprocity, which every relabeling reproduces exactly; that is what the CUG test is for. The density- or census-conditioned CUG null in turn lets the degrees change, so it cannot hold a busy lawyer's many ties fixed.\n\nFurther points for the talk:\nUse the CUG test for a feature of one network. Use relabeling when the claim is about how two observed structures line up and each should keep its own shape.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "One relabeling by hand",
+   "code": [
+    ". set seed 12345",
+    ". nwpermute lazega_fr, generate(fr_perm)",
+    ". nwcorrelate lazega_adv lazega_fr",
+    "   .41767433",
+    ". nwcorrelate lazega_adv fr_perm",
+    "   .00295191"
+   ],
+   "body": [
+    "The correlation with advice falls from .418 to .003.",
+    "The relabeled friendship network has the same ties, density, reciprocity and transitivity as before."
+   ],
+   "notes": "Run it live. nwpermute relabels the nodes of one network once. nwsummarize fr_perm, detail (printed in the book) shows the same 575 arcs, density .116, reciprocity .148, transitivity .186 and the same centralization as the original: every property that depends only on structure and not on which specific lawyer occupies which position. The correlation with the advice network falls from .418 to .003. Repeating the relabeling many times and recomputing a statistic that does depend on node identity builds the null distribution; nwcorrelate does that in one line. Source: Chapter 19 listing, set seed 12345.\n\nFurther points for the talk:\nCorrelations as printed in a one-column table. Chapter 19, section on node-label permutation.\nThe relabeled network is as clustered and as reciprocal as the original. Only its alignment with the lawyers’ other relations is gone.\n.418 — advice with friendship\n.003 — advice with the relabeled friendship\nEverything else is unchanged. fr_perm has the same 575 arcs, density .116, reciprocity .148 and transitivity .186 as lazega_fr; only the link between identity and position is broken.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Correlating two networks",
+   "code": [
+    ". set seed 12345",
+    ". nwcorrelate lazega_adv lazega_fr, permutations(1000)",
+    "",
+    " Correlation     P-value   [95% permutation interval]",
+    "----------------------------------------------------------",
+    "   .41767433      0.0020      -.03147169   .03327747"
+   ],
+   "body": [
+    "The observed correlation is .418. In 95% of 1,000 relabelings it lies between −.031 and .033.",
+    "p = .002 is the smallest value that 1,000 relabelings allow."
+   ],
+   "notes": "Source: Chapter 19 listing; a run in Stata reproduces the book: correlation .41767433, two-sided p .0020, permutation interval -.03147169 to .03327747; about 0.7 seconds on a laptop. The interval is the middle 95 percent of the permuted correlations. The share of advice arcs that are also friendship arcs is 358 of 892, 40 percent (Chapter 13's counts), a different number from the correlation. Pitfall: reading the p-value as the strength of the association.\n\nFurther points for the talk:\n.418 — observed correlation\n±.03 — 95% of 1,000 relabelings lie between −.031 and .033\np = .002 is the floor for 1,000 relabelings. The correlation is computed over all eligible cells, including the many pairs with neither relation, so .42 does not mean 42% of advice ties are friendship ties.\nSize and surprise are different. The correlation gives the size of the association in the observed networks; the p-value says how unusual it is among relabelings.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "pic",
+   "title": "The permutation distribution",
+   "pic": "tools/slide_template/img/courseC_day4_inference/s43_1.png",
+   "ratio": 1.6666666666666667,
+   "body": [
+    "The permuted correlations are centered on zero.",
+    "None of the 1,000 relabelings reached .418."
+   ],
+   "code": null,
+   "alt": "Distribution of the correlation under relabeling with the observed value",
+   "notes": "The command's own plot option draws this distribution. Compare with the histogram of Block 2: there the nulls were random networks of the same density; here they are relabelings of the observed friendship network, which keep its structure. Figure from the book, Chapter 19.\n\nFurther points for the talk:\n1,000 relabelings of the friendship network against advice; dashed line at the observed .418. Chapter 19.\nCentered on zero. Relabeling destroys the alignment, so the permuted correlations fall between −.03 and .03.\nThe line is far outside. None of the 1,000 relabelings reached .418: p ≤ 2/1001.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "What the correlation says",
+   "body": [
+    "Lawyers linked by friendship were much more often linked by advice than a random alignment of the two networks would give.",
+    "It does not show that friendship causes advice or the reverse. A shared cause, such as one office, could produce both."
+   ],
+   "notes": "This is the point of the section Correlating two networks in Chapter 19. The p-value, as in Block 2, never reads zero. The correlation is bivariate: it asks only whether the two networks line up. Krackhardt (1987, 1988) developed the partial and multiple-regression versions; Block 4 shows them with nwqap.\n\nFurther points for the talk:\nReading: Lawyers linked by friendship were much more often linked by advice too than a random alignment of the two networks would give. None of the 1,000 relabelings matched .418; the observed arrangement counts as one more draw, with the smaller tail doubled (2/1001).\nLimit of the reading: That the probability is zero: 2/1001 is the floor for 1,000 draws. Nor that friendship caused advice or the reverse.\nA bivariate association. It cannot tell a direct link between friendship and advice from a shared cause. Lawyers of one office may both befriend and consult each other because they share a floor. Partialling out a third network or attribute is the subject of Block 4.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "A network against an attribute",
+   "code": [
+    ". nwmixing lazega_adv, attribute(office) permutations(1000)",
+    "   E-I Index: -.511   p-value: .002",
+    ". nwmixing lazega_adv, attribute(status) permutations(1000)",
+    "   E-I Index: -.152   p-value: .002",
+    "(output omitted)"
+   ],
+   "body": [
+    "The p-value of the E-I index is a permutation test.",
+    "Relabeling itself gives an E-I of about −.05 for office and +.014 for status. The next slide compares."
+   ],
+   "notes": "Source: Chapter 19 listing (output omitted there); a run in Stata with set seed 12345 confirms E-I -.511, p .002 for office and E-I -.152, p .002 for status. Chapter 6's E-I index applied this logic with 100 relabelings. With offices of 48, 19 and 4 lawyers relabeling puts 52.5 percent of the arcs inside an office (E-I about -.05); with 35 associates and 36 partners 49 percent inside a status group (about +.014). Against these, 76 percent of the advice arcs stay within an office and 58 percent within a status group. The two shares are the book's; the E-I values are the printed index values.\n\nFurther points for the talk:\nThe reference point is what relabeling gives, not zero: an E-I of about −.05 for office, +.014 for status. Office sorting is strong, status sorting modest.\nThe p-value of the E-I index is this permutation test. With the default 100 relabelings the floor was .02; with 1,000 it is .002.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Advice within offices and status groups",
+   "rows": [
+    [
+     "Attribute",
+     "Arcs inside",
+     "Relabeling",
+     "E-I"
+    ],
+    [
+     "Office",
+     "76%",
+     "52.5%",
+     "−.511"
+    ],
+    [
+     "Status",
+     "58%",
+     "49%",
+     "−.152"
+    ]
+   ],
+   "colW": [
+    3.0,
+    3.0,
+    3.0,
+    2.9
+   ],
+   "body": [
+    "Office sorting is strong and status sorting modest."
+   ],
+   "notes": "Source: Chapter 19 listing (output omitted there); a run in Stata with set seed 12345 confirms E-I -.511, p .002 for office and E-I -.152, p .002 for status. Chapter 6's E-I index applied this logic with 100 relabelings. With offices of 48, 19 and 4 lawyers relabeling puts 52.5 percent of the arcs inside an office (E-I about -.05); with 35 associates and 36 partners 49 percent inside a status group (about +.014). Against these, 76 percent of the advice arcs stay within an office and 58 percent within a status group. The two shares are the book's; the E-I values are the printed index values.",
+   "pkg": "nwcommands",
+   "size": 18
+  },
+  {
+   "type": "text",
+   "title": "What may be exchanged is part of the design",
+   "body": [
+    "Relabeling treats all lawyers as interchangeable, although office, status and practice make them differ.",
+    "The p-value refers to this one firm at one time.",
+    "With R permutations the two-sided p cannot be below 2/(R+1)."
+   ],
+   "notes": "Chapter 19: a permutation test needs a defensible argument that the arrangements compared are exchangeable under the null hypothesis; which labels may be exchanged is part of the research design. The test of this block asks whether the two networks are more aligned than unrestricted relabeling would give; the model of Block 4 will hold office, practice and status in the same model. Note also the mistakes box: confusing permutation with random-graph generation.\n\nFurther points for the talk:\nExchangeability. Relabeling treats every lawyer as interchangeable with every other. Office, status and practice make them differ, and relabeling also destroys the alignment with those attributes.\nA statement about this firm. The 71 lawyers are the whole firm at one time, not a sample. The p-value says how unusual the alignment is among relabelings of this very network (Freedman and Lane 1983).\nToo few permutations. The two-sided p cannot be smaller than 2/(R+1): .002 for 1,000, about .02 for 100. A value at the floor means more are needed if a finer value matters.\nThe CUG test draws new networks; permutation relabels the same one. They are not interchangeable.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 19, no. 4",
+   "task": "Test the correlation of the advice network with the co-work network lazega_cow: set seed 12345, then nwcorrelate lazega_adv lazega_cow, permutations(1000). Report the correlation, the 95% permutation interval and the p-value as an inequality. Larger or smaller than advice and friendship (0.418)? Which would you expect to overlap more with advice, and why?",
+   "hint": "When no relabeling reaches the observed value, write p ≤ 2/1001 and name the number of permutations. For the last question, think about what the lawyers ask one another for advice about.",
+   "notes": "Verified against the exercises block of Chapter 19 (Ex. 1 to 3 basic, 4 and 5 applied, 6 open). Answers from a run in Stata, seed 12345: Ex. 4: correlation .4842, interval -.0355 to .0339, p = .002, so p <= 2/1001 with 1,000 permutations; larger than advice and friendship (.418): lawyers ask the colleagues they work with for advice, and work is the more obvious channel than friendship. Ex. 5: expected E-I under relabeling (53*52 + 18*17)/(71*70) = .6161 of pairs within gender, E-I = 1 - 2*.6161 = -.232; observed E-I -.395, p = .004: advice leans toward homophily on gender (more ties within a gender than relabeling gives), more than relabeling alone would give; the p-value is not at the floor (.004 with 1,000 relabelings), which is a useful teaching moment. Ex. 2: smallest two-sided p = 2/1001 = .001998 (.002); the printed .0020 for the advice-friendship correlation is at that floor, which says only that none of the 1,000 relabelings reached .418, not how far in the tail it lies. Timing: 8 minutes for Ex. 4, 8 for Ex. 5, 4 for Ex. 2.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 19, no. 5",
+   "task": "Is advice sorted by gender? From the group sizes (53 men, 18 women; tabulate gender) compute the E-I index that relabeling alone would give. Then set seed 12345 and run nwmixing lazega_adv, attribute(gender) permutations(1000). Report the observed E-I index and its p-value: homophily, heterophily or neither?",
+   "hint": "The share of ordered pairs within a group is (53·52 + 18·17)/(71·70); the E-I index expected under relabeling is one minus twice that share. Compare with this value, not with zero.",
+   "notes": "Verified against the exercises block of Chapter 19 (Ex. 1 to 3 basic, 4 and 5 applied, 6 open). Answers from a run in Stata, seed 12345: Ex. 4: correlation .4842, interval -.0355 to .0339, p = .002, so p <= 2/1001 with 1,000 permutations; larger than advice and friendship (.418): lawyers ask the colleagues they work with for advice, and work is the more obvious channel than friendship. Ex. 5: expected E-I under relabeling (53*52 + 18*17)/(71*70) = .6161 of pairs within gender, E-I = 1 - 2*.6161 = -.232; observed E-I -.395, p = .004: advice leans toward homophily on gender (more ties within a gender than relabeling gives), more than relabeling alone would give; the p-value is not at the floor (.004 with 1,000 relabelings), which is a useful teaching moment. Ex. 2: smallest two-sided p = 2/1001 = .001998 (.002); the printed .0020 for the advice-friendship correlation is at that floor, which says only that none of the 1,000 relabelings reached .418, not how far in the tail it lies. Timing: 8 minutes for Ex. 4, 8 for Ex. 5, 4 for Ex. 2.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 19, no. 2",
+   "task": "With permutations(1000), what is the smallest two-sided p-value that nwcorrelate can report when the observed correlation is more extreme than every relabeling? Compare it with the printed p-value for the advice–friendship correlation of 0.418 and say what that value does and does not tell you.",
+   "hint": "Count the observed arrangement as one more draw, 1,001 in all, and remember that nwcorrelate doubles the smaller tail, as the CUG test of Block 2 does.",
+   "notes": "Verified against the exercises block of Chapter 19 (Ex. 1 to 3 basic, 4 and 5 applied, 6 open). Answers from a run in Stata, seed 12345: Ex. 4: correlation .4842, interval -.0355 to .0339, p = .002, so p <= 2/1001 with 1,000 permutations; larger than advice and friendship (.418): lawyers ask the colleagues they work with for advice, and work is the more obvious channel than friendship. Ex. 5: expected E-I under relabeling (53*52 + 18*17)/(71*70) = .6161 of pairs within gender, E-I = 1 - 2*.6161 = -.232; observed E-I -.395, p = .004: advice leans toward homophily on gender (more ties within a gender than relabeling gives), more than relabeling alone would give; the p-value is not at the floor (.004 with 1,000 relabelings), which is a useful teaching moment. Ex. 2: smallest two-sided p = 2/1001 = .001998 (.002); the printed .0020 for the advice-friendship correlation is at that floor, which says only that none of the 1,000 relabelings reached .418, not how far in the tail it lies. Timing: 8 minutes for Ex. 4, 8 for Ex. 5, 4 for Ex. 2.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Further practice for block 3, no. 1",
+   "task": "Is advice sorted by practice? Run set seed 12345, then nwmixing lazega_adv, attribute(practice) permutations(1000). Report the E-I index and its p-value and compare with the E-I index for office (−.511).",
+   "hint": "tabulate practice gives the group sizes; compute the expected E-I as in Ex. 5.",
+   "notes": "Further practice built from the demonstration commands; none is a book exercise. Answers from a run in Stata, seed 12345 before each call: Practice 1: practice, E-I -.368, p .002 (sorted by practice, less strongly than by office, -.511). Practice 2: co-work with friendship .2668, interval -.0283 to .0307, p .002: order advice-co-work .484 > advice-friendship .418 > co-work-friendship .267. Practice 3: with permutations(100) the p-value is .0198 (the floor 2/101) and the interval -.0249 to .0308 differs a little from the 1,000-permutation interval (-.0315 to .0333): fewer draws, coarser p, a less stable interval. About 0.1 second; a lab can use 100 permutations here without trouble.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Further practice for block 3, no. 2",
+   "task": "Which pair of relations overlaps most? Correlate co-work with friendship: set seed 12345, then nwcorrelate lazega_cow lazega_fr, permutations(1000). Put the three correlations (advice–friendship .418, advice–co-work, co-work–friendship) in order.",
+   "hint": "Report each p-value as an inequality with the number of permutations.",
+   "notes": "Further practice built from the demonstration commands; none is a book exercise. Answers from a run in Stata, seed 12345 before each call: Practice 1: practice, E-I -.368, p .002 (sorted by practice, less strongly than by office, -.511). Practice 2: co-work with friendship .2668, interval -.0283 to .0307, p .002: order advice-co-work .484 > advice-friendship .418 > co-work-friendship .267. Practice 3: with permutations(100) the p-value is .0198 (the floor 2/101) and the interval -.0249 to .0308 differs a little from the 1,000-permutation interval (-.0315 to .0333): fewer draws, coarser p, a less stable interval. About 0.1 second; a lab can use 100 permutations here without trouble.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Further practice for block 3, no. 3",
+   "task": "Run the advice–friendship test again with permutations(100) after set seed 12345. What happens to the p-value and to the permutation interval, and why?",
+   "hint": "The smallest two-sided p-value with R = 100 is 2/101.",
+   "notes": "Further practice built from the demonstration commands; none is a book exercise. Answers from a run in Stata, seed 12345 before each call: Practice 1: practice, E-I -.368, p .002 (sorted by practice, less strongly than by office, -.511). Practice 2: co-work with friendship .2668, interval -.0283 to .0307, p .002: order advice-co-work .484 > advice-friendship .418 > co-work-friendship .267. Practice 3: with permutations(100) the p-value is .0198 (the floor 2/101) and the interval -.0249 to .0308 differs a little from the 1,000-permutation interval (-.0315 to .0333): fewer draws, coarser p, a less stable interval. About 0.1 second; a lab can use 100 permutations here without trouble.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "Summary of block 3",
+   "body": [
+    "Relabeling keeps the observed structure and breaks the link between identity and position.",
+    "Friendship and advice correlate at .418, and 76% of advice arcs lie inside an office against 52.5% under relabeling.",
+    "The next block puts several predictors in one model."
+   ],
+   "notes": "The learnt box of Chapter 19. Whether the friendship association survives with office and status in the same model is the question of Chapter 20, the next block. Short break first.\n\nFurther points for the talk:\nRelabel, do not regenerate. Permuting node labels preserves the observed structure and destroys the link between identity and position.\nThe data in hand. Not other firms; not a cause. A value at the floor says only that no relabeling matched the observed value.\nBivariate, not yet a model. Advice goes with friendship (.418), and with office. Do they go together net of each other?\nThe firm: friendship and advice correlate at .418 while 95% of 1,000 relabelings lie between −.031 and .033; 76% of advice arcs are inside an office against 52.5% under relabeling.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "QAP regression",
+   "sub": "90 minutes, Chapter 20",
+   "num": "4",
+   "notes": "Block 4 puts several predictors in one model and judges each coefficient against permutation distributions instead of standard errors. The example is one question: do lawyers turn to their friends for advice, net of office, practice and status? Plan: about 45 minutes of demonstration, 25 minutes of exercises, 10 minutes for the optional extra exercise, 10 minutes of further practice.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "pic",
+   "title": "Friendship and shared office",
+   "pic": "tools/slide_template/img/courseC_day4_inference/triangle.png",
+   "ratio": 1.4872727272727273,
+   "body": [
+    "Friends tend to share an office, and lawyers who share an office tend to ask each other for advice.",
+    "A regression with several predictors reads each coefficient with the others held fixed."
+   ],
+   "code": null,
+   "alt": "Friendship, same office and advice",
+   "notes": "Chapter 20, research question. Block 3 tested one association at a time. The claim to evaluate now is the conditional one: do lawyers turn to their friends for advice, net of working in the same office, the same practice and the same status? The dependent variable is a tie, though, and Block 3 showed why that breaks the assumptions ordinary regression needs. QAP regression keeps the regression coefficients and judges them against permutation distributions instead of conventional standard errors. A model can serve three goals (describe, test, predict); the goal decides how the output is read; the slide on predicted probabilities returns to this.\n\nFurther points for the talk:\nLawyers who are friends also tend to share an office, and lawyers who share an office tend to ask each other for advice. A bivariate correlation cannot separate the two: friendship may be the office in disguise. So: several predictors in one model, each coefficient read holding the others fixed.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "A dyadic regression and its standard errors",
+   "body": [
+    "The model is logit Pr(Y_ij = 1) = b0 + b1 X_ij + b2 Z_ij, one row for each ordered pair.",
+    "Rows that share a lawyer move together, so the ordinary standard errors are wrong. The coefficients are fine as summaries.",
+    "Predictors are also correlated: friends tend to share an office."
+   ],
+   "notes": "Chapter 20, section on a dyadic regression. A dyad is an ordered pair of nodes; X and Z may be another network or a nodal attribute turned into a dyadic same-value indicator. The point estimates of an ordinary logistic regression on these rows are fine as summaries. The standard errors are not, for the reason developed in Block 2 and Block 3. A second problem comes from the predictors: they are networks that correlate with one another. Dekker et al. study these two conditions, collinearity among predictors and autocorrelation in the network.\n\nFurther points for the talk:\nRows share lawyers. The 70 rows in which a given lawyer is the sender move together: a generally sociable lawyer raises the probability in all of them at once. The logit counts 70 independent pieces of evidence.\nPredictors correlate. Friends tend to work in the same office, so a coefficient can borrow strength from, or be confused with, a neighbor (Dekker, Krackhardt and Snijders 2007).\nEach dyad is one observation; Y is 1 if there is a tie, X and Z are dyadic predictors. The point estimates of an ordinary logit are fine as summaries; the standard errors are not.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "How QAP tests the coefficients",
+   "body": [
+    "Fit the logit on advice with friendship and the three same-value indicators.",
+    "Permute the rows and columns of the outcome network together and refit the model each time.",
+    "Compare each coefficient with its own permutation distribution. The smallest p-value is 1/(R+1)."
+   ],
+   "notes": "Chapter 20, section on QAP's fix extended to multiple predictors. By default nwqap permutes the rows and columns of the dependent network together, keeps the predictors as they are, refits the full model on each permuted network and compares each coefficient with its own permutation distribution. The default is logistic regression, which models whether a tie is present. Note the floor: the p-value counts both tails by distance from the mean, so it is 1/(R+1), not the 2/(R+1) of Block 2.\n\nFurther points for the talk:\n1  Fit the logit. Advice on friendship and three same-value indicators. The point estimates stay.\n2  Relabel the outcome. Permute the rows and columns of the dependent network together, keep the predictors, refit the whole model on each permutation.\n3  Compare. Each coefficient with its own permutation distribution. The p-value counts both tails around its mean; the observed value is one more draw.\nThe smallest p-value is 1/(R+1) for R permutations. The dependence between dyads that share a lawyer stays in the reference distribution, because whole networks are relabeled (Krackhardt 1987, 1988).",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "QAP regression of advice",
+   "code": [
+    ". set seed 12345",
+    ". nwqap lazega_adv lazega_fr office practice status, ///",
+    ">         permutations(500) plot",
+    "",
+    "  Regression            =  logit",
+    "  Permutations          =  500",
+    "  Number of vertices    =  71",
+    "  Number of arcs        =  892",
+    "",
+    "            lazega_adv |      Coef.    P-value",
+    "-----------------------+-------------------------",
+    "             lazega_fr |      2.198     .002",
+    "           same_office |      1.062     .002",
+    "         same_practice |       .752     .002",
+    "           same_status |       .407     .002",
+    "                 _cons |     -3.228"
+   ],
+   "body": [
+    "office, practice and status become same_office, same_practice and same_status.",
+    "The 71-node network gives 4,970 dyad-level observations."
+   ],
+   "notes": "Run it live: about 9 seconds with plot. Source: Chapter 20, worked example (output identical to a run in Stata, seed 12345). The output is trimmed by the header lines (the estimation line) and the plot note. nwqap reshapes the 71-node directed network into 4,970 dyad-level observations and expands each nodal attribute automatically into a dyadic same-value predictor via the default mode(same) expansion. It is the same idea as the E-I index of Block 3, now built into the regression's predictor construction. The four p-values are at the floor 1/501 = .002.\n\nFurther points for the talk:\nAttributes become dyads. office, practice and status turn into same_office, same_practice and same_status by the default mode(same).\n4,970 rows. The 71-node directed network is reshaped into dyad-level observations.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Odds ratios from the coefficients",
+   "rows": [
+    [
+     "Predictor",
+     "Coefficient",
+     "Odds ratio",
+     "p"
+    ],
+    [
+     "Friendship tie (lazega_fr)",
+     "2.198",
+     "9.0",
+     ".002"
+    ],
+    [
+     "Same office",
+     "1.062",
+     "2.9",
+     ".002"
+    ],
+    [
+     "Same practice",
+     ".752",
+     "2.1",
+     ".002"
+    ],
+    [
+     "Same status",
+     ".407",
+     "1.5",
+     ".002"
+    ]
+   ],
+   "colW": [
+    5.0,
+    2.6,
+    2.3,
+    2.0
+   ],
+   "body": [
+    "An odds ratio is exp() of the coefficient. The crude odds ratio for friendship is 11.9, and ratios from different models are not on a common scale."
+   ],
+   "notes": "Chapter 20, interpretation box and the paragraph after it. Friendship is still the strongest predictor: its odds ratio of 9.0 is somewhat smaller than the crude odds ratio of 11.9 that the counts of Chapter 13's cross-tabulation give (358 pairs with both ties, 217 with friendship only, 534 with advice only and 3,861 with neither). The gap is not a share of the association that the attributes carry. Office is the strongest of the attributes, in line with the high share of advice that stays within an office; status is the weakest. These are odds ratios, not probability ratios.\n\nFurther points for the talk:\n9.0 — times the odds of an advice tie: friendship, holding office, practice and status fixed\nexp(2.198) ≈ 9.0, exp(1.062) ≈ 2.9, exp(.752) ≈ 2.1, exp(.407) ≈ 1.5. Arithmetic from the printed coefficients: in Stata, display exp(2.198).\nCrude odds ratio: 11.9. From the cross-tabulation (358 × 3,861)/(217 × 534). Odds ratios from tables and from models with other predictors are not on a common scale.",
+   "pkg": "nwcommands",
+   "size": 18
+  },
+  {
+   "type": "text",
+   "title": "What the coefficients say",
+   "body": [
+    "Holding office, practice and status fixed, a friendship tie multiplies the odds of an advice tie by about 9.0. The shared attributes multiply them by 2.9, 2.1 and 1.5.",
+    "These are odds ratios, not probability ratios, and they do not show that friendship causes advice."
+   ],
+   "notes": "This is the interpretation box of Chapter 20. The answer to the question of the block: the friendship association does not disappear when office, practice and status are in the model. A cross-section cannot say whether friends become advisors or advisors friends. Exercise 5 of Chapter 20, in the hands-on part, asks what else could produce the office coefficient.\n\nFurther points for the talk:\nReading: A friendship tie from i to j multiplies the odds of an advice tie from i to j by about 9.0, holding office, practice and status fixed (p = .002). The three shared attributes multiply the odds by about 2.9, 2.1 and 1.5.\nLimit of the reading: How the effects add up for a specific pair: these are odds ratios, not probability ratios. Nor that friendship causes advice.\nA bivariate test would borrow. Separate bivariate tests would answer “is this predictor related to advice?” without holding the others fixed; because friends share offices, each association would be partly borrowed from another predictor.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "pic",
+   "title": "Permutation distributions of the coefficients",
+   "pic": "tools/slide_template/img/courseC_day4_inference/s57_1.png",
+   "ratio": 1.6666666666666667,
+   "body": [
+    "The observed value, the dashed line, lies outside every histogram.",
+    "Status is the closest case: the permuted values reach about .25 and the observed one is .41."
+   ],
+   "code": null,
+   "alt": "One permutation histogram per coefficient",
+   "wide": true,
+   "notes": "The plot option of the first model drew this figure, one panel per coefficient, the constant included. The permuted friendship coefficients are centered near 0 and stay between about -.45 and .4; the observed 2.20 lies far to the right. The constant has a different null: it is centered near -1.5 because the permuted model has to reproduce the density of .179 on its own. Where a result is borderline, the dashed line would fall inside the histogram's bulk or at its edge, and the table's p-value alone would not tell the reader which of the two cases it is. Figure from the book, Chapter 20.\n\nFurther points for the talk:\nOne panel per coefficient, 500 permutations, dashed lines at the observed values. Chapter 20.\nOutside every histogram. The dashed line sits outside each panel: what p = .002 looks like.\nStatus is the closest call. The permuted coefficients reach about .25; the observed .41 lies only a little beyond.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Double semi-partialling",
+   "code": [
+    ". set seed 12345",
+    ". nwqap lazega_adv lazega_fr office practice status, ///",
+    ">         permutations(500) qapspp",
+    "",
+    "  Estimation            =  QAP, double semi-partialling",
+    "",
+    "             lazega_fr |      2.198     .002",
+    "           same_office |      1.062     .002",
+    "         same_practice |       .752     .002",
+    "           same_status |       .407     .002"
+   ],
+   "body": [
+    "qapspp permutes each predictor's residuals from the others and is less sensitive to correlated predictors.",
+    "Here the coefficients and conclusions are the same."
+   ],
+   "notes": "Source: Chapter 20 prints the call and states that the output is the same table headed QAP, double semi-partialling (output omitted there). The a run in Stata (seed 12345) confirms: the header reads Estimation = QAP, double semi-partialling, the coefficients are identical and every p-value is .002; 6.5 seconds. For these data the conclusion does not depend on the permutation scheme. Where the two procedures disagree and the predictors are correlated, the book reports the semi-partialled p-value, as Dekker et al. found it to perform better in their simulations. A footnote of the chapter: by the Frisch-Waugh-Lovell theorem the test statistic is the linear partial coefficient, even when the model is a logit.\n\nFurther points for the talk:\nCoefficient rows only; the header is as before. Chapter 20.\nSame coefficients, same conclusion. Only the test differs: for these data the result does not depend on the permutation scheme.\nPlain QAP. Permutes the whole outcome network: some association, not strictly net of the others.\nqapspp. Permutes each predictor’s residuals from the others (Dekker et al. 2007): much less sensitive to correlated predictors.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Turning an attribute into a dyadic predictor",
+   "rows": [
+    [
+     "mode()",
+     "Dyadic variable",
+     "Use for"
+    ],
+    [
+     "same (default)",
+     "1 if v_i = v_j",
+     "A categorical attribute: pooled homophily (office, practice)"
+    ],
+    [
+     "dist",
+     "v_i − v_j",
+     "A signed difference"
+    ],
+    [
+     "absdist",
+     "|v_i − v_j|",
+     "A continuous or ranked attribute where only the size of the gap matters"
+    ],
+    [
+     "sender / receiver",
+     "v_i / v_j",
+     "Directed main effects: does the lawyer who asks, or is asked, have a characteristic?"
+    ]
+   ],
+   "colW": [
+    2.7,
+    2.2,
+    7.0
+   ],
+   "size": 16,
+   "body": [
+    "mode() takes one entry per attribute, and the choice is part of the research question."
+   ],
+   "notes": "Chapter 20, section on turning a nodal attribute into a dyadic predictor. A nodal attribute (age, seniority, status, a category) is not itself a dyadic quantity, because it belongs to one node and the regression needs a value for every pair; mode() makes the decision explicit. receiver asks whether the lawyer who is asked has a characteristic, whoever asks. Next slide: the example.\n\nFurther points for the talk:\nThe choice is part of the research question. A preference for partners and a preference for similar seniority are different ideas; the same indicator measures neither. With several attributes, mode() takes one entry per attribute, in order.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Partners as receivers and seniority gaps",
+   "code": [
+    ". set seed 12345",
+    ". nwqap lazega_adv lazega_fr partner seniority, ///",
+    ">         mode(receiver absdist) permutations(500)",
+    "",
+    "             lazega_fr |      2.472     .002",
+    "      receiver_partner |       .647     .002",
+    "     absdist_seniority |      -.017     .002",
+    "                 _cons |     -1.955"
+   ],
+   "body": [
+    "A partner has about 1.9 times the odds of an associate of being asked.",
+    "Friendship is 2.47 here and 2.20 before. A coefficient controls only for what is in the model."
+   ],
+   "notes": "Source: Chapter 20 listing; a run in Stata reproduces it. The seniority gap is the gap in the rank coded in the data, from 1 to 71, not in years. The friendship coefficient is larger when office, practice and status are not in the model: another small demonstration that a coefficient depends on what else is in the model; this is also the second item of the mistakes box of Chapter 20.\n\nFurther points for the talk:\nPartners as receivers. exp(.647) ≈ 1.9: a partner has about 1.9 times the odds of an associate of being asked, whoever asks.\nSeniority gap. exp(−.017) ≈ .98 per rank step; over a gap of 50 ranks exp(−.85) ≈ .43.\nFriendship: 2.47 here, 2.20 before. A coefficient controls only for what is in the model. In this model the seniority gap also stands in for office and practice, which are left out.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Predicted tie probabilities",
+   "code": [
+    ". nwqap lazega_adv lazega_fr office practice status, ///",
+    ">         permutations(500) predict(adv_fitted)",
+    ". nwtoedge adv_fitted lazega_adv",
+    ". gsort -adv_fitted _ego _alter",
+    ". tabulate lazega_adv if adv_fitted == adv_fitted[1]",
+    "",
+    " lazega_adv |      Freq.     Percent        Cum.",
+    "------------+-----------------------------------",
+    "          0 |         54       33.54       33.54",
+    "          1 |        107       66.46      100.00",
+    "      Total |        161      100.00"
+   ],
+   "body": [
+    "predict() stores the fitted values as a valued network, and nwtoedge turns networks into an edge list.",
+    "The highest fitted probability, .767, is shared by 161 dyads."
+   ],
+   "notes": "Chapter 20, section on predicted tie probabilities (set seed 12345 before the nwqap call; the chapter prints the call with this predict option). predict() stores the fitted dyad-level values as a new valued network; nwtoedge turns networks into an edge list that can be sorted and tabulated (it replaces the data in memory, so it is used last). The five highest fitted probabilities are identical because the model has only binary predictors: any two dyads with the same friendship status, the same office, practice and status receive the same fitted probability. 161 dyads share the top prediction, and 107 of them, 66 percent, are actual advice ties.\n\nFurther points for the talk:\npredict() stores the fitted values as a new valued network; nwtoedge turns networks into an edge list, one row per ordered pair, which can be sorted and tabulated.\n.767 — highest fitted probability, shared by 161 dyads\nBy hand. −3.228 + 2.198 + 1.062 + .752 + .407 = 1.191, and invlogit(1.191) ≈ .767.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Significance and accuracy",
+   "rows": [
+    [
+     "Dyads",
+     "Predicted probability",
+     "Observed"
+    ],
+    [
+     "Top group of 161 dyads",
+     ".767",
+     "107 of 161 (66%)"
+    ],
+    [
+     "No friendship, different office, practice and status",
+     ".038",
+     ""
+    ]
+   ],
+   "colW": [
+    6.3,
+    2.8,
+    2.8
+   ],
+   "body": [
+    "All coefficients are at the floor, yet the model overstates the top group by about ten points. This says nothing about new data."
+   ],
+   "notes": "Chapter 20: a model can do well at one goal and poorly at another. Describing asks how much of the advice network the friendship and attribute networks account for; testing asks whether a coefficient is larger than relabeled data would give; predicting asks how well fitted probabilities rank pairs. Significance (all coefficients here were highly significant) and predictive power are different claims, and predict() lets a reader check the second directly instead of inferring it from the first. The optional extra exercise (Ex. 1) computes two fitted probabilities by hand.\n\nFurther points for the talk:\n.767 — predicted probability of the top group of 161 dyads\n66% — actual advice ties in that group: 107 of 161\n.038 — predicted probability with no friendship and a different office, practice and status\nAll four coefficients are at the floor, yet the model overstates the probability for the top group by about ten percentage points. It is an additive logit: the same effects are added for every combination, and the data need not agree in each cell. This shows miscalibration in the fitted data; it says nothing about performance on new data.",
+   "pkg": "nwcommands",
+   "size": 18
+  },
+  {
+   "type": "out",
+   "title": "An earlier wave as a predictor",
+   "code": [
+    ". nwwebuse glasgow, nwclear",
+    ". set seed 12345",
+    ". nwqap glasgow2 glasgow1 smoke1 sport1, permutations(200)",
+    "",
+    "              glasgow2 |      Coef.    P-value",
+    "-----------------------+-------------------------",
+    "              glasgow1 |      3.653     .005",
+    "           same_smoke1 |       .514      .03",
+    "           same_sport1 |       .217     .378",
+    "                 _cons |     -4.125"
+   ],
+   "body": [
+    "Prior friendship is by far the strongest predictor, with an odds ratio of 38.6. Same smoking has 1.67 and same sport 1.24.",
+    "With only 200 permutations the p-values are coarse, and qapspp gives about .06 for smoking."
+   ],
+   "notes": "Source: Chapter 20, Glasgow example (a run in Stata, reproduces the printed table, 50 vertices, 116 arcs). When a relation is observed at two points in time, the earlier network can serve as a predictor of the later one. The 50-node directed network becomes 2,450 dyad-level observations (50 x 49). Odds ratios: e^3.653 = 38.6, e^.514 = 1.67, e^.217 = 1.24. Shared smoking status is positively associated with wave-2 friendship after adjustment; the p = .03 comes from plain QAP, though. Wave-1 friendship is the dominant predictor but hardly correlated with shared smoking (a dyadic correlation of .03), and the semi-partialled test (qapspp), the test of the net association, gives p of about .06, so the evidence for the association is weaker than the plain test suggests. This slide can be skipped if time is short; Day 5 returns to change over time with SAOMs.\n\nFurther points for the talk:\nOnly 200 permutations: the p-values are coarse. One wave of attributes cannot separate selection from influence. The semi-partialled test (qapspp) of the net association of smoking gives p of about .06, weaker than the plain .03.\nPrior friendship is by far the strongest predictor. The model with smoking alone was not fitted, so how much its coefficient moved is left to an exercise of the chapter.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "What QAP does not model",
+   "body": [
+    "QAP has no term for a tie that depends on other ties, such as a returned request or a closed triangle.",
+    "These tendencies may load onto predictors that are correlated with them.",
+    "Exponential random graph models, on Day 5, include them as terms."
+   ],
+   "notes": "Chapter 20, section on what QAP does not model. QAP takes the dependence between ties as a nuisance: the permutations keep the dependence among dyads that share a lawyer in the reference distribution, and the model itself has no place for it. This is the bridge to Day 5 (ERGM). The advice network, whose ties are visibly reciprocated and clustered (Chapters 6 and 18), contains plenty of such dependence.\n\nFurther points for the talk:\nTies that depend on ties. There is no term for “this tie is more likely because two other ties in the same network exist”: a returned request, a triangle closed.\nLeft in the error. Reciprocity and closure may load onto predictors that correlate with them. Friendship is the likeliest candidate: friends also return each other’s requests.\nThe next step. Exponential random graph models put reciprocity, closure and degree into the model as terms to estimate. Day 5.\nIf the question is only whether friendship and the formal organization go with advice, QAP with double semi-partialling is enough, and the write-up should say that it takes no position on how ties depend on one another.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 20, no. 4",
+   "task": "Fit the advice model without lazega_fr: set seed 12345, then nwqap lazega_adv office practice status, permutations(500). Report the three coefficients next to those of the four-predictor model, and say in which direction they moved and why that direction is expected. Why can the size of the change not be read as the share of the friendship–advice association that the attributes carry?",
+   "hint": "Ask how friends are spread over offices, practices and status groups, and what an attribute coefficient can pick up when friendship is no longer in the model. For the last question, recall the crude odds ratio of 11.9 against 9.0: odds ratios across models are not on a common scale.",
+   "notes": "Answers from a run in Stata (seed 12345): Ex. 4: office 1.261 (was 1.062), practice .957 (.752), status .437 (.407), all p = .002; every coefficient moved up, as expected, because friends tend to share offices, practices and status, so without friendship in the model an attribute coefficient picks up part of the friendship effect. The change cannot be read as a share because odds ratios from models with different predictors are not on a common scale. Ex. 5: another process: opportunity, that is, colleagues in the same office meet on an ordinary working day and see each other’s problems whether or not they are alike; data: advice before and after a lawyer moves offices (change over time; Chapter 25 models it). Timing: 15 minutes for Ex. 4 including the run (9 seconds, or 1.3 seconds with permutations(100)), 10 for Ex. 5 as a discussion in pairs.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 20, no. 5",
+   "task": "The coefficient of same_office, 1.06, is read as homophily, a preference for colleagues who are like oneself. Name one other process that would give the same positive coefficient, and say what data on the lawyers would tell the two apart.",
+   "hint": "Ask what sharing an office does for two lawyers on an ordinary working day, apart from making them alike. For the data, ask what each process predicts for a lawyer who moves to another office.",
+   "notes": "Answers from a run in Stata (seed 12345): Ex. 4: office 1.261 (was 1.062), practice .957 (.752), status .437 (.407), all p = .002; every coefficient moved up, as expected, because friends tend to share offices, practices and status, so without friendship in the model an attribute coefficient picks up part of the friendship effect. The change cannot be read as a share because odds ratios from models with different predictors are not on a common scale. Ex. 5: another process: opportunity, that is, colleagues in the same office meet on an ordinary working day and see each other’s problems whether or not they are alike; data: advice before and after a lawyer moves offices (change over time; Chapter 25 models it). Timing: 15 minutes for Ex. 4 including the run (9 seconds, or 1.3 seconds with permutations(100)), 10 for Ex. 5 as a discussion in pairs.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 20, no. 1 (optional)",
+   "task": "From the printed coefficients of the four-predictor advice model, compute the fitted probability of an advice tie for two kinds of dyad: (a) a friendship tie, the same office and the same practice, but a different status; (b) the same dyad without the friendship tie. By how many percentage points does the friendship tie raise the probability for this kind of dyad, and why is that difference not the same for every kind of dyad, although the coefficient is?",
+   "hint": "Add to the constant the coefficients of the predictors that equal 1: for (a), −3.228 + 2.198 + 1.062 + .752. Then turn the log-odds x into a probability with 1/(1+e^−x); in Stata, display invlogit(x).",
+   "notes": "Offer it to the fast participants, or as homework; it follows the slide with the predicted tie probabilities (the section Predicted tie probabilities of the book). Answer from the printed coefficients: (a) −3.228 + 2.198 + 1.062 + .752 = .784, invlogit(.784) = .687; (b) −3.228 + 1.062 + .752 = −1.414, invlogit(−1.414) = .196. Friendship raises the probability by about 49 percentage points for this dyad. For a dyad that shares nothing the same coefficient takes the probability from .038 to .263, 22 points (the .038 is the figure of the earlier slide): the logit adds 2.198 to the log-odds for every kind of dyad, and the change in probability depends on where on the S-shaped curve the dyad starts.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Further practice for block 4, no. 1",
+   "task": "Turn the model around: friendship as the outcome. After set seed 12345, run nwqap lazega_fr lazega_adv office practice status, permutations(500). Is advice a predictor of friendship in the same way? Compare the coefficients and p-values with the advice model.",
+   "hint": "Compare lazega_adv here with lazega_fr there, and look at the p-value of same_status.",
+   "notes": "Further practice built from the demonstration commands; none is a book exercise. Answers from a run in Stata (seed 12345 before each call): Practice 1: friendship as outcome: lazega_adv 2.195 (p .002), same_office .695 (.002), same_practice .743 (.002), same_status .188 (p .044): advice predicts friendship about as strongly as friendship predicts advice (2.198), while shared status is only marginal. Practice 2: with same_gender (.485, p .002): friendship 2.19 (was 2.198), same_office 1.096 (1.062), same_practice .769 (.752), same_status .358 (.407): the other coefficients move little; gender adds an association of its own (men and women ask within their own gender more often), consistent with the E-I index of Ex. 5 in Block 3. Practice 3: all four p-values print as .01 (1/101 = .0099), the coefficients are unchanged, and the run takes about 1.3 seconds against 8.9 for 500 permutations. In a lab with many students this is the setting to use.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Further practice for block 4, no. 2",
+   "task": "Add gender to the advice model: set seed 12345, then nwqap lazega_adv lazega_fr office practice status gender, permutations(500). Which coefficients change, and by how much?",
+   "hint": "gender is expanded to same_gender by the default mode(same).",
+   "notes": "Further practice built from the demonstration commands; none is a book exercise. Answers from a run in Stata (seed 12345 before each call): Practice 1: friendship as outcome: lazega_adv 2.195 (p .002), same_office .695 (.002), same_practice .743 (.002), same_status .188 (p .044): advice predicts friendship about as strongly as friendship predicts advice (2.198), while shared status is only marginal. Practice 2: with same_gender (.485, p .002): friendship 2.19 (was 2.198), same_office 1.096 (1.062), same_practice .769 (.752), same_status .358 (.407): the other coefficients move little; gender adds an association of its own (men and women ask within their own gender more often), consistent with the E-I index of Ex. 5 in Block 3. Practice 3: all four p-values print as .01 (1/101 = .0099), the coefficients are unchanged, and the run takes about 1.3 seconds against 8.9 for 500 permutations. In a lab with many students this is the setting to use.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Further practice for block 4, no. 3",
+   "task": "Rerun the advice model with permutations(100) after set seed 12345. What are the p-values, why, and how long did the run take compared with permutations(500)?",
+   "hint": "The floor of nwqap is 1/(R+1). Use timer on 1 and timer off 1, then timer list.",
+   "notes": "Further practice built from the demonstration commands; none is a book exercise. Answers from a run in Stata (seed 12345 before each call): Practice 1: friendship as outcome: lazega_adv 2.195 (p .002), same_office .695 (.002), same_practice .743 (.002), same_status .188 (p .044): advice predicts friendship about as strongly as friendship predicts advice (2.198), while shared status is only marginal. Practice 2: with same_gender (.485, p .002): friendship 2.19 (was 2.198), same_office 1.096 (1.062), same_practice .769 (.752), same_status .358 (.407): the other coefficients move little; gender adds an association of its own (men and women ask within their own gender more often), consistent with the E-I index of Ex. 5 in Block 3. Practice 3: all four p-values print as .01 (1/101 = .0099), the coefficients are unchanged, and the run takes about 1.3 seconds against 8.9 for 500 permutations. In a lab with many students this is the setting to use.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "Summary of block 4",
+   "body": [
+    "QAP keeps the logit coefficients and replaces the p-values with permutation-based ones. Report the routine, the number of permutations and mode().",
+    "Net of office, practice and status, a friendship tie goes with about 9.0 times the odds of an advice tie."
+   ],
+   "notes": "The learnt box of Chapter 20. The friendship association of Chapter 19 is not the office in disguise, although a cross-section cannot say whether friends become advisors or advisors friends. Chapter 21, tomorrow, lets advice ties depend on other advice ties.\n\nFurther points for the talk:\nSame estimates. QAP keeps the logit’s point estimates and replaces the p-values with permutation-based ones.\nReport the routine. Plain QAP or qapspp, the number of permutations and mode(). With correlated predictors the method matters.\nSignificant is not accurate. A model can have every coefficient at the floor and still miscalibrate a group of pairs. predict() shows it.\nThe firm: net of office, practice and status, a friendship tie goes with about 9.0 times the odds of an advice tie; the shared attributes with 2.9, 2.1 and 1.5. Advice overlaps with the formal organization without being reducible to it.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Choosing a test and reporting it",
+   "sub": "30 minutes, Chapters 18 to 20",
+   "num": "5",
+   "notes": "A closing block of about 30 minutes: set the three tests side by side, decide which to use for which question, say what a results paragraph must contain, and look ahead to Day 5. Ten of the thirty minutes are a discussion in pairs (two open exercises of the book).",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Three tests and what they exchange",
+   "rows": [
+    [
+     "Test",
+     "What is exchanged",
+     "Assumption",
+     "Command"
+    ],
+    [
+     "CUG test (Ch. 18)",
+     "The observed network is replaced by random networks sharing density, census or degrees",
+     "Ties are exchangeable once the stated features are fixed",
+     "nwcug"
+    ],
+    [
+     "Permutation (Ch. 19)",
+     "The labels of the nodes of the observed network",
+     "Lawyers are interchangeable; the structure is kept",
+     "nwcorrelate, nwmixing"
+    ],
+    [
+     "QAP regression (Ch. 20)",
+     "The labels of the outcome network, then the model is refitted",
+     "As permutation; predictors keep their correlations unless qapspp is used",
+     "nwqap"
+    ]
+   ],
+   "colW": [
+    2.8,
+    3.9,
+    3.3,
+    1.9
+   ],
+   "size": 14,
+   "notes": "This is the summary of Chapters 18 to 20. The three procedures answer different questions. Do not let participants leave thinking that one is a better version of another: the CUG test is for a feature of one network; permutation for how two observed structures line up; QAP for several predictors at once. Return to the map of the opening slide.\n\nThese are three different claims about what could have been otherwise.\n\nFurther points for the talk:\nGenerating random networks (Chapter 18), relabeling an observed one (Chapter 19) and permuting within a regression (Chapter 20) are three different claims about what could have been otherwise.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Which command for which question",
+   "rows": [
+    [
+     "Question",
+     "Command",
+     "Key options"
+    ],
+    [
+     "Is a statistic unusual for networks of this size and density?",
+     "nwcug",
+     "condition(density), reps(), seed()"
+    ],
+    [
+     "Is it unusual given the dyad census (directed networks only)?",
+     "nwcug",
+     "condition(census)"
+    ],
+    [
+     "Is it unusual given every node’s degrees?",
+     "nwcug",
+     "condition(degrees), trades()"
+    ],
+    [
+     "Is the relation between two networks, or a network and an attribute, stronger than chance?",
+     "nwcorrelate, nwmixing",
+     "permutations()"
+    ],
+    [
+     "Same, with several predictors at once?",
+     "nwqap",
+     "permutations(), mode(), qapspp"
+    ]
+   ],
+   "colW": [
+    6.6,
+    2.3,
+    3.0
+   ],
+   "size": 14,
+   "body": [
+    "Ties that depend on other ties need the ERGM of Day 5."
+   ],
+   "notes": "The which-command boxes of Chapters 18 and 20 combined. A useful exercise at this point: give participants three research questions of their own (a statistic of their network; the alignment of two of their networks; a regression with covariates) and ask which command each needs.\n\nFurther points for the talk:\nTies that depend on other ties? That is the ERGM of Day 5.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Results for the law firm",
+   "rows": [
+    [
+     "Statistic",
+     "Observed",
+     "Comparison"
+    ],
+    [
+     "Transitivity of advice",
+     ".329",
+     "null .179 (density), .272 (degrees)"
+    ],
+    [
+     "Reciprocity of advice",
+     ".274",
+     "null .099 (density), .136 (degrees)"
+    ],
+    [
+     "Correlation of advice and friendship",
+     ".418",
+     "relabelings −.031 to .033"
+    ],
+    [
+     "Odds ratio of friendship",
+     "9.0",
+     "net of office, practice and status"
+    ]
+   ],
+   "colW": [
+    4.6,
+    1.8,
+    5.5
+   ],
+   "body": [
+    "The tests leave open whether lawyers close triangles on purpose, and whether friends become advisors or advisors friends."
+   ],
+   "notes": "The learnt boxes of Chapters 18, 19 and 20 in one picture. Numbers: Chapter 18 (transitivity .329 against .179 and .272; reciprocity .274 against .099 and .136), Chapter 19 (correlation .418; middle 95 percent of 1,000 relabelings -.031 to .033), Chapter 20 (odds ratio 9.0 for friendship, 2.9, 2.1 and 1.5 for the shared attributes). Say the limits as plainly as the findings.\n\nFurther points for the talk:\n.329 — transitivity of advice: null .179 (density), .272 (degrees)\n.274 — reciprocity of advice: null .099 (density), .136 (degrees)\n.418 — correlation of advice with friendship; relabelings: −.031 to .033\n9.0 — odds ratio of friendship, net of office, practice, status\nNone of 1,000 draws or 1,000 or 500 relabelings reached the observed values. Size and density do not account for the clustering and reciprocity; degrees account for part of the clustering; friendship goes with advice even net of the formal organization.\nWhat the tests leave open: whether lawyers close triangles on purpose, and whether friends become advisors or advisors friends.",
+   "pkg": "nwcommands",
+   "size": 18
+  },
+  {
+   "type": "table",
+   "title": "What to write in a results paragraph",
+   "rows": [
+    [
+     "Item",
+     "What to state"
+    ],
+    [
+     "The null",
+     "What the random networks hold fixed, or relabeling of the nodes"
+    ],
+    [
+     "The draws",
+     "Number of repetitions, seed, and p as an inequality at the floor"
+    ],
+    [
+     "The routine",
+     "For QAP: plain or qapspp, mode(), and the predictors"
+    ],
+    [
+     "The claim",
+     "About this network; more than chance is no evidence for a mechanism"
+    ]
+   ],
+   "colW": [
+    2.4,
+    9.5
+   ],
+   "body": [
+    "Take the numbers from r() and e() and do not retype them."
+   ],
+   "notes": "The four items follow the mistakes boxes of Chapters 18, 19 and 20: comparing tests with different conditioning without noticing; reading a significant CUG result as evidence for a mechanism; reporting QAP p-values as though they came from ordinary regression; too few permutations for the precision claimed; ignoring that correlated predictors make the test method matter. Example sentence for the advice transitivity: Transitivity of the advice network (.329) exceeds that of 1,000 random networks with the same density (mean .179, sd .004; two-sided p <= .002; seed 12345).\n\nFurther points for the talk:\nThe null. What the random networks hold fixed: condition(density), census or degrees, or relabeling of the nodes.\nThe draws. The number of repetitions, the seed, and the p-value as an inequality when it is at the floor: p ≤ 2/1001 with 1,000 draws.\nThe routine. For a QAP: plain or qapspp, mode() for attributes, and which predictors are in the model.\nThe claim. About this network, not a population; more than chance at that level, not evidence for a mechanism.\nTake the numbers from r() and e(), never retype them (Chapter 30).",
+   "pkg": "nwcommands",
+   "size": 18
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 18, no. 6",
+   "task": "A colleague reports that the clustering of a network of trade between countries is “significant” against a density null. Write three questions you would ask before accepting that this shows a social mechanism such as closure, and for each say which test of Chapter 18, or which further data, would answer it.",
+   "hint": "Start from what a density null leaves free to vary. Then ask what else, besides closure, could make two trading partners of a country trade with each other: countries that trade with very many others, and attributes that sort ties.",
+   "notes": "Ex. 6: possible answers: (1) are there countries that trade with very many others (degrees): condition(degrees); (2) do attributes such as region or income sort trade ties: nwmixing, or nwqap with a same-region predictor; (3) is the clustering more than the dyad census gives (reciprocal trade): condition(census). Ex. 6: the 4,970 rows are generated by 71 lawyers, so the logit’s standard errors understate the uncertainty; show the QAP table with its permutation p-values and the plot of the permutation histograms. 5 minutes each in pairs, then 5 minutes in plenary; if the day is short, run only one.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 20, no. 6",
+   "task": "A colleague fits an ordinary logit to all 4,970 dyads of the advice network and reports its standard errors as they come. Write a short paragraph that explains what is wrong with those standard errors, and say which output of nwqap, and of its option plot, you would show a skeptical reader to make the point.",
+   "hint": "The rows are not independent observations (the dyadic regression section of Chapter 20); the permutation distributions that replace the standard errors are shown in the section on visualizing them.",
+   "notes": "Ex. 6: possible answers: (1) are there countries that trade with very many others (degrees): condition(degrees); (2) do attributes such as region or income sort trade ties: nwmixing, or nwqap with a same-region predictor; (3) is the clustering more than the dyad census gives (reciprocal trade): condition(census). Ex. 6: the 4,970 rows are generated by 71 lawyers, so the logit’s standard errors understate the uncertainty; show the QAP table with its permutation p-values and the plot of the permutation histograms. 5 minutes each in pairs, then 5 minutes in plenary; if the day is short, run only one.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "Ties that depend on other ties",
+   "body": [
+    "QAP leaves reciprocity and closure in the error, and the CUG test does not say why there is clustering.",
+    "Day 5 uses exponential random graph models, which make this dependence the object of the model.",
+    "Overnight, rerun a test on your own network with set seed and reps()."
+   ],
+   "notes": "Preview of Day 5: the staged advice model with nwergm, estat mcmcdiag and estat gof, in the morning. If participants have their own data, the overnight task makes Day 5 more concrete; it is a suggestion, not an exercise of the book. The reading for tonight is Chapter 21; the exercise is Chapter 21, Ex. 1.\n\nFurther points for the talk:\nWhat today could not do. QAP leaves reciprocity and closure in the error. The CUG test says clustering is more than density gives, not why.\nDay 5: exponential random graph models. Make the dependence among ties the object of the model. Coefficients are read as conditional log-odds through change statistics; fit is checked on statistics the model does not contain.\nOvernight (optional): rerun a test of your own network with set seed and reps(), and state in one line what the null holds fixed.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "To read after the session",
+   "rows": [
+    [
+     "Topic",
+     "In the book"
+    ],
+    [
+     "Density and random graphs",
+     "Chapter 15"
+    ],
+    [
+     "Null models, permutation, QAP",
+     "Chapters 18, 19 and 20"
+    ],
+    [
+     "Tomorrow",
+     "Chapter 21"
+    ]
+   ],
+   "colW": [
+    5.0,
+    6.9
+   ],
+   "body": [
+    "Do-files and teaching material: nwcommands.org/book. You are free to use, adapt and share these slides."
+   ],
+   "notes": "Point to the do-files of the book (nwcommands.org/book/dofiles): every printed command of Chapters 15 and 18 to 20 in order, which can be rerun after the day. Reminder for instructors: the run times on the repetitions slide are for one laptop; in a lab with many students, reps(200) for nwcug and permutations(100) for nwqap are enough to teach the same lesson.",
+   "pkg": "nwcommands",
+   "size": 18
+  }
+ ]
+}

@@ -1,0 +1,1302 @@
+{
+ "title": "Baselines and null models",
+ "slides": [
+  {
+   "type": "title",
+   "title": "Baselines and null models",
+   "sub": "Course A, week 10 and Course B, week 3: Chapters 15 and 18",
+   "notes": "This deck serves two courses and is built once. In Course A (descriptive and inferential network analysis, for students new to network analysis) it is Week 10, Baselines: Chapter 15 on density and random graphs, Chapter 18 on random networks and null models. In Course B (statistical models for networks, for students who know Chapters 1 to 8) it is Week 3, Null models: Chapter 18, with the exercises that ask students to read a test critically. The union is: everything Course A covers, plus a clearly marked Course B extension in block 6. Instructors of Course B, whose students met the random-graph generators in Week 1 (Chapter 15, density and the generators), can treat block 1 as a five-minute recap and skip the first lab block. The week assumes one lecture and one computer lab of about 90 minutes each; the agenda on the next slide shows about 2 hours 45 minutes with a break, and the instructor decides how much of the lab to run in class. All numbers come from the printed listings of Chapters 15 and 18 (nwcommands 3.43.1; rerun with 3.53.1) or from the runs named in the notes. Instructors are free to use, adapt and share these slides.\n\nChapters 15 and 18 of Network Analysis with Stata (Stata Press). One deck for both courses, one lecture and one lab. Instructors are free to use, adapt and share these slides.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Today",
+   "rows": [
+    [
+     "Start",
+     "Block",
+     "Minutes"
+    ],
+    [
+     "0:00",
+     "Density sets the chance level",
+     "25"
+    ],
+    [
+     "0:25",
+     "The conditional uniform graph test",
+     "25"
+    ],
+    [
+     "0:50",
+     "The conditioning choice is the question",
+     "20"
+    ],
+    [
+     "1:10",
+     "Break",
+     "10"
+    ],
+    [
+     "1:20",
+     "Lab: chance levels (Chapter 15)",
+     "25"
+    ],
+    [
+     "1:45",
+     "Lab: null models by hand (Chapter 18)",
+     "35"
+    ],
+    [
+     "2:20",
+     "Course B extension: reading a test critically",
+     "25"
+    ]
+   ],
+   "colW": [
+    1.6,
+    8.3,
+    2.0
+   ],
+   "body": null,
+   "size": 18,
+   "notes": "Lecture about 70 minutes (blocks 1 to 3), break 10 minutes, lab about 85 minutes (blocks 4 to 6). Course A runs all six blocks; Course B (Week 3) runs blocks 2 and 3 in full, takes block 1 as a short recap, skips block 4 and spends the lab on blocks 5 and 6. If time is short in either course, block 6 is the part to shorten: assign Ex. 18.1 and 18.2 as written work and discuss Ex. 18.6 in the first ten minutes of the next meeting. Each lecture block asks one question, shows the command with its output on the law firm, and states what the number does not say. The lab repeats the commands as run-alongs with checkpoints, so students can see whether their output matches.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "activity",
+   "title": "In class: compared with what?",
+   "question": "Is this a lot of triangles? Compared with what?",
+   "body": [
+    "In pairs, 5 to 10 minutes, without Stata.",
+    "Write down your guess before you try the exercise."
+   ],
+   "qr": "tools/slide_template/img/courseA_week10_baselines/s3_1.png",
+   "url": "nwcommands.org/play/compared-with-what/",
+   "notes": "In class activity, about 8 minutes: 5 minutes in pairs on the exercise page, 3 minutes for the discussion. Students open nwcommands.org/play/compared-with-what/ on a laptop or a phone (the QR code on the slide leads there). No Stata is needed for this step.\n\nHow to run it: ask for the guesses before anyone starts (show of hands or a poll), let the pairs play, then ask who was surprised and why. Do not explain the idea first; the exercise names it after the reveal.\n\nQuestion of the exercise: Is this a lot of triangles? Compared with what?\nWhat students find out (from the exercise page): Conditional uniform graph tests: compare with random networks of the same size and density.\n\nIf time is short, run it as a demonstration on the projector and take the guesses from the room. The last step of the page shows the same network in Stata, with the do-file compared-with-what.do; use it as homework, or as a follow-up when Stata is open.\n\nTry it first · in pairs · 5 to 10 minutes · no Stata needed\nThe question. Is this a lot of triangles? Compared with what?\nDiscuss with your neighbour. Where did your guess differ from what you saw? What would you tell a classmate who has not played it?\nYou will find out: Conditional uniform graph tests: compare with random networks of the same size and density.\nDo-file: compared-with-what.do\non the exercise page, in the Stata step\nYou will find out: conditional uniform graph tests compare with random networks of the same size and density.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "Is a transitivity of .329 large?",
+   "body": [
+    "The lawyers' advice network has a transitivity of .329 (Chapter 6) and a reciprocity of .274.",
+    "Size and density change transitivity, reciprocity and path length before any social process acts.",
+    "A test compares the observed value with a stated null model: which features the random networks keep fixed decides the question."
+   ],
+   "size": 22,
+   "notes": "Open with the question, before any command. Chapter 6 measured the lawyers' advice network and found a transitivity of 0.329 and a reciprocity of 0.274. Ask the room: is that a lot? Most students say yes. Ask again: compared with what? Chapter 15 shows that a network of the same size and density with no tendency at all has a transitivity of about .18 and a reciprocity of about .10, so the question is how much more than that. Chapter 18 turns the comparison into a test. Keep the third stat (the question mark) on the screen for a moment; its answer is on the next block's first slides. Timing: 5 minutes. (Source: Chapter 6 and the research question of Chapter 18.)\n\nWhat would a network of the same size and density give with no tendency at all? A statistic is large only against a reference.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Density sets the chance level",
+   "sub": "Chapter 15, 25 minutes",
+   "num": "1",
+   "notes": "Block 1 of 6 (Course A; Course B students met this in Week 1 and need five minutes: the sweep table and the three consequences). The point of the block: the features of a network are tied to one another. With nothing else changed, more ties mean more pairs that can reach each other, more closed triangles and more returned ties. None of that needs a tendency toward closure or reciprocity; it is arithmetic. Chapter 15 shows it with nwrandom, after first putting the firm next to five random draws. The block ends with the habit that the rest of the course needs: one draw is not the model's typical outcome. About 25 minutes including the opening question.\n\nThe density sweep, size, five random draws beside the firm, one draw is not the model. Course B: five-minute recap.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Reciprocity and transitivity by density",
+   "rows": [
+    [
+     "Density",
+     "Reciprocity",
+     "Transitivity"
+    ],
+    [
+     ".020",
+     ".012",
+     ".020"
+    ],
+    [
+     ".050",
+     ".025",
+     ".051"
+    ],
+    [
+     ".100",
+     ".052",
+     ".102"
+    ],
+    [
+     ".179 (firm)",
+     ".101",
+     ".179"
+    ],
+    [
+     ".300",
+     ".179",
+     ".300"
+    ],
+    [
+     ".500",
+     ".335",
+     ".499"
+    ]
+   ],
+   "colW": [
+    4.0,
+    4.0,
+    3.9
+   ],
+   "body": [
+    "Each row averages 20 random graphs with 71 nodes. At the firm's density, chance alone gives a transitivity of about .18."
+   ],
+   "size": 16,
+   "notes": "Show the sweep that Chapter 15 prints in Section 15.3. Each row is the average of 20 random graphs of 71 nodes, ties placed at random, only the density changes: .02, .05, .1, .179 (the firm), .3, .5. Transitivity follows the density almost exactly (.020, .051, .102, .179, .300, .499). Reciprocity rises from .012 to .335. Students need not read the loop code yet; it is the first lab run-along (block 4). The chapter text says what changes with more ties: more pairs can reach each other, paths get shorter, more two-paths close into triangles and more ties happen to be returned; none of it needs a tendency toward closure or reciprocity. Source: Chapter 15, Section 15.3 (density sweep), set seed 12345 before the loop; the table is the printed one. Timing: 4 minutes.\n\nChapter 15, Section 15.3: set seed 12345. Every row places ties at random; only the density changes, yet reciprocity rises from .012 to .335 and transitivity from .020 to .499. Reciprocity at the firm's density is about .10.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "Chance levels in a random graph",
+   "body": [
+    "Transitivity equals the density, because two contacts of the same person are tied with the probability of any tie.",
+    "Reciprocity is p/(2 − p) when each direction is drawn independently. At .3 it is .176 expected and .179 printed.",
+    "At the firm's density the average path is 1.9 steps, so short paths say little about the arrangement of ties."
+   ],
+   "size": 22,
+   "notes": "Read the table as three rules. First, in a random graph two contacts of the same person are tied with the probability of any tie, so the chance level of transitivity is the density: .02, .05, .10, .18, .30, .50 against the printed .020, .051, .102, .179, .300, .499. Second, reciprocity is about p/(2-p) for density p, the share of mutual pairs among connected pairs when each direction is drawn independently: for .3 that is .176 (printed .179), for .5 it is .333 (printed .335). Third, paths: reach and path length are mostly a matter of how many ties there are; at the firm's density the average path of a random graph is 1.9 steps (1.906 in the size sweep, next slide). Let the students check the formula for .179 themselves (.098; the sweep gives .101). Pitfall: the formula is an approximation for the expected value; the exact reciprocity varies from draw to draw. Source: Chapter 15, Section 15.3 and the hint of Exercise 2. Timing: 3 minutes.\n\nThe firm's row: density .179, transitivity about .18, reciprocity about .10, average path about 1.9 steps. These are the chance levels the observed .329 and .274 are compared with. Printed transitivity: .020, .051, .102, .179, .300, .499.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Size matters too",
+   "rows": [
+    [
+     "Nodes",
+     "Density",
+     "Transitivity",
+     "Average path"
+    ],
+    [
+     "71",
+     ".179",
+     ".179",
+     "1.906"
+    ],
+    [
+     "142",
+     ".089",
+     ".088",
+     "2.208"
+    ],
+    [
+     "284",
+     ".044",
+     ".045",
+     "2.334"
+    ],
+    [
+     "710",
+     ".018",
+     ".018",
+     "2.852"
+    ]
+   ],
+   "colW": [
+    3.0,
+    3.0,
+    3.0,
+    2.9
+   ],
+   "body": [
+    "With the same number of contacts per person, a tenth of the density gives a tenth of the chance transitivity."
+   ],
+   "size": 18,
+   "notes": "Keep the average number of ties per node at the firm's 12.56 and let the network grow: 71, 142, 284, 710 nodes (mean of 20 draws each). The density falls from .179 to .018, the chance transitivity falls with it (.179 to .018), and paths grow only slowly, by about one step for a tenfold increase in size (1.91 to 2.85), roughly with the logarithm of the size. The consequence for the firm: a transitivity of .33 is about twice the chance level in a firm of 71 lawyers and would be about eighteen times the chance level in an organization of 710 with the same number of contacts per person. So raw statistics cannot be compared across networks of different size or density. Source: Chapter 15, Section 15.3 (second loop, set seed 12345); the table is the printed one. Timing: 3 minutes.\n\nPaths become about one step longer. .329 is about twice the chance level in a firm of 71 lawyers; it would be 18 times the chance level in an organization of 710 with the same contacts per person.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Five random draws of the firm's size",
+   "code": [
+    ". set seed 12345",
+    ". quietly nwrandom 71, density(.179) ntimes(5) name(rand)",
+    ". quietly nwsummarize lazega_adv rand_*, detail save(cmp)",
+    ". nwgeodesic rand_1, name(geo_rand)"
+   ],
+   "body": [
+    "The draws have 889 arcs against 892 in the advice network.",
+    "The comparison is on the next slide."
+   ],
+   "notes": "Run the first listing of Section 15.2 (the students will do it in the lab). nwrandom 71, density(.179) with ntimes(5) and set seed 12345 draws five random graphs of 889 arcs against the observed 892, and nwsummarize with save() puts the advice network and the five draws into one data set. The transitivity of the draws lies between .173 and .181, about the density, as the sweep predicts, and the advice network has .329, almost twice that. The reciprocity of the draws (.083 to .117) is the chance level; the advice network has .274, more than twice as much. The centralization of the draws is at most .137 for in-degrees and .166 for out-degrees against .195 and .354 observed: some lawyers send far more requests than a random graph would produce. Short paths, in contrast, are not informative at this density: 1.90 steps in the first draw (nwgeodesic rand_1) against the firm's 2.03. Say what this slide does not do: it compares five draws with the firm; the formal test is block 2. Source: Chapter 15, Section 15.2, listing of nwsummarize with save(). Timing: 4 minutes.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "The firm against five random draws",
+   "rows": [
+    [
+     "",
+     "Advice network",
+     "Five random draws"
+    ],
+    [
+     "Reciprocity",
+     ".274",
+     ".083 to .117"
+    ],
+    [
+     "Transitivity",
+     ".329",
+     ".173 to .181"
+    ],
+    [
+     "In-degree centralization",
+     ".195",
+     ".094 to .137"
+    ],
+    [
+     "Out-degree centralization",
+     ".354",
+     ".094 to .166"
+    ],
+    [
+     "Average shortest path",
+     "2.025",
+     "1.898 (first draw)"
+    ]
+   ],
+   "colW": [
+    4.5,
+    3.4,
+    4.0
+   ],
+   "body": [
+    "Closure and reciprocity set the firm apart. Short paths do not."
+   ],
+   "size": 16,
+   "notes": "The observed values are those of nwsummarize lazega_adv, detail and nwgeodesic lazega_adv.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "One draw is one network",
+   "code": [
+    ". set seed 1",
+    ". quietly nwrandom 16, density(.125) undirected ntimes(20) ///",
+    ">     name(small)",
+    ". quietly nwsummarize small_*, detail save(small16)"
+   ],
+   "body": [
+    "Five draws with 71 nodes give a transitivity of .173 to .181.",
+    "In 9 of 20 draws with 16 nodes it is zero, with no closed triple at all."
+   ],
+   "notes": "The five 71-node draws of the previous slide have a transitivity between .173 and .181, far from the .329 of the advice network, but not the same number every time. A small network varies much more. Chapter 15 states it in its pitfalls (reading a single draw as the model's typical outcome) and in Ex. 5: 20 draws of a random graph with 16 nodes and density .125 (set seed 1) have a transitivity between 0 and .364, and nine of the 20 contain no closed triple at all. This is the reason block 2 uses a thousand draws. The commands are those of the hint of Ex. 5; students run them in block 4 with other sizes. Source: Chapter 15, What can go wrong, and Ex. 5. Timing: 4 minutes.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Repeated draws",
+   "rows": [
+    [
+     "Draws",
+     "Transitivity"
+    ],
+    [
+     "five of 71 nodes (seed 12345)",
+     ".174 .179 .173 .181 .175"
+    ],
+    [
+     "20 of 16 nodes (seed 1)",
+     "0 to .364; nine are 0"
+    ]
+   ],
+   "colW": [
+    5.0,
+    6.9
+   ],
+   "body": [
+    "A comparison with an observed network needs repeated draws, and more of them the smaller the network."
+   ],
+   "size": 18,
+   "notes": "Continuation of the previous slide.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "Consequences for the course",
+   "body": [
+    "Raw values do not compare across networks. Friendship (.19) and advice (.33) are about 1.6 and 1.8 times chance.",
+    "At the firm's density short paths come almost for free.",
+    "Random is a choice. Fixing size and density is one baseline, fixing every lawyer's number of ties another."
+   ],
+   "size": 22,
+   "notes": "Chapter 15 ends its density section with three consequences. First, a raw statistic cannot be compared across networks of different size or density: the advice network has a transitivity of .33 and friendship .19, but friendship is the sparser relation (density .116 against .179), so relative to chance the two are clustered by similar factors, about 1.6 for friendship and 1.8 for advice. Second, some features follow from others: at the firm's density short paths come almost for free, so the finding that every lawyer reaches every other in about two steps says more about the number of ties than about how they are arranged. Third, random is not one baseline but a choice of what to hold fixed; the rows above hold size and density fixed, and a baseline that also fixes each lawyer's number of ties has a different chance level, which is what block 3 shows. This slide hands over to block 2. Source: Chapter 15, end of Section 15.3. Timing: 3 minutes.\n\nNext: turn the comparison into a test, and choose what the random networks keep fixed.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "The conditional uniform graph test",
+   "sub": "Chapter 18, 25 minutes",
+   "num": "2",
+   "notes": "Block 2 of 6. The block teaches the logic of the test and how to read nwcug output on the advice network, first with density fixed. Four slides follow the book's order: the idea, the command, the output, the picture. Then reciprocity as the second statistic, the warning about what a significant result does not say, and the calibration that shows the test can also give a large p-value. About 25 minutes.\n\nA null model compares an observed value with many random networks; reading the output; a result that is not unusual.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "A null model as a reference distribution",
+   "body": [
+    "Observe the statistic on the real network, here the advice network's transitivity of .329.",
+    "Draw many random networks with the same 71 nodes and number of ties, and compute the same statistic on each.",
+    "Compare: is the observed value well inside that distribution, or far in a tail?"
+   ],
+   "size": 22,
+   "notes": "State the idea in three steps. First, compute the statistic on the observed network (transitivity .329). Second, draw many random networks that share the features you chose to hold fixed (here the 71 nodes and the number of ties) and compute the same statistic on each. Third, see where the observed value sits in that distribution. A null distribution does not describe a world in which nothing happens; it describes one specified random model in which some features are held fixed and the rest are randomized, and choosing which features to fix is the substantive decision of the chapter. The reason the test is needed: dyads share nodes (a request from lawyer A to B and one from A to C both involve A, with her own need for advice, office and standing), so pairs that share a lawyer tend to be more alike than independent draws would be, and ordinary tests, which assume independence, cannot be applied as they stand. Anderson, Wasserman and Crouch (1999) call this a conditional uniform graph (CUG) test. Source: Chapter 18, Sections 18.1 to 18.3. Timing: 5 minutes.\n\nDyads share nodes, so ordinary tests do not apply. The pair is the unit of observation, but pairs overlap. A distribution built from random networks takes the place of the independence assumption.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "The test with nwcug",
+   "code": [
+    ". nwwebuse lazega, nwclear",
+    ". nwcug lazega_adv, stat(nwclustering) rname(cluster_global) reps(1000) ///",
+    ">         seed(12345) condition(density) plot",
+    "Conditional uniform graph test                   Number of draws =      1,000",
+    "Network: lazega_adv                              Condition       =    density",
+    "               |  Observed Null mean   Null sd  P >= obs  P <= obs Two-sided",
+    "cluster_global |  .3293109  .1791272  .0040803    0.0010    1.0000    0.0020"
+   ],
+   "body": [
+    "condition(density) keeps size and the number of ties fixed, and reps() sets the number of draws.",
+    "Any command that leaves a number in r() can be tested, your own programs too."
+   ],
+   "notes": "Run the first test of the chapter. The option stat() names the command that computes the statistic, rname() the result it leaves in r(): nwclustering returns the global clustering coefficient, the transitivity, as r(cluster_global). nwcug runs that command once on the observed network and once on each draw, always with the name of the network after the command name. reps(1000) sets the number of draws, seed() makes the result reproducible, condition(density) says what is held fixed, plot draws the null distribution. Any command or program of your own that leaves a number in r() can be tested this way. If the network is not the first argument, the placeholder ##net## marks where its name goes; for example stat(nwcorrelate lazega_fr ##net##) rname(corr). Source: Chapter 18, Section 18.3, listing (set seed inside nwcug through seed(12345)), as printed. The header lines of the Stata output (the statistic line and the rules) are trimmed. Timing: 4 minutes.\n\nstat() and rname(): the command that computes the statistic and the r() result to test. seed() makes the draws reproducible. plot draws a histogram of the null draws and marks the observed value.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Reading the nwcug table",
+   "rows": [
+    [
+     "Column",
+     "Value",
+     "Reading"
+    ],
+    [
+     "Observed",
+     ".3293",
+     "the transitivity of the real network"
+    ],
+    [
+     "Null mean",
+     ".1791",
+     "equal to the density, as Chapter 15 predicts"
+    ],
+    [
+     "Null sd",
+     ".0041",
+     "the spread across the 1,000 random networks"
+    ],
+    [
+     "P >= obs",
+     "0.0010",
+     "no draw reaches the observed value; the floor is 1/1001"
+    ],
+    [
+     "P <= obs",
+     "1.0000",
+     "every draw is at most as large"
+    ],
+    [
+     "Two-sided",
+     "0.0020",
+     "twice the smaller tail"
+    ]
+   ],
+   "colW": [
+    2.2,
+    1.6,
+    8.1
+   ],
+   "body": [
+    "The observed value is 36.8 null standard deviations above the null mean. A Monte Carlo p-value is never reported as zero."
+   ],
+   "size": 16,
+   "notes": "Walk through the six numbers. Observed .3293 is the statistic on the real network. Null mean .1791 is the average over the 1,000 random networks and equals the density, as the sweep predicted. Null sd .0041 is the spread across draws. The distance in standard deviations is (.3293-.1791)/.0041 = 36.8: no draw comes close. P >= obs is the share of draws at least as large as the observed value, counting the observed network as one more draw (the plus-one correction of Phipson and Smyth): with 1,000 draws no p-value can be smaller than 1/1001 = .001, so a Monte Carlo p-value is never reported as exactly zero. P <= obs is the other tail. The two-sided value, .002, is twice the smaller tail (capped at 1); other definitions are possible for asymmetric or discrete null distributions and this is the one used throughout the book. Pitfall: choosing the column. A claim that a statistic is larger than chance concerns one tail, and that is Ex. 18.1. Source: Chapter 18, Section 18.3, text under the listing. Timing: 4 minutes.\n\n(.3293 minus .1791) / .0041 = 36.8. A p-value of .001 is the floor, not an estimate.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "pic",
+   "title": "The null distribution",
+   "pic": "tools/slide_template/img/courseA_week10_baselines/s16_1.png",
+   "ratio": 1.6666666666666667,
+   "body": [
+    "The draws lie between roughly .17 and .19, around the density of .179.",
+    "The observed .329 is separated from the whole histogram."
+   ],
+   "code": null,
+   "alt": "Histogram of null draws with the observed value far to the right",
+   "wide": true,
+   "notes": "Show the histogram that the option plot draws (Figure 18.1 of the book). The 1,000 draws cluster tightly around .179, between roughly .17 and .19, and the dashed line at .329 is separated from the whole histogram by a wide gap: the picture of an overwhelming result. In a marginal test the line would fall near the edge of the bulk rather than off it, the borderline case where a bare p-value close to a conventional threshold can mislead a reader about the shape of the null. Ask the students to sketch where the line would be for a p-value of about .04. Source: Chapter 18, Figure 18.1 (fig19_cug_lz.pdf, converted at 200 dpi). Timing: 3 minutes.\n\nChapter 18, Figure 18.1: 1,000 density-conditioned null draws; the dashed line is the observed .329. A borderline case would sit at the edge of the histogram.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "The same test for reciprocity",
+   "code": [
+    ". nwcug lazega_adv, stat(nwdyads) rname(reciprocity) reps(1000) ///",
+    ">         seed(12345) condition(density)",
+    "Statistic: r(reciprocity) after nwdyads lazega_adv",
+    "             |  Observed Null mean   Null sd  P >= obs  P <= obs Two-sided",
+    " reciprocity |  .2742857  .0990426  .0101065    0.0010    1.0000    0.0020"
+   ],
+   "body": [
+    "Only stat() and rname() change.",
+    "Lawyers are asked back far more often than density alone would give: .274 against .099."
+   ],
+   "notes": "The same test applies to any statistic that a command returns. Now reciprocity: stat(nwdyads) rname(reciprocity). The null mean .0990 (sd .0101) is the value density alone gives; the observed .2743 lies more than ten standard deviations above it (Ex. 18.1 asks for the exact distance: 17.3), and the upper-tail p is again the floor of .001. Lawyers who ask a colleague for advice are asked back by that colleague far more often than density implies. Do not yet say why: the baseline only keeps size and density. Source: Chapter 18, Section 18.3, second listing. Timing: 3 minutes.\n\nThis does not show why. Mutual advice may come from exchange among peers, from sorting by office, or from a few busy lawyers.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Both statistics under density conditioning",
+   "rows": [
+    [
+     "Under condition(density)",
+     "Observed",
+     "Null mean",
+     "Null sd",
+     "Distance"
+    ],
+    [
+     "Transitivity",
+     ".3293",
+     ".1791",
+     ".0041",
+     "36.8 sds"
+    ],
+    [
+     "Reciprocity",
+     ".2743",
+     ".0990",
+     ".0101",
+     "17.3 sds"
+    ]
+   ],
+   "colW": [
+    4.0,
+    2.0,
+    2.0,
+    1.8,
+    2.1
+   ],
+   "body": null,
+   "size": 18,
+   "notes": "Continuation of the previous slide.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "A significant result and its mechanisms",
+   "body": [
+    "The advice network is more clustered than random networks of its size and number of ties: .329 against .179.",
+    "This does not show that lawyers close triangles on purpose.",
+    "Closure, sorting by office and a few very busy lawyers can all produce it."
+   ],
+   "size": 22,
+   "notes": "This is the chapter's second pitfall. A CUG test with density fixed answers a narrow question and cannot say why the numbers are high. Imagine a workplace in which people ask advice almost only within their own office: transitivity would be high there with nobody closing a triangle on purpose, because two colleagues of one office share most of their contacts. Triadic closure is one reason for high transitivity, and the test cannot single it out; homophily, shared settings and a few very busy nodes can all raise it. Separating them takes a baseline that keeps the degrees (block 3) or a model that holds the sorting and the closure side by side (Chapter 21, Course B Week 5). Tell Course B students that this is the sentence to keep: rejecting a null leaves every mechanism that could produce the pattern in play. Source: Chapter 18, end of Section 18.3 and the mistakes box. Timing: 3 minutes.\n\nClosure: people with a common partner tend to become partners. Sorting: advice asked mostly within one office is clustered with nobody closing a triangle. A few very busy lawyers: unequal degrees alone raise the chance level of closure; block 3 keeps the degrees.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "A result that is not unusual",
+   "code": [
+    ". set seed 2024",
+    ". nwrandom 71, density(.179) name(draw)",
+    ". nwcug draw, stat(nwclustering) rname(cluster_global) reps(1000) ///",
+    ">         seed(12345) condition(density)",
+    "Network: draw                                    Condition       =    density",
+    "               |  Observed Null mean   Null sd  P >= obs  P <= obs Two-sided",
+    "cluster_global |  .1737822  .1784492  .0040069    0.8831    0.1179    0.2358"
+   ],
+   "body": [
+    "Here the network is itself a random draw, and the two-sided p is .236.",
+    "A large p-value is consistent with chance but does not prove that there is no effect."
+   ],
+   "notes": "Calibration. Every informative test so far gave a very small p-value, which makes the procedure look like a machine for rejecting. So test a network that is a random graph itself: one draw of 71 nodes at density .179 (set seed 2024), against the same null. The observed transitivity .174 lies about one standard deviation below the null mean and the two-sided p is .236: the statistic sits well inside the null distribution and the draw gives no reason to doubt that it came from the null model. With a standard deviation of .004 even a small departure such as .19 would lie about three standard deviations above the null mean; whether a difference of that size matters substantively is a separate question the p-value does not answer. A large p-value is not proof of no effect: a small network gives a wide null distribution and little power. Source: Chapter 18, Section 18.5, listing. Timing: 3 minutes.\n\nObserved .174 against a null mean of .178, about one sd below: well inside the null distribution. With an sd of .004, a transitivity of .19 would be about three sds above the mean. A small network gives a wide null distribution and little power.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "The conditioning choice",
+   "sub": "Chapter 18, 20 minutes",
+   "num": "3",
+   "notes": "Block 3 of 6. The calls differ by one word, condition(density), condition(census) or condition(degrees), and the output differs only in the condition named in its header, yet the three tests answer different questions. The block runs the reciprocity and the transitivity tests under all three, shows the one case where the test cannot ask the question, collects the six results in one table, and adds a Course B slide on a network where census conditioning matters. About 20 minutes.\n\nThe conditioning choice is the question: density, dyad census and degrees; six tests side by side; mutual ties widen the census null (Course B).",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Three conditions and their questions",
+   "rows": [
+    [
+     "condition()",
+     "Held fixed",
+     "The question it answers"
+    ],
+    [
+     "density",
+     "nodes and number of ties",
+     "Is it unusual for a network this sparse? The default."
+    ],
+    [
+     "census",
+     "plus the counts of mutual, asymmetric and null dyads (directed networks only)",
+     "What comes on top of the observed reciprocity?"
+    ],
+    [
+     "degrees",
+     "plus every node's out-degree and in-degree",
+     "Do a few very busy lawyers explain it?"
+    ]
+   ],
+   "colW": [
+    1.7,
+    5.3,
+    4.9
+   ],
+   "body": [
+    "The call differs by one word but the question differs completely. State the choice in every report."
+   ],
+   "size": 15,
+   "notes": "A CUG test's null distribution depends on what the random draws are required to match, and changing that choice changes what unusual means even when the observed statistic and the number of reps stay fixed. Under condition(density) the number of nodes and the observed number of ties are fixed, and the random networks differ only in which of the possible pairs are connected; this is the fixed-tie-count graph of Chapter 15, not a Bernoulli graph with the same expected density. Under condition(census) the counts of mutual, asymmetric and null dyads are fixed as well, and only their allocation among the pairs varies; the option only works for directed networks, since a dyad census is not meaningful for an undirected one (Ex. 18.2). Under condition(degrees) each node's out- and in-degree is fixed, the draws being made by swapping the ends of ties (Maslov and Sneppen), no self-loops and no pair tied twice; trades() sets how many swaps separate two draws, ten times the number of ties by default. Source: Chapter 18, Section 18.4. Timing: 4 minutes.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Conditioning on the dyad census",
+   "code": [
+    ". nwcug lazega_adv, stat(nwclustering) rname(cluster_global) reps(1000) ///",
+    ">         seed(12345) condition(census)",
+    "               |  Observed Null mean   Null sd  P >= obs  P <= obs Two-sided",
+    "cluster_global |  .3293109  .1793014  .0047774    0.0010    1.0000    0.0020",
+    ". nwcug lazega_adv, stat(nwdyads) rname(reciprocity) reps(1000) ///",
+    ">         seed(12345) condition(census)",
+    "Note: the null standard deviation is 0 under condition(census); this statistic",
+    "is fixed by the dyad census, so the test is uninformative.",
+    "   reciprocity |  .2742857  .2742857         0    1.0000    1.0000    1.0000"
+   ],
+   "body": [
+    "For transitivity the answer does not change (null mean .179, sd .005).",
+    "The census already fixes the mutual pairs, so the reciprocity test says nothing."
+   ],
+   "notes": "Run the same two tests with condition(census). For the transitivity the answer does not change: null mean .179 again, sd .005 instead of .004, the observed .329 is still far out (p at the floor). For the reciprocity the census conditioning leaves no question to ask. The census counts the mutual pairs and the reciprocity is computed from them, so every random network drawn under condition(census) has exactly the observed reciprocity of .274: null mean .274, sd 0, two-sided p = 1, whatever the network looks like. The command prints a note to that effect. The test is not wrong, it carries no information: holding the mutual pairs fixed makes it impossible to ask whether there are more of them than chance gives. The book's advice: use density as the default and census conditioning when the question is what comes on top of the observed reciprocity. The reciprocity row is realigned under the transitivity header for the slide. Source: Chapter 18, Section 18.4, listing. Timing: 5 minutes.\n\nDefault: density. Use census conditioning when the question is what comes on top of the observed reciprocity. Null sd 0 and p = 1 for reciprocity.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Conditioning on the degrees",
+   "code": [
+    ". nwcug lazega_adv, stat(nwclustering) rname(cluster_global) reps(1000) ///",
+    ">         seed(12345) condition(degrees)",
+    "               |  Observed Null mean   Null sd  P >= obs  P <= obs Two-sided",
+    "cluster_global |  .3293109  .2719183  .0043436    0.0010    1.0000    0.0020",
+    ". nwcug lazega_adv, stat(nwdyads) rname(reciprocity) reps(1000) ///",
+    ">         seed(12345) condition(degrees)",
+    "   reciprocity |  .2742857  .1363848  .0099951    0.0010    1.0000    0.0020"
+   ],
+   "body": [
+    "Chance transitivity rises to .272 (from .179) and reciprocity to .136 (from .099).",
+    "The firm still lies far above the degree baseline in both."
+   ],
+   "notes": "The rival of a few very busy lawyers needs a baseline that keeps every lawyer's number of requests sent and received. The degrees alone raise the chance level of transitivity from .179 to .272, and of reciprocity from .099 to .136: lawyers who send many requests and lawyers who receive many are tied to one another often enough to close many triangles by chance, the effect the preferential-attachment network of Chapter 15 (transitivity .264 at density .163 with no closure rule) already showed. Holding the degrees fixed raises the chance level about three fifths of the way from the density baseline to the observed value: (.272 - .179)/(.329 - .179) = .62. Unequal degrees and clustering are entangled (closure can itself make some lawyers busier), so this says how much clustering the degrees alone would bring, not how much the busy lawyers cause. No draw reaches the observed values; both upper-tail p-values are again the floor of .001. The degrees alone would bring much of the clustering, but not all of it, and little of the reciprocity. Whether the chain moves far enough between draws can be checked by rerunning with another trades(): a tenth of the default and ten times the default give null means and sds within .001 of these, according to the book. Source: Chapter 18, Section 18.4, listing. Timing: 5 minutes.\n\nMuch of the clustering, not all. No draw reaches .329 or .274.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Six tests side by side",
+   "rows": [
+    [
+     "Network and statistic",
+     "Conditioning",
+     "Observed",
+     "Null mean",
+     "Null sd"
+    ],
+    [
+     "Advice, transitivity",
+     "density",
+     ".329",
+     ".179",
+     ".004"
+    ],
+    [
+     "Advice, transitivity",
+     "census",
+     ".329",
+     ".179",
+     ".005"
+    ],
+    [
+     "Advice, reciprocity",
+     "density",
+     ".274",
+     ".099",
+     ".010"
+    ],
+    [
+     "Advice, reciprocity",
+     "census",
+     ".274",
+     ".274",
+     "0"
+    ],
+    [
+     "Advice, transitivity",
+     "degrees",
+     ".329",
+     ".272",
+     ".004"
+    ],
+    [
+     "Advice, reciprocity",
+     "degrees",
+     ".274",
+     ".136",
+     ".010"
+    ]
+   ],
+   "colW": [
+    3.9,
+    2.2,
+    2.0,
+    2.0,
+    1.8
+   ],
+   "body": [
+    "Holding degrees fixed closes .62 of the gap between density chance (.179) and the observed .329."
+   ],
+   "size": 16,
+   "notes": "This is Table 18.1 of the book. Only the degree condition raises the chance level of the transitivity (the census leaves it at .179), and only the census can make a statistic untestable (reciprocity under census: null mean .274, sd 0). The right-hand figure, .62, is the share of the gap between density chance and the observed value that the degrees close: about three fifths. Ask the students which row they would put in a paper and why: it depends on the claim, so the table is a reminder to state it. Course A students keep this table as the summary of Chapter 18; Course B students will meet the same distinction again when ERGMs condition on degrees (Chapter 22, constraints). Source: Chapter 18, Table 18.1. Timing: 3 minutes.\n\nOnly the degrees move the transitivity baseline, and the census empties the reciprocity test.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Census conditioning and mutual ties",
+   "rows": [
+    [
+     "",
+     "Glasgow, wave 1",
+     "Lawyers, friendship"
+    ],
+    [
+     "Observed transitivity",
+     ".387",
+     ".186"
+    ],
+    [
+     "Null mean, density / census",
+     ".045 / .046",
+     ".115 / .115"
+    ],
+    [
+     "Null sd, density",
+     ".0135",
+     ".0054"
+    ],
+    [
+     "Null sd, census",
+     ".0250",
+     ".0059"
+    ],
+    [
+     "Ratio of the two sds",
+     "1.86",
+     "1.09"
+    ],
+    [
+     "Mutual among tied pairs",
+     "39 of 74 (.527)",
+     "74 of 501 (.148)"
+    ]
+   ],
+   "colW": [
+    4.9,
+    3.5,
+    3.5
+   ],
+   "body": [
+    "A wider null is a weaker test. In Glasgow the observed .387 is 25.4 sds above the density mean and 13.7 above the census mean."
+   ],
+   "size": 15,
+   "notes": "Course B extension (Ex. 18.4 shows it on the data). A mutual dyad puts two arcs in at once, and a triangle of three mutual dyads closes six directed two-paths where a transitive triangle of single arcs closes one, so under census conditioning the random networks are built from fewer and larger pieces and their transitivity varies more from draw to draw. The null mean hardly moves but the spread grows, and a larger spread is what turns a borderline result into an unremarkable one. For the advice network the growth is small; in the Glasgow friendship network of wave 1 (50 girls, 39 mutual pairs among 74 tied pairs, reciprocity .527) the null sd grows by a factor of 1.86. The lawyers' friendship network, with 74 mutual among 501 tied pairs, grows by 1.09. Numbers with reps(500) seed(12345) as in the exercise; the observed value is far out under both conditions in both networks, so the verdict does not change here. Timing: 4 minutes. Course A may skip this slide.\n\nCourse B extension. Run 17 Nov 2026: reps(500) seed(12345), as in Ch. 18, Ex. 4. Census conditioning matters where many ties are mutual.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "Summary of the lecture",
+   "body": [
+    "Size and density alone set a chance level for reachability, path length, transitivity and reciprocity.",
+    "A CUG test compares the observed value with random networks that share some features.",
+    "Density, census and degrees answer different questions, and a rejected null leaves every mechanism that could produce the pattern."
+   ],
+   "size": 22,
+   "notes": "Close the lecture with three sentences from the chapters, and one for each course. Many statistics shift with size and density before any social process acts. Dyads share nodes, so ordinary tests do not apply; the CUG test replaces them with a distribution built from random networks. The claim is about the stated random model and about this firm, not about a wider population. Add: the conditioning is part of the question, and a significant result leaves every mechanism that could produce the pattern in play. Next is the break, then the lab. Source: the learnt boxes of Chapters 15 and 18. Timing: 3 minutes.\n\nDyads share nodes, so ordinary tests do not apply. The claim is about the stated random model and about this firm, not about a wider population.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Break",
+   "sub": "10 minutes",
+   "notes": "Ten minutes. After the break the students work at the computer. Ask them to start Stata, to run nwwebuse lazega, nwclear once and to keep one do-file open for the whole lab, because the run-along slides build on each other. Each nwcug call takes a few seconds to about half a minute depending on the machine; ask them to keep reps(1000) as printed so that their numbers match the checkpoints.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Lab: chance levels",
+   "sub": "Chapter 15, 25 minutes: run along, then exercises 2 and 5",
+   "num": "4",
+   "notes": "Block 4 of 6 (lab, first half, Course A; Course B students who did Chapter 15 in Week 1 skip to block 5, or run only the repeated-draws run-along). Students type the commands from the slides into a do-file and compare their numbers with the checkpoints. Walk around and look for three things: a forgotten set seed before a draw (the numbers then differ from the checkpoints), a loop typed without its closing brace, and leftover networks from earlier weeks (nwclear removes them). About 10 minutes of run-along, 15 minutes for the two exercises.\n\nCourse A. Course B did Chapter 15 in Week 1.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Run along 1: the density sweep",
+   "code": [
+    ". frame create bydens density reciprocity transitivity",
+    ". set seed 12345",
+    ". foreach d in .02 .05 .1 .179 .3 .5 {",
+    ">     forvalues k = 1/20 {",
+    ">         quietly nwrandom 71, density(`d') name(tmp)",
+    ">         quietly nwsummarize tmp, detail",
+    ">         frame post bydens (`d') (r(reciprocity)) (r(transitivity))",
+    ">         nwdrop tmp",
+    ">     }",
+    "> }",
+    ". frame bydens: collapse (mean) reciprocity transitivity, ///",
+    ">     by(density)",
+    ". frame bydens: format reciprocity transitivity %5.3f",
+    ". frame bydens: list, noobs"
+   ],
+   "body": [
+    "Before you run it, predict which column will equal the density."
+   ],
+   "notes": "Students type the loop of Chapter 15 into their do-file (or run the chapter's do-file section). A first example of something the rest of the book does often: a few lines that combine commands we already know into a small program for a question no single command answers. The loop draws 20 networks at each density, takes the reciprocity and transitivity of each from nwsummarize, and posts them to a frame (a second data set held in memory, one row per draw); collapse averages the 20 rows at each density. The checkpoints are rows of the printed table; if a student's numbers differ, look first at the set seed line, which comes once, before the loops. Pitfall: nwdrop tmp must run at the end of each pass, otherwise the next nwrandom with name(tmp) stops with an error. Timing: 8 minutes. Source: Chapter 15, Section 15.3, first listing (the inner lines are numbered 2 to 8 in the book's stlog, here shown with the > prompt); table rerun 22 Nov 2026 with the chapter's numbers.\n\nA mismatch usually means a missing set seed line.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Run along 1: checkpoints",
+   "rows": [
+    [
+     "Checkpoint",
+     "Value"
+    ],
+    [
+     "row .179: reciprocity",
+     ".101"
+    ],
+    [
+     "row .179: transitivity",
+     ".179"
+    ],
+    [
+     "row .02: transitivity",
+     ".020"
+    ],
+    [
+     "row .5: reciprocity",
+     ".335"
+    ],
+    [
+     "row .5: transitivity",
+     ".499"
+    ]
+   ],
+   "colW": [
+    8.0,
+    3.9
+   ],
+   "body": null,
+   "size": 18,
+   "notes": "Continuation of the previous slide.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Run along 2: repeated draws",
+   "code": [
+    ". set seed 12345",
+    ". quietly nwrandom 71, density(.179) ntimes(5) name(rand)",
+    ". quietly nwsummarize rand_*, detail save(five)",
+    ". set seed 1",
+    ". quietly nwrandom 16, density(.125) undirected ntimes(20) ///",
+    ">     name(small)",
+    ". quietly nwsummarize small_*, detail save(small16)",
+    ". use small16, clear",
+    ". count if transitivity == 0",
+    ". summarize transitivity"
+   ],
+   "body": [
+    "Predict first how many of the twenty 16-node graphs have no closed triple."
+   ],
+   "notes": "Students run the repeated draws of Chapter 15. ntimes() draws several networks at once (rand_1 to rand_5, small_1 to small_20), nwsummarize accepts a list of networks, and save() writes its numbers into a Stata dataset, one row per network, which preserve, use and list open and show. Checkpoints: with set seed 12345 the five draws have 889 arcs each and a transitivity of .174, .179, .173, .181 and .175; rand_1 has a reciprocity of .100. With set seed 1, nwrandom 16, density(.125) undirected ntimes(20) gives nine draws with a transitivity of 0 and a largest value of .364. Ask each student to predict the number of zeros before running. This run-along is the template for Ex. 5: only the number of nodes changes. Pitfall: set seed 1 must come right before the 16-node line, and the saved file small16.dta is overwritten by a second run with the same name, so Ex. 5 needs a different save() name (and a different name()) for each size. Timing: 5 minutes. Source: Chapter 15, Section 15.2 listing and the hint of Ex. 5.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Run along 2: checkpoints",
+   "rows": [
+    [
+     "Checkpoint",
+     "Value"
+    ],
+    [
+     "rand_1 to rand_5: transitivity",
+     ".174 .179 .173 .181 .175"
+    ],
+    [
+     "small draws with 0",
+     "9 of 20"
+    ],
+    [
+     "small draws: largest",
+     ".364"
+    ]
+   ],
+   "colW": [
+    8.0,
+    3.9
+   ],
+   "body": null,
+   "size": 18,
+   "notes": "Continuation of the previous slide.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "activity",
+   "title": "In class: compared with what, in Stata",
+   "question": "Is the transitivity of the lunch network unusually low for its density?",
+   "body": [
+    "In pairs, 5 to 10 minutes, with Stata.",
+    "Predict first. Then run the commands on the next slide."
+   ],
+   "qr": "tools/slide_template/img/courseA_week10_baselines/s31_1.png",
+   "url": "nwcommands.org/play/compared-with-what/",
+   "notes": "In class activity, 5 to 10 minutes, with Stata. Students download the data files and the do-file compared-with-what.do from the Stata step at nwcommands.org/play/compared-with-what/ (the QR code leads there), put them in one folder and run the do-file. Run it yourself before class and keep the log: the numbers they should see are in that log, and the page shows the same output.\n\nFacilitation: ask for the written prediction first; then the edit of the data file; then the rerun. Stronger students can try the variation named in the do-file; others only read the output of the unchanged file.\n\nExpected observation (from the exercise page): Conditional uniform graph tests: compare with random networks of the same size and density.\nThe prediction task is the one printed in the do-file: is the transitivity of the lunch network unusually LOW for its density? Then run and read the column P <= obs. Add the option plot to see the histogram.\n\nDo-file: compared-with-what.do\non the exercise page, in the Stata step",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "The lunch network test",
+   "code": [
+    ". do compared-with-what.do",
+    ". nwcug lunch, stat(nwtriads) rname(transitivity) reps(1000) ///",
+    ">     seed(2026)"
+   ],
+   "body": [
+    "Read the column P <= obs.",
+    "Add the option plot to see the histogram."
+   ],
+   "notes": "Look at: conditional uniform graph tests compare with random networks of the same size and density. Discuss: was your prediction right, and which line of the output shows it?",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 15, no. 2",
+   "task": "Before generating it, predict the transitivity and the reciprocity of a directed random graph with 71 nodes and density 0.25, using the density sweep of Section 15.3. Then check your prediction with one draw: nwrandom 71, density(.25), followed by nwsummarize, detail.",
+   "hint": "In the sweep the transitivity of each random graph is close to its density. For reciprocity, nwsummarize reports the share of connected pairs whose tie is mutual, which in a random graph with density p is about p/(2-p); check the formula against the printed rows for 0.179 and 0.3 before using it for 0.25.",
+   "notes": "Ex. 2 first (5 minutes: a prediction on paper, then one draw), then Ex. 5 (10 minutes at the computer). Answers on the next slide (the 16-node numbers are printed in the chapter). Pitfalls for Ex. 5: reusing the name small or the saved file, so that the second run stops with an error or overwrites the first; forgetting the set seed 1 before each of the three runs; and counting zeros in the wrong file. Students who finish early can try Ex. 1 (the clustering of the ring by hand).\n\n15 minutes hands-on.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 15, no. 5",
+   "task": "Draw 20 random graphs with 16 nodes and density 0.125, and count how many have a transitivity of zero. Repeat the 20 draws with 30 and with 60 nodes at the same density. For each size, report the number of draws with a transitivity of zero and the standard deviation of the transitivity across the 20 draws. What does the result imply for reading a single draw of a small network?",
+   "hint": "Use set seed 1 and nwrandom 16, density(.125) undirected ntimes(20) name(small), then nwsummarize small_*, detail save(small16). In the saved file, count if transitivity == 0 counts the zeros and summarize transitivity gives the standard deviation. For 30 and 60 nodes, change only the number of nodes and the name of the saved file. With 16 nodes, nine of the 20 draws have no closed triple at all.",
+   "notes": "Goes with the previous slide; see the notes there.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Exercise 5: draws by network size",
+   "rows": [
+    [
+     "Nodes (20 draws, density .125)",
+     "Draws with transitivity 0",
+     "Standard deviation",
+     "Range"
+    ],
+    [
+     "16",
+     "9",
+     ".110",
+     "0 to .364"
+    ],
+    [
+     "30",
+     "0",
+     ".045",
+     ".018 to .200"
+    ],
+    [
+     "60",
+     "0",
+     ".015",
+     ".096 to .152"
+    ]
+   ],
+   "colW": [
+    4.4,
+    2.8,
+    2.3,
+    2.4
+   ],
+   "body": [
+    "The smaller the network, the wider one draw varies. A single draw of a small network says little."
+   ],
+   "size": 16,
+   "notes": "Answers. Ex. 2: chance alone leads you to expect a transitivity equal to the density, .25: in a random graph every possible tie is present with the same probability, whatever else is tied, so two neighbors of a node are tied with probability .25. The reciprocity is about p/(2-p) = .25/1.75 = .143, the formula of the hint, which can be checked against the printed sweep rows for .179 and .3. One draw has about 71 x 70 x .25 = 1,242 arcs; the run with set seed 12345 gave a transitivity of .242 and a reciprocity of .145 (not printed in the chapter), near the predictions but not on them, because density() fixes the number of ties, not which pairs are tied: from one draw to the next the placement changes, and with it how many of the two-paths happen to close and how many ties are returned. The five draws of Section 15.2 at density .179 average .176 and range from .173 to .181. Ex. 5: 16 nodes: nine zeros, sd .110, range 0 to .364 (the book's values); 30 nodes: no zeros, sd .045, range .018 to .200; 60 nodes: no zeros, sd .015, range .096 to .152. Implication: the smaller the network, the wider the distribution of one draw, so a single draw of a small network says little and a comparison needs repeated draws. Timing: 5 minutes.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "Exercise 2: density .25",
+   "body": [
+    "Chance leads you to expect a transitivity of .25, the density, and a reciprocity of p/(2 − p) = .143.",
+    "density() fixes how many ties there are, not which pairs, so each draw closes a different number of two-paths.",
+    "A draw at .25 gave .242 and .145."
+   ],
+   "size": 22,
+   "notes": "The five draws at .179 ranged from .173 to .181.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Lab: null models by hand",
+   "sub": "Chapter 18, 35 minutes: run along, then exercises 3 and 5",
+   "num": "5",
+   "notes": "Block 5 of 6 (lab, second half). Students run nwcug under all three conditions for the two statistics of the lecture, compare their output with the checkpoints, then work two applied exercises: a prediction and a test on the friendship network, and the Boston-office test of the office-sorting rival. About 15 minutes of run-along, 20 minutes of exercises and debrief. Course B students start here.\n\nnwcug under three conditions for transitivity and reciprocity.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Run along 3: transitivity, three conditions",
+   "code": [
+    ". nwcug lazega_adv, stat(nwclustering) rname(cluster_global) reps(1000) ///",
+    ">         seed(12345) condition(density) plot",
+    ". nwcug lazega_adv, stat(nwclustering) rname(cluster_global) reps(1000) ///",
+    ">         seed(12345) condition(census)",
+    ". nwcug lazega_adv, stat(nwclustering) rname(cluster_global) reps(1000) ///",
+    ">         seed(12345) condition(degrees)"
+   ],
+   "body": [
+    "Before you run it, predict whether the degree version has a null mean below, at or above .179."
+   ],
+   "notes": "Students run the three transitivity tests. All three calls are the same except for the last word of the condition option; only the first has plot (the plot is saved as the graph named cug; it appears in a graph window). Each call takes some seconds, the degree-conditioned one longest because the draws form a chain of tie swaps. Checkpoints (printed in Chapter 18): density null mean .1791272, sd .0040803; census .1793014, .0047774; degrees .2719183, .0043436; observed .3293109 in all three; upper-tail p .0010 in all three. Ask them to predict, before running the degree version, whether the null mean will be below, at or above .179. Pitfall: seed(12345) inside nwcug makes the results reproducible; a student who leaves it out gets slightly different numbers (the conclusion is the same). Timing: 7 minutes. Source: Chapter 18, Sections 18.3 and 18.4.\n\nThe observed .3293109 and the upper-tail p of 0.0010 are the same in all three.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Run along 3: checkpoints",
+   "rows": [
+    [
+     "Test",
+     "Null mean",
+     "Null sd"
+    ],
+    [
+     "density",
+     ".1791272",
+     ".0040803"
+    ],
+    [
+     "census",
+     ".1793014",
+     ".0047774"
+    ],
+    [
+     "degrees",
+     ".2719183",
+     ".0043436"
+    ]
+   ],
+   "colW": [
+    4.0,
+    4.0,
+    3.9
+   ],
+   "body": [
+    "The observed value .3293109 and the upper-tail p of 0.0010 are the same in all three."
+   ],
+   "size": 18,
+   "notes": "Continuation of the previous slide.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Run along 4: reciprocity, three conditions",
+   "code": [
+    ". nwcug lazega_adv, stat(nwdyads) rname(reciprocity) reps(1000) ///",
+    ">         seed(12345) condition(density)",
+    ". nwcug lazega_adv, stat(nwdyads) rname(reciprocity) reps(1000) ///",
+    ">         seed(12345) condition(census)",
+    ". nwcug lazega_adv, stat(nwdyads) rname(reciprocity) reps(1000) ///",
+    ">         seed(12345) condition(degrees)"
+   ],
+   "body": [
+    "Tell your neighbor why the census row has a null sd of exactly 0."
+   ],
+   "notes": "The same three conditions for the reciprocity, with stat(nwdyads) rname(reciprocity). Checkpoints: density null mean .0990426, sd .0101065; census .2742857 with sd 0 and the two-sided p of 1.0000 (the command prints its note that the test is uninformative); degrees .1363848, sd .0099951. Let students explain the census row to their neighbor in one sentence before you do: the census contains the mutual pairs, so no random network can have more of them. Timing: 7 minutes. Source: Chapter 18, Sections 18.3 and 18.4;",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Run along 4: checkpoints",
+   "rows": [
+    [
+     "Test",
+     "Null mean",
+     "Null sd"
+    ],
+    [
+     "density",
+     ".0990426",
+     ".0101065"
+    ],
+    [
+     "census",
+     ".2742857",
+     "0"
+    ],
+    [
+     "degrees",
+     ".1363848",
+     ".0099951"
+    ]
+   ],
+   "colW": [
+    4.0,
+    4.0,
+    3.9
+   ],
+   "body": [
+    "The observed value is .2742857 in all three."
+   ],
+   "size": 18,
+   "notes": "Continuation of the previous slide.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 18, no. 3",
+   "task": "The friendship network lazega_fr has a density of 0.116 and a transitivity of 0.186 (nwclustering). Before running anything, say what null mean you expect for its transitivity under condition(density), and why. Then run the test with reps(1000) seed(12345) plot and report the null mean, the null standard deviation, how many standard deviations the observed 0.186 lies above the null mean, and where it falls against the histogram. Why could the value 0.186 on its own not show a tendency toward closure?",
+   "hint": "Ask with what probability two neighbors of a node are tied in a random graph of this density. The command is the first nwcug call of Section 18.3 with lazega_fr in place of lazega_adv.",
+   "notes": "Ex. 3 first (8 minutes), then Ex. 5 (12 minutes). Ex. 3: ask them to commit to a number before running (the density .116, since two neighbors of a node are tied with the probability of any tie). Ex. 5: the nwsubset call comes from Section 4.9 (changing a network); the subset is a network of 48 nodes and density .239. Answers on the next slide. Pitfalls: for Ex. 5 the string office == \"Boston\" needs the quotation marks; students who compare with .179 instead of Boston's own null means draw the wrong conclusion, which the hint warns about.\n\n20 minutes hands-on for exercises 3 and 5.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 18, no. 5",
+   "task": "Office sorting is a rival to closure; within one office it has nothing to work with. Keep the 48 Boston lawyers with nwsubset lazega_adv if office == \"Boston\", name(adv_boston) and test the transitivity of adv_boston with condition(density) and with condition(degrees), reps(1000) seed(12345) each. Report the observed transitivity and the two null means, say whether the clustering inside Boston lies above both baselines, and what that means for office sorting as the whole explanation of the firm's clustering.",
+   "hint": "The calls are those of Sections 18.3 and 18.4 with adv_boston in place of lazega_adv. The Boston network is denser than the whole firm (0.239), so compare its transitivity with its own null means, not with 0.179.",
+   "notes": "Goes with the previous slide; see the notes there.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Exercise 3: the friendship network",
+   "rows": [
+    [
+     "Ex. 3: lazega_fr, density",
+     "Value"
+    ],
+    [
+     "observed transitivity",
+     ".1863"
+    ],
+    [
+     "null mean, null sd",
+     ".1150, .0053"
+    ],
+    [
+     "distance",
+     "13.5 sds"
+    ]
+   ],
+   "colW": [
+    6.0,
+    5.9
+   ],
+   "body": [
+    "At density .116 chance gives .115, so .186 is about 1.6 times chance. The value .186 alone shows nothing."
+   ],
+   "size": 18,
+   "notes": "Answers. Ex. 3: expect a null mean equal to the density, about .116; the run gives .1150 with sd .0053; the observed .1863 is (.1863-.1150)/.0053 = 13.5 standard deviations above the mean, and on the histogram it lies far to the right of every draw (upper-tail p .001, the floor). On its own .186 shows nothing: at a density of .116 chance gives .115, so the value is about 1.6 times chance; the comparison, not the value, is the evidence. Ex. 5: the Boston network has a transitivity of .3774 against null means of .2381 (density, sd .0065) and .3400 (degrees, sd .0060), so 21.6 and 6.3 standard deviations above them, and p at the floor under both. The clustering inside one office lies above both baselines, so office sorting cannot be the whole explanation of the firm's clustering: the rival has nothing to work with inside one office, yet clustering remains above even the degree baseline. Caution to say aloud: other kinds of sorting (practice, status) can still operate inside Boston, so the result removes one rival, not all. Timing: 5 minutes.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Exercise 5: advice within Boston",
+   "rows": [
+    [
+     "Ex. 5: adv_boston",
+     "Density",
+     "Degrees"
+    ],
+    [
+     "observed",
+     ".3774",
+     ".3774"
+    ],
+    [
+     "null mean (sd)",
+     ".2381 (.0065)",
+     ".3400 (.0060)"
+    ],
+    [
+     "distance",
+     "21.6 sds",
+     "6.3 sds"
+    ]
+   ],
+   "colW": [
+    5.0,
+    3.5,
+    3.4
+   ],
+   "body": [
+    "The clustering lies above both baselines, so office sorting is not the whole explanation. Practice or status sorting is still possible."
+   ],
+   "size": 18,
+   "notes": "Run 17 Nov 2026: reps(1000) seed(12345); upper-tail p 0.0010 in every test.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Reading a test critically",
+   "sub": "Course B extension, 25 minutes: Chapter 18, exercises 1, 2, 4 and 6",
+   "num": "6",
+   "notes": "Block 6 of 6 is the Course B part of the shared deck: the four exercises of Course B Week 3 that Course A does not assign (Ex. 1, 2, 4, 6 of Chapter 18); Ex. 3 and 5 are done by both courses in block 5. Course A instructors with time can use it too, or assign it as homework. The exercises move from the arithmetic of one output (Ex. 1), through a command that refuses (Ex. 2) and a network where the conditioning matters (Ex. 4), to the question a referee would ask (Ex. 6). About 20 minutes of work and 5 minutes of debrief; Ex. 6 is an open exercise and is best done in pairs.\n\nDistance from the null, the refused census, a wider census null, what to ask of a significant result.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 18, no. 1",
+   "task": "Take the reciprocity tests of the advice network (lazega_adv) in this chapter, listed in Table 18.1. For the density and for the degree conditioning, compute how many null standard deviations the observed reciprocity, 0.274, lies above the null mean. The claim under test is that advice is more reciprocal than chance would make it: which of the three p-value columns of the nwcug output answers that claim, and what is its value?",
+   "hint": "Use the unrounded numbers of the outputs: the distance is (observed minus null mean)/null sd, for density (0.2743 minus 0.0990)/0.0101. A claim that a statistic is larger than chance concerns one tail of the null distribution.",
+   "notes": "Ex. 1 (5 minutes, calculator, no computer) and Ex. 2 (7 minutes; students run the nwsym and the refused nwcug call to see the message). The section references in the exercise text are to the book's printed sections: Section 4.9 is the section on changing networks (nwsym), Section 6.3 the dyad census. Answers on the debrief slide at the end of the block.\n\n12 minutes hands-on for exercises 1 and 2.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 18, no. 2",
+   "task": "The friendship network can be made undirected with nwsym lazega_fr, mode(max) generate(fr_or) (Section 4.9). nwcug refuses condition(census) for fr_or. Using the dyad census of Section 6.3, explain why, and say which other condition would hold exactly the same thing fixed if the census were allowed.",
+   "hint": "Write down the three cells of the census (mutual, asymmetric, null) for an undirected network. Which cell is always zero, and what does the mutual count then equal?",
+   "notes": "Goes with the previous slide; see the notes there.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 18, no. 4",
+   "task": "The Glasgow friendship network of wave 1 (nwwebuse glasgow, network glasgow1, 50 girls) is sparse, and many of its ties are returned. Test its transitivity (stat(nwclustering) rname(cluster_global)) with condition(density) and with condition(census), reps(500) seed(12345) each. Report the null mean and sd under each condition, the ratio of the two sds, and whether the tests agree about the observed value. Then run the same pair of tests on lazega_fr and report the same ratio. In which network does fixing the census widen the null distribution more, and why?",
+   "hint": "Divide the sd under census by that under density. nwdyads glasgow1 and nwdyads lazega_fr print the two dyad censuses; compare the share of tied pairs that are mutual, and reread the paragraph on mutual dyads at the end of Section 18.4.",
+   "notes": "Ex. 4 (8 minutes at the computer; reps(500) keeps it quick) and Ex. 6 (5 minutes in pairs, then a minute each in plenary). Answers to Ex. 4 on the next slide. For Ex. 6 there is no single answer; the book's hint points to degrees (countries that trade with very many others: condition(degrees)) and to attributes that sort ties (region, language, trade agreements: a test on the network with an attribute, or a model that includes it, Chapters 19 to 21). Pitfall for Ex. 4: nwwebuse glasgow replaces the lawyers' networks in memory, so the second part needs nwwebuse lazega, nwclear again.\n\n13 minutes hands-on for exercises 4 and 6.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 18, no. 6",
+   "task": "A colleague reports that the clustering of a network of trade between countries is \"significant\" against a density null. Write three questions you would ask before accepting that this shows a social mechanism such as closure, and for each say which test of this chapter, or which further data, would answer it.",
+   "hint": "Start from what a density null leaves free to vary (Section 18.4). Then ask what else, besides closure, could make two trading partners of a country trade with each other: think of countries that trade with very many others, and of attributes that sort ties, as the office did for the lawyers.",
+   "notes": "Goes with the previous slide; see the notes there.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Exercise 1: distance from the null",
+   "rows": [
+    [
+     "Ex. 1: reciprocity .2743",
+     "Null mean (sd)",
+     "Distance"
+    ],
+    [
+     "density",
+     ".0990 (.0101)",
+     "17.3 sds"
+    ],
+    [
+     "degrees",
+     ".1364 (.0100)",
+     "13.8 sds"
+    ]
+   ],
+   "colW": [
+    5.0,
+    3.5,
+    3.4
+   ],
+   "body": [
+    "The claim concerns one tail, so the column P >= obs answers it: .0010, the floor for 1,000 draws."
+   ],
+   "size": 18,
+   "notes": "Answers. Ex. 1: with the unrounded outputs, density: (.2742857-.0990426)/.0101065 = 17.3 standard deviations; degrees: (.2742857-.1363848)/.0099951 = 13.8. The claim 'more reciprocal than chance' concerns the upper tail, column P >= obs, whose value is .0010, the floor for 1,000 draws (1/1001). Ex. 2: an undirected network has only two census cells, mutual and null (the asymmetric cell is always zero), and the number of mutual dyads equals the number of ties (501 mutual and 1,984 null dyads for fr_or: 2,485 = 71 x 70 / 2 pairs). Fixing the census would therefore fix exactly the number of ties, which is what condition(density) holds fixed; the command refuses census for undirected networks and says to use density. Ex. 4 (run 17 Nov 2026, reps(500), seed 12345): Glasgow: density null mean .0454, sd .0135; census null mean .0463, sd .0250; ratio 1.86; observed .3874; both tests agree (p at the floor of .004 two-sided); distance 25.4 against 13.7 standard deviations. Lazega friendship: .1149 and sd .0054 against .1149 and sd .0059, ratio 1.09. Census conditioning widens the null more in Glasgow because more of its tied pairs are mutual (39 of 74, against 74 of 501 for the lawyers' friendship): mutual dyads put two arcs in at once, so the random networks are made of fewer, larger pieces. Ex. 6: see the notes of the previous slide. Timing: 5 minutes.\n\nCourse B extension.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Exercise 4: the census null in two networks",
+   "rows": [
+    [
+     "Ex. 4",
+     "Glasgow",
+     "Lawyers' friendship"
+    ],
+    [
+     "sd density, sd census",
+     ".0135, .0250",
+     ".0054, .0059"
+    ],
+    [
+     "ratio",
+     "1.86",
+     "1.09"
+    ],
+    [
+     "mutual among tied pairs",
+     "39 of 74",
+     "74 of 501"
+    ]
+   ],
+   "colW": [
+    5.0,
+    3.5,
+    3.4
+   ],
+   "body": [
+    "Fixing the census widens the null more in Glasgow, where more of the tied pairs are mutual."
+   ],
+   "size": 18,
+   "notes": "Continuation of the previous slide.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "Exercises 2 and 6",
+   "body": [
+    "An undirected network has mutual and null dyads only. The mutual count equals the number of ties, so fixing the census is fixing the density.",
+    "For the trade network, ask whether a few busy countries explain the result (condition on degrees).",
+    "Ask too whether attributes such as region sort the ties, and whether it is only the number of ties."
+   ],
+   "size": 22,
+   "notes": "Course B extension. Exercise 6 asks for three questions: degrees, attributes, density.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "To read after the session",
+   "body": [
+    "Read Chapter 19 and the start of Chapter 20 (QAP).",
+    "Left over are Chapter 18, exercises 1, 2, 4 and 6, and Chapter 15, exercises 1, 3, 4 and 6.",
+    "Start Stata with nwwebuse lazega, nwclear.",
+    "Do-files and teaching material: nwcommands.org/book. You are free to use, adapt and share these slides."
+   ],
+   "size": 22,
+   "notes": "Next week is Week 11 in Course A and Week 4 in Course B: permutation tests and QAP regression (Chapters 19 and 20). Both courses read the same chapters; the demonstration there uses nwcorrelate, nwmixing and nwqap, which test a relation between two networks (or a network and an attribute) by relabeling nodes, a different null from the random networks of today: it keeps the observed structure and breaks the link between identity and position. Reading: Chapter 19 and the opening of Chapter 20. Leftovers of Chapter 18: Course A students did Ex. 3 and 5 in block 5 and can do Ex. 1, 2, 4 and 6 at home; Course B students did all six. Leftovers of Chapter 15 (Course A): Ex. 1 (clustering of the ring by hand), Ex. 3 (rerun the small-world sweep with k(3)), Ex. 4 (a preferential-attachment network with three ties per newcomer against a random graph of the same density), Ex. 6 (what a small-world claim needs). Course B students did the generator exercises of Chapter 15 in Week 1. A short quiz for the start of the next meeting: why does condition(census) make the reciprocity test uninformative?",
+   "pkg": "nwcommands"
+  }
+ ]
+}

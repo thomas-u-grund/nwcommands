@@ -1,0 +1,1316 @@
+{
+ "title": "Ego networks",
+ "slides": [
+  {
+   "type": "title",
+   "title": "Ego networks",
+   "sub": "Course A, week 9: Chapter 11",
+   "notes": "Week 9 of Course A (descriptive and inferential network analysis, for students new to network analysis). The week follows Chapter 11, Ego networks. Weeks 4 to 8 described the whole law firm: density, distances, central positions, closed groups and positions. This week turns to the circle around one lawyer: how large it is, how closed it is, who is in it, and what the alters do. The deck holds the lecture (three blocks), a ten-minute break and the lab (two blocks) in one file; the agenda on the next slide shows the timing. The lecture explains the measures and shows the chapter's output; the lab has students run the same commands, check their numbers against the checkpoints on the slides, and work four exercises of the chapter (Ch. 11, Ex. 1, 3, 4 and 6). Every command on the slides is printed in Chapter 11 and runs as shown, with the exceptions named in the notes of the slides concerned (small checks run on 17 Nov 2026). The do-files of the book (nwcommands.org/book/dofiles) contain the chapter's commands in order. The Course C workshop covers the same chapter on its Day 3 in one block; this deck is built for the pace of a weekly course. Chapters 12 (two-mode), 13 (valued, signed, multiplex) or 14 (over time) can replace this week if the students' own data call for them. Instructors are free to use, adapt and share the slides.\n\nChapter 11 of Network Analysis with Stata (Stata Press). One lecture and one lab, about 90 minutes each. Instructors are free to use, adapt and share these slides.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Today",
+   "rows": [
+    [
+     "Start",
+     "Block",
+     "Minutes"
+    ],
+    [
+     "0:00",
+     "The circle as a unit of analysis",
+     "20"
+    ],
+    [
+     "0:20",
+     "Size and density, and why the structure measures overlap",
+     "30"
+    ],
+    [
+     "0:50",
+     "Composition, exposure and what they do not show",
+     "40"
+    ],
+    [
+     "1:30",
+     "Break",
+     "10"
+    ],
+    [
+     "1:40",
+     "Lab: size, density and circles",
+     "45"
+    ],
+    [
+     "2:25",
+     "Lab: composition, exposure and promotion",
+     "45"
+    ]
+   ],
+   "colW": [
+    1.6,
+    8.3,
+    2.0
+   ],
+   "body": null,
+   "size": 18,
+   "notes": "Lecture 90 minutes (blocks 1 to 3), break 10 minutes, lab 90 minutes (blocks 4 and 5): about three hours with the break. Block 1 is the idea and the design (a circle cut from a whole network or collected from one respondent at a time). Block 2 covers size and density, the n62 and n70 pictures and the redundancy of the four structure measures. Block 3 covers composition against a baseline, the survey version with collapse, exposure and the regression, and what the coefficient does not say. The lab repeats the commands as a run-along with checkpoint numbers, so that every student has the same variables in memory before the exercises, and then has two hands-on slides (Ex. 1 and 3 in block 4, Ex. 4 and 6 in block 5), each followed by debrief slides. If the lecture runs long, shorten block 5 and assign Ex. 4 as homework. Students need Stata with nwcommands 3.53.1 installed and internet access for nwwebuse, or the local copies of the data.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "activity",
+   "title": "In class: how many handshakes?",
+   "question": "How many steps from one person to another, and can you get back?",
+   "body": [
+    "In pairs, 5 to 10 minutes, without Stata.",
+    "Write down your guess before you try the exercise."
+   ],
+   "qr": "tools/slide_template/img/courseA_week09_ego_networks/s3_1.png",
+   "url": "nwcommands.org/play/how-far/",
+   "notes": "In class activity, about 8 minutes: 5 minutes in pairs on the exercise page, 3 minutes for the discussion. Students open nwcommands.org/play/how-far/ on a laptop or a phone (the QR code on the slide leads there). No Stata is needed for this step.\n\nHow to run it: ask for the guesses before anyone starts (show of hands or a poll), let the pairs play, then ask who was surprised and why. Do not explain the idea first; the exercise names it after the reveal.\n\nQuestion of the exercise: How many steps from one person to another, and can you get back?\nWhat students find out (from the exercise page): Geodesic distance, reachability with one-way ties, and ego networks.\n\nIf time is short, run it as a demonstration on the projector and take the guesses from the room. The last step of the page shows the same network in Stata, with the do-file how-far.do; use it as homework, or as a follow-up when Stata is open.\n\nTry it first · in pairs · 5 to 10 minutes · no Stata needed\nThe question. How many steps from one person to another, and can you get back?\nDiscuss with your neighbour. Where did your guess differ from what you saw? What would you tell a classmate who has not played it?\nYou will find out: Geodesic distance, reachability with one-way ties, and ego networks.\nDo-file: how-far.do\non the exercise page, in the Stata step\nYou will find out: geodesic distance, reachability with one-way ties, and ego networks.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Three ego networks of the same size",
+   "rows": [
+    [
+     "Circle",
+     "What it looks like"
+    ],
+    [
+     "Closed",
+     "The advisers all ask one another. News reaches the lawyer from several of them, and each can check what another says."
+    ],
+    [
+     "Open",
+     "The advisers have never met. The lawyer sits between circles that would otherwise be apart."
+    ],
+    [
+     "Narrow or wide",
+     "Only partners down the hall, or lawyers in all three offices. Who the alters are is a separate question."
+    ]
+   ],
+   "colW": [
+    2.3,
+    9.6
+   ],
+   "body": [
+    "Two lawyers can ask the same number of colleagues and still have very different circles. Size alone does not describe this."
+   ],
+   "size": 15,
+   "notes": "Open with the question, before any command. Chapter 11 starts from the access argument: whom a lawyer can ask decides what the lawyer can learn. Chapters 7 to 10 answered whole-network versions of that question (distances, central positions, closed groups, positions). Now take the circle itself. Two lawyers can each ask the same number of colleagues, and one asks colleagues who all ask one another, the other colleagues who have never met; one asks only partners down the hall, the other lawyers in all three offices. Ask the room which circle they would rather have, and for what. Then the chapter's guiding question: what does a lawyer's circle of advisers give access to, and does a circle shape what its owner does? About 5 minutes. Source: Chapter 11, objectives and research question.\n\nAn ego network is one focal node, its alters, and the ties among the alters. Size alone describes only the first of those.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "The circle as a unit of analysis",
+   "sub": "Chapter 11, 20 minutes",
+   "num": "1",
+   "notes": "Block 1 of 5. The point of the block is the vocabulary and the design question. Vocabulary: ego, alters, the ties among the alters. Design: the circle can be cut out of a whole network (the law firm, as in every example today) or collected from one respondent at a time. The design decides which measures exist. About 20 minutes with the opening question.\n\nEgo, alters, the four things to measure, two ways to observe a circle.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "pic",
+   "title": "Ego, alters and the ties among them",
+   "pic": "tools/slide_template/img/courseA_week09_ego_networks/circles.png",
+   "ratio": 1.688135593220339,
+   "body": [
+    "Ego is the red dot and the alters are the dark dots.",
+    "On the left no alter knows another (density 0). On the right all six pairs are tied (density 1)."
+   ],
+   "code": null,
+   "alt": "Two ego networks with four alters, density 0 and density 1",
+   "notes": "Draw this on the board before showing the slide. Ego is the focal node, the alters are the nodes tied to ego, and the ego network contains the ties among the alters (not ego's own ties, which every circle has). Left: the same ego with four alters, with no tie among the alters and with all six possible ties. The number of ties among the alters, relative to the number of possible pairs, is the ego density: 0 on the left, 1 on the right. Four alters form 4 x 3 / 2 = 6 pairs. Do not give the density of the middle case; it is Exercise 1 in the lab. The terms: ego-network size is the number of alters, a rough count of the people ego can draw on directly. Density is the share of possible ties among the alters, ego excluded, that are present. In a directed network, as the advice network is, nwego counts as alters all distinct colleagues tied to ego in either direction and takes the density over ordered pairs, a detail shown in block 2. About 5 minutes. Source: Chapter 11, research question and the size-and-density section.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Terms",
+   "rows": [
+    [
+     "Term",
+     "Meaning"
+    ],
+    [
+     "Ego",
+     "the focal node"
+    ],
+    [
+     "Alters",
+     "the nodes tied to ego"
+    ],
+    [
+     "Size",
+     "the number of alters"
+    ],
+    [
+     "Density",
+     "the share of possible ties among the alters that are present"
+    ]
+   ],
+   "colW": [
+    3.0,
+    8.9
+   ],
+   "body": null,
+   "size": 18,
+   "notes": "Continuation of the previous slide.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "What can be measured in an ego network",
+   "rows": [
+    [
+     "Aspect",
+     "Question",
+     "Command"
+    ],
+    [
+     "Structure",
+     "How many alters, and do they know each other? Size and density.",
+     "nwego"
+    ],
+    [
+     "Composition",
+     "What are the alters like, and how far do they resemble ego?",
+     "nwaltergen"
+    ],
+    [
+     "Exposure",
+     "The share of alters who do something: what ego may pick up from the circle.",
+     "nwaltergen, hop()"
+    ],
+    [
+     "Design",
+     "Cut out of a whole network, or collected one respondent at a time.",
+     "collapse"
+    ]
+   ],
+   "colW": [
+    2.3,
+    7.4,
+    2.2
+   ],
+   "body": null,
+   "size": 16,
+   "notes": "Chapter 11 lists four things. Structure: how many alters, and whether they know each other (nwego, today's block 2). Composition: what the alters are like and how far they resemble ego, the homophily of Chapter 1 (nwaltergen, block 3). Exposure: the share of alters who do something, the usual measure of what a person may pick up from the circle (nwaltergen again, with the Glasgow data). Design: an ego network can be collected one respondent at a time, without ever observing a whole network. The last card is why the chapter ends its first part with collapse on survey data. Reading for the interested: Perry and colleagues, a book-length treatment; Crossley and colleagues, how to analyze ego-net data; McCarty and colleagues, how to design a personal-network survey; Bellotti, combining the measures with interviews that can say what a tie means. About 4 minutes. Source: Chapter 11, research question.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Three arguments at the scale of one person",
+   "rows": [
+    [
+     "Argument",
+     "What it asks of the circle",
+     "Measure"
+    ],
+    [
+     "Access to resources (Lin, Wellman)",
+     "many alters, of the right kinds",
+     "size, composition"
+    ],
+    [
+     "Closure (Coleman)",
+     "alters who know one another: trust, mutual checking",
+     "high density"
+    ],
+    [
+     "Structural holes (Burt)",
+     "alters who are not tied: ego bridges them",
+     "low density, effective size, constraint"
+    ]
+   ],
+   "colW": [
+    3.4,
+    5.5,
+    3.0
+   ],
+   "body": [
+    "Density reflects the setting as much as the person: in a small team everyone knows everyone."
+   ],
+   "size": 15,
+   "notes": "Connect to Week 1. Chapter 1 named three arguments about why ties matter: resources embedded in contacts (Lin), closure among them (Coleman), and the holes between them (Burt). An ego network is where all three become a number for one person. Access and resources: how many alters, and who they are (size, composition). Closure: whether the alters know one another, which gives trust and mutual checking (high density). Holes: ego sits between circles that would otherwise be apart (low density, high effective size, low constraint). Wellman added that a personal community is not one undifferentiated pool of support: kin, friends, neighbors and workmates provide different kinds of help, so who the contacts are matters as much as how many. Both density readings need care: density reflects the setting as much as the person (everyone in a small team knows everyone), and forty colleagues from a single department make a large circle that gives access to little that is new. About 5 minutes. Source: Chapter 11, research question and size-and-density section.\n\nThese are the three arguments of Chapter 1. Both readings need care. Forty colleagues from one department make a large circle that gives access to little that is new.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Two ways to observe an ego network",
+   "rows": [
+    [
+     "",
+     "Cut from a whole network",
+     "Personal-network survey"
+    ],
+    [
+     "Alters",
+     "all contacts inside the boundary",
+     "the contacts the name generator elicited"
+    ],
+    [
+     "Ties among alters",
+     "observed",
+     "reported by ego, with ego's perceptions and errors"
+    ],
+    [
+     "Respondents",
+     "nodes depend on one another",
+     "drawn from a defined population"
+    ],
+    [
+     "Cannot be measured",
+     "nothing beyond what was observed",
+     "anything beyond the alters: two-step exposure, betweenness, communities"
+    ]
+   ],
+   "colW": [
+    2.3,
+    3.8,
+    5.8
+   ],
+   "body": [
+    "The measures are the same for both designs, but their interpretation differs. A name generator about one kind of tie describes one part of the circle."
+   ],
+   "size": 15,
+   "notes": "An ego network can be cut out of a fully observed whole network, as every example today does, or collected one respondent at a time in a personal-network survey (Chapter 3): a name generator elicits the alters, name interpreters ask what each alter is like, and the respondent says which alters know one another. The last part is the expensive one, because the pairs grow quadratically (five names give 10 pairs, ten names 45), which is why many surveys cap the number of names. The survey design has two real advantages: it reaches populations with no boundary at all, a city or a country, and because the respondents are drawn from a defined population, conventional survey estimators can be used, provided the sampling design and any overlap between respondents' circles (shared alters, shared environments) are taken into account; the nodes of a whole network depend on one another by construction, which is why Week 11 and Part IV need special methods. The price: anything that depends on structure beyond the alters, such as two-step exposure, betweenness or the communities of Chapter 9, cannot be measured. The alters' attributes and the ties among them are reported by ego, so they carry ego's perceptions and errors. The measures do not care which design supplied them, but the interpretation does. About 6 minutes. Source: Chapter 11, 'Two ways to observe an ego network'.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "pic",
+   "title": "Network maps with nwdraw",
+   "pic": "tools/slide_template/img/common/nwdraw_map.png",
+   "ratio": 1.5299026425591098,
+   "body": [
+    "In interviews ego networks are often collected on a map with rings around \"you\" and sectors such as family, friends and work.",
+    "Send to Stata gives the network, and one network for each kind of tie when there are two or more.",
+    "The variables nwd_ring, nwd_sector and nwd_ego hold the position on the map and the tie to \"you\"."
+   ],
+   "code": [
+    ". nwdraw ego1, map"
+   ],
+   "alt": "The nwdraw window with a network map: rings around you, four sectors and ties of support and conflict",
+   "wide": true,
+   "notes": "nwdraw ego1, map opens the network ego1 in the drawing window, on a network map. For a new, empty map type nwdraw, map name(ego1). The option sectors() names the sectors (default family friends work others), rings() gives the number of rings or their names (default 3), and kinds(support conflict) gives two kinds of ties.\n\nPlace people close to or far from the middle, in the sector where they belong, and tie those who know each other. When you press Send to Stata, the drawing becomes a network. With two or more kinds of ties you also get one network per kind, for example ego1_support and ego1_conflict, and ego1 holds every pair with a tie of any kind.\n\nnwd_ring is 1 for the innermost ring (one above the number of rings means outside the last ring), nwd_sector holds the name of the sector, and nwd_ego is 1 if the person is tied to \"you\". The \"you\" of the map is not a node of the network: record a tie to it with Tied to you, or drag from a node to the middle. The same names are used by nwego and nwaltergen. See help nwdraw.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Size and density",
+   "sub": "Chapter 11, 30 minutes",
+   "num": "2",
+   "notes": "Block 2 of 5. The law firm is the running example: 71 lawyers, the advice network lazega_adv in which a tie from lawyer i to lawyer j means that i reports turning to j for advice. The block shows what size and density look like in a whole network, draws two circles of the same size and different density, and ends with the point that effective size and constraint are largely redundant with size and density. About 30 minutes.\n\nWhy the structure measures overlap: nwego, nwegoplot, effective size and constraint.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "Size and density",
+   "body": [
+    "Size is the number of alters, a rough count of the people ego can draw on directly.",
+    "Density is the share of possible ties among the alters that are present. It is missing for an ego with fewer than two alters.",
+    "Pairs grow with the square of the number of alters, so large circles are usually less dense."
+   ],
+   "size": 22,
+   "notes": "Define the two numbers and show why density needs to be read next to size. Size is a rough count of the people ego can draw on directly. Density is the share of possible ties among the alters that are present. The number of possible pairs grows quickly with size: three alters allow 3 pairs, six allow 15 (the table adds five and ten, which the chapter quotes for the survey case: 10 and 45 pairs). So large ego networks usually have low density, and a circle of six should not be ranked against a circle of two on density alone. Density is missing, not zero, for an ego with fewer than two alters: with one alter there is no pair to ask about. This returns in the survey example below and in Exercise 2 of the chapter (left for homework). About 5 minutes. Source: Chapter 11, 'Size and density'.\n\nRead density next to size.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Alters and possible pairs",
+   "rows": [
+    [
+     "Alters",
+     "Possible pairs"
+    ],
+    [
+     "3",
+     "3"
+    ],
+    [
+     "5",
+     "10"
+    ],
+    [
+     "6",
+     "15"
+    ],
+    [
+     "10",
+     "45"
+    ]
+   ],
+   "colW": [
+    6.0,
+    5.9
+   ],
+   "body": null,
+   "size": 18,
+   "notes": "Continuation of the previous slide.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Size and density with nwego",
+   "code": [
+    ". nwwebuse lazega, nwclear",
+    ". quietly nwdegree lazega_adv, generate(adv_out adv_in)",
+    ". nwego lazega_adv, sizevar(egosize) densvar(egodens)",
+    "  Variable |  Obs      Mean  Std. dev.       Min   Max",
+    "   egosize |   71  19.71831  8.634123          6    44",
+    "   egodens |   71  .3153674  .0845216   .1428571  .625"
+   ],
+   "body": [
+    "On average a lawyer has 19.7 advisers (range 6 to 44) and a density of .315.",
+    "Alters are all lawyers tied in either direction."
+   ],
+   "notes": "Run the commands live. nwego computes size and density and stores them as variables. In a directed network its alters are all the distinct colleagues tied to ego in either direction, so the size is not the sum of in-degree and out-degree (a reciprocated tie would be counted twice), and the density is the share of ordered pairs of alters that are tied. The average ego network contains 19.7 colleagues (range 6 to 44) at a density of .315 (range .143 to .625), so about a third of the possible advice ties among a lawyer's contacts are present. Every lawyer has at least two alters, so density is defined for all 71 lawyers. Remind students that nwwebuse lazega loads several networks (lazega_adv, lazega_fr, lazega_cow) and that every command here names lazega_adv. Source: Chapter 11, listing in 'The lawyers' advice circles' (printed output). About 5 minutes.\n\nDensity ranges from .143 to .625. The size is not out-degree plus in-degree: a reciprocated tie would count twice. The density is the share of ordered pairs of alters that are tied. Every lawyer has at least two alters, so density is defined for all 71.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Size and degree",
+   "code": [
+    ". correlate egosize adv_out adv_in",
+    "     egosize |   1.0000",
+    "     adv_out |   0.9085   1.0000",
+    "      adv_in |   0.8083   0.5439   1.0000"
+   ],
+   "body": [
+    "Size correlates .91 with out-degree and .81 with in-degree."
+   ],
+   "notes": "Size correlates .91 with out-degree and .81 with in-degree, so in a whole network it adds little to degree. That is the first sign that these measures overlap. Partners have much larger circles (24.9 against 14.4 colleagues on average) and a slightly lower density (.297 against .335): larger circles are, unsurprisingly, less closed. The access argument of Chapter 1 shows in the table: what a lawyer can reach directly goes with rank. Careful with the tabstat output: it prints mean, standard deviation and N in three rows per group; the table on the slide holds the means. Source: Chapter 11, listing in 'The lawyers' advice circles'. About 5 minutes.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Size and density by status",
+   "code": [
+    ". tabstat egosize egodens, by(partner) statistics(mean sd n)"
+   ],
+   "body": [
+    "The results are in the table on the next slide."
+   ],
+   "notes": "Continuation of the previous slide.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Partners and associates",
+   "rows": [
+    [
+     "",
+     "mean size",
+     "mean density",
+     "lawyers"
+    ],
+    [
+     "associates",
+     "14.4",
+     ".335",
+     "35"
+    ],
+    [
+     "partners",
+     "24.9",
+     ".297",
+     "36"
+    ],
+    [
+     "all",
+     "19.7",
+     ".315",
+     "71"
+    ]
+   ],
+   "colW": [
+    3.0,
+    3.0,
+    3.0,
+    2.9
+   ],
+   "body": [
+    "Partners exchange advice with 24.9 colleagues, associates with 14.4. The larger circles are less closed."
+   ],
+   "size": 18,
+   "notes": "Rank goes with reach. Density is .297 for partners against .335 for associates.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "pics",
+   "title": "Two circles of 12 advisers",
+   "pics": [
+    {
+     "pic": "tools/slide_template/img/courseA_week09_ego_networks/s14_1.png",
+     "ratio": 1.375,
+     "caption": "n62: density .53, alters tied to several others",
+     "alt": "Ego network of n62"
+    },
+    {
+     "pic": "tools/slide_template/img/courseA_week09_ego_networks/s14_2.png",
+     "ratio": 1.375,
+     "caption": "n70: density .26, associates reach partners via n70",
+     "alt": "Ego network of n70"
+    }
+   ],
+   "code": [
+    ". nwegoplot lazega_adv, ego(n62) label(_nwnode) color(partner) arrowfactor(0) scheme(s1network)",
+    ". nwegoplot lazega_adv, ego(n70) label(_nwnode) color(partner) arrowfactor(0) scheme(s1network)"
+   ],
+   "notes": "Numbers like these are easier to trust after looking at a circle or two. nwegoplot draws the ego network of one lawyer: ego in the center, the alters on a circle around it, and every advice tie among them. Ego's own ties, the spokes, are drawn light, so that the ties among the alters, the ones that make up density, stand out. Lawyers n62 and n70 are both corporate associates in Boston, and each has 12 alters, but n62's circle has a density of .53 and n70's of .26. Reading: almost every alter of n62 is tied to several others, so whatever n62 hears from one colleague the others are likely to know too (closure). The circle of n70 has two parts: a group of partners who advise one another on the left, and three associates on the right (n64, n68 and n69) who are tied to one other alter at most and reach the partners mainly through n70 (brokerage). This is the difference between closure and brokerage of Chapter 1 at the scale of one person, and it is why a circle is described by its density and not only by its size. Optional options: sortby() groups the alters by an attribute such as office, hop(2) adds the alters' own contacts on an outer circle (both run; they are mentioned in the chapter's text, not printed). Source: Chapter 11, Figure 11.1 and the listing before it. About 8 minutes.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Effective size of the Medici",
+   "code": [
+    ". nwwebuse florentine, nwclear",
+    ". nwego flomarriage, sizevar(fsize) densvar(fdens)",
+    ". quietly nwburt flomarriage",
+    ". list _nwnode fsize fdens _effsize if _nwnode == \"medici\", noobs",
+    "  | _nwnode   fsize      fdens   _effsize |",
+    "  |  medici       6   .0666667   5.666667 |"
+   ],
+   "body": [
+    "The Medici have six partners with one tie among 15 pairs.",
+    "For undirected ties that are present or absent, effective size is n - d(n - 1)."
+   ],
+   "notes": "Burt's effective size and constraint, which nwburt computes (Week 6), are ego-network measures too, built from the same alters and the same ties among them. For an undirected network with ties that are simply present or absent, effective size is an exact function of size n and density d: n - d(n-1). For the Medici, whose six marriage partners share a single tie among fifteen possible pairs, that is 6 - (1/15) x 5 = 5.67, the value in the Week 6 table. The left panel reruns that check (the family names in the data are lowercase). In a directed network nwburt counts both directions of a tie, as Burt does, and in a valued network it uses Burt's weighted formulas, so the identity no longer holds, but the measures stay closely related to size and density. The correlations on the right are for lazega_adv with both directions of a tie counted; they are not printed in the book. They were computed outside Stata from the advice matrix with Burt's formulas, a computation that reproduces the constraint summary printed in Chapter 8 exactly (mean .1188, range .0731 to .2315, correlations -.77 with in-degree and -.68 with out-degree): size with effective size .99, size with constraint -.85, density with constraint .66, and effective size with out-degree .90. Consequence for regression: enter one summary of the circle's structure and compare models. About 7 minutes.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "How the structure measures correlate",
+   "rows": [
+    [
+     "Correlations on lazega_adv",
+     "r"
+    ],
+    [
+     "size, effective size",
+     ".99"
+    ],
+    [
+     "size, constraint",
+     "-.85"
+    ],
+    [
+     "density, constraint",
+     ".66"
+    ],
+    [
+     "effective size, out-degree",
+     ".90"
+    ]
+   ],
+   "colW": [
+    7.0,
+    4.9
+   ],
+   "body": [
+    "The measures come from the same alters and ties. Enter one summary of structure in a regression and compare models."
+   ],
+   "size": 18,
+   "notes": "Correlations on lazega_adv; not printed in the chapter.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Composition and exposure",
+   "sub": "Chapter 11, 40 minutes",
+   "num": "3",
+   "notes": "Block 3 of 5. Structure says how many alters and how closed; it does not say who they are. One pointer for students who ask what comes after the exposure regression: it treats the actors as independent, and the model that does not is the autologistic actor attribute model of Chapter 24, Section 24.4 (nwalaam), taught in Course B, Week 7; do not teach it here. The block turns the alters' attributes into variables for ego (shares, diversity), insists on a baseline before reading composition as preference, shows that the same measures come from a survey with collapse, and ends with the Glasgow exposure regression and its limits. About 40 minutes.\n\nWhat they do not show. nwaltergen, a baseline for composition, collapse on survey data, exposure as a covariate.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Variables for ego with nwaltergen",
+   "rows": [
+    [
+     "Function",
+     "What it computes"
+    ],
+    [
+     "proportion()",
+     "The share of alters with a given attribute, such as the share of advisers who are partners."
+    ],
+    [
+     "diversity()",
+     "Blau's index, 1 minus the sum of squared shares. 0 for one category, at most 0.5 for two and 0.67 for three."
+    ],
+    [
+     "mean()",
+     "The average of a continuous attribute among the alters, such as age or tenure."
+    ]
+   ],
+   "colW": [
+    2.3,
+    9.6
+   ],
+   "body": [
+    "In a directed network the alters are the colleagues the lawyer turns to, so a share has the out-degree as denominator."
+   ],
+   "size": 16,
+   "notes": "Much of the sociological interest lies in who the contacts are, because the resources, information and norms a person meets depend on them. nwaltergen has three summaries. proportion() answers how many of ego's contacts are of that kind (the share of a lawyer's advisers who are partners). diversity() answers how mixed they are; the usual index is Blau's, 1 minus the sum of squared proportions over the categories: 0 when all alters fall in one category, rising toward 1 - 1/K for K categories (0.5 for two, 0.67 for three). mean() averages a continuous attribute such as age or tenure. Key detail for a directed network: the alters of nwaltergen are the out-neighbors only, because exposure and influence follow the direction of the tie; here the colleagues to whom the lawyer turns. The denominator of a share is the out-degree, not the size from nwego, which counts alters tied in either direction. Source: Chapter 11, 'Composition: who the alters are'. About 5 minutes.\n\nAlters are the out-neighbors because exposure follows the direction of the tie. The denominator is not the size from nwego.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Shares and diversity by office",
+   "code": [
+    ". nwaltergen pshare = proportion(alter.partner==1), net(lazega_adv)",
+    ". nwaltergen sh1 = proportion(alter.officenum==1), net(lazega_adv)",
+    ". nwaltergen sh2 = proportion(alter.officenum==2), net(lazega_adv)",
+    ". nwaltergen sh3 = proportion(alter.officenum==3), net(lazega_adv)",
+    ". generate sameoff = cond(officenum==1, sh1, cond(officenum==2, ///",
+    ">     sh2, sh3))",
+    ". nwaltergen odiv = diversity(alter.officenum), net(lazega_adv)"
+   ],
+   "body": [
+    "proportion() takes a fixed value, so there is one share per office.",
+    "cond() then picks the share of ego's own office."
+   ],
+   "notes": "The office-based commands show how to build a share that depends on ego's own group. proportion() takes a fixed value, so the share of alters in ego's own office is built from one proportion per office, and cond() picks the one that matches ego's office. pshare is the share of advisers who are partners; odiv is Blau's index over the alters' offices. net() names the network: several networks are in memory, and without net() the command uses the most recently created network. Run the six lines live, then tabstat on the next slides. officenum (1 Boston, 2 Hartford, 3 Providence) and partner (1 for partners) are the numeric versions of office and status that come with the data; commands that take groups need numeric variables. Source: Chapter 11, listing in 'Composition' (printed). About 4 minutes.\n\nofficenum (1 Boston, 2 Hartford, 3 Providence) and partner (1 for partners) are the numeric versions of office and status. Commands that take groups need them.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Partners among the advisers",
+   "code": [
+    ". tabstat pshare, by(partner) statistics(mean sd n)",
+    "associate |  .6039024  .2488415        35",
+    "  partner |   .662313  .1866759        36"
+   ],
+   "body": [
+    "The share of advisers who are partners, by ego's status."
+   ],
+   "notes": "On average 63 percent of a lawyer's advisers are partners: 60 percent for associates and 66 percent for partners. The baseline is what each could have asked. An associate has 36 partners among 70 colleagues (51 percent), a partner 35 (50 percent). Both groups therefore turn to partners more often than their availability would predict, and the difference between the two groups is small: everybody turns to partners, whatever their own rank. Partners lean a little further toward their own rank than associates do toward partners, which is the only trace of rank homophily in these shares. Teaching point: without the right-hand column the 60 and 66 percent say nothing; the same numbers would be a sign of avoiding partners if half the firm were partners and the share were 30. Source: Chapter 11, listing and the paragraph after it (printed numbers: .6039024, .662313; baselines 36/70 and 35/70 computed in the text). About 5 minutes.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Advisers who are partners, and the baseline",
+   "rows": [
+    [
+     "Ego",
+     "advisers who are partners",
+     "partners among the 70 colleagues"
+    ],
+    [
+     "associates",
+     "60%",
+     "51% (36 of 70)"
+    ],
+    [
+     "partners",
+     "66%",
+     "50% (35 of 70)"
+    ],
+    [
+     "all",
+     "63%",
+     "about half"
+    ]
+   ],
+   "colW": [
+    3.0,
+    4.4,
+    4.5
+   ],
+   "body": [
+    "Both groups turn to partners more often than availability alone would predict, and the two differ only a little."
+   ],
+   "size": 18,
+   "notes": "Continuation of the previous slide.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Advice within one's own office",
+   "rows": [
+    [
+     "Office",
+     "Lawyers",
+     "Advisers from own office",
+     "Colleagues in own office",
+     "Mean diversity"
+    ],
+    [
+     "Boston",
+     "48",
+     ".879",
+     "67% (47 of 70)",
+     ".190"
+    ],
+    [
+     "Hartford",
+     "19",
+     ".632",
+     "26% (18 of 70)",
+     ".399"
+    ],
+    [
+     "Providence",
+     "4",
+     ".110",
+     "4% (3 of 70)",
+     ".458"
+    ]
+   ],
+   "colW": [
+    2.3,
+    1.6,
+    2.9,
+    3.0,
+    2.1
+   ],
+   "body": [
+    "Every office draws on its own lawyers well beyond its share of the firm. Not all of this is preference, because of availability."
+   ],
+   "size": 18,
+   "notes": "The office pattern is much stronger. Boston lawyers draw 88 percent of their advisers from Boston, where 47 of their 70 colleagues work (67 percent). Hartford lawyers draw 63 percent from Hartford, where only 18 of their 70 colleagues work (26 percent). The four Providence lawyers draw 11 percent from Providence, where three colleagues work (4 percent). Every office draws on its own lawyers well beyond its share of the firm. Careful: not all of the excess is preference, because the firm's composition is the wrong baseline for a lawyer whose colleagues in another city are a phone call away and whose colleagues down the hall are not. The offices are foci in Feld's sense, and availability means more than headcount. Diversity: the index describes the alters only and ignores ego's own office. Eighteen lawyers (16 in Boston, two in Hartford) have a diversity of zero (all advisers in one office). A Boston lawyer who asked only Hartford lawyers would also get zero, so the index cannot tell a circle homogeneous like ego from one homogeneous unlike ego. Use the own-office share for homophily; use diversity for range. The Providence row of the table (11 percent from Providence, with diversity .458) shows what small offices do. Source: Chapter 11, tabstat listing and the two paragraphs after it. About 6 minutes.\n\nOffice homophily is strong; mind the baseline. Colleagues down the hall are available in a way colleagues in another city are not.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "Diversity is not homophily",
+   "body": [
+    "18 lawyers (16 Boston, 2 Hartford) have a diversity of zero.",
+    "A Boston lawyer who asked only Hartford would score zero too.",
+    "Use the own-office share to measure homophily."
+   ],
+   "size": 22,
+   "notes": "Continuation of the previous slide.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Name the network in nwaltergen",
+   "code": [
+    ". nwaltergen pshare_wrong = proportion(alter.partner==1)",
+    "(no network name given: using the current network lazega_fr)",
+    ". summarize pshare pshare_wrong",
+    "    Variable |  Obs      Mean  Std. dev.       Min  Max",
+    "      pshare |   71   .633519  .2199212   .1111111    1",
+    "pshare_wrong |   69  .5753796  .2740652          0    1"
+   ],
+   "body": [
+    "Without net() the current network is used, here friendship, with 69 lawyers instead of 71.",
+    "Name the network with net() and check one value by hand."
+   ],
+   "notes": "A pitfall the chapter names. Without net(), nwaltergen uses the most recently created network, and says so in one line. This panel is a check run on 17 Nov 2026, right after loading the data and running nwego: the current network is then the friendship network lazega_fr, so the 'partner share' is computed on the friendship ties, for 69 lawyers (two name no friend) instead of 71, with a mean of .575 instead of .634. No error, no warning beyond the one line. Which network counts as current depends on what was run last: in the same session, after nwegoplot on lazega_adv, the current network is lazega_adv, so the omission would pass unnoticed. About 4 minutes.\n\nWhich network is current depends on what ran last. After nwwebuse and nwego it is the friendship network. After nwegoplot on lazega_adv it is lazega_adv, and the same omission gives the right answer by luck. Check a run in Stata; the chapter states the rule in words.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Survey data: one row per alter",
+   "code": [
+    ". clear",
+    ". input resp alter kin knows",
+    "   1 1 1 2",
+    "   1 2 1 2",
+    "   1 3 0 2",
+    "   1 4 0 0",
+    "   2 1 1 1",
+    "   2 2 0 1",
+    "   3 1 1 0",
+    "   end"
+   ],
+   "body": [
+    "Three respondents name four, two and one alters."
+   ],
+   "notes": "With survey data, size, composition and density need no network commands. Personal-network data are ordinary data in long form, one row per respondent and alter. In a small illustration, three respondents name four, two and one alters. For each alter we record whether the alter is kin and how many of the respondent's other alters the alter knows. collapse gives the size, the share of kin and the number of alter-alter acquaintances summed over alters. Each tie among the alters is counted twice in that sum, once from each end, so dividing by n(n-1) gives the density: three ties among the four alters of respondent 1 (.5), one tie between the two alters of respondent 2 (1). The single alter of respondent 3 leaves density missing, as nwego would; this is the case behind Exercise 2. When the alter-alter ties are stored as pairs and a respondent's circle is needed as a network, for a picture or for nwburt, nwfromedge (Chapter 4) builds one small network per respondent inside an ordinary loop. Source: Chapter 11, listing in 'The same measures from a survey' (printed). About 5 minutes.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "The same measures with collapse",
+   "code": [
+    ". collapse (count) size=alter (mean) kinshare=kin (sum) knows, ///",
+    ">     by(resp)",
+    ". generate density = knows / (size * (size - 1))",
+    "(1 missing value generated)",
+    ". list, clean noobs",
+    "    resp   size   kinshare   knows   density",
+    "       1      4         .5       6        .5",
+    "       2      2         .5       2         1",
+    "       3      1          1       0         ."
+   ],
+   "body": [
+    "Each alter-alter tie is counted twice, so density is knows / (size x (size - 1)).",
+    "The single alter of respondent 3 leaves density missing, as in nwego."
+   ],
+   "notes": "Three ties among the four alters of respondent 1 give .5, one tie between the two alters of respondent 2 gives 1.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Exposure to smoking friends",
+   "code": [
+    ". nwwebuse glasgow, nwclear",
+    ". generate byte smoker1 = (smoke1 > 1)",
+    ". nwaltergen frsmoke = proportion(alter.smoker1==1), net(glasgow1)",
+    ". nwaltergen frsmoke2 = proportion(alter.smoker1==1), ///",
+    ">     net(glasgow1) hop(2)",
+    ". summarize frsmoke frsmoke2",
+    "     frsmoke |   46   .2507246   .3382408   0   1",
+    "    frsmoke2 |   38   .3412224   .3801773   0   1"
+   ],
+   "body": [
+    "46 of the 50 girls name a friend. On average 25.1% of a girl's friends smoke.",
+    "hop(2) measures exposure two steps out, for the 38 girls who have anyone there."
+   ],
+   "notes": "Composition becomes an explanatory variable when it measures exposure: the share of ego's alters who show a behavior, the standard measure in diffusion research of how much a person is exposed to it. The Glasgow friendship data record 50 girls over three waves, with smoking recorded as never, occasional or regular. We call a girl a smoker if she reports occasional or regular smoking, and measure the share of smokers among the friends she names in the first wave. hop(2) computes the same share among the girls exactly two steps away, the usual multi-hop question of diffusion research: does exposure reach beyond direct contacts? Forty-six of the 50 girls name at least one friend, so the share is defined for 46 (four girls name nobody), and only 38 have anyone exactly two steps out. On average a quarter of a girl's friends smoke (25.1 percent). Source: Chapter 11, 'Exposure: what the alters do', listing (printed). About 5 minutes.\n\nThe usual multi-hop question of diffusion research. A smoker is a girl with occasional or regular smoking (smoke1 > 1).",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Exposure by the girl's own smoking",
+   "code": [
+    ". tabstat frsmoke frsmoke2, by(smoker1) ///",
+    ">         statistics(mean n)"
+   ],
+   "body": [
+    "The results are in the table on the next slide."
+   ],
+   "notes": "Among the girls who name a friend, the 12 smokers have 47 percent smoking friends on average, the 34 non-smokers 17 percent. The contrast is larger two steps out (62.5 percent against 24.0). Reachable is not the same as influential, though: that girls two steps away matter to ego needs a stated mechanism of transmission. nwcontext gives the same exposure in a different form, the mean of an attribute over a node's alters: nwcontext glasgow1, attribute(smoker1) generate(ctx) returns the same value as frsmoke for all 46 girls, as the chapter states. Source: Chapter 11, tabstat listing and the paragraph after it. About 4 minutes.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Smoking among friends and two steps out",
+   "rows": [
+    [
+     "Girl's own smoking",
+     "friends who smoke",
+     "girls two steps out who smoke"
+    ],
+    [
+     "non-smokers",
+     "17% (34 girls)",
+     "24% (28 girls)"
+    ],
+    [
+     "smokers",
+     "47% (12 girls)",
+     "63% (10 girls)"
+    ]
+   ],
+   "colW": [
+    3.5,
+    4.0,
+    4.4
+   ],
+   "body": [
+    "Smokers have more smoking friends, and more so two steps out. That these girls matter to ego needs a stated mechanism."
+   ],
+   "size": 18,
+   "notes": "Reachable is not influential.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Exposure as a covariate",
+   "code": [
+    ". generate byte smoker2 = (smoke2 > 1)",
+    ". regress smoker2 frsmoke smoker1",
+    "   Number of obs   =        46",
+    "     smoker2 | Coefficient  Std. err.      t    P>|t|",
+    "     frsmoke |   .4692686   .1913345     2.45   0.018",
+    "     smoker1 |   .4034904   .1457721     2.77   0.008",
+    "       _cons |   .1249105   .0759978     1.64   0.108"
+   ],
+   "body": [
+    "Friends' smoking is measured at wave 1 and the outcome at wave 2.",
+    "All friends smoking against none goes with a .47 higher probability of smoking."
+   ],
+   "notes": "Every measure of the chapter reduces one node's neighborhood to a single number, the shape a Stata regression expects for a covariate. The causal direction has to be plausible: exposure measured before the outcome can have affected it, which an exposure measured after the outcome cannot. The Glasgow data allow this: regress smoking at the second wave on the share of smoking friends at the first wave, holding the girl's own first-wave smoking fixed. With a 0/1 outcome regress fits a linear probability model, used here because its coefficients read directly as differences in probability. Reading: among girls with the same first-wave smoking, a girl all of whose friends smoked is predicted to be 47 percentage points more likely to smoke a year later than a girl none of whose friends did (coefficient 0.47, standard error 0.19, p = .018); her own earlier smoking adds 40 points. The 46 girls are those who named at least one friend at the first wave, and the confidence interval for exposure (0.08 to 0.86) is wide. Point at the number of observations: four girls dropped without a word. Source: Chapter 11, 'Exposure as a covariate', listing (printed; trimmed to the coefficient rows). About 5 minutes.\n\nStandard error .19, confidence interval .08 to .86. The girl's own smoking at wave 1 is held fixed. 46 girls: those who named a friend at wave 1. Linear probability model: coefficients are differences in probability.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "What the coefficient does not show",
+   "body": [
+    "Among 46 girls, those whose friends smoked were more likely to smoke a year later, given their own earlier smoking.",
+    "This does not show that friends made them smoke. The girls chose their friends, and what led to the choice may also lead to smoking.",
+    "Homophily on unobserved traits and contagion are in general confounded in observational data."
+   ],
+   "size": 22,
+   "notes": "The girls chose these friends. Whatever led a girl to pick smoking friends (a taste for risk, the classes she takes, where she lives, an older sibling) may also lead her to start smoking, and controlling for her own earlier smoking removes only the part of that propensity that had already shown up as smoking. Shalizi and Thomas show that in observational data homophily on unobserved traits and contagion are, in general, confounded; Aral and colleagues show in a large online network how much of what looks like contagion is selection. The friendships also change between the waves, so the first-wave friends are not the girls she spent the year with. Chapter 25 models friendship choice and behavior change together (Course B, Week 9); what it separates holds only under the model's assumptions, the timing of the observations and the absence of unmeasured common causes, as Chapters 24 and 25 say. The wording follows the chapter's paragraph 'The coefficient is not an estimate of peer influence'. Source: Chapter 11, 'Exposure as a covariate'. About 4 minutes.\n\nChapter 25 models friendship choice and behavior change together. What it can separate depends on the model's assumptions and the timing of the waves.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Problems in ego-network analysis",
+   "rows": [
+    [
+     "Problem",
+     "What happens and what to do"
+    ],
+    [
+     "Missing exposure",
+     "Four girls name no friend, and the regression drops them. Check the number of observations."
+    ],
+    [
+     "Composition read as preference",
+     "A circle from one's own office reflects what the office makes available as well as what ego chooses."
+    ],
+    [
+     "The wrong network",
+     "Without net(), nwaltergen takes the most recently created network. Name it, and check one value."
+    ],
+    [
+     "diversity() on a continuous variable",
+     "Blau's index treats its argument as a few categories. On tenure or age use mean()."
+    ]
+   ],
+   "colW": [
+    3.4,
+    8.5
+   ],
+   "body": null,
+   "size": 15,
+   "notes": "The chapter's list, one card each. A missing ego measure silently shrinks the sample: four of the 50 Glasgow girls name no friend, so their exposure is missing and the regression drops them; density is missing for every ego with fewer than two alters; that changes who the result is about, so check the number of observations. Composition read as preference: a circle of colleagues from one's own office is what the office makes available as much as what ego chooses. The wrong network: nwaltergen without net() takes the most recently created network (previous demonstration). Diversity on a continuous variable: Blau's index treats its argument as a small set of categories, so on tenure or age it returns a value near its maximum that means nothing; use mean() instead. Source: Chapter 11, 'What can go wrong'. About 4 minutes.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "Summary of the lecture",
+   "body": [
+    "Ego networks can be cut from a whole network or collected one respondent at a time. Size, composition and density survive in a survey.",
+    "Read composition against what the setting made available, and measure exposure before the outcome.",
+    "In the firm partners have larger circles, everybody turns to partners, and offices draw on their own lawyers."
+   ],
+   "size": 22,
+   "notes": "Three points of the chapter plus the finding in the firm. An ego network is a unit of analysis in its own right, cut from a whole network or collected one respondent at a time; size, composition and density survive in a survey design, measures of wider structure do not. Composition is read against a baseline: what the setting made available to ego. Exposure measured before an outcome can enter a regression with the right causal direction, but selection of contacts still confounds it. In the firm: the average lawyer exchanges advice with 19.7 colleagues, partners with 24.9 and associates with 14.4; everybody turns to partners, whatever their own rank; every office draws its advice from its own lawyers well beyond its share of the firm, which says as much about the offices as foci of contact as about preference. Then the break. Source: Chapter 11, objectives and the learnt box. About 3 minutes.\n\nPartners have 24.9 against 14.4 alters. Exposure is a covariate with the right causal direction, still confounded by the choice of contacts.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Break",
+   "sub": "10 minutes",
+   "notes": "Ten minutes. Ask the students to keep Stata open with the law firm data loaded (nwwebuse lazega, nwclear), since the lab starts from the same commands. Put the checkpoint numbers of the next slide on the board if the room has no projector for the lab.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Lab: size, density and circles",
+   "sub": "45 minutes: run along, then Chapter 11, exercises 1 and 3",
+   "num": "4",
+   "notes": "Block 4 of 5. Students run the commands of block 2 themselves and compare their numbers with the checkpoints, then work Exercise 1 (by hand, then checked in Stata) and Exercise 3 (the lawyer with the lowest ego density). Plan: 10 minutes run-along, 20 minutes exercises, 15 minutes debrief.\n\nnwego, correlate, tabstat, nwegoplot.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Run along: size, density and two circles",
+   "code": [
+    ". nwwebuse lazega, nwclear",
+    ". quietly nwdegree lazega_adv, generate(adv_out adv_in)",
+    ". nwego lazega_adv, sizevar(egosize) densvar(egodens)",
+    ". correlate egosize adv_out adv_in",
+    ". tabstat egosize egodens, by(partner) statistics(mean sd n)",
+    ". list _nwnode egosize egodens if inlist(_nwnode, \"n62\", ///",
+    ">     \"n70\"), noobs",
+    ". nwegoplot lazega_adv, ego(n62) label(_nwnode) ///",
+    ">   color(partner) arrowfactor(0) scheme(s1network)"
+   ],
+   "body": [
+    "When finished, try sortby(officenum) or hop(2) on the n70 plot."
+   ],
+   "notes": "Students type these commands into a do-file and run them; the do-file of the book for Chapter 11 contains them in order. Checkpoints: egosize has a mean of 19.71831 and a range of 6 to 44; egodens has a mean of .3153674. The correlation of size with out-degree is .9085 and with in-degree .8083. By status: partners 24.88889 and .2966265, associates 14.4 and .3346438. For lawyers n62 and n70: size 12 and 12, density .530303 and .2575758. Students whose numbers differ usually have a different network in the command (lazega_fr or lazega_cow instead of lazega_adv) or forgot nwclear. The two nwegoplot commands draw the pictures of block 2; students who finish early can add sortby(officenum) or hop(2) to the n70 plot. About 10 minutes. Source: Chapter 11, listings in 'The lawyers' advice circles'.\n\nIf a number differs, check the network name in the command (lazega_adv, not lazega_fr or lazega_cow) and that nwclear came with nwwebuse.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Run along: checkpoints",
+   "rows": [
+    [
+     "Checkpoint",
+     "Value"
+    ],
+    [
+     "egosize",
+     "mean 19.71831, range 6 to 44"
+    ],
+    [
+     "egodens",
+     "mean .3153674"
+    ],
+    [
+     "correlation with adv_out, adv_in",
+     ".9085, .8083"
+    ],
+    [
+     "partners: size, density",
+     "24.89, .2966"
+    ],
+    [
+     "associates: size, density",
+     "14.4, .3346"
+    ],
+    [
+     "n62",
+     "12 alters, .530303"
+    ],
+    [
+     "n70",
+     "12 alters, .2575758"
+    ]
+   ],
+   "colW": [
+    5.0,
+    6.9
+   ],
+   "body": null,
+   "size": 18,
+   "notes": "Continuation of the previous slide.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "activity",
+   "title": "In class: how many handshakes, in Stata",
+   "question": "Ruth starts writing to Lou. Can Ruth now reach Ava? How many people can reach Ava?",
+   "body": [
+    "In pairs, 5 to 10 minutes, with Stata: do how-far.do",
+    "Write your answer down. Then add the row 10,12,Ruth,Lou to how-far_arcs.csv and run the file again."
+   ],
+   "qr": "tools/slide_template/img/courseA_week09_ego_networks/s32_1.png",
+   "url": "nwcommands.org/play/how-far/",
+   "notes": "In class activity, 5 to 10 minutes, with Stata. Students download the data files and the do-file how-far.do from the Stata step at nwcommands.org/play/how-far/ (the QR code leads there), put them in one folder and run the do-file. Run it yourself before class and keep the log: the numbers they should see are in that log, and the page shows the same output.\n\nFacilitation: ask for the written prediction first; then the edit of the data file; then the rerun. Stronger students can try the variation named in the do-file; others only read the output of the unchanged file.\n\nExpected observation (from the exercise page): Geodesic distance, reachability with one-way ties, and ego networks.\nThe prediction task is the one printed in the do-file: Ruth starts writing to Lou. Add the row 10,12,Ruth,Lou to how-far_arcs.csv. Can Ruth now reach Ava? How many people can reach Ava? Write your answer down, then run this file again.\n\nDo-file: how-far.do\non the exercise page, in the Stata step\nLook at: geodesic distance, reachability with one-way ties, and ego networks. Discuss: was your prediction right, and which line of the output shows it?",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 11, no. 1",
+   "task": "An ego has four alters, and there are two ties among them in an undirected network. Compute the ego density, and then the effective size with the formula n - d(n-1). Check the result against Burt's form k - 2t/k from Chapter 8.",
+   "hint": "Four alters form 4 x 3 / 2 = 6 pairs; the density is the share of these pairs that are tied. In Burt's form, k is the number of contacts and t the number of ties among them.",
+   "notes": "Ex. 1 first (5 to 8 minutes, pencil and paper), then Ex. 3 (15 minutes at the computer). Wording shortened from the book, same numbers. Answers are on the next two slides; do not show them before the students have tried. Pitfalls for Ex. 1: forgetting that density counts only ties among the alters, not ego's own four ties; for Ex. 3: nwburt creates _constraint with an underscore, plain gsort egodens puts the lowest density first, and the lowest-density lawyer is not the lowest-constraint lawyer. Students who finish Ex. 3 early can take Ex. 2 (why density is missing for an ego with one alter, and what a regression would do if those egos were coded 0).\n\n25 minutes hands-on for exercises 1 and 3.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 11, no. 3",
+   "task": "Burt's argument implies that a lawyer whose advisers are not tied to one another (low ego density) has low constraint. Check it in the law firm: compute ego density with nwego and constraint with nwburt on lazega_adv, and report their correlation. Then find the lawyer with the lowest ego density and report that lawyer's constraint, ego-network size and out-degree. Why can that lawyer's constraint still be high?",
+   "hint": "nwego lazega_adv, sizevar(egosize) densvar(egodens), nwburt lazega_adv and nwdegree lazega_adv, generate(adv_out adv_in); then correlate egodens _constraint and gsort egodens. Both commands count the alters of a lawyer in either direction (Section 8.8); ask what a lawyer with few alters does to the share of each.",
+   "notes": "Goes with the previous slide; see the notes there.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Exercise 1: enter the ego network",
+   "code": [
+    ". clear",
+    ". input str3 a str3 b",
+    "   \"E\" \"A\"",
+    "   \"E\" \"B\"",
+    "   \"E\" \"C\"",
+    "   \"E\" \"D\"",
+    "   \"A\" \"B\"",
+    "   \"C\" \"D\"",
+    "   end",
+    ". nwset a b, edgelist undirected name(tiny)"
+   ],
+   "body": [
+    "State undirected in nwset."
+   ],
+   "notes": "Answer to Exercise 1. Four alters form 6 pairs; two ties among them give a density of 2/6 = .33. Effective size n - d(n-1) = 4 - (1/3) x 3 = 3. Burt's form k - 2t/k = 4 - 2 x 2/4 = 4 - 1 = 3: the same. Interpretation: the effective size is nearer 4, the number of alters, than 1, so the alters are only moderately redundant: two pairs of alters know each other, so each pair is worth about one contact, and ego has between two and four non-redundant contacts (the formula gives three). The check in Stata: type the six ties as an undirected edge list (E with A, B, C and D, plus A-B and C-D), declare it with nwset, and read size, density and effective size for E. The run gives 4, .3333333 and 3. nwset edgelist needs undirected stated, since the data cannot say whether a row means a tie or an arc: without undirected the same data are read as directed and the densities change (a mistake worth a minute). Optional: adding a seventh row E-F gives F one alter, and nwego reports F's density as missing (the Exercise 2 case). Source: run 17 Nov 2026 with the commands on the slide; arithmetic by hand. About 7 minutes.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Exercise 1: density and effective size",
+   "code": [
+    ". nwego tiny, sizevar(tsize) densvar(tdens)",
+    ". quietly nwburt tiny",
+    ". list _nwnode tsize tdens _effsize if _nwnode == \"E\", noobs",
+    "  | _nwnode   tsize      tdens   _effsize |",
+    "  |       E       4   .3333333          3 |"
+   ],
+   "body": [
+    "The density is 2 of 6 pairs, .33, and the effective size 4 - (1/3) x 3 = 3.",
+    "Burt's form agrees: k - 2t/k = 4 - 2 x 2 / 4 = 3."
+   ],
+   "notes": "Effective size is nearer 4 than 1: the alters are only moderately redundant.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Exercise 3: density and constraint",
+   "rows": [
+    [
+     "Lowest density",
+     "density",
+     "constraint",
+     "size",
+     "out-degree"
+    ],
+    [
+     "n47",
+     ".143",
+     ".169",
+     "7",
+     "4"
+    ],
+    [
+     "n22",
+     ".190",
+     ".073",
+     "30",
+     "21"
+    ],
+    [
+     "n68",
+     ".199",
+     ".117",
+     "13",
+     "5"
+    ],
+    [
+     "mean constraint",
+     "",
+     ".119",
+     "",
+     ""
+    ]
+   ],
+   "colW": [
+    3.9,
+    2.0,
+    2.0,
+    1.8,
+    2.2
+   ],
+   "body": [
+    "The correlation is .66 over 71 lawyers. n47 has the lowest density and above-average constraint, which cannot fall below 1/7 = .143."
+   ],
+   "size": 18,
+   "notes": "Answer to Exercise 3 (nwburt counts both directions of a tie). The numbers were computed outside Stata from the advice matrix with Burt's formulas, which reproduce the constraint summary printed in Chapter 8 exactly; they are not printed in the book. The correlation of ego density with constraint is .66 for the 71 lawyers: positive, as Burt's argument says, but far from 1. The lawyer with the lowest ego density is n47, a Providence associate: density .143, constraint .169 (the mean is .119, so above average), ego-network size 7, out-degree 4. Why can that constraint be high? With seven alters each takes a large share of n47's relations, and constraint cannot fall below 1/7 = .143 for seven alters even when none of them knows another; nwego and nwburt both count the alters in either direction. Constraint depends on how concentrated ego's investment is, not only on whether the alters know each other. The second lowest density, n22 (.190), has the lowest constraint in the firm (.073): a lawyer with 30 alters and 21 out-ties. Pitfalls: nwburt creates _constraint; plain gsort egodens puts the lowest density first. About 8 minutes.\n\nLow density goes with low constraint on the whole, but not for each lawyer. This does not show that density alone settles constraint: with 7 alters each takes a large share of n47's relations.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Lab: composition and exposure",
+   "sub": "45 minutes: run along, then Chapter 11, exercises 4 and 6",
+   "num": "5",
+   "notes": "Block 5 of 5. Students rebuild the own-office share and the exposure regression, then rerun the exposure regression one wave later (Exercise 4) and think through a design question (Exercise 6). Plan: 10 minutes run-along, 20 minutes exercises (Ex. 4 at the computer for about 12 minutes, Ex. 6 individually for 8), 15 minutes debrief.\n\nnwaltergen, own-office share, Glasgow exposure, promotion.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Run along: composition by office",
+   "code": [
+    ". nwaltergen pshare = proportion(alter.partner==1), net(lazega_adv)",
+    ". nwaltergen sh1 = proportion(alter.officenum==1), net(lazega_adv)",
+    ". nwaltergen sh2 = proportion(alter.officenum==2), net(lazega_adv)",
+    ". nwaltergen sh3 = proportion(alter.officenum==3), net(lazega_adv)",
+    ". generate sameoff = cond(officenum==1, sh1, cond(officenum==2, ///",
+    ">     sh2, sh3))",
+    ". nwaltergen odiv = diversity(alter.officenum), net(lazega_adv)",
+    ". tabstat sameoff odiv, by(office) statistics(mean n)",
+    ". tabulate office if odiv == 0"
+   ],
+   "body": [
+    "If a number differs, check net(lazega_adv) in every nwaltergen line and the cond() chain."
+   ],
+   "notes": "Students continue in the same session (the law firm data are still in memory) and build the own-office share. Checkpoints: the own-office share has means .8792543 for Boston (48 lawyers), .6320878 for Hartford (19) and .1095085 for Providence (4); diversity has means .1901006, .3986369 and .4579772. The mean share of advisers who are partners is .633519 (associates .6039024, partners .662313). If a student's table differs, the usual cause is the missing net() (the share is computed on another network; block 3) or a typing error in the cond() chain. Students who finish quickly can run the chapter's tabulate office if odiv == 0 (18 lawyers: 16 Boston, 2 Hartford). Source: Chapter 11, listing in 'Composition' (printed). About 5 minutes.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Composition: checkpoints",
+   "rows": [
+    [
+     "Checkpoint",
+     "Value"
+    ],
+    [
+     "sameoff: Boston, Hartford, Providence",
+     ".8792543, .6320878, .1095085"
+    ],
+    [
+     "odiv: Boston, Hartford, Providence",
+     ".1901006, .3986369, .4579772"
+    ],
+    [
+     "lawyers with odiv = 0",
+     "18: 16 Boston, 2 Hartford"
+    ]
+   ],
+   "colW": [
+    6.0,
+    5.9
+   ],
+   "body": null,
+   "size": 18,
+   "notes": "Continuation of the previous slide.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Run along: the exposure regression",
+   "code": [
+    ". nwwebuse glasgow, nwclear",
+    ". generate byte smoker1 = (smoke1 > 1)",
+    ". nwaltergen frsmoke = proportion(alter.smoker1==1), net(glasgow1)",
+    ". generate byte smoker2 = (smoke2 > 1)",
+    ". regress smoker2 frsmoke smoker1",
+    "   Number of obs   =        46",
+    "     frsmoke |   .4692686   .1913345     2.45   0.018",
+    "     smoker1 |   .4034904   .1457721     2.77   0.008"
+   ],
+   "body": [
+    "Only girls who named at least one friend at wave 1 are in.",
+    "The regression drops the others without a message."
+   ],
+   "notes": "Second run-along: the Glasgow data. Checkpoints: frsmoke has 46 observations with mean .2507246; the regression has 46 observations, a coefficient of .4692686 for frsmoke (standard error .1913345, p = .018) and .4034904 for smoker1 (standard error .1457721); R-squared .3435. Students whose number of observations is 50 have not noticed that four girls name no friend: that cannot happen with these commands unless they replaced the missing exposure; if it does, ask them what they did. Common error: smoke1 is on a 1-to-3 scale; smoker1 = (smoke1 > 1) is the 0/1 variable. After this slide go straight to the hands-on. Source: Chapter 11, 'Exposure' and 'Exposure as a covariate' listings (printed). About 5 minutes.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Exposure regression: checkpoints",
+   "rows": [
+    [
+     "Checkpoint",
+     "Value"
+    ],
+    [
+     "frsmoke",
+     "46 observations, mean .2507246"
+    ],
+    [
+     "girls in the regression",
+     "46"
+    ],
+    [
+     "coefficient of frsmoke",
+     ".4692686 (.1913345), p = .018"
+    ],
+    [
+     "coefficient of smoker1",
+     ".4034904 (.1457721)"
+    ]
+   ],
+   "colW": [
+    6.0,
+    5.9
+   ],
+   "body": null,
+   "size": 18,
+   "notes": "Continuation of the previous slide.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 11, no. 4",
+   "task": "Rerun the exposure regression one wave later: regress smoking at the third wave on the share of smoking friends in the second-wave network glasgow2, holding the girl's second-wave smoking fixed. Report the exposure coefficient, its standard error and the number of girls, and compare them with the estimate for waves 1 to 2 (0.47, standard error 0.19, 46 girls). What would you need before calling either coefficient an effect of friends?",
+   "hint": "Generate smoker2 = (smoke2 > 1) and smoker3 = (smoke3 > 1), then nwaltergen frsm_w2 = proportion(alter.smoker2==1), net(glasgow2) and regress smoker3 frsm_w2 smoker2.",
+   "notes": "Ex. 4 first (12 minutes at the computer), then Ex. 6 (8 minutes of individual writing, then two minutes in pairs). Wording shortened from the book; the numbers (0.47, 0.19, 46 girls) are as printed. Pitfalls for Ex. 4: using smoker1 in place of smoker2 as control, and forgetting net(glasgow2). For Ex. 6 there is no single answer: grade the reasoning. The sketch on the debrief slide is built from the chapter, not an answer key in the book.\n\n25 minutes hands-on for exercises 4 and 6.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 11, no. 6",
+   "task": "A firm wants to know whether its junior staff with many contacts get promoted faster, and whether those contacts are well placed or merely numerous. Choose one of ego-network size, ego density, diversity() of the alters' departments and Burt's constraint as the main measure, and defend the choice in a paragraph. Name one of the others you would add as a check (and why only one), say when the network must be measured relative to the promotion, and state the result that would make you drop the hypothesis.",
+   "hint": "Ask which of the four measures counts the contacts and which describes where they sit or how they are tied to one another. For the timing, ask whether a promotion could itself bring new contacts.",
+   "notes": "Goes with the previous slide; see the notes there.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Exercise 4: one wave later",
+   "rows": [
+    [
+     "Smoking at the later wave on",
+     "waves 1 to 2",
+     "waves 2 to 3"
+    ],
+    [
+     "exposure (share of smoking friends)",
+     ".469",
+     ".287"
+    ],
+    [
+     "standard error",
+     ".191",
+     ".154"
+    ],
+    [
+     "p",
+     ".018",
+     ".069"
+    ],
+    [
+     "own smoking at the earlier wave",
+     ".403",
+     ".556"
+    ],
+    [
+     "girls",
+     "46",
+     "47"
+    ]
+   ],
+   "colW": [
+    6.0,
+    3.0,
+    2.9
+   ],
+   "body": [
+    "The association is weaker and less precise a wave later. With these standard errors the two estimates are not distinguishable."
+   ],
+   "size": 16,
+   "notes": "Answer to Exercise 4 (not printed in the book; the regression of the chapter, 46 girls, is reproduced exactly by an independent computation outside Stata, which gives the numbers below). With the second-wave network glasgow2, 47 girls name at least one friend at wave 2 (three girls have missing exposure), and the regression of smoking at wave 3 on frsm_w2 and smoker2 gives an exposure coefficient of .287 (standard error .154, p = .069); the girl's own smoking at wave 2 adds .556 (standard error .126). Compare with waves 1 to 2: .469 (.191, p = .018, 46 girls). The estimate is smaller and, at conventional levels, no longer distinguishable from zero, while the own-smoking coefficient is larger; with 46 and 47 girls and standard errors near .15 to .19, the two exposure estimates are not distinguishable from each other either, so do not read the drop as a finding. What would you need before calling either an effect of friends? The chapter's answer: the girls chose their friends, so homophily on unobserved traits confounds the coefficient, and friendships change between waves; a model of friendship choice and behavior change together (Chapter 25) can separate them with three waves, under the assumptions of that model. The commands run as printed in the hint. About 7 minutes.\n\nA positive association between friends' smoking and a girl's own later smoking in both pairs of waves. This does not show that friends make girls smoke. The girls chose their friends. Both estimates need a model of friendship choice and behavior change together (Chapter 25). Do not read the drop as a finding.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Exercise 6: what a good answer contains",
+   "rows": [
+    [
+     "Part of the answer",
+     "What a good paragraph contains"
+    ],
+    [
+     "Main measure",
+     "one of size, density, diversity(), constraint, matched to the mechanism: numerous or well placed"
+    ],
+    [
+     "One check",
+     "one other measure only (the four overlap), chosen so that it separates counting from position"
+    ],
+    [
+     "Timing",
+     "the network measured before the promotion: a promotion can itself bring new contacts"
+    ],
+    [
+     "Dropping the hypothesis",
+     "stated in advance: a coefficient near zero with the check in the model, or the opposite sign"
+    ]
+   ],
+   "colW": [
+    2.8,
+    9.1
+   ],
+   "body": [
+    "This is a sketch, not the book's answer. Grade the reasoning about mechanism, overlap of measures and timing."
+   ],
+   "size": 15,
+   "notes": "There is no answer key in the book for the open exercises; this slide is a sketch built from the chapter and from the exercise's hint, to show after the students have argued. Main measure: the question has two parts, many contacts and well-placed contacts, and the measures answer different parts. Size counts the contacts; density and constraint describe where they sit and how they are tied. A defensible choice is constraint (or effective size) if the claim is about being well placed, size if the claim is about being numerous; either must be defended with the mechanism (access to new information against many helpers). Check: one other measure only, because size, density, effective size and constraint come from the same alters and ties (Section 11.6; four in one model give unstable coefficients). A good pair is one that counts and one that describes position, so that the check separates the two parts of the question. Timing: measure the network before the promotion; a promotion could itself bring new contacts, so a network measured after it would turn the outcome into the cause. Dropping the hypothesis: a coefficient near zero for the main measure once the check is in the model, or a sign opposite to the argument; state the threshold before looking. All of this is a sketch, not the book's answer. About 7 minutes.\n\nThe book gives hints for the open exercises, not solutions.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "To read after the session",
+   "body": [
+    "Before next week, read Chapter 15 (density and random graphs) and Chapter 18 (random networks and null models).",
+    "Left over from Chapter 11 are exercise 2 (density for an ego with one alter) and exercise 5 (years with the firm and circle size).",
+    "Start Stata and run nwwebuse lazega, nwclear and nwsummarize lazega_adv.",
+    "Do-files and teaching material: nwcommands.org/book. You are free to use, adapt and share these slides."
+   ],
+   "size": 22,
+   "notes": "Next week is Week 10, baselines: size and density alone set the chance level of many statistics, a null model holds some features fixed and that choice defines the question a test answers (Chapters 15 and 18). Reading: Chapter 15, the sections on density and random graphs, and Chapter 18. Left over from Chapter 11: Ex. 2 (why density is missing for an ego with one alter, and what happens to a regression if those egos are coded 0) and Ex. 5 (the reversed regression of circle size on years with the firm, with partner status). The bridge to next week: this week's density of .315 is a number that a chance model also produces; Week 10 asks what a network of this size and density would look like by chance.",
+   "pkg": "nwcommands"
+  }
+ ]
+}

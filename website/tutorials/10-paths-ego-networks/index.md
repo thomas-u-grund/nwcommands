@@ -223,14 +223,15 @@ name the rings and sectors, and the window shows them.
 ![The nwdraw window with a network map](nwdraw_map_window.png)
 
 Sent to Stata, the map becomes a network and node variables: `nwd_ring` and `nwd_sector` give the position of
-each person on the map, `nwd_ego` is 1 for "you", and `nwd_x` and `nwd_y` hold the drawn positions. A saved map
-of "you" and six people:
+each person on the map, `nwd_ego` is 1 for the people tied to "you" (you are not a node of the
+network), and `nwd_x` and `nwd_y` hold the drawn positions. A saved map
+of six people around "you":
 
 ```stata
 . copy "https://nwcommands.org/examples/map_example.nwdraw" map_example.nwdraw
 
 . nwdraw using map_example.nwdraw, name(ego1) nwclear
-Network ego1 (undirected): 7 nodes, 8 ties.
+Network ego1 (undirected): 6 nodes, 5 ties.
 One network for each kind of tie: ego1_support ego1_conflict
 Node variables: nwd_group nwd_x nwd_y nwd_ring nwd_sector nwd_shape nwd_ego
 See it with: nwplot ego1, nodexy(nwd_x nwd_y) label(_nwnode)
@@ -240,14 +241,13 @@ See it with: nwplot ego1, nodexy(nwd_x nwd_y) label(_nwnode)
      +-----------------------------------------+
      | _nwnode   nwd_ring   nwd_se~r   nwd_ego |
      |-----------------------------------------|
-  1. |     You      close                    1 |
-  2. |    Anna      close     others         0 |
-  3. |     Ben     medium       work         0 |
-  4. |    Cleo      close     family         0 |
-  5. |     Dev     medium     family         0 |
+  1. |    Anna      close     others         1 |
+  2. |     Ben     medium       work         1 |
+  3. |    Cleo      close     family         1 |
+  4. |     Dev     medium     family         1 |
+  5. |     Eva      close    friends         1 |
      |-----------------------------------------|
-  6. |     Eva      close    friends         0 |
-  7. |    Finn    distant    friends         0 |
+  6. |    Finn    distant    friends         0 |
      +-----------------------------------------+
 
 . nwdegree ego1, generate(degree)
@@ -258,20 +258,24 @@ See it with: nwplot ego1, nodexy(nwd_x nwd_y) label(_nwnode)
 
      degree |      Freq.     Percent        Cum.
 ------------+-----------------------------------
-          1 |          1       14.29       14.29
-          2 |          5       71.43       85.71
-          5 |          1       14.29      100.00
+          1 |          3       50.00       50.00
+          2 |          2       33.33       83.33
+          3 |          1       16.67      100.00
 ------------+-----------------------------------
-      Total |          7      100.00
+      Total |          6      100.00
 
-   Degree centralization: .633
+   Degree centralization: .4
 
 . list _nwnode degree if nwd_ego == 1
 
      +------------------+
      | _nwnode   degree |
      |------------------|
-  1. |     You        5 |
+  1. |    Anna        3 |
+  2. |     Ben        1 |
+  3. |    Cleo        2 |
+  4. |     Dev        1 |
+  5. |     Eva        2 |
      +------------------+
 
 . tabulate nwd_sector

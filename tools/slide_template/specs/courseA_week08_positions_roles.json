@@ -1,0 +1,1461 @@
+{
+ "title": "Positions and roles",
+ "slides": [
+  {
+   "type": "title",
+   "title": "Positions and roles",
+   "sub": "Course A, week 8: Chapter 10",
+   "notes": "Week 8 of Course A (descriptive and inferential network analysis, for students new to network analysis). The week follows Chapter 10, Positions, roles, and structural equivalence. Weeks 6 and 7 asked who is central and who belongs to a cohesive group; this week asks a third kind of question: who occupies the same position, whether or not they are tied to each other. The deck holds the lecture (three blocks), a ten-minute break and the lab (two blocks) in one file; the agenda on the next slide shows the timing. The lecture builds from a seven-person office typed in by hand to the 71 lawyers: similarity of tie profiles (nwsimindex), blocks (nwconcor, nwhierarchy, nwcollapse), regular equivalence (nwregular) and core and periphery (nwcoreperiphery). In the lab students run the same commands, check their numbers against checkpoints on the slides and work four exercises of the chapter (Ch. 10, Ex. 2, 3, 4 and 5). Every command on the slides is printed in Chapter 10 and runs as shown; the do-files of the book (nwcommands.org/book/dofiles) contain them in order. Instructors are free to use, adapt and share the slides.\n\nChapter 10 of Network Analysis with Stata (Stata Press). One lecture and one lab, about 90 minutes each. Instructors are free to use, adapt and share these slides.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Today",
+   "rows": [
+    [
+     "Start",
+     "Block",
+     "Minutes"
+    ],
+    [
+     "0:00",
+     "Same position without a tie",
+     "25"
+    ],
+    [
+     "0:25",
+     "Blocks from tie profiles",
+     "35"
+    ],
+    [
+     "1:00",
+     "Hierarchies, regular classes and the core",
+     "30"
+    ],
+    [
+     "1:30",
+     "Break",
+     "10"
+    ],
+    [
+     "1:40",
+     "Lab: the office and the first blocks",
+     "45"
+    ],
+    [
+     "2:25",
+     "Lab: the core, and who could replace n17",
+     "45"
+    ]
+   ],
+   "colW": [
+    1.6,
+    8.3,
+    2.0
+   ],
+   "body": null,
+   "size": 18,
+   "notes": "Lecture 90 minutes (blocks 1 to 3), break 10 minutes, lab 90 minutes (blocks 4 and 5): about three hours with the break. The lecture is one idea built up in steps: a position is defined by the ties to everyone else, similarity measures how near two actors are to that, blocks group actors with similar profiles, and the last block adds two looser ideas (regular equivalence, core and periphery) and the cautions. The lab has four run-along slides with checkpoint numbers, so that every student has the same variables in memory before the exercises, and two hands-on slides: Ex. 2 and 3 in block 4 (Ex. 2 by hand, Ex. 3 at the computer), Ex. 4 and 5 in block 5. If the lecture runs long, shorten block 3 (the dendrogram and the dense-data slide can be told in two sentences each) rather than the small office, which carries the whole week. Students need Stata with nwcommands 3.53.1 installed and internet access for nwwebuse, or the local copies of the data.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "activity",
+   "title": "In class: who could replace whom?",
+   "question": "Find two people with the same position, even if they have never met.",
+   "body": [
+    "In pairs, 5 to 10 minutes, without Stata.",
+    "Write down your guess before you try the exercise."
+   ],
+   "qr": "tools/slide_template/img/courseA_week08_positions_roles/s3_1.png",
+   "url": "nwcommands.org/play/who-could-replace/",
+   "notes": "In class activity, about 8 minutes: 5 minutes in pairs on the exercise page, 3 minutes for the discussion. Students open nwcommands.org/play/who-could-replace/ on a laptop or a phone (the QR code on the slide leads there). No Stata is needed for this step.\n\nHow to run it: ask for the guesses before anyone starts (show of hands or a poll), let the pairs play, then ask who was surprised and why. Do not explain the idea first; the exercise names it after the reveal.\n\nQuestion of the exercise: Find two people with the same position, even if they have never met.\nWhat students find out (from the exercise page): Structural equivalence: same ties, not a tie to each other.\n\nIf time is short, run it as a demonstration on the projector and take the guesses from the room. The last step of the page shows the same network in Stata, with the do-file who-could-replace.do; use it as homework, or as a follow-up when Stata is open.\n\nTry it first · in pairs · 5 to 10 minutes · no Stata needed\nThe question. Find two people with the same position, even if they have never met.\nDiscuss with your neighbour. Where did your guess differ from what you saw? What would you tell a classmate who has not played it?\nYou will find out: Structural equivalence: same ties, not a tie to each other.\nDo-file: who-could-replace.do\non the exercise page, in the Stata step\nYou will find out: structural equivalence means the same ties, not a tie to each other.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "Influence between doctors who do not talk",
+   "body": [
+    "Coleman's account is contagion: a doctor heard of tetracycline from a colleague and was persuaded to adopt it.",
+    "Burt's (1987) account is position: a doctor watches colleagues with the same contacts and the same reputation to defend. They need not talk at all.",
+    "This week asks whether lawyers in the same position of the advice network also hold the same formal position."
+   ],
+   "size": 22,
+   "notes": "Open with the question, before any command. Chapter 10 starts from a study of doctors. In the 1950s Coleman and his colleagues followed how the physicians of four Midwestern towns began to prescribe a new antibiotic, tetracycline, and asked whom they talked to about cases. Doctors who were well connected to colleagues adopted earlier, which the authors read as contagion: a doctor heard about the drug from a colleague and was persuaded. Thirty years later Burt proposed a different mechanism: a doctor watches less the colleagues they talk to than the colleagues who occupy the same position, with the same contacts and the same reputation to defend. In his reanalysis the timing of adoption followed the adoption of structurally equivalent colleagues at least as well as the adoption of the colleagues a doctor actually talked to. The two doctors who influence each other need not be tied at all. Bring it to the firm: Peter and Kevin, two associates in different offices, may never meet, yet both ask the same three senior partners and are asked by few. Ask the room what centrality (Week 6) and cohesive groups (Week 7) would say about them: nothing useful. Close on the chapter's question, which the whole week answers. Both names are invented. About 5 minutes. Source: Chapter 10, Research question.\n\nDoctors who talked to many colleagues adopted earlier. Example: Peter and Kevin are two associates in different offices who never meet. Both ask the same three senior partners and are asked by few.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Same position without a tie",
+   "sub": "Chapter 10, 25 minutes",
+   "num": "1",
+   "notes": "Block 1 of 5. The point of the block is the definition and one small example that carries the whole week: a seven-person office in which every pair can be checked by eye. Students should leave the block able to say why two people can occupy the same position without being tied, and what Jaccard similarity counts. About 25 minutes.\n\nStructural equivalence, a small office, Jaccard similarity, regular equivalence.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "Structural equivalence",
+   "body": [
+    "Two actors are structurally equivalent if they have the same ties to every other actor. Either could replace the other.",
+    "A tie between the two does not count, so they need not know each other.",
+    "A position is a set of actors with similar ties. A role is a pattern of expected behavior, which similar ties suggest but do not establish."
+   ],
+   "size": 22,
+   "notes": "Lorrain and White (1971) made the idea of a position precise. People are described less by who they are than by how they relate to others: a customer, a supplier, a supervisor, a subordinate. Two shop assistants who serve the same customers and report to the same manager occupy the same position even if they never speak to each other; they are interchangeable from the viewpoint of everyone else. The definition compares ties to every other actor and leaves the pair itself out: a tie between the two does not count, which is what Exercises 1 and 2 turn on. Exact equivalence is rare in real data (one extra contact and two shop assistants no longer qualify), so researchers measure how close two actors are to equivalent (Burt 1976); that is the Jaccard similarity in a few slides. Name the vocabulary now: a position is a set of actors with similar ties; a role is a pattern of expected behavior and obligation, which similar ties suggest but do not establish. What the chapter finds are positions. About 4 minutes. Source: Chapter 10, Section 'Positions and structural equivalence'.\n\nEither could replace the other without any third actor's tie pattern changing. Attributes and knowledge of the setting must establish a role.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Commands for positions and roles",
+   "rows": [
+    [
+     "Step",
+     "What it establishes",
+     "Command"
+    ],
+    [
+     "Similarity of tie profiles",
+     "how close two actors are to structurally equivalent",
+     "nwsimindex"
+    ],
+    [
+     "Blocks",
+     "a grouping of actors with similar profiles",
+     "nwconcor, nwhierarchy"
+    ],
+    [
+     "Blockmodel image",
+     "the ties within and between the blocks",
+     "nwcollapse, nwplotmatrix"
+    ],
+    [
+     "Regular equivalence",
+     "the same kind of ties to the same kinds of others",
+     "nwregular"
+    ],
+    [
+     "Core and periphery",
+     "one particular two-block pattern and its fit",
+     "nwcoreperiphery"
+    ]
+   ],
+   "colW": [
+    3.0,
+    5.9,
+    3.0
+   ],
+   "body": null,
+   "size": 18,
+   "notes": "Use the table as the map of the next 90 minutes of the lecture and the lab. Similarity of tie profiles (nwsimindex) tells how close two actors are to structural equivalence. Blocks (nwconcor, nwhierarchy) group actors with similar profiles. The blockmodel image (nwcollapse, nwplotmatrix) shows the ties within and between blocks. Regular equivalence (nwregular) asks for the same kind of ties to the same kinds of others. Core and periphery (nwcoreperiphery) is one particular two-block pattern and its fit, not another similarity measure. Say that this chapter has more commands than students can hold at once; the habit to build is the order of the steps, from a similarity score to groups to a summary of the groups. About 3 minutes. Source: Chapter 10, table in the section on positions.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "A small office",
+   "code": [
+    ". nwclear",
+    ". clear",
+    ". input str8 ego str8 alter",
+    "  1. \"Anna\" \"Gwen\"",
+    "  2. \"Sophie\" \"Gwen\"",
+    "  3. \"Fion\" \"Leh\"",
+    "  4. \"Magalie\" \"Leh\"",
+    "  5. \"Gwen\" \"Antonia\"",
+    "  6. \"Leh\" \"Antonia\"",
+    "  7. end",
+    ". nwset ego alter, edgelist directed name(firm)"
+   ],
+   "body": [
+    "Arrows point from the person who asks to the person asked."
+   ],
+   "notes": "The small office of the chapter: a head, Antonia; two team leaders, Gwen and Leh; four juniors, Anna, Sophie, Fion and Magalie. Anna and Sophie ask Gwen for advice, Fion and Magalie ask Leh, and the two team leaders ask Antonia. Type the data live: nwclear and clear first, then input with two string variables of width 8, then nwset with the edgelist and directed options. The log on the slide is what the book prints. Arrows in the figure point from the person who asks to the person asked. Anna and Sophie are structurally equivalent: each asks Gwen and nobody else, and nobody asks either of them. If Anna left, Sophie would be her exact replacement as far as the network is concerned. Fion and Magalie are equivalent in the same way. Gwen and Leh are not: both ask Antonia, but Gwen is asked by Anna and Sophie and Leh by Fion and Magalie, different people. Ask the room to find the other equivalent pairs before showing the next slide. About 5 minutes. Source: Chapter 10, Section 'A small example', listing and Figure 10.1(a).",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "pic",
+   "title": "Structural equivalence in the office",
+   "pic": "tools/slide_template/img/courseA_week08_positions_roles/s8_1.png",
+   "ratio": 1.6379310344827587,
+   "body": [
+    "Only Anna and Sophie, and Fion and Magalie, have identical ties.",
+    "Gwen and Leh both ask Antonia, but different people ask them."
+   ],
+   "code": null,
+   "alt": "Office network colored by structural equivalence",
+   "notes": "Gwen and Leh both ask Antonia, but different people ask them, so they are not structurally equivalent.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Jaccard similarity",
+   "code": [
+    ". nwsimindex firm, measure(jaccard) name(simfirm)",
+    ". nwsummarize simfirm, matonly",
+    "        1    2    3    4    5    6    7",
+    "  1 |   .",
+    "  2 |  .5    .",
+    "  3 |   0   .5    .",
+    "  4 |   0    0    0    .",
+    "  5 |   0    0    0   .2    .",
+    "  6 |   0   .5    1    0    0    .",
+    "  7 |   1   .5    0    0    0    0    ."
+   ],
+   "body": [
+    "Shared contacts divided by all contacts: 1 for identical contacts, 0 for none in common.",
+    "Rows are 1 Anna, 2 Antonia, 3 Fion, 4 Gwen, 5 Leh, 6 Magalie, 7 Sophie."
+   ],
+   "notes": "Jaccard counts the contacts two actors share and divides by the number of people who are a contact of at least one of them; a contact is anyone an actor asks or is asked by. Anna's only contact is Gwen, and so is Sophie's: one shared contact out of one, similarity 1. Gwen's contacts are Anna, Sophie and Antonia, Leh's are Fion, Magalie and Antonia: they share one (Antonia) out of five people in all, similarity 1/5 = .2. nwsimindex computes this for every pair and stores the result as a network, which nwsummarize with matonly prints as a matrix. Rows and columns follow the alphabetical order of the names: 1 Anna, 2 Antonia, 3 Fion, 4 Gwen, 5 Leh, 6 Magalie, 7 Sophie. Point to row 7 column 1 (Sophie and Anna, 1) and row 6 column 3 (Magalie and Fion, 1). Then the limit, which the third card names: Antonia and each junior score .5, because Gwen is shared, yet Antonia is asked by Gwen and a junior asks Gwen, which is not the same position at all. Jaccard as computed here pools the people an actor asks with those who ask. nwdissimilar keeps the two directions apart; for the advice network we keep Jaccard, which is easy to read. About 5 minutes. Source: Chapter 10, Section 'A small example', listing.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "Reading the Jaccard scores",
+   "body": [
+    "Anna and Sophie score 1: one shared contact, Gwen, out of one contact in all.",
+    "Gwen and Leh score .2: one shared contact, Antonia, out of five people in all.",
+    "Antonia and Anna score .5 because Jaccard pools those asked and those who ask. Use nwdissimilar when direction matters."
+   ],
+   "size": 22,
+   "notes": "Continuation of the previous slide.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Regular equivalence",
+   "code": [
+    ". nwregular firm, generate(regular)",
+    "  Classes of regularly equivalent nodes: 3",
+    ". matrix list r(image)",
+    "        class1  class2  class3",
+    "class1       0       0       1",
+    "class2       0       0       0",
+    "class3       0       1       0"
+   ],
+   "body": [
+    "nwregular finds 3 classes: the juniors, the two team leaders and the head."
+   ],
+   "notes": "Gwen and Leh are not structurally equivalent and their Jaccard similarity is low, yet anyone in the office would say they do the same job: each leads a team whose members ask them for advice, and each asks the head. They are regularly equivalent (White and Reitz 1983): two actors are regularly equivalent if, whenever one has a tie to someone, the other has a tie to someone equivalent to that someone, and the same holds for ties received. The definition is circular, so the classes are found step by step: start with everyone in one class, split a class by which classes its members send ties to and receive ties from, repeat until nothing splits. In the office the first step separates those who only ask (the juniors), those who ask and are asked (Gwen and Leh) and the one who is only asked (Antonia); in the second step nothing splits, and the three classes are final. nwregular finds them; r(image) says which class sends ties to which: the juniors ask the team leaders and the team leaders ask the head. Seven people have become three roles and two kinds of tie. About 5 minutes. Source: Chapter 10, Sections 'A small example' and 'Regular equivalence', listing and Figure 10.1(b).",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "pic",
+   "title": "Regular equivalence in the office",
+   "pic": "tools/slide_template/img/courseA_week08_positions_roles/s10_1.png",
+   "ratio": 1.6379310344827587,
+   "body": [
+    "Juniors ask the team leaders, who ask the head.",
+    "Gwen and Leh share a class although different juniors ask them."
+   ],
+   "code": null,
+   "alt": "Office network colored by regular equivalence",
+   "notes": "In the image matrix class 1 (juniors) asks class 3 (team leaders), which asks class 2 (the head).",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Structural and regular equivalence",
+   "rows": [
+    [
+     "Pair",
+     "Jaccard",
+     "Structurally equivalent",
+     "Regularly equivalent"
+    ],
+    [
+     "Anna and Sophie",
+     "1",
+     "yes",
+     "yes"
+    ],
+    [
+     "Gwen and Leh",
+     ".2",
+     "no",
+     "yes"
+    ],
+    [
+     "Anna and Gwen",
+     "0",
+     "no",
+     "no"
+    ]
+   ],
+   "colW": [
+    3.0,
+    1.8,
+    3.6,
+    3.5
+   ],
+   "body": [
+    "Structural equivalence requires the same contacts, regular equivalence only the same kind of contacts."
+   ],
+   "size": 18,
+   "notes": "A comparison slide before the lawyers. Three pairs of the office on three yardsticks. Anna and Sophie: Jaccard 1, structurally equivalent, regularly equivalent. Gwen and Leh: Jaccard .2, not structurally equivalent, regularly equivalent. Anna and Gwen: Jaccard 0, neither. Structural equivalence implies regular equivalence here, but not the other way around. Structural equivalence is the stricter test and the one that suits a hypothesis about actors who face the same pressures (Burt's doctors); regular equivalence is closer to the sociological idea of a role. State the warning that comes later: on dense data like the advice network, exact regular equivalence cannot tell anyone apart. About 3 minutes. Source: Chapter 10, small-office listings; Jaccard values from the printed matrix (rows 7 and 1: 1; rows 5 and 4: .2; rows 4 and 1: 0).\n\nStructural: strict, and exact equivalence is rare. It fits the claim that actors in one position face the same pressures. Regular: looser and closer to a role. It fits hierarchies and food webs; on dense data it finds nothing (block 3). A tie between two actors is not what is compared: both ideas ask about everyone else.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Blocks from tie profiles",
+   "sub": "Chapter 10, 35 minutes",
+   "num": "2",
+   "notes": "Block 2 of 5. The law firm is the running example: 71 lawyers, the advice network lazega_adv in which a tie from lawyer i to lawyer j means that i reports turning to j for advice (Lazega 2001). The question of the chapter now becomes testable: do the lawyers who occupy the same position in the advice network hold the same formal position (associate or partner, corporate or litigation, three offices)? The status argument of Chapter 1 suggests that informal positions follow rank. About 35 minutes.\n\nJaccard among the 71 lawyers, CONCOR, the image matrix.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Similarity of the 2,485 lawyer pairs",
+   "code": [
+    ". nwwebuse lazega, nwclear",
+    ". nwsimindex lazega_adv, measure(jaccard) name(simj)",
+    ". preserve",
+    ". quietly nwtoedge simj, egovars(partner practicenum) ///",
+    ">    altervars(partner practicenum)",
+    ". keep if _ego > _alter",
+    ". generate byte same_status = (partner_ego == partner_alter)",
+    ". generate byte same_practice = (practicenum_ego == ///",
+    ">     practicenum_alter)",
+    ". summarize simj",
+    "        simj |      2,485    .1826882    .1058332          0   .6363636"
+   ],
+   "body": [
+    "The mean Jaccard similarity is .183 and the highest is .636.",
+    "No pair of lawyers is structurally equivalent."
+   ],
+   "notes": "The similarity matrix of 71 lawyers has 2,485 pairs, too many to print, so the code turns it into a list of pairs with nwtoedge, attaches the status and practice of both lawyers, keeps each pair once (keep if _ego > _alter) and builds two indicators. Walk through the lines: preserve lets us restore the network data afterwards (the listing ends with restore, and the pair list is not needed later); nwtoedge with egovars() and altervars() copies the attributes of both ends onto each pair; the two generate lines compare them. The summary: on average two lawyers share .183 of their combined contacts, and no pair is structurally equivalent: the highest score is .636, not 1. Say again what a score of .18 means in the firm: of all the colleagues either of two lawyers asks or is asked by, about a sixth are common to both. Pitfall: the keep if line drops 71 observations (the diagonal), which the log reports. The next slide uses the two indicators. About 5 minutes. Source: Chapter 10, Section 'Similar tie profiles among the lawyers', listing.\n\nnwtoedge turns the similarity network into a list of pairs; keep if _ego > _alter keeps each pair once, and the indicators compare the two lawyers' attributes.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Similarity by status and practice",
+   "rows": [
+    [
+     "Pairs",
+     "Mean Jaccard",
+     "N"
+    ],
+    [
+     "same status",
+     ".200",
+     "1,225"
+    ],
+    [
+     "different status",
+     ".166",
+     "1,260"
+    ],
+    [
+     "same practice",
+     ".211",
+     "1,255"
+    ],
+    [
+     "different practice",
+     ".154",
+     "1,230"
+    ]
+   ],
+   "colW": [
+    6.0,
+    3.0,
+    2.9
+   ],
+   "body": [
+    "Pairs of the same status or practice are more similar, but only modestly."
+   ],
+   "size": 18,
+   "notes": "The tabstat listing of the chapter, summarized. Pairs of the same status are more similar than pairs of different status (.200 against .166), and pairs in the same practice more than pairs across practices (.211 against .154). The standard deviation of the similarity is .106, so the differences are a third to a half of a standard deviation: consistent in direction and modest in size. Formal positions explain part of who has similar advice ties, not most of it. The right-hand table is the top of the sorted list of pairs: all five most similar pairs are of one status, and no pair reaches .64. The card on the bottom is the chapter's remark on measures: Jaccard is one of several ways to score shared contacts, and measure() offers others. The best known is the Adamic-Adar index, which counts a shared contact less the more contacts that contact has. In the law firm the choice matters: by Adamic-Adar the most similar pairs are the most active lawyers of Chapter 8, and none of the five Jaccard pairs is among them. A study that says two actors are structurally similar has to say which measure it used. Pitfall: do not read a difference of .03 in a mean as a result without the spread. About 5 minutes. Source: Chapter 10, listing (tabstat simj, by(same_status) and by(same_practice); gsort -simj, list in 1/5).\n\nDifferences of a third to a half of a standard deviation (.106): consistent in direction, modest in size. They explain part of who has similar ties, not most.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "The five most similar pairs",
+   "rows": [
+    [
+     "Top five pairs",
+     "Jaccard",
+     "Status"
+    ],
+    [
+     "n53, n44",
+     ".636",
+     "both associates"
+    ],
+    [
+     "n28, n14",
+     ".581",
+     "both partners"
+    ],
+    [
+     "n35, n14",
+     ".552",
+     "both partners"
+    ],
+    [
+     "n20, n12",
+     ".548",
+     "both partners"
+    ],
+    [
+     "n41, n40",
+     ".538",
+     "both associates"
+    ]
+   ],
+   "colW": [
+    4.0,
+    3.0,
+    4.9
+   ],
+   "body": [
+    "The choice of measure belongs in the report. By Adamic-Adar the most similar pairs are the most active lawyers instead."
+   ],
+   "size": 18,
+   "notes": "Continuation of the previous slide.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "CONCOR",
+   "code": [
+    ". nwconcor lazega_adv, splits(2) generate(block)",
+    "  Splits: 2   Blocks found: 4",
+    "      block |      Freq.     Percent",
+    "          1 |         24       33.80",
+    "          2 |         23       32.39",
+    "          3 |         12       16.90",
+    "          4 |         12       16.90"
+   ],
+   "body": [
+    "The firm splits into four blocks of 24, 23, 12 and 12 lawyers.",
+    "splits(2) sets up to four blocks in advance. Try more than one value and report which."
+   ],
+   "notes": "CONCOR (Breiger, Boorman and Arabie 1975) partitions a network into blocks of structurally equivalent or near-equivalent nodes by repeatedly correlating the rows of the adjacency matrix and splitting the nodes by the sign of the correlation, until the partition is stable. It is the algorithm behind many classic blockmodels. The command works directly on a directed network and requires every node to have at least one tie; the law firm has no isolate. With two rounds of splitting, splits(2), it returns up to four blocks: here 24, 23, 12 and 12 lawyers. The key caution is on the card: the number of splits fixes the number of blocks in advance, and CONCOR gives no guidance on whether four is right. Treat splits() as part of the method and try more than one value (Exercise 3 uses splits(1)). The new variable block holds the block number of each lawyer; it is an ordinary variable, so tab and regress take it. About 4 minutes. Source: Chapter 10, Section 'Blockmodeling with CONCOR', listing.\n\nCONCOR does not say whether four is right.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Blocks by practice and status",
+   "code": [
+    ". tab block practice",
+    ". tab block status"
+   ],
+   "body": [
+    "Cross-tabulate the blocks with practice and status."
+   ],
+   "notes": "Compare each block with the attributes (tab block practice, tab block status). Block 1 holds 23 litigation lawyers and one corporate lawyer, and is mostly associates (18 of 24). Block 2 holds 17 corporate and 6 litigation lawyers, and is mostly partners (16 of 23). The two blocks of 12 are mixed in practice (6 and 6 each) and in status. So two of the four positions are practice-and-status positions, and two are not. Ask the question this answers: do the informal positions follow the formal ones? Partly. Do not claim that rank causes the advice pattern: the formal positions may have been assigned according to who already advised whom. The two mixed blocks are the interesting ones, because the next slide shows that they advise each other. About 5 minutes. Source: Chapter 10, listings of tab block practice and tab block status.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Who is in the four blocks",
+   "rows": [
+    [
+     "block",
+     "n",
+     "corporate",
+     "litigation",
+     "associate",
+     "partner"
+    ],
+    [
+     "1",
+     "24",
+     "1",
+     "23",
+     "18",
+     "6"
+    ],
+    [
+     "2",
+     "23",
+     "17",
+     "6",
+     "7",
+     "16"
+    ],
+    [
+     "3",
+     "12",
+     "6",
+     "6",
+     "4",
+     "8"
+    ],
+    [
+     "4",
+     "12",
+     "6",
+     "6",
+     "6",
+     "6"
+    ]
+   ],
+   "colW": [
+    1.7,
+    1.4,
+    2.3,
+    2.3,
+    2.1,
+    2.1
+   ],
+   "body": [
+    "Blocks 1 and 2 follow practice and status. Blocks 3 and 4 are mixed in both."
+   ],
+   "size": 18,
+   "notes": "The formal structure leaves a trace in the advice network, not the whole pattern.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "pic",
+   "title": "The advice matrix sorted by block",
+   "pic": "tools/slide_template/img/courseA_week08_positions_roles/s17_1.png",
+   "ratio": 0.9397590361445783,
+   "body": [
+    "Each dot is an advice tie. Rows send and columns receive.",
+    "Blocks 3 and 4 advise each other."
+   ],
+   "code": [
+    ". nwplotmatrix lazega_adv, group(block)"
+   ],
+   "alt": "Adjacency matrix sorted by CONCOR block",
+   "notes": "A blockmodel treats each block as a single super-node and summarizes the ties within and between blocks in an image matrix: the density of ties from the members of each block to the members of each block. nwcollapse stores the image as a valued network of its own, but that network declares no self-loops, so its diagonal (the density inside each block) is missing. The full image is computed from the list of pairs with nwtoedge and table, inside preserve and restore, as on the slide. Rows send and columns receive. Block 2, the mostly corporate, mostly partner block, has the densest inside (.401). The two mixed blocks stand out: block 3 sends ties to block 4 with density .361 and block 4 sends to block 3 with .354, much denser than the ties inside block 3 (.227) or block 4 (.174). The figure, drawn by nwplotmatrix lazega_adv, group(block), shows the adjacency matrix with the lawyers sorted by block; the dense squares off the diagonal at the bottom right are blocks 3 and 4 advising each other, while their own squares on the diagonal stay pale. Pitfall: reading within-block density from the nwcollapse image. About 6 minutes. Source: Chapter 10, Section 'From blocks to a blockmodel image', listing and Figure 10.2.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Densities between blocks",
+   "code": [
+    ". quietly nwtoedge lazega_adv, egovars(block) ///",
+    ">    altervars(block)",
+    ". drop if _ego == _alter",
+    ". table block_ego block_alter, ///",
+    ">   statistic(mean lazega_adv) nformat(%5.3f)"
+   ],
+   "body": [
+    "The densities are computed from the list of pairs.",
+    "The diagonal is not in the nwcollapse image."
+   ],
+   "notes": "A blockmodel treats each block as a single super-node and summarizes the ties within and between blocks in an image matrix: the density of ties from the members of each block to the members of each block. nwcollapse stores the image as a valued network of its own, but that network declares no self-loops, so its diagonal (the density inside each block) is missing. The full image is computed from the list of pairs with nwtoedge and table, inside preserve and restore, as on the slide. Rows send and columns receive. Block 2, the mostly corporate, mostly partner block, has the densest inside (.401). The two mixed blocks stand out: block 3 sends ties to block 4 with density .361 and block 4 sends to block 3 with .354, much denser than the ties inside block 3 (.227) or block 4 (.174). The figure, drawn by nwplotmatrix lazega_adv, group(block), shows the adjacency matrix with the lawyers sorted by block; the dense squares off the diagonal at the bottom right are blocks 3 and 4 advising each other, while their own squares on the diagonal stay pale. Pitfall: reading within-block density from the nwcollapse image. About 6 minutes. Source: Chapter 10, Section 'From blocks to a blockmodel image', listing and Figure 10.2.\n\nRun inside preserve and restore.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Image matrix of the four blocks",
+   "rows": [
+    [
+     "from \\ to",
+     "block 1",
+     "block 2",
+     "block 3",
+     "block 4"
+    ],
+    [
+     "block 1",
+     ".281",
+     ".134",
+     ".042",
+     ".052"
+    ],
+    [
+     "block 2",
+     ".179",
+     ".401",
+     ".109",
+     ".120"
+    ],
+    [
+     "block 3",
+     ".097",
+     ".152",
+     ".227",
+     ".361"
+    ],
+    [
+     "block 4",
+     ".059",
+     ".101",
+     ".354",
+     ".174"
+    ]
+   ],
+   "colW": [
+    2.3,
+    2.4,
+    2.4,
+    2.4,
+    2.4
+   ],
+   "body": [
+    "Blocks 3 and 4 are tied to each other (.361 and .354) more than to themselves (.227 and .174)."
+   ],
+   "size": 18,
+   "notes": "Continuation of the previous slide.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "A block is not a clique",
+   "body": [
+    "Members of a block resemble each other in whom they are tied to.",
+    "This does not make the block a closely tied group. A block says nothing about ties among its own members.",
+    "A block with few ties inside is compatible with structural equivalence."
+   ],
+   "size": 22,
+   "notes": "This is the point the chapter makes after the image matrix, and the one most often misread in student papers. Members of blocks 3 and 4 resemble the other members of their own block in whom they are tied to, and the two blocks are tied to each other more than to themselves. Their own inside is sparse (.227 and .174), so neither block is a cohesive subgroup in the sense of Week 7. Actors occupy the same position because they relate in the same way to actors outside their own block, and a sparse inside is entirely compatible with structural equivalence. This is the difference from the communities of Week 7: a community is dense inside, a block is similar in its outside ties. About 3 minutes. Source: Chapter 10, text after the image matrix (Figure 10.2).\n\nMembers of blocks 3 and 4 resemble the other members of their own block in whom they are tied to, and the two blocks are tied to each other more than to themselves.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Hierarchies and core",
+   "sub": "Chapter 10, 30 minutes",
+   "num": "3",
+   "notes": "Block 3 of 5. Three more ways to find structure, each with a warning: clustering the profiles (the default linkage chains), exact regular equivalence (finds nothing on dense data), and core and periphery (a loose fit). About 30 minutes. If time is short, tell the dendrogram and the dense-data slide in two sentences each.\n\nnwhierarchy, nwdendrogram, nwregular, nwcoreperiphery, what can go wrong.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Single linkage",
+   "code": [
+    ". nwhierarchy lazega_adv, groups(4) generate(role_single)",
+    ". tab role_single",
+    "role_single |      Freq.     Percent",
+    "          1 |         68       95.77",
+    "          2 |          1        1.41",
+    "          3 |          1        1.41",
+    "          4 |          1        1.41"
+   ],
+   "body": [
+    "With the default linkage 68 lawyers end up in one cluster and three are singletons.",
+    "Set linkage() and look at the group sizes before reading anything into them."
+   ],
+   "notes": "nwhierarchy builds a dendrogram, a tree of successive merges, from the distances between tie profiles that nwdissimilar computes (Euclidean by default), and the number of groups is chosen afterwards by cutting the tree. The linkage rule defines the distance between clusters. The default, single linkage, joins a cluster to whatever single node is nearest, so a string of nearest neighbors can be chained into one large group. Cut into four groups it gives 68 lawyers in one cluster and three singletons, which is no partition at all. The point is also about method: a dendrogram always returns a tree, whether or not the actors fall into groups, and the cluster variable comes back tidy either way. Always set linkage() and look at the group sizes. About 4 minutes. Source: Chapter 10, Section 'Hierarchical clustering of positions', listing.\n\nSingle linkage joins a cluster to its nearest single node, so it chains. A tree always comes back, whether or not the actors fall into groups.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Ward linkage",
+   "code": [
+    ". nwhierarchy lazega_adv, groups(4) ///",
+    ">    linkage(wardslinkage) generate(role)",
+    ". tab role status",
+    ". tab role practice",
+    ". tab role office"
+   ],
+   "body": [
+    "Ward linkage finds four groups.",
+    "They follow the formal structure partly."
+   ],
+   "notes": "Ward's linkage favors compact clusters of similar size. The four groups, from the three tabulations of the chapter. Group 4 (30 lawyers) is the junior group: 27 of the 35 associates, with only 3 partners. Group 3 (17 lawyers) is the Hartford group: all 17 are in Hartford, which has 19 lawyers in all. Group 2 (9 lawyers) is partners only, all in corporate law. Group 1 (15 lawyers) is Boston lawyers, 12 of them partners and 12 in litigation. So the positions are partly formal (status, office, practice) and partly not: group 4 is not a practice and group 1 is only part of the Boston office. The formal structure leaves a trace, but the comparison does not show whether it causes the advice pattern or whether the formal positions were assigned according to who already advised whom. Contrast with CONCOR: CONCOR's first two blocks were Boston and practice and rank; Ward's groups differ, because the two methods answer different questions of the same profiles (Exercise 3 makes this concrete). About 5 minutes. Source: Chapter 10, listings (tab role status, practice, office).",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "The four Ward groups",
+   "rows": [
+    [
+     "group",
+     "n",
+     "associate",
+     "partner",
+     "corporate",
+     "litigation",
+     "Boston",
+     "Hartford",
+     "Provid."
+    ],
+    [
+     "1",
+     "15",
+     "3",
+     "12",
+     "3",
+     "12",
+     "15",
+     "0",
+     "0"
+    ],
+    [
+     "2",
+     "9",
+     "0",
+     "9",
+     "9",
+     "0",
+     "8",
+     "0",
+     "1"
+    ],
+    [
+     "3",
+     "17",
+     "5",
+     "12",
+     "6",
+     "11",
+     "0",
+     "17",
+     "0"
+    ],
+    [
+     "4",
+     "30",
+     "27",
+     "3",
+     "12",
+     "18",
+     "25",
+     "2",
+     "3"
+    ]
+   ],
+   "colW": [
+    1.2,
+    0.9,
+    1.5,
+    1.4,
+    1.5,
+    1.5,
+    1.4,
+    1.5,
+    1.0
+   ],
+   "body": [
+    "Group 4 holds the juniors, group 3 Hartford, group 2 corporate partners, and group 1 Boston, mostly litigation partners."
+   ],
+   "size": 16,
+   "notes": "Counts from tab role status, practice and office (Chapter 10 listing). The comparison does not show that the formal structure causes the advice pattern.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "The tree of the Florentine families",
+   "code": [
+    ". nwwebuse florentine, nwclear",
+    ". nwhierarchy flomarriage, linkage(wardslinkage)",
+    "cluster name: _clus_1",
+    ". nwdendrogram _clus_1, lab scheme(s1network)",
+    ". quietly nwwebuse lazega, nwclear"
+   ],
+   "body": [
+    "nwdendrogram draws the tree as a wheel. The picture is on the next slide."
+   ],
+   "notes": "nwdendrogram draws the tree as a wheel: every node is a spoke at the rim, every merge is an arc, and the earlier two groups merge, the farther from the center their arc lies. With 71 lawyers the names crowd each other, so the chapter draws the sixteen Florentine families, whose marriage ties Padgett and Ansell read as the base of the Medici's power. Run the four lines (the last restores the lawyers). Read the figure from the center outward: the last merge separates Strozzi, Peruzzi, Castellani and Bischeri, who marry among themselves, from everyone else. Next the Medici (six marriages, the most of any family) and the Guadagni (four) split off. The rest divide into the families married to the Medici (Acciaiuoli, Albizzi, Barbadori, Ridolfi, Tornabuoni) and the peripheral ones with at most two marriages (Ginori, Lamberteschi, Pazzi, Salviati and the unmarried Pucci). A position is a set of families with the same kind of partners, and the tree finds the Medici's in-laws as one such set. Before interpreting one cut of a tree, cut it at several heights and compare: groups that change with every height are not positions. About 5 minutes. Source: Chapter 10, listing and Figure 10.3.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "pic",
+   "title": "The families drawn as a wheel",
+   "pic": "tools/slide_template/img/courseA_week08_positions_roles/s22_1.png",
+   "ratio": 1.032258064516129,
+   "body": [
+    "The last merge joins Strozzi, Peruzzi, Castellani and Bischeri with everyone else.",
+    "Next, the Medici and the Guadagni split off."
+   ],
+   "code": null,
+   "alt": "Circular dendrogram of the Florentine families",
+   "notes": "nwdendrogram draws the tree as a wheel: every node is a spoke at the rim, every merge is an arc, and the earlier two groups merge, the farther from the center their arc lies. With 71 lawyers the names crowd each other, so the chapter draws the sixteen Florentine families, whose marriage ties Padgett and Ansell read as the base of the Medici's power. Run the four lines (the last restores the lawyers). Read the figure from the center outward: the last merge separates Strozzi, Peruzzi, Castellani and Bischeri, who marry among themselves, from everyone else. Next the Medici (six marriages, the most of any family) and the Guadagni (four) split off. The rest divide into the families married to the Medici (Acciaiuoli, Albizzi, Barbadori, Ridolfi, Tornabuoni) and the peripheral ones with at most two marriages (Ginori, Lamberteschi, Pazzi, Salviati and the unmarried Pucci). A position is a set of families with the same kind of partners, and the tree finds the Medici's in-laws as one such set. Before interpreting one cut of a tree, cut it at several heights and compare: groups that change with every height are not positions. About 5 minutes. Source: Chapter 10, listing and Figure 10.3.\n\nWard's linkage, marriage network of sixteen families (book, Figure 10.3). The four families marry among themselves. The Medici have six marriages and the Guadagni four. The rest are the Medici's in-laws and the peripheral families.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Regular equivalence in dense data",
+   "code": [
+    ". nwregular lazega_adv, generate(regadv)",
+    "  Classes of regularly equivalent nodes: 1",
+    ". nwregular lazega_fr, generate(regfr) silent",
+    ". display r(classes)",
+    "71"
+   ],
+   "body": [
+    "All 71 lawyers form one class in the advice network, and 71 classes in the friendship network.",
+    "Neither result says anything about roles."
+   ],
+   "notes": "In the advice network all 71 lawyers are regularly equivalent: every lawyer asks someone and is asked by someone, so the first step of the procedure splits nothing and it stops with one class. In the friendship network every lawyer is a class alone: two lawyers name no friend, the first step separates them from the rest, the lawyers who name one of the two then differ from those who do not, and the splits spread until no two lawyers are left together (r(classes) is 71). Exact regular equivalence is all or nothing on data like these: the advice network has too many ties for it to tell anyone apart, and in the friendship network two missing ties are enough to tell everyone apart. It works where ties follow levels or kinds, as in a formal hierarchy like the office, or in a food web, where the regular classes of species are their trophic roles. For dense or noisy social data researchers use approximate versions; nwregular computes the exact classes only, so for the lawyers the structural positions remain the informative ones. Pitfall: reporting one class as a finding about roles. About 4 minutes. Source: Chapter 10, Section 'Regular equivalence', listing.\n\nAdvice: every lawyer asks someone and is asked by someone, so nothing splits. Friendship: two lawyers name no friend, and that difference spreads until everyone is alone. Exact regular equivalence works where ties follow levels or kinds, as in a formal hierarchy or a food web.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Core and periphery",
+   "code": [
+    ". nwcoreperiphery lazega_adv, generate(core) sym",
+    "  Core size: 18   Fitness: .281",
+    ". tab core status",
+    "      core | associate    partner",
+    "         0 |        33         20",
+    "         1 |         2         16"
+   ],
+   "body": [
+    "The core has 18 lawyers, 16 of them partners.",
+    "A fitness of .281 means the pattern fits the advice ties loosely."
+   ],
+   "notes": "Core and periphery is one idealized block structure, not another similarity measure: does the network divide into a densely tied core and a periphery attached loosely to it? Borgatti and Everett (1999) specify the ideal pattern and ask how well the observed network fits it. The ideal pattern is symmetric, so the model does not distinguish the direction of a tie: nwcoreperiphery refuses a directed network with unreciprocated ties unless the option sym symmetrizes it, so that an arc from a core lawyer to a peripheral one counts the same as an arc the other way. The core of 18 lawyers is mostly a partner core, 16 of them, but it holds only 16 of the 36 partners: 20 partners are in the periphery, with 33 of the 35 associates. The core members are much more active (24.3 advice ties sent against 8.6, 16.7 received against 11.2) and more senior (mean seniority rank 24.2 against 40.0, where a smaller number is a more senior lawyer; mean tenure 14.6 years against 9.2). The fitness of .281 is the correlation between the observed ties and the ideal pattern, in which every pair with at least one core member is tied and no two peripheral lawyers are. It can run from -1 to 1, where 1 would be a perfect core and periphery, so .281 says the pattern describes the advice ties only loosely. Report the fit together with the sizes of core and periphery. About 6 minutes. Source: Chapter 10, Section 'Core--periphery structure', listing.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Core and periphery compared",
+   "rows": [
+    [
+     "Mean",
+     "core",
+     "periphery"
+    ],
+    [
+     "advice ties sent",
+     "24.3",
+     "8.6"
+    ],
+    [
+     "advice ties received",
+     "16.7",
+     "11.2"
+    ],
+    [
+     "seniority rank (lower: senior)",
+     "24.2",
+     "40.0"
+    ],
+    [
+     "years in the firm",
+     "14.6",
+     "9.2"
+    ]
+   ],
+   "colW": [
+    6.0,
+    3.0,
+    2.9
+   ],
+   "body": [
+    "The core is more active and senior, but 20 of the 36 partners sit in the periphery."
+   ],
+   "size": 18,
+   "notes": "Being a partner alone does not place a lawyer at the center.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Things that go wrong with positions",
+   "rows": [
+    [
+     "Problem",
+     "What happens and what to do"
+    ],
+    [
+     "Two-mode data",
+     "nwconcor and nwhierarchy stop with error 6088. Project first, or cluster the profiles of one mode."
+    ],
+    [
+     "Isolates",
+     "CONCOR rejects a node with no tie. Check after symmetrizing or subsetting, and report who was dropped."
+    ],
+    [
+     "The default linkage",
+     "Single linkage put 68 lawyers in one cluster. A cluster variable comes back either way."
+    ],
+    [
+     "The image has no diagonal",
+     "Take within-block densities from the list of pairs, not from nwcollapse."
+    ],
+    [
+     "Pooled Jaccard",
+     "Antonia and Anna score .5. When direction matters, use nwdissimilar."
+    ],
+    [
+     "Exact regular classes",
+     "On dense data one class for all 71, or one per lawyer, says nothing about roles."
+    ]
+   ],
+   "colW": [
+    3.0,
+    8.9
+   ],
+   "body": null,
+   "size": 16,
+   "notes": "Four of the six cards are the chapter's list of mistakes (isolates, the default linkage, pooled Jaccard, exact regular equivalence); the image-diagonal card comes from the section on the image matrix and the two-mode card from Appendix B and the command table of Appendix C. Two-mode data: nwconcor and nwhierarchy stop with error 6088 on a two-mode network (project it first, as Chapter 12 shows). Isolates: an isolated node has no tie profile and CONCOR rejects it; after symmetrizing or subsetting, check for isolates and report the nodes that were dropped. The default linkage: single linkage returned 68 lawyers in one cluster and three singletons, and a tidy cluster variable comes back either way. The nwcollapse image has no diagonal: take the within-block densities from the list of pairs, as in the table. Pooled Jaccard: in the small office Antonia and Anna score .5 because both are tied to Gwen, although one is asked and the other asks; when direction matters, compare profiles with nwdissimilar. Exact regular equivalence on dense data: one class or one per lawyer says nothing about roles. About 3 minutes. Source: Chapter 10, 'What can go wrong' and the section 'From blocks to a blockmodel image'; Appendices B and C for the two-mode card.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "Summary of Chapter 10",
+   "body": [
+    "Structural equivalence asks who is similar to whom, tied or not. This differs from centrality and cohesion.",
+    "Report the similarity measure, the linkage rule and the number of splits.",
+    "A block groups substitutable positions, which is not the same as a group or a role."
+   ],
+   "size": 22,
+   "notes": "Close the lecture with the chapter's takeaways. Structural equivalence asks who occupies a similar position regardless of whether they are tied: a different question from centrality or cohesion. Jaccard is the share of contacts two actors have in common; other measures rank the pairs differently, so the measure, like the linkage rule or the number of splits, belongs in the report. A block groups substitutable positions, not densely clustered people. Regular equivalence asks for the same kind of contacts, and fits hierarchies and food webs. Similar tie profiles define a position; whether the occupants share a role is a further question for attributes and substantive knowledge. Tell the students that the lab starts with the office again, and that the exercises of the lab each check one of these four points. About 3 minutes. Source: Chapter 10, the box 'what we have learnt' and the sections of the lecture.\n\nBlocks can send more ties to each other than to themselves. Similar tie profiles define a position; whether occupants share a role is a further question.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Break",
+   "sub": "10 minutes",
+   "notes": "Ten minutes. After the break the students work at the computer. Ask them to start Stata, to run nwclear and to keep one do-file open for the whole lab, because the run-along slides build on each other.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Lab: the office and the first blocks",
+   "sub": "45 minutes: run along, then Chapter 10, exercises 2 and 3",
+   "num": "4",
+   "notes": "Block 4 of 5 (lab, first half). Students type the commands from the slides into a do-file and compare their numbers with the checkpoints. Walk around and look for three things: a missing nwclear, which leaves old networks (and a name clash for firm) in memory; typos in the quotation marks of the typed data; and sessions that still hold the law-firm networks when the office is typed in. About 15 minutes of run-along, 20 minutes for the two exercises and 10 for debriefs.\n\nThe small office, Jaccard, regular classes, CONCOR.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Run along 1: declare the office network",
+   "code": [
+    ". nwclear",
+    ". clear",
+    ". input str8 ego str8 alter",
+    "  1. \"Anna\" \"Gwen\"",
+    "  2. \"Sophie\" \"Gwen\"",
+    "  3. \"Fion\" \"Leh\"",
+    "  4. \"Magalie\" \"Leh\"",
+    "  5. \"Gwen\" \"Antonia\"",
+    "  6. \"Leh\" \"Antonia\"",
+    "  7. end",
+    ". nwset ego alter, edgelist directed name(firm)"
+   ],
+   "body": [
+    "Start with nwclear, or networks from earlier work stay in memory.",
+    "Every name is in double quotes, and end closes the input."
+   ],
+   "notes": "Students type the data themselves; the log is what the book prints. Quotation marks matter: each name is a string in double quotes, and the variables are declared str8 so that the longest name, Magalie, fits. nwset declares the edge list as a directed network named firm. If a student gets an error from input, the most common cause is a missing quote or an extra blank column; type end on its own line to leave input. After nwset students should check the network with nwsummarize firm: 7 nodes and 6 arcs. Timing: 5 minutes. Source: Chapter 10, Section 'A small example', listing; the checkpoint follows from the edge list (six rows, seven names).",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Run along 1: checkpoints",
+   "rows": [
+    [
+     "Checkpoint",
+     "Value"
+    ],
+    [
+     "nodes of firm",
+     "7"
+    ],
+    [
+     "arcs of firm",
+     "6"
+    ]
+   ],
+   "colW": [
+    8.0,
+    3.9
+   ],
+   "body": null,
+   "size": 18,
+   "notes": "Continuation of the previous slide.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Run along 2: similarity and regular classes",
+   "code": [
+    ". nwsimindex firm, measure(jaccard) name(simfirm)",
+    ". nwsummarize simfirm, matonly",
+    ". nwregular firm, generate(regular)",
+    ". list _nwnode regular, noobs sep(0)",
+    ". matrix list r(image)"
+   ],
+   "body": [
+    "Predict first how many classes nwregular will find.",
+    "Say in one sentence why Antonia and Anna score .5."
+   ],
+   "notes": "Second run-along on the same office. nwsimindex stores the Jaccard network simfirm; nwsummarize with matonly prints it. Checkpoints: Sophie and Anna 1 (row 7, column 1), Magalie and Fion 1 (row 6, column 3), Gwen and Leh .2 (row 5, column 4), Antonia and each junior .5. nwregular then returns three classes (juniors, head, team leaders) and r(image) shows who asks whom. Let the students predict the number of classes before pressing return. Ask them also to say in one sentence why Antonia and Anna score .5 although their positions are not alike (pooled directions). Timing: 5 minutes. Source: Chapter 10, Section 'A small example', listings.\n\nTheir positions are not alike.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Run along 2: checkpoints",
+   "rows": [
+    [
+     "Checkpoint",
+     "Value"
+    ],
+    [
+     "Jaccard, Sophie and Anna",
+     "1"
+    ],
+    [
+     "Jaccard, Gwen and Leh",
+     ".2"
+    ],
+    [
+     "Jaccard, Antonia and a junior",
+     ".5"
+    ],
+    [
+     "classes from nwregular",
+     "3 (sizes 4, 1, 2)"
+    ]
+   ],
+   "colW": [
+    8.0,
+    3.9
+   ],
+   "body": null,
+   "size": 18,
+   "notes": "Continuation of the previous slide.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Run along 3: CONCOR blocks",
+   "code": [
+    ". nwwebuse lazega, nwclear",
+    ". nwsimindex lazega_adv, measure(jaccard) name(simj)",
+    ". nwconcor lazega_adv, splits(2) generate(block)",
+    ". tab block practice",
+    ". tab block status",
+    ". list _nwnode block in 1/5, clean noobs"
+   ],
+   "body": [
+    "Blocks 3 and 4 have 6 corporate and 6 litigation lawyers each.",
+    "The message 'variable block already defined' means a second run. Drop block or start again."
+   ],
+   "notes": "Third run-along, on the law firm: students load the data (nwwebuse lazega, nwclear removes the office), compute the Jaccard network of the advice network, and run CONCOR with two splits; tab block practice and tab block status reproduce the tables of the lecture. Checkpoints: block sizes 24, 23, 12 and 12; block 1 has 23 litigation lawyers and 18 associates; block 2 has 17 corporate lawyers and 16 partners. If a student's numbers differ, look at splits(2) (not splits(1)) and at a leftover variable block from an earlier run (generate stops with 'variable already defined'). Timing: 8 minutes. Source: Chapter 10, listings.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Run along 3: checkpoints",
+   "rows": [
+    [
+     "Checkpoint",
+     "Value"
+    ],
+    [
+     "block sizes",
+     "24, 23, 12, 12"
+    ],
+    [
+     "block 1: litigation, associates",
+     "23, 18"
+    ],
+    [
+     "block 2: corporate, partners",
+     "17, 16"
+    ]
+   ],
+   "colW": [
+    8.0,
+    3.9
+   ],
+   "body": null,
+   "size": 18,
+   "notes": "Continuation of the previous slide.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "activity",
+   "title": "In class: who could replace whom, in Stata",
+   "question": "If nwhierarchy sorts the twelve into 4 positions, will Kai and Mira end up together? Kai and Lea? Rui and Wen?",
+   "body": [
+    "In pairs, 5 to 10 minutes, with Stata: do who-could-replace.do",
+    "Predict first. The commands to add are on the next slide."
+   ],
+   "qr": "tools/slide_template/img/courseA_week08_positions_roles/s32_1.png",
+   "url": "nwcommands.org/play/who-could-replace/",
+   "notes": "In class activity, 5 to 10 minutes, with Stata. Students download the data files and the do-file who-could-replace.do from the Stata step at nwcommands.org/play/who-could-replace/ (the QR code leads there), put them in one folder and run the do-file. Run it yourself before class and keep the log: the numbers they should see are in that log, and the page shows the same output.\n\nFacilitation: ask for the written prediction first; then the edit of the data file; then the rerun. Stronger students can try the variation named in the do-file; others only read the output of the unchanged file.\n\nExpected observation (from the exercise page): Structural equivalence: same ties, not a tie to each other.\nThe prediction task is the one printed in the do-file: if nwhierarchy sorts the twelve into 4 positions, will Kai and Mira end up together? Kai and Lea? Rui and Wen? Then add the commands above before step 4 of the do-file (while the data still have one row per person). Are the positions groups of friends?\n\nDo-file: who-could-replace.do\non the exercise page, in the Stata step",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "The commands to add",
+   "code": [
+    ". do who-could-replace.do",
+    ". nwhierarchy choir, type(jaccard) linkage(averagelinkage) ///",
+    ">     groups(4) equivgen(position)",
+    ". list name position, noobs"
+   ],
+   "body": [
+    "Add the two commands before step 4 of the do-file, while the data still have one row per person.",
+    "Are the positions groups of friends?"
+   ],
+   "notes": "Look at: structural equivalence means the same ties, not a tie to each other. Discuss: was your prediction right, and which line of the output shows it?",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 10, no. 2",
+   "task": "In an undirected network the ties are A-C, B-C, C-D and D-E. Which pairs of nodes are structurally equivalent? Is C structurally equivalent to D?",
+   "hint": "Write down the neighbors of every node. To compare two nodes, drop each of them from the other's list, since a tie between the two does not count, and see whether the remaining lists are identical.",
+   "notes": "Ex. 2 first (5 minutes, pencil and paper; a student who finishes early can check the answer in Stata after declaring the four ties as an edge list, as in Run along 1, and running nwsimindex), then Ex. 3 (15 minutes at the computer). Ex. 2 is structural equivalence by hand, Ex. 3 Ward and CONCOR as two-group splits (checked against the exercise block of Chapter 10: exercises are counted in order, six in all, two basic, three applied and one open). Pitfalls. Ex. 2: students compare the lists with the tie between C and D included, and conclude that C and D, who are neighbors, are equivalent or not for the wrong reason; the rule is to drop each node from the other's list. Ex. 3: the group labels of the two methods are arbitrary, so label 1 of one method is not label 1 of the other; compare cell counts, not labels. Answers on the next two slides (Ex. 2 by hand).\n\n20 minutes hands-on for exercises 2 and 3.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 10, no. 3",
+   "task": "Split the lawyers into two positions in two ways: with nwhierarchy on lazega_adv using Ward linkage and groups(2), and with nwconcor using splits(1). Tabulate each two-group variable against status, practice and office. Which attribute does each method's first division follow, and how far do the two divisions agree?",
+   "hint": "nwhierarchy lazega_adv, groups(2) linkage(wardslinkage) generate(role2) and nwconcor lazega_adv, splits(1) generate(b1); then tab role2 office, tab b1 office and the same for the other attributes, and tab role2 b1.",
+   "notes": "Goes with the previous slide; see the notes there.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Exercise 2: the neighbors",
+   "rows": [
+    [
+     "Node",
+     "Neighbors"
+    ],
+    [
+     "A",
+     "C"
+    ],
+    [
+     "B",
+     "C"
+    ],
+    [
+     "C",
+     "A, B, D"
+    ],
+    [
+     "D",
+     "C, E"
+    ],
+    [
+     "E",
+     "D"
+    ]
+   ],
+   "colW": [
+    3.0,
+    8.9
+   ],
+   "body": [
+    "To compare two nodes, drop each of them from the other's list."
+   ],
+   "size": 18,
+   "notes": "Answer to Exercise 2. Neighbors: A has {C}, B has {C}, C has {A, B, D}, D has {C, E}, E has {D}. A and B have the same neighbor list, so they are structurally equivalent (they are not tied to each other, and that is allowed). C and D: drop each from the other's list: C's list without D is {A, B}, D's list without C is {E}. These are not identical, so C and D are not structurally equivalent, although they are neighbors; a tie between two actors neither makes them equivalent nor prevents it. No other pair works: A and E have different neighbors (C and D), B and E likewise, and so on. Check with Stata: nwsimindex on the five-node network gives (by the definition of Jaccard) 1 for A and B and 0 for C and D (C's contacts A, B and D; D's contacts C and E: nothing in common). The Jaccard matrix also gives .5 for A and D (both tied to C; D has E as well) and .333 for C and E (they share D): high scores do not mean equivalence. About 3 minutes.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Exercise 2: which pairs are equivalent",
+   "rows": [
+    [
+     "Pair",
+     "Lists without each other",
+     "Equivalent?"
+    ],
+    [
+     "A and B",
+     "{C} and {C}",
+     "yes"
+    ],
+    [
+     "C and D",
+     "{A, B} and {E}",
+     "no"
+    ],
+    [
+     "A and E",
+     "{C} and {D}",
+     "no"
+    ]
+   ],
+   "colW": [
+    3.0,
+    5.9,
+    3.0
+   ],
+   "body": [
+    "A and B are equivalent. C and D are tied to each other and are not. In Stata, the Jaccard of A and B is 1, of C and D 0."
+   ],
+   "size": 18,
+   "notes": "Continuation of the previous slide.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Exercise 3: two groups by two methods",
+   "rows": [
+    [
+     "Two groups by ...",
+     "n",
+     "associate",
+     "partner",
+     "Boston",
+     "Hartford",
+     "Provid."
+    ],
+    [
+     "Ward, group 1",
+     "24",
+     "3",
+     "21",
+     "23",
+     "0",
+     "1"
+    ],
+    [
+     "Ward, group 2",
+     "47",
+     "32",
+     "15",
+     "25",
+     "19",
+     "3"
+    ],
+    [
+     "CONCOR, block 1",
+     "47",
+     "25",
+     "22",
+     "47",
+     "0",
+     "0"
+    ],
+    [
+     "CONCOR, block 2",
+     "24",
+     "10",
+     "14",
+     "1",
+     "19",
+     "4"
+    ]
+   ],
+   "colW": [
+    3.0,
+    1.0,
+    1.7,
+    1.5,
+    1.5,
+    1.6,
+    1.6
+   ],
+   "body": [
+    "Ward's first division follows status, CONCOR's follows office. Neither follows practice."
+   ],
+   "size": 18,
+   "notes": "Answer to Exercise 3 (the chapter states that the first split of CONCOR is Boston against the rest). Ward with groups(2): a group of 24 (21 partners and 3 associates; 23 in Boston and 1 in Providence; 12 corporate and 12 litigation) and a group of 47 (32 associates and 15 partners, including all 19 Hartford lawyers; 18 corporate, 29 litigation). Ward's first division follows status, although imperfectly: 21 of the 24 are partners, but 15 partners are in the larger group. CONCOR with splits(1): 47 lawyers all in Boston, and 24 lawyers, of whom 19 are in Hartford, 4 in Providence and 1 in Boston: CONCOR's first division follows office, Boston against the rest. Neither division follows practice: corporate and litigation lawyers are in both groups of both methods (12 and 12 in one group, 18 and 29 in the other). Agreement: tab role2 b1 gives 23 and 1 for Ward group 1 and 24 and 23 for Ward group 2. Ward's group of 24 falls almost entirely (23) into CONCOR's Boston group of 47, and the other Ward group of 47 is split almost in half. The two methods answer different questions of the same tie profiles. Pitfall: the labels are arbitrary; cell counts, not labels, say how far the divisions agree. About 4 minutes.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Exercise 3: agreement of the two divisions",
+   "rows": [
+    [
+     "tab role2 b1",
+     "CONCOR 1",
+     "CONCOR 2"
+    ],
+    [
+     "Ward 1",
+     "23",
+     "1"
+    ],
+    [
+     "Ward 2",
+     "24",
+     "23"
+    ]
+   ],
+   "colW": [
+    5.9,
+    3.0,
+    3.0
+   ],
+   "body": [
+    "The two divisions overlap only partly."
+   ],
+   "size": 18,
+   "notes": "Continuation of the previous slide.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Lab: the core and replacing n17",
+   "sub": "45 minutes: run along, then Chapter 10, exercises 4 and 5",
+   "num": "5",
+   "notes": "Block 5 of 5 (lab, second half). The students run the hierarchical and core-periphery commands, then work two applied exercises. Ex. 4 tests a rival reading of the core (it is just the busiest lawyers); Ex. 5 asks for a practical use of Jaccard similarity: who could replace the most sought lawyer. About 8 minutes of run-along, 25 minutes of exercises, 8 minutes of debriefs and 4 minutes to close.\n\nWard, single linkage, the core.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Run along 4: Ward, single linkage, core",
+   "code": [
+    ". nwwebuse lazega, nwclear",
+    ". nwhierarchy lazega_adv, groups(4) generate(role_single)",
+    ". nwhierarchy lazega_adv, groups(4) ///",
+    ">    linkage(wardslinkage) generate(role)",
+    ". tab role_single",
+    ". tab role status",
+    ". nwcoreperiphery lazega_adv, generate(core) sym",
+    ". nwdegree lazega_adv, generate(adv_out adv_in) silent",
+    ". tab core status"
+   ],
+   "body": [
+    "Predict first. Will the 18 core lawyers be the 18 with the most advice ties?",
+    "Exercise 4 checks."
+   ],
+   "notes": "Fourth run-along; the data from block 4 are still in memory, but start from a fresh load if the session is messy. The commands are those of Chapter 10. Checkpoints: single linkage 68, 1, 1, 1; Ward groups of 15, 9, 17 and 30; the core has 18 lawyers and a fitness of .281; 16 of the core are partners. nwdegree with generate(adv_out adv_in) creates the two degree variables that Exercise 4 needs; silent suppresses the frequency tables. If a student sees 'variable role already defined', a second run has happened. Timing: 8 minutes. Source: Chapter 10, listings in the sections on hierarchical clustering and core--periphery.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Run along 4: checkpoints",
+   "rows": [
+    [
+     "Checkpoint",
+     "Value"
+    ],
+    [
+     "single linkage, group sizes",
+     "68, 1, 1, 1"
+    ],
+    [
+     "Ward, group sizes",
+     "15, 9, 17, 30"
+    ],
+    [
+     "core size, fitness",
+     "18, .281"
+    ],
+    [
+     "core: associates, partners",
+     "2, 16"
+    ]
+   ],
+   "colW": [
+    8.0,
+    3.9
+   ],
+   "body": null,
+   "size": 18,
+   "notes": "Continuation of the previous slide.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 10, no. 4",
+   "task": "The core of nwcoreperiphery could be no more than a list of the busiest lawyers. Check this rival reading. Compute each lawyer's total number of advice ties (out-degree plus in-degree), mark the 18 lawyers with the highest totals, and cross-tabulate this marker with the core variable. How many of the 18 core lawyers are among the 18 busiest, and what does that imply for reading the core as a position?",
+   "hint": "adv_out and adv_in are in the data from the core section (in a fresh session, create them with nwdegree lazega_adv, generate(adv_out adv_in)); then generate tot = adv_out + adv_in, gsort -tot, generate top18 = _n <= 18 and tab top18 core.",
+   "notes": "Ex. 4 first (10 minutes at the computer), then Ex. 5 (15 minutes). Ex. 4 asks whether the core is just the busiest lawyers, Ex. 5 who could replace lawyer n17 (checked against the exercise block of Chapter 10: Ex. 4 and 5 are the second and third of the three applied exercises). Pitfalls. Ex. 4: gsort -tot breaks ties by observation order; in these data nobody ties at rank 18 (the 18th lawyer has 32 ties, the 19th 29), so the answer does not depend on the tie rule. Ex. 5: in the sorted list n17 is the _ego in some rows and the _alter in others, so the attributes of the other lawyer come from different columns in different rows; students who read only the _alter columns report n17's own attributes. For the first part of Ex. 5 ask them to state it in one sentence before they run anything: in-degree counts how often n17 is asked, not whom n17 asks and who asks n17; membership in a densely tied group says nothing about a replacement from outside the group. Answers on the next two slides.\n\n25 minutes hands-on for exercises 4 and 5.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 10, no. 5",
+   "task": "The firm wants to know which lawyers could take over lawyer n17's advisory role if n17 left (n17 is the most sought lawyer of Chapter 8). Say why a measure of tie-profile similarity answers this question better than in-degree or membership in a densely tied group. Then use the Jaccard similarities to list the three lawyers most similar to n17, with their status, office and practice.",
+   "hint": "After nwsimindex lazega_adv, measure(jaccard) name(simj), use nwtoedge simj, egovars(status office practice) altervars(status office practice) inside preserve and restore. Keep the rows with (_ego == \"n17\" | _alter == \"n17\") & _ego != _alter, sort by -simj and read the other lawyer's attributes from the _ego or _alter columns.",
+   "notes": "Goes with the previous slide; see the notes there.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Exercise 4: core against busiest lawyers",
+   "rows": [
+    [
+     "tab top18 core",
+     "periphery",
+     "core",
+     "Total"
+    ],
+    [
+     "not among the 18 busiest",
+     "50",
+     "3",
+     "53"
+    ],
+    [
+     "among the 18 busiest",
+     "3",
+     "15",
+     "18"
+    ],
+    [
+     "Total",
+     "53",
+     "18",
+     "71"
+    ]
+   ],
+   "colW": [
+    5.0,
+    2.5,
+    2.2,
+    2.2
+   ],
+   "body": [
+    "15 of the 18 core lawyers are among the 18 busiest, so the position adds little to a count of ties."
+   ],
+   "size": 18,
+   "notes": "Answer to Exercise 4 (the chapter prints the core, its fitness of .281 and the 20 partners in the periphery, not this cross-tabulation). Of the 18 core lawyers, 15 are among the 18 busiest by total advice ties; 3 core lawyers are not (n10, n33, n35: partners with totals of 28 or 29, ranks 19 to 26), and 3 of the 18 busiest are not in the core (n28, n2, n20: partners with 39, 34 and 32 ties). The core, then, is to a large degree a list of the busiest lawyers, which is the rival reading, and it limits what the position can mean: a core defined through a pattern fit that includes every pair with a core member is likely to pick lawyers with many ties. What the core adds beyond the count is the pattern fit, and the chapter reports it as loose (.281). A careful reading: the core is a useful summary of who is busy and senior, but it is not an independent finding about organization, and it does not coincide with the status line (20 of 36 partners are in the periphery). Do not let students say that the busiest lawyers cause the core, or the reverse: both describe the same ties. About 4 minutes.\n\nCore but not among the busiest: n10, n33 and n35. Busiest but not core: n28, n2 and n20. All six are partners. This does not show that busy lawyers are the core because they are busy, or the reverse: both describe the same ties.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Exercise 5: who could take over from n17",
+   "rows": [
+    [
+     "Most similar to n17",
+     "Jaccard",
+     "Status",
+     "Office",
+     "Practice"
+    ],
+    [
+     "n4",
+     ".535",
+     "partner",
+     "Boston",
+     "corporate"
+    ],
+    [
+     "n16",
+     ".489",
+     "partner",
+     "Boston",
+     "corporate"
+    ],
+    [
+     "n15",
+     ".457",
+     "partner",
+     "Providence",
+     "corporate"
+    ],
+    [
+     "n17 itself",
+     "",
+     "partner",
+     "Boston",
+     "corporate"
+    ]
+   ],
+   "colW": [
+    3.5,
+    1.8,
+    2.0,
+    2.3,
+    2.3
+   ],
+   "body": [
+    "In-degree counts how often n17 is asked. A replacement is someone with the same contacts, which is what Jaccard compares."
+   ],
+   "size": 18,
+   "notes": "Answer to Exercise 5 (not printed in the chapter). n17 is the most sought lawyer (26 requests: partner, Boston, corporate). The three lawyers with the most similar advice ties are n4 (Jaccard .535), n16 (.489) and n15 (.457): all three are partners in corporate law, two in Boston and n15 in Providence. Why similarity answers better than in-degree: in-degree tells how often n17 is asked, not who is asked by the same people and asks the same people; a lawyer with a similar tie profile occupies n17's position in the sense of the chapter. In-degree alone would point to the next most sought lawyers, n13 and n26 (litigation partners, 25 and 23 requests); neither is among the three most similar lawyers. Membership in a densely tied group says nothing about a replacement: the candidates may be in different groups, and n15 is in another office. A caution: Jaccard pools those who ask n17 and those n17 asks; a replacement for an advisory role may be better judged by in-ties alone, which nwdissimilar can do. Second caution: similar tie profiles suggest that n15, n16 and n4 could stand in for n17, not that they have n17's competence. Also remark that the pair n4 and n17 appears in the sorted list with n4 as _ego and n17 as _alter: this is the pitfall noted on the hands-on slide. About 4 minutes.\n\nThe score says who sits in n17's position. It does not say who has n17's competence. n15 is in another office. A replacement has the same contacts: whom they ask and who asks them.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "To read after the session",
+   "body": [
+    "Before next week, read Chapter 11 (Ego networks).",
+    "Left over from Chapter 10 are exercise 1 (the clerks) and exercise 6 (the generals).",
+    "Start Stata and run nwwebuse lazega, nwclear and nwdegree lazega_adv, generate(adv_out adv_in) silent.",
+    "Do-files and teaching material: nwcommands.org/book. You are free to use, adapt and share these slides."
+   ],
+   "size": 22,
+   "notes": "Next week is Week 9, ego networks (Chapter 11), which turns from positions in the whole network to the networks around single actors: ego density, effective size, constraint and the composition of the alters. Reading: Chapter 11 up to the exposure regression. Left over from Chapter 10: Ex. 1 (two clerks who serve the same customers and never speak: structurally equivalent, and a tie between them would not change the answer, from the definition) and Ex. 6 (open: why two opposing generals are regularly but not structurally equivalent, and what the Jaccard similarity of the two generals would be). A suggested homework is Ex. 1 and Ex. 6: both are short and go back to the definitions of the lecture. The do-files of the book contain every printed command of Chapter 10.",
+   "pkg": "nwcommands"
+  }
+ ]
+}

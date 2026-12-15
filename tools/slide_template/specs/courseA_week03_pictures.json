@@ -1,0 +1,942 @@
+{
+ "title": "Pictures of networks",
+ "slides": [
+  {
+   "type": "title",
+   "title": "Pictures of networks",
+   "sub": "Course A, week 3 (Chapter 5)",
+   "notes": "Week 3 of Course A (descriptive and inferential network analysis). Students know what a network is and how it is declared in Stata (Weeks 1 and 2). This week is about the first thing everyone wants to do with a network, which is to look at it. The lecture (about 50 minutes) separates what a picture takes from the data from what it adds; the lab (about 50 minutes) lets students draw the pictures, find out what a layout does, and decide which display answers which question. Every command on these slides is printed in Chapter 5 and runs as shown with nwcommands 3.53.1; the do-files of the book (nwcommands.org/book/dofiles) hold them in order. Timing: the agenda adds up to about 110 minutes of teaching with the break; shorten the lab by cutting the Ex. 2 card on the first hands-on slide.\n\nAlso on the original slide:\nCourse A · Week 3 Chapter 5 of Network Analysis with Stata (Stata Press): one lecture and one lab, about 90 minutes each Instructors are free to use, adapt and share these slides.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "This week",
+   "rows": [
+    [
+     "Start",
+     "Block",
+     "Minutes"
+    ],
+    [
+     "0:00",
+     "Positions are not data (lecture)",
+     "12"
+    ],
+    [
+     "0:12",
+     "Mapping data onto the picture (lecture)",
+     "13"
+    ],
+    [
+     "0:25",
+     "Map, tie widths, matrix and interactive page (lecture)",
+     "25"
+    ],
+    [
+     "0:50",
+     "Break",
+     "10"
+    ],
+    [
+     "1:00",
+     "Lab: one network, three layouts",
+     "20"
+    ],
+    [
+     "1:20",
+     "Lab: the matrix plot by status",
+     "15"
+    ],
+    [
+     "1:35",
+     "Lab: which display for which question",
+     "15"
+    ]
+   ],
+   "colW": [
+    1.6,
+    8.3,
+    2.0
+   ],
+   "notes": "The lecture is Chapter 5 in three parts: the rule (ties are data, positions are not), the channels one can map data onto, and the other kinds of picture (a map, tie widths, the matrix plot, the interactive page). The lab has three exercises from the book: Ex. 1 (one network, three layouts), Ex. 4 (the matrix plot by status) and Ex. 5 (which display for which question). Ex. 2 (a colleague's claim about two pictures) is an optional extension in the first lab block.\n\nAlso on the original slide:\n1  Positions are not data\n12 min\n13 min\n3  Map, tie widths, matrix and interactive page\n25 min\n10 min\n4  One network, three layouts, one drag\n20 min\n5  The matrix plot by status\n15 min\n6  Which display for which question\n15 min",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "activity",
+   "title": "In class: same network?",
+   "question": "Two drawings, two different “most central” people. Or are they?",
+   "body": [
+    "In pairs, 5 to 10 minutes, without Stata.",
+    "Write down your guess before you try the exercise."
+   ],
+   "qr": "tools/slide_template/img/courseA_week03_pictures/s3_1.png",
+   "url": "nwcommands.org/play/same-network/",
+   "notes": "In class activity, about 8 minutes: 5 minutes in pairs on the exercise page, 3 minutes for the discussion. Students open nwcommands.org/play/same-network/ on a laptop or a phone (the QR code on the slide leads there). No Stata is needed for this step.\n\nHow to run it: ask for the guesses before anyone starts (show of hands or a poll), let the pairs play, then ask who was surprised and why. Do not explain the idea first; the exercise names it after the reveal.\n\nQuestion of the exercise: Two drawings, two different “most central” people. Or are they?\nWhat students find out (from the exercise page): A drawing is not the network: layout changes what you see, not the ties.\n\nIf time is short, run it as a demonstration on the projector and take the guesses from the room. The last step of the page shows the same network in Stata, with the do-file same-network.do; use it as homework, or as a follow-up when Stata is open.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "What you need today",
+   "code": [
+    ". nwversion",
+    ". nwwebuse florentine, nwclear",
+    ". nwplot flomarriage"
+   ],
+   "body": [
+    "If the last command draws sixteen families, everything is in place.",
+    "You need Stata 17 or later, a browser and internet access.",
+    "Data sets: florentine, lazega, usair and chesapeake."
+   ],
+   "notes": "Ask students to run the three lines before the lecture starts. nwversion lists what is installed; the book's output was produced with nwcommands 3.43.1; every command was rerun with 3.53.1. Typical problems: no internet for nwwebuse, a firewall that blocks net install (Weeks 1 and 2 should have settled it), an old Stata. For the lab every student needs a browser that can open a local HTML file. Source: Getting started (installing) and Chapter 5, Section 5.2.\n\nAlso on the original slide:\nIf this draws sixteen families, everything is in place.\nData sets used today: florentine, lazega, usair, chesapeake, all loaded with nwwebuse. The do-files for the chapter: nwcommands.org/book/dofiles. Interactive pages for the lab: nwcommands.org/book/interactive/.\nStata 17 or later: nwcommands 3.53.1; any edition of Stata runs every example of the chapter.\nA browser: The interactive pages are single files that run in the browser; they do not need Stata.\nInternet in the room: nwwebuse loads the example data from nwcommands.org.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Positions are not data",
+   "sub": "Chapter 5, sections 5.1 to 5.5, about 12 minutes",
+   "num": "1",
+   "notes": "The rule of the chapter: separate what the picture takes from the data (the ties, and any attribute explicitly mapped) from what it adds (the positions). A claim about structure needs a measure defined on the ties.\n\nAlso on the original slide:\n12 min · lecture · Chapter 5, Sections 5.1 to 5.5",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "pics",
+   "title": "Moving one node",
+   "pics": [
+    {
+     "pic": "tools/slide_template/img/courseA_week03_pictures/s6_1.png",
+     "caption": "(a) as written by nwplot",
+     "ratio": 1.7374701670644392
+    },
+    {
+     "pic": "tools/slide_template/img/courseA_week03_pictures/s6_2.png",
+     "caption": "(b) after dragging Medici to the upper right",
+     "ratio": 1.7374701670644392
+    }
+   ],
+   "body": [
+    "Sixteen families and twenty marriages in both panels. Medici's betweenness is 47.5 in both.",
+    "Only the position changed."
+   ],
+   "notes": "Start with the question, before any command: which of the two pictures shows a leader and which a marginal family? Let students answer, then reveal that panel (b) is panel (a) with one node dragged. The Medici family rose to power in Florence around 1430, so the outcome is known independently of the network; the book uses this network whenever a result should be checked by hand. The betweenness of 47.5 is the value nwbetween gives for this network (Chapter 8; do not define betweenness today, say only that it is computed from the ties). Both panels are screenshots of the interactive page of Section 5.9 (Figure 5.8 in the book). Source: Chapter 5, Sections 5.1 and 5.9, and the figure of the interactive page.\n\nAlso on the original slide:\n47.5: Medici's betweenness in both pictures\nA reader who saw only panel (b) would have no reason to call Medici central. Sixteen families, twenty marriages, one betweenness value: only the position changed. A picture is the most persuasive view of a network, and it implies more than the data support.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "pic",
+   "title": "A first picture",
+   "pic": "tools/slide_template/img/courseA_week03_pictures/s7_1.png",
+   "ratio": 1.3073529411764706,
+   "body": [
+    "Twenty marriages connect fifteen of the sixteen families; Pucci has none.",
+    "Medici has six ties.",
+    "The seed is set because the layout starts from random positions."
+   ],
+   "code": [
+    ". nwwebuse florentine, nwclear",
+    ". set seed 42",
+    ". nwplot flomarriage, label(_nwnode)"
+   ],
+   "wide": false,
+   "alt": "Florentine marriage network drawn with nwplot",
+   "notes": "The shortest route to a picture is nwplot followed by the name of the network. label(_nwnode) writes the family names next to the dots. Some structure can be seen directly: a node with no line, a part of the network separate from the rest, a single tie that holds two groups together; such facts are in the ties and survive any layout. Here: the twenty marriages connect fifteen families, Pucci has no marriage tie, and the Medici have six. Data: marriage and business ties among sixteen elite families, assembled by Padgett (1993). Source: Chapter 5, Section 5.2 listing and Figure 5.1.\n\nThe output also prints: Calculating node coordinates... Plotting network...\n\nAlso on the original slide:\nTwenty marriages connect fifteen of the sixteen families. Pucci has no marriage tie to any other family. Medici, near the middle, has six ties.\nThese facts are read from the lines, so they are true in any layout. The seed is set because the layout starts from random positions.\nMarriage ties among sixteen Florentine families around 1430 (Padgett).",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Which parts of a picture are data",
+   "rows": [
+    [
+     "Part of the picture",
+     "Data?",
+     "Why"
+    ],
+    [
+     "Lines and arrows",
+     "Yes",
+     "They are the ties"
+    ],
+    [
+     "Color, size, symbol mapped to a variable",
+     "Yes",
+     "A measured attribute, such as color(office)"
+    ],
+    [
+     "Position from kk, mds, frucht, circle, grid",
+     "No",
+     "An algorithm placed it"
+    ],
+    [
+     "Position from longitude and latitude",
+     "Yes",
+     "The coordinates have a meaning"
+    ]
+   ],
+   "colW": [
+    5.0,
+    1.0,
+    5.9
+   ],
+   "body": [
+    "An isolated node or a separate part is visible in any layout.",
+    "Nearness and the middle of the page were not measured."
+   ],
+   "notes": "In a scatterplot the axes encode two measured variables; in a network layout they usually encode nothing at all. Readers see attributes that nobody measured (McGrath, Blythe and Krackhardt 1997 studied this; see the chapter's further reading). A layout is an argument, not a neutral record. The one exception is the last row: when the nodes have real coordinates (airports, Section 5.10 in the lecture), the position is data. Source: Chapter 5, Section 5.1 and Section 5.4 (What a layout represents, and what it does not).\n\nAlso on the original slide:\nTable on the original slide: Color, size, symbol mapped to a variable | Yes | A measured attribute: color(office), size(wealth); Position from kk, mds, frucht, circle, grid | No | An algorithm placed it; the coordinates mean nothing about the actors; Position from longitude and latitude | Yes | The coordinates mean what they say, whatever the ties.\nWhat survives any layout: A node with no line, a part of the network separate from the rest, a single tie that holds two groups together. These facts are in the ties.\nWhat a layout adds: Proximity that is read as similarity, the middle of the page that is read as importance, a dense tangle that is read as cohesion. Nobody measured these.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Layouts of nwplot",
+   "rows": [
+    [
+     "layout()",
+     "Places nodes by",
+     "Good for"
+    ],
+    [
+     "kk (default)",
+     "Springs with shortest-path lengths",
+     "A general picture"
+    ],
+    [
+     "mds",
+     "Scaling of shortest-path distances",
+     "Groups and their separation"
+    ],
+    [
+     "frucht",
+     "Ties pull, all nodes repel",
+     "Dense groups; depends on the seed"
+    ],
+    [
+     "hierarchy",
+     "Longest path from a source",
+     "Directed networks with few cycles"
+    ],
+    [
+     "bipartite",
+     "The two modes in two rows",
+     "Two-mode networks"
+    ],
+    [
+     "circle, grid",
+     "The order of the data",
+     "Position must suggest nothing"
+    ],
+    [
+     "nodexy(x y)",
+     "Coordinates you supply",
+     "Maps; same positions across plots"
+    ]
+   ],
+   "colW": [
+    2.6,
+    4.9,
+    4.4
+   ],
+   "body": [
+    "A layout reduces many relations to two numbers per node and loses something."
+   ],
+   "size": 17,
+   "notes": "The distance-based layouts (kk, mds) approximate network distance by distance on the page; close in the picture then tends to mean close in the network, but a flat page rarely holds all the distances faithfully. The force-directed frucht only pulls tied nodes together and pushes the rest apart, so it shows groups well but says less about how far apart two groups are; because it starts from random positions, its result depends on the seed. circle and grid encode nothing structural, which is exactly their use: the layout cannot be mistaken for a finding. mdsclassical (classical scaling in one step) also exists. On a valued network, kk and frucht use the tie values as strengths. Source: Chapter 5, Section 5.4, Table 5.2 (the layouts of nwplot).\n\nAlso on the original slide:\nTable on the original slide: kk (default) | Springs whose resting lengths are the shortest-path distances | A general picture: page distance follows network distance; mds | Multidimensional scaling of the shortest-path distances | Groups and their separation; frucht | Ties pull their ends together, all nodes repel each other | Dense groups; the result depends on the seed; hierarchy | Layers by the longest path from a source | Directed networks with few cycles; bipartite | The two modes in two rows | Two-mode networks (Chapter 12); circle, grid | The order of the data | Pictures in which position must not suggest anything; nodexy(x y) | Coordinates you supply | Maps; the same positions across waves or plots.\nA layout is a model of the network: it compresses many pairwise relations into two numbers per node and loses something. There is no single correct way to do it.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "pic",
+   "title": "One network in three layouts",
+   "pic": "tools/slide_template/img/courseA_week03_pictures/s10_1.png",
+   "ratio": 3.9593345656192236,
+   "body": [
+    "Default, circle and frucht layouts of the same network.",
+    "Medici moves from the middle to the rim; the ties do not change."
+   ],
+   "code": [
+    ". set seed 42",
+    ". nwplot flomarriage, label(_nwnode)",
+    ". nwplot flomarriage, label(_nwnode) layout(circle)",
+    ". set seed 42",
+    ". nwplot flomarriage, label(_nwnode) layout(frucht)"
+   ],
+   "wide": true,
+   "alt": "Three layouts of the marriage network",
+   "notes": "Run the three commands live and ask students what differs before saying anything: where Medici sits (near the middle in the default and in the frucht picture, on the rim of the circle) and where Pucci sits (apart from the rest in the default and frucht pictures, among the others on the circle). Same sixteen families, same twenty ties, same Medici betweenness of 47.5. The figure was made for this deck with these commands plus scheme(s1network), titles and graph combine (the book's Figure 5.4 combines circle and frucht the same way); the circle layout needs no seed. This is the demonstration behind Exercise 1: do not give the answers before the lab. Source: Chapter 5, Section 5.5 (worked example: one network, several layouts); run 17 Nov 2026.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "Position on the page and centrality",
+   "body": [
+    "In this layout Medici is near the middle and Pucci is far from the others.",
+    "Another layout puts Medici on the rim, while its betweenness stays 47.5.",
+    "Who is central is a question for the measures of Chapter 8; a picture can only illustrate it."
+   ],
+   "notes": "Reading a layout invites circularity. The algorithm put the node there because of its ties, and a different algorithm will put it elsewhere. A picture can show a pattern, but only an argument that links the structure to the process of interest tells an artifact of the layout from a finding. Both pictures of the previous slide are equally correct. Chapter 8 (Week 6) provides the measures. Source: Chapter 5, Section 5.4 and the paragraph after the worked example in Section 5.5.\n\nAlso on the original slide:\nWhat the result shows: In this layout Medici is near the middle and Pucci is far from the others.\nWhat the result does not tell us: That Medici is central or Pucci peripheral in any other sense: the algorithm placed them, and a different algorithm puts Medici on the rim.\n47.5: Medici's betweenness in every layout\nCircular reading: If the algorithm places highly connected nodes in the middle, concluding from the middle that a node is important adds nothing.\nWhere claims belong: Who is central or peripheral is a question for the measures of Chapter 8. A picture can illustrate a claim a measure has established; it cannot establish one.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Mapping data onto the picture",
+   "sub": "Chapter 5, sections 5.2, 5.7 and 5.8, about 13 minutes",
+   "num": "2",
+   "notes": "Node positions are not data, but a node's color, size and symbol can be, when each is mapped to a measured attribute and not chosen for appearance. The block also shows what to do with a hairball and how to highlight a computed result.\n\nAlso on the original slide:\n13 min · lecture · Chapter 5, Sections 5.2, 5.7 and 5.8",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Options that show data",
+   "rows": [
+    [
+     "Option",
+     "What it sets",
+     "What it takes"
+    ],
+    [
+     "color(var)",
+     "Node color",
+     "A variable, one color per value"
+    ],
+    [
+     "size(var), nodefactor()",
+     "Node size",
+     "A numeric variable"
+    ],
+    [
+     "symbol(var)",
+     "Node symbol",
+     "A variable, one symbol per value"
+    ],
+    [
+     "label(var)",
+     "Label",
+     "A variable written next to each node"
+    ],
+    [
+     "edgecolor(net)",
+     "Tie color",
+     "A network of the same nodes"
+    ],
+    [
+     "edgesize(net), edgefactor()",
+     "Tie width",
+     "A network whose values set the widths"
+    ],
+    [
+     "layout(), nodexy()",
+     "Positions",
+     "A layout or two coordinate variables"
+    ],
+    [
+     "basemap()",
+     "Map",
+     "Outlines under the network"
+    ]
+   ],
+   "colW": [
+    3.9,
+    2.4,
+    5.6
+   ],
+   "body": [
+    "Other options, such as scheme() and title(), change only the look."
+   ],
+   "size": 16,
+   "notes": "Table 5.3 of the book (what nwplot can change), shortened to the options used in this week. Also: arcstyle() and arcbend() (curved, straight, or curved only where two nodes name each other, the default), arrows, arrowfactor(), arrowgap(), legendopt(), edgepatternpalette(). A color or size with no variable behind it carries no more information than an arbitrary layout. Mapping runs out on the page: two attributes at once are easy to read, a third is about as many as a reader can decode; if you need more, draw two pictures. Source: Chapter 5, Section 5.7, Table 5.3.\n\nAlso on the original slide:\nTable on the original slide: color(var) | Node color | A variable, one color per value; colorpalette() chooses the colors; size(var), nodefactor() | Node size | A numeric variable; the factor scales all nodes; symbol(var) | Node symbol | A variable, one symbol per value; symbolpalette(); edgecolor(net) | Tie color | A network of the same nodes, one color per value; edgesize(net), edgefactor() | Tie width | A network whose values set the widths; the factor scales all ties; basemap() | Map | Outlines drawn under the network.\nOptions that take a variable or a network show data; the others (scheme(), title(), xsize(), name()) change only the look. The picture is an ordinary Stata graph: it takes the usual twoway options and can be changed in the Graph Editor.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "pics",
+   "title": "A large network and a part of it",
+   "pics": [
+    {
+     "pic": "tools/slide_template/img/courseA_week03_pictures/s14_1.png",
+     "caption": "71 lawyers, 892 ties: color is the office.",
+     "ratio": 0.8712737127371274
+    },
+    {
+     "pic": "tools/slide_template/img/courseA_week03_pictures/s14_2.png",
+     "caption": "19 Hartford lawyers: single ties can be read.",
+     "ratio": 1.0514705882352942
+    }
+   ],
+   "code": [
+    ". nwplot lazega_adv, color(office)",
+    ". nwsubset lazega_adv if office == \"Hartford\", name(hartford)",
+    ". nwplot hartford, label(_nwnode)"
+   ],
+   "notes": "Each nwplot line is preceded by set seed 42 in the book (the layout starts from random positions). The color is the office, a variable measured outside the picture, and the arrows are the ties; the position is not. The first figure is what network researchers call a hairball: more ties than a page can show one by one. The way out is to draw less: nwsubset keeps the lawyers of one office as a network of its own, and its 19 lawyers can be followed tie by tie (n46, at the bottom, names one colleague in the office and is named by three). A picture of a part is honest about what it leaves out only if the text says so: the figure shows advice inside one office, not the advice that the Hartford lawyers seek in Boston. Data: Lazega's law firm (71 lawyers; permission settled). Source: Chapter 5, Section 5.2 listings and Figures 5.2 and 5.3.\n\nAlso on the original slide:\nHartford lawyers end up mostly at the left, Boston lawyers at the right: a statement about ties, because the layout was given no office information. The four Providence lawyers are scattered: too few for a picture to say anything. How strong the separation is, the picture cannot say. Chapter 6 computes it.\nWay out of a hairball: Draw less: nwsubset keeps one office as a network of its own.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "Reading the two pictures",
+   "body": [
+    "Hartford lawyers end up mostly at the left and Boston lawyers at the right, although the layout had no office information.",
+    "The four Providence lawyers are too few for a picture to say anything.",
+    "When a picture is too dense, nwsubset draws one office as a network of its own."
+   ],
+   "notes": "Goes with the previous slide; see the notes there.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "pic",
+   "title": "Node size from a variable",
+   "pic": "tools/slide_template/img/courseA_week03_pictures/s15_1.png",
+   "ratio": 1.130968622100955,
+   "body": [
+    "Strozzi (wealth 146) and Medici (103) are the largest dots; Medici has six ties, Strozzi four.",
+    "Seniority is 1 for the most senior lawyer, so as a size it draws them smallest."
+   ],
+   "code": [
+    ". set seed 42",
+    ". nwplot flomarriage, label(_nwnode) ///",
+    ">         size(wealth)"
+   ],
+   "wide": false,
+   "alt": "Marriage network with node size for wealth",
+   "notes": "The Florentine data hold each family's net wealth in 1427, in thousands of lira, and size() draws the wealthy families large; the legend gives the smallest and the largest value. The positions are those of the first picture because the seed is the same. The picture invites the reading that wealth and marriage ties go together, and for the Medici it fits; the Strozzi, the wealthiest family, have four ties. A rank needs the opposite care: seniority has 1 for the most senior lawyer, so mapped to a size it draws the most senior lawyers smallest (a mistake listed in 'What can go wrong'). Source: Chapter 5, Section 5.7 listing and Figure 5.6.\n\nAlso on the original slide:\nStrozzi (146) and Medici (103) are the largest dots; Medici has six marriage ties, Strozzi four. Whether wealth and marriage ties go together is a correlation to compute, not a reading of dot sizes. The lawyers' seniority is 1 for the most senior: as a size it draws the most senior lawyers smallest.\nsize(wealth): a measured variable, not an aesthetic choice. Same seed, same positions as the first picture.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Finding the shortest paths",
+   "code": [
+    ". nwpath flomarriage, ego(medici) alter(peruzzi) generate(sp)",
+    "    Shortest path length : 3",
+    "  Path 1: medici <=> barbadori <=> castellani <=> peruzzi",
+    "  Path 2: medici <=> ridolfi <=> strozzi <=> peruzzi",
+    ". nwplot flomarriage, label(_nwnode) ///",
+    ">     edgecolor(sp_1, legendoff)",
+    ". nwplot flomarriage, label(_nwnode) ///",
+    ">     edgecolor(sp_2, legendoff)"
+   ],
+   "body": [
+    "Two shortest paths of length 3 join Medici and Peruzzi.",
+    "nwpath stores one network per path, sp_1 and sp_2."
+   ],
+   "notes": "nwpath stores one network per path, sp_1 and sp_2, and each panel colors one of them with edgecolor(); with set seed 42 before each nwplot the families stay in the same place (the book combines the two panels with graph combine, with scheme(s1network) and a title per panel; the second nwplot line is shortened here with //). Highlighting shows a computed result on the whole network at once, a legitimate use of a picture in an argument, with one trap: the single colored path. Paths and reachability are the subject of Chapter 7. Source: Chapter 5, Section 5.8 listing and Figure 5.7.\n\nThe slide of the original wrote the second nwplot line as a comment (// and edgecolor(sp_2, legendoff)).\n\nAlso on the original slide:\nWhere several paths tie, a single colored path looks like the only route. A highlight shows what the author chose to compute and hides everything else.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "pic",
+   "title": "Highlighting both paths",
+   "pic": "tools/slide_template/img/courseA_week03_pictures/s16_1.png",
+   "ratio": 2.6951672862453533,
+   "body": [
+    "One colored path alone would look like the only route."
+   ],
+   "code": null,
+   "wide": true,
+   "alt": "The two shortest paths highlighted",
+   "notes": "Goes with the previous slide; see the notes there.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Maps, tie widths, matrix and interactive page",
+   "sub": "Sections 5.3, 5.6 and 5.9 to 5.11, about 25 minutes",
+   "num": "3",
+   "notes": "Four ways of drawing that do not rely on a computed layout, or that put it under control: real coordinates, tie widths, the matrix plot and the interactive page. The block ends with the table that says which plot is for what.\n\nAlso on the original slide:\n25 min · lecture · Chapter 5, Sections 5.3, 5.6, 5.9 to 5.11",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Real coordinates",
+   "code": [
+    ". nwwebuse usair, nwclear",
+    ". nwplot usair if Lat < 50 & Lon > -125, ///",
+    ">     nodexy(Lon Lat) ///",
+    ">     basemap(usmap if !inlist(state, \"AK\", \"HI\")) ///",
+    ">     arcstyle(straight) ///",
+    ">     nodefactor(0.3) edgefactor(0.1) ///",
+    ">     lineopt(lcolor(gs6%15)) ///",
+    ">     arrowfactor(0) xsize(8) ysize(4.6)"
+   ],
+   "body": [
+    "nodexy() uses longitude and latitude.",
+    "basemap() draws the state outlines."
+   ],
+   "notes": "usair: the 50 busiest US airports and the direct routes between them, built from the OpenFlights databases (Open Database License). The first if keeps the airports of the mainland, without Anchorage and Honolulu (the message '(2 observations deleted)' counts them; the data in memory are not changed); the second keeps the mainland states of the map, whose variable state holds the postal codes. Where nodes have real positions, readers supply the meaning themselves, and the outlines let them check the dots against what they know; nothing in a picture without a map tells the reader which kind of layout it is, so say it in the caption. Any shapefile becomes a map file with Stata's spshape2dta. Source: Chapter 5, Section 5.10 listing and Figure 5.9.\n\nAlso on the original slide:\nnodexy() uses longitude and latitude instead of a computed layout; basemap() draws the state outlines. Routes are thin and nearly transparent: where many run together, the busy corridors show through. On a page of real coordinates do not move nodes: recolor and resize, but leave them.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "pic",
+   "title": "Airport routes on a map",
+   "pic": "tools/slide_template/img/courseA_week03_pictures/s18_1.png",
+   "ratio": 2.028683181225554,
+   "body": [
+    "The 48 mainland airports among the 50 busiest.",
+    "Thin, transparent routes let busy corridors show. Do not move nodes on a map."
+   ],
+   "code": null,
+   "wide": true,
+   "alt": "US airports and routes",
+   "notes": "Goes with the previous slide; see the notes there.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Keeping positions fixed",
+   "code": [
+    ". set seed 42",
+    ". nwplot flomarriage, label(_nwnode) generate(x y) ///",
+    ">     interactive noopen fname(florentine_explore.html)",
+    ". nwplot flomarriage, label(_nwnode) nodexy(x y)"
+   ],
+   "body": [
+    "generate(x y) saves the positions and nodexy(x y) draws with them again.",
+    "Use the same positions to compare pictures over time.",
+    "For real coordinates use nodexy(Lon Lat)."
+   ],
+   "notes": "The option generate(x y) saves the computed positions in two new variables, so that the same starting layout can be drawn again later with nodexy(x y). nodexy() draws whatever coordinates it is given: a layout computed by your own program, stored in two variables in node order, or one saved from an earlier plot. This is the cure for the second mistake in 'What can go wrong' (comparing pictures of one network at different times without fixed coordinates); Chapter 14 (networks over time) uses it across waves. The first three lines are the book's listing of Section 5.9; the last line is the sentence 'drawn again later with nodexy(x y)' made into a command and was run on 17 Nov 2026 without error. Source: Chapter 5, Sections 5.9 and 5.10; What can go wrong.\n\nAlso on the original slide:\nThe second command redraws the picture at the saved positions; x and y hold one coordinate per node.\nReal coordinates: nodexy(Lon Lat): the longitude and latitude of the airports.\nSaved positions: generate(x y) once, nodexy(x y) for every later picture of the same nodes.\nWhy it matters: Two pictures of one network at different times look like a before and after, yet free layouts can differ entirely as an artifact of the algorithm. Fixed coordinates make the comparison fair; the statistics of Chapter 14 must still carry the claim.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Tie values as widths",
+   "code": [
+    ". nwwebuse chesapeake, nwclear",
+    ". nwgenerate chesapeake_log = ln(chesapeake + 1)",
+    ". set seed 42",
+    ". nwplot chesapeake, arcstyle(straight) ///",
+    ">   edgesize(chesapeake_log, legendoff) ///",
+    ">   edgefactor(0.5) arrowfactor(0.3) layout(mds)"
+   ],
+   "body": [
+    "The 176 carbon flows among 39 compartments run from 0.21 to 623,594.",
+    "The log keeps large flows wide and small ones visible."
+   ],
+   "notes": "The Chesapeake Bay food web is a valued network of carbon flows between 39 compartments (Baird and Ulanowicz 1989); among the 176 flows that are present the smallest is 0.21 and the largest 623,594 (mean 23,386, standard deviation 74,426). nwplot uses tie values as widths by itself for any valued network, from one to four units, with the largest absolute value widest; the option binary switches that off. The edgesize() option is for a transformed variable, a different width range or the values of another network. The listing is the book's, without the preserve/nwtoedge/summarize lines that print the summary. Substantive point: amounts belong in a table; the picture shows which flows are large and which small. Source: Chapter 5, Section 5.11 listing, Figure 5.10 and its interpretation box. Chapter 13 treats valued networks.\n\nAlso on the original slide:\n0.21: smallest of the 176 carbon flows\n623,594: largest flow among 39 compartments\nOn a linear width scale a handful of the largest flows are wide and all others look alike. The log keeps heavy flows heavy and light ones visible. A tie twice as wide does not carry twice the flow: equal steps in width are equal ratios.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "pic",
+   "title": "The Chesapeake Bay food web",
+   "pic": "tools/slide_template/img/courseA_week03_pictures/s20_1.png",
+   "ratio": 0.9955882352941177,
+   "body": [
+    "Edge width follows the log of the carbon flow.",
+    "A tie twice as wide does not carry twice the flow."
+   ],
+   "code": null,
+   "wide": false,
+   "alt": "Chesapeake Bay food web",
+   "notes": "Goes with the previous slide; see the notes there.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "pic",
+   "title": "The network as a matrix",
+   "pic": "tools/slide_template/img/courseA_week03_pictures/s21_1.png",
+   "ratio": 1.0272479564032697,
+   "body": [
+    "A row is the lawyer who asks, a column the lawyer asked.",
+    "Boston and Hartford form dark diagonal blocks.",
+    "Paths are hard to see, and large networks become unreadable."
+   ],
+   "code": [
+    ". nwwebuse lazega, nwclear",
+    ". nwplotmatrix lazega_adv, group(office) ///",
+    ">         scheme(s1mono)"
+   ],
+   "wide": false,
+   "alt": "Matrix plot grouped by office",
+   "notes": "A matrix plot needs no positions: it draws the adjacency matrix directly, a row and a column per node. group() sorts rows and columns by a variable, draws heavy lines between its groups and writes the name of each group beside its block (sortby() sorts without the lines and names). The gain is that no aesthetic choice can be mistaken for a structural one; the cost is that indirect structure (paths) is harder to see. How much darker the diagonal blocks are than the office sizes alone would make them is the number Chapter 6 computes (nwmixing, Week 4). The legend names the two kinds of cell, no tie and tie; for a valued network it gives ranges; legend(off) removes it. For a larger network compute the density within and between groups (nwcollapse, Chapter 10) and put the numbers in a table. Source: Chapter 5, Section 5.6 listing and Figure 5.5.\n\nAlso on the original slide:\nA row is the lawyer who asks, a column the lawyer who is asked. Boston and Hartford show as dark diagonal blocks: advice stays within offices. The four Providence rows send most ties into the Boston columns.\nWeak spot: paths, and size. With 71 lawyers the matrix has 5,041 cells. Use it when the question is about blocks of an attribute, the node-link page when it is about the shape of the network.\nNothing here was placed by an algorithm: the order is the office, then the order of the data.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "From exploring to the final figure",
+   "rows": [
+    [
+     "Step",
+     "What to do"
+    ],
+    [
+     "1 Explore",
+     "Write the page, open it in a browser, move, recolor and resize"
+    ],
+    [
+     "2 Save",
+     "Press Save do-file to record the hand edits"
+    ],
+    [
+     "3 Decide",
+     "Each impression is a hypothesis: check it or name a measure"
+    ],
+    [
+     "4 Draw",
+     "Run the do-file in Stata and state how positions were obtained"
+    ]
+   ],
+   "colW": [
+    2.2,
+    9.7
+   ],
+   "notes": "Explore first, because the page lets you change your mind cheaply; decide before drawing, because the browser lets you find a layout that shows whatever you want to show. The browser saves nwedit_plot.do with its other downloads; move it into Stata's working directory, where run nwedit_plot.do looks for it. The beginning of that file writes nwedit_nodes.csv and nwedit_edges.csv, and it ends with an ordinary nwplot call with nodexy(_nwedit_x _nwedit_y), importcoords() and edgeimport(). A hand-arranged figure is otherwise the one step of an analysis that cannot be repeated. The edits are matched to nodes and ties by row number, so the do-file belongs to this version of the network. The comment after // on the last line is for the slide only. Source: Chapter 5, Section 5.9 (Exploring interactively, then drawing the figure).\n\nAlso on the original slide:\n1  Explore: Write the page, open it in a browser; move, recolor and resize until you have seen what there is to see.\n2  Save: Press Save do-file: the do-file records the hand edits, so the picture can be drawn again.\n3  Decide: Each impression is a hypothesis: it dissolves when you move a node, or it names a measure to compute.\n4  Draw: Run the do-file in Stata with the options print needs; say in the caption how the positions were obtained.\nThe page computes nothing: no measure changes when you move a node. What you do on it is the analyst's choice, not data.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "The interactive page and its do-file",
+   "code": [
+    ". set seed 42",
+    ". nwplot flomarriage, label(_nwnode) generate(x y) ///",
+    ">     interactive noopen fname(florentine_explore.html)",
+    ". run nwedit_plot.do"
+   ],
+   "body": [
+    "Run the last line after pressing Save do-file on the page.",
+    "The page computes nothing: moving a node changes no measure."
+   ],
+   "notes": "Goes with the previous slide; see the notes there.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "pic",
+   "title": "The interactive page",
+   "pic": "tools/slide_template/img/courseA_week03_pictures/s23_1.png",
+   "ratio": 1.7374701670644392,
+   "body": [
+    "Drag a node and its ties follow; recolor groups and move the sliders.",
+    "Pages to open in the lab: nwcommands.org/book/interactive/ (florentine, lazega, chesapeake)."
+   ],
+   "code": null,
+   "wide": true,
+   "alt": "The interactive page after one drag",
+   "notes": "Live demonstration, 5 minutes: open nwcommands.org/book/interactive/florentine/ on the projector, pick up the Medici family and put it at the edge; ask the room whether Medici is still central. Then the Lazega page: drag one of the large symbols away from the centre and watch how many ties go with it; click a color swatch to recolor an office; move the node size and edge width sliders. Each page is a single file with its plotting library inside it; it runs in the browser, does not contact a server and does not need Stata. The page for the Glasgow friendship network by smoking is on the site too, but no printed Chapter 5 exercise uses it. Source: Chapter 5, Section 5.9 and the interactive pages of the book website.\n\nAlso on the original slide:\nThe page after one drag: Medici moved to the upper right. Toolbar at the top, legends and sliders on the right.\nDrag a node and its ties follow; Medici's six ties stretch across the picture. Recolor a group, move the sliders for node size, edge width and arrowheads, export a PNG. Print a figure from Stata, as a vector file a do-file can recreate.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Which plot for which purpose",
+   "rows": [
+    [
+     "You want to",
+     "Use",
+     "You get",
+     "It cannot"
+    ],
+    [
+     "Explore and move nodes",
+     "nwplot, interactive",
+     "A page, a PNG and a do-file",
+     "Print as a vector file"
+    ],
+    [
+     "Put a picture in a paper",
+     "nwplot, graph export",
+     "A vector file from code",
+     "Be explored"
+    ],
+    [
+     "See structure without a layout",
+     "nwplotmatrix",
+     "The matrix, sorted by an attribute",
+     "Show paths"
+    ],
+    [
+     "See change across waves",
+     "nwmovie (Ch. 14)",
+     "A page that plays the waves",
+     "Be printed"
+    ]
+   ],
+   "colW": [
+    3.6,
+    2.8,
+    3.2,
+    2.3
+   ],
+   "size": 17,
+   "notes": "None of the four is better in general; which one to draw depends on what you want to see, not on habit. The first two rows belong together: explore interactively, export an image from the page when that is enough, and draw the figure in Stata when it has to be printed or recreated. The movie belongs to Chapter 14 (networks over time; Course B, Week 8). This table is also the key to Exercise 5 in the lab. Source: Chapter 5, Section 5.3, Table 5.1 ('Which plot for what').\n\nAlso on the original slide:\nTable on the original slide: Find out how a network looks, try colors, move the node that hides the others | nwplot, interactive | A page that exports a PNG and saves a do-file; nothing is recomputed | Print as a vector file; your moves are not data; Put a picture in a paper, a slide or a report | nwplot (static), graph export | A vector file that code can recreate | Be explored; the layout is fixed once exported; See structure without choosing any layout | nwplotmatrix | The adjacency matrix, rows sorted by an attribute | Show paths; it becomes unreadable for large networks; See a network change across waves | nwmovie (Chapter 14) | A page that plays the waves one after another | Be printed; the statistics of Chapter 14 must carry the claim.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Break",
+   "sub": "10 minutes, lab at 1:00",
+   "notes": "Ten minutes. Students open a do-file and a browser window for the lab. Check that nwwebuse works for everybody (florentine, lazega).\n\nAlso on the original slide:\n10 minutes Back at 1:00: lab",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Lab: one network, three layouts",
+   "sub": "Exercise 1, optional exercise 2, about 20 minutes",
+   "num": "4",
+   "notes": "Students draw the Florentine network in three layouts, name a visual feature that differs although the network is identical, and explain why it is not structural. The optional second exercise asks what to check before accepting a claim read from two pictures.\n\nAlso on the original slide:\n20 min · lab · Ex. 1, optional Ex. 2",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Three layouts, one betweenness value",
+   "code": [
+    ". nwwebuse florentine, nwclear",
+    ". set seed 42",
+    ". nwplot flomarriage, label(_nwnode)",
+    ". set seed 42",
+    ". nwplot flomarriage, label(_nwnode) layout(circle)",
+    ". set seed 42",
+    ". nwplot flomarriage, label(_nwnode) layout(frucht)",
+    "",
+    ". nwbetween flomarriage, generate(btw)",
+    ". list _nwnode btw if _nwnode == \"medici\", clean",
+    "       _nwnode    btw",
+    "  9.    medici   47.5"
+   ],
+   "body": [
+    "Set the seed before each call.",
+    "nwbetween gives Medici 47.5 whatever the picture."
+   ],
+   "notes": "Students run these lines in their own Stata windows and compare the three graphs side by side (arrange the graph windows, or use graph combine as in the book's Figure 5.4). The seed before each call follows the wording of Exercise 1 (the circle layout needs none). The betweenness line shows that the same measure is computed on the same ties whichever picture is drawn: nwbetween prints 'Betweenness centrality' with mean 9.75 and maximum 47.5; the list line shows Medici at 47.5 (the same value is printed in Chapter 5, Section 5.5). If a student gets different positions in the default or frucht layout, the seed was not set directly before the call. Source: Chapter 5, Section 5.5 and Exercise 1.\n\nAlso on the original slide:\nThree pictures: Use the commands of Ex. 1: the default kk, circle and frucht, each after set seed 42.\nOne number: nwbetween does not depend on any picture: 47.5 for Medici, whatever the layout.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "pic",
+   "title": "In class: same network? (in Stata)",
+   "pic": "tools/slide_template/img/courseA_week03_pictures/s28_1.png",
+   "ratio": 1.0,
+   "body": [
+    "Predict who looks most central in the circle layout and in layout(kk).",
+    "Then compare with the degree column.",
+    "nwcommands.org/play/same-network/"
+   ],
+   "code": [
+    ". do same-network.do"
+   ],
+   "wide": false,
+   "alt": "QR code of the exercise page",
+   "notes": "In class activity, 5 to 10 minutes, with Stata. Students download the data files and the do-file same-network.do from the Stata step at nwcommands.org/play/same-network/ (the QR code leads there), put them in one folder and run the do-file. Run it yourself before class and keep the log: the numbers they should see are in that log, and the page shows the same output.\n\nFacilitation: ask for the written prediction first; then the edit of the data file; then the rerun. Stronger students can try the variation named in the do-file; others only read the output of the unchanged file.\n\nExpected observation (from the exercise page): A drawing is not the network: layout changes what you see, not the ties.\nThe prediction task is the one printed in the do-file: in the circle layout, who looks the most central? And in layout(kk)? Write your guesses down, look at the graphs, then compare with the degree column.\n\nThe task as given to students: Task. Predict first and write it down. In the circle layout, who looks the most central? And in layout(kk)? Write your guesses down, look at the graphs, then compare with the degree column. Look at. A drawing is not the network: layout changes what you see, not the ties. Discuss with your neighbour. Was your prediction right? Which line of the output shows it?",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 5, no. 1",
+   "task": "After nwwebuse florentine, nwclear, draw the marriage network flomarriage with label(_nwnode) in three layouts: the default kk, layout(circle) and layout(frucht), each after set seed 42. Name one visual feature that differs across the three pictures although the network is identical, and explain in one sentence why that feature is not evidence of anything structural.",
+   "hint": "Look at where the Medici family sits relative to the edge of the picture, and where the isolated Pucci family is placed. Then check in the layouts table what each layout places nodes by.",
+   "notes": "Answers on the next slide; do not show it before students have tried. Walk around: the common error is to answer Ex. 1 with an aesthetic impression ('circle looks tidier') instead of a feature that differs (where Medici and Pucci sit), and to answer Ex. 2 with the impression that one node looks more central instead of a list of what could differ between the pictures.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 5, no. 2",
+   "task": "A colleague shows you two node-link pictures of the same organization's advice network, measured a year apart, and argues that the network has become \"more centralized\" because one node looks more central in the second picture. List what you would need to know about how the two pictures were produced before accepting the claim, and name a number you could compute instead of reading the pictures (the centralization lines that nwdegree prints, Chapter 2, are one candidate).",
+   "hint": "Go through the choices that turn a network into a picture: the layout algorithm, its random start, and whether positions were kept from one picture to the next (generate() and nodexy()). Ask which of them could differ between the two pictures.",
+   "notes": "Goes with the previous slide; see the notes there.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "pic",
+   "title": "Exercise 1: what differs",
+   "pic": "tools/slide_template/img/courseA_week03_pictures/s30_1.png",
+   "ratio": 2.496282527881041,
+   "body": [
+    "Medici is near the middle in kk and frucht and on the rim of the circle.",
+    "Pucci is apart in kk and frucht and among the others on the circle.",
+    "The ties and measures are identical."
+   ],
+   "code": null,
+   "wide": true,
+   "alt": "Circle and Fruchterman-Reingold layouts",
+   "notes": "Model answer for Ex. 1: Medici is on the rim of the circle but near the middle of the frucht picture; the isolated Pucci is far from the others in one layout and among them in another. This is not evidence of anything structural because each layout places nodes by an algorithm (kk: shortest-path distances; frucht: attraction between tied nodes and repulsion between all; circle: the order of the data), while the ties and every structural measure are identical. The figure is Figure 5.4 of the book (circle and frucht). For Ex. 2: before accepting the claim one needs to know the layout algorithm of each picture, whether it started from random positions (and the seed), and whether the positions of the first picture were kept for the second (generate() and nodexy()); each of these can make a node look more central without any change in the ties. A number to compute instead: the centralization lines that nwdegree prints, for both years. Source: Chapter 5, Section 5.5, Exercises 1 and 2.\n\nAlso on the original slide:\nWhere Medici sits: Near the middle in kk and frucht, on the rim of the circle. Same six ties, same betweenness of 47.5.\nWhere Pucci sits: Apart from the rest in kk and frucht, among the others on the circle. No marriage tie, so its position carries nothing.\nkk places nodes by shortest-path distances, frucht by attraction and repulsion, circle by the order of the data. None of this is evidence of anything: identical ties, identical measures.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Lab: the matrix plot by status",
+   "sub": "Exercise 4, about 15 minutes",
+   "num": "5",
+   "notes": "Students draw the matrix plot of the advice network grouped by status, compare it with the office matrix, and read the four blocks. The exercise prepares the E-I index of Week 4 (Chapter 6).\n\nAlso on the original slide:\n15 min · lab · Ex. 4",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "pics",
+   "title": "Matrix by office and by status",
+   "pics": [
+    {
+     "pic": "tools/slide_template/img/courseA_week03_pictures/s32_1.png",
+     "caption": "group(office): dark diagonal blocks.",
+     "ratio": 1.0272479564032697
+    },
+    {
+     "pic": "tools/slide_template/img/courseA_week03_pictures/s32_2.png",
+     "caption": "group(status): 35 associates, 36 partners.",
+     "ratio": 0.9545023696682464
+    }
+   ],
+   "code": [
+    ". nwwebuse lazega, nwclear",
+    ". nwplotmatrix lazega_adv, group(office) scheme(s1mono)",
+    ". nwplotmatrix lazega_adv, group(status) scheme(s1mono)"
+   ],
+   "notes": "The office matrix is the lecture's figure; the status matrix is the new picture. In both, a row is the lawyer who asks for advice and a column the lawyer who is asked. Do not interpret the status matrix yet: let students look at it for a minute and then go to the exercise. Source: Chapter 5, Section 5.6 and Exercise 4.\n\nAlso on the original slide:\ngroup(status): 35 associates, 36 partners. Is the pattern the same?",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 5, no. 4",
+   "task": "Draw the matrix plot of the lawyers' advice network grouped by status, nwplotmatrix lazega_adv, group(status) scheme(s1mono), and compare it with the matrix grouped by office. Of the four blocks (associates asking associates, associates asking partners, partners asking associates, partners asking partners), which is darkest and which is lightest? Is the pattern one of dark diagonal blocks, as for the offices, or something else? Say what it suggests about who asks and who is asked.",
+   "hint": "A row is the lawyer who asks and a column the lawyer who is asked. A block can be dark because ties stay within a group or because its members name many colleagues; compare whole rows of blocks as well as the diagonal. Chapter 6 prints the same four counts as the mixing table of nwmixing lazega_adv, attribute(status).",
+   "notes": "Students should look at the picture first and give their impression, and only then check it against the counts: the hint points to nwmixing lazega_adv, attribute(status), which Week 4 introduces; running it now is fine as a preview. Common error: concluding from a dark block that 'ties stay within the group' when the block is dark because its members name many colleagues. Answer on the next slide.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Exercise 4: the four status blocks",
+   "rows": [
+    [
+     "Block (asks, is asked)",
+     "Arcs",
+     "Possible",
+     "Share"
+    ],
+    [
+     "Associates asking associates",
+     "114",
+     "1,190",
+     "0.10"
+    ],
+    [
+     "Associates asking partners",
+     "162",
+     "1,260",
+     "0.13"
+    ],
+    [
+     "Partners asking associates",
+     "216",
+     "1,260",
+     "0.17"
+    ],
+    [
+     "Partners asking partners",
+     "400",
+     "1,260",
+     "0.32"
+    ]
+   ],
+   "colW": [
+    5.6,
+    2.1,
+    2.1,
+    2.1
+   ],
+   "body": [
+    "Partners send 616 of the 892 arcs and receive 562.",
+    "The pattern is a gradient by status, unlike the diagonal blocks of the offices."
+   ],
+   "notes": "Counts from the printed mixing table of Chapter 6 (status): of 892 advice arcs, 114 run from associates to associates, 162 from associates to partners, 216 from partners to associates and 400 from partners to partners; the output was reproduced on 17 Nov 2026. The 'Possible' column and the share are computed from these counts and the group sizes (35 associates, 36 partners): 35 x 34 = 1,190 and 36 x 35 = 35 x 36 = 1,260 ordered pairs; share = arcs / possible: .096, .129, .171, .317 (rounded on the slide). The pattern is therefore not one of dark diagonal blocks as for the offices: the partner row of blocks and the partner column of blocks are dark, which suggests a gradient in who asks and who is asked (partners ask more and are asked more), more than a preference for one's own status; the E-I index of -.152 (p .02) is below the chance value of about +.014 that Chapter 6 derives from the group sizes (35 and 36 lawyers), but sorting by status is much weaker than sorting by office; Chapter 6 gives the same readings: partners receive 562 of the 892 arcs and send 616, and an associate asks a partner with a density of 0.129 against 0.171 the other way. Do not overclaim: a dark block can also come from few people naming many colleagues. Source: Chapter 6, mixing table of the status attribute; Chapter 5, Exercise 4.\n\nAlso on the original slide:\nDarkest and lightest: Partners asking partners is darkest, associates asking associates lightest.\nNot diagonal blocks: Partners send 616 of the 892 arcs and receive 562: they both ask and are asked more.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "The mixing table by status",
+   "code": [
+    ". nwmixing lazega_adv, attribute(status)",
+    "status_ego | status_alter",
+    "           | associate   partner      Total",
+    "associate  |       114       162        276",
+    "partner    |       216       400        616",
+    "   E-I Index: -.152   p-value: .02"
+   ],
+   "body": [
+    "The counts behind the four blocks.",
+    "E-I index -.152, p-value .02."
+   ],
+   "notes": "Goes with the previous slide; see the notes there.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Lab: which display for which question",
+   "sub": "Exercise 5, about 15 minutes",
+   "num": "6",
+   "notes": "The last exercise turns the week into a decision: given a question about the advice network, which display answers it, and what could that display mislead a reader about?\n\nAlso on the original slide:\n15 min · lab · Ex. 5",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 5, no. 5",
+   "task": "Three questions about the lawyers' advice network: (a) whether advice stays within offices, (b) whether a few lawyers are asked by many, and (c) whether two lawyers in the same office go to the same advisors. For each, choose one of a node-link plot with attribute mapping, a matrix plot sorted by an attribute, or a number computed from the ties, and defend the choice by saying what the picture could mislead a reader about.",
+   "hint": "The table 'Which plot for what' and the section on matrix plots say what each display cannot show. For each question, ask whether it concerns groups of lawyers, single lawyers or pairs, and which display shows that unit without depending on where a layout puts the nodes.",
+   "notes": "Students work in pairs for 10 minutes and write one sentence per question; collect answers before the next slide. There is no single right answer: the exercise grades the argument. Keep the decision rule in view: the unit of the question (groups, single lawyers, pairs) decides the display. Answer on the next slide.\n\nThe three choices: a node-link plot with attribute mapping (color(), size(), symbol()), a matrix plot sorted by an attribute (group(), sortby()), or a number computed from the ties.\n\nAlso on the original slide:\nNode-link plot with attribute mapping: color(), size(), symbol()\nMatrix plot sorted by an attribute: group(), sortby()",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Exercise 5: one possible answer",
+   "rows": [
+    [
+     "Question",
+     "Unit",
+     "Display",
+     "What it could mislead about"
+    ],
+    [
+     "(a) Advice stays within offices",
+     "Groups",
+     "Matrix with group(office); nwmixing",
+     "Nothing about paths; needs office sizes"
+    ],
+    [
+     "(b) A few lawyers are asked by many",
+     "Single lawyers",
+     "nwdegree, the in-degree",
+     "A node-link plot puts them in the middle"
+    ],
+    [
+     "(c) Same advisors in one office",
+     "Pairs",
+     "Matrix: compare two rows",
+     "A layout puts nearby nodes together"
+    ]
+   ],
+   "colW": [
+    3.8,
+    1.8,
+    3.0,
+    3.3
+   ],
+   "size": 16,
+   "notes": "A defensible set of answers, not the only one. (a) is about groups: the matrix plot sorted by office shows the diagonal blocks without any layout, and Chapter 6 puts a number on it (the E-I index of the advice network by office is -.511, p .02, from the printed mixing table of Chapter 6). (b) is about single lawyers: a number computed from the ties, the number of lawyers who name a lawyer, answers it; the in-degree runs from 3 to 26 with a mean of 12.6 and eight lawyers are named by 20 or more. A node-link plot cannot be trusted for this because the layout puts well-connected nodes in the middle by construction. (c) is about pairs: the question compares two lawyers' lists of advisors, i.e., two rows; a matrix plot sorted by office puts the rows of one office next to each other, but eyeballing similar rows does not scale, and a computed similarity of rows (Chapter 10, structural equivalence) says it with a number. Accept other answers that name the unit and what the picture could mislead about.\n\nAlso on the original slide:\nTable on the original slide: (a) Advice stays within offices | Groups | Matrix plot with group(office); the number is nwmixing | Nothing about paths; the share of the diagonal blocks needs the office sizes (Chapter 6); (b) A few lawyers are asked by many | Single lawyers | A number: nwdegree, the in-degree | A node-link plot puts well-connected lawyers in the middle by construction; (c) Two lawyers in the same office use the same advisors | Pairs | Matrix plot: compare two rows; or a number on the rows | A layout puts nearby nodes together, whatever they share.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "In-degree of the advice network",
+   "code": [
+    ". nwdegree lazega_adv, ///",
+    ">     generate(adv_out adv_in) silent",
+    ". summarize adv_in",
+    "    adv_in |         71    12.56338    5.615622          3         26"
+   ],
+   "body": [
+    "In-degree runs from 3 to 26 with a mean of 12.6.",
+    "A number answers question (b)."
+   ],
+   "notes": "Goes with the previous slide; see the notes there.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "Summary of the week",
+   "body": [
+    "Ties are data, and in most layouts the positions are not.",
+    "Explore interactively, then draw the reported figure and say how positions were obtained.",
+    "Color, size and symbol need a measured variable behind them.",
+    "A matrix plot needs no positions."
+   ],
+   "notes": "The four points of Chapter 5. Return to the opening slide of the lecture (the Medici pair) and ask what the pictures could and could not have shown. Source: Chapter 5.\n\nAlso on the original slide:\nTies are data; in most layouts the positions are not: A claim about structure needs a measure defined on the ties. Medici's betweenness is 47.5 wherever it sits.\nExplore interactively, then draw the figure for reporting: Say in the caption how the positions were obtained. Where positions are real coordinates, leave the nodes where they are.\nColor, size and symbol carry information only when mapped to measured variables: A rank is not a size. Skewed tie values need a transformation before they are drawn as widths.\nWhere positions are not coordinates, a matrix plot avoids the coordinate question: The unit of the question (groups, single lawyers, pairs) decides the display.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "Before next week",
+   "body": [
+    "Read Chapter 6, Describing networks.",
+    "Run the do-file of Chapter 5 and try the interactive pages (nwcommands.org/book/interactive/).",
+    "Left over: Chapter 5, exercises 2, 3 and 6.",
+    "Do-files and teaching material: nwcommands.org/book. You are free to use, adapt and share these slides."
+   ],
+   "notes": "Before next week. Chapter 6 introduces the numbers that this week's pictures could only suggest: nwdyads, nwtriads, nwmixing (the E-I index) and nwassortativity. Ex. 3 is a good preparation: draw nwplot lazega_adv, color(status) symbol(practice), say what you see, and name the Chapter 6 command that would put a number on each impression. Ex. 2 asks what you would need to know before accepting a claim based on two pictures (the layout algorithm, its random start, whether positions were kept; and a number to compute instead). Ex. 6 is the open exercise: a network and a question of your own.\n\nAlso on the original slide:\nRead: Chapter 6, Describing networks, for Week 4 Run the do-file of Chapter 5 (nwcommands.org/book/dofiles) and try the interactive pages (nwcommands.org/book/interactive/) Exercises not done today: Ch. 5, Ex. 2 (the colleague's centralization claim), Ex. 3 (color(status) symbol(practice)) and Ex. 6 (a network of your own) Do-files and teaching material: nwcommands.org/book Instructors are free to use, adapt and share these slides.",
+   "pkg": "nwcommands"
+  }
+ ]
+}

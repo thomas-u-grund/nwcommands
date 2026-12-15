@@ -1,0 +1,1339 @@
+{
+ "title": "Cohesive groups and communities",
+ "slides": [
+  {
+   "type": "title",
+   "title": "Cohesive groups and communities",
+   "sub": "Course A, week 7: Chapter 9",
+   "notes": "Week 7 of Course A (descriptive and inferential network analysis, for students new to network analysis). The week follows Chapter 9, Cohesion, subgroups, and communities. Week 6 asked which single lawyer holds an important position; this week asks which sets of lawyers hold together. The core idea: hard to separate has three meanings (local density, robustness, separation), and the measures of the chapter answer different ones. The deck holds the lecture (four blocks), a ten-minute break and the lab (two blocks) in one file; the agenda on the next slide shows the timing. The lecture explains each measure and shows its output on the law firm; the lab has students run the same commands, check their numbers against the checkpoints and work four exercises of the chapter (Ch. 9, Ex. 1, 3, 4 and 5). Every command on the slides is printed in Chapter 9 and runs as shown, except where the notes say that a slide comes from a separate run (the five-node toy graph and the exercise answers); the do-files of the book (nwcommands.org/book/dofiles, file ch09) contain the printed commands in order. Instructors are free to use, adapt and share the slides.\n\nChapter 9 of Network Analysis with Stata (Stata Press). One lecture and one lab, about 90 minutes each. Instructors are free to use, adapt and share these slides.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Today",
+   "rows": [
+    [
+     "Start",
+     "Block",
+     "Minutes"
+    ],
+    [
+     "0:00",
+     "Three meanings of hard to separate",
+     "15"
+    ],
+    [
+     "0:15",
+     "Local density: cliques, relaxations, k-cores",
+     "25"
+    ],
+    [
+     "0:40",
+     "Robustness: k-components and the hierarchy",
+     "15"
+    ],
+    [
+     "0:55",
+     "Communities and modularity",
+     "35"
+    ],
+    [
+     "1:30",
+     "Break",
+     "10"
+    ],
+    [
+     "1:40",
+     "Lab: cohesion measures on the advice network",
+     "45"
+    ],
+    [
+     "2:25",
+     "Lab: communities and what they stand for",
+     "45"
+    ]
+   ],
+   "colW": [
+    1.6,
+    8.3,
+    2.0
+   ],
+   "body": null,
+   "size": 18,
+   "notes": "Lecture 90 minutes (blocks 1 to 4), break 10 minutes, lab 90 minutes (blocks 5 and 6): about three hours with the break. Each lecture block follows one shape: a question, the measure, its output on the law firm, and what the result does not say. The lab repeats the commands as a run-along with checkpoint numbers, so that every student has the same variables in memory, and then has hands-on slides with exercises from the book (Ex. 1 in block 5; Ex. 3, 4 and 5 in block 6), each followed by a debrief slide. If the lecture runs long, shorten block 4 (drop the macaque slide) and assign Ex. 4 as homework. Students need Stata with nwcommands 3.53.1 installed and internet access for nwwebuse, or the local copies of the data.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "activity",
+   "title": "In class: draw the groups",
+   "question": "Circle the groups you see. Does the algorithm agree?",
+   "body": [
+    "In pairs, 5 to 10 minutes, without Stata.",
+    "Write down your guess before you try the exercise."
+   ],
+   "qr": "tools/slide_template/img/courseA_week07_cohesion_communities/s3_1.png",
+   "url": "nwcommands.org/play/draw-the-groups/",
+   "notes": "In class activity, about 8 minutes: 5 minutes in pairs on the exercise page, 3 minutes for the discussion. Students open nwcommands.org/play/draw-the-groups/ on a laptop or a phone (the QR code on the slide leads there). No Stata is needed for this step.\n\nHow to run it: ask for the guesses before anyone starts (show of hands or a poll), let the pairs play, then ask who was surprised and why. Do not explain the idea first; the exercise names it after the reveal.\n\nQuestion of the exercise: Circle the groups you see. Does the algorithm agree?\nWhat students find out (from the exercise page): Components, k-cores and communities are different kinds of “group”.\n\nIf time is short, run it as a demonstration on the projector and take the guesses from the room. The last step of the page shows the same network in Stata, with the do-file draw-the-groups.do; use it as homework, or as a follow-up when Stata is open.\n\nTry it first · in pairs · 5 to 10 minutes · no Stata needed\nThe question. Circle the groups you see. Does the algorithm agree?\nDiscuss with your neighbour. Where did your guess differ from what you saw? What would you tell a classmate who has not played it?\nYou will find out: Components, k-cores and communities are different kinds of “group”.\nDo-file: draw-the-groups.do\non the exercise page, in the Stata step\nYou will find out: components, k-cores and communities are different kinds of group.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Three views of the groups in a firm",
+   "rows": [
+    [
+     "Source",
+     "Who belongs together"
+    ],
+    [
+     "The organization chart",
+     "Three offices (Boston, Hartford, Providence), two practice areas, partners and associates."
+    ],
+    [
+     "The lawyers",
+     "Whom they actually turn to for advice. Closed groups of colleagues keep one another honest (lateral control)."
+    ],
+    [
+     "A computer",
+     "Given only the ties, it finds cliques, cores and communities."
+    ]
+   ],
+   "colW": [
+    2.6,
+    9.3
+   ],
+   "body": [
+    "Advice closes into triangles well beyond its density (Chapter 6). Where are the closed groups, and who belongs to them?"
+   ],
+   "size": 15,
+   "notes": "Open with the question, before any command. Chapter 9 starts from Lazega's account of the law firm: the partners keep one another from free-riding without a chain of command, because a partner who lets a colleague down hears about it from others they both know. Control runs sideways, through closed groups of colleagues. Chapter 6 found that advice closes into triangles about 1.8 times as often as its density gives, and that it stays within offices. That finding does not say where the closed groups are, how large they are or who belongs to them. Ask the room: how would you find the groups in a firm you have never seen? The organization chart gives one answer, the lawyers' own advice ties a second, a computer given only the ties a third, and the chapter sets the three against each other. About 4 minutes. Source: Chapter 9, Research question.\n\nDo the groups the computer finds look like the organization chart? How large are the closed groups?",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Three meanings of hard to separate",
+   "sub": "Chapter 9, 15 minutes",
+   "num": "1",
+   "notes": "Block 1 of 6. The point of the block is a habit: before running any command, say which meaning of cohesion the question needs. Then fix the data: advice is a directed relation, most definitions of the chapter are written for undirected networks, so the running case is the reciprocated advice network of Chapter 8. About 15 minutes.\n\nLocal density, robustness, separation; the reciprocated advice network.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Three meanings of a cohesive group",
+   "rows": [
+    [
+     "Concept",
+     "Underlying question",
+     "Measures"
+    ],
+    [
+     "Local density",
+     "Are the members tied to one another?",
+     "cliques, k-plexes, n-cliques, k-cores"
+    ],
+    [
+     "Robustness",
+     "How many members or ties must go before the group falls apart?",
+     "k-components, cohesion hierarchy"
+    ],
+    [
+     "Separation",
+     "Are there more ties within the groups than between them?",
+     "modularity, Louvain"
+    ]
+   ],
+   "colW": [
+    2.4,
+    5.5,
+    4.0
+   ],
+   "body": [
+    "In a department whose members know only the head, the group is sparse inside and held together by one node. The three meanings can disagree."
+   ],
+   "size": 18,
+   "notes": "A group is cohesive when its members are hard to separate. Sociologists have meant many things by this (liking, shared norms, frequent interaction); the structural core is one that a network can express: many ties inside the group and, more demandingly, many independent paths between any two members, so that losing a few members or ties does not break the group (Moody and White 2003). The table is the map of the chapter. Local density asks whether the members are tied to one another; robustness asks how many members or ties must go before the group falls apart; separation asks whether there are more ties within groups than between them. Each answers a question the one before leaves open: a dense group can hang on a single person whose departure splits it (robustness); robustness, like density, tests one candidate group at a time and says nothing about the rest of the network (separation). Use the head-of-department example from the chapter: a department whose members all know one person, the head, and no one else is a group on paper, sparse inside, held together by one node, and still a separate block if its members know no one outside. Say that all three measure structure, not sentiment. About 5 minutes. Source: Chapter 9, Section 'Cohesion: what makes a group hard to separate'.\n\nIt is a group on paper, and still a separate block if its members know no one outside.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "The reciprocated advice network",
+   "code": [
+    ". nwwebuse lazega, nwclear",
+    ". nwsym lazega_adv, mode(min) generate(advm)",
+    ". nwsummarize advm",
+    "   Nodes: 71",
+    "   Edges: 192",
+    "   Density:  .0773",
+    "   Mean degree:  5.41"
+   ],
+   "body": [
+    "384 of the 892 advice ties are reciprocated, which gives 192 mutual dyads.",
+    "Counting a tie if either lawyer names the other would give 700 ties (density .282)."
+   ],
+   "notes": "Most definitions in the chapter are written for undirected networks, whereas advice is directed: a lawyer names the colleagues to whom the lawyer turns. The chapter therefore uses the reciprocated advice network of Chapter 8, in which two lawyers are tied when each names the other (nwsym with mode(min)). This is a restrictive definition of a connection. Of the 892 advice ties, 384 are reciprocated and form the 192 mutual dyads of the census in Chapter 6; the other 508 asymmetric dyads are advice sought but not returned, a signal of status in its own right, and they are lost here. Density .0773 and mean degree 5.41 are printed in the chapter's listing. For contrast: ties in either direction (mode(max)) give 700 ties (the 192 mutual and the 508 asymmetric dyads) and a density of .282 (700 of the 2,485 pairs); the chapter says 'about .28' for the symmetrized advice network. The direction-ignoring version is used later for the communities. Ask: what does a reciprocated tie say that a one-way tie does not? Students should name confirmation, and note the cost: a junior lawyer who seeks a partner's advice and gets none back may trust the partner fully. Source: Chapter 9, Section 'The reciprocated advice network', listing. About 5 minutes.\n\nThis is a restrictive definition: sparse (density .077), and it drops the 508 one-way dyads, which signal status. State the version of the relation with every result.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Components",
+   "code": [
+    ". nwcomponents advm, generate(comp)",
+    "  Components: 3",
+    "       comp |      Freq.     Percent        Cum.",
+    "------------+-----------------------------------",
+    "          1 |         69       97.18       97.18",
+    "          2 |          1        1.41       98.59",
+    "          3 |          1        1.41      100.00"
+   ],
+   "body": [
+    "69 lawyers form one component. The two isolates, n48 and n59, are associates.",
+    "A single component can still be held together by one person, so it is not yet a group."
+   ],
+   "notes": "The weakest sense of belonging together is the component of Chapter 7: everyone can reach everyone else. nwcomponents labels the components. The reciprocated advice network has three: 69 lawyers in one, and two lawyers (n48 in Boston and n59 in Hartford, both associates) who have no reciprocated advice tie with anyone and so are components of their own. A firm in which every lawyer is linked to every other through one long chain of acquaintances is a single component, and so is a firm held together by one person. Everything that follows asks for more. Teaching point: the output has two parts, the frequency table of component sizes and the list of the small ones; the list command in the chapter shows who the isolates are. Source: Chapter 9, listing after Section 'The reciprocated advice network'. About 4 minutes.\n\nn48 is in Boston and n59 in Hartford. Everyone except these two can reach everyone else through reciprocated advice ties. Stricter definitions ask for more.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Cliques, relaxations and k-cores",
+   "sub": "Local density, Chapter 9, 25 minutes",
+   "num": "2",
+   "notes": "Block 2 of 6. The strictest reading of cohesive is that every member is tied to every other (a clique). The chapter then loosens the clique in three ways, each forgiving something different, and ends with the k-core, which describes the whole network at once. The thread: each relaxation buys something and costs something. About 25 minutes.\n\nnwclique, nwkplex, nwnclique, nwkcore.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Cliques",
+   "code": [
+    ". nwclique advm, generate(cl)",
+    "  Maximal cliques (size >= 3): 60",
+    "  Variable |  Obs      Mean  Std. dev.  Min  Max",
+    "        cl |   44  3.545455  .5036862     3    4"
+   ],
+   "body": [
+    "There are 60 maximal cliques of size 3 or more, touching 44 of the 71 lawyers.",
+    "The largest has four members. The rule is too strict for a network of this density."
+   ],
+   "notes": "A clique is a set of nodes every one of which is tied to every other (Luce and Perry 1949); it is maximal when no further node can be added. On the reciprocated advice network there are 60 maximal cliques of size three or more; they touch only 44 of the 71 lawyers and the largest has four members. The output has a summary line (60 maximal cliques) and a variable summary of cl, which holds the size of the clique a lawyer belongs to (only lawyers in at least one clique have a value: 44 observations, mean 3.55, minimum 3, maximum 4). Cliques are exact and demanding: a working group of six in which one pair has never spoken is not a clique, however tightly knit the rest. The chapter's judgment, which you can adopt: cliques are not a good description of a network of this density. Source: Chapter 9, Section 'Local density', first listing. About 3 minutes.\n\nExact groups of mutual ties exist in the firm, but only small ones. This does not show that the firm has no cohesive groups: a group of six in which one pair has never spoken is not a clique.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Relaxations of the clique",
+   "rows": [
+    [
+     "Measure",
+     "Rule for every member",
+     "Forgives",
+     "Command"
+    ],
+    [
+     "clique",
+     "tied to all other members",
+     "nothing",
+     "nwclique"
+    ],
+    [
+     "k-plex",
+     "tied to all but at most k − 1 other members",
+     "a few missing ties",
+     "nwkplex"
+    ],
+    [
+     "n-clique",
+     "at most n steps from every other member",
+     "missing ties, if a short path exists",
+     "nwnclique"
+    ],
+    [
+     "k-core",
+     "tied to at least k other members",
+     "anything, if each has enough ties inside",
+     "nwkcore"
+    ]
+   ],
+   "colW": [
+    1.6,
+    4.6,
+    4.1,
+    1.6
+   ],
+   "body": [
+    "Forgiving missing ties finds larger groups, but in a larger group each member's tie to the others means less."
+   ],
+   "size": 15,
+   "notes": "The literature loosens the clique, and the relaxations differ in what they forgive. A k-plex (Seidman and Foster 1978) lets each member miss up to k - 1 ties inside the group: a 1-plex is a clique, a 2-plex lets each member miss one tie. An n-clique gives up direct ties and asks for short paths: every pair of members at most n steps apart. A k-core (Seidman 1983) drops the demand that members be tied to particular others and asks that each has at least k ties inside the group. Read the table row by row and ask for each: what does it forgive, and what kind of question does it suit? k-plex: a small tight group where one missing tie should not disqualify it. n-clique: a question about reach within a group, such as how fast something can travel. k-core: a minimum-degree condition that describes the whole network. Source: Chapter 9, table in Section 'Local density: cliques and their relaxations'. About 4 minutes.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "k-plexes and n-cliques",
+   "code": [
+    ". nwkplex advm, k(2)",
+    "  Maximal 2-plexes (size >= 3): 810",
+    "   Variable |  Obs      Mean  Std. dev.  Min  Max",
+    "  _kplexnum |   69  4.289855  .9409233     3    6",
+    "",
+    ". nwnclique advm, n(2) generate(ncl)",
+    "  Maximal 2-cliques (size >= 3): 404",
+    "  Variable |  Obs  Mean  Std. dev.  Min  Max",
+    "       ncl |   69    15  3.907007     5   19"
+   ],
+   "body": [
+    "Allowing each member to miss one tie turns 60 cliques into 810 overlapping 2-plexes.",
+    "Such a list does not describe the firm."
+   ],
+   "notes": "Two relaxations on the same network. nwkplex with k(2): each member may miss one tie. The result is 810 maximal 2-plexes of size three or larger, covering 69 of the 71 lawyers (all but the two isolates) and reaching size six: from 60 cliques of at most four lawyers to hundreds of overlapping groups, from the same ties. Overlap is the problem: a lawyer belongs to many 2-plexes at once, and a list of 810 groups does not describe the firm either. nwnclique with n(2): every pair within two steps. 404 maximal 2-cliques, the largest with 19 members. The defining paths may pass through nodes outside the group, so two members may be close only through an intermediary who does not belong: two colleagues who share a friend in another department are within two steps of each other. Requiring the paths to stay inside gives an n-clan (nwnclan, mentioned under Also available in the chapter); check this before treating n-clique membership as evidence of internal cohesion. This is the first of the four mistakes the chapter lists. Source: Chapter 9, listings for nwkplex and nwnclique. About 6 minutes.\n\n404 maximal 2-cliques, with up to 19 members. A lawyer belongs to many 2-plexes at once. Two members of an n-clique may be within two steps only through an outsider, a colleague who shares a friend in another department. Requiring the paths to stay inside gives an n-clan: check it before reading n-clique membership as cohesion.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "k-cores",
+   "code": [
+    ". nwkcore advm, generate(kc)",
+    "  Max coreness (degeneracy): 5",
+    ". tab kc partner"
+   ],
+   "body": [
+    "Every lawyer gets one number, the coreness.",
+    "The maximum is 5. The table is on the next slide."
+   ],
+   "notes": "A k-core drops the demand that members be tied to particular others: each has at least k ties inside the group. It is found by repeatedly removing nodes with fewer than k ties, and it gives every node one number, its coreness, the largest k for which it survives. Unlike cliques, k-plexes and n-cliques, k-cores do not overlap: they are nested shells, each inside the one before, so they describe the whole network at once. Maximum coreness (the degeneracy) is 5: eleven lawyers form the 5-core, each with at least five reciprocated advice ties inside it. The cross-tabulation shows that all eleven are partners, whereas the ten lawyers with coreness 0 or 1 are all associates. The table on the slide is the printed tab kc partner. Pause on the 5-core: this is the closed group that lateral control would need, and it is made of partners. Source: Chapter 9, listing for nwkcore. About 5 minutes.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Coreness by status",
+   "rows": [
+    [
+     "kc",
+     "associate",
+     "partner",
+     "Total"
+    ],
+    [
+     "0",
+     "2",
+     "0",
+     "2"
+    ],
+    [
+     "1",
+     "8",
+     "0",
+     "8"
+    ],
+    [
+     "2",
+     "12",
+     "3",
+     "15"
+    ],
+    [
+     "3",
+     "3",
+     "4",
+     "7"
+    ],
+    [
+     "4",
+     "10",
+     "18",
+     "28"
+    ],
+    [
+     "5",
+     "0",
+     "11",
+     "11"
+    ]
+   ],
+   "colW": [
+    2.9,
+    3.0,
+    3.0,
+    3.0
+   ],
+   "body": [
+    "All 11 lawyers in the 5-core are partners. The 10 lawyers with coreness 0 or 1 are all associates."
+   ],
+   "size": 18,
+   "notes": "The shells are not groups that overlap: every lawyer has exactly one coreness. Each member of the 5-core has at least five reciprocated advisers inside it.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "pic",
+   "title": "The advice network colored by coreness",
+   "pic": "tools/slide_template/img/courseA_week07_cohesion_communities/s14_1.png",
+   "ratio": 1.375,
+   "body": [
+    "The 5-core of eleven partners sits in the middle.",
+    "This does not show that pressure or trust travels through this group."
+   ],
+   "code": null,
+   "alt": "Advice network colored by coreness",
+   "notes": "Figure 9.1 of the chapter. The layout was computed from the ties alone and knows nothing about coreness, yet the shells come out as rings: the eleven partners of the 5-core (magenta) in the middle, the 4-core around them, and the associates of coreness 1 and 2 at the edge, each hanging on one or two ties. Partners are diamonds, associates circles. The two red nodes at the top right are the isolates. Say what the picture shows and what it does not: a set of nodes that is cohesive in the tie data may or may not be a group whose members feel any solidarity or act together; the chapter says the structure cannot show whether pressure actually travels through this group. The measures formalize the closure side of Chapter 1 (closure builds trust and enforces norms at the price of reach); the ties that bridge were Chapter 8. Source: Chapter 9, Figure 9.1 (figures/la_ch09_kcore.pdf). About 3 minutes.\n\nChapter 9, Figure 9.1: layout computed from the ties alone. Each member of the 5-core has at least five reciprocated advisers inside it. A set that is cohesive in the tie data need not be a group whose members act together.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "k-components and the hierarchy",
+   "sub": "Robustness, Chapter 9, 15 minutes",
+   "num": "3",
+   "notes": "Block 3 of 6. Density does not say how hard a group is to pull apart. This block separates a minimum-degree condition (k-core) from a connectivity condition (k-component), and then reads the whole nested hierarchy. About 15 minutes.\n\nnwkcomponents, nwcohesion; why a k-core is not enough.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "pic",
+   "title": "A k-core held together by one node",
+   "pic": "tools/slide_template/img/courseA_week07_cohesion_communities/bowtie.png",
+   "ratio": 2.307801418439716,
+   "body": [
+    "Both graphs are 2-cores. In (a) removing one node splits the group, in (b) it does not.",
+    "A k-component needs at least k members to leave before it splits."
+   ],
+   "code": null,
+   "alt": "Two five-node graphs, with and without a cut node",
+   "notes": "Figure 9.2 of the chapter, redrawn. Both graphs have five nodes and every node has at least two ties, so both are 2-cores. In the left graph the open node in the middle is a cut node: remove it and the graph falls into two triangles. In the right graph no single removal disconnects it. A k-core is a statement about minimum degree, not about connectivity, and the two are confused because both use k. A k-core can even consist of several pieces: two circles of friends who do not know each other can both meet a minimum degree. Menger (1927) proved that two ways of counting agree: the fewest people whose removal separates i from j equals the most paths from i to j that share no one but i and j (and the same for ties). A k-component (White and Harary 2001; Moody and White 2003) is a maximal set of nodes in which every pair is joined by at least k such paths, so at least k members must leave before the group can be split. The numbers in the table come from a run of the five-node graphs, which students rebuild in the lab. The chapter's own sentence: where a shell hangs on a single connector the k-core is one group but the k-components are several (there, two 2-components of three). nwmaxflow and nwlambda (mentioned in the chapter) count the tie-disjoint paths for one pair and for every pair. About 5 minutes. Source: Chapter 9, Section 'Robustness', Figure 9.2.\n\nMenger (1927): the fewest people whose removal separates i from j equals the most paths between them that share no one but i and j. A k-component is a set in which every pair is joined by at least k such paths.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "The two five-node graphs",
+   "rows": [
+    [
+     "Five-node graph",
+     "Every node has ≥ 2 ties",
+     "2-components"
+    ],
+    [
+     "(a) open node in the middle",
+     "2-core: all five",
+     "two, of three nodes each"
+    ],
+    [
+     "(b) ring",
+     "2-core: all five",
+     "one, of five nodes"
+    ]
+   ],
+   "colW": [
+    4.3,
+    3.8,
+    3.8
+   ],
+   "body": null,
+   "size": 18,
+   "notes": "Continuation of the previous slide.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "k-components with nwkcomponents",
+   "code": [
+    ". nwkcomponents advm, generate(kcomp2)",
+    "  Maximal 2-components: 1",
+    ". nwkcomponents advm, k(3) generate(kcomp3)",
+    "  Maximal 3-components: 1",
+    ". nwkcomponents advm, k(4) generate(kcomp4)",
+    "  Maximal 4-components: 1",
+    ". nwkcomponents advm, k(5) generate(kcomp5)",
+    "  Maximal 5-components: 1"
+   ],
+   "body": [
+    "One maximal k-component is found for each k from 2 to 5.",
+    "The next slide shows how many lawyers each one holds."
+   ],
+   "notes": "Apply nwkcomponents on the reciprocated advice network at k = 2 to 5. Sixty-one lawyers form a maximal 2-component, connected by at least two independent paths, so that no single lawyer's departure disconnects any pair within it. Requiring three independent paths leaves 46 lawyers, four paths 39, and five paths 11: the same eleven partners as the 5-core (every member of a 5-component has at least five ties inside it, so the 5-component lies within the 5-core, and both have eleven members). The groups are nested and shrink as the standard rises, the picture of Moody and White (2003). Each call finds a single k-component here ('Maximal k-components: 1'). The variable that nwkcomponents generates holds the size of a lawyer's k-component and is missing for a lawyer in none; the lab exercise uses that. Source: Chapter 9, Section 'Robustness', listing (the output lines on the slide are the 'Maximal k-components' line and the variable's observation count). About 4 minutes.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Size of the k-components",
+   "rows": [
+    [
+     "Independent paths",
+     "Lawyers in the k-component"
+    ],
+    [
+     "at least 2",
+     "61"
+    ],
+    [
+     "at least 3",
+     "46"
+    ],
+    [
+     "at least 4",
+     "39"
+    ],
+    [
+     "at least 5",
+     "11"
+    ]
+   ],
+   "colW": [
+    6.0,
+    5.9
+   ],
+   "body": [
+    "The components are nested. The 5-component lies within the 5-core, with eleven lawyers each."
+   ],
+   "size": 18,
+   "notes": "Every member of a 5-component has at least five ties inside it, so the 5-component lies within the 5-core.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "The cohesion hierarchy",
+   "code": [
+    ". nwcohesion advm, generate(coh)",
+    "  Cohesive blocks found: 6",
+    ". count if coh != kc",
+    "  0"
+   ],
+   "body": [
+    "nwcohesion finds 6 cohesive blocks.",
+    "Here every lawyer's cohesion level equals the coreness."
+   ],
+   "notes": "nwcohesion computes the whole nested hierarchy (Moody and White 2003) and gives every lawyer a cohesion level, the deepest block the lawyer belongs to. Six blocks, levels 0 (the two isolates) to 5 (the eleven partners of the innermost block). The table is the chapter's tab coh office. By office, the innermost block has ten Boston lawyers and one from Providence and none from Hartford, even though Hartford has 13 partners (the tab office partner of Chapter 8): the most robust core of the reciprocated advice network sits in Boston. The check count if coh != kc finds no lawyer for whom cohesion level and coreness differ: in this network the hierarchy and the k-core agree, because at each level nwkcomponents found a single k-component with as many members as the k-core (61, 46, 39, 11). Where a shell hangs on a single connector, as in the left graph of the previous slide, the k-core is one group but the k-components are several, and the connector is the person on whom the group depends. The command needs kc from the earlier nwkcore call in memory. Source: Chapter 9, listing for nwcohesion. About 6 minutes.\n\nWhere a shell hangs on one connector the two would differ.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Cohesion level by office",
+   "rows": [
+    [
+     "coh",
+     "Boston",
+     "Hartford",
+     "Provid.",
+     "Total"
+    ],
+    [
+     "0",
+     "1",
+     "1",
+     "0",
+     "2"
+    ],
+    [
+     "1",
+     "5",
+     "1",
+     "2",
+     "8"
+    ],
+    [
+     "2",
+     "11",
+     "4",
+     "0",
+     "15"
+    ],
+    [
+     "3",
+     "4",
+     "2",
+     "1",
+     "7"
+    ],
+    [
+     "4",
+     "17",
+     "11",
+     "0",
+     "28"
+    ],
+    [
+     "5",
+     "10",
+     "0",
+     "1",
+     "11"
+    ]
+   ],
+   "colW": [
+    2.3,
+    2.4,
+    2.4,
+    2.4,
+    2.4
+   ],
+   "body": [
+    "The innermost block has ten Boston lawyers, one from Providence and none from Hartford, although Hartford has 13 partners."
+   ],
+   "size": 18,
+   "notes": "Continuation of the previous slide.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Communities and modularity",
+   "sub": "Chapter 9, 35 minutes",
+   "num": "4",
+   "notes": "Block 4 of 6. Every measure so far tested a stated criterion on one candidate group or on nested shells and left unsaid how the rest of the network divides. Separation, the third meaning, asks for that division. The block has one habit to teach: a detected community is not by itself evidence of a cohesive social group. Louvain on the advice network, the known partitions, a sparse network that fragments, an algorithm that finds nothing, a dense network that does not fragment. About 35 minutes.\n\nnwcommunity, nwmodularity; the gang and the macaque cortex.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "Modularity and the Louvain method",
+   "body": [
+    "Modularity Q is the share of ties inside the groups minus the share expected under random ties with the same degrees.",
+    "Louvain searches for a partition with high modularity. Its result depends on the algorithm and its settings, so report both.",
+    "There is no fixed scale: Q = .243 is not high or low in itself, and values from two networks are hard to compare."
+   ],
+   "size": 22,
+   "notes": "Community detection searches for a partition of all nodes that maximizes a global criterion, most commonly modularity (Newman and Girvan 2004): the extent to which ties fall within the proposed groups rather than between them, compared with what the same degree sequence would produce at random. In words, Q is the share of ties inside the groups minus the share expected under random ties with the same degrees. The chapter writes it as Q = (1/2m) times the sum over all pairs of (A_ij - k_i k_j / 2m) times an indicator that i and j share a label; do not derive it, but name the two parts. The Louvain algorithm (Blondel et al. 2008) is the most widely used way to search for a high-modularity partition; Girvan and Newman (2002) removed high-betweenness ties one by one. The result depends on the algorithm and its settings, and both belong in a report. Modularity has no fixed scale: .243 is not high or low in itself, and Q values from two different networks are hard to compare. Source: Chapter 9, Section 'Algorithmic community detection'. About 4 minutes.\n\nSeparation asks how the whole network divides. Higher Q means more tie mass inside the groups. Every node goes into some group, whether or not the group is cohesive in the stricter senses of the last blocks.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Louvain communities of the advice network",
+   "code": [
+    ". nwcommunity lazega_adv, algorithm(louvain) seed(12345) symmetrize ///",
+    ">         generate(adv_com)",
+    "  Communities: 4",
+    "  Modularity Q: .243"
+   ],
+   "body": [
+    "symmetrize ties two lawyers when at least one names the other.",
+    "Louvain finds 4 communities with Q = .243."
+   ],
+   "notes": "Louvain on the full advice network, ignoring the direction of the ties (symmetrize: a tie when at least one names the other; density about .28). Four communities of 19, 20, 7 and 25 lawyers at a modularity of .243. The /// continues the command on the next line in a do-file; seed(12345) is harmless for Louvain, which as implemented here uses a fixed sweep, but it is part of the habit of stating settings and matters for label propagation (the label-propagation slide). Ask the students to look at the sizes before the next slide: one community of seven among larger ones is already a hint. Source: Chapter 9, Section 'Algorithmic community detection', first listing. About 3 minutes.\n\nThe algorithm, seed and version of the relation go in the report with the sizes.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Community sizes",
+   "rows": [
+    [
+     "Community",
+     "Lawyers"
+    ],
+    [
+     "1",
+     "19"
+    ],
+    [
+     "2",
+     "20"
+    ],
+    [
+     "3",
+     "7"
+    ],
+    [
+     "4",
+     "25"
+    ]
+   ],
+   "colW": [
+    6.0,
+    5.9
+   ],
+   "body": [
+    "One community of seven next to three of 19 to 25 deserves a second look."
+   ],
+   "size": 18,
+   "notes": "Continuation of the previous slide.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Communities by office, practice and status",
+   "rows": [
+    [
+     "Community",
+     "Lawyers",
+     "Boston / Hartford / Prov.",
+     "Corporate / litigation",
+     "Associate / partner"
+    ],
+    [
+     "1",
+     "19",
+     "1 / 18 / 0",
+     "7 / 12",
+     "6 / 13"
+    ],
+    [
+     "2",
+     "20",
+     "16 / 1 / 3",
+     "20 / 0",
+     "9 / 11"
+    ],
+    [
+     "3",
+     "7",
+     "6 / 0 / 1",
+     "2 / 5",
+     "6 / 1"
+    ],
+    [
+     "4",
+     "25",
+     "25 / 0 / 0",
+     "1 / 24",
+     "14 / 11"
+    ]
+   ],
+   "colW": [
+    1.9,
+    1.5,
+    3.2,
+    2.8,
+    2.5
+   ],
+   "body": [
+    "Community 1 holds 18 of the 19 Hartford lawyers. Communities 2 and 4 follow practice, and community 3 is the least convincing."
+   ],
+   "size": 16,
+   "notes": "The tabulations compare the detected communities with three lawyer attributes (the printed tab adv_com office, practice and status, combined in one table). Community 1 holds 18 of the 19 Hartford lawyers and one Boston lawyer. Community 2 consists of 20 corporate lawyers, all of its members, in Boston except for one Hartford and three Providence lawyers. Community 4 has 25 Boston lawyers, 24 of them in litigation. Community 3, the small one, has six Boston lawyers and one from Providence, five of its seven in litigation. The communities mix partners and associates freely: partners are 13 of 19, 11 of 20, 1 of 7 and 11 of 25. In this representation of the advice relation the detected groups line up more clearly with office and practice than with rank. Highlighted cells are the ones to read aloud. Source: Chapter 9, listings for tab adv_com office, practice and status. About 5 minutes.\n\nIn community 1 the practices cut across: what holds it together is the office. Community 2 has 20 corporate lawyers; community 4 has 25 Boston lawyers, 24 in litigation. Community 3 is seven lawyers, scattered at the edge of community 4.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "pic",
+   "title": "The communities in the picture",
+   "pic": "tools/slide_template/img/courseA_week07_cohesion_communities/s23_1.png",
+   "ratio": 1.375,
+   "body": [
+    "If the colors are scattered, the ties hardly support the groups.",
+    "A picture is not a test. The modularity of the partition is the evidence."
+   ],
+   "code": null,
+   "alt": "Advice network colored by Louvain community",
+   "notes": "Figure 9.3 of the chapter: the advice network with direction ignored, each lawyer colored by Louvain community and shaped by office. The layout was computed from the ties alone, without the communities. Each of the four communities occupies its own region: community 1, the Hartford lawyers (diamonds), at the right; the corporate community 2 at the lower left; the Boston litigators of community 4 at the top; and the seven lawyers of community 3 scattered, most of them at the edge of community 4. Where the colors of a partition are scattered over the picture, the algorithm has found groups that the ties hardly support. A layout is a picture, not a test: if the colors do not form regions, the modularity of the partition is the evidence, not the layout. Mention interactive on nwplot (the chapter's interactive paragraph) for dragging a lawyer of community 3 away from the others. Source: Chapter 9, Figure 9.3 (figures/la_ch09_communities.pdf). About 3 minutes.\n\nChapter 9, Figure 9.3: layout computed from the ties alone.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Modularity of known groups",
+   "code": [
+    ". egen op = group(officenum practicenum)",
+    ". nwmodularity lazega_adv, group(officenum) symmetrize",
+    "  Communities: 3",
+    "  Modularity Q: .165",
+    "  (same for practicenum, partner, op, adv_com)"
+   ],
+   "body": [
+    "nwmodularity gives Q for a grouping you already have.",
+    "The other groupings are run in the same way."
+   ],
+   "notes": "nwmodularity evaluates a partition that is given: here the known groups. egen op = group(officenum practicenum) builds the combination of office and practice (six groups). Partitioning by office gives Q = .165, by practice .169, by status .024, by office and practice together .200, compared with .243 for the Louvain partition. The ranking is as the tabulations suggested: status hardly separates the ties from what the degrees alone would predict; office and practice each do a modest part of the work and their combination gets most of the way to the detected partition. Say aloud that this is not a fair contest, because Louvain selected its partition for high modularity (and is a heuristic that does not guarantee the best one). A higher value for the detected partition does not mean the known groups are wrong; compare the groups through cross-tabulations as well (the third mistake of the chapter's list). The command needs a numeric group variable: officenum, not office. Source: Chapter 9, listing for nwmodularity; the five values are printed there. About 5 minutes.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Modularity of known groups and of Louvain",
+   "rows": [
+    [
+     "Partition",
+     "Groups",
+     "Q"
+    ],
+    [
+     "by status",
+     "2",
+     ".024"
+    ],
+    [
+     "by office",
+     "3",
+     ".165"
+    ],
+    [
+     "by practice",
+     "2",
+     ".169"
+    ],
+    [
+     "by office and practice",
+     "6",
+     ".200"
+    ],
+    [
+     "Louvain (adv_com)",
+     "4",
+     ".243"
+    ]
+   ],
+   "colW": [
+    6.0,
+    3.0,
+    2.9
+   ],
+   "body": [
+    "Status separates almost nothing. Office and practice together get most of the way to .243."
+   ],
+   "size": 18,
+   "notes": "Not a fair contest: Louvain selected its partition for high modularity. A higher Q for the detected partition does not make the known groups wrong. Compare the groups through cross-tabulations too.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Communities in the gang network",
+   "code": [
+    ". nwwebuse gang, nwclear",
+    ". nwcommunity gang, algorithm(louvain) seed(12345) ///",
+    ">     generate(_community)",
+    "  Communities: 13",
+    "  Modularity Q: .449"
+   ],
+   "body": [
+    "Six of the 13 communities are one person, and the largest holds ten of 54.",
+    "Modularity is not a test. That needs the null models of Chapter 18."
+   ],
+   "notes": "The gang co-offending network (54 members). Louvain finds thirteen communities at a modularity of .449, but six of the thirteen are singleton groups of exactly one person, and the largest holds only ten of the 54 members (sizes 8, 5, 7, 10, 7, 1, 1, 6, 1, 1, 1, 1, 5). A sparse network with a few dense local clusters and many loosely attached members often gives this result: a few substantial communities and a tail of near-isolates each assigned a group of their own by default. A bare count of communities overstates the number of groups; the chapter makes the same point for the reciprocated advice network, where two of seven communities (Q = .384) are the two isolates. Modularity itself has known limits: it cannot resolve groups smaller than a scale that depends on the size of the whole network (Fortunato and Barthelemy 2007), and Louvain can return communities that are internally poorly connected, a defect its successor Leiden was designed to repair (Traag et al. 2019). The interpretation box on the right is the chapter's own. Source: Chapter 9, listing for the gang network. About 5 minutes.\n\nMore of the gang's ties lie inside the detected groups than the same degrees would give by chance. This does not show that the gang is organized into thirteen cells.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Label propagation on the advice network",
+   "code": [
+    ". nwcommunity lazega_adv, algorithm(labelprop) symmetrize ///",
+    ">         seed(1) generate(alp1)",
+    "  Communities: 1",
+    "  Modularity Q: 0"
+   ],
+   "body": [
+    "This algorithm puts everyone into one community.",
+    "One community is a reason to doubt the method, not the firm."
+   ],
+   "notes": "Does the answer depend on the algorithm? nwcommunity offers a second, much cheaper method, label propagation: every node repeatedly adopts the community most of its neighbors belong to. It uses random sweep orders and so depends on seed(), whereas Louvain as implemented here does not. On the symmetrized advice network, whose density is about .28, almost every lawyer has neighbors in several groups, and label propagation spreads one label everywhere: under each of the four seeds 1 to 4 it returns a single community with modularity zero (the chapter states the result in its text), where Louvain returns four communities with Q = .243 under each seed tried. A one-community outcome is a reason to doubt the method on this network, not a finding about the firm. The habit to teach: run at least two algorithms and a few seeds before reporting a partition, and report only the groups that survive; and report the algorithm, its settings and the partition sizes. This is the second mistake of the chapter's list. About 4 minutes. Source: Chapter 9, text after the gang interpretation box (the chapter gives the result in words, not as a listing).\n\nDense ties give every lawyer neighbors in several groups, and label propagation spreads one label everywhere.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Two algorithms compared",
+   "rows": [
+    [
+     "Algorithm",
+     "Groups",
+     "Q"
+    ],
+    [
+     "Louvain",
+     "4",
+     ".243"
+    ],
+    [
+     "Label prop., seeds 1 to 4",
+     "1",
+     "0"
+    ]
+   ],
+   "colW": [
+    6.0,
+    3.0,
+    2.9
+   ],
+   "body": [
+    "Use more than one algorithm and a few seeds. Report the settings, the partition sizes and only the groups that survive."
+   ],
+   "size": 18,
+   "notes": "Continuation of the previous slide.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "pic",
+   "title": "Communities in the macaque cortex",
+   "pic": "tools/slide_template/img/courseA_week07_cohesion_communities/s27_1.png",
+   "ratio": 1.375,
+   "body": [
+    "Four communities of 12, 13, 4 and 16 areas, with no singletons.",
+    "Whether they match functional systems is a question for anatomy."
+   ],
+   "code": [
+    ". nwwebuse macaque, nwclear",
+    ". nwcommunity macaque, algorithm(louvain) seed(12345) symmetrize ///",
+    ">         generate(_community)",
+    "  Communities: 4",
+    "  Modularity Q: .374"
+   ],
+   "alt": "Macaque cortex network colored by community",
+   "notes": "Community detection does not always fragment a network this way. macaque is a directed network of 45 areas of the macaque cerebral cortex, with a tie from area i to area j whenever a projection from i to j is documented in the neuroanatomical literature (Negyessy et al. 2006). It is not a social network, but it shows that community detection is a general structural method. A directed network is symmetrized first. Louvain finds four communities at modularity .374, sizes 12, 13, 4 and 16: no singletons and no tail of near-isolates, because this dense network (463 arcs among 45 areas) leaves no area with too few ties to attach. That makes the partition cleaner to report, not truer: whether the four groups match functional systems of the cortex is a question for anatomy, and the same caveats about algorithm and seed apply. A modularity value on its own does not say whether a partition is crisp or fragmented; read it next to the partition sizes. In the figure each community occupies its own region and the small community of four areas sits apart at the top. Source: Chapter 9, Section 'A partition without singletons: the macaque cortex', Figure 9.4 (figures/la_ch09_macaque_communities.pdf). About 4 minutes. If time is short, skip this slide.\n\nChapter 9, Figure 9.4. 463 arcs among 45 areas leave no area without ties to attach. The result is cleaner to report, not truer.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "Subgroups and partitions",
+   "body": [
+    "Cliques, k-cores and k-components test a stated property. In the firm they give one robust core of eleven partners, mostly Boston.",
+    "Community detection assigns every node to a group. In the firm it gives four communities along office and practice.",
+    "The lawyers in a community need not be a cohesive social group."
+   ],
+   "size": 22,
+   "notes": "The chapter has used two kinds of answer, and they are not the same kind of claim. Cliques and their relaxations, k-cores, k-components and the cohesion hierarchy each test a stated structural property, so a group they find is cohesive in a precise and checkable sense, and a node that meets no criterion belongs to no group. Community detection assigns every node to some group, whether or not the groups are cohesive by the stricter definitions: a community of acquaintances who share only a hub is a community in the algorithm's sense and not a group in anyone else's. For the lawyers the two answers are complementary. The k-core and the hierarchy find one robust core of eleven partners, mostly in Boston, and say little about the rest of the firm; the communities divide the whole firm along office and practice and say nothing about who sits at the core. Which to use follows the question: closure that could support trust or sanctions calls for a criterion that tests closure and robustness; how the whole network divides, and whether the division follows known groups, calls for community detection together with the modularity of the known partitions. Three tasks are easily run together: evaluating a given partition, searching for one with high modularity, and testing whether the network has more community structure than a suitable reference model; the chapter does the first two, and the third belongs to the null models of Chapter 18. Source: Chapter 9, Section 'Subgroups or a partition?'. About 5 minutes.\n\nThe detected groups line up with office and practice more than with rank (Louvain Q = .243; office .165, practice .169, status .024). A community of acquaintances who share only a hub is a community in the algorithm's sense, not a group in anyone else's. Community detection says nothing about who sits at the core.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "What to report with a cohesion result",
+   "body": [
+    "The meaning used: local density, robustness or separation. A k-core is a minimum-degree condition, not connectivity.",
+    "The version of the relation: reciprocated (192 ties) or either direction (700).",
+    "The algorithm and settings, with the partition sizes. A bare count of communities hides singletons."
+   ],
+   "size": 22,
+   "notes": "Close the lecture with three sentences. First, which of the three meanings of cohesion the question needs: local density, robustness or separation. A k-core is a minimum-degree condition, not a connectivity condition; only k-components and the hierarchy test connectivity. Second, which version of the directed relation was used: reciprocated ties (mode(min)) give 192 ties and a much smaller network than ties in either direction (700 ties), and the cohesion results change with it. Third, which algorithm, with which settings and which partition sizes: Louvain and label propagation return four communities against one on the advice network, and a bare count hides singletons. Then the closing claim of the chapter: a detected community or partition is not by itself evidence of a cohesive social group. What the lawyers give: the closed group that lateral control would need exists (eleven partners, ten in Boston, one in Providence), whether pressure travels through it the structure cannot show; and the groups the ties draw across the firm are close to those the organization draws. 'Is the core of the firm one community?' is Exercise 4 of the chapter, in the lab. Source: Chapter 9, sections 'What can go wrong' and 'The law firm: what we have learnt'. About 3 minutes.\n\nA detected community is not by itself evidence of a cohesive social group.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Break",
+   "sub": "10 minutes",
+   "notes": "Ten minutes. After the break the students work at the computer. Ask them to start Stata, to run nwwebuse lazega, nwclear once and to keep one do-file open for the lab, because the run-along slides build on each other. The book's do-file ch09_cohesion_subgroups_communities.do contains every printed command of the chapter in order, in case a student falls behind.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Lab: cohesion on the advice network",
+   "sub": "45 minutes: run along, Chapter 9, exercise 1, and a five-node graph",
+   "num": "5",
+   "notes": "Block 5 of 6 (lab, first half). Students type the commands from the slides into a do-file and compare their numbers with the checkpoints. Walk around and look for three things: typos in network names (advm), a forgotten mode(min), and sessions that still hold networks of an earlier week (nwclear removes them). About 20 minutes of run-along, 15 minutes for the exercise, 10 minutes for the debrief and the toy graph.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Run along 1: components, cliques, k-core",
+   "code": [
+    ". nwwebuse lazega, nwclear",
+    ". nwsym lazega_adv, mode(min) generate(advm)",
+    ". nwcomponents advm, generate(comp)",
+    ". nwclique advm, generate(cl)",
+    ". nwkplex advm, k(2)",
+    ". nwnclique advm, n(2) generate(ncl)",
+    ". nwkcore advm, generate(kc)",
+    ". tab kc partner"
+   ],
+   "body": [
+    "Before you press return, predict whether 2-plexes find more or fewer groups than cliques."
+   ],
+   "notes": "Students type these commands into their do-file. All of them are printed in Chapter 9. The checkpoints on the right are the numbers in the chapter's listings: 192 edges, three components (69, 1, 1), 60 maximal cliques of size three or more, 810 maximal 2-plexes, 404 maximal 2-cliques, maximum coreness 5 with eleven lawyers in the 5-core. nwkplex without generate() only prints; the variable _kplexnum is created anyway. If a student's numbers differ, look first at mode(min) (mode(max) gives 700 edges) and at a different data set in memory. Pitfall: generate() names must be new variables; if a student runs a command twice, Stata stops with 'variable already defined'. Remedy: start again at nwwebuse lazega, nwclear. Timing: 10 minutes. Source: Chapter 9, listings in Sections 'The reciprocated advice network' and 'Local density'.\n\nA mismatch usually means a missing mode(min) or networks left over from earlier work in memory.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Run along 1: checkpoints",
+   "rows": [
+    [
+     "Checkpoint",
+     "Value"
+    ],
+    [
+     "edges of advm",
+     "192"
+    ],
+    [
+     "components",
+     "3 (69, 1, 1)"
+    ],
+    [
+     "maximal cliques (size ≥ 3)",
+     "60"
+    ],
+    [
+     "maximal 2-plexes",
+     "810"
+    ],
+    [
+     "maximal 2-cliques",
+     "404"
+    ],
+    [
+     "max coreness; lawyers in the 5-core",
+     "5; 11"
+    ]
+   ],
+   "colW": [
+    8.0,
+    3.9
+   ],
+   "body": null,
+   "size": 18,
+   "notes": "Continuation of the previous slide.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Run along 2: k-components and hierarchy",
+   "code": [
+    ". nwkcomponents advm, generate(kcomp2)",
+    ". nwkcomponents advm, k(3) generate(kcomp3)",
+    ". nwkcomponents advm, k(4) generate(kcomp4)",
+    ". nwkcomponents advm, k(5) generate(kcomp5)",
+    ". nwcohesion advm, generate(coh)",
+    ". count if coh != kc"
+   ],
+   "body": [
+    "Then run tab coh office. Hartford has 13 partners. Where are they?"
+   ],
+   "notes": "Second run-along: k-components at k = 2 to 5, then the hierarchy and the check against coreness. Checkpoints: the variables kcomp2 to kcomp5 have 61, 46, 39 and 11 observations; nwcohesion reports six cohesive blocks; count if coh != kc finds 0 lawyers. The check needs kc from the previous slide in memory; a student who restarted gets 'variable kc not found' and should run nwkcore again. Ask each student to look at tab coh office and find Hartford's partners: there are 13, and none is in the innermost block. Timing: 10 minutes. Source: Chapter 9, listings for nwkcomponents and nwcohesion.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Run along 2: checkpoints",
+   "rows": [
+    [
+     "Checkpoint",
+     "Value"
+    ],
+    [
+     "lawyers in the k-component, k = 2, 3, 4, 5",
+     "61, 46, 39, 11"
+    ],
+    [
+     "cohesive blocks found",
+     "6"
+    ],
+    [
+     "lawyers with coh != kc",
+     "0"
+    ],
+    [
+     "innermost block (coh = 5) by office",
+     "10 Boston, 0 Hartford, 1 Providence"
+    ]
+   ],
+   "colW": [
+    8.0,
+    3.9
+   ],
+   "body": null,
+   "size": 18,
+   "notes": "Continuation of the previous slide.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "activity",
+   "title": "In class: draw the groups in Stata",
+   "question": "If Ed made friends with Ola, would the number of components change? Ed's coreness? The communities?",
+   "body": [
+    "In pairs, 5 to 10 minutes, with Stata: do draw-the-groups.do",
+    "Predict first. Then add the row 5,15,Ed,Ola to draw-the-groups_edges.csv and rerun."
+   ],
+   "qr": "tools/slide_template/img/courseA_week07_cohesion_communities/s34_1.png",
+   "url": "nwcommands.org/play/draw-the-groups/",
+   "notes": "In class activity, 5 to 10 minutes, with Stata. Students download the data files and the do-file draw-the-groups.do from the Stata step at nwcommands.org/play/draw-the-groups/ (the QR code leads there), put them in one folder and run the do-file. Run it yourself before class and keep the log: the numbers they should see are in that log, and the page shows the same output.\n\nFacilitation: ask for the written prediction first; then the edit of the data file; then the rerun. Stronger students can try the variation named in the do-file; others only read the output of the unchanged file.\n\nExpected observation (from the exercise page): Components, k-cores and communities are different kinds of “group”.\nThe prediction task is the one printed in the do-file: if Ed made friends with Ola (add the row 5,15,Ed,Ola to draw-the-groups_edges.csv), would the number of components change? Ed's coreness? The communities? Then rerun.\n\nDo-file: draw-the-groups.do\non the exercise page, in the Stata step\nLook at: components, k-cores and communities are different kinds of group. Discuss: was your prediction right, and which line of the output shows it?",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 9, no. 1",
+   "task": "Build the reciprocated friendship network, nwsym lazega_fr, mode(min) generate(frm), and run nwkcomponents on it with k(2) and k(3). How many lawyers are joined by at least two independent paths, and how many by three? Compare the 2-component with the k-cores from nwkcore frm, generate(frkc). Are they the same lawyers? Then use the highest coreness to explain the result for k = 3.",
+   "hint": "nwkcomponents frm, k(2) generate(frk2) stores the size of a lawyer's k-component and leaves it missing for a lawyer in none, so tab frk2 frkc, missing lines up the two. Every member of a 3-component has at least three ties inside it.",
+   "notes": "Ex. 1 (15 minutes at the computer). Answer key: frm has 74 edges (density .0298). nwkcomponents with k(2) finds one 2-component of 36 lawyers; with k(3) it finds none (the generated variable is missing for all 71). nwkcore gives coreness 0 for 10 lawyers, 1 for 25 and 2 for 36, maximum coreness 2. tab frk2 frkc, missing shows that the 36 lawyers of the 2-component are exactly the 36 lawyers of the 2-core, and that nobody else is in either. The k = 3 result follows from the highest coreness: every member of a 3-component has at least three ties inside it, so it would lie within the 3-core, and no lawyer has coreness above 2, so there is no 3-core and no 3-component. Students who answer only 'zero' should say why. A student who finishes early can compare 74 edges with the 192 of the advice network.\n\n15 minutes hands-on.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Exercise 1: reciprocated friendship",
+   "rows": [
+    [
+     "Reciprocated friendship (frm)",
+     "Result"
+    ],
+    [
+     "edges, density",
+     "74, .030"
+    ],
+    [
+     "lawyers in the 2-component",
+     "36"
+    ],
+    [
+     "lawyers in a 3-component",
+     "none"
+    ],
+    [
+     "coreness 0, 1, 2 (lawyers)",
+     "10, 25, 36"
+    ]
+   ],
+   "colW": [
+    7.0,
+    4.9
+   ],
+   "body": [
+    "The 2-component and the 2-core are the same 36 lawyers. With a maximum coreness of 2 there is no 3-component."
+   ],
+   "size": 18,
+   "notes": "Answer to Exercise 1. In the reciprocated friendship network (74 edges, density .030, against 192 edges and .077 for advice), 36 lawyers are joined by at least two independent paths and no lawyer by three. The 2-component and the 2-core are the same 36 lawyers. The highest coreness is 2, so no 3-core exists and therefore no 3-component either: every member of a 3-component needs at least three ties inside it. In the advice network the same reasoning gave 46 lawyers at k = 3 because its maximum coreness is 5. Compare the two networks: the reciprocated friendship network is much thinner than reciprocated advice, and as a consequence nothing in it is robust beyond two independent paths. Caution to say aloud: this is the reciprocated relation; the version of the relation decides the result. Source: run 17 Nov 2026. About 5 minutes.\n\nEvery member of a 3-component has at least three ties inside it, so it would lie in a 3-core. This does not show that friendship has no cohesive groups. It is the reciprocated relation only, and it is thin (density .030). Another version of the relation can give another answer.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Run along 3: a k-core on one node",
+   "code": [
+    ". nwclear",
+    ". clear",
+    ". input str2 a str2 b",
+    "  \"a\" \"b\"",
+    "  \"b\" \"m\"",
+    "  \"m\" \"a\"",
+    "  \"m\" \"d\"",
+    "  \"d\" \"f\"",
+    "  \"f\" \"m\"",
+    "  end",
+    ". nwfromedge a b, name(bowtie) undirected",
+    ". nwkcore bowtie, generate(kcb)",
+    ". nwkcomponents bowtie, k(2) generate(k2b)",
+    ". list, clean"
+   ],
+   "body": [
+    "This step is optional. nwclear and clear remove the law firm from memory.",
+    "Restart block 6 with nwwebuse lazega, nwclear."
+   ],
+   "notes": "A short exercise that makes the difference between a k-core and a k-component visible on five nodes. Students type the edge list of the left graph of Figure 9.2 (a-b, b-m, m-a, m-d, d-f, f-m) into the data editor via input, build the network with nwfromedge and run nwkcore and nwkcomponents. Checkpoints: maximum coreness 2 and every node has coreness 2; nwkcomponents with k(2) reports 2 maximal 2-components, and the variable holds 3 for every node, the size of the component each node is in (node m is in both). For the ring p-q-r-s-t-p: coreness 2 for all five, one 2-component of five. Warning: nwclear and clear remove the lawyers from memory, so the students must restart with nwwebuse lazega, nwclear for block 6; that is why this slide is last in block 5. Timing: 5 minutes, optional if the class is behind. This is not a printed listing of the book: the graph is the chapter's Figure 9.2, the commands are the ones printed in Chapters 4 and 9.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Run along 3: checkpoints",
+   "rows": [
+    [
+     "Checkpoint",
+     "Value"
+    ],
+    [
+     "max coreness, bowtie",
+     "2 (all five nodes)"
+    ],
+    [
+     "maximal 2-components",
+     "2"
+    ],
+    [
+     "k2b, every node",
+     "3"
+    ],
+    [
+     "the same for the ring p-q-r-s-t-p",
+     "1 component, size 5"
+    ]
+   ],
+   "colW": [
+    8.0,
+    3.9
+   ],
+   "body": null,
+   "size": 18,
+   "notes": "Continuation of the previous slide.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Lab: communities",
+   "sub": "45 minutes: run along with Louvain and nwmodularity, then exercises 3, 4 and 5",
+   "num": "6",
+   "notes": "Block 6 of 6 (lab, second half). Students rerun Louvain on the advice network, compute the modularity of the known partitions, then work two applied exercises (the gang network, the core against the communities) and one open exercise on what a cohesion result stands for. About 10 minutes of run-along, 20 minutes for Ex. 3 and 4, 15 minutes for Ex. 5 and debriefs.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Run along 4: Louvain and known partitions",
+   "code": [
+    ". nwwebuse lazega, nwclear",
+    ". nwcommunity lazega_adv, algorithm(louvain) seed(12345) symmetrize ///",
+    ">         generate(adv_com)",
+    ". tab adv_com office",
+    ". tab adv_com practice",
+    ". egen op = group(officenum practicenum)",
+    ". nwmodularity lazega_adv, group(officenum) symmetrize",
+    ". nwmodularity lazega_adv, group(practicenum) symmetrize",
+    ". nwmodularity lazega_adv, group(partner) symmetrize",
+    ". nwmodularity lazega_adv, group(op) symmetrize"
+   ],
+   "body": [
+    "Before you run it, predict which known partition comes closest to .243."
+   ],
+   "notes": "Students start from a fresh session. The commands are those of Chapter 9: Louvain on the advice network with direction ignored, the cross-tabulations with office and practice, the combined group variable op, and nwmodularity for each known partition. Checkpoints: four communities, Q .243, sizes 19, 20, 7 and 25; Q for office .165, practice .169, status .024, office and practice .200. nwmodularity needs a numeric group variable: officenum, practicenum and partner are numeric; office and practice are strings and fail. Note the order: the egen line must come before the nwmodularity call with op. Ask students to predict which known partition will come closest to .243. Timing: 10 minutes. Source: Chapter 9, listings after the first Louvain call.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Run along 4: checkpoints",
+   "rows": [
+    [
+     "Checkpoint",
+     "Value"
+    ],
+    [
+     "communities, Q",
+     "4, .243"
+    ],
+    [
+     "sizes",
+     "19, 20, 7, 25"
+    ],
+    [
+     "Q by office, practice",
+     ".165, .169"
+    ],
+    [
+     "Q by status",
+     ".024"
+    ],
+    [
+     "Q by office and practice",
+     ".200"
+    ]
+   ],
+   "colW": [
+    8.0,
+    3.9
+   ],
+   "body": null,
+   "size": 18,
+   "notes": "Continuation of the previous slide.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 9, no. 3",
+   "task": "The Louvain partition of the gang network has thirteen communities, six of them a single person. Rerun it (nwwebuse gang, nwclear, then nwcommunity gang, algorithm(louvain) seed(12345) generate(_community)) and report how many communities have at least three members and how many of the 54 members belong to them. Write the one sentence you would put in a paper in place of \"Louvain finds thirteen communities.\"",
+   "hint": "bysort _community: generate size = _N gives each member the size of the member's community; count if size >= 3 counts the members. To count communities rather than members, tag one row per community with egen tag = tag(_community).",
+   "notes": "Ex. 3 and 4 together, 20 minutes at the computer: Ex. 3 about 8 minutes, Ex. 4 about 12 (checked against the exercise block of Chapter 9, six exercises in all: Ex. 1 and 2 basic, 3 and 4 applied, 5 and 6 open). Ex. 3 loads the gang data with nwclear and so removes the lawyers: a student who does Ex. 3 first rebuilds the law firm for Ex. 4 (nwwebuse lazega, nwclear; nwsym lazega_adv, mode(min) generate(advm); nwkcore advm, generate(kc)); a quick pair can do Ex. 4 first. Answer keys on the next slide. Pitfalls: in Ex. 3 the tag variable counts communities and the size variable counts members; Ex. 4 needs kc, which is not in memory after the fresh start of Run along 4.\n\n20 minutes hands-on for exercises 3 and 4.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 9, no. 4",
+   "task": "Is the core of the firm one community? Run Louvain on the reciprocated advice network (nwcommunity advm, algorithm(louvain) generate(mut_com), as in the chapter; in a fresh session rebuild advm first with nwsym lazega_adv, mode(min) generate(advm)) and cross-tabulate the seven communities with the coreness kc from nwkcore. Report in which communities the eleven lawyers of the 5-core end up. What does the result say about the difference between a densest core and a partition into groups?",
+   "hint": "tab mut_com kc: read the column for coreness 5. Then tab mut_com office shows what else the communities that hold the core have in common.",
+   "notes": "Goes with the previous slide; see the notes there.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Exercise 3: the gang network",
+   "rows": [
+    [
+     "Ex. 3: gang network",
+     "Value"
+    ],
+    [
+     "Louvain: communities, Q",
+     "13, .449"
+    ],
+    [
+     "communities with 3 or more members",
+     "7"
+    ],
+    [
+     "members in them",
+     "48 of 54"
+    ],
+    [
+     "single men (no tie)",
+     "6"
+    ]
+   ],
+   "colW": [
+    8.0,
+    3.9
+   ],
+   "body": [
+    "For a paper: seven communities of five to ten members among the 48 men with at least one tie. The six men without a tie are not a community."
+   ],
+   "size": 18,
+   "notes": "Answers to Exercises 3 and 4. Ex. 3: of the thirteen communities on the gang network, seven have at least three members (sizes 8, 5, 7, 10, 7, 6 and 5, from the chapter's listing) and 48 of the 54 men belong to them; the other six communities are single men, the six who have no tie at all (the chapter's text). A sentence for a paper: Louvain finds seven communities of five to ten members among the 48 men with at least one tie; the six men without a tie are not a community. Ex. 4: Louvain on the reciprocated advice network finds seven communities at Q = .384, two of them the singletons n48 and n59 (the chapter's listing and text). The eleven lawyers of the 5-core do not end up in one community: six are in community 1 and five in community 7 (the chapter does not print this cross-tabulation). A densest core and a partition into groups answer different questions: the core is defined by a minimum number of ties inside it, the communities by more ties inside the groups than the degrees would give. About 6 minutes.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Exercise 4: the core and the communities",
+   "rows": [
+    [
+     "Ex. 4: reciprocated advice (advm)",
+     "Value"
+    ],
+    [
+     "Louvain: communities, Q",
+     "7, .384"
+    ],
+    [
+     "singletons (n48 and n59)",
+     "2"
+    ],
+    [
+     "5-core lawyers in community 1",
+     "6"
+    ],
+    [
+     "5-core lawyers in community 7",
+     "5"
+    ]
+   ],
+   "colW": [
+    8.0,
+    3.9
+   ],
+   "body": [
+    "The eleven lawyers of the 5-core fall into two communities. A densest core and a partition answer different questions."
+   ],
+   "size": 18,
+   "notes": "Continuation of the previous slide.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 9, no. 5",
+   "task": "Choose one cohesion result of this chapter: the 5-core of eleven partners, the 2-component of 61 lawyers, or the four Louvain communities of the advice network. In a paragraph, name the idea of cohesion it stands in for (local density, robustness or separation), describe a result in the law-firm data that would count against reading it as a group whose members hold one another to account, and name a process other than lateral control that could produce the same structure.",
+   "hint": "Ask what holding one another to account would need beyond dense advice ties, for example ties in other relations among the same members. Then ask what else in a law firm puts lawyers in frequent contact.",
+   "notes": "Ex. 5, an open exercise (15 minutes: ten minutes writing alone, then compare in pairs). There is no single right answer; what counts is that the paragraph names the meaning of cohesion the result stands for, names a result that would count against the claim, and names a rival process. Suggestions are on the next slide. Wrapping up: ask two or three students to read their paragraph; push for specificity ('ties in other relations' is better than 'more data').\n\n15 minutes hands-on.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "What each cohesion result can stand for",
+   "rows": [
+    [
+     "Result",
+     "Stands for",
+     "Would count against a group that holds its members to account"
+    ],
+    [
+     "5-core of eleven partners",
+     "local density",
+     "The eleven are not tied in other relations, or advice is sought and not returned."
+    ],
+    [
+     "2-component of 61 lawyers",
+     "robustness",
+     "Independent advice paths without any shared norms or contact outside the advice relation."
+    ],
+    [
+     "four Louvain communities",
+     "separation",
+     "The communities follow office and practice, which put lawyers in frequent contact anyway."
+    ]
+   ],
+   "colW": [
+    2.9,
+    1.5,
+    7.5
+   ],
+   "body": [
+    "Shared office and practice, seniority and joint cases can produce the same structure. Advice ties cannot show that pressure travels through the core."
+   ],
+   "size": 14,
+   "notes": "Ex. 5 has no single answer; this slide is what the chapter and the data give, to be shown after the students have argued. Each of the three results stands for a different meaning: the 5-core of eleven partners is local density (a minimum-degree condition); the 2-component of 61 lawyers is robustness (two independent paths); the four Louvain communities are separation. A result that would count against reading any of them as a group that holds its members to account: the same eleven partners are not tied to one another in other relations (friendship, co-work), or they are not in the same office or practice, or the ties are advice sought and not returned. Processes other than lateral control that could produce the same structure: shared office and practice (the communities follow them), seniority and workload, joint cases or clients, geography. Supporting number from the chapter's Exercise 4: the eleven lawyers of the 5-core do not end up in one community of the Louvain partition of the reciprocated network; six are in community 1 and five in community 7, of seven communities. A densest core and a partition into groups answer different questions. Caution to say aloud: structure is not sentiment; the Lazega data cannot show whether pressure travels through the core. Source: Chapter 9, sections 'Cohesion' and 'Subgroups or a partition?'; Ex. 4 run. About 8 minutes.\n\nA core is not one community: the eleven lawyers of the 5-core fall into two of the seven Louvain communities of the reciprocated network (six and five lawyers).",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "To read after the session",
+   "body": [
+    "Before next week, read Chapter 10 (positions and roles).",
+    "Left over from Chapter 9 are exercises 2 and 6.",
+    "Rebuild advm with nwsym lazega_adv, mode(min) generate(advm).",
+    "Do-files and teaching material: nwcommands.org/book. You are free to use, adapt and share these slides."
+   ],
+   "size": 22,
+   "notes": "Next week is Week 8, positions and roles (Chapter 10): where Week 7 asked which lawyers hold together, Week 8 asks which lawyers play the same role without being tied to one another. Reading: Chapter 10. Left over from Chapter 9: Ex. 2 (the Florentine marriage network has two components, so the partition into them has a modularity of exactly 0; show it from the formula and check with nwcomponents and nwmodularity) and Ex. 6 (open: a company's departments, two designs, one with a cohesive-subgroup criterion applied to each department and one with community detection on the whole company). A suggested homework is Ex. 2 and Ex. 6: both are short. The do-files of the book contain every printed command of Chapter 9.",
+   "pkg": "nwcommands"
+  }
+ ]
+}

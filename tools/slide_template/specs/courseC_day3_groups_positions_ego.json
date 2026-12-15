@@ -1,0 +1,2430 @@
+{
+ "title": "Groups, positions and ego networks: Course C, day 3",
+ "slides": [
+  {
+   "type": "title",
+   "title": "Groups, positions and ego networks",
+   "sub": "Course C, day 3: Chapters 9, 10 and 11 of Network Analysis with Stata",
+   "notes": "Day 3 takes the same ties of one law firm through three kinds of question: who forms a cohesive group or community (Chapter 9), who occupies the same position (Chapter 10), and what one person's circle of contacts looks like (Chapter 11). Participants know Stata; the network ideas are introduced as needed. Every command on these slides is printed in the book and runs as shown with nwcommands 3.53.1; the do-files of the book (nwcommands.org/book/dofiles) contain them chapter by chapter. The day has three blocks of about 90 minutes, each ending with one exercise from the book and some further practice, and a short last block that brings the answers together and leaves time for participants' own data.\n\nAlso on this topic:\nCourse C · Day 3 Chapters 9, 10 and 11 of Network Analysis with Stata (Stata Press), about six hours Instructors are free to use, adapt and share these slides.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Today",
+   "colW": [
+    1.6,
+    8.3,
+    2.0
+   ],
+   "rows": [
+    [
+     "Start",
+     "Block",
+     "Minutes"
+    ],
+    [
+     "0:00",
+     "The same ties, four questions",
+     "15"
+    ],
+    [
+     "0:15",
+     "1  Cohesion, subgroups, communities (Chapter 9)",
+     "90"
+    ],
+    [
+     "1:45",
+     "Break",
+     "15"
+    ],
+    [
+     "2:00",
+     "2  Positions and structural equivalence (Chapter 10)",
+     "90"
+    ],
+    [
+     "3:30",
+     "Lunch",
+     "60"
+    ],
+    [
+     "4:30",
+     "3  Ego networks (Chapter 11)",
+     "90"
+    ],
+    [
+     "6:00",
+     "Break",
+     "15"
+    ],
+    [
+     "6:15",
+     "4  Bringing the answers together, own data",
+     "45"
+    ]
+   ],
+   "size": 18,
+   "notes": "Six hours of teaching, plus lunch (the clock shows time since the start, lunch included). Each of the three chapters gets about 60 minutes of demonstration and 30 minutes of hands-on work: the exercise from the book and the further-practice slide. If a block runs late, shorten the further practice, not the exercise. The last block compares the three kinds of answer on the same lawyers and gives participants time to try one of them on their own data.\n\nAlso on this topic:\n15 min\n1  Cohesion, subgroups, communities (Ch. 9)\n90 min\n15 min\n2  Positions and structural equivalence (Ch. 10)\n90 min\nBreak (lunch)\n60 min\n3  Ego networks (Ch. 11)\n90 min\n15 min\n45 min",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "activity",
+   "title": "In class: draw the groups",
+   "question": "Circle the groups you see. Does the algorithm agree?",
+   "body": [
+    "In pairs, 5 to 10 minutes, without Stata.",
+    "Write down your guess before you try the exercise."
+   ],
+   "qr": "tools/slide_template/img/courseC_day3_groups_positions_ego/s3_1.png",
+   "url": "nwcommands.org/play/draw-the-groups/",
+   "notes": "In class activity, about 8 minutes: 5 minutes in pairs on the exercise page, 3 minutes for the discussion. Students open nwcommands.org/play/draw-the-groups/ on a laptop or a phone (the QR code on the slide leads there). No Stata is needed for this step.\n\nHow to run it: ask for the guesses before anyone starts (show of hands or a poll), let the pairs play, then ask who was surprised and why. Do not explain the idea first; the exercise names it after the reveal.\n\nQuestion of the exercise: Circle the groups you see. Does the algorithm agree?\nWhat students find out (from the exercise page): Components, k-cores and communities are different kinds of “group”.\n\nIf time is short, run it as a demonstration on the projector and take the guesses from the room. The last step of the page shows the same network in Stata, with the do-file draw-the-groups.do; use it as homework, or as a follow-up when Stata is open.\n\nAlso on this topic:\nTry it first · in pairs · 5 to 10 minutes · no Stata needed\nThe question. Circle the groups you see. Does the algorithm agree?\nDiscuss with your neighbour. Where did your guess differ from what you saw? What would you tell a classmate who has not played it? You will find out: Components, k-cores and communities are different kinds of “group”.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Before we start",
+   "code": [
+    ". nwwebuse lazega, nwclear",
+    ". nwsummarize lazega_*"
+   ],
+   "body": [
+    "Three directed networks among the same 71 lawyers.",
+    "Attributes such as office, practice and status are ordinary variables.",
+    "The model packages are not needed today."
+   ],
+   "notes": "Ask participants to run the two lines before the session starts. nwwebuse reads the example data from nwcommands.org (or the local copy); nwclear removes networks left over from earlier work, which clear alone does not. The output prints one block per network: 71 nodes each, directed, binary; advice density .179, co-work .222, friendship .116 (Chapter 4 listing). Day 3 uses the lazega data throughout, the glasgow data (50 girls, three waves) for exposure, gang for one community example, florentine for one dendrogram. Everyone needs nwcommands 3.53.1; the model packages are not needed today.\n\nAlso on this topic:\nThree directed networks among the same 71 lawyers: advice, co-work, friendship.\nAttributes are ordinary variables: office, practice and status (and numeric versions officenum, practicenum, partner), seniority, tenure, age, gender, school.\nSoftware: nwcommands 3.53.1. The model packages are not needed today.\nData: lazega (71 lawyers), glasgow (50 girls, three waves), gang, florentine.\nDo-files: nwcommands.org/book/dofiles: every printed command of Chapters 9, 10 and 11.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Four questions about the same ties",
+   "colW": [
+    2.4,
+    6.0,
+    3.5
+   ],
+   "rows": [
+    [
+     "Answer",
+     "Question",
+     "Commands"
+    ],
+    [
+     "Cohesive group",
+     "Which lawyers are hard to separate?",
+     "nwkcore, nwkcomponents, nwcohesion"
+    ],
+    [
+     "Community",
+     "How does the whole network divide, and does it follow the offices?",
+     "nwcommunity, nwmodularity"
+    ],
+    [
+     "Position",
+     "Which lawyers have similar ties to the others?",
+     "nwconcor, nwhierarchy"
+    ],
+    [
+     "Ego network",
+     "What does one lawyer's circle look like, and who is in it?",
+     "nwego, nwegoplot, nwaltergen"
+    ]
+   ],
+   "size": 16,
+   "notes": "Set up the day with one sentence per card. A cohesive group is a set of lawyers that is hard to pull apart; a community is a division of the whole network; a position is a set of lawyers with similar ties to others, whether or not they know each other; an ego network is one person's circle. They use the same ties and give different answers, which is why the day compares them. The commands named here are the ones demonstrated today.\n\nAlso on this topic:\nCohesive group: Which lawyers are hard to separate? Local density and robustness. nwkcore, nwkcomponents, nwcohesion\nCommunity: How does the whole network divide, and does the division follow the offices? nwcommunity, nwmodularity\nPosition: Which lawyers have similar ties to the others, tied to each other or not? nwconcor, nwhierarchy\nEgo network: What does one lawyer's circle look like, and who is in it? nwego, nwegoplot, nwaltergen",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "Algorithm results and social groups",
+   "body": [
+    "Each result is true of the ties it was computed from, with the settings used.",
+    "A detected community is not by itself a group that feels solidarity, and a position is not a role.",
+    "Report the relation, the algorithm and settings, and compare with a baseline."
+   ],
+   "notes": "The core idea of the day, stated once at the start and again at the end. Each method is a structural definition applied to ties; whether the result is a group in the social sense (solidarity, shared norms, joint action), a role, or an influence is a further question that the data and the setting must answer. Come back to this slide after the gang example (six of thirteen communities are single persons), after the Ward positions, and after the exposure regression.\n\nAlso on this topic:\nWhat the result supports: A cohesive group, a community, a position and an ego network answer different questions about the same ties. Each result is true of the ties it was computed from, with the settings it was computed with.\nWhat it does not support: That a detected community is a group whose members feel solidarity or act together, that a position is a role, or that exposure to friends who smoke made a girl smoke. Those claims need more than the structure.\nReport the choices: Which relation, which version of it, which algorithm and settings.\nCompare with a baseline: What the offices, practices and ranks would give by themselves.\nName the next question: What else would count as evidence for a group, a role, an effect?",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Cohesion, subgroups and communities",
+   "sub": "Chapter 9, 90 minutes",
+   "num": "1",
+   "notes": "Chapter 9 asks whether the lawyers form closed groups and whether those groups are the offices and practices the firm itself draws. Plan: about 60 minutes of demonstration (cohesion in three meanings, then communities), 30 minutes for Exercise 3 and further practice. Data: the law firm; the gang and macaque data appear as cases of communities.\n\nAlso on this topic:\n90 min · Chapter 9",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Who belongs together in the firm",
+   "colW": [
+    3.0,
+    8.9
+   ],
+   "rows": [
+    [
+     "Source",
+     "Kind of grouping"
+    ],
+    [
+     "The organization chart",
+     "Three offices, two practice areas, partners and associates"
+    ],
+    [
+     "The lawyers",
+     "Whom they turn to for advice; closed groups keep one another honest"
+    ],
+    [
+     "A computer",
+     "Cliques, cores and communities found from the ties alone"
+    ]
+   ],
+   "size": 18,
+   "body": [
+    "Advice closes into triangles about 1.8 times as often as density alone would give. Where are the closed groups and who belongs to them?"
+   ],
+   "notes": "The research question of Chapter 9. In Lazega's account partners keep one another from free-riding without a chain of command: a partner who lets a colleague down hears about it from others they both know, so control runs through closed groups. Chapter 6 found that advice closes into triangles about 1.8 times as often as its density gives; that says nothing about where the closed groups are. Ask the room who belongs to the same group in a firm: the organization chart, the people themselves, and a computer give three different answers, and the chapter sets them against each other.\n\nAlso on this topic:\nThe organization chart: Three offices (Boston, Hartford, Providence), two practice areas, partners and associates.\nThe lawyers: Whom they actually turn to for advice. Closed groups of colleagues keep one another honest (lateral control).\nA computer: Given only the ties, it finds cliques, cores and communities. Do these look like the first answer?\nAdvice closes into triangles about 1.8 times as often as density alone would give (Chapter 6). Where are the closed groups, how large are they, who belongs to them?",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Three meanings of hard to separate",
+   "colW": [
+    2.3,
+    5.6,
+    4.0
+   ],
+   "rows": [
+    [
+     "Concept",
+     "Underlying question",
+     "Measures"
+    ],
+    [
+     "Local density",
+     "Are the members tied to one another?",
+     "cliques, k-plexes, n-cliques, k-cores"
+    ],
+    [
+     "Robustness",
+     "How many members or ties must go before the group falls apart?",
+     "k-components, cohesion hierarchy"
+    ],
+    [
+     "Separation",
+     "Are there more ties within the groups than between them?",
+     "modularity, Louvain communities"
+    ]
+   ],
+   "size": 16,
+   "body": [
+    "A dense group can hang on one person. Robustness tests one group at a time, separation divides the whole network."
+   ],
+   "notes": "Walk down the table. Local density asks whether members are tied to one another; robustness asks how many members or ties must go before the group falls apart; separation asks whether there are more ties inside than between groups. Each answers a question the previous one leaves open: a dense group can hang on one person; robustness tests one candidate group at a time and says nothing about the rest of the network. Use the department with one head as the image: sparse inside, held by one node, and still a separate block if its members know nobody outside. The measures all formalize the closure side of Chapter 1, not brokerage.\n\nAlso on this topic:\nEach answers a question the one before leaves open: A dense group can hang on a single person. Robustness tests one candidate group at a time. Separation divides the whole network at once.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "The reciprocated advice network",
+   "code": [
+    ". nwwebuse lazega, nwclear",
+    ". nwsym lazega_adv, mode(min) generate(advm)",
+    ". nwsummarize advm",
+    "   Nodes: 71",
+    "   Edges: 192",
+    "   Density:  .0773",
+    "   Mean degree:  5.41"
+   ],
+   "body": [
+    "Of the 892 advice ties, 192 pairs are mutual.",
+    "Two lawyers are tied when each names the other.",
+    "Advice sought but not returned is lost."
+   ],
+   "notes": "Most definitions are written for undirected networks, whereas advice is directed. nwsym with mode(min) keeps a tie only when both lawyers name each other: 384 of the 892 advice ties are reciprocated, forming the 192 mutual dyads of the census in Chapter 6, density .077. This is a restrictive definition of a connection and throws away information (a junior who asks a partner and gets no answer back). State the version of a directed relation: mode(max) gives a much larger network and different cohesion results. Source: Chapter 9, listing in the section on the reciprocated advice network.\n\nAlso on this topic:\n892: advice ties named by the 71 lawyers\n192: mutual dyads\n.077: density of advm\nTwo lawyers are tied when each names the other. A restrictive definition: it loses advice sought but not returned, which is a signal of status in its own right.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Components",
+   "code": [
+    ". nwcomponents advm, generate(comp)",
+    "  Components: 3",
+    "       comp |      Freq.     Percent",
+    "          1 |         69       97.18",
+    "          2 |          1        1.41",
+    "          3 |          1        1.41",
+    ". list _nwnode office status if comp > 1, clean noobs",
+    "    _nwnode     office      status",
+    "        n48     Boston   associate",
+    "        n59   Hartford   associate"
+   ],
+   "body": [
+    "69 lawyers are in one component.",
+    "n48 and n59 have no reciprocated advice tie.",
+    "A component says little about being a group."
+   ],
+   "notes": "nwcomponents labels the components of Chapter 7. The reciprocated advice network has three: 69 lawyers in one and two lawyers (n48 in Boston, n59 in Hartford, both associates) who have no reciprocated advice tie and are a component each. A firm in which everyone is linked through one long chain is a single component, and so is a firm held together by one person. Everything that follows asks for more. Demonstrate the list command. Source: Chapter 9 listing.\n\nAlso on this topic:\nTwo isolates: n48 and n59 are associates with no reciprocated advice tie.\n69 lawyers in one component: Reachable from each other, which says little about being a group.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Cliques",
+   "code": [
+    ". nwclique advm, generate(cl)",
+    "  Maximal cliques (size >= 3): 60",
+    "    Variable |        Obs        Mean",
+    "          cl |         44    3.545455"
+   ],
+   "body": [
+    "There are 60 maximal cliques of size 3 or more.",
+    "44 of the 71 lawyers belong to one, and none has more than 4 members.",
+    "One missing pair disqualifies a tight group."
+   ],
+   "notes": "A clique is a set of nodes every one of which is tied to every other (Luce 1949); maximal means no node can be added. On advm there are 60 maximal cliques of size three or more touching only 44 of 71 lawyers, the largest with four members. A working group of six in which one pair has never spoken is not a clique. The book's advice: do not use cliques to describe a network like this one. Source: Chapter 9 listing (nwclique advm, generate(cl)).\n\nAlso on this topic:\n44: of the 71 lawyers belong to any\n4: members in the largest clique\nExact and demanding: One pair that has never spoken disqualifies a tight group of six. At this density cliques find only small overlapping fragments.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Looser definitions than the clique",
+   "colW": [
+    2.0,
+    5.9,
+    4.0
+   ],
+   "rows": [
+    [
+     "Measure",
+     "Rule for every member",
+     "Forgives"
+    ],
+    [
+     "clique",
+     "tied to all other members",
+     "nothing"
+    ],
+    [
+     "k-plex",
+     "tied to all but at most k-1 other members",
+     "a few missing ties"
+    ],
+    [
+     "n-clique",
+     "at most n steps from every other member",
+     "missing ties, if a short path exists"
+    ],
+    [
+     "k-core",
+     "tied to at least k other members",
+     "anything, if each has enough ties inside"
+    ]
+   ],
+   "size": 18,
+   "body": [
+    "Cliques, k-plexes and n-cliques overlap. k-cores are nested shells that cover the whole network."
+   ],
+   "notes": "The literature loosens the clique in different directions. The k-plex lets each member miss up to k-1 ties inside the group (a 1-plex is a clique). The n-clique asks only for short paths, and those paths may pass through outsiders. The k-core asks that each member have at least k ties inside, whoever they are. Cliques, k-plexes and n-cliques overlap, whereas k-cores are nested shells that describe the whole network at once. Say which question each relaxation suits: small tight groups (k-plex), reach within a group (n-clique), an overall ordering of the network (k-core).\n\nAlso on this topic:\nCliques, k-plexes and n-cliques overlap; k-cores are nested shells that cover the whole network.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "k-plexes and n-cliques",
+   "code": [
+    ". nwkplex advm, k(2)",
+    "  Maximal 2-plexes (size >= 3): 810",
+    "   _kplexnum |         69    4.289855  3  6",
+    "",
+    ". nwnclique advm, n(2) generate(ncl)",
+    "  Maximal 2-cliques (size >= 3): 404",
+    "         ncl |         69          15  5  19"
+   ],
+   "body": [
+    "There are 810 2-plexes and 404 2-cliques.",
+    "A lawyer belongs to many of them at once.",
+    "An n-clique's short paths may pass through outsiders."
+   ],
+   "notes": "Allowing each member to miss one tie finds 810 maximal 2-plexes of size three or more, covering 69 lawyers, reaching size six: from 60 cliques of at most four to hundreds of overlapping groups, from the same ties. A list of 810 groups does not describe the firm either. Two members of a 2-clique are within two steps, with a largest group of 19 members, but the defining paths may pass through outsiders; requiring paths to stay inside gives the n-clan (nwnclan). Check this before reading n-clique membership as internal cohesion. Source: Chapter 9 listings.\n\nAlso on this topic:\nOverlap is the problem: A lawyer belongs to many 2-plexes at once. 810 groups is not a description of the firm.\nn-clique paths can leave the group: Two members may be close only through an outsider. Paths inside the group give an n-clan.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "k-cores and coreness",
+   "code": [
+    ". nwkcore advm, generate(kc)",
+    "  Max coreness (degeneracy): 5",
+    ". tab kc partner"
+   ],
+   "body": [
+    "Coreness is the largest k for which a lawyer survives removal.",
+    "The maximum is 5."
+   ],
+   "notes": "A k-core is found by repeatedly removing nodes with fewer than k ties; a lawyer's coreness is the largest k for which the lawyer survives. Maximum coreness (the degeneracy) is 5. Cross-tabulate with partner: all eleven lawyers with coreness 5 are partners, and the ten lawyers with coreness 0 or 1 are all associates. Demonstrate the two commands live. Source: Chapter 9 listing (nwkcore advm, generate(kc); tab kc partner).\n\nAlso on this topic:\nNested shells: Unlike cliques and n-cliques, k-cores do not overlap: each shell sits inside the one before, so one variable describes the whole network.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Coreness by status",
+   "colW": [
+    3.0,
+    3.0,
+    3.0,
+    2.9
+   ],
+   "rows": [
+    [
+     "kc",
+     "associate",
+     "partner",
+     "Total"
+    ],
+    [
+     "0",
+     "2",
+     "0",
+     "2"
+    ],
+    [
+     "1",
+     "8",
+     "0",
+     "8"
+    ],
+    [
+     "2",
+     "12",
+     "3",
+     "15"
+    ],
+    [
+     "3",
+     "3",
+     "4",
+     "7"
+    ],
+    [
+     "4",
+     "10",
+     "18",
+     "28"
+    ],
+    [
+     "5",
+     "0",
+     "11",
+     "11"
+    ],
+    [
+     "Total",
+     "35",
+     "36",
+     "71"
+    ]
+   ],
+   "size": 16,
+   "body": [
+    "Unlike cliques, the k-core shells do not overlap. All eleven lawyers with coreness 5 are partners."
+   ],
+   "notes": "The table printed by tab kc partner.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "pic",
+   "title": "The 5-core in the network",
+   "pic": "tools/slide_template/img/courseC_day3_groups_positions_ego/s16_1.png",
+   "ratio": 1.375,
+   "body": [
+    "All eleven members of the 5-core are partners.",
+    "Lawyers with coreness 0 or 1 are all associates.",
+    "Partners are diamonds, associates circles."
+   ],
+   "code": null,
+   "alt": "Reciprocated advice network colored by coreness",
+   "notes": "Figure 9.1 of the book: the layout was computed from the ties alone, yet the shells come out as rings. The eleven partners of the 5-core (magenta diamonds) sit in the middle, the 4-core around them, the associates of coreness 1 and 2 at the edge, hanging on one or two ties. This is the closed group that lateral control needs, and it is made of partners. Whether pressure actually travels through it, the structure cannot show. Source: Chapter 9, figure of the reciprocated advice network colored by coreness.\n\nAlso on this topic:\nColored by coreness; partners are diamonds, associates circles (book, Chapter 9).\nEleven lawyers have at least five reciprocated advisers inside the 5-core, and all eleven are partners. The ten lawyers with coreness 0 or 1 are all associates. The layout knows nothing about coreness; the shells appear as rings by themselves.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "What a k-core does not tell",
+   "body": [
+    "Every member of a k-core has at least k ties inside the group.",
+    "This does not make it hard to pull apart: one connector can hold a 2-core together.",
+    "k-components require k node-independent paths between every pair."
+   ],
+   "notes": "Two small graphs in which every node has at least two ties are both 2-cores, but the first falls apart when the connector in the middle leaves; a k-core can even consist of several pieces, such as two circles of friends who do not know each other. Density does not measure how hard a group is to separate. Only k-components and the cohesion hierarchy do. This is the most common slip in student reports of cohesion, so say it plainly (Chapter 9, 'What can go wrong').\n\nAlso on this topic:\nWhat the result supports: Every member has at least k ties inside the group. Nodes are removed one at a time until nobody has fewer than k ties.\nWhat it does not support: That the group is hard to pull apart. One connector can hold a 2-core together, and a k-core can consist of several pieces that do not know each other.\nRobustness: Count what must be removed to separate two people, or the independent paths between them (Menger).\nk-components: Maximal sets in which every pair is joined by at least k node-independent paths.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "k-components",
+   "code": [
+    ". nwkcomponents advm, generate(kcomp2)",
+    ". nwkcomponents advm, k(3) generate(kcomp3)",
+    ". nwkcomponents advm, k(4) generate(kcomp4)",
+    ". nwkcomponents advm, k(5) generate(kcomp5)"
+   ],
+   "body": [
+    "A k-component needs at least k members removed to split it.",
+    "The four commands compute k = 2 to 5."
+   ],
+   "notes": "A k-component is a maximal set of nodes in which every pair is joined by at least k paths that share no node but their ends, so at least k members must leave before the group can be split. nwkcomponents without k() uses k = 2. On advm: 61 lawyers form a 2-component, 46 a 3-component, 39 a 4-component and 11 a 5-component, the same eleven partners as the 5-core. The groups are nested and shrink as the standard rises (Moody and White 2003). Each call prints a single k-component here. Source: Chapter 9 listing.\n\nAlso on this topic:\nLawyers in the maximal k-component of the reciprocated advice network.\nNested, shrinking: No single lawyer's departure disconnects any pair among the 61. Five independent paths leave 11.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Size of the k-components",
+   "colW": [
+    5.9,
+    6.0
+   ],
+   "rows": [
+    [
+     "Component",
+     "Lawyers in the maximal component"
+    ],
+    [
+     "2-component",
+     "61"
+    ],
+    [
+     "3-component",
+     "46"
+    ],
+    [
+     "4-component",
+     "39"
+    ],
+    [
+     "5-component",
+     "11"
+    ]
+   ],
+   "size": 18,
+   "body": [
+    "The 5-component has the same eleven partners as the 5-core."
+   ],
+   "notes": "Lawyers in the maximal k-component of the reciprocated advice network.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "The cohesion hierarchy",
+   "code": [
+    ". nwcohesion advm, generate(coh)",
+    "  Cohesive blocks found: 6",
+    ". tab coh office",
+    ". count if coh != kc",
+    "  0"
+   ],
+   "body": [
+    "Each lawyer gets the level of the deepest block they belong to.",
+    "Here the level equals the coreness for every lawyer."
+   ],
+   "notes": "nwcohesion builds the full nested hierarchy of Moody and White and gives every lawyer a cohesion level, the deepest block the lawyer belongs to: six blocks, levels 0 to 5. By office, the innermost block has ten Boston lawyers, one Providence lawyer and none from Hartford, although Hartford has 13 partners: the most robust core sits in Boston. In this network every lawyer's cohesion level equals the lawyer's coreness (count if coh != kc finds none), so the ring figure also shows the hierarchy. Where a shell hangs on one connector, k-core and k-components differ. Source: Chapter 9 listing.\n\nAlso on this topic:\nThe core sits in Boston: Ten of the eleven innermost lawyers work in Boston, one in Providence, none in Hartford, which has 13 partners.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Cohesion level by office",
+   "colW": [
+    3.0,
+    3.0,
+    3.0,
+    2.9
+   ],
+   "rows": [
+    [
+     "coh",
+     "Boston",
+     "Hartford",
+     "Providence"
+    ],
+    [
+     "0",
+     "1",
+     "1",
+     "0"
+    ],
+    [
+     "1",
+     "5",
+     "1",
+     "2"
+    ],
+    [
+     "2",
+     "11",
+     "4",
+     "0"
+    ],
+    [
+     "3",
+     "4",
+     "2",
+     "1"
+    ],
+    [
+     "4",
+     "17",
+     "11",
+     "0"
+    ],
+    [
+     "5",
+     "10",
+     "0",
+     "1"
+    ],
+    [
+     "Total",
+     "48",
+     "19",
+     "4"
+    ]
+   ],
+   "size": 16,
+   "body": [
+    "Ten of the eleven innermost lawyers work in Boston, none in Hartford."
+   ],
+   "notes": "The table printed by tab coh office.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "Modularity and Louvain",
+   "body": [
+    "Modularity Q is the share of ties inside the groups minus the share expected with the same degrees.",
+    "Louvain searches for a partition with high Q and cannot guarantee the best one.",
+    "Q has no fixed scale. Report the algorithm, the settings and the partition sizes."
+   ],
+   "notes": "Community detection searches for a partition of all nodes that maximizes a global criterion, most often modularity: the observed share of ties inside the proposed groups minus the share expected with the same degrees (Newman). The Louvain algorithm is the most widely used search; it is a heuristic and the result depends on the algorithm and its settings, which belong in a report. Modularity has no fixed scale, so .243 is not high or low in itself. On a valued network the tie values enter; the networks here are binary. Formula in the book: Q = 1/(2m) times the sum of (A_ij - k_i k_j / 2m) over pairs in the same group.\n\nAlso on this topic:\nModularity Q: Share of ties inside the groups minus the share expected under random ties with the same degrees. Higher means more ties inside than chance would give.\nLouvain: Searches for a high-modularity partition. A heuristic: no guarantee of the best partition.\nNo fixed scale: Q = .243 is not high or low in itself. Compare partitions of the same network.\nReport with the result: Algorithm, its settings and the partition sizes. A bare count hides singletons.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Louvain communities of the advice network",
+   "code": [
+    ". nwcommunity lazega_adv, algorithm(louvain) seed(12345) symmetrize ///",
+    ">         generate(adv_com)",
+    "  Communities: 4",
+    "  Modularity Q: .243",
+    "    adv_com |      Freq.     Percent",
+    "          1 |         19       26.76",
+    "          2 |         20       28.17",
+    "          3 |          7        9.86",
+    "          4 |         25       35.21"
+   ],
+   "body": [
+    "Four communities of 19, 20, 7 and 25 lawyers.",
+    "Modularity Q is .243.",
+    "symmetrize ignores the direction of ties."
+   ],
+   "notes": "We use the full advice network and ignore the direction of ties (symmetrize), then ask whether the four groups are the groups the firm has drawn. Louvain as implemented here uses a fixed sweep and does not depend on seed(); the seed in this chapter's Louvain calls is harmless, but label propagation needs it. Four communities of 19, 20, 7 and 25 lawyers, Q = .243. Demonstrate with the continuation line. Source: Chapter 9 listing.\n\nAlso on this topic:\nDirection is ignored with symmetrize: a tie when at least one names the other.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Communities by office, practice and status",
+   "colW": [
+    1.6,
+    0.8,
+    1.1,
+    1.3,
+    1.1,
+    1.5,
+    1.2,
+    1.7,
+    1.6
+   ],
+   "rows": [
+    [
+     "adv_com",
+     "n",
+     "Boston",
+     "Hartford",
+     "Provid.",
+     "corporate",
+     "litig.",
+     "associate",
+     "partner"
+    ],
+    [
+     "1",
+     "19",
+     "1",
+     "18",
+     "0",
+     "7",
+     "12",
+     "6",
+     "13"
+    ],
+    [
+     "2",
+     "20",
+     "16",
+     "1",
+     "3",
+     "20",
+     "0",
+     "9",
+     "11"
+    ],
+    [
+     "3",
+     "7",
+     "6",
+     "0",
+     "1",
+     "2",
+     "5",
+     "6",
+     "1"
+    ],
+    [
+     "4",
+     "25",
+     "25",
+     "0",
+     "0",
+     "1",
+     "24",
+     "14",
+     "11"
+    ],
+    [
+     "Total",
+     "71",
+     "48",
+     "19",
+     "4",
+     "30",
+     "41",
+     "35",
+     "36"
+    ]
+   ],
+   "size": 15,
+   "body": [
+    "Hartford, a group of corporate lawyers and the Boston litigators each form a community. Rank does not."
+   ],
+   "notes": "The counts come from\n. tab adv_com office\n. tab adv_com practice\n. tab adv_com status\n\nAlso on this topic:\nHartford, the corporate lawyers and the Boston litigators each form a community. Rank does not.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "pic",
+   "title": "The communities in the picture",
+   "pic": "tools/slide_template/img/courseC_day3_groups_positions_ego/s23_1.png",
+   "ratio": 1.375,
+   "body": [
+    "Each community fills its own region, although the layout never saw them.",
+    "The seven lawyers of community 3 are scattered."
+   ],
+   "code": [
+    ". nwplot lazega_adv, color(adv_com) ///",
+    ">     symbol(officenum)"
+   ],
+   "alt": "Advice network colored by Louvain community and shaped by office",
+   "notes": "Figure 9.3: the layout was computed from the ties alone, yet each community occupies its own region: community 1, the Hartford lawyers (diamonds), at the lower left in the book; the corporate community 2 at the right, the Boston litigators of community 4 at the top; the seven lawyers of community 3 are scattered, most at the edge of community 4, the least convincing of the four. Where the colors of a partition are scattered over the picture, the algorithm has found groups the ties hardly support. Adding the option interactive opens the page of Chapter 5 where one can drag lawyers. A layout is a picture, not a test: the modularity is the evidence.\n\nAlso on this topic:\nColored by Louvain community, shaped by office (book, Chapter 9).\nEach community fills its own region, though the layout never saw the communities. The seven lawyers of community 3 are scattered: the least convincing group. Scattered colors mean groups the ties hardly support.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Known partitions",
+   "code": [
+    ". egen op = group(officenum practicenum)",
+    ". nwmodularity lazega_adv, group(officenum) symmetrize",
+    "  Modularity Q: .165",
+    ". nwmodularity lazega_adv, group(partner) symmetrize",
+    "  Modularity Q: .024"
+   ],
+   "body": [
+    "Office gives Q = .165 and status .024.",
+    "Louvain's partition was chosen for a high Q, so this is not a fair contest."
+   ],
+   "notes": "nwmodularity evaluates a given partition: office .165, practice .169, status .024, office and practice together (six groups, from egen op = group(officenum practicenum)) .200, against .243 for Louvain. Status hardly separates the ties from what degrees alone give; office and practice each do a modest part and their combination gets most of the way. This is not a fair contest: Louvain selected its partition for high modularity, and a higher value does not mean the known groups are wrong. Compare the groups through cross-tabulations as well. Source: Chapter 9 listing.\n\nAlso on this topic:\nStatus (2 groups)\nNot a fair contest: Louvain chose its partition for high Q. Compare the groups by cross-tabulation too: community 1 holds seven corporate and twelve litigation lawyers, so what holds it together is the office.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Modularity of known partitions",
+   "colW": [
+    7.9,
+    4.0
+   ],
+   "rows": [
+    [
+     "Partition (groups)",
+     "Modularity Q"
+    ],
+    [
+     "Status (2)",
+     ".024"
+    ],
+    [
+     "Office (3)",
+     ".165"
+    ],
+    [
+     "Practice (2)",
+     ".169"
+    ],
+    [
+     "Office and practice (6)",
+     ".200"
+    ],
+    [
+     "Louvain (4)",
+     ".243"
+    ]
+   ],
+   "size": 18,
+   "body": [
+    "Community 1 holds seven corporate and twelve litigation lawyers, so the office holds it together."
+   ],
+   "notes": "Modularity of each partition on the symmetrized advice network.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Communities of the gang",
+   "code": [
+    ". nwwebuse gang, nwclear",
+    ". nwcommunity gang, algorithm(louvain) seed(12345) ///",
+    ">     generate(_community)",
+    "  Communities: 13",
+    "  Modularity Q: .449"
+   ],
+   "body": [
+    "Thirteen communities, six of them a single person.",
+    "The largest has 10 of the 54 members."
+   ],
+   "notes": "On the gang co-offending network (54 members) Louvain finds thirteen communities at Q = .449, but six of the thirteen are singletons and the largest holds only ten members. A sparse network with a few dense clusters and many loosely attached members often returns a few substantial communities plus a tail of near-isolates, each in a group of its own by default. Modularity has resolution limits and Louvain can return internally poorly connected communities (Leiden was designed to repair this). The same effect appears in the reciprocated advice network: seven communities, two of them the two isolates (mut_com). Source: Chapter 9 listing, and Exercise 3.\n\nAlso on this topic:\n10: members in the largest community (54 members)\nWhat the result supports: More of the gang's ties lie inside the detected groups than the same degrees would give by chance.\nWhat it does not support: That the gang is organized into thirteen cells. Modularity is also not a test: that needs the null models of Chapter 18.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "Reading the gang communities",
+   "body": [
+    "More of the gang's ties lie inside the detected groups than the same degrees would give by chance.",
+    "This does not show that the gang is organized into thirteen cells.",
+    "Modularity is not a test; that needs a null model."
+   ],
+   "notes": "Interpretation of the result on the previous slide.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "A second algorithm: label propagation",
+   "code": [
+    ". nwcommunity lazega_adv, algorithm(labelprop) symmetrize ///",
+    ">     seed(1) generate(lp1)",
+    "  Communities: 1",
+    "  Modularity Q: 0"
+   ],
+   "body": [
+    "Label propagation finds one community with Q = 0.",
+    "Louvain found four with Q = .243."
+   ],
+   "notes": "Label propagation, the second algorithm of nwcommunity, is much cheaper: every node repeatedly adopts the community most of its neighbors belong to, with random sweep orders, so it depends on seed(). On the symmetrized advice network, whose density is about .28, almost every lawyer has neighbors in several groups, and label propagation spreads one label everywhere: one community with modularity zero under each of four seeds (printed in Chapter 9), where Louvain returns four communities with Q = .243 under each seed tried. A one-community outcome is a reason to doubt the method on this network, not a finding about the firm. Run at least two algorithms and a few seeds; report only the groups that survive.\n\nAlso on this topic:\nA reason to doubt the method: One community at Q = 0 on a dense network is not a finding about the firm.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Two algorithms on the advice network",
+   "colW": [
+    6.0,
+    2.9,
+    3.0
+   ],
+   "rows": [
+    [
+     "Algorithm",
+     "Communities",
+     "Modularity Q"
+    ],
+    [
+     "Louvain",
+     "4",
+     ".243"
+    ],
+    [
+     "Label propagation, seed 1",
+     "1",
+     "0"
+    ],
+    [
+     "Label propagation, seed 2",
+     "1",
+     "0"
+    ],
+    [
+     "Label propagation, seed 3",
+     "1",
+     "0"
+    ],
+    [
+     "Label propagation, seed 4",
+     "1",
+     "0"
+    ]
+   ],
+   "size": 18,
+   "body": [
+    "Run at least two algorithms and several seeds. Report only the groups that survive."
+   ],
+   "notes": "Results of the two algorithms.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Testing a criterion or searching for a partition",
+   "colW": [
+    2.3,
+    4.8,
+    4.8
+   ],
+   "rows": [
+    [
+     "",
+     "Test a criterion on a candidate group",
+     "Search for a partition"
+    ],
+    [
+     "Commands",
+     "nwclique, nwkcore, nwkcomponents, nwcohesion",
+     "nwcommunity, nwmodularity"
+    ],
+    [
+     "Gives",
+     "groups that meet a stated, checkable property",
+     "every node in exactly one group"
+    ],
+    [
+     "For the firm",
+     "one robust core of eleven partners, mostly Boston",
+     "four communities along office and practice"
+    ],
+    [
+     "Use it to ask",
+     "Does a closed group exist that could support trust or sanctions?",
+     "How does the network divide, and does it follow known groups?"
+    ]
+   ],
+   "size": 16,
+   "notes": "The two kinds of answer are not the same kind of claim. Cliques and their relaxations, k-cores, k-components and the hierarchy each test a stated structural property, so a group they find is cohesive in a precise sense and a node that meets no criterion belongs to no group. Community detection assigns every node to some group whether or not the groups are cohesive by the stricter definitions. For the lawyers they are complementary: the k-core and the hierarchy find one robust core of eleven partners, mostly in Boston, and say little about the rest; the communities divide the whole firm along office and practice and say nothing about who is at the core. Three tasks are easily run together: evaluating a given partition, searching for one, and testing whether the network has more community structure than a reference model; the third belongs to Chapter 18.\n\nAlso on this topic:\nWhether a community is a group in the algorithm's sense or in anyone else's is a further question.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "activity",
+   "title": "In class: who could replace whom?",
+   "question": "Find two people with the same position, even if they have never met.",
+   "body": [
+    "In pairs, 5 to 10 minutes, without Stata.",
+    "Write down your guess before you try the exercise."
+   ],
+   "qr": "tools/slide_template/img/courseC_day3_groups_positions_ego/s28_1.png",
+   "url": "nwcommands.org/play/who-could-replace/",
+   "notes": "In class activity, about 8 minutes: 5 minutes in pairs on the exercise page, 3 minutes for the discussion. Students open nwcommands.org/play/who-could-replace/ on a laptop or a phone (the QR code on the slide leads there). No Stata is needed for this step.\n\nHow to run it: ask for the guesses before anyone starts (show of hands or a poll), let the pairs play, then ask who was surprised and why. Do not explain the idea first; the exercise names it after the reveal.\n\nQuestion of the exercise: Find two people with the same position, even if they have never met.\nWhat students find out (from the exercise page): Structural equivalence: same ties, not a tie to each other.\n\nIf time is short, run it as a demonstration on the projector and take the guesses from the room. The last step of the page shows the same network in Stata, with the do-file who-could-replace.do; use it as homework, or as a follow-up when Stata is open.\n\nAlso on this topic:\nTry it first · in pairs · 5 to 10 minutes · no Stata needed\nThe question. Find two people with the same position, even if they have never met.\nDiscuss with your neighbour. Where did your guess differ from what you saw? What would you tell a classmate who has not played it? You will find out: Structural equivalence: same ties, not a tie to each other.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 9, no. 3",
+   "task": "The Louvain partition of the gang network has thirteen communities, six of them a single person. Rerun it (nwwebuse gang, nwclear, then nwcommunity gang, algorithm(louvain) seed(12345) generate(_community)) and report how many communities have at least three members and how many of the 54 members belong to them. Write the one sentence you would put in a paper in place of \"Louvain finds thirteen communities.\"",
+   "hint": "bysort _community: generate size = _N gives each member the size of the member's community; count if size >= 3 counts the members. To count communities rather than members, tag one row per community with egen tag = tag(_community).",
+   "notes": "Give about 20 minutes for Exercise 3 and 10 for the practice task; the practice is for participants who finish early. Reference result for Ex. 3 (read off the listing of Chapter 9): the community sizes are 8, 5, 7, 10, 7, 1, 1, 6, 1, 1, 1, 1 and 5. Seven communities have at least three members (five to ten members each) and 48 of the 54 members belong to them; the other six communities are single persons, the six men with no tie at all. A sentence for the paper: the 48 connected men fall into seven communities of five to ten members (Louvain, modularity .449); the six men without ties are not a group. The answer matters because the count of communities alone overstates the number of groups. Pitfalls: egen tag counts one row per community only if _community has no missing values; count if size >= 3 counts members, not communities. Reference result for the practice task: the reciprocated co-work network cowm has 288 edges, density .116, degeneracy 6, and 35 lawyers in the 6-core, 17 associates and 18 partners, so the innermost core of co-work is not a partner core as it is for advice; by office the 6-core has 21 Boston and 14 Hartford lawyers (advice: no Hartford lawyer in the 5-core); the 3-component has 67 lawyers. With mode(max) the advice network (advx) has degeneracy 14 with 43 lawyers in the top core: the version of a directed relation changes the cohesion results, as the chapter says.\n\nAlso on this topic:\nHint  bysort _community: generate size = _N gives each member the size of the member's community; count if size >= 3 counts the members. To count communities rather than members, tag one row per community with egen tag = tag(_community).\nHint  nwsym lazega_cow, mode(min) generate(cowm); nwkcore cowm, generate(cowkc); tab cowkc status; nwkcomponents cowm, k(3) generate(cowk3); nwsym lazega_adv, mode(max) generate(advx); nwkcore advx, generate(advxkc).",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Practice: Chapter 9 commands",
+   "task": "Build the reciprocated co-work network and find its k-cores. Who is in the innermost core: is it a partner core, as in advice? How large is its 3-component (advice: 46 lawyers)? Then repeat the k-core of advice with mode(max): what changes when ties in either direction count?",
+   "hint": "nwsym lazega_cow, mode(min) generate(cowm); nwkcore cowm, generate(cowkc); tab cowkc status; nwkcomponents cowm, k(3) generate(cowk3); nwsym lazega_adv, mode(max) generate(advx); nwkcore advx, generate(advxkc).",
+   "notes": "Second exercise of this hands-on block; the answers are in the notes of the previous slide.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "Summary of Chapter 9",
+   "body": [
+    "Local density, robustness and separation answer different questions.",
+    "Only k-components and the cohesion hierarchy show whether a dense group hangs on one person.",
+    "Community detection assigns every node to a group, cohesive or not."
+   ],
+   "notes": "Summarize with the four statements on the slide, which restate the chapter's 'What can go wrong' list and closing box. Link back to the core idea of the day: the 11-partner core and the four communities are structural results; whether pressure travels through the core, the data cannot show. Ask: which of the three meanings would you choose for your own question? Then the break.\n\nAlso on this topic:\nThree meanings: Local density, robustness and separation answer different questions, each leaving one open.\nk-core is not connectivity: A dense group can hang on one person. Only k-components and the cohesion hierarchy show that.\nA partition proposes groups: Community detection assigns every node to a group, cohesive or not. Report algorithm, settings and sizes.\nThe question decides: Closure or bridging, one group or the whole network, closes the choice of tool.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Positions and structural equivalence",
+   "sub": "Chapter 10, 90 minutes",
+   "num": "2",
+   "notes": "Chapter 10 asks which lawyers occupy the same position in the advice network, whether or not they are tied to each other, and whether those positions follow rank, practice and office. Plan: about 60 minutes of demonstration (a small office by hand, then CONCOR, hierarchical clustering, regular equivalence, core and periphery), 30 minutes for Exercise 3 and further practice.\n\nAlso on this topic:\n90 min · Chapter 10",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "Position without a tie",
+   "body": [
+    "Well-connected doctors adopted a new drug earlier (Coleman and colleagues).",
+    "Burt argued that a doctor watches colleagues in the same position, who need not be tied to the doctor.",
+    "Do lawyers in the same position in the advice network hold the same rank, practice or office?"
+   ],
+   "notes": "Coleman, Katz and Menzel followed how doctors in four Midwestern towns began to prescribe a new antibiotic, and read the earlier adoption of well-connected doctors as contagion. Burt later argued that a doctor watches less the colleagues they talk to than the colleagues in the same position, with the same contacts and the same reputation to defend; in his reanalysis the timing followed structurally equivalent colleagues at least as well as the doctors one talked to. The two doctors who influence each other need not be tied at all. In the law firm: two associates in different offices who ask the same senior partners for advice are in the same position and a natural yardstick for each other. Neither centrality nor cohesion expresses this. Source: Chapter 10, research question.\n\nAlso on this topic:\nContagion through ties: Doctors who were well connected to the colleagues they talked to adopted the new drug earlier (Coleman and colleagues, 1950s).\nPosition: A doctor watches colleagues with the same contacts and reputation to defend. These colleagues need not be tied to the doctor (Burt 1987).\nThe question of the chapter: are the lawyers who occupy the same position in the advice network the lawyers who hold the same formal position (rank, practice, office)?",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "Structural equivalence",
+   "body": [
+    "Two actors are structurally equivalent if their ties to every other actor are identical.",
+    "A tie between the two does not count.",
+    "Similar ties suggest a role; they do not establish one."
+   ],
+   "notes": "Lorrain and White (1971): two actors are structurally equivalent if they have identical ties to every other actor. The definition concerns the ties to everyone else, not a tie between the two. Exact equivalence is rare in real data, so researchers measure how close two actors are to it (Burt 1976). The blockmodel (White, Boorman and Breiger 1976) sorts actors into positions and describes the network as a smaller one in which each position is a single node. A role is a pattern of expected behavior that similar ties suggest but do not establish; what the chapter finds are positions. Source: Chapter 10, section on positions.\n\nAlso on this topic:\nWhat the result supports: Two actors are structurally equivalent if their ties to every other actor are identical. Each could replace the other without anyone else's tie pattern changing.\nWhat it does not support: That the two know each other (a tie between them does not count), or that they play the same role. Similar ties suggest a role; they do not establish one.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Tools for positions",
+   "colW": [
+    2.8,
+    6.0,
+    3.1
+   ],
+   "rows": [
+    [
+     "Step",
+     "What it establishes",
+     "Command"
+    ],
+    [
+     "Similarity of tie profiles",
+     "how close two actors are to structurally equivalent",
+     "nwsimindex"
+    ],
+    [
+     "Blocks",
+     "a grouping of actors with similar profiles",
+     "nwconcor, nwhierarchy"
+    ],
+    [
+     "Blockmodel image",
+     "the ties within and between the blocks",
+     "nwcollapse, nwplotmatrix"
+    ],
+    [
+     "Regular equivalence",
+     "the same kind of ties to the same kinds of others",
+     "nwregular"
+    ],
+    [
+     "Core and periphery",
+     "one particular two-block pattern and its fit",
+     "nwcoreperiphery"
+    ]
+   ],
+   "size": 16,
+   "notes": "Use the table as the map of the block. Similarity of tie profiles (nwsimindex) tells how close two actors are to structural equivalence; blocks (nwconcor, nwhierarchy) group actors with similar profiles; the blockmodel image (nwcollapse, nwplotmatrix) shows the ties within and between blocks; regular equivalence (nwregular) asks for the same kind of ties to the same kinds of others; core and periphery (nwcoreperiphery) is one particular two-block pattern. Today's demonstration commands: nwsimindex, nwconcor and nwhierarchy against office and status; the others are shorter. Source: Chapter 10 table.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "A small office",
+   "code": [
+    ". clear",
+    ". input str8 ego str8 alter",
+    "   \"Anna\" \"Gwen\"",
+    "   \"Sophie\" \"Gwen\"",
+    "   \"Fion\" \"Leh\"",
+    "   \"Magalie\" \"Leh\"",
+    "   \"Gwen\" \"Antonia\"",
+    "   \"Leh\" \"Antonia\"",
+    "   end",
+    ". nwset ego alter, edgelist directed name(firm)"
+   ],
+   "body": [
+    "Four juniors ask two team leaders, who ask the head.",
+    "Start with nwclear.",
+    "Arrows point from the person who asks."
+   ],
+   "notes": "The small office of the chapter: a head, Antonia; two team leaders, Gwen and Leh; four juniors. Anna and Sophie ask Gwen, Fion and Magalie ask Leh, and the two team leaders ask Antonia. Type the data live with input and declare the edge list with nwset (start with nwclear). Anna and Sophie are structurally equivalent: each asks Gwen and nobody else, and nobody asks either; if Anna left, Sophie would be her exact replacement. Gwen and Leh are not: both ask Antonia, but different people ask them. Source: Chapter 10 listing and figure (a).\n\nAlso on this topic:\nStart with nwclear. Arrows point from the person who asks to the person asked.\nColored by structural equivalence: Anna and Sophie, and Fion and Magalie, have identical ties.\nGwen and Leh both ask Antonia, but different people ask them: not structurally equivalent.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "pic",
+   "title": "Structural equivalence in the office",
+   "pic": "tools/slide_template/img/courseC_day3_groups_positions_ego/s35_1.png",
+   "ratio": 1.6379310344827587,
+   "body": [
+    "Anna and Sophie have identical ties, and so do Fion and Magalie.",
+    "Gwen and Leh both ask Antonia, but different people ask them."
+   ],
+   "code": null,
+   "alt": "The small office colored by structural equivalence",
+   "notes": "The picture of the office declared on the previous slide.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Jaccard similarity",
+   "code": [
+    ". nwsimindex firm, measure(jaccard) name(simfirm)",
+    ". nwsummarize simfirm, matonly",
+    "        1    2    3    4    5    6    7",
+    "  1 |   .",
+    "  2 |  .5    .",
+    "  3 |   0   .5    .",
+    "  4 |   0    0    0    .",
+    "  5 |   0    0    0   .2    .",
+    "  6 |   0   .5    1    0    0    .",
+    "  7 |   1   .5    0    0    0    0    ."
+   ],
+   "body": [
+    "1 Anna, 2 Antonia, 3 Fion, 4 Gwen, 5 Leh, 6 Magalie, 7 Sophie.",
+    "Anna and Sophie share their only contact: 1.",
+    "Gwen and Leh share one of five: .2."
+   ],
+   "notes": "The Jaccard similarity counts the contacts two actors share and divides by the number of people who are a contact of at least one of them; a contact is anyone an actor asks or is asked by. Anna's only contact is Gwen, and so is Sophie's: 1 of 1, similarity 1. Gwen's contacts are Anna, Sophie and Antonia, Leh's are Fion, Magalie and Antonia: one shared out of five, .2. nwsimindex stores the result as a network, nwsummarize with matonly prints it; rows and columns follow alphabetical order of names: 1 Anna, 2 Antonia, 3 Fion, 4 Gwen, 5 Leh, 6 Magalie, 7 Sophie. The limit: Antonia and each junior score .5 (shared Gwen) though Antonia is asked by Gwen and the junior asks Gwen. nwdissimilar keeps the directions apart. Source: Chapter 10 listing.\n\nAlso on this topic:\nAnna and Sophie: 1: One shared contact (Gwen) out of one.\nGwen and Leh: .2: One shared contact (Antonia) out of five people.\nThe limit: Antonia and Anna: .5: Jaccard pools those asked and those who ask. Use nwdissimilar when direction matters.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "A limit of Jaccard similarity",
+   "body": [
+    "Jaccard similarity counts shared contacts over all contacts of two actors.",
+    "Antonia and Anna score .5, although one is asked and the other asks.",
+    "Use nwdissimilar when the direction of ties matters."
+   ],
+   "notes": "The limit of the measure used on the previous slide.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Regular equivalence",
+   "code": [
+    ". nwregular firm, generate(regular)",
+    "  Classes of regularly equivalent nodes: 3",
+    ". matrix list r(image)",
+    "        class1  class2  class3",
+    "class1       0       0       1",
+    "class2       0       0       0",
+    "class3       0       1       0"
+   ],
+   "body": [
+    "Three classes: juniors, team leaders and the head.",
+    "Gwen and Leh share a class although different juniors ask them."
+   ],
+   "notes": "Gwen and Leh are not structurally equivalent and have a low Jaccard similarity, yet anyone in the office would say they do the same job: each leads a team whose members ask them, and each asks the head. They are regularly equivalent (White and Reitz 1983): whenever one has a tie to someone, the other has a tie to someone equivalent. Classes are found step by step: start with everyone in one class, split by which classes members send ties to and receive ties from, repeat until no class splits. nwregular finds three classes: the four juniors, Antonia, the two team leaders; r(image) says which class sends ties to which. Seven people have become three roles and two kinds of tie. Source: Chapter 10 listing and figure (b).\n\nAlso on this topic:\nColored by regular equivalence: juniors, team leaders, head.\nThree classes, two kinds of tie: The juniors ask the team leaders, the team leaders ask the head. Gwen and Leh share a class although different juniors ask them.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "pic",
+   "title": "The office by regular equivalence",
+   "pic": "tools/slide_template/img/courseC_day3_groups_positions_ego/s37_1.png",
+   "ratio": 1.6379310344827587,
+   "body": [
+    "Juniors ask team leaders, and team leaders ask the head.",
+    "Seven people become three classes."
+   ],
+   "code": null,
+   "alt": "The small office colored by regular equivalence",
+   "notes": "The picture of the regular equivalence classes.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Similarity and formal position",
+   "code": [
+    ". nwsimindex lazega_adv, measure(jaccard) name(simj)",
+    ". preserve",
+    ". quietly nwtoedge simj, egovars(partner practicenum) ///",
+    ">         altervars(partner practicenum)",
+    ". keep if _ego > _alter",
+    ". generate byte same_status = (partner_ego == partner_alter)",
+    ". generate byte same_practice = (practicenum_ego == ///",
+    ">     practicenum_alter)",
+    ". tabstat simj, by(same_status) statistics(mean sd n)"
+   ],
+   "body": [
+    "The mean Jaccard similarity of the 2,485 pairs is .183.",
+    "No pair is equivalent: the maximum is .636.",
+    "Close the pair list with restore."
+   ],
+   "notes": "For the 71 lawyers the similarity matrix has 2,485 pairs; nwtoedge turns it into a list of pairs with both lawyers' attributes, and we keep each pair once. On average two lawyers share .183 of their combined contacts; no pair is structurally equivalent (maximum .636). Pairs of the same status are more similar than pairs of different status (.200 against .166), same practice more than different (.211 against .154): differences of a third to a half of a standard deviation, consistent in direction and modest in size. Formal positions explain part of who has similar advice ties, not most of it. The measure belongs in the report: by Adamic-Adar, a different pair list results. Source: Chapter 10 listing.\n\nAlso on this topic:\n.183: mean Jaccard of the 2,485 pairs\n.636: the highest pair: none equivalent\nClose the pair list afterwards with restore.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Mean Jaccard similarity of lawyer pairs",
+   "colW": [
+    7.9,
+    4.0
+   ],
+   "rows": [
+    [
+     "Pairs",
+     "Mean Jaccard"
+    ],
+    [
+     "same status",
+     ".200"
+    ],
+    [
+     "different status",
+     ".166"
+    ],
+    [
+     "same practice",
+     ".211"
+    ],
+    [
+     "different practice",
+     ".154"
+    ]
+   ],
+   "size": 18,
+   "body": [
+    "Formal position explains part of who has similar ties, not most of it."
+   ],
+   "notes": "From tabstat of the previous slide.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "CONCOR blocks",
+   "code": [
+    ". nwconcor lazega_adv, splits(2) generate(block)",
+    "  Splits: 2   Blocks found: 4",
+    "      block |      Freq.     Percent",
+    "          1 |         24       33.80",
+    "          2 |         23       32.39",
+    "          3 |         12       16.90",
+    "          4 |         12       16.90"
+   ],
+   "body": [
+    "Four blocks of 24, 23, 12 and 12 lawyers.",
+    "The number of splits is chosen in advance; try more than one value."
+   ],
+   "notes": "CONCOR (Breiger, Boorman and Arabie 1975) partitions a network into blocks of structurally equivalent or near-equivalent nodes by repeatedly correlating the rows of the adjacency matrix and splitting by the sign of the correlation. The command works on a directed network and requires every node to have at least one tie; the law firm has no isolate. With splits(2) it returns up to four blocks, here of 24, 23, 12 and 12 lawyers. The number of splits fixes the number of blocks in advance and CONCOR gives no guidance on whether four is right: treat splits() as part of the method and try more than one value. Source: Chapter 10 listing.\n\nAlso on this topic:\n24: block 1 (lawyers)\n23: block 2 (lawyers)\n12: block 3 (lawyers)\n12: block 4 (lawyers)\nThe number of blocks is chosen in advance: splits(2) means up to four blocks. Try more than one value; CONCOR does not say whether four is right.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "CONCOR blocks by practice, status and office",
+   "colW": [
+    1.0,
+    0.8,
+    1.5,
+    1.4,
+    1.4,
+    1.3,
+    1.4,
+    1.6,
+    1.5
+   ],
+   "rows": [
+    [
+     "block",
+     "n",
+     "corporate",
+     "litigation",
+     "associate",
+     "partner",
+     "Boston",
+     "Hartford",
+     "Provid."
+    ],
+    [
+     "1",
+     "24",
+     "1",
+     "23",
+     "18",
+     "6",
+     "24",
+     "0",
+     "0"
+    ],
+    [
+     "2",
+     "23",
+     "17",
+     "6",
+     "7",
+     "16",
+     "23",
+     "0",
+     "0"
+    ],
+    [
+     "3",
+     "12",
+     "6",
+     "6",
+     "4",
+     "8",
+     "0",
+     "9",
+     "3"
+    ],
+    [
+     "4",
+     "12",
+     "6",
+     "6",
+     "6",
+     "6",
+     "1",
+     "10",
+     "1"
+    ]
+   ],
+   "size": 16,
+   "body": [
+    "Blocks 1 and 2 follow practice and status within Boston. Blocks 3 and 4 are mixed and sit in Hartford and Providence."
+   ],
+   "notes": "Block 1 holds 23 litigation lawyers and one corporate lawyer and is mostly associates (18 of 24); block 2 holds 17 corporate and 6 litigation lawyers and is mostly partners (16 of 23). The two blocks of 12 are mixed in practice and in status. The practice and status columns are the chapter's listings (tab block practice, tab block status). The chapter's text gives the office result: blocks 1 and 2 hold 47 Boston lawyers and nobody else; blocks 3 and 4 hold all 19 Hartford lawyers, all four Providence lawyers and one Boston lawyer. The split of those counts between blocks 3 and 4 (nine and ten Hartford lawyers, three and one Providence lawyers) is from a run in Stata (tab block office) and is not printed (unverified). So the first split by CONCOR separates Boston from the rest, and the later splits follow practice and rank within Boston. The book prints the practice and status tables and states the office result in the text.\n\nThe counts come from\n. tab block practice\n. tab block status\n. tab block office\n\nAlso on this topic:\nBlocks 1 and 2 are practice-and-status positions, both in Boston. Blocks 3 and 4 are mixed in practice and rank, and sit in Hartford and Providence.\nPractice and status: Chapter 10 listings; office: totals in the chapter text, split of blocks 3 and 4 from a run.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "pic",
+   "title": "The advice matrix by block",
+   "pic": "tools/slide_template/img/courseC_day3_groups_positions_ego/s41_1.png",
+   "ratio": 0.9397590361445783,
+   "body": [
+    "Rows send advice, columns receive.",
+    "The two dense squares off the diagonal are blocks 3 and 4 advising each other."
+   ],
+   "code": [
+    ". nwplotmatrix lazega_adv, group(block)"
+   ],
+   "alt": "Advice matrix sorted by CONCOR block",
+   "notes": "A blockmodel treats each block as a super-node and summarizes the ties within and between blocks in an image matrix: the density of ties from each block's members to each block's members. nwcollapse stores the image as a valued network but its diagonal is missing (no self-loops), so the full image is computed from the list of pairs with nwtoedge and table (inside preserve and restore). Rows send, columns receive. Block 2 has the densest inside (.401); blocks 3 and 4 send ties to each other at .361 and .354, much denser than inside block 3 (.227) or block 4 (.174). In the matrix picture drawn by nwplotmatrix, the two dense squares off the diagonal at the bottom right are blocks 3 and 4 advising each other. Source: Chapter 10 listing and figure.\n\nAlso on this topic:\nRows send advice, columns receive. Run inside preserve ... restore; the diagonal is not in the nwcollapse image.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Densities between blocks",
+   "code": [
+    ". quietly nwtoedge lazega_adv, egovars(block) altervars(block)",
+    ". drop if _ego == _alter",
+    ". table block_ego block_alter, ///",
+    ">   statistic(mean lazega_adv) nformat(%5.3f)"
+   ],
+   "body": [
+    "The densities are computed from the list of pairs.",
+    "Run it inside preserve and restore."
+   ],
+   "notes": "The commands for the image matrix.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "The image matrix",
+   "colW": [
+    3.1,
+    2.2,
+    2.2,
+    2.2,
+    2.2
+   ],
+   "rows": [
+    [
+     "from \\ to",
+     "block 1",
+     "block 2",
+     "block 3",
+     "block 4"
+    ],
+    [
+     "block 1",
+     ".281",
+     ".134",
+     ".042",
+     ".052"
+    ],
+    [
+     "block 2",
+     ".179",
+     ".401",
+     ".109",
+     ".120"
+    ],
+    [
+     "block 3",
+     ".097",
+     ".152",
+     ".227",
+     ".361"
+    ],
+    [
+     "block 4",
+     ".059",
+     ".101",
+     ".354",
+     ".174"
+    ]
+   ],
+   "size": 18,
+   "body": [
+    "Blocks 3 and 4 send more ties to each other than to their own members."
+   ],
+   "notes": "The densities produced by the table command.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "Blocks and cohesive groups",
+   "body": [
+    "Members of blocks 3 and 4 resemble each other in whom they are tied to.",
+    "A block need not be a closely tied group.",
+    "A sparse inside is compatible with structural equivalence."
+   ],
+   "notes": "The two mixed blocks of 12 send more advice to each other than to their own members: members resemble the other members of their block in whom they are tied to, and the two blocks are tied to each other more than to themselves. A block says nothing about ties among its own members; a sparse inside is entirely compatible with structural equivalence. Actors occupy the same position because they relate in the same way to actors outside their own block. Source: Chapter 10, the paragraph after the image matrix. Contrast with Block 1: a cohesive group is dense inside.\n\nAlso on this topic:\nWhat the result supports: Members of blocks 3 and 4 resemble the other members of their own block in whom they are tied to, and the two blocks are tied to each other more than to themselves.\nWhat it does not support: That a block is a clique or a closely tied group. A block says nothing about ties among its own members, and a sparse inside is entirely compatible with structural equivalence.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Single linkage",
+   "code": [
+    ". nwhierarchy lazega_adv, groups(4) generate(role_single)",
+    ". tab role_single",
+    "role_single |      Freq.     Percent",
+    "          1 |         68       95.77",
+    "          2 |          1        1.41",
+    "          3 |          1        1.41",
+    "          4 |          1        1.41"
+   ],
+   "body": [
+    "One cluster holds 68 lawyers, three hold one each.",
+    "Set linkage() and cut the tree at several heights."
+   ],
+   "notes": "nwhierarchy builds a dendrogram from the distances between tie profiles (Euclidean by default, from nwdissimilar), and the number of groups is chosen afterwards by cutting the tree. The default linkage is single linkage, which joins a cluster to whatever single node is nearest, so a chain of nearest neighbors can form one large group: 68 lawyers in one cluster and three singletons, which is no partition at all. Do not trust the default; a tidy cluster variable comes back either way. A dendrogram always returns a tree, whether or not the actors fall into groups. Source: Chapter 10 listing.\n\nAlso on this topic:\n68: lawyers in one cluster\n3: singletons\nThe default linkage chains: Single linkage joins a cluster to its nearest single node. Always set linkage() and cut the tree at several heights: groups that change with every height are not positions.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Ward linkage",
+   "code": [
+    ". nwhierarchy lazega_adv, groups(4) ///",
+    ">         linkage(wardslinkage) generate(role)",
+    ". tab role status",
+    ". tab role practice",
+    ". tab role office"
+   ],
+   "body": [
+    "Ward's linkage gives four groups of similar size.",
+    "Status, practice and office describe them on the next slide."
+   ],
+   "notes": "Ward's linkage favors compact clusters of similar size. The four groups: group 4 (30 lawyers) is the junior group, with 27 of the 35 associates and only 3 partners; group 3 (17) is the Hartford group, all 17 in Hartford, which has 19 lawyers in all; group 2 (9) consists of partners only, all of them in corporate law; group 1 (15) is made of Boston lawyers, 12 of them partners and 12 in litigation. The positions are partly formal (status, office, practice) and partly not: group 4 is not a practice and group 1 is only part of the Boston office. The comparison does not show whether formal position causes the advice pattern or whether formal positions were assigned according to who already advised whom. Source: Chapter 10 listing (tab role status; practice; office).\n\nAlso on this topic:\nPartly formal, partly not: Group 4: juniors. Group 3: Hartford. Group 2: corporate partners. Group 1: Boston, mostly litigation.\nCounts from tab role status, tab role practice and tab role office (Chapter 10 listing); the formal structure leaves a trace, but the comparison does not show that it causes the advice pattern.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "The four Ward positions",
+   "colW": [
+    1.0,
+    0.8,
+    1.5,
+    1.4,
+    1.5,
+    1.4,
+    1.3,
+    1.5,
+    1.5
+   ],
+   "rows": [
+    [
+     "role",
+     "n",
+     "associate",
+     "partner",
+     "corporate",
+     "litigation",
+     "Boston",
+     "Hartford",
+     "Provid."
+    ],
+    [
+     "1",
+     "15",
+     "3",
+     "12",
+     "3",
+     "12",
+     "15",
+     "0",
+     "0"
+    ],
+    [
+     "2",
+     "9",
+     "0",
+     "9",
+     "9",
+     "0",
+     "8",
+     "0",
+     "1"
+    ],
+    [
+     "3",
+     "17",
+     "5",
+     "12",
+     "6",
+     "11",
+     "0",
+     "17",
+     "0"
+    ],
+    [
+     "4",
+     "30",
+     "27",
+     "3",
+     "12",
+     "18",
+     "25",
+     "2",
+     "3"
+    ]
+   ],
+   "size": 16,
+   "body": [
+    "Group 4 is mostly juniors, group 3 Hartford, group 2 corporate partners. The positions are partly formal, partly not."
+   ],
+   "notes": "Counts from tab role status, practice and office.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "pic",
+   "title": "A dendrogram of the Florentine families",
+   "pic": "tools/slide_template/img/courseC_day3_groups_positions_ego/s45_1.png",
+   "ratio": 1.032258064516129,
+   "body": [
+    "The last merge joins four families who marry among themselves to the rest.",
+    "Next the Medici and the Guadagni split off."
+   ],
+   "code": [
+    ". nwwebuse florentine, nwclear",
+    ". nwhierarchy flomarriage, linkage(wardslinkage)",
+    "cluster name: _clus_1",
+    ". nwdendrogram _clus_1, lab scheme(s1network)",
+    ". quietly nwwebuse lazega, nwclear"
+   ],
+   "alt": "Wheel dendrogram of the Florentine families",
+   "notes": "nwdendrogram draws the tree as a wheel: every node is a spoke at the rim, every merge is an arc, and the earlier two groups merge, the farther from the center their arc lies. With 71 lawyers the names crowd, so we draw the sixteen Florentine families, whose marriage ties Padgett and Ansell read as the base of the Medici's power. From the center: the last merge separates Strozzi, Peruzzi, Castellani and Bischeri, who marry among themselves, from everyone else; next the Medici (six marriages) and the Guadagni (four) split off; the rest divide into the families married to the Medici and the peripheral ones. A position is a set of families with the same kind of partners. Cut the tree at several heights before interpreting one cut. The last line of the listing restores the lawyers. Source: Chapter 10 listing and figure.\n\nAlso on this topic:\nLast merge: Strozzi, Peruzzi, Castellani and Bischeri, who marry among themselves, against everyone else. Next, the Medici (six marriages) and the Guadagni (four) split off. The rest: the Medici's in-laws, and the peripheral families.\nWard's linkage, marriage network of sixteen families (book, Chapter 10).",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Regular equivalence in dense data",
+   "code": [
+    ". nwregular lazega_adv, generate(regadv)",
+    "  Classes of regularly equivalent nodes: 1",
+    ". nwregular lazega_fr, generate(regfr) silent",
+    ". display r(classes)",
+    "71"
+   ],
+   "body": [
+    "All 71 lawyers fall into one class in advice.",
+    "Each is a class alone in friendship.",
+    "Exact regular equivalence suits hierarchies and food webs."
+   ],
+   "notes": "In the advice network all 71 lawyers are regularly equivalent: every lawyer asks someone and is asked by someone, so the first step splits nothing and the procedure stops with one class. In the friendship network every lawyer is a class alone: two lawyers name no friend, the first step separates them, the lawyers who name one of the two then differ from those who do not, and the splits spread until no two are left together. Exact regular equivalence is all or nothing on data like these; it works where ties follow levels or kinds, as in a formal hierarchy like the office or a food web. For dense or noisy data, approximate versions exist; nwregular computes the exact classes only. For the lawyers, the positions found by structural equivalence remain the informative ones. Source: Chapter 10 listing.\n\nAlso on this topic:\n1: class for all 71 lawyers in the advice network\n71: classes in the friendship network\nAll or nothing on dense or noisy social data: Advice: too many ties to tell anyone apart. Friendship: two missing ties tell everyone apart. Exact regular equivalence works where ties follow levels or kinds, as in a formal hierarchy or a food web.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Core and periphery",
+   "code": [
+    ". nwcoreperiphery lazega_adv, generate(core) sym",
+    "  Core size: 18   Fitness: .281",
+    ". tab core status",
+    "           |        status",
+    "      core | associate    partner",
+    "         0 |        33         20",
+    "         1 |         2         16"
+   ],
+   "body": [
+    "The core has 18 lawyers, 16 of them partners.",
+    "The fitness of .281 means the pattern fits loosely."
+   ],
+   "notes": "Core-periphery analysis is one idealized block structure, not another similarity measure: a densely tied core and a periphery attached loosely to it (Borgatti and Everett 1999). The ideal pattern is symmetric, so nwcoreperiphery refuses a directed network with unreciprocated ties unless the option sym symmetrizes it (the larger of the two directions of a tie). The core of 18 lawyers is mostly partners, 16 of them, but holds only 16 of the 36 partners: 20 partners are in the periphery, with 33 of the 35 associates. The fitness of .281 is the correlation between the observed ties and the ideal pattern; it runs from -1 to 1, so .281 says the pattern describes the advice ties only loosely. The core members are much more active (24.3 advice ties sent against 8.6; 16.7 received against 11.2), more senior (seniority rank 24.2 against 40.0, a smaller number being more senior) and have a longer tenure (14.6 years against 9.2). Report the fit together with core and periphery sizes. Source: Chapter 10 listing.\n\nAlso on this topic:\n18: core lawyers\n20 of 36 partners sit in the periphery: The core is more active and senior, but being a partner alone does not place a lawyer at the center. A fitness of .281 means the pattern fits loosely.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Core and periphery compared",
+   "colW": [
+    5.9,
+    3.0,
+    3.0
+   ],
+   "rows": [
+    [
+     "Mean",
+     "core",
+     "periphery"
+    ],
+    [
+     "advice ties sent",
+     "24.3",
+     "8.6"
+    ],
+    [
+     "advice ties received",
+     "16.7",
+     "11.2"
+    ],
+    [
+     "seniority rank (lower: senior)",
+     "24.2",
+     "40.0"
+    ],
+    [
+     "years in the firm",
+     "14.6",
+     "9.2"
+    ]
+   ],
+   "size": 18,
+   "body": [
+    "20 of the 36 partners sit in the periphery, so rank alone does not place a lawyer at the center."
+   ],
+   "notes": "Means of core and periphery members.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Pitfalls with positions",
+   "colW": [
+    3.6,
+    8.3
+   ],
+   "rows": [
+    [
+     "Pitfall",
+     "What happens"
+    ],
+    [
+     "Isolates",
+     "CONCOR rejects a node with no tie; report who was dropped"
+    ],
+    [
+     "The default linkage",
+     "Single linkage put 68 lawyers in one cluster"
+    ],
+    [
+     "Pooled Jaccard",
+     "Antonia and Anna score .5; use nwdissimilar when direction matters"
+    ],
+    [
+     "Exact regular equivalence",
+     "One class in advice, 71 in friendship: no roles in dense data"
+    ]
+   ],
+   "size": 18,
+   "notes": "The four mistakes of the chapter's list. Isolates: an isolated node has no tie profile and CONCOR rejects it; check for isolates after symmetrizing or subsetting and report the nodes dropped. Default linkage: the single linkage result above. Pooled Jaccard: Antonia and Anna score .5 because both are tied to Gwen although one is asked and the other asks. Exact regular equivalence: one class for all 71 lawyers in the advice network, one per lawyer in the friendship network, says nothing about roles. Mention also the diagonal of the nwcollapse image, and the block label numbering of splits(3): the practice slide shows that labels need not be consecutive. On two-mode data (Chapter 12) the commands stop with error 6088 (Appendix B): cluster the profiles of one mode over the other or project first.\n\nAlso on this topic:\nIsolates: CONCOR rejects a node with no tie. Check after symmetrizing or subsetting, and report who was dropped.\nThe default linkage: Single linkage returned 68 lawyers in one cluster. A tidy cluster variable comes back either way.\nPooled Jaccard: Antonia and Anna score .5. When direction matters, compare profiles with nwdissimilar.\nExact regular equivalence: One class for all 71 lawyers in advice, one per lawyer in friendship: no roles found in dense data.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 10, no. 3",
+   "task": "Split the lawyers into two positions in two ways: with nwhierarchy on lazega_adv using Ward linkage and groups(2), and with nwconcor using splits(1). Tabulate each two-group variable against status, practice and office. Which attribute does each method's first division follow, and how far do the two divisions agree?",
+   "hint": "nwhierarchy lazega_adv, groups(2) linkage(wardslinkage) generate(role2) and nwconcor lazega_adv, splits(1) generate(b1); then tab role2 office, tab b1 office and the same for the other attributes, and tab role2 b1.",
+   "notes": "Give about 20 minutes for Exercise 3 and 10 for the practice task. Reference result for Ex. 3 (only CONCOR's first division is printed in Chapter 10). Ward groups(2): a group of 24 (21 partners and 3 associates, 23 Boston and 1 Providence lawyer, 12 corporate and 12 litigation) and a group of 47 (32 associates, 15 partners, including all 19 Hartford lawyers): Ward's first division follows status. CONCOR splits(1): 47 lawyers all in Boston, and 24 lawyers of whom 19 are in Hartford, 4 in Providence, 1 in Boston: CONCOR's first division follows office (Boston against the rest). The two divisions agree little: tab role2 b1 gives 23 and 1 for Ward group 1, 24 and 23 for Ward group 2; Ward's group of 24 falls almost entirely (23) into CONCOR's Boston group of 47. The two methods answer different questions of the same tie profiles. Pitfall: the group labels are arbitrary and one method's 1 is not the other's 1. Reference result for the practice task: tab block office shows blocks 1 and 2 entirely Boston (24 and 23), block 3 nine Hartford and three Providence, block 4 ten Hartford, one Providence, one Boston. Ward with groups(3): groups of 24 (23 Boston, 1 Providence), 17 (all Hartford) and 30 (25 Boston, 2 Hartford, 3 Providence): the Hartford group survives the coarser cut and the two smaller Boston groups merge. nwconcor with splits(3) reports 6 blocks (not 8) with labels 1, 2, 3, 4, 5 and 7 and sizes 10, 14, 11, 12, 12, 12: some branches stop splitting, and labels are not consecutive. Pitfall: tabulate against the label variable, not against an assumed 1 to 8.\n\nAlso on this topic:\nHint  nwhierarchy lazega_adv, groups(2) linkage(wardslinkage) generate(role2) and nwconcor lazega_adv, splits(1) generate(b1); then tab role2 office, tab b1 office and the same for the other attributes, and tab role2 b1.\nHint  nwconcor lazega_adv, splits(2) generate(block); tab block office; nwhierarchy lazega_adv, groups(3) linkage(wardslinkage) generate(role3); tab role3 office; nwconcor lazega_adv, splits(3) generate(block8); tab block8.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Practice: Chapter 10 commands",
+   "task": "Tabulate the four CONCOR blocks against office: which blocks are in Boston, which in Hartford and Providence? Cut the Ward tree into three groups instead of four: which group survives? How many blocks does nwconcor return with splits(3), and what are their labels?",
+   "hint": "nwconcor lazega_adv, splits(2) generate(block); tab block office; nwhierarchy lazega_adv, groups(3) linkage(wardslinkage) generate(role3); tab role3 office; nwconcor lazega_adv, splits(3) generate(block8); tab block8.",
+   "notes": "Second exercise of this hands-on block; the answers are in the notes of the previous slide.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "Summary of Chapter 10",
+   "body": [
+    "Structural equivalence asks who is similar to whom, tied or not.",
+    "Report the similarity measure, the linkage rule and the number of splits.",
+    "A block is not a cohesive group, and a position is not by itself a role."
+   ],
+   "notes": "Close the block with the chapter's main points. Structural equivalence asks about similar positions regardless of ties; Jaccard is the share of contacts in common and the measure, like the linkage rule or the number of splits, belongs in the report; a block groups substitutable positions, not densely clustered people; regular equivalence asks for the same kind of contacts and fits hierarchies and food webs; similar tie profiles define a position, whether occupants share a role is a further question. Then lunch.\n\nAlso on this topic:\nPosition, not tie: Structural equivalence asks who is similar to whom, tied or not. A different question from centrality or cohesion.\nReport the choices: The similarity measure, the linkage rule and the number of splits belong in the report.\nA block is not a group: Blocks group substitutable positions. They can send more ties to each other than to themselves.\nPosition is not role: Similar tie profiles define a position. Whether occupants share a role is a further question.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Ego networks",
+   "sub": "Chapter 11, 90 minutes",
+   "num": "3",
+   "notes": "Chapter 11 turns from whole-network questions to the circle itself: what does a lawyer's circle of advisers give access to, and does a circle shape what its owner does? Plan: about 60 minutes of demonstration (size and density, composition, exposure and the regression), 30 minutes for Exercise 3 and further practice. Data: lazega and glasgow.\n\nAlso on this topic:\n90 min · Chapter 11",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "What to study in an ego network",
+   "colW": [
+    2.4,
+    6.6,
+    2.9
+   ],
+   "rows": [
+    [
+     "Aspect",
+     "Question",
+     "Command"
+    ],
+    [
+     "Structure",
+     "How many alters, and do they know each other?",
+     "nwego"
+    ],
+    [
+     "Composition",
+     "What are the alters like, and how far do they resemble ego?",
+     "nwaltergen"
+    ],
+    [
+     "Exposure",
+     "What share of alters do something that ego may pick up?",
+     "nwaltergen, hop()"
+    ],
+    [
+     "Design",
+     "Cut from a whole network, or collected one respondent at a time?",
+     "collapse"
+    ]
+   ],
+   "size": 18,
+   "notes": "Two lawyers can each ask the same number of colleagues and still live in different worlds: one asks colleagues who all ask one another, the other colleagues who have never met; one asks only partners down the hall, the other lawyers in all three offices. An ego network is one focal node (ego), its alters, and the ties among the alters. Four things make it a subject of its own: structure, composition, exposure and design. Wellman: a personal community is not one undifferentiated pool of support. Source: Chapter 11, research question.\n\nAlso on this topic:\nStructure: How many alters, and do they know each other? Size and density. nwego\nComposition: What are the alters like, and how far do they resemble ego? nwaltergen\nExposure: The share of alters who do something: what ego may pick up from the circle. nwaltergen, hop()\nDesign: Cut out of a whole network, or collected one respondent at a time. collapse",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Two ways to observe an ego network",
+   "colW": [
+    2.7,
+    4.2,
+    5.0
+   ],
+   "rows": [
+    [
+     "",
+     "Cut from a whole network",
+     "Personal-network survey"
+    ],
+    [
+     "Alters",
+     "all contacts inside the boundary",
+     "the contacts the name generator elicited"
+    ],
+    [
+     "Alter-alter ties",
+     "observed",
+     "reported by ego, with ego's perceptions and errors"
+    ],
+    [
+     "Respondents",
+     "nodes: not independent observations",
+     "a probability sample: independent circles"
+    ],
+    [
+     "Not measurable",
+     "-",
+     "anything beyond the alters: two-step exposure, betweenness, communities"
+    ]
+   ],
+   "size": 16,
+   "body": [
+    "The measures are the same for both designs; the interpretation is not."
+   ],
+   "notes": "An ego network can be cut out of a fully observed whole network, as every example of this chapter does, or collected one respondent at a time in a personal-network survey: a name generator elicits the alters, name interpreters ask what each is like, and the respondent says which alters know each other. The last part is the expensive one, because the pairs grow quadratically (five names give 10 pairs, ten names 45), which is why many surveys cap the number of names. The survey reaches populations without a boundary and respondents form a probability sample; the price is that anything beyond the alters (two-step exposure, betweenness, communities) cannot be measured, and the alters' attributes and ties are ego's perceptions. The measures do not care which design supplied them; the interpretation does. Source: Chapter 11.\n\nAlso on this topic:\nThe measures do not care which design supplied them; the interpretation does.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "pic",
+   "title": "Drawing a network map with nwdraw",
+   "pic": "tools/slide_template/img/common/nwdraw_map.png",
+   "ratio": 1.5299026425591098,
+   "body": [
+    "An interview map puts “you” in the middle, with rings and the sectors family, friends, work and others.",
+    "Ties can be of several kinds, here support and conflict.",
+    "Send to Stata gives the networks and nwd_ring, nwd_sector and nwd_ego."
+   ],
+   "code": [
+    ". nwdraw ego1, map"
+   ],
+   "wide": true,
+   "alt": "The nwdraw window with an interview network map",
+   "notes": "In a personal-network interview the respondent can place the people on a network map instead of answering a list of questions. nwdraw with the option map shows rings around \"you\" and sectors (by default family, friends, work, others); the options sectors(), rings() and kinds() change them. Place the people close to or far from the middle, in the sector where they belong, and tie those who know each other.\n\nWhen you press Send to Stata, Stata gets the network and, with two or more kinds of ties, one network per kind (for example ego1_support and ego1_conflict); the network itself then holds every pair with a tie of any kind. The variable nwd_ring is 1 for the innermost ring, nwd_sector holds the name of the sector and nwd_ego is 1 if the person is tied to \"you\". In nwdraw the person in the middle is not a node: tick Tied to you on a node, or drag from its small circle to the middle.\n\nThe command on the slide opens an existing network ego1 as a map. For a new interview type nwdraw, map kinds(support conflict) name(ego1). nwdraw is not in the book and needs a newer version of nwcommands than the 3.53.1 named today, so update first.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "Size and density",
+   "body": [
+    "Size is the number of alters, density the share of possible ties among them.",
+    "In an undirected binary network, effective size is n − d(n − 1); for the Medici, 6 − (1/15) × 5 = 5.67.",
+    "Put one structural measure into a regression, not all four."
+   ],
+   "notes": "Size is the number of alters; density is the share of possible ties among the alters (not involving ego) that are present. If alters know one another, the same news reaches ego from several, and each can check what another says about ego (closure); if they do not, ego sits between circles that would otherwise be apart (Burt's structural holes). Density reflects the setting as much as the person. Effective size and constraint of nwburt are built from the same alters and ties: for an undirected binary network, effective size is an exact function of size n and density d, n - d(n-1); for the Medici, six partners sharing one tie among 15 pairs: 6 - (1/15) x 5 = 5.67. In a directed network (nwburt counts both directions of a tie) the identity no longer holds, but the measures stay closely related. Enter one summary of the circle's structure in a regression and compare models. Source: Chapter 11.\n\nAlso on this topic:\nSize: The number of alters: a rough count of the people ego can draw on directly.\nDensity: The share of possible ties among the alters that are present. Read it alongside size.\nEffective size, constraint: largely redundant: In an undirected binary network, effective size = n - d(n-1). The Medici: 6 alters, one tie among 15 pairs, 6 - (1/15) x 5 = 5.67. Enter one summary of the circle's structure in a regression, not all four.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Ego networks with nwego",
+   "code": [
+    ". nwwebuse lazega, nwclear",
+    ". quietly nwdegree lazega_adv, generate(adv_out adv_in)",
+    ". nwego lazega_adv, sizevar(egosize) densvar(egodens)",
+    "    Variable |        Obs        Mean    Std. dev.       Min        Max",
+    "     egosize |         71    19.71831    8.634123          6         44",
+    "     egodens |         71    .3153674    .0845216   .1428571       .625"
+   ],
+   "body": [
+    "The average lawyer has 19.7 advisers (6 to 44) at density .315.",
+    "Alters are tied in either direction, so size is not outdegree plus indegree."
+   ],
+   "notes": "nwego computes size and density. In a directed network its alters are all distinct colleagues tied to ego in either direction, so the size is not the sum of in-degree and out-degree (a reciprocated tie would be counted twice), and the density is the share of ordered pairs of alters that are tied. The average ego network has 19.7 colleagues (range 6 to 44) at a density of .315 (range .143 to .625). Every lawyer has at least two alters, so density is defined for all 71; an ego with fewer than two alters has no pair to ask about, and nwego reports a missing value rather than an arbitrary 0 or 1. Source: Chapter 11 listing.\n\nAlso on this topic:\n19.7: advisers on average (range 6 to 44)\n.315: density of the average circle (range .143 to .625)\nAlters: anyone tied in either direction: The size is not out-degree plus in-degree: a reciprocated tie would count twice. An ego with fewer than two alters has no pair, so density is missing, not 0 or 1.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Size and degree",
+   "code": [
+    ". correlate egosize adv_out adv_in",
+    "     egosize |   1.0000",
+    "     adv_out |   0.9085   1.0000",
+    "      adv_in |   0.8083   0.5439   1.0000",
+    ". tabstat egosize egodens, by(partner) statistics(mean sd n)"
+   ],
+   "body": [
+    "Size correlates .91 with outdegree and .81 with indegree.",
+    "It adds little to degree."
+   ],
+   "notes": "Size correlates .91 with out-degree and .81 with in-degree, so in a whole network it adds little to degree. Partners have much larger circles (24.9 against 14.4 colleagues on average) and a slightly lower density (.297 against .335): larger circles are, unsurprisingly, less closed. The number of possible pairs grows quickly with size (three alters allow 3 pairs, six allow 15), so read density alongside size rather than rank a circle of six against one of two on density alone. Source: Chapter 11 listing.\n\nAlso on this topic:\n.91: correlation of size with out-degree\n.81: correlation with in-degree\nLarger circles are less closed: Three alters allow 3 pairs, six allow 15. Read density alongside size.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Circles of associates and partners",
+   "colW": [
+    3.0,
+    3.0,
+    3.0,
+    2.9
+   ],
+   "rows": [
+    [
+     "",
+     "mean size",
+     "mean density",
+     "lawyers"
+    ],
+    [
+     "associates",
+     "14.4",
+     ".335",
+     "35"
+    ],
+    [
+     "partners",
+     "24.9",
+     ".297",
+     "36"
+    ],
+    [
+     "all",
+     "19.7",
+     ".315",
+     "71"
+    ]
+   ],
+   "size": 18,
+   "body": [
+    "Partners have larger and slightly less closed circles. Read density alongside size."
+   ],
+   "notes": "From tabstat of the previous slide.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "pics",
+   "title": "Two circles of 12 advisers",
+   "pics": [
+    {
+     "pic": "tools/slide_template/img/courseC_day3_groups_positions_ego/s57_1.png",
+     "ratio": 1.375,
+     "caption": "n62: 12 alters, density .53",
+     "alt": "n62: 12 alters, density .53"
+    },
+    {
+     "pic": "tools/slide_template/img/courseC_day3_groups_positions_ego/s57_2.png",
+     "ratio": 1.375,
+     "caption": "n70: 12 alters, density .26",
+     "alt": "n70: 12 alters, density .26"
+    }
+   ],
+   "code": [
+    ". nwegoplot lazega_adv, ego(n62) label(_nwnode) ///",
+    ">     color(partner) arrowfactor(0) scheme(s1network)",
+    ". nwegoplot lazega_adv, ego(n70) label(_nwnode) ///",
+    ">     color(partner) arrowfactor(0) scheme(s1network)"
+   ],
+   "notes": "Lawyers n62 and n70 are both corporate associates in Boston, and each has 12 alters, but n62's circle has a density of .53 and n70's of .26. nwegoplot draws one ego network: ego in the center, the alters on a circle, ego's own ties (spokes) drawn light so that the ties among the alters, the ones that make up density, stand out. Almost every alter of n62 is tied to several others, so whatever n62 hears from one colleague the others probably know. The circle of n70 has two parts: a group of partners who advise one another on the left, and three associates on the right (n64, n68, n69) who are tied to one other alter at most and reach the partners mainly through n70. This is closure against brokerage at the scale of one person. sortby() groups the alters by an attribute; hop(2) adds the alters' own contacts. Source: Chapter 11 listing and figure.\n\nAlso on this topic:\n(a) n62: 12 alters, density .53\n(b) n70: 12 alters, density .26",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "Reading the two circles",
+   "body": [
+    "n62's advisers largely advise one another, so news can travel through several of them.",
+    "n70's circle has two parts joined through n70.",
+    "Neither is better. Density reflects the setting as much as the person."
+   ],
+   "notes": "Density reflects the setting as much as the person: everyone in a small team knows everyone else whatever their personalities, and forty colleagues from a single department make a large circle that gives access to little that is new. n62's circle is closed (trust, mutual checking), n70's has two parts and n70 is the link between them. Neither is better; the choice follows the mechanism of interest, closure or bridging (Chapter 1). Who the alters are is still open, which is the next topic.\n\nAlso on this topic:\nWhat the result supports: n62's advisers largely advise one another (density .53): news travels through several of them, and each can check what another says about n62. n70's circle has two parts joined through n70 (density .26).\nWhat it does not support: That the denser circle is the better one. Density reflects the setting as much as the person, and size and structure say nothing about who the alters are.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Measures of composition",
+   "colW": [
+    3.0,
+    8.9
+   ],
+   "rows": [
+    [
+     "Function",
+     "What it computes"
+    ],
+    [
+     "proportion()",
+     "the share of alters with a given attribute, such as partners"
+    ],
+    [
+     "diversity()",
+     "Blau's index: 0 for one category, at most 0.5 for two and 0.67 for three"
+    ],
+    [
+     "mean()",
+     "the average of a continuous attribute, such as age or tenure"
+    ]
+   ],
+   "size": 18,
+   "body": [
+    "In a directed network the alters are the colleagues the lawyer turns to. Name the network with net()."
+   ],
+   "notes": "nwaltergen turns the alters' attributes into a variable for ego. The proportion of alters with a given attribute answers how many of ego's contacts are of that kind; diversity answers how mixed they are. The usual index is Blau's, 1 minus the sum of squared proportions: 0 when all alters fall in one category, rising to 1 - 1/K for K categories (0.5 for two, 0.67 for three). mean() averages a continuous attribute. In a directed network the alters of nwaltergen are the out-neighbors only, because exposure and influence follow the direction of the tie, so the denominator of a share is the out-degree, not the size from nwego. Because several networks are in memory, name the network with net(); without it the command uses the most recently created network, here the friendship network. Source: Chapter 11.\n\nAlso on this topic:\nproportion(): The share of alters with a given attribute: the share of advisers who are partners.\ndiversity(): Blau's index, 1 minus the sum of squared proportions. 0 for one category, 0.5 at most for two, 0.67 for three.\nmean(): The average of a continuous attribute among the alters, such as age or tenure.\nAlters are the out-neighbors: In a directed network the denominator is the out-degree: the colleagues the lawyer turns to. Name the network with net(); without it the command takes the most recently created one.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Shares and diversity with nwaltergen",
+   "code": [
+    ". nwaltergen pshare = proportion(alter.partner==1), ///",
+    ">     net(lazega_adv)",
+    ". nwaltergen sh1 = proportion(alter.officenum==1), ///",
+    ">     net(lazega_adv)",
+    ". nwaltergen sh2 = proportion(alter.officenum==2), ///",
+    ">     net(lazega_adv)",
+    ". nwaltergen sh3 = proportion(alter.officenum==3), ///",
+    ">     net(lazega_adv)",
+    ". generate sameoff = cond(officenum==1, sh1, ///",
+    ">     cond(officenum==2, sh2, sh3))",
+    ". nwaltergen odiv = diversity(alter.officenum), net(lazega_adv)"
+   ],
+   "body": [
+    "Compare a share with what the firm makes available.",
+    "Without net() the command takes the latest network, here friendship."
+   ],
+   "notes": "Composition is also where the ego network meets homophily, which has two sources: who ego could meet, and whom ego prefers among them (Feld). The share of alters who share ego's office means little on its own; it needs to be set against the share of the firm ego could have asked. proportion() takes a fixed value, so the share of alters in ego's own office is built from one proportion per office and picked with cond(). Source: Chapter 11 listing. Run the six lines live and then the two tabstat commands.\n\nAlso on this topic:\nA share needs a baseline: The share of alters in ego's own office means little until it is set against the share of the firm ego could have asked. The offices are foci in Feld's sense.\nWhy net(): Several networks are in memory. Without net() the command uses the most recently created one, here the friendship network, and computes the wrong relation without a word.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Advisers who are partners",
+   "code": [
+    ". tabstat pshare, by(partner) statistics(mean sd n)",
+    "associate |  .6039024  .2488415        35",
+    "  partner |   .662313  .1866759        36"
+   ],
+   "body": [
+    "Associates draw 60 percent of their advisers from partners, partners 66 percent."
+   ],
+   "notes": "On average 63 percent of a lawyer's advisers are partners: 60 percent for associates and 66 percent for partners. The baseline is what each could have asked: an associate has 36 partners among 70 colleagues (51 percent), a partner 35 (50 percent). Both groups turn to partners more often than availability would predict, and the difference between the two groups is small. Partners lean a little further toward their own rank than associates do toward partners, the only trace of rank homophily in these shares. Source: Chapter 11 listing (tabstat pshare, by(partner)); baselines computed as in the text (36 of 70, 35 of 70).\n\nAlso on this topic:\nAssociates' advisers\navailable: 36 of 70\nPartners' advisers\navailable: 35 of 70\nAbove the baseline in both groups: Both turn to partners more often than availability alone would predict, and the two groups differ only a little. Partners lean slightly toward their own rank.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Share of partners among advisers",
+   "colW": [
+    4.0,
+    3.9,
+    4.0
+   ],
+   "rows": [
+    [
+     "",
+     "Share of advisers who are partners",
+     "Share of colleagues who are partners"
+    ],
+    [
+     "Associates",
+     "60%",
+     "51% (36 of 70)"
+    ],
+    [
+     "Partners",
+     "66%",
+     "50% (35 of 70)"
+    ]
+   ],
+   "size": 18,
+   "body": [
+    "Both groups turn to partners more often than availability alone would predict."
+   ],
+   "notes": "Comparison with the baseline.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Own-office share and diversity",
+   "code": [
+    ". tabstat sameoff odiv, ///",
+    ">   by(office) statistics(mean n)",
+    ". tabulate office if odiv == 0"
+   ],
+   "body": [
+    "The share of advisers from ego's own office is high.",
+    "18 lawyers have a diversity of zero."
+   ],
+   "notes": "The office pattern is much stronger. Boston lawyers draw 88 percent of their advisers from Boston, where 47 of their 70 colleagues work (67 percent). Hartford lawyers draw 63 percent from Hartford, where 18 of their 70 colleagues work (26 percent). The four Providence lawyers draw 11 percent from Providence, where three colleagues work (4 percent). Every office draws on its own lawyers well beyond its share of the firm, but the firm's composition is the wrong baseline for a lawyer whose colleagues in another city are a phone call away and whose colleagues down the hall are not: do not call all of the excess preference. The diversity index ignores ego's own office: 18 lawyers (16 in Boston, two in Hartford) have a diversity of zero; a Boston lawyer who asked only Hartford lawyers would score zero too. For homophily use the own-office share; keep diversity for questions about range. Source: Chapter 11 listing (tabstat sameoff odiv, by(office); tabulate office if odiv == 0).\n\nAlso on this topic:\nBoston: own-office share\nBoston colleagues: 47 of 70\nHartford: own-office share\nHartford colleagues: 18 of 70\nProvidence: own-office share\nProvidence colleagues: 3 of 70\nDiversity is not homophily: 18 lawyers have a diversity of zero: all advisers in one office. A Boston lawyer who asked only Hartford would score zero too. Use the own-office share for homophily.\nShare of advisers from the lawyer's own office, and share of the 70 colleagues who work there.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Own-office share against the baseline",
+   "colW": [
+    4.0,
+    3.9,
+    4.0
+   ],
+   "rows": [
+    [
+     "Office",
+     "Advisers from own office",
+     "Colleagues in that office"
+    ],
+    [
+     "Boston",
+     "88%",
+     "67% (47 of 70)"
+    ],
+    [
+     "Hartford",
+     "63%",
+     "26% (18 of 70)"
+    ],
+    [
+     "Providence",
+     "11%",
+     "4% (3 of 70)"
+    ]
+   ],
+   "size": 18,
+   "body": [
+    "Diversity ignores ego's own office, so use the own-office share for homophily."
+   ],
+   "notes": "Own-office shares and baselines.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Survey data",
+   "code": [
+    ". clear",
+    ". input resp alter kin knows",
+    "   1 1 1 2",
+    "   1 2 1 2",
+    "   1 3 0 2",
+    "   1 4 0 0",
+    "   2 1 1 1",
+    "   2 2 0 1",
+    "   3 1 1 0",
+    "   end"
+   ],
+   "body": [
+    "Personal-network data have one row per respondent and alter.",
+    "Three respondents name four, two and one alters."
+   ],
+   "notes": "With survey data, size, composition and density need no network commands. Personal-network data are ordinary long-form data, one row per respondent and alter. In a small illustration, three respondents name four, two and one alters; for each alter we record whether the alter is kin and how many of the respondent's other alters the alter knows. collapse gives size, the share of kin and the number of alter-alter acquaintances summed over alters; each tie among the alters is counted twice, once from each end, so dividing by n(n-1) gives the density: three ties among the four alters of respondent 1 (.5), one tie between the two alters of respondent 2 (1). The single alter of respondent 3 leaves density missing, as nwego would. Source: Chapter 11 listing. When alter-alter ties are stored as pairs, nwfromedge builds one small network per respondent (Chapter 4).\n\nAlso on this topic:\nEach alter-alter tie is counted twice: So density = knows / (size x (size - 1)). The single alter of respondent 3 leaves density missing, as nwego would.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Size and density with collapse",
+   "code": [
+    ". collapse (count) size=alter (mean) kinshare=kin (sum) ///",
+    ">     knows, by(resp)",
+    ". generate density = knows / (size * (size - 1))",
+    "(1 missing value generated)",
+    ". list, clean noobs",
+    "    resp   size   kinshare   knows   density",
+    "       1      4         .5       6        .5",
+    "       2      2         .5       2         1",
+    "       3      1          1       0         ."
+   ],
+   "body": [
+    "Each tie among alters is counted from both ends, so density is knows / (size × (size − 1)).",
+    "One alter leaves density missing."
+   ],
+   "notes": "The second step, on the data typed in on the previous slide.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Exposure to smoking friends",
+   "code": [
+    ". nwwebuse glasgow, nwclear",
+    ". generate byte smoker1 = (smoke1 > 1)",
+    ". nwaltergen frsmoke = proportion(alter.smoker1==1), ///",
+    ">     net(glasgow1)",
+    ". nwaltergen frsmoke2 = proportion(alter.smoker1==1), ///",
+    ">     net(glasgow1) hop(2)",
+    ". summarize frsmoke frsmoke2",
+    "     frsmoke |         46    .2507246    .3382408",
+    "    frsmoke2 |         38    .3412224    .3801773"
+   ],
+   "body": [
+    "46 of the 50 girls name a friend; on average 25.1 percent of friends smoke.",
+    "hop(2) measures two steps out, for 38 girls."
+   ],
+   "notes": "Composition becomes an explanatory variable when it measures exposure: the share of ego's alters who show a behavior, the standard measure in diffusion research. The Glasgow friendship data record 50 girls over three waves, with smoking recorded as never, occasional or regular. We call a girl a smoker if she reports occasional or regular smoking, and measure the share of smokers among the friends she names in the first wave. hop(2) computes the same share among the girls exactly two steps away: does exposure reach beyond direct contacts? Forty-six of the 50 girls name at least one friend, so the share is defined for 46 (four name nobody), and only 38 have anyone exactly two steps out. Source: Chapter 11 listing.\n\nAlso on this topic:\n46: of the 50 girls name a friend: only they have a share\n25.1%: of a girl's friends smoke, on average\nhop(2): exposure two steps out: The usual multi-hop question of diffusion research. Only 38 girls have anyone exactly two steps away.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Exposure by own smoking",
+   "code": [
+    ". tabstat frsmoke frsmoke2, by(smoker1) ///",
+    ">   statistics(mean n)"
+   ],
+   "body": [
+    "Smokers have more smoking friends.",
+    "The contrast is larger two steps out."
+   ],
+   "notes": "Among the girls who name a friend, the 12 smokers have 47 percent smoking friends on average, the 34 non-smokers 17 percent. The contrast is larger two steps out (62.5 percent against 24.0). Reachable is not the same as influential: that girls two steps away matter to ego needs a stated mechanism of transmission. nwcontext gives the same exposure in a different form, the mean of an attribute over a node's alters: nwcontext glasgow1, attribute(smoker1) generate(ctx) returns the same value as frsmoke for all 46 girls; it also offers the maximum, minimum, sum and standard deviation and weights for valued ties. Source: Chapter 11 listing (tabstat frsmoke frsmoke2, by(smoker1)).\n\nAlso on this topic:\nNon-smokers: friends\nSmokers: friends\nNon-smokers: two steps\nSmokers: two steps\nMean share of smoking girls among friends and among girls exactly two steps away (34 non-smokers, 12 smokers; 28 and 10 at two steps).\nReachable is not influential: That girls two steps away matter to ego needs a stated mechanism of transmission.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Mean share of smokers around a girl",
+   "colW": [
+    4.9,
+    3.5,
+    3.5
+   ],
+   "rows": [
+    [
+     "",
+     "Non-smokers",
+     "Smokers"
+    ],
+    [
+     "Among friends",
+     "17% (34 girls)",
+     "47% (12 girls)"
+    ],
+    [
+     "Two steps away",
+     "24% (28 girls)",
+     "63% (10 girls)"
+    ]
+   ],
+   "size": 18,
+   "body": [
+    "Reachable is not the same as influential: that needs a stated mechanism."
+   ],
+   "notes": "From tabstat of the previous slide.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Exposure in a regression",
+   "code": [
+    ". generate byte smoker2 = (smoke2 > 1)",
+    ". regress smoker2 frsmoke smoker1",
+    "   Number of obs   =        46",
+    "     smoker2 | Coefficient  Std. err.      t    P>|t|",
+    "     frsmoke |   .4692686   .1913345     2.45   0.018",
+    "     smoker1 |   .4034904   .1457721     2.77   0.008",
+    "       _cons |   .1249105   .0759978     1.64   0.108"
+   ],
+   "body": [
+    "Friends' smoking comes one wave before the outcome.",
+    "A girl with all friends smoking is 47 points more likely to smoke (se .19).",
+    "The interval .08 to .86 is wide."
+   ],
+   "notes": "Every measure of the chapter reduces one node's neighborhood to a single number, the shape a Stata regression expects for a covariate. The causal direction has to be plausible: exposure measured before the outcome can have affected it, which an exposure measured after cannot. The Glasgow data allow this: regress smoking at the second wave on the share of smoking friends at the first wave, holding the girl's own first-wave smoking fixed. With a 0/1 outcome regress fits a linear probability model, used here because its coefficients read as differences in probability. Among girls with the same first-wave smoking, a girl all of whose friends smoked is predicted to be 47 percentage points more likely to smoke a year later than a girl none of whose friends did (coefficient 0.47, standard error 0.19, p = .018); her own earlier smoking adds 40 points. The 46 girls are those who named a friend at wave 1; the confidence interval for exposure (0.08 to 0.86) is wide. Source: Chapter 11 listing.\n\nAlso on this topic:\n.47: higher probability of smoking, all friends against none (se .19)\nExposure comes before the outcome: Friends' smoking at wave 1, smoking at wave 2, own smoking at wave 1 held fixed. 46 girls: those who named a friend at wave 1.\nCoefficient .47 (se .19, p = .018); confidence interval .08 to .86.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "Peer influence",
+   "body": [
+    "Girls whose friends smoked were more likely to smoke a year later, given their own earlier smoking.",
+    "This does not show that the friends made them smoke: the girls chose their friends.",
+    "Chapter 25 models friendship choice and behavior together, under its own assumptions."
+   ],
+   "notes": "The girls chose these friends. Whatever led a girl to pick smoking friends (a taste for risk, the classes she takes, an older sibling) may also lead her to start smoking, and controlling for her own earlier smoking removes only the part of that propensity that had already shown up as smoking. Shalizi and Thomas show that in observational data homophily on unobserved traits and contagion are in general confounded; Aral and colleagues show in a large online network how much of what looks like contagion is selection. The friendships also change between the waves, so the first-wave friends are not the girls she spent the year with. Chapter 25 (SAOMs) models friendship choice and behavior change together, the usual way to try to separate selection from influence with three waves; the separation holds only under the model's assumptions (observation timing, unmeasured common causes). Source: Chapter 11, the paragraph after the regression.\n\nAlso on this topic:\nWhat the result supports: Girls whose friends smoked were more likely to smoke a year later than girls with the same earlier smoking whose friends did not, among 46 girls.\nWhat it does not support: That friends made them smoke. The girls chose their friends, and what led to that choice may also lead to smoking.\nSelection and contagion: Homophily on unobserved traits and contagion are in general confounded in observational data.\nChapter 25: Models friendship choice and behavior change together. It separates selection from influence only under the model's assumptions.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "Pitfalls with ego networks",
+   "colW": [
+    3.6,
+    8.3
+   ],
+   "rows": [
+    [
+     "Pitfall",
+     "What happens"
+    ],
+    [
+     "A missing measure",
+     "Four of the 50 girls name no friend and drop out of the regression"
+    ],
+    [
+     "Redundant measures",
+     "Size, density, effective size and constraint together give unstable coefficients"
+    ],
+    [
+     "Composition as preference",
+     "Own-office advisers reflect what the office makes available"
+    ],
+    [
+     "The wrong network",
+     "Without net(), nwaltergen takes the most recently created network"
+    ]
+   ],
+   "size": 18,
+   "notes": "The first four mistakes of the chapter's list. Missing measures: four of the 50 Glasgow girls name no friend so their exposure is missing and a regression drops them without a word; density is missing for every ego with fewer than two alters; that changes who the result is about, so check the number of observations. Redundancy: size, density, effective size and constraint come from the same alters and ties; their coefficients are unstable together. Composition read as preference: compare with a baseline. net(): name the network and check one value by hand. A fifth item of the book: diversity() on a continuous variable returns a meaningless value near the maximum.\n\nAlso on this topic:\nA missing measure shrinks the sample: Four of the 50 girls name no friend: their exposure is missing and the regression drops them. Check the number of observations.\nRedundant structure measures: Size, density, effective size and constraint in one model give unstable coefficients.\nComposition read as preference: A circle of colleagues from one's own office is what the office makes available, as much as what ego chooses.\nThe wrong network: Without net(), nwaltergen takes the most recently created network. Name it, and check one value by hand.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 11, no. 3",
+   "task": "Burt's argument implies that a lawyer whose advisers are not tied to one another (low ego density) has low constraint. Check it on lazega_adv: compute ego density with nwego and constraint with nwburt, and report their correlation. Then find the lawyer with the lowest ego density and report that lawyer's constraint, ego-network size and out-degree. Why can that lawyer's constraint still be high?",
+   "hint": "nwego lazega_adv, sizevar(egosize) densvar(egodens), nwburt lazega_adv and nwdegree lazega_adv, generate(adv_out adv_in); then correlate egodens _constraint and gsort egodens. Both commands count the alters of a lawyer in either direction (Chapter 8); ask what a lawyer with few alters does to the share of each.",
+   "notes": "Give about 20 minutes for Exercise 3 and 10 for the practice task. Reference result for Ex. 3: the lowest ego density is .143 (printed in Chapter 11: range .143 to .625). The lawyer with it was n47 (a Providence associate) with ego-network size 7 and out-degree 4. The constraint of that lawyer and the correlation of ego density with constraint must be read from a live run: nwburt counts both directions of a tie since nwcommands 3.33.0 (mean constraint .119, Chapter 8), and the values of the 17 Nov run (correlation .51, constraint .258) were computed before that change and are not valid for current versions (unverified). Why constraint can be high: with few alters each alter takes a large share of ego's relations, and constraint depends on how concentrated ego's investment is, not only on whether the alters know each other. Pitfalls: nwburt creates _constraint (with an underscore); plain gsort egodens puts the lowest density first. Reference result for the practice task: nwego on lazega_cow gives mean size 23.0 (range 4 to 47) and mean density .341 (range .083 to .633), against 19.7 and .315 for advice. For the friendship network, the share of partners among a lawyer's friends has a mean of .575 and is defined for 69 lawyers, because two lawyers name no friend (summarize shows 69 observations, not 71); the own-office share in friendship is .882 for Boston (46 lawyers), .615 for Hartford (19) and .158 for Providence (4). The circle of n47: 7 alters, density .143.\n\nAlso on this topic:\nHint  nwego lazega_adv, sizevar(egosize) densvar(egodens), nwburt lazega_adv and nwdegree lazega_adv, generate(adv_out adv_in); then correlate egodens _constraint and gsort egodens. Both commands count the alters of a lawyer in either direction (Chapter 8); ask what a lawyer with few alters does to the share of each.\nHint  nwego lazega_cow, sizevar(cowsize) densvar(cowdens); summarize cowsize cowdens; nwaltergen fshare = proportion(alter.partner==1), net(lazega_fr); summarize fshare; nwegoplot lazega_adv, ego(...) label(_nwnode) color(partner) arrowfactor(0).",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "exercise",
+   "title": "Practice: Chapter 11 commands",
+   "task": "Compare the co-work circles with the advice circles in size and density. What share of a lawyer's friends are partners, and for how many lawyers is it defined (why not 71)? Draw the circle of the lawyer with the lowest advice density.",
+   "hint": "nwego lazega_cow, sizevar(cowsize) densvar(cowdens); summarize cowsize cowdens; nwaltergen fshare = proportion(alter.partner==1), net(lazega_fr); summarize fshare; nwegoplot lazega_adv, ego(...) label(_nwnode) color(partner) arrowfactor(0).",
+   "notes": "Second exercise of this hands-on block; the answers are in the notes of the previous slide.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "Summary of Chapter 11",
+   "body": [
+    "An ego network can be cut from a whole network or collected in a survey.",
+    "Read composition against what the setting made available, and measure exposure before the outcome.",
+    "Partners have larger circles (24.9 against 14.4), everybody turns to partners and offices draw on their own."
+   ],
+   "notes": "The chapter's main points: an ego network is a unit of analysis in its own right, cut from a whole network or collected one respondent at a time (size, composition and density survive in a survey, measures of wider structure do not); composition is read against a baseline of what the setting made available; exposure measured before an outcome can enter a regression with the right causal direction, but selection of contacts still confounds it. The law-firm result: access goes with rank (partners exchange advice with 24.9 colleagues, associates with 14.4), everybody turns to partners, and homophily by office is strong. Then the break.\n\nAlso on this topic:\nA unit of analysis: Cut from a whole network or collected one respondent at a time. Size, composition and density survive in a survey.\nA baseline for composition: Read the circle against what the setting made available to ego.\nExposure comes before the outcome: A covariate with the right causal direction, still confounded by the choice of contacts.\nIn the firm: Partners have larger circles (24.9 against 14.4), everybody turns to partners, and offices draw on their own.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "Bringing the answers together",
+   "sub": "Chapters 9, 10 and 11 and your own data, 45 minutes",
+   "num": "4",
+   "notes": "Short last block: compare the three kinds of answer on the same lawyers, say what to report, point to the chapters for affiliation and valued data, and give participants about 25 minutes to try one command on their own data.\n\nAlso on this topic:\n45 min · Chapters 9, 10, 11; your own data",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "What the four methods show for the firm",
+   "colW": [
+    3.3,
+    2.9,
+    5.7
+   ],
+   "rows": [
+    [
+     "Question",
+     "Commands",
+     "Result"
+    ],
+    [
+     "Which lawyers are hard to separate?",
+     "nwkcore, nwkcomponents, nwcohesion",
+     "a core of eleven partners: ten in Boston, one in Providence"
+    ],
+    [
+     "How does the firm divide?",
+     "nwcommunity, nwmodularity",
+     "four communities (Q .243) along office and practice, hardly rank"
+    ],
+    [
+     "Who occupies similar positions?",
+     "nwconcor, nwhierarchy",
+     "a Hartford group of 17, a junior group of 30"
+    ],
+    [
+     "What do the circles look like?",
+     "nwego, nwaltergen",
+     "partners 24.9 advisers, associates 14.4"
+    ]
+   ],
+   "size": 16,
+   "body": [
+    "A partition from an algorithm is not by itself a social group."
+   ],
+   "notes": "Compare what the day found about one firm. The closed group of the robust kind is a core of eleven partners (ten in Boston, one in Providence, none in Hartford); the communities divide the whole firm along office and practice (Q = .243 for the four; known partitions: office .165, practice .169, status .024); the positions found by Ward clustering include a Hartford group and a junior group, so the formal structure leaves a trace but explains only part; the ego networks show that access goes with rank (24.9 against 14.4 advisers) while everybody turns to partners and the offices draw on their own lawyers. No answer replaces another; each answers its own question. Sources: Chapters 9, 10, 11 (learnt boxes).\n\nAlso on this topic:\nQuestion | Command | What the firm shows\nHow does the firm divide? | nwcommunity, nwmodularity | four communities (Q .243) along office and practice, hardly rank (status Q .024)\nWho occupies similar positions? | nwconcor, nwhierarchy | a Hartford group of 17, a junior group of 30; formal position explains part\nWhat do the circles look like? | nwego, nwaltergen | partners 24.9 advisers, associates 14.4; offices draw on their own lawyers",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "What to report with each result",
+   "colW": [
+    3.2,
+    8.7
+   ],
+   "rows": [
+    [
+     "Result",
+     "State in the report"
+    ],
+    [
+     "k-core, k-component",
+     "the version of the relation (mode(min) or mode(max)) and k"
+    ],
+    [
+     "Communities",
+     "algorithm, settings and seed, partition sizes, a second algorithm"
+    ],
+    [
+     "Positions and blocks",
+     "the measure, linkage rule or number of splits, nodes dropped"
+    ],
+    [
+     "Ego measures",
+     "the network (net()), the baseline, the number of observations"
+    ]
+   ],
+   "size": 18,
+   "notes": "A checklist drawn from the 'What can go wrong' lists of the three chapters. Cohesion: the version of the directed relation (mode(min) or mode(max)) and k. Communities: the algorithm, its settings and seed, and the partition sizes; compare with a baseline, and run a second algorithm. Positions: the similarity or distance measure, the linkage rule or the number of splits, and who was dropped (isolates). Ego networks: which network (net()), the baseline for composition, and the number of observations after missing values. Ask participants to apply the list to their own result in the last block.\n\nAlso on this topic:\nk-core, k-component | the version of the relation (mode(min) or mode(max)), the value of k\nCommunities | the algorithm, its settings and seed, the partition sizes; a second algorithm as a check\nPositions and blocks | the measure, the linkage rule or number of splits, the nodes dropped\nEgo measures | the network used (net()), the baseline for composition, the number of observations",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Affiliation data: Chapter 12",
+   "code": [
+    ". nwwebuse davis, nwclear",
+    ". nw2project davis, project(1) name(women) stat(count)",
+    ". nwcommunity women, generate(com_w)"
+   ],
+   "body": [
+    "Two-mode data such as people in events can replace Chapter 10 or 11.",
+    "A projected tie means shared affiliation, not a direct tie."
+   ],
+   "notes": "Optional slide. Participants with affiliation data (people in groups, authors on papers) can take Chapter 12 in place of Chapter 10 or 11; participants with valued, signed or multiplex data take Chapter 13. Chapter 12 uses the Southern women data (davis): declare as two-mode, project onto either mode with counts or normalized weights, read a projected tie as shared affiliation, detect communities in the two projections. Chapter 13 shows what changes when a tie is a strength, a sign or one of several kinds: nwtabulate and nwcorrelate for the overlap of the three law-firm relations, nwrecode for valued ties, nwbalance for signed ties (gahuku). Do not teach them in this block; point to the chapters.\n\nAlso on this topic:\nChapter 12: two-mode networks: People in groups, authors on papers. The projection to people shows shared affiliation, not a direct tie.\nChapter 13: valued, signed, multiplex: Strength, sign or kind of tie: what changes in a measure when the tie is not yes or no.\nTake the chapter in place of Chapter 10 or 11 if your own data call for it.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Valued or signed data: Chapter 13",
+   "code": [
+    ". nwwebuse lazega, nwclear",
+    ". nwtabulate lazega_adv lazega_fr",
+    ". nwwebuse gahuku, nwclear",
+    ". nwbalance gahuku"
+   ],
+   "body": [
+    "Strength, sign or kind of tie changes what a measure means."
+   ],
+   "notes": "For data with values, signs or several relations.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "out",
+   "title": "Your own data",
+   "code": [
+    ". nwkcore yournet, generate(kc)",
+    ". nwcommunity yournet, algorithm(louvain) seed(12345) ///",
+    ">     symmetrize generate(com)",
+    ". nwmodularity yournet, group(yourgroup) symmetrize",
+    ". nwhierarchy yournet, groups(4) linkage(wardslinkage) ///",
+    ">     generate(pos)",
+    ". nwego yournet, sizevar(egosize) densvar(egodens)",
+    ". nwaltergen share = proportion(alter.yourvar==1), net(yournet)"
+   ],
+   "body": [
+    "Pick the question your research poses and run one command.",
+    "Write one sentence with its settings and a baseline.",
+    "Replace yournet, yourgroup and yourvar."
+   ],
+   "notes": "About 25 minutes. Participants pick the question their own data pose and run one of the four commands with the settings stated, then write one sentence the way the report checklist asks. This is not a book exercise; it follows the workshop's aim that participants apply the tools to their own data. Circulate; the typical problems are a directed relation not symmetrized for nwcommunity (use symmetrize), isolates for nwconcor, and a missing net() for nwaltergen. Replace yournet, yourgroup and yourvar by the names in the participant's data. These are templates, not commands to run on the law firm.\n\nAlso on this topic:\nTemplates: replace yournet, yourgroup and yourvar by the names in your own data.\nWhich of the four questions does your research question pose? Run one command, with the version of your relation stated. Write one sentence with its settings and a baseline: what it says and what it does not say.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "text",
+   "title": "Summary of day 3",
+   "body": [
+    "A cohesive group, a community, a position and an ego network are four answers about the same ties.",
+    "An algorithm's groups are social groups only if more than structure says so.",
+    "Compare with a baseline and report the choices."
+   ],
+   "notes": "The four statements to keep. Then the closing slide. If time is short, skip the discussion of own data and point to the do-files. Come back to the core idea: a cohesive group, a community, a position and an ego network answer different questions about the same ties, and a partition proposed by an algorithm is not by itself a social group.\n\nAlso on this topic:\nBaselines: Compare with what offices, practices and ranks give by themselves, and what the setting makes available.\nReport the choices: Relation and version, algorithm and settings, linkage, baseline, missing values.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "table",
+   "title": "To read after the session",
+   "colW": [
+    2.6,
+    9.3
+   ],
+   "rows": [
+    [
+     "Task",
+     "Where"
+    ],
+    [
+     "Read",
+     "Chapters 9, 10 and 11, with the do-files of the book"
+    ],
+    [
+     "By hand",
+     "Ch. 9, Ex. 1; Ch. 10, Ex. 2; Ch. 11, Ex. 1"
+    ],
+    [
+     "Further",
+     "Ch. 9, Ex. 4; Ch. 10, Ex. 4; Ch. 11, Ex. 4"
+    ],
+    [
+     "Next, Day 4",
+     "Inference for one network (Chapters 15, 18, 19, 20)"
+    ],
+    [
+     "Material",
+     "nwcommands.org/book"
+    ]
+   ],
+   "size": 18,
+   "body": [
+    "Instructors are free to use, adapt and share these slides."
+   ],
+   "notes": "Pointers for the evening. The exercises are the ones the 12-week outline also uses: Ch. 9 Ex. 1 (k-components against k-cores), Ch. 10 Ex. 2 (structural equivalence by hand), Ch. 11 Ex. 1 (ego density and effective size by hand); further: Ch. 9 Ex. 4 (is the core of the firm one Louvain community?), Ch. 10 Ex. 4 (is the core just the busiest lawyers?), Ch. 11 Ex. 4 (the exposure regression one wave later). Day 4 turns from describing one network to asking whether what we see is more than chance: random networks, conditional uniform graph tests, permutation and QAP.\n\nAlso on this topic:\nChapters 9, 10 and 11, with the do-files of the book By hand: Ch. 9, Ex. 1; Ch. 10, Ex. 2; Ch. 11, Ex. 1 Further: Ch. 9, Ex. 4; Ch. 10, Ex. 4; Ch. 11, Ex. 4 Next, Day 4: inference for one network (Chapters 15, 18, 19, 20) Do-files and teaching material: nwcommands.org/book Instructors are free to use, adapt and share these slides.",
+   "pkg": "nwcommands"
+  }
+ ]
+}

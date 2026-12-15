@@ -1,0 +1,841 @@
+{
+ "title": "Network analysis in Stata, session 2",
+ "slides": [
+  {
+   "type": "title",
+   "title": "Network analysis in Stata",
+   "sub": "Session 2: ERGMs and SAOMs",
+   "notes": "This session fits the two main statistical models for networks: exponential random graph models with nwergm and stochastic actor-oriented models with nwsaom. It assumes the core of Session 1 (networks as objects, nwwebuse, variables). Every command runs as shown; the do-files of Chapters 21, 22, 25 and 26 contain them.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "table",
+   "title": "Today",
+   "rows": [
+    [
+     "Start",
+     "Block",
+     "Minutes"
+    ],
+    [
+     "0:00",
+     "The model packages",
+     "10"
+    ],
+    [
+     "0:10",
+     "Specifying and estimating an ERGM",
+     "45"
+    ],
+    [
+     "0:55",
+     "Diagnosing an ERGM, and simulating from it",
+     "35"
+    ],
+    [
+     "1:30",
+     "Break",
+     "15"
+    ],
+    [
+     "1:45",
+     "Specifying, estimating and checking an SAOM",
+     "40"
+    ],
+    [
+     "2:25",
+     "Score tests and co-evolution",
+     "25"
+    ],
+    [
+     "2:50",
+     "What else the packages do",
+     "10"
+    ]
+   ],
+   "colW": [
+    1.6,
+    8.3,
+    2.0
+   ],
+   "notes": "Two halves: ERGMs on the law firm's advice network before the break, SAOMs on the Glasgow friendship panel after it. Every fit of this session finishes within seconds on a laptop with Stata/BE.\n\nFurther points for the talk:\n1 The model packages\n10 min\n2 Specifying and estimating an ERGM\n45 min\n3 Diagnosing an ERGM, and simulating from it\n35 min\n15 min\n4 Specifying, estimating and checking an SAOM\n40 min\n25 min\n6 What else the packages do\n10 min",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "activity",
+   "title": "In class: what makes a tie likely?",
+   "question": "Four pairs are not friends yet. Which tie is most likely to appear next?",
+   "body": [
+    "In pairs, 5 to 10 minutes, without Stata.",
+    "Write down your guess before you try the exercise."
+   ],
+   "qr": "tools/slide_template/img/session2_ergm_saom/s3_1.png",
+   "url": "nwcommands.org/play/ergm-ties/",
+   "notes": "In class activity, about 8 minutes: 5 minutes in pairs on the exercise page, 3 minutes for the discussion. Students open nwcommands.org/play/ergm-ties/ on a laptop or a phone (the QR code on the slide leads there). No Stata is needed for this step.\n\nHow to run it: ask for the guesses before anyone starts (show of hands or a poll), let the pairs play, then ask who was surprised and why. Do not explain the idea first; the exercise names it after the reveal.\n\nQuestion of the exercise: Four pairs are not friends yet. Which tie is most likely to appear next?\nWhat students find out (from the exercise page): ERGMs: the chance of a tie depends on what it would add to the network: a tie, a triangle, a tie inside a group.\n\nIf time is short, run it as a demonstration on the projector and take the guesses from the room. The last step of the page shows the same network in Stata, with the do-file ergm-ties.do; use it as homework, or as a follow-up when Stata is open.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "out",
+   "title": "Before we start",
+   "code": [
+    ". which nwergm",
+    ". which nwsaom",
+    ". nwwebuse lazega, nwclear",
+    ". nwwebuse glasgow, nwclear"
+   ],
+   "body": [
+    "nwinstall, everything installs both packages.",
+    "The law firm has 71 lawyers, Glasgow 50 pupils at three waves. Every fit takes seed()."
+   ],
+   "notes": "The Glasgow subset of 50 girls is the example data set of RSiena, where it is called s50; nwwebuse s50 loads the same pupils under RSiena's names (s50_w1 to s50_w3) for comparison with R.\n\nFurther points for the talk:\nBoth are installed by nwinstall, everything.\nThe law firm (ERGM) and the Glasgow pupils, three waves (SAOM).\nLaw firm. 71 lawyers, advice network, office, practice and status.\nGlasgow. 50 pupils, friendship at three waves, smoking and drinking.\nSeeds. Every fit takes seed(); results then repeat exactly.",
+   "pkg": "nwcommands"
+  },
+  {
+   "type": "section",
+   "title": "The model packages",
+   "sub": "10 minutes, Chapters 21 and 25",
+   "num": "1",
+   "notes": "Where the two packages come from and what kind of model each fits.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "text",
+   "title": "Two models of a network",
+   "body": [
+    "An ERGM is a probability distribution over whole networks, usually for one observed network.",
+    "In an SAOM actors change their own ties and choose by an objective function, usually between panel waves.",
+    "Statistics with the same name differ between the two."
+   ],
+   "notes": "This is the contrast drawn in Chapters 21 and 25. Both are stated for the standard forms: temporal ERGMs for panel data and SAOMs for a single network exist. In the SAOM the change process runs between observations in small steps, one tie at a time.\n\nFurther points for the talk:\nERGM: tie-oriented. A probability distribution over whole networks. The conditional probability of each tie, given the rest of the network, follows from it. Standard form: one observed network.\nSAOM: actor-oriented. Actors get opportunities to change their own outgoing ties and choose by an objective function. Standard form: panel waves of the same actors.\nStatistics with the same name differ: transitive triads are counted across the whole network in an ERGM, within the actor's own ties in an SAOM (Block, Stadtfeld and Snijders 2019).",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "table",
+   "title": "Where nwergm and nwsaom come from",
+   "rows": [
+    [
+     "Model",
+     "Stata",
+     "R",
+     "Status"
+    ],
+    [
+     "ERGM",
+     "nwergm",
+     "ergm::ergm()",
+     "125 of 139 terms of ergm, most with R's names and defaults"
+    ],
+    [
+     "SAOM",
+     "nwsaom",
+     "RSiena::siena()",
+     "derived from RSiena and multiSiena and checked against it"
+    ]
+   ],
+   "colW": [
+    1.3,
+    1.6,
+    2.4,
+    6.6
+   ],
+   "body": [
+    "R's ergm is the reference and the more complete program. nwsaom estimates conditionally by default, as RSiena does."
+   ],
+   "notes": "Chapter 21 states the 125 of 139 terms. For a term nwergm lacks, use R's ergm. nwsaom refit restarts from the last estimates, as RSiena's prevAns does.\n\nFurther points for the talk:\n125 of 139 — terms of R's ergm (statnet) implemented in nwergm, most with R's names, arguments and defaults\nThe book treats R's ergm as the reference and the more complete program.\nRSiena — nwsaom is derived from RSiena and multiSiena and checks its results against RSiena::siena()\nEstimation is conditional by default, as in RSiena.\nFrom Appendix C of the book.",
+   "pkg": "nwsaom",
+   "size": 17
+  },
+  {
+   "type": "section",
+   "title": "Specifying and estimating an ERGM",
+   "sub": "45 minutes, Chapter 21",
+   "num": "2",
+   "notes": "The advice model of the law firm, built in four steps.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "out",
+   "title": "Step 1: edges only",
+   "code": [
+    ". nwwebuse lazega, nwclear",
+    ". nwergm lazega_adv, edges seed(12345)",
+    "",
+    "  lazega_adv | Coefficient  Std. err.      z    P>|z|",
+    "-------------+------------------------------------",
+    "       edges |  -1.519896   .0369634   -41.12   0.000"
+   ],
+   "body": [
+    "The coefficient, −1.52, is ln(0.1795/0.8205), the log-odds of the density.",
+    "A coefficient is the change in the conditional log-odds of one tie per unit of its statistic."
+   ],
+   "notes": "With edges alone the model is a Bernoulli graph: every arc has the same probability, the density 892/4970 = 0.1795. Models without dyad-dependent terms are fitted by maximum pseudolikelihood (MPLE), which equals the maximum likelihood estimate for such models; the output says so.\n\nFurther points for the talk:\n−1.52 — = ln(0.1795 / 0.8205), the log-odds of the density\nEvery ERGM coefficient is read the same way: the change in the conditional log-odds of one tie, per one-unit change in its statistic, holding the rest of the network fixed. Its exponential is an odds ratio.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "out",
+   "title": "Step 2: attributes",
+   "code": [
+    ". nwergm lazega_adv, edges nodematch(office practice) ///",
+    ">     nodeofactor(status) nodeifactor(status) seed(12345)",
+    "",
+    "   lazega_adv | Coefficient  Std. err.      z    P>|z|",
+    "--------------+------------------------------------",
+    "        edges |  -4.095448   .1309373   -31.28   0.000",
+    "nodematch_o~e |   1.422373   .0887433    16.03   0.000",
+    "nodematch_p~e |   1.037945   .0837376    12.40   0.000",
+    "nodeofactor~2 |   1.125832   .0842818    13.36   0.000",
+    "nodeifactor~2 |   .7831546   .0819723     9.55   0.000"
+   ],
+   "body": [
+    "nodematch gives same office and same practice, and nodeofactor and nodeifactor give partners as senders and as receivers.",
+    "The model is dyad-independent, so MPLE still applies."
+   ],
+   "notes": "String variables can be used directly: nodematch(office practice), nodeofactor(status). The factor terms leave out the first level, associate.\n\nFurther points for the talk:\nnodematch(office practice) same office, same practice\nnodeofactor(status) partners send more\nnodeifactor(status) partners are asked more\nStill dyad-independent, so still MPLE. The level 2 of status is partner; associate is the base.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "out",
+   "title": "Steps 3 and 4: reciprocity and closure",
+   "code": [
+    ". nwergm lazega_adv, edges mutual nodematch(office practice) ///",
+    ">     nodeofactor(status) nodeifactor(status) gwesp(.5) seed(12345)",
+    "",
+    "Estimation:            =  MCMLE",
+    "",
+    "   lazega_adv | Coefficient  Std. err.      z    P>|z|",
+    "--------------+------------------------------------",
+    "        edges |  -4.662469   .1821854   -25.59   0.000",
+    "       mutual |   1.031625   .1244439     8.29   0.000",
+    "nodematch_o~e |   1.016895   .0839039    12.12   0.000",
+    "nodematch_p~e |   .7571778   .0784148     9.66   0.000",
+    "nodeofactor~2 |   .8242996   .0907388     9.08   0.000",
+    "nodeifactor~2 |   .4019506   .0892556     4.50   0.000",
+    "     gwesp_.5 |   .5597618   .1091626     5.13   0.000",
+    "",
+    "MCMLE converged after 5 iteration(s)."
+   ],
+   "body": [
+    "mutual and gwesp make ties depend on each other, so the estimates come from MCMLE.",
+    "gwesp counts closed two-paths with diminishing returns."
+   ],
+   "notes": "Step 3 adds mutual alone (1.08); step 4 adds gwesp with decay 0.5 (gwesp_.5). The MCMLE fit simulates networks from the current estimates and adjusts them until the simulated statistics match the observed ones. The fit takes seconds.\n\nFurther points for the talk:\nmutual and gwesp make ties depend on each other, so the estimates now come from Markov chain Monte Carlo maximum likelihood (MCMLE). gwesp counts closed two-paths with diminishing returns for each further shared contact.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "table",
+   "title": "Coefficients of the attribute terms by step",
+   "rows": [
+    [
+     "Term",
+     "Step 2",
+     "Step 3 (+ mutual)",
+     "Step 4 (+ gwesp)"
+    ],
+    [
+     "same office",
+     "1.42",
+     "1.20",
+     "1.02"
+    ],
+    [
+     "same practice",
+     "1.04",
+     "0.87",
+     "0.76"
+    ],
+    [
+     "partner sends",
+     "1.13",
+     "1.02",
+     "0.82"
+    ],
+    [
+     "partner is asked",
+     "0.78",
+     "0.59",
+     "0.40"
+    ]
+   ],
+   "colW": [
+    4.1,
+    2.6,
+    2.6,
+    2.6
+   ],
+   "body": [
+    "Without reciprocity and closure the attribute terms absorb the overlap. Coefficients of different models are not on a common scale."
+   ],
+   "notes": "Numbers as printed in Chapter 21. Office homophily falls from 1.42 to 1.20 to 1.02; the partner effect on sending from 1.13 to 1.02 to 0.82. The mutual coefficient barely moves between steps 3 and 4 (1.08 to 1.03).\n\nFurther points for the talk:\nTies within an office also tend to be mutual and to close triangles. Without those terms, the attribute coefficients absorb the overlap. Coefficients of differently specified models are not on a common scale: the drop is not a share of homophily that turned out to be closure.",
+   "pkg": "nwergm",
+   "size": 18
+  },
+  {
+   "type": "text",
+   "title": "Reading the office coefficient",
+   "body": [
+    "The final coefficient of nodematch_office is 1.017, an odds ratio of 2.76.",
+    "An advice arc within an office has 2.76 times the odds of an otherwise identical arc between offices, given all other arcs.",
+    "Two same-office lawyers chosen at random need not be 2.76 times as likely to be tied."
+   ],
+   "notes": "This is Exercise 1 of Chapter 21, used here as the demonstration. The marginal probability of a tie between two same-office lawyers also depends on the other terms, through reciprocity and closure.\n\nFurther points for the talk:\n1.017 — coefficient of nodematch_office in the final model\n2.76 — odds ratio, exp(1.017)\nReading: An advice arc between two lawyers of the same office has 2.76 times the odds of an otherwise identical arc between offices, given every other arc of the network.\nLimit of the reading: That two lawyers of the same office chosen at random are 2.76 times as likely to be tied, or why lawyers of one office ask each other.\n“Otherwise identical” includes the same reciprocation and the same shared contacts: the conditional form holds the rest of the network fixed.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "activity",
+   "title": "In class: chose them, or became like them?",
+   "question": "Friends end up alike. Did they choose each other, or did they become alike?",
+   "body": [
+    "In pairs, 5 to 10 minutes, without Stata.",
+    "Write down your guess before you try the exercise."
+   ],
+   "qr": "tools/slide_template/img/session2_ergm_saom/s14_1.png",
+   "url": "nwcommands.org/play/saom-steps/",
+   "notes": "In class activity, about 8 minutes: 5 minutes in pairs on the exercise page, 3 minutes for the discussion. Students open nwcommands.org/play/saom-steps/ on a laptop or a phone (the QR code on the slide leads there). No Stata is needed for this step.\n\nHow to run it: ask for the guesses before anyone starts (show of hands or a poll), let the pairs play, then ask who was surprised and why. Do not explain the idea first; the exercise names it after the reveal.\n\nQuestion of the exercise: Friends end up alike. Did they choose each other, or did they become alike?\nWhat students find out (from the exercise page): Stochastic actor-oriented models: one actor changes one tie or one behaviour at a time, which separates selection from influence.\n\nIf time is short, run it as a demonstration on the projector and take the guesses from the room. The last step of the page shows the same network in Stata, with the do-file saom-steps.do; use it as homework, or as a follow-up when Stata is open.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 21, no. 1",
+   "task": "In the final advice model, the coefficient of nodematch_office is 1.017, an odds ratio of 2.76. State precisely what this says about an advice arc from one lawyer to another of the same office. Then name two things it does not say.",
+   "hint": "Write the conditional log-odds of the arc i→j for a pair in the same office and for an otherwise identical pair in different offices, with every other arc held fixed.",
+   "notes": "Exercise 1 is the slide before, done by the participants; Exercise 3 needs a fit of a few seconds.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 21, no. 3",
+   "task": "Extend the final model with homophily on gender: nodematch(office practice gender), everything else unchanged, seed(12345). Report the coefficient of nodematch_gender, its odds ratio and p-value; do the other coefficients change? Then run estat mcmcdiag: the smallest effective sample size, any flagged Geweke test.",
+   "hint": "estimates store closure for the final model, another name for the new fit; estimates table closure gender puts them side by side.",
+   "notes": "Exercise 1 is the slide before, done by the participants; Exercise 3 needs a fit of a few seconds.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "section",
+   "title": "Diagnosing and simulating an ERGM",
+   "sub": "35 minutes, Chapters 21 and 22",
+   "num": "3",
+   "notes": "Check the MCMC sample, test fit on statistics the model does not contain, and simulate.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "out",
+   "title": "MCMC diagnostics",
+   "code": [
+    ". estat mcmcdiag",
+    "",
+    "           Statistic |  Autocorr       ESS   Geweke z",
+    "---------------------+-------------------------------",
+    "               edges |     0.218     348.4     -1.11",
+    "              mutual |     0.219     347.1     -1.09",
+    "    nodematch_office |     0.259     319.5     -0.66",
+    "  nodematch_practice |     0.301     292.2      0.39",
+    "nodeofactor_status_2 |     0.236     335.4     -2.25*",
+    "nodeifactor_status_2 |     0.231     338.7     -0.76",
+    "            gwesp_.5 |     0.207     356.3     -1.09"
+   ],
+   "body": [
+    "Effective sample sizes of 292 to 356 meet the working rule of 200.",
+    "One Geweke z of seven beyond 1.96 is what chance gives. Converged alone is not enough."
+   ],
+   "notes": "estat mcmcdiag uses the settings of R's ergm; its option report adds the report of R's summary() for the simulated sample. The MCMLE convergence test is necessary but not sufficient, as the output itself says. With a low ESS, raise mcmleeffectivesize().\n\nFurther points for the talk:\nColumns Mean and SD omitted; sample size 541, interval 4,096.\nestat mcmcdiag, plot (Chapter 21)\nEffective sample sizes of 292 to 356 meet the working rule of 200. One Geweke z of seven beyond 1.96 is what chance gives; the trace plots decide.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "pic",
+   "title": "Trace and density plots",
+   "pic": "tools/slide_template/img/session2_ergm_saom/s17_1.png",
+   "ratio": 0.875,
+   "body": [
+    "The trace plots show whether the chain drifts."
+   ],
+   "code": null,
+   "alt": "Trace and density plots of the MCMC sample",
+   "notes": "estat mcmcdiag uses the settings of R's ergm; its option report adds the report of R's summary() for the simulated sample. The MCMLE convergence test is necessary but not sufficient, as the output itself says. With a low ESS, raise mcmleeffectivesize().",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "out",
+   "title": "Goodness of fit",
+   "code": [
+    ". estimates store closure",
+    ". estat gof, gof(model distance odegree ///",
+    ">     idegree espartners) seed(12345) plot"
+   ],
+   "body": [
+    "The statistics in the model must fit, and do (p 0.80 to 0.98).",
+    "Look at the statistics the model does not target."
+   ],
+   "notes": "Good fit on the model's own statistics is guaranteed by the estimation; the informative panels are the others. The final advice model misses the spread of the out-degrees (no draw has a lawyer with 33 or 37 out-ties) and the pairs at distance 2. These two lawyers become a sensitivity check in Chapter 29. predict, frame(pr) pr stores the conditional tie probability of every dyad in a frame.\n\nFurther points for the talk:\nThe model statistics all fit (p 0.80 to 0.98), as they must. The other panels show fewer pairs at distance 2 and more at distance 3 than any draw, and two lawyers who name 33 and 37 colleagues.\nOut-degree and distance panels of estat gof (Chapter 21)",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "table",
+   "title": "Geodesic distances, observed and simulated",
+   "rows": [
+    [
+     "Distance",
+     "Observed",
+     "Simulated min–max"
+    ],
+    [
+     "1",
+     "892",
+     "819–993"
+    ],
+    [
+     "2",
+     "3,074",
+     "3,104–3,461"
+    ],
+    [
+     "3",
+     "991",
+     "527–963"
+    ],
+    [
+     "4",
+     "13",
+     "0–70"
+    ]
+   ],
+   "colW": [
+    3.6,
+    4.0,
+    4.3
+   ],
+   "body": [
+    "There are fewer pairs at distance 2 and more at distance 3 than in any draw."
+   ],
+   "notes": "Good fit on the model's own statistics is guaranteed by the estimation; the informative panels are the others. The final advice model misses the spread of the out-degrees (no draw has a lawyer with 33 or 37 out-ties) and the pairs at distance 2. These two lawyers become a sensitivity check in Chapter 29. predict, frame(pr) pr stores the conditional tie probability of every dyad in a frame.",
+   "pkg": "nwergm",
+   "size": 18
+  },
+  {
+   "type": "pic",
+   "title": "Out-degree and geodesic distance",
+   "pic": "tools/slide_template/img/session2_ergm_saom/s18_1.png",
+   "ratio": 1.7777777777777777,
+   "body": [
+    "Two lawyers name 33 and 37 colleagues, more than in any draw."
+   ],
+   "code": null,
+   "alt": "Out-degree and distance panels of estat gof",
+   "wide": true,
+   "notes": "Good fit on the model's own statistics is guaranteed by the estimation; the informative panels are the others. The final advice model misses the spread of the out-degrees (no draw has a lawyer with 33 or 37 out-ties) and the pairs at distance 2. These two lawyers become a sensitivity check in Chapter 29. predict, frame(pr) pr stores the conditional tie probability of every dyad in a frame.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "out",
+   "title": "Simulating from the model",
+   "code": [
+    ". matrix b = e(b)",
+    ". nwergm simulate, coef(b) nsim(100) ///",
+    ">     output(network) seed(1)"
+   ],
+   "body": [
+    "nwergm simulate draws networks from a set of coefficients.",
+    "Changing one coefficient moves more than its own statistic."
+   ],
+   "notes": "Change one coefficient in a copy of b, matrix b0[1, colnumb(b0, \"mutual\")] = 0, then raise the edges coefficient until the density of the draws is near the observed 0.179, so that density does not confound the comparison. Table and figure from Chapter 22.\n\nFurther points for the talk:\nA coefficient does not move only its own statistic: setting mutual to 0 also lowers transitivity. None of the draws reaches the observed closure.\nEach point one simulated network, at about the observed density (Chapter 22)",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "table",
+   "title": "Means of 100 simulated networks",
+   "rows": [
+    [
+     "Draws (means of 100)",
+     "Recipr.",
+     "Density",
+     "Transit."
+    ],
+    [
+     "Observed network",
+     "0.274",
+     "0.179",
+     "0.329"
+    ],
+    [
+     "Fitted model",
+     "0.272",
+     "0.180",
+     "0.264"
+    ],
+    [
+     "mutual = 0, edges −4.45",
+     "0.155",
+     "0.175",
+     "0.244"
+    ],
+    [
+     "gwesp = 0, edges −3.52",
+     "0.246",
+     "0.179",
+     "0.229"
+    ]
+   ],
+   "colW": [
+    5.0,
+    2.3,
+    2.3,
+    2.3
+   ],
+   "body": [
+    "Setting mutual to 0 also lowers transitivity. No setting reaches the observed closure."
+   ],
+   "notes": "Change one coefficient in a copy of b, matrix b0[1, colnumb(b0, \"mutual\")] = 0, then raise the edges coefficient until the density of the draws is near the observed 0.179, so that density does not confound the comparison. Table and figure from Chapter 22.",
+   "pkg": "nwergm",
+   "size": 18
+  },
+  {
+   "type": "pic",
+   "title": "Reciprocity and transitivity of the draws",
+   "pic": "tools/slide_template/img/session2_ergm_saom/s19_1.png",
+   "ratio": 1.3333333333333333,
+   "body": [
+    "Each point is one simulated network at about the observed density."
+   ],
+   "code": null,
+   "alt": "Simulated reciprocity and transitivity under three settings",
+   "notes": "Change one coefficient in a copy of b, matrix b0[1, colnumb(b0, \"mutual\")] = 0, then raise the edges coefficient until the density of the draws is near the observed 0.179, so that density does not confound the comparison. Table and figure from Chapter 22.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "out",
+   "title": "Degeneracy with a triangle term",
+   "code": [
+    ". capture noisily nwergm mesa, edges nodematch(grade race) triangle seed(12345)",
+    "Warning: MCMLE iter 1 - statistic(s) at column(s) 1 2 3 4",
+    "not varying this iteration - this may indicate an extreme point or dead-end",
+    "Unconstrained MCMC sampling did not mix at all. Optimization cannot continue.",
+    ". nwergm mesa, edges nodematch(grade race) gwesp(.25) seed(12345)",
+    "    gwesp_.25 |   1.448323   .1081622    13.39   0.000",
+    "MCMLE converged after 7 iteration(s)."
+   ],
+   "body": [
+    "On Faux Mesa High (205 students, 203 ties) a triangle term does not mix.",
+    "gwesp weights each further shared partner less, and the fit converges."
+   ],
+   "notes": "From Chapter 22. The geometric weighting (here decay 0.25) makes the extra weight for each additional shared partner shrink geometrically. Degeneracy is the failure specific to ERGMs (Schweinberger 2011).\n\nFurther points for the talk:\nDegeneracy. A raw triangle count rewards every closed triad by the same amount, so the model's probability piles up on nearly empty or nearly complete networks. gwesp weights each further shared partner less.\nFaux Mesa High: 205 students, 203 friendship ties.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 21, no. 5",
+   "task": "Shared work is a rival to closure. Add the co-work network as a dyadic covariate to the final advice model, edgecov(lazega_cow), seed(12345). Report edgecov_lazega_cow, gwesp_.5, mutual and nodematch_office next to the final model, and say what the change in gwesp means for reading it as closure.",
+   "hint": "edgecov() takes a network on the same nodes. Store both fits and compare with estimates table.",
+   "notes": "Exercise 3 of Chapter 21 continues from the final advice model (estimates store closure); Exercise 4 of Chapter 22 needs no new fit, it reads the table and the gof output shown in this block. A good answer: transitivity (.329 observed, .264 in the draws) is what gwesp targets and the draws do not reach; the spread of the out-degrees (two lawyers naming 33 and 37 colleagues, which no draw reaches) and the pairs at distance 2 and 3 are properties that no term targets.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 22, no. 4",
+   "task": "The final advice model matches the firm's density and reciprocity. Using the table of simulated draws and the goodness-of-fit output of this block, name one property of the advice network that a term of the model is meant to capture but that the draws do not reproduce, and say which term it is. Then name one property that no term of the model targets, with the panel of estat gof that shows the gap.",
+   "hint": "Compare the first two rows of the table column by column. For the second property, look at the panels of estat gof that are not model statistics, and at the two lawyers who name 33 and 37 colleagues.",
+   "notes": "Exercise 3 of Chapter 21 continues from the final advice model (estimates store closure); Exercise 4 of Chapter 22 needs no new fit, it reads the table and the gof output shown in this block. A good answer: transitivity (.329 observed, .264 in the draws) is what gwesp targets and the draws do not reach; the spread of the out-degrees (two lawyers naming 33 and 37 colleagues, which no draw reaches) and the pairs at distance 2 and 3 are properties that no term targets.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "section",
+   "title": "Break",
+   "sub": "15 minutes",
+   "notes": "Fifteen minutes.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "section",
+   "title": "An SAOM from start to check",
+   "sub": "40 minutes, Chapter 25",
+   "num": "4",
+   "notes": "Friendship among 50 Glasgow pupils at three waves.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "out",
+   "title": "Change between the waves",
+   "code": [
+    ". nwwebuse glasgow, nwclear",
+    ". nwsaom describe, waves(glasgow1 glasgow2 glasgow3)",
+    "",
+    "        Wave |       Ties     Density   Avg. degree",
+    "-------------+-------------------------------------",
+    "           1 |        113      0.0461         2.260",
+    "           2 |        116      0.0473         2.320",
+    "           3 |        122      0.0498         2.440",
+    "",
+    "      Period |    Kept   Created  Dissolved   Jaccard",
+    "-------------+-----------------------------------------",
+    "        1->2 |      57        59         56     0.331",
+    "        2->3 |      66        56         50     0.384"
+   ],
+   "body": [
+    "The Jaccard index is 0.33 and 0.38.",
+    "Below about 0.3 few ties are stable and estimation tends to be unstable."
+   ],
+   "notes": "About half of all ties of one wave are not present in the other: 57 kept, 59 created and 56 dissolved between waves 1 and 2. The Hamming distances (115 and 106) count the changed pairs.\n\nFurther points for the talk:\n0.33, 0.38 — Jaccard index: ties present in both waves over ties present in either\nRule of thumb: at least about 0.3. Below that, few ties are stable, the data carry little information about the change process, and estimation tends to be unstable.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "out",
+   "title": "A first model and two kinds of check",
+   "code": [
+    ". nwsaom, wave1(glasgow1) wave2(glasgow2) outdegree reciprocity seed(1)",
+    "",
+    "SAOM (Method of Moments, conditional), waves: glasgow1 -> glasgow2",
+    "Actors: 50              Estimated rate:  5.552 (0.856)",
+    "",
+    "             | Coefficient  Std. err.      z    P>|z|",
+    "-------------+------------------------------------",
+    "   outdegree |   -2.26413    .127996   -17.69   0.000",
+    " reciprocity |    2.50883   .2328995    10.77   0.000",
+    "",
+    "Overall maximum convergence ratio: 0.178 (criterion: below 0.25; met)",
+    "Convergence t-ratios (... all below 0.1 ...): met"
+   ],
+   "body": [
+    "The rate, 5.55, is the number of chances per pupil to change a tie between two waves.",
+    "z tests the effects. The convergence lines check the search."
+   ],
+   "notes": "The outdegree effect plays the role of an intercept: a negative value means pupils do not add ties for their own sake. Reciprocity is strongly positive. If a convergence criterion is not met, the coefficients are not yet usable: restart with nwsaom refit.\n\nFurther points for the talk:\nThe z column. tests the effects, as in any Stata table.\nThe convergence lines. check the Method-of-Moments search: all t-ratios below 0.1, the overall ratio below 0.25.\nRate 5.55: about five and a half opportunities per pupil to change a tie between the two waves.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "out",
+   "title": "Adding closure and homophily",
+   "code": [
+    ". nwsaom, wave1(glasgow1) wave2(glasgow2) outdegree reciprocity ///",
+    ">     transtrip nodematch(smoke1) seed(12345)",
+    "",
+    "              | Coefficient  Std. err.      z    P>|z|",
+    "--------------+------------------------------------",
+    "    outdegree |  -2.710452   .2222379   -12.20   0.000",
+    "  reciprocity |   2.143375   .2537855     8.45   0.000",
+    "nodematch_s~1 |   .2934813   .2079884     1.41   0.158",
+    "    transtrip |   .5790748   .1130786     5.12   0.000"
+   ],
+   "body": [
+    "Transitive triplets have 0.58: pupils befriend friends of their friends.",
+    "Same smoking, 0.29, is positive with p = 0.16."
+   ],
+   "notes": "Both convergence criteria are met (overall ratio 0.115). Homophily on smoking is not distinguishable from zero once reciprocity and transitivity are in the model; A different homophily effect, such as sport, can be tried the same way.\n\nFurther points for the talk:\n0.58 — transitive triplets: pupils befriend friends of their friends\n0.29 — same smoking at wave 1: positive but not distinguishable from zero (p = 0.16)\ntranstrip counts closed triads within the pupil's own ties: the actor-oriented counterpart of gwesp, not the same statistic.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "out",
+   "title": "Three waves and a restart",
+   "code": [
+    ". nwsaom, waves(glasgow1 glasgow2 glasgow3) outdegree ///",
+    ">     reciprocity transtrip seed(12345)",
+    ". nwsaom refit, seed(12346)",
+    "",
+    "   outdegree |  -2.681887   .1182987   -22.67",
+    " reciprocity |   2.476803   .1972863    12.55",
+    "   transtrip |   .6165907   .0790054     7.80"
+   ],
+   "body": [
+    "nwsaom refit restarts from the last estimates, as RSiena's prevAns does.",
+    "The estimates move by less than a tenth of a standard error."
+   ],
+   "notes": "One rate per period (6.5 and 5.2 after the restart). The goodness-of-fit test follows RSiena's sienaGOF (Lospinoso and Snijders 2019): simulate from the observed first wave of every period and compute a Mahalanobis distance. Rerun with another seed when a p-value is close to 0.05. For comparison with R, nwwebuse s50 loads the same pupils under RSiena's names.\n\nFurther points for the talk:\nnwsaom refit. restarts from the last estimates, as RSiena's prevAns does. Here the estimates move by less than a tenth of a standard error.\nUseful and incomplete. The model reproduces the degrees but not the geodesic distances.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "out",
+   "title": "Goodness of fit of the SAOM",
+   "code": [
+    ". estat gof, nsim(100) seed(1)",
+    "           Statistic |   Mahalanobis  P-value      Fit",
+    "           Outdegree |         9.922    0.380       ok",
+    "            Indegree |         8.373    0.480       ok",
+    "            Geodesic |        28.119    0.000 rejected"
+   ],
+   "body": [
+    "The model reproduces the degrees but not the geodesic distances.",
+    "It is useful and incomplete."
+   ],
+   "notes": "One rate per period (6.5 and 5.2 after the restart). The goodness-of-fit test follows RSiena's sienaGOF (Lospinoso and Snijders 2019): simulate from the observed first wave of every period and compute a Mahalanobis distance. Rerun with another seed when a p-value is close to 0.05. For comparison with R, nwwebuse s50 loads the same pupils under RSiena's names.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 25, no. 2",
+   "task": "Fit outdegree and reciprocity on the second period, wave1(glasgow2) wave2(glasgow3), seed(1). Restart with nwsaom refit, seed(2). Report rate and coefficients of both runs and whether each converges. Does the restart move any coefficient by more than a tenth of its standard error? Is reciprocity higher or lower than the 2.51 of the first period?",
+   "hint": "nwsaom refit starts from the estimates of the last fit, so it must follow the period-2 fit directly.",
+   "notes": "Each fit takes seconds. The restart in Exercise 2 is the habit to build: a converged first run is checked by a second. Exercise 4 needs no fit: the rate counts the opportunities for change each pupil gets between two waves (5.55 here), and the objective function decides what an actor does with an opportunity.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 25, no. 4",
+   "task": "The rate in the first Glasgow model is 5.55. (a) Say in one sentence what this number counts. (b) For each of two classes, say whether the rate or the objective function would differ from Glasgow's: in the first, pupils get more opportunities to change friends; in the second, pupils are just as often activated but more reluctant to add a friend.",
+   "hint": "The rate is the estimated number of opportunities for change each pupil gets between two waves. The objective function decides what an actor does with an opportunity; its baseline for adding a tie is the outdegree coefficient.",
+   "notes": "Each fit takes seconds. The restart in Exercise 2 is the habit to build: a converged first run is checked by a second. Exercise 4 needs no fit: the rate counts the opportunities for change each pupil gets between two waves (5.55 here), and the objective function decides what an actor does with an opportunity.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "section",
+   "title": "Score tests and co-evolution",
+   "sub": "25 minutes, Chapters 25 and 26",
+   "num": "5",
+   "notes": "Which effect to add next, and selection versus influence.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "out",
+   "title": "Score tests for what to add",
+   "code": [
+    ". matrix b = e(b)",
+    ". quietly nwsaom, waves(glasgow1 glasgow2 glasgow3) outdegree ///",
+    ">     reciprocity transtrip indegpopularity outactivity cycle3 ///",
+    ">     theta0(`=b[1,1]' `=b[1,2]' 0 0 `=b[1,3]' 0) ///",
+    ">     fix(indegpopularity outactivity cycle3) seed(1)",
+    ". estat score",
+    "",
+    "      Effect |  Fixed at      chi2   df  Prob > chi2",
+    "-------------+-----------------------------------------",
+    "indegpopul~y |    0.0000     6.554    1       0.0105",
+    " outactivity |    0.0000    11.835    1       0.0006",
+    "      cycle3 |    0.0000     0.164    1       0.6853",
+    "-------------+-----------------------------------------",
+    "       Joint |              13.900    3       0.0030"
+   ],
+   "body": [
+    "Outdegree activity is the clearest candidate (p = 0.0006).",
+    "Each test is conditional on the model, so free one effect at a time and test again."
+   ],
+   "notes": "The three candidates are held at 0 by fix(); their tests need no refitting of each candidate model. b holds the estimates of the three-effect model after its restart (quietly nwsaom ..., then quietly nwsaom refit, seed(12346)). The output also prints one-step estimates. Chapter 26.\n\nFurther points for the talk:\np = 0.0006 — outdegree activity is the clearest candidate\nEach test is conditional on the effects already in the model, so free one effect at a time and test again.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "out",
+   "title": "Selection and influence on drinking",
+   "code": [
+    ". nwsaom, waves(glasgow1 glasgow2 glasgow3) outdegree reciprocity ///",
+    ">     transtrip behsim behavior(alcohol1 alcohol2 alcohol3) ///",
+    ">     linear quadratic avalt seed(12345)",
+    "",
+    "              | Coefficient  Std. err.      z    P>|z|",
+    "--------------+------------------------------------",
+    "       behsim |   1.460717   .6218014     2.35   0.019",
+    "   beh_linear |   .3948453   .2135712     1.85   0.064",
+    "beh_quadratic |  -.6002813    .320045    -1.88   0.061",
+    "    beh_avalt |   1.305018   .7780128     1.68   0.093"
+   ],
+   "body": [
+    "behsim is selection (p = 0.019) and avalt is influence (p = 0.093). Both p-values move with the seed.",
+    "The two scales differ, and a common cause could produce both."
+   ],
+   "notes": "behsim is the selection effect (similarity on drinking in the network part); avalt the influence effect (average alter in the behavior part). The rates for drinking (1.3 and 1.8) are far below those for friendship. This model tests each of the two processes net of the other, which the exposure regression of Session 1 could not. It does not identify causal effects: the estimates rest on the model's assumptions, on the timing of the waves and on the absence of unmeasured common causes, and the p-values move with the seed (in the book, selection between about 0.01 and 0.06 and influence between about 0.06 and 0.17 over ten seeds), so the contrast should not be pushed far.\n\nFurther points for the talk:\nNetwork effects (outdegree, reciprocity, transtrip) omitted; both convergence criteria met.\nReading: Pupils prefer friends whose drinking resembles their own (selection, p = 0.019 in this run), and pupils whose friends drink more tend to drink more (influence, p = 0.093). Both p-values move with the seed.\nLimit of the reading: That selection is stronger because 1.46 exceeds 1.31: the scales differ, and the difference in evidence is not itself significant. A common cause, such as shared evenings out, could produce both.\nA behavior must change often enough: alcohol works here, smoking gives very imprecise estimates.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 26, no. 3",
+   "task": "Free outdegree activity and keep the other two candidates at 0: fix(indegpopularity cycle3), seed(1). Report the outactivity coefficient and p-value, then run estat score and estat gof, nsim(100) seed(1). Is indegree popularity still significant, and has the geodesic distribution improved (28.1, p = 0.000)?",
+   "hint": "Effects held at 0 need no theta0(). A fixed effect is not estimated; judge convergence by the overall ratio and the freed effects.",
+   "notes": "Both exercises are short fits. In Chapter 26, Exercise 3 the individual t-ratio line may name indegpopularity: a fixed effect's t-ratio is the deviation the score test measures.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "exercise",
+   "title": "Exercise: Chapter 25, no. 3",
+   "task": "Refit the co-evolution model with avsim in place of avalt, seed(12345); restart with nwsaom refit, seed(12346) if a criterion is not met. Compare behsim and beh_avsim with the avalt model (selection 1.46, p = 0.019; influence 1.31, p = 0.093; the p-values of such fits vary with the seed, so compare the estimates and standard errors as well). Is the conclusion about selection and influence the same?",
+   "hint": "Compare signs and p-values, not sizes: avsim and avalt measure influence on different scales.",
+   "notes": "Both exercises are short fits. In Chapter 26, Exercise 3 the individual t-ratio line may name indegpopularity: a fixed effect's t-ratio is the deviation the score test measures.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "section",
+   "title": "What else the packages do",
+   "sub": "10 minutes, Chapters 26 to 28",
+   "num": "6",
+   "notes": "Pointers to what this session left out.",
+   "pkg": "nwsaom"
+  },
+  {
+   "type": "table",
+   "title": "Further tools",
+   "rows": [
+    [
+     "Tool",
+     "What it does"
+    ],
+    [
+     "estat timetest",
+     "Do effects differ between periods?"
+    ],
+    [
+     "estat importance",
+     "How much each effect matters for the choices"
+    ],
+    [
+     "ML and Bayesian estimation",
+     "Alternatives to the Method of Moments"
+    ],
+    [
+     "nwsaom multinet",
+     "Two networks that evolve together"
+    ],
+    [
+     "groups(), nwsaom meta",
+     "Several groups jointly; meta-analysis as RSiena::siena08()"
+    ],
+    [
+     "nwrem",
+     "Relational events, as relevent::rem.dyad() (Ch. 27)"
+    ],
+    [
+     "nwdynam",
+     "Dynamic network actor models, as goldfish (Ch. 28)"
+    ],
+    [
+     "Chapter 29",
+     "A complete analysis of the law firm"
+    ]
+   ],
+   "colW": [
+    4.2,
+    7.7
+   ],
+   "size": 17,
+   "notes": "Chapter 26 covers the time test, the importance of effects, maximum likelihood and Bayesian estimation, multinet, several groups (groups()) and meta-analysis (nwsaom meta, as RSiena::siena08()). A Bayesian run takes a few minutes and fitting the 19 Dutch schools one by one took minutes: show those from prepared output rather than live. Chapters 27 and 28 treat time-stamped events; Chapter 29 brings the methods together on the law firm.",
+   "pkg": "nwergm"
+  },
+  {
+   "type": "table",
+   "title": "To read after the session",
+   "rows": [
+    [
+     "Topic",
+     "In the book"
+    ],
+    [
+     "ERGM",
+     "Chapters 21 and 22"
+    ],
+    [
+     "SAOM",
+     "Chapters 25 and 26"
+    ],
+    [
+     "Events",
+     "Chapters 27 and 28"
+    ],
+    [
+     "Synthesis",
+     "Chapter 29"
+    ]
+   ],
+   "colW": [
+    5.0,
+    6.9
+   ],
+   "body": [
+    "Do-files and teaching material: nwcommands.org/book. You are free to use, adapt and share these slides."
+   ],
+   "notes": "Appendix C of the book lists every command with its R equivalent. Appendix E gives the mathematics of both models.",
+   "pkg": "nwergm",
+   "size": 18
+  }
+ ]
+}
