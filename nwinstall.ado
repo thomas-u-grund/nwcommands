@@ -891,6 +891,9 @@ program nwinstall_menu
 	window menu append submenu "Network Analysis" "Visualize Networks"
 	window menu append item "Visualize Networks" "Plot a wheel dendrogram" "db nwdendrogram"
 	window menu append item "Visualize Networks" "Animate a sequence of networks" "db nwmovie"
+	// no dialog: the drawing window opens at once (an empty canvas, or the interview map)
+	window menu append item "Visualize Networks" "Draw a network on screen" "nwdraw"
+	window menu append item "Visualize Networks" "Draw an interview network map on screen" "nwdraw, map"
 	window menu append item "Visualize Networks" "Draw the ego network of one node" "db nwegoplot"
 	window menu append item "Visualize Networks" "Plot a network" "db nwplot"
 	window menu append item "Visualize Networks" "Plot a network as sociomatrix" "db nwplotmatrix"
@@ -910,7 +913,7 @@ program nwinstall_ancillary
 	// (NativeGraphInstallDir(), NweditViewerPath()), so they are copied there one by one, keeping the lib/ layout.
 	// Keep this list equal to the f lines of _pkg_ado.txt with these extensions (cscripts/test_nwinstall_ancillary.do checks it).
 	syntax , dest(string) [from(string) remove]
-	local files nwmovie_template.html nwedit_template.html lib/vendor/cytoscape.min.js lib/vendor/gif.js ///
+	local files nwmovie_template.html nwedit_template.html nwdraw_template.html lib/vendor/cytoscape.min.js lib/vendor/gif.js ///
 		lib/vendor/gif.worker.js lib/vendor/mp4-muxer.js lib/vendor/webm-muxer.js lib/plugins/macos/nwedit_viewer_macos ///
 		lib/plugins/windows/nwedit_viewer_windows.exe lib/plugins/unix/nwedit_viewer_unix
 	if "`remove'" != "" {

@@ -80,7 +80,10 @@ static void handleSaveMessage(const std::wstring &msg) {
 	std::vector<BYTE> data;
 	bool decoded = !isError && decodeBase64(rest, data);
 
-	if (!g_autoOut.empty()) {
+	// nwdraw: only the drawing goes back to Stata; a picture (JPEG, EPS) gets the Save dialog below
+	auto endsWith = [](const std::wstring &s, const wchar_t *t) { size_t n = wcslen(t); return s.size() >= n && s.compare(s.size() - n, n, t) == 0; };
+	bool picture = !g_autoOut.empty() && endsWith(g_autoOut, L".nwdraw") && !isError && !endsWith(head, L".nwdraw");
+	if (!g_autoOut.empty() && !picture) {
 		if (isError) writeErrorFile(rest);
 		else if (!decoded) writeErrorFile(L"no data received from the page");
 		else {
@@ -197,7 +200,9 @@ int APIENTRY wWinMain(HINSTANCE hInstance, HINSTANCE, LPWSTR lpCmdLine, int nCmd
 	ShowWindow(hwnd, nCmdShow);
 	// Unattended export: keep the window on top; a covered or minimized
 	// WebView2 gets no animation frames and throttled timers.
-	if (!g_autoOut.empty()) {
+	// nwdraw uses the same channel, but the user works in the window: not kept on top, its own title
+	if (g_autoOut.size() > 7 && g_autoOut.compare(g_autoOut.size() - 7, 7, L".nwdraw") == 0) SetWindowTextW(hwnd, L"nwdraw");
+	else if (!g_autoOut.empty()) {
 		SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE);
 		SetWindowTextW(hwnd, L"nwmovie: exporting");
 	}

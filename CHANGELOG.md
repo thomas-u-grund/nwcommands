@@ -6,6 +6,14 @@ versions follow [Semantic Versioning](https://semver.org/). The model families h
 
 ## [Unreleased]
 
+## [3.57.0] - 2026-12-15
+
+**Summary.** New command `nwdraw`: draw a network on screen and send it to Stata. No change to the plugin or the Mata library; the model packages are unaffected.
+
+### Added
+
+- `nwdraw`: draw a network, or an interview network map with rings and sectors, on screen and send it to Stata (`nwdraw using` reads a saved drawing). Opens in the nwcommands viewer, or in the web browser where the viewer is not available. Buttons to save the drawing as JPEG or EPS; the viewers (all three) now show a Save dialog for such a file instead of sending it to Stata.
+
 ## [3.56.0] - 2026-12-13
 
 **Summary.** `nwdegree` gets the option `centralization()` for valued networks, and `nwgenvar` now creates variables only. No change to the plugin or the Mata library; the model packages are unaffected.

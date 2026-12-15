@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 3.56.0  13dec2026}{...}
+{* *! version 3.57.0  15dec2026}{...}
 {phang}
 {help nwcommands:NW-3 alphabetical} {hline 2} Alphabetical list of network commands
 
@@ -52,6 +52,7 @@
 {p2col:{bf:{help nwdichotomize }}}Dichotomize a network at a threshold{p_end}
 {p2col:{bf:{help nwdiffuse }}}Diffusion and contagion on a network: exposure, thresholds, adoption curve, hazard data, simulation of diffusion and SIR/SIS epidemics{p_end}
 {p2col:{bf:{help nwdissimilar }}}Generate node dissimilarities{p_end}
+{p2col:{bf:{help nwdraw }}}Draw a network or an interview network map on screen and send it to Stata{p_end}
 {p2col:{bf:{help nwdrop }}}Drop networks or nodes{p_end}
 {p2col:{bf:{help nwdropnodes }}}Drop nodes from a network{p_end}
 {p2col:{bf:{help nwds }}}List the networks in memory (like ds){p_end}
@@ -179,4 +180,4 @@ Which package do you need? See {browse "https://nwcommands.org/which-package/"}.
 {p_end}
 
 {hline}
-{pstd}{it:nwcommands version 3.56.0, 13 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.57.0, 15 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

@@ -72,4 +72,4 @@ See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands
         {help nwuse}, {help nwwebuse}, {help nwsave}, {help append}
 
 {hline}
-{pstd}{it:nwcommands version 3.56.0, 13 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.57.0, 15 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

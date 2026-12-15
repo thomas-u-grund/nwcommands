@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 3.56.0  13dec2026}{...}
+{* *! version 3.57.0  15dec2026}{...}
 {phang}
 {help nwcommands:NW-2 topical} {hline 2} Topical list of network commands
 
@@ -266,6 +266,7 @@
 {p2colset 12 35 36 2}
 {p2col:    {bf:{help animate }}}Animate graphs{p_end}
 {p2col:    {bf:{help nwdendrogram }}}Plot a wheel dendrogram{p_end}
+{p2col:    {bf:{help nwdraw }}}Draw a network or an interview network map on screen and send it to Stata{p_end}
 {p2col:    {bf:{help nwegoplot }}}Draw the ego network of one node, ego in the center{p_end}
 {p2col:    {bf:{help nwmovie }}}Interactive, animated network movie (panel waves or a relational-event timeline){p_end}
 {p2col:    {bf:{help nwmoviexy }}}Animate a sequence of networks (alias for nwmovie){p_end}
@@ -309,4 +310,4 @@ Which package do you need? See {browse "https://nwcommands.org/which-package/"}.
 {p2colreset}{...}
 
 {hline}
-{pstd}{it:nwcommands version 3.56.0, 13 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.57.0, 15 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
