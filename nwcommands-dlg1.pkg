@@ -5,6 +5,7 @@ d email: thomas.u.grund@gmail.com
 d Distribution-Date: 15dec2026
 d Version: 3.57.1
 f nwtostata.dlg
+f nwdraw.dlg
 f nwexport.dlg
 f nwmovie.dlg
 f nw2clustering.dlg

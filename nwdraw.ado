@@ -523,6 +523,12 @@ void _nwdraw_store(string scalar net)
 			}
 		}
 		else _nwdraw_new(vars[j], isnum, col)
+		// an existing text variable may be too narrow for the new values
+		if (st_isstrvar(vars[j]) & st_vartype(vars[j]) != "strL") {
+			if (strtoreal(substr(st_vartype(vars[j]), 4, .)) < min((max(strlen(col)), 2045))) {
+				stata("quietly recast str" + strofreal(min((max(strlen(col)), 2045))) + " " + vars[j])
+			}
+		}
 		for (i = 1; i <= n; i++) {
 			if (row[i] >= .) continue
 			if (st_isstrvar(vars[j])) st_sstore(row[i], vars[j], col[i])

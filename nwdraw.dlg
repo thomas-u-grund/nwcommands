@@ -1,0 +1,125 @@
+VERSION 17
+INCLUDE _std_small
+SYNCHRONOUS_ONLY
+HELP hlp1, view("help nwdraw")
+OK ok1, label("OK")
+CANCEL can1, label("Cancel")
+SUBMIT sub1, label("Submit")
+RESET res1
+POSITION 10 10 550 390
+
+SCRIPT PREINIT
+BEGIN
+	program initialize
+END
+
+SCRIPT POSTINIT
+BEGIN
+	main.rb_draw.seton
+	script drawing
+	script mapoff
+END
+
+DIALOG main, title("nwdraw - Draw a network, or open a drawing")
+BEGIN
+  RADIO rb_draw 20 14 250 ., first label("Draw in a window") onclickon(script drawing)
+  RADIO rb_file 290 14 240 ., last label("Open a saved drawing") onclickon(script opening)
+
+  GROUPBOX gb_draw 10 40 530 196, label("Draw")
+  TEXT tx_net 20 62 260 ., label("Network to change (empty: a new one)")
+  COMBOBOX cb_net 290 62 230 ., dropdown contents(netlist) nomem
+  CHECKBOX ck_dir 20 90 260 ., label("Ties have a direction") option(directed)
+  CHECKBOX ck_map 290 90 230 ., label("Network map around you") option(map) onclickon(script mapon) onclickoff(script mapoff)
+  TEXT tx_sec 20 118 260 ., label("Sectors of the map")
+  EDIT ed_sec 290 118 230 ., nomem option(sectors)
+  TEXT tx_ring 20 146 260 ., label("Rings: a number, or one name each")
+  EDIT ed_ring 290 146 230 ., nomem option(rings)
+  TEXT tx_kind 20 174 260 ., label("Kinds of ties, e.g. support conflict")
+  EDIT ed_kind 290 174 230 ., nomem option(kinds)
+  TEXT tx_attr 20 202 260 ., label("Node variables to show")
+  VARLIST vl_attr 290 202 230 ., nomem option(attributes)
+
+  GROUPBOX gb_file 10 244 530 56, label("Open")
+  TEXT tx_file 20 266 130 ., label("Drawing file")
+  FILE fi_file 150 266 370 ., label("Browse...") filter("Drawings (*.nwdraw)|*.nwdraw|All files (*.*)|*.*") nomem
+
+  TEXT tx_name 20 312 260 ., label("Name of the network that is made")
+  EDIT ed_name 290 312 230 ., nomem option(name)
+  CHECKBOX ck_replace 20 340 260 ., label("Overwrite a network of that name") option(replace)
+  CHECKBOX ck_clear 290 340 230 ., label("Clear networks and data first") option(nwclear)
+END
+
+LIST netlist
+BEGIN
+	// populated at runtime by _nwdialog.ado
+END
+
+SCRIPT drawing
+BEGIN
+	main.cb_net.enable
+	main.ck_dir.enable
+	main.ck_map.enable
+	main.vl_attr.enable
+	main.ed_kind.enable
+	main.ed_sec.enable
+	main.ed_ring.enable
+	main.fi_file.disable
+END
+
+SCRIPT opening
+BEGIN
+	main.cb_net.disable
+	main.ck_dir.disable
+	main.ck_map.disable
+	main.vl_attr.disable
+	main.ed_kind.disable
+	main.ed_sec.disable
+	main.ed_ring.disable
+	main.fi_file.enable
+END
+
+SCRIPT mapon
+BEGIN
+	main.tx_sec.enable
+	main.tx_ring.enable
+END
+
+SCRIPT mapoff
+BEGIN
+	main.tx_sec.disable
+	main.tx_ring.disable
+END
+
+PROGRAM initialize
+BEGIN
+	put "_nwdialog nwdraw"
+	stata hidden immediate
+END
+
+PROGRAM command
+BEGIN
+	if main.rb_file {
+		require main.fi_file
+		put "nwdraw using " `"""' main.fi_file `"""'
+		beginoptions
+			optionarg main.ed_name
+			option main.ck_replace
+			option main.ck_clear
+		endoptions
+	}
+	else {
+		put "nwdraw " main.cb_net
+		beginoptions
+			optionarg main.ed_name
+			option main.ck_replace
+			option main.ck_dir
+			option main.ck_map
+			optionarg main.ed_sec
+			optionarg main.ed_ring
+			optionarg main.ed_kind
+			optionarg main.vl_attr
+			option main.ck_clear
+		endoptions
+	}
+	stata
+END
