@@ -74,6 +74,7 @@ f nwduplicate.sthlp
 f nwdyadprob.sthlp
 f nwdyads.sthlp
 f nwego.sthlp
+f nwegomerge.sthlp
 f nwevcent.sthlp
 f nwexpand.sthlp
 f nwexport.sthlp
@@ -127,6 +128,7 @@ f nwpreserve.sthlp
 f nwproject.sthlp
 f nwqap.sthlp
 f nwdraw.sthlp
+f nwedit.sthlp
 f nwrandom.sthlp
 f nwrandomwalk.sthlp
 f nwreach.sthlp

@@ -293,7 +293,7 @@ program nwplot, rclass
 		_nwsyntax `netname', max(1)
 	}
 
-	// interactive/importcoords() companion (nwedit_template.html). The
+	// interactive/importcoords() companion (nwplot_template.html). The
 	// node-edit CSV importcoords() reads back is validated and captured
 	// into Mata here -- before nodefactor()/edgefactor() get their
 	// defaults below and before the NODE ATTRIBUTES preserve block (which
@@ -1803,7 +1803,7 @@ program nwplot, rclass
 	local minObs = max(`r(TC)', `nodes')
 	local _nwedit_ties = `r(TC)'
 
-	// edgeimport() companion to importcoords() (see nwedit_template.html) -
+	// edgeimport() companion to importcoords() (see nwplot_template.html) -
 	// the edge-edit CSV is validated/captured here, once the tie count is
 	// finally known (edges have no group/row concept before getTieCoordinates
 	// runs, unlike nodes) and before the plotting dataset below stores the
@@ -2045,11 +2045,11 @@ program nwplot, rclass
 		di "{text:Preparing interactive view...}"
 
 		mata: st_local("_nwedit_pkgdir", NativeGraphInstallDir())
-		local _nwedit_template = "`_nwedit_pkgdir'/nwedit_template.html"
+		local _nwedit_template = "`_nwedit_pkgdir'/nwplot_template.html"
 		local _nwedit_vendorjs = "`_nwedit_pkgdir'/lib/vendor/cytoscape.min.js"
 		capture confirm file "`_nwedit_template'"
 		if _rc {
-			di "{err}{p 0 0 2}nwedit_template.html not found at `_nwedit_template'; reinstall the package with {bf:nwinstall, all}, or omit {bf:interactive}.{p_end}"
+			di "{err}{p 0 0 2}nwplot_template.html not found at `_nwedit_template'; reinstall the package with {bf:nwinstall, all}, or omit {bf:interactive}.{p_end}"
 			exit 601
 		}
 		capture confirm file "`_nwedit_vendorjs'"
@@ -3597,7 +3597,7 @@ end
 // constant-like locals). Any single representative row sharing a group
 // index is used, since a legend edit in the browser is always applied to
 // every node/edge sharing a group at once (buildLegend/applyLegendEdit in
-// nwedit_template.html), so every row sharing a group already carries an
+// nwplot_template.html), so every row sharing a group already carries an
 // identical override value.
 // _nwedit_cmdline: splits an nwplot call into the network, if/in and the options other than those of the
 // interactive page (interactive, noopen, fname()), of exporting (export(), exportopt(), replace), of
@@ -3612,7 +3612,7 @@ program def _nwedit_cmdline, rclass
 	return local opt `"`options'"'
 end
 
-// the pictograms of the interactive view (ICONS in nwedit_template.html); r(names) is the list in lower case, blanks
+// the pictograms of the interactive view (ICONS in nwplot_template.html); r(names) is the list in lower case, blanks
 // or commas between the names, "." (or none) for a group that keeps its shape
 capture program drop _nwedit_pictonames
 program def _nwedit_pictonames, rclass
@@ -3720,6 +3720,8 @@ program def _nwedit_resolvecolorstylebatch
 	if "`mode'" == "" local mode "marker"
 
 	tempfile _nwedit_eps
+	// preserve does not bring back the graph scheme
+	local _nwedit_userscheme = c(scheme)
 	preserve
 	qui drop _all
 	qui set obs `n'
@@ -3746,6 +3748,7 @@ program def _nwedit_resolvecolorstylebatch
 	qui graph export "`_nwedit_eps'", replace as(eps)
 	capture graph close _nwedit_colorresolve
 	restore
+	qui set scheme `_nwedit_userscheme'
 
 	if "`mode'" == "line" {
 		local _nwedit_defpat "/Slrgb {"

@@ -49,7 +49,7 @@ __NWMOVIE_WEBMMUXER__
     #gifStatus { max-width: 90px; overflow: hidden; text-overflow: ellipsis; }
   }
   /* On-canvas time/wave readout - same draggable-handle + native CSS
-     `resize: both' pattern as nwedit_template.html's own #plotLegend (see
+     `resize: both' pattern as nwplot_template.html's own #plotLegend (see
      its own header comment), so this movie's own current wave/time is
      "part of the plot" the same way that legend is, not just toolbar
      chrome - and, like that legend, gets baked into exported frames (see
@@ -112,7 +112,7 @@ const MOVIE_DATA = __NWMOVIE_DATA__;
 const AUTO_EXPORT = __NWMOVIE_AUTOEXPORT__;
 const GIF_WORKER_SRC = __NWMOVIE_GIFWORKER__;
 
-// Same native-save-bridge contract as nwedit_template.html (nwplot's own
+// Same native-save-bridge contract as nwplot_template.html (nwplot's own
 // interactive view): a bare WKWebView has no working download for a
 // download-attribute anchor click, so nwedit_viewer.mm registers a
 // window.webkit.messageHandlers.nwedit script handler that shows a real
@@ -199,7 +199,7 @@ if (!isEvent) {
   });
 }
 
-// Same conversion nwedit_template.html's own single-snapshot view already
+// Same conversion nwplot_template.html's own single-snapshot view already
 // uses (nwplot's own movieexport()/interactive JSON always resolves a
 // color to a plain "R G B" string, never CSS - a browser needs a real CSS
 // color, so this happens at use time here rather than baking a second
@@ -209,7 +209,7 @@ function rgbStringToHex(rgb) {
   return '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('');
 }
 
-// Same mapping nwedit_template.html's own STATA_TO_CY_SHAPE uses -
+// Same mapping nwplot_template.html's own STATA_TO_CY_SHAPE uses -
 // nwplot's own resolved shape names (circle/square/triangle/diamond,
 // _getcolorstyle's own 4-shape canvas mapping) aren't all valid
 // Cytoscape.js shape names ("circle" isn't one - Cytoscape's own
@@ -254,7 +254,7 @@ const cy = cytoscape({
   elements: {
     // REAL BUG FOUND AND FIXED: nwplot.ado's own coordinates are
     // normalized to roughly [0,1.5] x [0,1] (its own established
-    // plotting-box convention), not pixels - nwedit_template.html (the
+    // plotting-box convention), not pixels - nwplot_template.html (the
     // interactive single-network viewer this movie player was built
     // alongside) already scales by 1000 for exactly this reason (see
     // its own "position: { x: n.x * 1000, y: -n.y * 1000 }"). This file
@@ -345,13 +345,13 @@ speedSlider.addEventListener('input', () => {
 
 // On-canvas time/wave readout box - draggable via #movieLabelHandle,
 // resizable via native CSS `resize: both' on #movieLabelBox, same
-// pattern as nwedit_template.html's own #plotLegend (see that file's own
+// pattern as nwplot_template.html's own #plotLegend (see that file's own
 // header comment on buildPlotLegend()/enableLegendDrag()/
 // enableLegendResize() for the full rationale, mirrored here rather than
 // reinvented). updateOverlay() below keeps this box's own text in sync
 // with the toolbar's #label/#timeReadout everywhere those are set live;
 // the GIF-export click handler separately bakes it into exported frames
-// (mirroring nwedit_template.html's own exportPng(), which does the same
+// (mirroring nwplot_template.html's own exportPng(), which does the same
 // for #plotLegend against a static PNG rather than a frame sequence).
 const movieLabelBody = document.getElementById('movieLabelBody');
 // Set once the box's own close button ("x") is clicked - the box is
@@ -394,7 +394,7 @@ function enableMovieLabelDrag() {
 }
 // Native CSS `resize: both' only changes the box's own dimensions - text
 // stays a fixed pixel size unless scaled explicitly, same issue
-// applyLegendScale() in nwedit_template.html already solves the same way
+// applyLegendScale() in nwplot_template.html already solves the same way
 // (ResizeObserver reports box width, font-size scales proportionally).
 // movieLabelScale only ever changes from a manual box resize
 // (ResizeObserver below) - updateOverlay() above never touches font-size,
@@ -427,7 +427,7 @@ enableMovieLabelResize();
 // Renders the SAME overlay content (background box + text) onto an
 // export canvas at the box's current on-screen position/size, scaled
 // into that canvas's own pixel space - the frame-sequence counterpart of
-// nwedit_template.html's own drawShapeOnCanvas()-family/exportPng(),
+// nwplot_template.html's own drawShapeOnCanvas()-family/exportPng(),
 // which does the identical box-position-to-canvas-pixel mapping for a
 // single static PNG rather than every frame of a GIF.
 function drawMovieLabelOnCanvas(ctx, text, x, y, w, h, scale) {
