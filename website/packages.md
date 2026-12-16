@@ -50,3 +50,13 @@ core is needed for all the others. To learn how to use a package, go to the [tut
 
 For all packages: [Installation](../nwcommands/install/) and [Speed compared with R](../nwcommands/speed/). All commands
 of the core are in the [core command reference](../reference/).
+
+## Companion tools
+
+**nwknotly** collects a network live: people scan a code, answer on their phones, and the network grows on your screen
+and arrives in Stata. It needs the core. See [Tutorial 25](../tutorials/25-collecting-networks/) and the
+[knotly website](https://thomas-u-grund.github.io/knotly/), which also covers the R package and the web version.
+
+```stata
+. net install nwknotly, from("https://raw.githubusercontent.com/thomas-u-grund/knotly/main/stata/") replace
+```

@@ -32,3 +32,6 @@ To change how a graph {it:looks}, use {cmd:nwplot ..., interactive}.
 {phang2}{cmd:. webnwuse florentine, nwclear}{p_end}
 {phang2}{cmd:. nwedit flomarriage}{p_end}
 {phang2}{cmd:. nwedit flomarriage, color(wealth) size(priorates) name(mine)}{p_end}
+
+{hline}
+{pstd}{it:nwcommands version 3.58.0, 16 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

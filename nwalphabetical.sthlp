@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 3.57.1  15dec2026}{...}
+{* *! version 3.58.0  16dec2026}{...}
 {phang}
 {help nwcommands:NW-3 alphabetical} {hline 2} Alphabetical list of network commands
 
@@ -52,7 +52,7 @@
 {p2col:{bf:{help nwdichotomize }}}Dichotomize a network at a threshold{p_end}
 {p2col:{bf:{help nwdiffuse }}}Diffusion and contagion on a network: exposure, thresholds, adoption curve, hazard data, simulation of diffusion and SIR/SIS epidemics{p_end}
 {p2col:{bf:{help nwdissimilar }}}Generate node dissimilarities{p_end}
-{p2col:{bf:{help nwdraw }}}Draw a network or an interview network map on screen and send it to Stata{p_end}
+{p2col:{bf:{help nwdraw }}}Draw a network on screen and send it to Stata{p_end}
 {p2col:{bf:{help nwdrop }}}Drop networks or nodes{p_end}
 {p2col:{bf:{help nwdropnodes }}}Drop nodes from a network{p_end}
 {p2col:{bf:{help nwds }}}List the networks in memory (like ds){p_end}
@@ -60,8 +60,10 @@
 {p2col:{bf:{help nwdyadprob }}}Generate a network based on tie probabilities{p_end}
 {p2col:{bf:{help nwdyads }}}Dyad census{p_end}
 {p2col:{bf:{browse "https://nwcommands.org/nwdynam/":nwdynam}}}Dynamic network actor models (DyNAM): choice and rate models for event sequences (separate package){p_end}
+{p2col:{bf:{help nwedit }}}Change a network in a window{p_end}
 {p2col:{bf:{help nwego }}}Ego-network size and density{p_end}
 {p2col:{bf:{help nwegocomp }}}Composition of the ego networks by a node attribute{p_end}
+{p2col:{bf:{help nwegomerge }}}Merge ego networks into one network{p_end}
 {p2col:{bf:{help nwegoplot }}}Draw the ego network of one node, ego in the center{p_end}
 {p2col:{bf:{help nwegorecip }}}Reciprocity of the ties of each node{p_end}
 {p2col:{bf:{help nwegosim }}}Similarity of ego and alters on a node attribute (homophily of each node){p_end}
@@ -180,4 +182,4 @@ Which package do you need? See {browse "https://nwcommands.org/which-package/"}.
 {p_end}
 
 {hline}
-{pstd}{it:nwcommands version 3.57.1, 15 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.58.0, 16 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

@@ -1,0 +1,80 @@
+. nwknotly using class.nwdraw, nwclear
+Network knotly (directed): 14 nodes, 35 ties.
+One network for each kind of tie: knotly_advice knotly_friends
+Node variables: nwd_group nwd_x nwd_y nwd_shape gender year
+See it with: nwplot knotly, nodexy(nwd_x nwd_y) label(_nwnode)
+
+. nwds
+knotly        knotly_adv~e  knotly_fri~s
+
+. nwsummarize knotly_advice
+--------------------------------------------------
+   Network name:  knotly_advice
+   Network id:  2
+   Directed: true
+   Valued: false
+   Two-mode: false
+   Nodes: 14
+   Selfloop: false
+   Arcs: 21
+   Minimum value:  0
+   Maximum value:  1
+   Density:  .115
+   Mean outdegree:  1.50
+   Temporal: false
+
+. ds
+_nwnode     nwd_x       nwd_shape   year
+nwd_group   nwd_y       gender      _nwinclude
+
+. nwdegree knotly_advice, generate(named chosen)
+----------------------------------------
+  Network name: knotly_advice
+----------------------------------------
+    Degree distribution
+
+     chosen |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |          6       42.86       42.86
+          1 |          3       21.43       64.29
+          2 |          1        7.14       71.43
+          3 |          1        7.14       78.57
+          4 |          2       14.29       92.86
+          5 |          1        7.14      100.00
+------------+-----------------------------------
+      Total |         14      100.00
+
+      named |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          0 |          1        7.14        7.14
+          1 |          5       35.71       42.86
+          2 |          8       57.14      100.00
+------------+-----------------------------------
+      Total |         14      100.00
+
+   Indegree centralization: .29
+   Outdegree centralization: .041
+
+. gsort -chosen
+
+. list _nwnode gender chosen in 1/6, noobs
+
+  +---------------------------+
+  | _nwnode   gender   chosen |
+  |---------------------------|
+  |     Kim   female        5 |
+  |   Greta   female        4 |
+  |   David     male        4 |
+  |   Carla   female        3 |
+  |   Marco     male        2 |
+  |---------------------------|
+  |    Finn     male        1 |
+  +---------------------------+
+
+. nwplot knotly_advice, color(gender) size(chosen) label(_nwnode)
+(1 missing value generated)
+(note: 1 node(s) without a value of gender, drawn in grey)
+Calculating node coordinates...
+Generating splines...
+Plotting network...
+

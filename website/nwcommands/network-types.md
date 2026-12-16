@@ -9,7 +9,7 @@ permalink: /nwcommands/network-types/
 # Which network types each command supports
 {: .no_toc }
 
-Every network carries a *valued* flag, a *two-mode* flag and a *directed* flag, and the commands treat them differently. This page lists all 159 commands of the core with what each does on a binary, a valued, a two-mode and a directed network, and how it is computed (compiled plug-in or Mata). Each command's help file says the same in its section "Supported network types". The rules are explained on the pages on [valued networks](/nwcommands/valued-networks/) and [two-mode networks](/nwcommands/two-mode/).
+Every network carries a *valued* flag, a *two-mode* flag and a *directed* flag, and the commands treat them differently. This page lists all 161 commands of the core with what each does on a binary, a valued, a two-mode and a directed network, and how it is computed (compiled plug-in or Mata). Each command's help file says the same in its section "Supported network types". The rules are explained on the pages on [valued networks](/nwcommands/valued-networks/) and [two-mode networks](/nwcommands/two-mode/).
 
 1. TOC
 {:toc}
@@ -81,6 +81,7 @@ If a command is slow, update to the latest release (`nwinstall`) so that the plu
 | `nwfromedge` | + | K | K | D |  | ● | a value variable makes the network valued; twomode = nw2fromedge |
 | `nw2fromedge` | + | K | K | U |  | ● | ids in two columns; a value variable makes it valued |
 | `nwdraw` | + | V | - | D |  | ● | draws a one-mode network or a network map on screen and sends it to Stata; a drawn tie has a value, a pair drawn in two kinds keeps the larger value; two-mode not supported |
+| `nwedit` | + | V | - | D |  | ● | opens a network in the drawing window of nwdraw; the same limits as nwdraw |
 | `nwimport` | + | K | K | D |  | ● | Pajek, UCINET, edge list, GML, GraphML, GEXF, VNA, matrix; two-mode files come back two-mode; a tie inside a mode is refused |
 | `nwexport` | + | K | K | D |  | ● | Pajek *Vertices n n1, UCINET rectangular, edge list with five columns, GML, GraphML, GEXF, DOT and VNA attribute nwmode |
 | `nwfromego` | + | K | R | D |  | ● | one network from the ego, alter and alter-alter tables of an egocentric survey (the layout of the R package egor); the networks of the egos are joined as separate parts |
@@ -138,6 +139,7 @@ If a command is slow, update to the latest release (`nwinstall`) so that the plu
 | `nwmixing` | + | N | G | D |  | ● | mixing table by an attribute; index() gives the mixing indices, generate() stores them |
 | `nwnode` | + | - | - | - |  | ● | node lookup |
 | `nwvalue` | + | K | G | D |  | ● | one cell |
+| `nwegomerge` | + | V | - | D |  | ● | merges several one-mode networks by node identity; a tie in any of them is a tie in the result, with the largest value |
 | `nwego` | + | N | G | D |  | ● | ego network size and density (density among alters is 0) |
 | `nwegocomp` | + | V | R | D |  | ● | composition of each ego network by a node attribute; ties() chooses the direction; the tie values weigh the alters |
 | `nwegosim` | + | O | R | D |  | ● | similarity of ego and alters on an attribute (homophily of each node); categorical measures dichotomize, continuous measures use the values; ties() chooses the direction |

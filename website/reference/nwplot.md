@@ -355,6 +355,10 @@ On a valued network (one-mode, all tie values positive) the default layout `kk` 
 
 A network with more than 4,000 rows of ties (about 2,000 undirected or 4,000 directed ties) is drawn faster: every tie once, as one polyline for each class of ties, and, for a directed network in the default scheme, arrowheads drawn as lines in the data coordinates, which look like those of Stata but are not identical; combinations of size, color and symbol that no node has are left out. The picture differs from the one of the ordinary drawing only by anti-aliasing and the shape of the heads. `nofast` draws every tie as a separate segment, as for a small network.
 
+## Missing values
+
+A node with a missing value is still drawn, and a note says how many there are: with `color()` in grey, with `symbol()` with a symbol of its own, both with their own legend entry, and with `size()` at the smallest size.
+
 ## Network types
 
 **Directed:** arrows; mutual dyads are curved apart (`arcstyle()`). **Valued:** edge widths and the `kk` / `frucht` layouts follow the tie values; `binary` switches this off. **Two-mode:** yes - each mode gets its own symbol and colour with a legend; `layout(bipartite)` puts the modes in two rows. **Signed:** negative ties dashed cranberry, positive solid navy (`nosign`). See [nwnetworktypes](nwnetworktypes).

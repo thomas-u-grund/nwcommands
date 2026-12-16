@@ -1,11 +1,11 @@
 {smcl}
-{* *! version 3.57.1  15dec2026}{...}
+{* *! version 3.58.0  16dec2026}{...}
 
 
 {title:nwcommands {hline 2} Network analysis in Stata}
 
 {pstd}
-nwcommands imports, generates, describes, analyzes and plots networks in Stata. It has 159 commands, most of them
+nwcommands imports, generates, describes, analyzes and plots networks in Stata. It has 161 commands, most of them
 with a dialog box. Tutorials, data sets and manuals are at {browse "https://nwcommands.org"}.
 {p_end}
 
@@ -114,4 +114,4 @@ nwcommands is free software under the GNU General Public License, version 3, as 
 {help nwintro}, {help nwtopical}, {help nwinstall}, {help nwversion}
 
 {hline}
-{pstd}{it:nwcommands version 3.57.1, 15 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.58.0, 16 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
