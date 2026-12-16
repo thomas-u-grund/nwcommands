@@ -5,13 +5,13 @@ has_children: true
 has_toc: false
 nav_order: 3
 permalink: /tutorials/nwcommands-more/
-description: "Two-mode and valued networks, networks over time, testing hypotheses, a first look at models, programming in Mata, diffusion, and events in time windows."
+description: "Two-mode and valued networks, networks over time, testing hypotheses, a first look at models, programming in Mata, diffusion, events in time windows, and collecting networks in the room."
 ---
 
 # nwcommands: more topics
 {: .no_toc }
 
-Two-mode and valued networks, networks over time, testing hypotheses, a first look at models, programming in Mata, diffusion, and events in time windows. These tutorials use the core package, [nwcommands](/nwcommands/).
+Two-mode and valued networks, networks over time, testing hypotheses, a first look at models, programming in Mata, diffusion, events in time windows, and collecting networks in the room. These tutorials use the core package, [nwcommands](/nwcommands/).
 
 - [Tutorial 16: Two-Mode Networks](../16-two-mode-networks/) — affiliation data (people and events or companies):
    degree, projection to one mode, components, communities (bipartite modularity), nestedness, null models, saving and
@@ -36,3 +36,5 @@ Two-mode and valued networks, networks over time, testing hypotheses, a first lo
 - [Tutorial 24: Events and Time Windows](../24-events-time-windows/) — looking at time-stamped events and cutting them
    into windows: timeline and arc diagram (`nwplotevents`), a window of a temporal network (`nwattime`), a series
    of statistics per window and the trajectory of single actors (`nwtseries`)
+- [Tutorial 25: Collecting Networks in the Room](../25-collecting-networks/) — a group builds a network together on
+   their phones and it arrives in Stata (`nwknotly`)

@@ -293,7 +293,7 @@ program nwplot, rclass
 		_nwsyntax `netname', max(1)
 	}
 
-	// interactive/importcoords() companion (nwedit_template.html). The
+	// interactive/importcoords() companion (nwplot_template.html). The
 	// node-edit CSV importcoords() reads back is validated and captured
 	// into Mata here -- before nodefactor()/edgefactor() get their
 	// defaults below and before the NODE ATTRIBUTES preserve block (which
@@ -685,6 +685,8 @@ program nwplot, rclass
 	}
 	
 	// Color of nodes
+	// the colour group of the nodes without a value of color(); read by _getcolorstyle
+	capture macro drop NWP_greyi
 	local colorkeys ""
 	local colororder ""
 	local colorlabels ""
@@ -709,6 +711,7 @@ program nwplot, rclass
 			local varlist "`dummy_col'"
 			local legendoff "legendoff"
 		}
+		local __nwp_colorvar "`varlist'"
 		tempvar color_numeric
 		capture encode `varlist' , gen(`color_numeric')
 		if _rc == 0 {
@@ -771,6 +774,23 @@ program nwplot, rclass
 		mata: __nwplot_ncolor = J(`nodes',1,1)
 		local colorkeys = ""
 	}
+	// a node without a value of color() is drawn, in grey, as a group of its own
+	if "`color'" != "" {
+		mata: st_local("__nwp_nm", strofreal(missing(__nwplot_ncolor)))
+		if `__nwp_nm' > 0 {
+			mata: st_local("__nwp_mg", strofreal(max((0 \ __nwplot_ncolor)) + 1))
+			mata: _editmissing(__nwplot_ncolor, `__nwp_mg')
+			global NWP_greyi `__nwp_mg'
+			if "`forcekeys'" == "" & "`legendoff'" == "" {
+				local __nwp_nk : word count `colorkeys'
+				local colorkeys "`colorkeys' `__nwp_mg'"
+				local colororder "`colororder' `=`__nwp_nk' + 1'"
+				local colorlabels `"`colorlabels' label(`=`__nwp_nk' + 1' "`__nwp_colorvar' missing")"'
+				local _nwedit_colorlabel_`__nwp_mg' "`__nwp_colorvar' missing"
+			}
+			di "{txt}{p 0 0 2}(note: `__nwp_nm' node(s) without a value of {bf:`__nwp_colorvar'}, drawn in grey){p_end}"
+		}
+	}
 	if "`importcoords'" != "" {
 		_nwedit_buildgroupmap, groupvec(__nwplot_ncolor) valuevec(_nwedit_color) prefix(_nwedit_colormap)
 	}
@@ -809,6 +829,7 @@ program nwplot, rclass
 			local varlist "`dummy_symb'"
 			local legendoff "legendoff"
 		}
+		local __nwp_symbolvar "`varlist'"
 		tempvar symbol_numeric
 		capture encode `varlist', gen(`symbol_numeric')
 		if _rc == 0 {
@@ -864,6 +885,23 @@ program nwplot, rclass
 	else {
 		mata: __nwplot_nsymbol = J(`nodes',1,1)
 	}
+	// likewise for symbol(): the next symbol of the palette
+	if "`symbol'" != "" {
+		mata: st_local("__nwp_nm", strofreal(missing(__nwplot_nsymbol)))
+		if `__nwp_nm' > 0 {
+			mata: st_local("__nwp_mg", strofreal(max((0 \ __nwplot_nsymbol)) + 1))
+			mata: _editmissing(__nwplot_nsymbol, `__nwp_mg')
+			if "`forcekeys'" == "" & "`legendoff'" == "" {
+				local __nwp_nk : word count `symbolkeys'
+				local symbolkeys "`symbolkeys' `__nwp_mg'"
+				local __nwp_at = `keysused' + `__nwp_nk' + 1
+				local symbolorder "`symbolorder' `__nwp_at'"
+				local symbollabels `"`symbollabels' label(`__nwp_at' "`__nwp_symbolvar' missing")"'
+				local _nwedit_symbollabel_`__nwp_mg' "`__nwp_symbolvar' missing"
+			}
+			di "{txt}{p 0 0 2}(note: `__nwp_nm' node(s) without a value of {bf:`__nwp_symbolvar'}, drawn with a symbol of their own){p_end}"
+		}
+	}
 	if "`importcoords'" != "" {
 		_nwedit_buildgroupmap, groupvec(__nwplot_nsymbol) valuevec(_nwedit_shape) prefix(_nwedit_shapemap)
 	}
@@ -911,6 +949,10 @@ program nwplot, rclass
 	if ("`size'" != ""){
 		local nodefactor = `nodefactor' / 2
 		qui sum `varlist' if _n <= `nodes'
+		if r(N) == 0 {
+			di "{err}{p 0 0 2}{bf:size()}: {bf:`varlist'} is missing for every node.{p_end}"
+			exit 2000
+		}
 		local sizekeys_legendoff "`legendoff'"
 		// string() with a format: a bare `=round(x,0.01)' puts values such as
 		// 9.870000000000001 into the legend labels
@@ -987,6 +1029,12 @@ program nwplot, rclass
 		if r(N) > 0 di "{txt}{p 0 0 2}(note: size() has negative values; marker sizes cannot show them){p_end}"
 	}
 	
+	// a node without a value of size() is drawn at the smallest size
+	mata: st_local("__nwp_nm", strofreal(missing(__nwplot_nsize)))
+	if `__nwp_nm' > 0 {
+		mata: _editmissing(__nwplot_nsize, nonmissing(__nwplot_nsize) > 0 ? min(__nwplot_nsize) : 80)
+		di "{txt}{p 0 0 2}(note: `__nwp_nm' node(s) without a value of {bf:`_nwedit_sizevarname'}, drawn at the smallest size){p_end}"
+	}
 	local sizeorder = ""
 	local sizelabels = ""	
 	local keysused_size : word count `sizekeys'
@@ -1803,7 +1851,7 @@ program nwplot, rclass
 	local minObs = max(`r(TC)', `nodes')
 	local _nwedit_ties = `r(TC)'
 
-	// edgeimport() companion to importcoords() (see nwedit_template.html) -
+	// edgeimport() companion to importcoords() (see nwplot_template.html) -
 	// the edge-edit CSV is validated/captured here, once the tie count is
 	// finally known (edges have no group/row concept before getTieCoordinates
 	// runs, unlike nodes) and before the plotting dataset below stores the
@@ -2045,11 +2093,11 @@ program nwplot, rclass
 		di "{text:Preparing interactive view...}"
 
 		mata: st_local("_nwedit_pkgdir", NativeGraphInstallDir())
-		local _nwedit_template = "`_nwedit_pkgdir'/nwedit_template.html"
+		local _nwedit_template = "`_nwedit_pkgdir'/nwplot_template.html"
 		local _nwedit_vendorjs = "`_nwedit_pkgdir'/lib/vendor/cytoscape.min.js"
 		capture confirm file "`_nwedit_template'"
 		if _rc {
-			di "{err}{p 0 0 2}nwedit_template.html not found at `_nwedit_template'; reinstall the package with {bf:nwinstall, all}, or omit {bf:interactive}.{p_end}"
+			di "{err}{p 0 0 2}nwplot_template.html not found at `_nwedit_template'; reinstall the package with {bf:nwinstall, all}, or omit {bf:interactive}.{p_end}"
 			exit 601
 		}
 		capture confirm file "`_nwedit_vendorjs'"
@@ -3103,6 +3151,7 @@ program nwplot, rclass
 	mata: mata drop __nwplot_plotmat __nwplot_nsize __nwplot_ncolor __nwplot_nlabel __nwplot_Coord __nwplot_edgesizemat __nwplot_edgecolormat
 	capture mata: mata drop __nwplot_BP
 	capture mata: mata drop __nwplot_Coord_comp __nwplot_compM __nwplot_comp_freq __nwplot_comp_id __nwplot_comp_freqid __nwplot_compmat __nwplot_compfull __nwplot_comp_nonisol
+	capture macro drop NWP_greyi
 	capture mata: mata drop __nwplot_TC __nwplot_M __nwplot_nsymbol
 	capture nwdrop `__nwptmp'* 
 	
@@ -3597,7 +3646,7 @@ end
 // constant-like locals). Any single representative row sharing a group
 // index is used, since a legend edit in the browser is always applied to
 // every node/edge sharing a group at once (buildLegend/applyLegendEdit in
-// nwedit_template.html), so every row sharing a group already carries an
+// nwplot_template.html), so every row sharing a group already carries an
 // identical override value.
 // _nwedit_cmdline: splits an nwplot call into the network, if/in and the options other than those of the
 // interactive page (interactive, noopen, fname()), of exporting (export(), exportopt(), replace), of
@@ -3612,7 +3661,7 @@ program def _nwedit_cmdline, rclass
 	return local opt `"`options'"'
 end
 
-// the pictograms of the interactive view (ICONS in nwedit_template.html); r(names) is the list in lower case, blanks
+// the pictograms of the interactive view (ICONS in nwplot_template.html); r(names) is the list in lower case, blanks
 // or commas between the names, "." (or none) for a group that keeps its shape
 capture program drop _nwedit_pictonames
 program def _nwedit_pictonames, rclass
@@ -3720,6 +3769,8 @@ program def _nwedit_resolvecolorstylebatch
 	if "`mode'" == "" local mode "marker"
 
 	tempfile _nwedit_eps
+	// preserve does not bring back the graph scheme
+	local _nwedit_userscheme = c(scheme)
 	preserve
 	qui drop _all
 	qui set obs `n'
@@ -3746,6 +3797,7 @@ program def _nwedit_resolvecolorstylebatch
 	qui graph export "`_nwedit_eps'", replace as(eps)
 	capture graph close _nwedit_colorresolve
 	restore
+	qui set scheme `_nwedit_userscheme'
 
 	if "`mode'" == "line" {
 		local _nwedit_defpat "/Slrgb {"
@@ -4294,6 +4346,10 @@ program def _getcolorstyle
 	}
 	else {
 		local col_fill `"scheme p`=`i'+1'"'
+	}
+	// nodes without a value of color()
+	if "$NWP_greyi" != "" {
+		if `i' + 1 == real("$NWP_greyi") local col_fill "gs12"
 	}
 
 	

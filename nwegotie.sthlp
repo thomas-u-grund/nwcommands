@@ -143,4 +143,4 @@ See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands
 	{help nwego}, {help nwegocomp}, {help nwegosim}, {help nwegorecip}, {help nwdegree}, {help nwaltergen}, {help nwsummarize}
 
 {hline}
-{pstd}{it:nwcommands version 3.57.1, 15 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.58.0, 16 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

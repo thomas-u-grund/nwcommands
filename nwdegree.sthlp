@@ -212,4 +212,4 @@ Then read {browse "https://nwcommands.org/tutorials/09-centrality/":Tutorial 9: 
    {help nwbetween}, {help nwcloseness}, {help nwclustering}, {help nwevcent}, {help nwkatz}, {help nwprestige}
 
 {hline}
-{pstd}{it:nwcommands version 3.57.1, 15 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.58.0, 16 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

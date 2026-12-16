@@ -180,4 +180,4 @@ Then read {browse "https://nwcommands.org/tutorials/14-positions-equivalence/":T
 	{help nwdendrogram}
 
 {hline}
-{pstd}{it:nwcommands version 3.57.1, 15 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.58.0, 16 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

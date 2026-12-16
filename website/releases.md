@@ -13,7 +13,7 @@ The current version of each package and every release, newest first. Each entry 
 
 | Package | Current version | Released | Release notes | Package page |
 |---|---|---|---|---|
-| **nwcommands** | 3.57.1 | 15 December 2026 | [all releases of nwcommands](https://github.com/thomas-u-grund/nwcommands/releases) | [nwcommands](../nwcommands/) |
+| **nwcommands** | 3.58.0 | 16 December 2026 | [all releases of nwcommands](https://github.com/thomas-u-grund/nwcommands/releases) | [nwcommands](../nwcommands/) |
 | **nwsaom** | 1.16.0 | 12 December 2026 | [all releases of nwsaom](https://github.com/thomas-u-grund/nwsaom/releases) | [nwsaom](../nwsaom/) |
 | **nwergm** | 1.22.2 | 14 December 2026 | [all releases of nwergm](https://github.com/thomas-u-grund/nwergm/releases) | [nwergm](../nwergm/) |
 | **nwdynam** | 1.14.1 | 12 December 2026 | [all releases of nwdynam](https://github.com/thomas-u-grund/nwdynam/releases) | [nwdynam](../nwdynam/) |
@@ -23,6 +23,12 @@ The current version of each package and every release, newest first. Each entry 
 | **nwsbm** | 1.4.1 | 10 December 2026 | [all releases of nwsbm](https://github.com/thomas-u-grund/nwsbm/releases) | [nwsbm](../nwsbm/) |
 
 ## All releases
+
+<a id="nwcommands-3-58-0"></a>
+
+### 16 December 2026: nwcommands 3.58.0
+
+**nwcommands 3.58.0** ([release notes](https://github.com/thomas-u-grund/nwcommands/releases/tag/v3.58.0)). New: `nwedit` changes a network in a window, and `nwegomerge` merges ego networks into one. Changed: `nwdraw` shows an existing network as `nwplot` draws it. Fixed: `nwplot` left out nodes with a missing value in `color()`, `symbol()` or `size()`; they are now drawn. The model packages are unaffected.
 
 <a id="nwcommands-3-57-1"></a>
 

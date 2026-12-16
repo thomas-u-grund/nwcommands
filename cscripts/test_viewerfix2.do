@@ -52,7 +52,7 @@ nwwebuse florentine
 nwplot flomarriage, interactive noopen fname(vf2_flo) generate(fx fy) layout(circle)
 local f "`r(fname)'"
 * the page template flips y and the saved CSV flips it back
-qui findfile nwedit_template.html
+qui findfile nwplot_template.html
 mata: st_local("flipin", strofreal(strpos(_vf2_slurp(st_global("r(fn)")), "y: -n.y * 1000") > 0))
 mata: st_local("flipout", strofreal(strpos(_vf2_slurp(st_global("r(fn)")), "(-p.y / 1000)") > 0))
 assert `flipin' == 1 & `flipout' == 1

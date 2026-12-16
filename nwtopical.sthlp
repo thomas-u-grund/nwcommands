@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 3.57.1  15dec2026}{...}
+{* *! version 3.58.0  16dec2026}{...}
 {phang}
 {help nwcommands:NW-2 topical} {hline 2} Topical list of network commands
 
@@ -8,6 +8,7 @@
 {col 14}Section{col 33}Description
 {col 14}{hline 50}
 {help nwtopical##concept:{col 14}{bf:[NW-2.1]}{col 33}{bf:Concepts}}
+{help nwtopical##import:{col 14}{bf:[NW-2.1]}{col 33}{bf:Import/Export}}
 {help nwtopical##import:{col 14}{bf:[NW-2.2]}{col 33}{bf:Import/Export}}
 {help nwtopical##generator:{col 14}{bf:[NW-2.3]}{col 33}{bf:Generators}}
 {help nwtopical##information:{col 14}{bf:[NW-2.4]}{col 33}{bf:Information}}
@@ -39,6 +40,14 @@
 {p2col:    {bf:{help netname }}}Name of an existing network{p_end}
 {p2col:    {bf:{help newnetname }}}Name of a new network{p_end}
 {p2col:    {bf:{help nodeid }}}Identification of nodes{p_end}
+
+{marker import}{...}
+{col 8}   {c TLC}{hline 27}{c TRC}
+{col 8}{hline 3}{c RT}       {it:Import/Export}{col 39}{c LT}{hline}
+{col 8}   {c BLC}{hline 27}{c BRC}
+{p2colset 12 35 36 2}
+{p2col:    {bf:{help nwdraw }}}Draw a network on screen and send it to Stata{p_end}
+{p2col:    {bf:{help nwedit }}}Change a network in a window{p_end}
 
 {marker import}{...}
 {col 8}   {c TLC}{hline 27}{c TRC}
@@ -107,6 +116,7 @@
 {p2col:    {bf:{help nwdichotomize }}}Dichotomize a network at a threshold{p_end}
 {p2col:    {bf:{help nwdrop }}}Drop networks or nodes{p_end}
 {p2col:    {bf:{help nwdropnodes }}}Drop nodes from a network{p_end}
+{p2col:    {bf:{help nwegomerge }}}Merge ego networks into one network{p_end}
 {p2col:    {bf:{help nwkeep }}}Keep networks or nodes{p_end}
 {p2col:    {bf:{help nwkeepnodes }}}Keep nodes of a network{p_end}
 {p2col:    {bf:{help nwnoderename }}}Rename a single node in a network{p_end}
@@ -266,7 +276,6 @@
 {p2colset 12 35 36 2}
 {p2col:    {bf:{help animate }}}Animate graphs{p_end}
 {p2col:    {bf:{help nwdendrogram }}}Plot a wheel dendrogram{p_end}
-{p2col:    {bf:{help nwdraw }}}Draw a network or an interview network map on screen and send it to Stata{p_end}
 {p2col:    {bf:{help nwegoplot }}}Draw the ego network of one node, ego in the center{p_end}
 {p2col:    {bf:{help nwmovie }}}Interactive, animated network movie (panel waves or a relational-event timeline){p_end}
 {p2col:    {bf:{help nwmoviexy }}}Animate a sequence of networks (alias for nwmovie){p_end}
@@ -310,4 +319,4 @@ Which package do you need? See {browse "https://nwcommands.org/which-package/"}.
 {p2colreset}{...}
 
 {hline}
-{pstd}{it:nwcommands version 3.57.1, 15 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.58.0, 16 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

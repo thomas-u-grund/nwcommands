@@ -30,6 +30,7 @@ nwdraw using filename [, name(name) replace nwclear]
 | `sec:tors(words)` | the sectors of the map; default `family friends work others` |
 | `rin:gs(# \| words)` | number of rings, or one name for each from the inside out; default `3` |
 | `kin:ds(words)` | several kinds of ties, for example `support conflict` |
+| `col:or()`, `sym:bol()`, `si:ze()`, `lay:out()`, `lab:el()` | a network that exists is shown as [nwplot](nwplot) draws it; these are its options. See also [nwedit](nwedit) |
 | `nwclear` | remove the networks and data in memory first (new drawings) |
 | `sch:eme(name)` | graph scheme that gives the node colours; default `s1network`, as in [nwplot](nwplot) |
 
@@ -102,4 +103,4 @@ The drawing window is the one of `nwplot, interactive`. Where it is not availabl
 
 ---
 
-*nwcommands version 3.57.0, 15 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.58.0, 16 December 2026* ([check your installed version](nwversion))

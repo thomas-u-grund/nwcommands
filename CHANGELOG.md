@@ -6,6 +6,23 @@ versions follow [Semantic Versioning](https://semver.org/). The model families h
 
 ## [Unreleased]
 
+## [3.58.0] - 2026-12-16
+
+**Summary.** New commands `nwedit` (change a network in a window) and `nwegomerge` (merge ego networks into one). `nwdraw` shows an existing network as `nwplot` draws it, and `nwplot` no longer leaves out nodes with missing values. No change to the plugin or the Mata library; the model packages are unaffected.
+
+### Added
+- `nwedit netname`: open a network in the drawing window, add or delete people and ties, change attributes and send it back. It is shown as `nwplot` draws it and takes `color()`, `symbol()`, `size()`, `layout()` and `label()`.
+- `nwegomerge`: merge several networks (for example ego networks) into one; nodes with the same identity become one node. Options `id()`, `ego()`, `egotie()`, `loose`, `keepapart()` and `same()`.
+- A dialog for `nwdraw`.
+
+### Changed
+- `nwdraw` shows an existing network as `nwplot` draws it (same layout and colours), with `color()`, `symbol()`, `size()`, `layout()` and `label()`.
+
+### Fixed
+- `nwplot` left a node out of the picture, with its ties ending in the air, if the node had a missing value in the variable of `color()`, `symbol()` or `size()`. Such nodes are now drawn (grey, a symbol of their own, or the smallest size) and a note says how many there are.
+- `nwplot, interactive` changed the graph scheme of the session; it is now restored.
+- `nwdraw using` cut texts of a later drawing in a file with several drawings.
+
 ## [3.57.1] - 2026-12-15
 
 **Summary.** `nwcoefplot, eform` after `nwdynam` labelled odds ratios as rate ratios; fixed. No change to the plugin or the Mata library; the model packages are unaffected.

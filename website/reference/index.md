@@ -166,6 +166,7 @@ complete syntax is in each package's own Stata help (`help nwsaom` etc.).
 - [`nwegorecip`](nwegorecip) --- Reciprocity of the ties of each node
 - [`nwegosim`](nwegosim) --- Similarity of ego and alters on a node attribute (homophily of each node)
 - [`nwegotie`](nwegotie) --- Egonet tie composition and valued tie composition
+- [`nwegomerge`](nwegomerge) --- Merge ego networks into one network
 - [`nwgeodesic`](nwgeodesic) --- Calculate shortest paths between nodes
 - [`nwlambda`](nwlambda) --- Edge (line) connectivity matrix between all node pairs
 - [`nwmatching`](nwmatching) --- Maximum-cardinality bipartite matching
@@ -224,6 +225,7 @@ complete syntax is in each package's own Stata help (`help nwsaom` etc.).
 - [`nwmoviexy`](nwmoviexy) --- Animate a sequence of networks (alias for nwmovie)
 - [`nwplot`](nwplot) --- Plot a network
 - [`nwdraw`](nwdraw) --- Draw a network on screen and send it to Stata
+- [`nwedit`](nwedit) --- Change a network in a window
 - [`nwegoplot`](nwegoplot) --- Draw the ego network of one node, ego in the center
 - [`nwplotmatrix`](nwplotmatrix) --- Plot a network as sociomatrix
 - [`nwplotevents`](nwplotevents) --- Plot the sequence of relational events

@@ -39,6 +39,7 @@
 {synopt:{opt sec:tors(words)}}the sectors of the map; default {cmd:family friends work others}{p_end}
 {synopt:{opt rin:gs(# | words)}}number of rings, or one name for each from the inside out; default {cmd:3}{p_end}
 {synopt:{opt kin:ds(words)}}several kinds of ties, for example {cmd:support conflict}{p_end}
+{synopt:{opt col:or()}, {opt sym:bol()}, {opt si:ze()}, {opt lay:out()}, {opt lab:el()}}a network that exists is shown as {help nwplot} draws it; these are its options. See also {help nwedit}{p_end}
 {synopt:{opt nwclear}}remove the networks and data in memory first (new drawings){p_end}
 {synopt:{opt sch:eme(name)}}graph scheme that gives the node colours; default {cmd:s1network}, as in {help nwplot}{p_end}
 {synoptline}
@@ -141,4 +142,4 @@ browser; {bf:Send to Stata} then saves a file that {cmd:nwdraw using} reads.
 {p_end}
 
 {hline}
-{pstd}{it:nwcommands version 3.57.1, 15 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.58.0, 16 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

@@ -5,7 +5,8 @@ capture program drop nwdraw
 program define nwdraw, rclass
 	version 17.0
 	syntax [anything(name=netname)] [using/] [, NAME(string) REPLACE DIRected ATTRibutes(varlist) MAP ///
-		SECtors(string asis) RINgs(string asis) KINds(string) NWCLEAR SCHeme(string) AUTOsend HTML(string) ]
+		SECtors(string asis) RINgs(string asis) KINds(string) NWCLEAR SCHeme(string) AUTOsend HTML(string) ///
+		COLor(string) SYMbol(string) SIze(string) LAYout(string) LABel(varname) NOMAPbox ]
 	_nwlibcheck
 	// the colours of the nodes are those of nwplot: its graph scheme
 	if "`scheme'" == "" local scheme "s1network"
@@ -125,6 +126,49 @@ program define nwdraw, rclass
 	else if `"`attributes'"' != "" {
 		di as err "attributes() needs a network to edit"
 		exit 198
+	}
+
+	// ------------------------------------------------------------ the look of nwplot
+	// a network that exists is shown as nwplot would draw it; nwplot works it out, nothing is redone here
+	local look
+	local usepos 0
+	local usecolor 0
+	local useshape 0
+	local lookopts
+	foreach o in color symbol size layout label {
+		if `"``o''"' != "" local lookopts `lookopts' `o'(``o'')
+	}
+	if `"`lookopts'"' != "" & (`"`netname'"' == "" | "`map'" != "") {
+		di as err "color(), symbol(), size(), layout() and label() are for a network that exists, not for a new drawing or a map"
+		exit 198
+	}
+	if `"`netname'"' != "" & "`map'" == "" & `n' > 0 {
+		tempfile look page2
+		// the default layout is random and nwplot sets its scheme: neither is to outlast this
+		local rng = c(rngstate)
+		local graphscheme = c(scheme)
+		capture quietly nwplot `netname', `lookopts' scheme(`scheme') interactive noopen ///
+			movieexport("`look'") fname("`page2'.html") nodraw
+		local rc = _rc
+		quietly set scheme `graphscheme'
+		set rngstate `rng'
+		if `rc' {
+			if `"`lookopts'"' != "" {
+				// say what is wrong with the options
+				nwplot `netname', `lookopts' scheme(`scheme') nodraw
+				exit `rc'
+			}
+			local look
+		}
+		else {
+			// what was chosen before wins over the default, and an option wins over both
+			capture confirm variable nwd_x nwd_y, exact
+			local usepos = _rc | `"`layout'"' != ""
+			capture confirm variable nwd_group, exact
+			local usecolor = _rc | `"`color'"' != ""
+			capture confirm variable nwd_shape, exact
+			local useshape = _rc | `"`symbol'"' != ""
+		}
 	}
 
 	// ------------------------------------------------------------ write the page
@@ -386,6 +430,17 @@ void _nwdraw_page(string scalar tmpl, string scalar page, real matrix A, real sc
 			fput(fh, "const DATA = {" + _nwdraw_json("directed") + ":" + strofreal(directed) + "," + _nwdraw_json("map") + ":" + strofreal(map) + ",")
 			fput(fh, _nwdraw_json("rings") + ":" + _nwdraw_list(rings) + "," + _nwdraw_json("sectors") + ":" + _nwdraw_list(sectors) + ",")
 			fput(fh, _nwdraw_json("colors") + ":" + _nwdraw_list(_nwdraw_colors) + ",")
+			// nwedit: no switch to an interview map, unless the network is opened as one
+			if (st_local("nomapbox") != "" & !map) fput(fh, _nwdraw_json("nomapbox") + ":1,")
+			if (st_local("look") != "") {
+				// Mata evaluates both sides of "&", and fileexists("") is an error
+				if (fileexists(st_local("look"))) {
+				// "<" must not end the script element the page keeps its data in
+				fput(fh, _nwdraw_json("look") + ":" + subinstr(invtokens(cat(st_local("look"))', " "), "<", char(92) + "u003c") + ",")
+				fput(fh, _nwdraw_json("use") + ":{" + _nwdraw_json("pos") + ":" + st_local("usepos") + "," + _nwdraw_json("color") + ":" + st_local("usecolor") + "," +
+					_nwdraw_json("shape") + ":" + st_local("useshape") + "," + _nwdraw_json("caption") + ":" + (st_local("label") != "" ? "1" : "0") + "},")
+			}
+				}
 			fput(fh, _nwdraw_json("kinds") + ":" + _nwdraw_list(kinds) + ",")
 			fput(fh, _nwdraw_json("autosend") + ":" + strofreal(autosend) + "," + _nwdraw_json("attrs") + ":[" + a + "],")
 			fput(fh, _nwdraw_json("nodes") + ":[")
@@ -523,6 +578,12 @@ void _nwdraw_store(string scalar net)
 			}
 		}
 		else _nwdraw_new(vars[j], isnum, col)
+		// an existing text variable may be too narrow for the new values
+		if (st_isstrvar(vars[j]) & st_vartype(vars[j]) != "strL") {
+			if (strtoreal(substr(st_vartype(vars[j]), 4, .)) < min((max(strlen(col)), 2045))) {
+				stata("quietly recast str" + strofreal(min((max(strlen(col)), 2045))) + " " + vars[j])
+			}
+		}
 		for (i = 1; i <= n; i++) {
 			if (row[i] >= .) continue
 			if (st_isstrvar(vars[j])) st_sstore(row[i], vars[j], col[i])
