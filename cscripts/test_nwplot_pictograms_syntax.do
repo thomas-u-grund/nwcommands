@@ -87,7 +87,7 @@ assert(strpos(t, "color(sex)") > 0 & strpos(t, "picto") == 0)
 end
 
 * the names the option accepts are the pictograms of the page
-findfile nwedit_template.html
+findfile nwplot_template.html
 local tpl "`r(fn)'"
 mata:
 t = __slurp(st_local("tpl"))

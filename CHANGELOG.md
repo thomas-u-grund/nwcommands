@@ -6,6 +6,9 @@ versions follow [Semantic Versioning](https://semver.org/). The model families h
 
 ## [Unreleased]
 
+### Fixed
+- `nwplot` left a node out of the picture, with its ties ending in the air, if the node had a missing value in the variable of `color()`, `symbol()` or `size()`. Such nodes are now drawn (grey, a symbol of their own, or the smallest size) and a note says how many there are.
+
 ## [3.57.1] - 2026-12-15
 
 **Summary.** `nwcoefplot, eform` after `nwdynam` labelled odds ratios as rate ratios; fixed. No change to the plugin or the Mata library; the model packages are unaffected.

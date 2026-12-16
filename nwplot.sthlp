@@ -75,6 +75,11 @@
 {p2col:{opth sizebin(int)}}finetune size of nodes{p_end}
 {p2col:{opth mlcolor(colorstyle)}}lcolor of nodes{p_end}
 {p2col:{opth mlwidth(linewidthstyle)}}lwidth of nodes{p_end}
+{p2line}
+
+{pstd}
+A node with a missing value is still drawn, and a note says how many there are: with {opt color()} in grey, with
+{opt symbol()} with a symbol of its own, both with their own legend entry, and with {opt size()} at the smallest size.
 
 {synoptset 35 tabbed}{...}
 {p2col:{it:label_options}}Description{p_end}
