@@ -36,6 +36,7 @@ for and how to run it. The outline of each week and day names the exercise to op
 
 ## Material for instructors
 
+- [knotly](https://thomas-u-grund.github.io/knotly/): the class scans a QR code and builds its own network live on their phones. It works with Stata (`nwknotly`), R or just a browser.
 - [Teaching with the book](/book/teaching/): how the book's chapters are built and how to turn them into class sessions.
 - [Notes on every chapter](/book/teaching/chapter-notes/): the exercises of each chapter by level.
 - [Assignments](/book/teaching/assignments/): assignments with other data sets.

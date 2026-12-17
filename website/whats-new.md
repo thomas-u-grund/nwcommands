@@ -18,7 +18,7 @@ Last updated 16 December 2026 (nwcommands 3.58; nwcommands 3.57, 3.56 and 3.55; 
 |---|---|---|
 | [`nwedit`](../reference/nwedit) | **Change a network in a window**: it is shown as `nwplot` draws it; add or delete people and ties and send it back | none |
 | [`nwegomerge`](../reference/nwegomerge) | **Merge ego networks** into one network: the same person in several networks becomes one node | none |
-| [`nwknotly`](../tutorials/25-collecting-networks/) (companion package) | **Collect a network in the room**: people answer on their phones, the network grows on your screen and arrives in Stata | none |
+| [`nwknotly`](../tutorials/25-collecting-networks/) (companion package, part of [knotly](https://thomas-u-grund.github.io/knotly/)) | **Collect a network in the room**: people answer on their phones, the network grows on your screen and arrives in Stata | none |
 
 ## New teaching slides (15 December 2026, nwcommands 3.57)
 

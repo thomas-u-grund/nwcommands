@@ -1,8 +1,47 @@
-*! version 1.1.0  25oct2026  nwinstall_models: install, update or remove the model packages nwsaom, nwergm, nwdynam, nwrem, nwalaam, nwsbm, nwlsm
+*! version 1.2.0  17dec2026  nwinstall_models: install, update or remove the model packages nwsaom, nwergm, nwdynam, nwrem, nwalaam, nwsbm, nwlsm
 capture program drop nwinstall_models
 program define nwinstall_models
 	version 14
-	syntax [, PKGs(string) RELease(string) FROM(string) REMOVE STOP PREflight COREver(string)]
+	syntax [, PKGs(string) RELease(string) FROM(string) REMOVE STOP PREflight COREver(string) KNOTly]
+	// knotly: the companion package nwknotly (not a model package; it lives in the knotly repository, subfolder stata/).
+	// from() is a folder that holds a subfolder knotly (as for the model packages); release() does not apply to it.
+	if "`knotly'" != "" {
+		local ksrc = cond(`"`from'"' == "", "https://raw.githubusercontent.com/thomas-u-grund/knotly/main/stata/", `"`from'/knotly/stata/"')
+		if "`remove'" != "" {
+			capture ado uninstall nwknotly
+			di as text "nwknotly: " cond(_rc == 0, "removed", "was not installed")
+			exit
+		}
+		if "`preflight'" != "" {
+			tempfile kpk
+			capture copy `"`ksrc'nwknotly.pkg"' `"`kpk'"', replace
+			if _rc {
+				di as err "{p 0 0 2}nwinstall, everything: the companion package nwknotly cannot be reached at `ksrc' (error " _rc ").{p_end}"
+				di as err "{p 0 0 2}Nothing has been installed. Check the internet connection or from(), or install the core alone with: nwinstall, all{p_end}"
+				exit 601
+			}
+			nwinstall_reqcore, file(`"`kpk'"')
+			if "`r(req)'" != "" & "`corever'" != "" {
+				local req "`r(req)'"
+				nwinstall_vnum `req'
+				local rq = r(n)
+				nwinstall_vnum `corever'
+				if `rq' > r(n) {
+					di as err "{p 0 0 2}nwinstall, everything: nwknotly needs nwcommands (core) version `req' or later, but the core to be installed is version `corever'.{p_end}"
+					di as err "{p 0 0 2}Nothing has been installed.{p_end}"
+					exit 498
+				}
+			}
+			exit
+		}
+		di as text _n "Installing {bf:nwknotly} (companion package: collect networks live) from `ksrc' ..."
+		capture net install nwknotly, from("`ksrc'") replace
+		if _rc {
+			di as err "{p 2 2 2}could not install nwknotly (error " _rc "). The core and the model packages are installed; try: net install nwknotly, from(`ksrc') replace{p_end}"
+			exit 601
+		}
+		exit
+	}
 	local known "nwsaom nwergm nwdynam nwrem nwalaam nwsbm nwlsm"
 	if "`pkgs'" == "" local pkgs "`known'"
 	foreach p of local pkgs {

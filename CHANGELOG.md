@@ -6,6 +6,14 @@ versions follow [Semantic Versioning](https://semver.org/). The model families h
 
 ## [Unreleased]
 
+## [3.58.1] - 2026-12-17
+
+**Summary.** `nwinstall, everything` also installs the companion package `nwknotly`, and the website links to the knotly website.
+
+### Changed
+- `nwinstall, everything` installs `nwknotly` (live collection of networks, from the knotly repository) with the core and the model packages. It is checked before anything is installed, like the model packages, and `nwinstall, everything remove` removes it. `modelsfrom()` takes a folder with the subfolder `knotly/stata` for it.
+- `nwversion` lists the version of `nwknotly` if it is installed.
+
 ## [3.58.0] - 2026-12-16
 
 **Summary.** New commands `nwedit` (change a network in a window) and `nwegomerge` (merge ego networks into one). `nwdraw` shows an existing network as `nwplot` draws it, and `nwplot` no longer leaves out nodes with missing values. No change to the plugin or the Mata library; the model packages are unaffected.

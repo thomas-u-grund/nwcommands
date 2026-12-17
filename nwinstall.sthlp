@@ -71,7 +71,7 @@ configured for the default case){p_end}
 
 {synopt:{opt model:s}}also install the seven model packages {cmd:nwsaom}, {cmd:nwergm}, {cmd:nwdynam}, {cmd:nwrem}, {cmd:nwalaam}, {cmd:nwsbm} and {cmd:nwlsm} (see below); with {opt remove} they are
 uninstalled{p_end}
-{synopt:{opt every:thing}}install the core (everything {opt all} installs) and the seven model packages (what {opt models} installs) as one set, set up the menu (as {opt gui}), and show all eight
+{synopt:{opt every:thing}}install the core (everything {opt all} installs) and the seven model packages (what {opt models} installs) as one set, set up the menu (as {opt gui}), and show all eight; it also installs the companion package {bf:nwknotly} (live collection of networks, from the knotly repository)
 versions at the end{p_end}
 {synopt:{opt nogui}}with {opt all} or {opt everything}: do not set up the menu and do not touch {bf:profile.do}{p_end}
 {synopt:{opt dup:check}}report dialog files (.dlg) that exist in more than one folder of the ado path; changes nothing{p_end}
@@ -112,10 +112,10 @@ release.
 {cmd:nwinstall, models} and {cmd:nwinstall, modelpkg()} install packages only; they do not touch the menu or {bf:profile.do}.
 {cmd:nwinstall, everything} installs the core and the seven model packages in one step, sets up the {it:Network Analysis} menu with the dialog boxes (the same as adding {opt gui}; add {opt nogui} to
 skip that), and prints the version of each package at the end (as {help nwversion} does).
-Before anything is installed, {opt everything} checks that every model repository can be reached and that no model needs a newer core than the one being installed; if not, it stops with a message that
+{cmd:nwinstall, everything remove} removes {bf:nwknotly} with the model packages. Before anything is installed, {opt everything} checks that every model repository and the knotly repository can be reached and that no model needs a newer core than the one being installed; if not, it stops with a message that
 names the package and installs nothing.
 {cmd:nwinstall, all models} installs the same packages as {cmd:nwinstall, everything}, without the check before the install and the list of versions at the end.
-With {opt everything} (and with {opt models}), {opt from()} is the source of the core package, {opt modelsfrom()} the folder with one subfolder per model package, and {opt release()} the release of
+With {opt everything} (and with {opt models}), {opt from()} is the source of the core package, {opt modelsfrom()} the folder with one subfolder per model package (and the subfolder {cmd:knotly/stata} for {bf:nwknotly}), and {opt release()} the release of
 the model packages; for an offline install point both at local folders.
 Each package has a {cmd:version} subcommand, for example {cmd:nwsaom version}.
 Updating {cmd:nwcommands} never replaces an installed model package.
@@ -219,7 +219,7 @@ New to nwcommands? The full install is two commands:
 The first command installs just {cmd:nwinstall} itself and the landing help topics (see {help nwcommands}); if {cmd:nwcommands.org} cannot be reached,
 {cmd:from("https://raw.githubusercontent.com/thomas-u-grund/nwcommands/main/")} works as well. The second downloads
 everything else - the core commands, all help files, and the dialog boxes with the {it:Network Analysis} menu (set up once, in {bf:profile.do}) - and the seven model packages
-{cmd:nwsaom}, {cmd:nwergm}, {cmd:nwdynam}, {cmd:nwrem}, {cmd:nwalaam}, {cmd:nwsbm} and {cmd:nwlsm}. To install the core only, type {cmd:nwinstall, all}; to leave the menu out, add {opt nogui}.
+{cmd:nwsaom}, {cmd:nwergm}, {cmd:nwdynam}, {cmd:nwrem}, {cmd:nwalaam}, {cmd:nwsbm} and {cmd:nwlsm}, and the companion package {cmd:nwknotly}. To install the core only, type {cmd:nwinstall, all}; to leave the menu out, add {opt nogui}.
 nwcommands needs Stata 17 or later (tested on macOS with Stata 17, 18 and 19 and on Windows with Stata 19; StataBE is enough).
 
 
@@ -313,4 +313,4 @@ copies only the dialog boxes.
 See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
 
 {hline}
-{pstd}{it:nwcommands version 3.58.0, 16 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.58.1, 17 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
