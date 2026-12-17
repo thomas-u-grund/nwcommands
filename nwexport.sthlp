@@ -161,4 +161,4 @@ Write a network with two node variables for Gephi (GEXF) and for R (GraphML, rea
 See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
 
 {hline}
-{pstd}{it:nwcommands version 3.58.0, 16 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.58.1, 17 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

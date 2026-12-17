@@ -31,7 +31,12 @@ network models, from the Stata command line or from dialog boxes.
 
 ## What's new
 
-**Version 3.58 (16 December 2026).** `nwedit` changes a network in a window, `nwegomerge` merges ego networks, and with the companion package [`nwknotly`](tutorials/25-collecting-networks/) a group builds a network together on their phones.
+**Version 3.58 (16 December 2026).** `nwedit` changes a network in a window, `nwegomerge` merges ego networks, and with the companion package [`nwknotly`](tutorials/25-collecting-networks/) a group builds a network together on their phones (see the [knotly website](https://thomas-u-grund.github.io/knotly/): Stata, R and a web version).
+
+<p style="display:flex;gap:1rem;align-items:center;margin:1.2rem 0">
+<a href="https://thomas-u-grund.github.io/knotly/"><img src="{{ '/assets/images/knotly-icon.png' | relative_url }}" alt="knotly logo" width="60" height="60"></a>
+<span><b><a href="https://thomas-u-grund.github.io/knotly/">knotly</a>: collect networks in the room or in your survey.</b> People scan a QR code and answer on their phones, and the network grows on your screen. It comes with Stata (<code>nwknotly</code>), an R package and a web version that needs no software. <a href="https://thomas-u-grund.github.io/knotly/">Go to the knotly website &rarr;</a></span>
+</p>
 
 **Version 3.57 (15 December 2026).** Draw a network instead of typing it in. `nwdraw` opens a drawing window: click to add people, drag from one to another to add a tie, give the ties kinds and colours, and press *Send to Stata*. You get a network and node variables for the positions, ready for `nwplot`. Tick the map box to draw an interview network map with rings and sectors around "you". You can also save the drawing as a JPEG or EPS picture. See [`nwdraw`](reference/nwdraw).
 

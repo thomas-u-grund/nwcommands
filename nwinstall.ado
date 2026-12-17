@@ -92,7 +92,9 @@ program nwinstall, rclass
 	// everything: before touching anything, make sure every model repository is reachable and that no model needs a newer core than the one about to be installed
 	if "`everything'" != "" & "`remove'" == "" & "`localcopy'" == "" {
 		nwinstall_corever, src(`"`__nw_src'"')
-		nwinstall_models, release(`release') from(`modelsfrom') preflight corever(`r(ver)')
+		local __nw_cv "`r(ver)'"
+		nwinstall_models, release(`release') from(`modelsfrom') preflight corever(`__nw_cv')
+		nwinstall_models, from(`modelsfrom') preflight corever(`__nw_cv') knotly       // the companion package nwknotly
 	}
 	
 	if "`all'" != "" {
@@ -219,6 +221,9 @@ program nwinstall, rclass
 	}
 	if `__nw_models' {
 		nwinstall_models, pkgs(`modelpkg') release(`release') from(`modelsfrom') `remove' `=cond("`everything'" != "" & "`remove'" == "", "stop", "")'
+		if "`everything'" != "" {                  // the companion package nwknotly goes with the set
+			nwinstall_models, from(`modelsfrom') `remove' knotly
+		}
 	}
 
 	set more off

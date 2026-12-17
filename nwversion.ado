@@ -1,9 +1,9 @@
-*! version 3.58.0  16dec2026  nwversion: version of the nwcommands core and of the installed model packages
+*! version 3.58.1  17dec2026  nwversion: version of the nwcommands core and of the installed model packages
 capture program drop nwversion
 program define nwversion, rclass
 	version 14
-	local nwv "3.58.0"
-	local nwd "16dec2026"
+	local nwv "3.58.1"
+	local nwd "17dec2026"
 	di as text _n "nwcommands " as res "`nwv'" as text " (`nwd'), core package; Stata " as res c(stata_version) as text ", " as res c(os)
 	if c(stata_version) < 17 {
 		di as text "nwcommands is tested with Stata 17 and 18; your Stata is version " c(stata_version)
@@ -29,6 +29,22 @@ program define nwversion, rclass
 		}
 		file close `fh'
 		di as text "  " %-8s "`p'" as res cond("`pv'" == "", "installed", "`pv'  (`pd')")
+	}
+	di as text "Companion package (separate, GPL-3; install with {stata nwinstall, everything}):"
+	capture findfile nwknotly.ado
+	if _rc di as text "  " %-8s "nwknotly" "not installed"
+	else {
+		local fn "`r(fn)'"
+		local pv ""
+		tempname fh
+		file open `fh' using `"`fn'"', read text
+		file read `fh' line
+		file close `fh'
+		if strpos(`"`line'"', "*! version") == 1 {
+			local pv : word 3 of `line'
+			local pd : word 4 of `line'
+		}
+		di as text "  " %-8s "nwknotly" as res cond("`pv'" == "", "installed", "`pv'  (`pd')")
 	}
 	return local version "`nwv'"
 	return local date "`nwd'"

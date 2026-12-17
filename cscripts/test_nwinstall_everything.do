@@ -94,6 +94,11 @@ foreach p in nwsaom nwergm nwdynam nwrem nwalaam {
 }
 capture confirm file "`scratch'/plus/n/nwdegree.ado"
 assert _rc == 0
+* the companion package nwknotly comes with everything, page file included (it needs the sibling repository knotly)
+capture confirm file "`scratch'/plus/n/nwknotly.ado"
+assert _rc == 0
+capture confirm file "`scratch'/plus/n/nwknotly_page.html"
+assert _rc == 0
 local nver 0
 local hint 0
 file open `fh' using "`scratch'/every.log", read text
@@ -202,6 +207,14 @@ capture program drop nwinstall
 capture noisily nwinstall, everything from("`core'") modelsfrom("`scratch'/fake") path("`scratch'/prof2")
 assert _rc == 498
 capture confirm file "`scratch'/plus3/n/nwdegree.ado"
+assert _rc != 0
+
+* the companion package nwknotly is removed with everything remove (here the step itself, in the PLUS of step 3)
+sysdir set PLUS "`scratch'/plus"
+capture confirm file "`scratch'/plus/n/nwknotly.ado"
+assert _rc == 0
+nwinstall_models, knotly remove
+capture confirm file "`scratch'/plus/n/nwknotly.ado"
 assert _rc != 0
 
 display "NWINSTALL_EVERYTHING_OK (Stata " c(stata_version) ")"

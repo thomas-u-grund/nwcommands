@@ -11,6 +11,8 @@ A network is easiest to understand when you are part of it. With `nwknotly` the 
 more network questions on their phones, and the network grows on your screen. When you are done, it is in Stata, ready
 for every nwcommands command. No app and no account is needed.
 
+`nwknotly` is the Stata part of [knotly](https://thomas-u-grund.github.io/knotly/), which also has an R package and a web version that needs no software.
+
 The script of this tutorial is [`example.do`](example.do), its output [`example.log`](example.log), and the answers of
 an invented group are in [`class.nwdraw`](class.nwdraw), so you can follow the second half without collecting anything.
 
@@ -120,4 +122,4 @@ an illustration: one person may be written in several ways, and two people may s
 
 Tell participants what you collect, why, and who sees it. The names on your screen are visible to the whole room:
 `show(alias)` or `show(none)` hides them, and `consent()` shows your own text first. For a study, check your
-university's rules, and see `help nwknotly`.
+university's rules, and see `help nwknotly`. The [knotly website](https://thomas-u-grund.github.io/knotly/#research) has more on research use, consent texts and data protection.
