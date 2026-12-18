@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 3.59.0  18dec2026}{...}
+{* *! version 3.59.1  18dec2026}{...}
 {phang}
 {help nwcommands:NW-2 topical} {hline 2} Topical list of network commands
 
@@ -316,7 +316,11 @@ Which package do you need? See {browse "https://nwcommands.org/which-package/"}.
 {p2col:    {bf:{browse "https://nwcommands.org/nwalaam/":nwalaam}}}Autologistic actor attribute models (ALAAM): explaining actor outcomes from the network{p_end}
 {p2col:    {bf:{browse "https://nwcommands.org/nwsbm/":nwsbm}}}Stochastic block models (SBM, latent block models) for one-mode and two-mode networks{p_end}
 {p2col:    {bf:{browse "https://nwcommands.org/nwlsm/":nwlsm}}}Latent space models for networks (Hoff, Raftery and Handcock){p_end}
+
+{pstd}
+Live data collection: {browse "https://thomas-u-grund.github.io/knotly/":nwknotly} collects networks in class or in a survey; {cmd:nwinstall, all} installs it with the core.
+{p_end}
 {p2colreset}{...}
 
 {hline}
-{pstd}{it:nwcommands version 3.59.0, 18 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.59.1, 18 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

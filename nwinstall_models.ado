@@ -37,7 +37,7 @@ program define nwinstall_models
 		di as text _n "Installing {bf:nwknotly} (companion package: collect networks live) from `ksrc' ..."
 		capture net install nwknotly, from("`ksrc'") replace
 		if _rc {
-			di as err "{p 2 2 2}could not install nwknotly (error " _rc "). The core and the model packages are installed; try: net install nwknotly, from(`ksrc') replace{p_end}"
+			di as err "{p 2 2 2}could not install nwknotly (error " _rc "). The rest is installed; try: net install nwknotly, from(`ksrc') replace{p_end}"
 			exit 601
 		}
 		exit

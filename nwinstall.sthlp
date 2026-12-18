@@ -72,7 +72,8 @@ configured for the default case){p_end}
 
 {synopt:{opt model:s}}also install the seven model packages {cmd:nwsaom}, {cmd:nwergm}, {cmd:nwdynam}, {cmd:nwrem}, {cmd:nwalaam}, {cmd:nwsbm} and {cmd:nwlsm} (see below); with {opt remove} they are
 uninstalled{p_end}
-{synopt:{opt every:thing}}install the core (everything {opt all} installs) and the seven model packages (what {opt models} installs) as one set, set up the menu (as {opt gui}), and show all eight; it also installs the companion package {bf:nwknotly} (live collection of networks, from the knotly repository)
+{synopt:{opt every:thing}}install the core (everything {opt all} installs) and the seven model packages (what {opt models} installs) as one set, set up the menu (as {opt gui}), and show all eight; it
+also installs the companion package {bf:nwknotly} (live collection of networks, from the knotly repository)
 versions at the end{p_end}
 {synopt:{opt nogui}}with {opt all} or {opt everything}: do not set up the menu and do not touch {bf:profile.do}{p_end}
 {synopt:{opt dup:check}}report dialog files (.dlg) that exist in more than one folder of the ado path; changes nothing{p_end}
@@ -108,17 +109,28 @@ The commands {cmd:nwsaom} (stochastic actor-oriented models), {cmd:nwergm} (expo
 {cmd:nwalaam} (autologistic actor attribute models), {cmd:nwlsm} (latent space models) and {cmd:nwsbm} (stochastic block models) are
 packages of their own, installed separately from {cmd:nwcommands} and distributed under the GNU General Public License, version 3.
 They need {cmd:nwcommands} (install it first, then run {cmd:nwinstall, all}).
-{cmd:nwinstall, models} installs all four from their GitHub repositories; {cmd:nwinstall, modelpkg(nwsaom nwergm)} installs only some, and {cmd:nwinstall, models release(v1.0.0)} installs a particular
+{cmd:nwinstall, models} installs all seven from their GitHub repositories; {cmd:nwinstall, modelpkg(nwsaom nwergm)} installs only some, and {cmd:nwinstall, models release(v1.0.0)} installs a
+particular
 release.
-{cmd:nwinstall, all} installs the core only (and sets up the menu, unless {opt nogui}) and ends with a hint about the model packages.
+{cmd:nwinstall, all} installs the core (and sets up the menu, unless {opt nogui}) and the companion package {bf:nwknotly}, and ends with a hint about the model packages. If nwknotly cannot be
+downloaded, the core is installed all the same and a message says so.
 {cmd:nwinstall, models} and {cmd:nwinstall, modelpkg()} install packages only; they do not touch the menu or {bf:profile.do}.
 {cmd:nwinstall, everything} installs the core and the seven model packages in one step, sets up the {it:Network Analysis} menu with the dialog boxes (the same as adding {opt gui}; add {opt nogui} to
 skip that), and prints the version of each package at the end (as {help nwversion} does).
-{cmd:nwinstall, everything remove} removes {bf:nwknotly} with the model packages. Before anything is installed, {opt everything} checks that every model repository and the knotly repository can be reached and that no model needs a newer core than the one being installed; if not, it stops with a message that
+{cmd:nwinstall, everything remove} removes {bf:nwknotly} with the model packages. Before anything is installed, {opt everything} checks that every model repository and the knotly repository can be
+reached and that no model needs a newer core than the one being installed; if not, it stops with a message that
 names the package and installs nothing.
-{cmd:nwinstall, all models} installs the same packages as {cmd:nwinstall, everything}, without the check before the install and the list of versions at the end.
-With {opt everything} (and with {opt models}), {opt from()} is the source of the core package, {opt modelsfrom()} the folder with one subfolder per model package (and the subfolder {cmd:knotly/stata} for {bf:nwknotly}), and {opt release()} the release of
+{cmd:nwinstall, all models} installs the core and the seven model packages like {cmd:nwinstall, everything}, but without the check before the install and without the list of versions at the end.
+With {opt everything} (and with {opt models}), {opt from()} is the source of the core package, {opt modelsfrom()} the folder with one subfolder per model package (and the subfolder {cmd:knotly/stata}
+for {bf:nwknotly}), and {opt release()} the release of
 the model packages; for an offline install point both at local folders.
+
+{pstd}
+{bf:nwknotly} (live collection of network data in class or in a survey) is a companion package from the knotly repository. {cmd:nwinstall, all} and {cmd:nwinstall, everything} install it; {opt models}
+and {opt modelpkg()} alone do not. With {opt localcopy} it is left out. To install it alone, type
+{cmd:net install nwknotly, from("https://raw.githubusercontent.com/thomas-u-grund/knotly/main/stata/") replace}. {cmd:nwversion} lists it with the other packages.
+
+{pstd}
 Each package has a {cmd:version} subcommand, for example {cmd:nwsaom version}.
 Updating {cmd:nwcommands} never replaces an installed model package.
 
@@ -206,19 +218,24 @@ The shipped libraries are the better choice when they load: a build with your ow
 {marker privacy}{...}
 {title:Privacy: the anonymous install count}
 
-{p 0 0 2}GitHub does not count downloads of files that {cmd:nwinstall} fetches, so {cmd:nwinstall} sends {bf:one anonymous count} when a download install has finished. It
+{pstd}
+GitHub does not count downloads of files that {cmd:nwinstall} fetches, so {cmd:nwinstall} sends {bf:one anonymous count} when a download install has finished. It
 is sent once per run, never for {opt remove}, {opt localcopy} or an installation from {opt from()}, and never from the menu or from {cmd:nwinstall, usermenu}.{p_end}
 
-{p 0 0 2}{bf:What is sent:} the version of nwcommands, the kind of install ({cmd:all}, {cmd:everything}, {cmd:models}, {cmd:update} or other parts), whether it is a first installation or an update (the check is
+{pstd}
+{bf:What is sent:} the version of nwcommands, the kind of install ({cmd:all}, {cmd:everything}, {cmd:models}, {cmd:update} or other parts), whether it is a first installation or an update
+(the check is
 whether nwcommands is already installed), your operating system
 (Windows, MacOSX or Unix) and the version of Stata. {bf:What is not sent:} no IP address is stored, no name, no identifier, no cookie, nothing about your computer, your files or your data. The
 counter keeps one number for each day and each combination of these four values, and no log of requests. The connection itself goes through Cloudflare, which handles
 the IP address while the connection is open; the counter never reads or stores it. Reinstalling counts again, because nothing identifies an installation. The code of the counter
 is in the folder {bf:tools/nwstats} of the repository.{p_end}
 
-{p 0 0 2}A slow or blocked network cannot hold up the install: the count is sent with a time limit of 2 seconds, your own time limits are restored afterwards, and a failure is ignored.{p_end}
+{pstd}
+A slow or blocked network cannot hold up the install: the count is sent with a time limit of 2 seconds, your own time limits are restored afterwards, and a failure is ignored.{p_end}
 
-{p 0 0 2}{bf:To turn it off:}{p_end}
+{pstd}
+{bf:To turn it off:}{p_end}
 {phang2}{cmd:. nwinstall, all noping}{space 6}for one run{p_end}
 {phang2}{cmd:. global NW_NOPING 1}{space 6}for good: put this line in your {bf:profile.do}{p_end}
 {phang2}or set the environment variable {cmd:NW_NOPING} or {cmd:DO_NOT_TRACK} to 1 (any value other than 0 turns it off){p_end}
@@ -242,7 +259,8 @@ New to nwcommands? The full install is two commands:
 The first command installs just {cmd:nwinstall} itself and the landing help topics (see {help nwcommands}); if {cmd:nwcommands.org} cannot be reached,
 {cmd:from("https://raw.githubusercontent.com/thomas-u-grund/nwcommands/main/")} works as well. The second downloads
 everything else - the core commands, all help files, and the dialog boxes with the {it:Network Analysis} menu (set up once, in {bf:profile.do}) - and the seven model packages
-{cmd:nwsaom}, {cmd:nwergm}, {cmd:nwdynam}, {cmd:nwrem}, {cmd:nwalaam}, {cmd:nwsbm} and {cmd:nwlsm}, and the companion package {cmd:nwknotly}. To install the core only, type {cmd:nwinstall, all}; to leave the menu out, add {opt nogui}.
+{cmd:nwsaom}, {cmd:nwergm}, {cmd:nwdynam}, {cmd:nwrem}, {cmd:nwalaam}, {cmd:nwsbm} and {cmd:nwlsm}, and the companion package {cmd:nwknotly}. To install the core and nwknotly without the model
+packages, type {cmd:nwinstall, all}; to leave the menu out, add {opt nogui}.
 nwcommands needs Stata 17 or later (tested on macOS with Stata 17, 18 and 19 and on Windows with Stata 19; StataBE is enough).
 
 
@@ -336,4 +354,4 @@ copies only the dialog boxes.
 See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
 
 {hline}
-{pstd}{it:nwcommands version 3.59.0, 18 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.59.1, 18 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

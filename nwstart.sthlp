@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 3.59.0  18dec2026}{...}
+{* *! version 3.59.1  18dec2026}{...}
 
 {phang}
 {help nwcommands:NW-4 start} {hline 2} Getting started
@@ -117,6 +117,7 @@ The statistical model packages have their own tutorials: {browse "https://nwcomm
 {browse "https://nwcommands.org/nwergm/":nwergm}, {browse "https://nwcommands.org/nwdynam/":nwdynam},
 {browse "https://nwcommands.org/nwrem/":nwrem}, {browse "https://nwcommands.org/nwalaam/":nwalaam},
 {browse "https://nwcommands.org/nwsbm/":nwsbm} and {browse "https://nwcommands.org/nwlsm/":nwlsm}.
+To collect network data live in class or in a survey, use {browse "https://thomas-u-grund.github.io/knotly/":nwknotly}, installed with {cmd:nwinstall, all}.
 
 {pstd}
 Before a tutorial, try its idea in the browser: {browse "https://nwcommands.org/try-it-first/":Try it first} has short
@@ -146,4 +147,4 @@ Most commands also have a dialog box: after {cmd:nwinstall, all}, the {bf:Networ
 See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
 
 {hline}
-{pstd}{it:nwcommands version 3.59.0, 18 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.59.1, 18 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
