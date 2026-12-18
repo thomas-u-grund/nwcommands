@@ -5,13 +5,13 @@ has_children: true
 has_toc: false
 nav_order: 3
 permalink: /tutorials/nwcommands-more/
-description: "Two-mode and valued networks, networks over time, testing hypotheses, a first look at models, programming in Mata, diffusion, events in time windows, and collecting networks in the room."
+description: "Two-mode and valued networks, networks over time, testing hypotheses, a first look at models, programming in Mata, diffusion, and events in time windows."
 ---
 
 # nwcommands: more topics
 {: .no_toc }
 
-Two-mode and valued networks, networks over time, testing hypotheses, a first look at models, programming in Mata, diffusion, events in time windows, and collecting networks in the room. These tutorials use the core package, [nwcommands](/nwcommands/).
+Two-mode and valued networks, networks over time, testing hypotheses, a first look at models, programming in Mata, diffusion, and events in time windows. These tutorials use the core package, [nwcommands](/nwcommands/).
 
 - [Tutorial 16: Two-Mode Networks](../16-two-mode-networks/) — affiliation data (people and events or companies):
    degree, projection to one mode, components, communities (bipartite modularity), nestedness, null models, saving and

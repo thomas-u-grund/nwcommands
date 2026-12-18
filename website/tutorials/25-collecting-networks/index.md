@@ -1,6 +1,6 @@
 ---
 title: "Tutorial 25: Collecting Networks in the Room"
-parent: "nwcommands: more topics"
+parent: "nwknotly: collect networks"
 nav_order: 25
 description: "A group, such as a class, a team or an audience, builds a network together on their phones, and it arrives in Stata: nwknotly. Class lists, several questions, personal networks, practice mode, and what to tell participants."
 ---
