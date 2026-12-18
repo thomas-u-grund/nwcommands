@@ -6,6 +6,10 @@ versions follow [Semantic Versioning](https://semver.org/). The model families h
 
 ## [Unreleased]
 
+## [3.59.0] - 2026-12-18
+
+**Summary.** `nwinstall` sends one anonymous install count when a download install has finished (off with `noping`, `NW_NOPING` or `DO_NOT_TRACK`); it tells a first installation from an update.
+
 ### Added
 - `nwinstall` sends one anonymous install count when a download install has finished (version, kind of install, first installation or update, operating system, Stata version; no IP address, no identifier, no log; a first installation is one where the core is not installed yet), because GitHub does not count downloads of raw files. Off with the option `noping`, with `global NW_NOPING 1` in `profile.do`, or with the environment variable `NW_NOPING` or `DO_NOT_TRACK`. It is never sent for `remove`, `localcopy` or `from()`, uses a time limit of 2 seconds and ignores failures. The counter is a small Cloudflare Worker with a D1 table; its code is in `tools/nwstats`. New section "Privacy" in `help nwinstall`, notes on the install page and in the README.
 
