@@ -209,7 +209,7 @@ The shipped libraries are the better choice when they load: a build with your ow
 {p 0 0 2}GitHub does not count downloads of files that {cmd:nwinstall} fetches, so {cmd:nwinstall} sends {bf:one anonymous count} when a download install has finished. It
 is sent once per run, never for {opt remove}, {opt localcopy} or an installation from {opt from()}, and never from the menu or from {cmd:nwinstall, usermenu}.{p_end}
 
-{p 0 0 2}{bf:What is sent:} the version of nwcommands, the kind of install ({cmd:all}, {cmd:everything}, {cmd:models}, {cmd:update} or other parts), your operating system
+{p 0 0 2}{bf:What is sent:} the version of nwcommands, the kind of install ({cmd:all}, {cmd:everything}, {cmd:models}, {cmd:update} or other parts), whether it is a first installation or an update (the check is whether nwcommands is already installed), your operating system
 (Windows, MacOSX or Unix) and the version of Stata. {bf:What is not sent:} no IP address is stored, no name, no identifier, no cookie, nothing about your computer, your files or your data. The
 counter keeps one number for each day and each combination of these four values, and no log of requests. The connection itself goes through Cloudflare, which handles
 the IP address while the connection is open; the counter never reads or stores it. Reinstalling counts again, because nothing identifies an installation. The code of the counter

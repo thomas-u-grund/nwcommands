@@ -130,7 +130,7 @@ Use `nwinstall, modelpkg(nwsaom nwergm)` in place of `models` to install only so
 
 ## Privacy: the anonymous install count
 
-`nwinstall` sends one anonymous count when a download install has finished: the version, the kind of install, your operating system and your Stata version. No IP address is stored, and there is no name, no identifier and no log; reinstalling counts again. It is never sent for `localcopy`, `remove` or an install from your own folder. Turn it off for one run with `nwinstall, all noping`, or for good with `global NW_NOPING 1` in your `profile.do` (or the environment variable `DO_NOT_TRACK=1`). Details: `help nwinstall` and the [reference page](/reference/nwinstall/).
+`nwinstall` sends one anonymous count when a download install has finished: the version, the kind of install, whether it is a first installation or an update, your operating system and your Stata version. No IP address is stored, and there is no name, no identifier and no log; reinstalling counts again. It is never sent for `localcopy`, `remove` or an install from your own folder. Turn it off for one run with `nwinstall, all noping`, or for good with `global NW_NOPING 1` in your `profile.do` (or the environment variable `DO_NOT_TRACK=1`). Details: `help nwinstall` and the [reference page](/reference/nwinstall/).
 
 ## Updating and releases
 
