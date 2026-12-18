@@ -54,7 +54,7 @@ of the core are in the [core command reference](../reference/).
 ## Companion tools
 
 <div class="pkg-grid">
-  <a class="pkg-card" href="https://thomas-u-grund.github.io/knotly/">
+  <a class="pkg-card" href="{{ '/nwknotly/' | relative_url }}">
     <span class="pkg-card-logo"><img src="{{ '/assets/images/packages/nwknotly.png' | relative_url }}" alt="nwknotly" width="166" height="50"></span>
     <span class="pkg-card-text">Collect a network live in the room: the Stata part of knotly</span>
   </a>
