@@ -27,7 +27,13 @@ without Stata, and then lead to the tutorial that goes with it.
 |---|---|---|
 | [First steps](nwcommands-first-steps/) | 1 to 8 | Install, import your data, draw, generate and change networks |
 | [Describing networks](nwcommands-describing/) | 9 to 15 | Centrality, paths, groups, positions, homophily |
-| [More topics](nwcommands-more/) | 16 to 25 | Two-mode, valued and changing networks, testing, Mata, diffusion, events in time, collecting data |
+| [More topics](nwcommands-more/) | 16 to 24 | Two-mode, valued and changing networks, testing, Mata, diffusion, events in time |
+
+## Collecting data: nwknotly
+
+| Group | Tutorials | What you learn |
+|---|---|---|
+| [nwknotly: collect networks](nwknotly/) | 25 | Collect a network live in class or in a survey and analyze it in Stata |
 
 ## Statistical models
 
