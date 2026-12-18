@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 3.59.0  18dec2026}{...}
+{* *! version 3.59.1  18dec2026}{...}
 
 
 {title:nwcommands {hline 2} Network analysis in Stata}
@@ -38,6 +38,10 @@ not rename or edit {cmd:_nwnode}. {help nwattributes} explains this in full: the
 {pstd}
 If you have installed only the package {cmd:nwcommands} so far, {stata "nwinstall, all":nwinstall, all}
 downloads the commands, help files and dialog boxes; see {help nwinstall}. {help nwversion} shows the installed version.
+{p_end}
+
+{pstd}
+The same command installs the companion package {browse "https://thomas-u-grund.github.io/knotly/":nwknotly}, which collects network data live in class or in a survey.
 {p_end}
 
 
@@ -114,4 +118,4 @@ nwcommands is free software under the GNU General Public License, version 3, as 
 {help nwintro}, {help nwtopical}, {help nwinstall}, {help nwversion}
 
 {hline}
-{pstd}{it:nwcommands version 3.59.0, 18 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.59.1, 18 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 3.59.0  18dec2026}{...}
+{* *! version 3.59.1  18dec2026}{...}
 {marker topic}
 {helpb nwtopical##utilities:[NW-2.7] Utilities}
 
@@ -23,6 +23,7 @@
 {cmd:nwversion} shows the version and release date of the {cmd:nwcommands} core package and, for each of the seven model packages {cmd:nwsaom}, {cmd:nwergm}, {cmd:nwdynam}, {cmd:nwrem}, {cmd:nwalaam},
 {cmd:nwsbm} and {cmd:nwlsm}, whether it
 is installed and in which version.
+It also lists the companion package {cmd:nwknotly} (installed by {cmd:nwinstall, all}).
 The model packages are installed separately ({cmd:nwinstall, models}, see {help nwinstall##models:help nwinstall}); each has its own {cmd:version} subcommand, for example {cmd:nwsaom version}.
 
 {pstd}
@@ -47,4 +48,4 @@ See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands
 {pstd}Thomas U. Grund, RWTH Aachen University{p_end}
 
 {hline}
-{pstd}{it:nwcommands version 3.59.0, 18 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.59.1, 18 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

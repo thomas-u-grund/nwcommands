@@ -23,13 +23,13 @@ The first line installs `nwinstall` and the landing help topics. `nwinstall, eve
 core (every command, all help files and every dialog box), the seven model packages and the companion package [nwknotly](https://thomas-u-grund.github.io/knotly/), checks first that every
 package can be reached, sets up the "Network Analysis" menu in Stata's User menu (one line in your `profile.do`, written only once, however often you run the command), and prints the version of each package at the end. Add `nogui` (`nwinstall, everything nogui`) to leave the menu out.
 
-## The core only
+## The core and nwknotly
 
 ```stata
 . nwinstall, all
 ```
 
-installs the core and ends with a hint on how to add the model packages.
+installs the core and the companion package [nwknotly](https://thomas-u-grund.github.io/knotly/), and ends with a hint on how to add the model packages. If nwknotly cannot be downloaded, the core is installed all the same.
 
 ## Check the version
 

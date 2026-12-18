@@ -226,8 +226,15 @@ program nwinstall, rclass
 	}
 	if `__nw_models' {
 		nwinstall_models, pkgs(`modelpkg') release(`release') from(`modelsfrom') `remove' `=cond("`everything'" != "" & "`remove'" == "", "stop", "")'
-		if "`everything'" != "" {                  // the companion package nwknotly goes with the set
+	}
+	// the companion package nwknotly goes with the core (all) and with the whole set (everything); not with models alone.
+	// From a local copy (localcopy) it is left out, unless everything with modelsfrom() brings it along.
+	if "`all'" != "" & ("`localcopy'" == "" | "`everything'" != "") {
+		if "`everything'" != "" {
 			nwinstall_models, from(`modelsfrom') `remove' knotly
+		}
+		else {                                     // all alone: a missing nwknotly must never spoil the core install
+			capture noisily nwinstall_models, from(`modelsfrom') `remove' knotly
 		}
 	}
 

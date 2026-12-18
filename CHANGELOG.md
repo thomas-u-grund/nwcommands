@@ -6,6 +6,17 @@ versions follow [Semantic Versioning](https://semver.org/). The model families h
 
 ## [Unreleased]
 
+## [3.59.1] - 2026-12-18
+
+**Summary.** `nwinstall, all` also installs the companion package `nwknotly`; the `nwinstall` help file is complete again (long lines had cut it off) and the other help pages and the website name `nwknotly`.
+
+### Changed
+- `nwinstall, all` also installs the companion package `nwknotly` (live collection of networks, from the knotly repository), as `nwinstall, everything` already did. If `nwknotly` cannot be downloaded, the core is installed all the same and a message says so. `nwinstall, all remove` removes it too. `localcopy` leaves it out; `models` and `modelpkg()` alone do not install it.
+- `nwknotly` is described in the help of `nwinstall`, `nwcommands`, `nwtopical`, `nwintro`, `nwstart` and `nwversion`, and on the install pages of the website.
+
+### Fixed
+- The `nwinstall` help file was cut off after "and release() the re" because Stata ignores everything after 244 characters of a line; the long lines are wrapped. The text said four model packages where there are seven, and the sentence on `all models` was wrong. The privacy section is indented like the other sections.
+
 ## [3.59.0] - 2026-12-18
 
 **Summary.** `nwinstall` sends one anonymous install count when a download install has finished (off with `noping`, `NW_NOPING` or `DO_NOT_TRACK`); it tells a first installation from an update.
