@@ -41,7 +41,8 @@ modelsf:rom(string)
 buildp:lugin(namelist)
 buildm:ata(namelist)
 buildf:rom(string)
-buildk:eep]
+buildk:eep
+noping]
 ```
 
 | | |
@@ -72,6 +73,7 @@ buildk:eep]
 | `buildk:eep` | with `buildplugin()` or `buildmata()`: keep the build folder (it holds the build log) |
 | `rel:ease(string)` | with `models` or `modelpkg()`: the release to install, for example `v1.0.0`; default: the current release |
 | `modelsf:rom(string)` | with `models`: a folder or URL with one subfolder per package, instead of the GitHub repositories (for local clones and offline installs) |
+| `noping` | do not send the anonymous install count for this run; see Privacy below |
 
 ## Description
 
@@ -117,6 +119,23 @@ The Mata libraries (`lnwcommands.mlib`, `lnwsaom1.mlib`, `lnwsaom2.mlib`, `lnwer
 The command copies the Mata source of each package from its GitHub repository, compiles it with the Stata that is running, and puts the libraries where Stata finds the current ones (normally the folder of the PLUS directory); an existing library is kept as a file with the extension `.prev`. `buildmata(all)` builds the core and every installed model package. Restart Stata afterwards.
 
 Three things to know. First, the build **clears the data and the Mata objects in memory**, including loaded networks; the command stops with error 4 if there is data in memory, so save your work first. Second, the libraries of nwsaom and nwergm are compiled against the core library and are only accepted by exactly that core library (error 3021 otherwise). Rebuilding the core therefore always rebuilds the installed nwsaom and nwergm libraries as well, in the right order, and `buildmata(nwsaom)` alone compiles against the core library that is installed. Third, a build takes a few minutes (the core source has more than 13,000 lines), needs the internet unless `buildfrom()` points to a local copy, and uses the source of the current release: update the packages first (`nwinstall, all`, `nwinstall, models`) and then rebuild. `buildfrom()` points to a local copy of the repositories, `release()` to a tagged release, and `dest()` puts the libraries into another folder. The shipped libraries are the better choice when they load: a build with your own Stata is the fallback and the repair.
+
+## Privacy: the anonymous install count
+
+GitHub does not count downloads of files that `nwinstall` fetches, so `nwinstall` sends **one anonymous count** when a download install has finished. It is sent once per run, never for `remove`, `localcopy` or an installation from `from()`, and never from the menu or from `nwinstall, usermenu`.
+
+**What is sent:** the version of nwcommands, the kind of install (`all`, `everything`, `models`, `update` or other parts), whether it is a first installation or an update (the check is whether nwcommands is already installed), your operating system (Windows, MacOSX or Unix) and the version of Stata. **What is not sent:** no IP address is stored, no name, no identifier, no cookie, nothing about your computer, your files or your data. The counter keeps one number for each day and each combination of these four values, and no log of requests. The connection itself goes through Cloudflare, which handles the IP address while the connection is open; the counter never reads or stores it. Reinstalling counts again, because nothing identifies an installation. The code of the counter is in the folder `tools/nwstats` of the repository.
+
+A slow or blocked network cannot hold up the install: the count is sent with a time limit of 2 seconds, your own time limits are restored afterwards, and a failure is ignored.
+
+**To turn it off:**
+
+```stata
+. nwinstall, all noping          // for one run
+. global NW_NOPING 1             // for good: put this line in your profile.do
+```
+
+or set the environment variable `NW_NOPING` or `DO_NOT_TRACK` to 1 (any value other than 0 turns it off).
 
 ## Network types
 

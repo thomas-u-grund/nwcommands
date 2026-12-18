@@ -184,4 +184,4 @@ Then read {browse "https://nwcommands.org/tutorials/14-positions-equivalence/":T
 	{help nwdissimilar}, {help nwcorrelate}, {help nwhierarchy}, {help nwregular}
 
 {hline}
-{pstd}{it:nwcommands version 3.58.1, 17 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.59.0, 18 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

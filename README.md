@@ -1,6 +1,6 @@
 # nwcommands
 
-**Version 3.58.1** (17 December 2026)
+**Version 3.59.0** (18 December 2026)
 
 Network analysis for Stata — 161 commands for importing, generating, describing,
 analyzing, and visualizing networks, alongside Stata's own regular
@@ -90,6 +90,8 @@ variable budget unless you ask it to.
 . net install nwcommands, from(https://nwcommands.org/net/) replace
 . nwinstall, all
 ```
+
+**Install count.** `nwinstall` sends one anonymous count (version, kind of install, first installation or update, operating system, Stata version; no IP address, no ID) when a download install has finished, because GitHub does not count these downloads. Turn it off with `nwinstall, all noping`, `global NW_NOPING 1` in your `profile.do`, or `DO_NOT_TRACK=1`; see `help nwinstall` (section Privacy). The code of the counter is in `tools/nwstats`.
 
 **Requirements.** Stata 17 or later (Stata/BE is enough). Tested on macOS with Stata 17, 18 and 19. The Mata library is built with Stata 17, the oldest tested version, because a library built by a newer Stata is ignored by older ones; Stata 16 and older have not been tested and are not expected to work.
 
