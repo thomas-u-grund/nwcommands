@@ -4,7 +4,7 @@ program nwinstall, rclass
 	local __raw = lower(`"`0'"')
 	local nogui = cond(regexm(`"`__raw'"', "(^|[ ,])nogui([ ,]|$)"), "nogui", "")
 	if "`nogui'" != "" local 0 = ustrregexra(`"`0'"', "(?i)(^|[ ,])nogui(?=[ ,]|$)", "$1")
-	syntax [, update menu(string) usermenu gui permanently dialog remove downloadoff help ado ext all path(string) LOCALcopy from(string) dest(string) MODELs EVERYthing MODELPkg(string) RELease(string) MODELSFrom(string) DUPcheck BUILDplugin(string) BUILDMata(string) BUILDFrom(string) BUILDKeep]
+	syntax [, update menu(string) usermenu gui permanently dialog remove downloadoff help ado ext all path(string) LOCALcopy from(string) dest(string) MODELs EVERYthing MODELPkg(string) RELease(string) MODELSFrom(string) DUPcheck BUILDplugin(string) BUILDMata(string) BUILDFrom(string) BUILDKeep NOPing]
 	
 	// supported Stata versions: 17 and 18 (the Mata libraries are built with Stata 17); older versions are untested, not blocked
 	if c(stata_version) < 17 {
@@ -63,6 +63,7 @@ program nwinstall, rclass
 	local __nw_models = ("`models'" != "" | "`modelpkg'" != "")
 	if `__nw_models' & "`update'`usermenu'`permanently'`dialog'`downloadoff'`help'`ado'`ext'`all'`localcopy'" == "" {
 		nwinstall_models, pkgs(`modelpkg') release(`release') from(`modelsfrom') `remove'
+		capture noisily nwinstall_ping, kind(models) `noping' `remove' `=cond(`"`modelsfrom'"' != "", "customsource", "")'
 		exit
 	}
 	if "`usermenu'" != "" | "`downloadoff'" != "" {
@@ -325,6 +326,40 @@ program nwinstall, rclass
 		di as err _n "{p 0 0 2}nwinstall: the installation is INCOMPLETE. These parts could not be downloaded from `__nw_src': `__nw_failed'. Check the internet connection and run the same nwinstall command again.{p_end}"
 		exit 677
 	}
+	// one anonymous install count, for a finished download install only (see the privacy section of the help file)
+	local __nw_kind = cond("`everything'" != "", "everything", cond("`all'" != "", "all", cond("`update'" != "", "update", "parts")))
+	capture noisily nwinstall_ping, kind(`__nw_kind') `noping' `remove' `localcopy' `=cond(`"`from'"' != "", "customsource", "")'
+end
+
+
+capture program drop nwinstall_ping
+program nwinstall_ping
+	// ONE anonymous count per finished install: version of the package, kind of install, operating system, Stata version.
+	// No IP address, no identifier, nothing about the computer or the user. The counter keeps one number per day and combination
+	// (tools/nwstats). Off with the option noping, with  global NW_NOPING 1  (profile.do) or with the environment variable
+	// NW_NOPING or DO_NOT_TRACK. Never for remove, localcopy or an install from from() (offline and test installs).
+	// A slow or blocked network cannot hold the install up (timeouts of 2 seconds, restored afterwards) or break it (everything is captured).
+	syntax , kind(string) [NOPing remove localcopy customsource]
+	if "`noping'`remove'`localcopy'`customsource'" != "" exit
+	if `"$NW_NOPING"' != "" & `"$NW_NOPING"' != "0" exit
+	foreach __v in NW_NOPING DO_NOT_TRACK {
+		local __e : environment `__v'
+		if `"`__e'"' != "" & `"`__e'"' != "0" exit
+	}
+	di as text "{p 0 0 2}nwinstall sends one anonymous install count (version, kind of install, operating system, Stata version; no IP address, no ID). To turn it off, add the option noping or see {help nwinstall##privacy:help nwinstall}.{p_end}"
+	local __t1 = c(timeout1)
+	local __t2 = c(timeout2)
+	set timeout1 2
+	set timeout2 2
+	capture {
+		nwinstall_corever, src("https://raw.githubusercontent.com/thomas-u-grund/nwcommands/main")
+		local __ver "`r(ver)'"
+		if "`__ver'" == "" local __ver "unknown"
+		tempfile __tmp
+		quietly copy "https://nwstats.knotly.workers.dev/p?v=`__ver'&k=`kind'&os=`c(os)'&st=`c(stata_version)'" "`__tmp'", replace
+	}
+	set timeout1 `__t1'
+	set timeout2 `__t2'
 end
 
 

@@ -1,0 +1,13 @@
+# nwstats, the anonymous install counter of nwinstall: npx wrangler deploy (see README.md)
+name = "nwstats"
+main = "worker.js"
+compatibility_date = "2026-06-01"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "nwstats"
+database_id = "5b4fb3a2-5271-429b-9926-ec82a84d9c1a"
+
+[observability]
+enabled = false              # no request logs

@@ -194,6 +194,8 @@ when a static answer from the code is enough.
 Why each part: the owner's `profile.do` loads a stale `nwinstall` (hence `capture program drop nwinstall`); a stale plugin in the real PLUS shadows the repo build (hence an empty scratch PLUS and the repo plugin first on the adopath); core tests use relative paths (`do unw_core.do`, `nwuse data/...`),
 so the do-file must `cd` to the repo root; Stata `-e` writes the log into the directory named by the environment variable `PWD` (the directory you start from, not the one you `cd` to inside Stata), so start Stata from a scratch directory per test; macOS has no `timeout`.
 
+Tests that run `nwinstall` against GitHub count as installs in the anonymous install counter (`tools/nwstats`): start them with `DO_NOT_TRACK=1` in the environment (or `global NW_NOPING 1`), and never run a release test without it.
+
 Core test, one file (this is the wrapper that was used for the 3.3.x to 3.5.0 suites; adjust `W` and `STATA`):
 
     S=<scratch dir>; W=<core worktree>; OUT=$S/suite; STATA="/Applications/Stata 17.0/StataBE.app/Contents/MacOS/StataBE"   # then repeat with Stata 18

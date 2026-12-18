@@ -128,6 +128,10 @@ A particular release has its own zip, for example `https://github.com/thomas-u-g
 
 Use `nwinstall, modelpkg(nwsaom nwergm)` in place of `models` to install only some packages. Add `nwinstall, gui` for the *Network Analysis* menu. The compiled plugins for Windows, macOS and Linux are in the zips, so nothing has to be built; if one does not work on your computer, see [Compiling the plugins on your own computer](#compiling-the-plugins-on-your-own-computer): `nwinstall, buildplugin()` can compile it from the same source if a C compiler is installed. `help nwinstall` has the full list of options, including `dest()` for another target folder.
 
+## Privacy: the anonymous install count
+
+`nwinstall` sends one anonymous count when a download install has finished: the version, the kind of install, your operating system and your Stata version. No IP address is stored, and there is no name, no identifier and no log; reinstalling counts again. It is never sent for `localcopy`, `remove` or an install from your own folder. Turn it off for one run with `nwinstall, all noping`, or for good with `global NW_NOPING 1` in your `profile.do` (or the environment variable `DO_NOT_TRACK=1`). Details: `help nwinstall` and the [reference page](/reference/nwinstall/).
+
 ## Updating and releases
 
 To update, repeat the `net install ... replace` line. The short address `https://nwcommands.org/net/` always serves the current release; if it is not reachable, `https://raw.githubusercontent.com/thomas-u-grund/nwcommands/main/` serves the same files. Updating the core never overwrites a model package.

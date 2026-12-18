@@ -41,7 +41,8 @@
 {opth buildp:lugin(namelist)}
 {opth buildm:ata(namelist)}
 {opth buildf:rom(string)}
-{opt buildk:eep}]
+{opt buildk:eep}
+{opt noping}]
 
 
 
@@ -87,6 +88,7 @@ files for the Mata libraries); default: the GitHub repositories{p_end}
 {synopt:{opt buildk:eep}}with {opt buildplugin()} or {opt buildmata()}: keep the build folder (it holds the build log){p_end}
 {synopt:{opth rel:ease(string)}}with {opt models} or {opt modelpkg()}: the release to install, for example {cmd:v1.0.0}; default: the current release{p_end}
 {synopt:{opth modelsf:rom(string)}}with {opt models}: a folder or URL with one subfolder per package, instead of the GitHub repositories (for local clones and offline installs){p_end}
+{synopt:{opt noping}}do not send the anonymous install count for this run; see {help nwinstall##privacy:Privacy}{p_end}
 {synoptline}
 
 
@@ -199,6 +201,26 @@ minutes (the core source has more than 13,000 lines), needs the internet unless 
 of the current release: update the packages first ({cmd:nwinstall, all}, {cmd:nwinstall, models}) and then rebuild.
 {opt buildfrom()} points to a local copy of the repositories, {opt release()} to a tagged release, and {opt dest()} puts the libraries into another folder.
 The shipped libraries are the better choice when they load: a build with your own Stata is the fallback and the repair.
+
+
+{marker privacy}{...}
+{title:Privacy: the anonymous install count}
+
+{p 0 0 2}GitHub does not count downloads of files that {cmd:nwinstall} fetches, so {cmd:nwinstall} sends {bf:one anonymous count} when a download install has finished. It
+is sent once per run, never for {opt remove}, {opt localcopy} or an installation from {opt from()}, and never from the menu or from {cmd:nwinstall, usermenu}.{p_end}
+
+{p 0 0 2}{bf:What is sent:} the version of nwcommands, the kind of install ({cmd:all}, {cmd:everything}, {cmd:models}, {cmd:update} or other parts), your operating system
+(Windows, MacOSX or Unix) and the version of Stata. {bf:What is not sent:} no IP address is stored, no name, no identifier, no cookie, nothing about your computer, your files or your data. The
+counter keeps one number for each day and each combination of these four values, and no log of requests. The connection itself goes through Cloudflare, which handles
+the IP address while the connection is open; the counter never reads or stores it. Reinstalling counts again, because nothing identifies an installation. The code of the counter
+is in the folder {bf:tools/nwstats} of the repository.{p_end}
+
+{p 0 0 2}A slow or blocked network cannot hold up the install: the count is sent with a time limit of 2 seconds, your own time limits are restored afterwards, and a failure is ignored.{p_end}
+
+{p 0 0 2}{bf:To turn it off:}{p_end}
+{phang2}{cmd:. nwinstall, all noping}{space 6}for one run{p_end}
+{phang2}{cmd:. global NW_NOPING 1}{space 6}for good: put this line in your {bf:profile.do}{p_end}
+{phang2}or set the environment variable {cmd:NW_NOPING} or {cmd:DO_NOT_TRACK} to 1 (any value other than 0 turns it off){p_end}
 
 
 {title:Network types}
