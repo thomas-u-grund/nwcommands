@@ -1,9 +1,4 @@
 # The video tutorials, in the order of the YouTube playlist. Shown by _includes/video.html.
-start:
-  id: "5xgYpIl8CvU"
-  title: "Where to start?"
-  length: "2:31"
-  about: "What nwcommands is, how to install it, and how to choose where to go next."
 concepts:
   id: "70_qTYkuWj8"
   title: "Core concepts"
