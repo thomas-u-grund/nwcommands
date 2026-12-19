@@ -12,22 +12,24 @@ has_toc: false
 
 Also here: [citing and licenses](/citing/), [literature](/literature/), [links](/links/) and [about](/about/).
 
-Each package has its own place for questions and problems. Everything is public, so an answer to one person helps the next.
+Questions go to one place, problems to the issues of the package. Everything is public, so an answer to one person helps the next.
+
+[Ask a question](https://github.com/thomas-u-grund/nwcommands/discussions/new?category=q-a){: .btn .btn-primary .fs-5 .mb-4 .mb-md-0 .mr-2 }
+[Browse the discussions](https://github.com/thomas-u-grund/nwcommands/discussions){: .btn .fs-5 .mb-4 .mb-md-0 }
 
 ## Ask a question
 
-Use **GitHub Discussions** of the package your question is about. You need a free GitHub account.
+Ask all questions, for every package, in the **[nwcommands Discussions](https://github.com/thomas-u-grund/nwcommands/discussions)** on GitHub. You need a free GitHub account. Say which package your question is about.
 
-| Package | Questions | Problems and feature requests |
-|---|---|---|
-| nwcommands (core) | [Discussions](https://github.com/thomas-u-grund/nwcommands/discussions) | [Issues](https://github.com/thomas-u-grund/nwcommands/issues) |
-| nwsaom | [Discussions](https://github.com/thomas-u-grund/nwsaom/discussions) | [Issues](https://github.com/thomas-u-grund/nwsaom/issues) |
-| nwergm | [Discussions](https://github.com/thomas-u-grund/nwergm/discussions) | [Issues](https://github.com/thomas-u-grund/nwergm/issues) |
-| nwdynam | [Discussions](https://github.com/thomas-u-grund/nwdynam/discussions) | [Issues](https://github.com/thomas-u-grund/nwdynam/issues) |
-| nwrem | [Discussions](https://github.com/thomas-u-grund/nwrem/discussions) | [Issues](https://github.com/thomas-u-grund/nwrem/issues) |
-| nwalaam | [Discussions](https://github.com/thomas-u-grund/nwalaam/discussions) | [Issues](https://github.com/thomas-u-grund/nwalaam/issues) |
-| nwlsm | [Discussions](https://github.com/thomas-u-grund/nwlsm/discussions) | [Issues](https://github.com/thomas-u-grund/nwlsm/issues) |
-| nwsbm | [Discussions](https://github.com/thomas-u-grund/nwsbm/discussions) | [Issues](https://github.com/thomas-u-grund/nwsbm/issues) |
+Problems and feature requests go to the issues of the package they concern:
+[nwcommands](https://github.com/thomas-u-grund/nwcommands/issues),
+[nwsaom](https://github.com/thomas-u-grund/nwsaom/issues),
+[nwergm](https://github.com/thomas-u-grund/nwergm/issues),
+[nwdynam](https://github.com/thomas-u-grund/nwdynam/issues),
+[nwrem](https://github.com/thomas-u-grund/nwrem/issues),
+[nwalaam](https://github.com/thomas-u-grund/nwalaam/issues),
+[nwlsm](https://github.com/thomas-u-grund/nwlsm/issues),
+[nwsbm](https://github.com/thomas-u-grund/nwsbm/issues).
 
 Use a *question* (Discussions) for "how do I...?" and "how should I read this output?". Use an *issue* when something gives an error or a wrong result, or when you want a feature. If you are not sure which package you need, see [Which package do I need?](../which-package/).
 
