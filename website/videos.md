@@ -18,12 +18,6 @@ These videos were made with AI assistance; the narration is a synthetic voice
 
 ## The core: nwcommands
 
-### Where to start?
-
-{% include video.html key="start" %}
-
-Written tutorial: [Tutorial 1: Installation & Setup](../tutorials/01-installation-setup/) and [Start here](../start/).
-
 ### Core concepts
 
 {% include video.html key="concepts" %}
