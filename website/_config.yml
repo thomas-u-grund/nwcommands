@@ -20,6 +20,7 @@ search_enabled: true
 heading_anchors: true
 
 aux_links:
+  "Discussions": ["https://github.com/thomas-u-grund/nwcommands/discussions"]
   "GitHub": ["https://github.com/thomas-u-grund/nwcommands"]
   "Request a feature": ["https://github.com/thomas-u-grund/nwcommands/issues/new?template=feature_request.yml"]
   "Report an issue": ["https://github.com/thomas-u-grund/nwcommands/issues/new?template=bug_report.yml"]
@@ -29,6 +30,7 @@ footer_content: >-
   as are the model packages nwsaom, nwergm, nwdynam, nwrem, nwalaam, nwlsm and nwsbm.
   <a href="/citing/">Citing and licenses</a> ·
   <a href="/help/">Get help</a> ·
+  <a href="https://github.com/thomas-u-grund/nwcommands/discussions">Ask a question (Discussions)</a> ·
   <a href="https://github.com/thomas-u-grund/nwcommands">GitHub</a>.
   Issues with the core go to the nwcommands repository; issues with a model
   package go to that package's own repository.
