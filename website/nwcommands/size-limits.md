@@ -22,13 +22,17 @@ which, so that you do not find out by waiting.
 
 All numbers on this page are measured, not promised. They come from running 150 commands (181 recipes) on random
 networks of 1,000, 5,000, 10,000, 20,000 and 100,000 nodes, with about **10 ties per node** (999,945 ties at
-100,000 nodes), with **nwcommands 3.59.1** in **Stata/MP 19.5 (8 cores)** on a **Linux PC** (Intel Core i7-12700K,
-128 GB of memory), on 20 December 2026. Each run had a limit of 60 seconds at 1,000 nodes and 180 seconds above (300
-seconds for the slowest commands) and a memory cap of 12 GB; at most two runs were going at the same time. Seconds are
-wall-clock times of the command alone, after the network was built. The results of 177 of the 181 recipes were checked against the known
+100,000 nodes), with **nwcommands 3.60.0** in **Stata/MP 19.5 (8 cores)** on a **Linux PC** (Intel Core i7-12700K,
+128 GB of memory), on 20 and 21 December 2026. Each run had a limit of 60 seconds at 1,000 nodes and 180 seconds above
+(300 seconds for the slowest commands) and a memory cap of 12 GB; one run at a time. Seconds are wall-clock times of
+the command alone, after the network was built. The results of 176 of the 181 recipes were checked against the known
 structure of the generated network (number of nodes and ties, degrees, components, distances and similar); no wrong
-result was found. The other four (`nwtpath`, `nwtseries`, `nwplotevents`, `nwfromego`) work on event or ego data and
-have no such reference. Two-mode networks have N nodes in the first mode and N/2 in the second.
+result was found. The other five (`nwtpath`, `nwtseries`, `nwplotevents`, `nwfromego`, `nwtostata`) work on event or ego
+data or only create variables, and have no such reference. Two-mode networks have N nodes in the first mode and N/2 in
+the second.
+
+Betweenness, closeness, Katz centrality and the all-pairs distances (`nwgeodesic`, `nwreach`) use all the processors
+Stata may use (`c(processors)`; 1 in Stata/BE and /SE). How much that helps is shown below the table.
 
 - **Size is the number of nodes**, but the number of ties matters too. A network with 30 ties per node is
   slower than one with 10, in some commands much slower.
@@ -47,48 +51,58 @@ memory cap of the test, not by the command.
 
 | What you want to do | Comfortable | Workable | Refused at / why | What to do instead |
 |---|---|---|---|---|
-| Build, import, export, save and load a network (`nwfromedge`, `nwset`, `nwimport`, `nwexport`, `nwsave`, `nwuse`, `nwappend`, `nwtoedge, compress`, `nwfromego`) | 20,000 nodes: 0.2 to 3.3 s | 100,000 nodes: 1 to 16 s each, 0.3 to 2.3 GB | Not tried beyond 100,000 nodes | |
-| Degrees, dyads, summary, components, k-core, PageRank, HITS (`nwhits`), `nwpncent`, assortativity, bridges, brokerage, paths and neighbors, networks at a point in time (`nwattime`), recode, dichotomize, symmetrize, transpose, permute, drop, keep, subset, add or drop nodes, maximum flow | 100,000 nodes: 0.002 to 7.6 s (`nwhits` 12 s) | | Not tried beyond 100,000 nodes | |
-| Clustering, community detection, ego networks, eigenvector centrality, shared neighbors, mixing, motifs, factions, core-periphery, `nwcug` (5 repetitions) | 20,000 nodes: up to 2.7 s (`nwshared` 8 s) | 100,000 nodes: 0.3 to 20 s; `nwshared` 53 s | Not tried beyond 100,000 nodes | |
-| Heavier counting: `nwtriads`, `nwburt`, `nwsimmelian`, `nwclique` | 5,000 nodes: 0.03 to 0.13 s; 20,000 nodes: 0.1 to 1.3 s | 100,000 nodes: `nwburt` 0.4 s, `nwtriads` 1.0 s, `nwsimmelian` 1.4 s, `nwclique` 40 s and 3.3 GB (most of it storing the result matrix) | Not tried beyond 100,000 nodes | `nwclique, nomatrix` does not build the matrix (not measured in this run) |
-| `nwconstraint` | 20,000 nodes: 2.0 s | 100,000 nodes: 10 s, 4.5 GB | Not tried beyond 100,000 nodes | |
-| `nwcloseness`, `nwkatz` | 10,000 nodes: 1.6 s (`nwcloseness`), 3.6 s (`nwkatz`) | 20,000 nodes: 6.9 s, 16 s | 100,000 nodes: the commands estimate about 5 minutes and refuse (limit 2 minutes) | `nwdegree`, `nwpagerank`, or run on a part of the network (`nwsubset`) |
-| `nwbetween` | 10,000 nodes: 5.3 s | 20,000 nodes: 22 s | 100,000 nodes: estimated 15 minutes, refused | As above |
-| Valued networks (tie values used): `nwbetween`, `nwcloseness` (see note 1) | 1,000 nodes: 0.14 s each | 10,000 nodes: 17 s (`nwbetween`), 16 s (`nwcloseness`), with 3 ties drawn per node | Not tried beyond 10,000 nodes | `binary` gives the hop count |
-| Two-mode networks with tie values or in a community search: `nwcommunity`, `nwmatching` (valued), `nwpermute, swap` (see note 1) | The 5,092 + 455 directors: `nwcommunity` (30 starts) 0.28 s, `nwmatching` 0.10 s, `nwpermute, swap` with 100,000 attempts 0.36 s | | | |
-| `nwkcomponents` with `k(2)` | 5,000 nodes: 0.1 s; 20,000 nodes: 1.5 s | | 100,000 nodes: estimated 43 minutes, refused (`force` not tried) | `nwcomponents`, `nwkcore`, or a part of the network |
-| `nwcohesion` | 5,000 nodes: 2.3 s | 10,000 nodes: 9 s; 20,000 nodes: 35 s | 100,000 nodes: estimated 13 minutes, refused | `nwcomponents`, `nwkcore`, or a part of the network |
-| Results with one value per pair of nodes: `nwgeodesic`, `nwreach`, `nwlambda`, `nwexpand`, `nwcontext`, `nwreplace` | 10,000 nodes: 1.2 to 11 s | 20,000 nodes: 4 to 44 s, up to 12 GB (`nwexpand`, `nwlambda`) | 100,000 nodes: 2 or 3 matrices of 8 bytes times n times n (160 to 240 GB) | `nwcloseness`, `nwcomponents`, `nwpath`, `nwaltergen`, or a part of the network |
-| Similarity and correlation of pairs: `nwsimilar`, `nwdissimilar`, `nwsimindex`, `nwcorrelate`, `nwutility` | 5,000 nodes: 0.9 to 9 s | 10,000 nodes: 2.3 to 48 s | 20,000 nodes: 4 to 9 n-by-n matrices at once (13 to 29 GB) | `nwsubset`, `nwego`, or `nwtoedge, compress` |
-| `nwqap` | 5,000 nodes: 8 s | 10,000 nodes: 33 s, 11.9 GB | 20,000 nodes: 15 matrices at once (48 GB) | A sample of the nodes; fewer permutations do not lift the memory limit |
-| Ego and neighbourhood measures with node attributes: `nwegocomp`, `nwegosim`, `nwegorecip`, `nwegotie`, `nwdiffuse` (exposure), `nwspmatrix`, `nwbackbone` | 10,000 nodes: 2.8 to 8.7 s | 20,000 nodes: `nwdiffuse` 12 s, `nwegocomp` 13 s, `nwegosim` 19 s, `nwegorecip` 45 s; `nwspmatrix` and `nwbackbone` over 12 GB | `nwegotie` at 20,000 nodes (4 dense matrices); `nwegocomp`, `nwegosim`, `nwegorecip` and `nwdiffuse` at 100,000 nodes (dense matrices of 75 to 240 GB) | A part of the network |
-| Cubic methods: `nwspectral`, `nwconcor`, `nwhierarchy` | 1,000 nodes: 0.2 to 1.9 s | 5,000 nodes: `nwspectral` 8.5 s, `nwhierarchy` 52 s; `nwconcor` did not finish in 3 minutes | Above 6,000 nodes (estimated 28 to 35 minutes at 10,000) | A sample, or a subset of nodes |
-| `nwdendrogram` (the plot of `nwhierarchy`; see note 2) | 100 nodes: 2.9 s | 300 nodes: 10 s; 1,000 nodes: about 3 minutes | | Plot a subset of nodes |
-| Correspondence analysis, scaling and regular equivalence: `nwca`, `nwmds`, `nwregular` | 1,000 nodes: 0.04 to 0.3 s; 5,000 nodes: `nwregular` 0.6 s | 5,000 nodes: `nwmds` 11 s, `nwca` 30 s; 10,000 nodes: `nwregular` 2.3 s, `nwmds` 73 s, `nwca` over 3 minutes | 20,000 nodes: `nwca` and `nwmds` over 12 GB, `nwregular` over 3 minutes | A sample, or a subset of nodes |
-| Random walks: `nwrandomwalk` (hitting times along the ties; dense solve, time grows with the cube of the nodes) | 5,000 nodes: 1.8 s | 10,000 nodes: 10 s, 4.7 GB | 20,000 nodes: over 12 GB | `symmetrize` solves on the stored ties (0.1 s at 4,000 nodes in a test on a Mac); or a part of the network |
-| Dense matrices: `nwtomata`, `nwreplacemat`, `nwdyadprob` | 10,000 nodes: 0.4 to 2.1 s | 20,000 nodes: `nwtomata` 1.7 s, 6.2 GB | `nwtomata` at 100,000 nodes (75 GB); `nwreplacemat` and `nwdyadprob` over 12 GB at 20,000 nodes | `nwtomatafast` and the sparse commands |
-| One row per pair: `nwtoedge` without `compress`, `nwhomophily`, `nwcollapse` | 1,000 nodes: 0.5 to 2.7 s | 5,000 nodes: 20 s (`nwtoedge`), 51 s (`nwcollapse`), 82 s (`nwhomophily`) | Above 7,071 nodes (more than 50,000,000 rows) | `nwtoedge, compress` lists only the existing ties |
+| Build, import, export, save and load a network (`nwfromedge`, `nwset`, `nwimport`, `nwexport`, `nwsave`, `nwuse`, `nwappend`, `nwtoedge, compress`, `nwfromego`) | 20,000 nodes: 0.2 to 2.8 s | 100,000 nodes: 1 to 16 s each, up to 2.2 GB | Not tried beyond 100,000 nodes | |
+| Degrees, dyads, summary, components, k-core, PageRank, HITS (`nwhits`), `nwpncent`, assortativity, bridges, brokerage, paths and neighbors, networks at a point in time (`nwattime`), recode, dichotomize, symmetrize, transpose, permute, drop, keep, subset, add or drop nodes, maximum flow | 100,000 nodes: 0.001 to 7.6 s | | Not tried beyond 100,000 nodes | |
+| Clustering, community detection, ego networks, eigenvector centrality, shared neighbors, mixing, motifs, factions, core-periphery, `nwcug` (5 repetitions) | 20,000 nodes: up to 2.4 s (`nwshared` 8 s) | 100,000 nodes: 0.3 to 19 s; `nwshared` 51 s | Not tried beyond 100,000 nodes | |
+| Heavier counting: `nwtriads`, `nwburt`, `nwsimmelian`, `nwclique` | 5,000 nodes: 0.02 to 0.13 s; 20,000 nodes: 0.09 to 1.3 s | 100,000 nodes: `nwburt` 0.4 s, `nwsimmelian` 0.6 s, `nwtriads` 0.9 s, `nwclique` 41 s and 3.2 GB (most of it storing the result matrix) | Not tried beyond 100,000 nodes | `nwclique, nomatrix` does not build the matrix (not measured in this run) |
+| `nwconstraint` | 20,000 nodes: 1.9 s | 100,000 nodes: 9 s, 4.4 GB | Not tried beyond 100,000 nodes | |
+| `nwcloseness`, `nwkatz` | 20,000 nodes: 1.2 s (`nwcloseness`), 2.4 s (`nwkatz`) | | 100,000 nodes: the commands estimate about 5 minutes and refuse (limit 2 minutes) | `nwdegree`, `nwpagerank`, or run on a part of the network (`nwsubset`) |
+| `nwbetween` | 10,000 nodes: 0.9 s; 20,000 nodes: 3.6 s | | 100,000 nodes: estimated 15 minutes, refused | As above |
+| Valued networks (tie values used): `nwbetween`, `nwcloseness` (see note 1) | 1,000 nodes: 0.15 s each | 5,000 nodes: 3.8 s (`nwbetween`), 3.7 s (`nwcloseness`); 10,000 nodes: 17 s and 16 s, with 3 ties drawn per node | Not tried beyond 10,000 nodes | `binary` gives the hop count |
+| Two-mode networks with tie values or in a community search: `nwcommunity`, `nwmatching` (valued), `nwpermute, swap` (see note 1) | The 5,092 + 455 directors: `nwcommunity` (30 starts) 0.22 s, `nwmatching` 0.11 s, `nwpermute, swap` with 100,000 attempts 0.30 s | | | |
+| `nwkcomponents` with `k(2)` | 5,000 nodes: 0.1 s; 20,000 nodes: 1.2 s | | 100,000 nodes: estimated 43 minutes, refused (`force` not tried) | `nwcomponents`, `nwkcore`, or a part of the network |
+| `nwcohesion` | 5,000 nodes: 2.2 s | 10,000 nodes: 9 s; 20,000 nodes: 35 s | 100,000 nodes: estimated 13 minutes, refused | `nwcomponents`, `nwkcore`, or a part of the network |
+| Results with one value per pair of nodes: `nwgeodesic`, `nwreach`, `nwlambda`, `nwexpand`, `nwcontext`, `nwreplace` | 10,000 nodes: 1.0 to 9.2 s | 20,000 nodes: 3.7 to 39 s, up to 12 GB (`nwexpand`, `nwlambda`) | 100,000 nodes: 2 or 3 matrices of 8 bytes times n times n (160 to 240 GB) | `nwcloseness`, `nwcomponents`, `nwpath`, `nwaltergen`, or a part of the network |
+| Similarity and correlation of pairs: `nwsimilar`, `nwdissimilar`, `nwsimindex`, `nwcorrelate`, `nwutility` | 5,000 nodes: 0.4 to 7 s | 10,000 nodes: 1.2 to 31 s | 20,000 nodes: 4 to 9 n-by-n matrices at once (13 to 29 GB) | `nwsubset`, `nwego`, or `nwtoedge, compress` |
+| `nwqap` | 5,000 nodes: 7 s | 10,000 nodes: 29 s, 11.7 GB | 20,000 nodes: 15 matrices at once (48 GB) | A sample of the nodes; fewer permutations do not lift the memory limit |
+| Ego and neighbourhood measures with node attributes: `nwegocomp`, `nwegosim`, `nwegorecip`, `nwegotie`, `nwdiffuse` (exposure), `nwspmatrix`, `nwbackbone` | 10,000 nodes: 2.1 to 7.9 s | 20,000 nodes: `nwdiffuse` 8.8 s, `nwegocomp` 8.9 s, `nwegosim` 9.4 s, `nwegorecip` 13 s; `nwspmatrix` and `nwbackbone` over 12 GB | `nwegotie` at 20,000 nodes (4 dense matrices); `nwegocomp`, `nwegosim`, `nwegorecip` and `nwdiffuse` at 100,000 nodes (dense matrices of 75 to 240 GB) | A part of the network |
+| Cubic methods: `nwspectral`, `nwconcor`, `nwhierarchy` | 1,000 nodes: 0.1 to 1.6 s | 5,000 nodes: `nwspectral` 7.7 s, `nwhierarchy` 31 s; `nwconcor` did not finish in 3 minutes | Above 6,000 nodes (estimated 28 to 35 minutes at 10,000) | A sample, or a subset of nodes |
+| `nwdendrogram` (the plot of `nwhierarchy`; see note 2) | 100 nodes: 2.9 s | 300 nodes: 10 s; 1,000 nodes: about 2 minutes | | Plot a subset of nodes |
+| Correspondence analysis, scaling and regular equivalence: `nwca`, `nwmds`, `nwregular` | 1,000 nodes: 0.02 to 0.2 s; 5,000 nodes: `nwregular` 0.6 s | 5,000 nodes: `nwmds` 8.6 s, `nwca` 18 s; 10,000 nodes: `nwregular` 2.2 s, `nwmds` 63 s, `nwca` 134 s (8.9 GB) | 20,000 nodes: `nwca` and `nwmds` over 12 GB, `nwregular` over 3 minutes | A sample, or a subset of nodes |
+| Random walks: `nwrandomwalk` (hitting times along the ties) | 100,000 nodes: 1.3 s | | Not tried beyond 100,000 nodes | |
+| Dense matrices: `nwtomata`, `nwreplacemat`, `nwdyadprob` | 10,000 nodes: 0.4 to 1.8 s | 20,000 nodes: `nwtomata` 1.6 s, 6.1 GB; `nwreplacemat` 1.7 s, 12 GB | `nwtomata` and `nwreplacemat` at 100,000 nodes (75 GB); `nwdyadprob` over 12 GB at 20,000 nodes | `nwtomatafast` and the sparse commands |
+| One row per pair: `nwtoedge` without `compress`, `nwhomophily`, `nwcollapse` (see note 3) | 1,000 nodes: 0.4 to 2.1 s | 5,000 nodes in 3.60.0: 17 s (`nwtoedge`), 45 s (`nwcollapse`), 75 s (`nwhomophily`) | Above 7,071 nodes (more than 50,000,000 rows); since 3.61.0 not for `nwcollapse` with `sum`, `mean`, `max`, `min` or `count` and `by()` | `nwtoedge, compress` lists only the existing ties |
 | Maximal subgroups: `nwnclique`, `nwnclan`, `nwkplex` | `nwnclan` with `n(2)`, 1,000 nodes: 3.0 s | | `nwnclique` with `n(2)` and `nwkplex` with `k(2)` stop at 1,000 nodes (more than 100,000 maximal sets); `nwnclan` at 5,000 nodes (result matrix too large) | `countonly`, `maxcliques()`; see below |
-| Two-mode networks (`nw2fromedge`, `nw2set`, `nw2degree`, `nw2project`, `nwproject`, `nwmatching`, `nw2clustering`, `nw2toedge`, `nw2motifs`, `nw2nested`) | 5,000 + 2,500 nodes: 0.4 to 8.6 s | 10,000 + 5,000 nodes: 1.4 to 12 s, up to 3.9 GB (`nw2nested` 59 s) | Above 20,000 nodes in both modes together (20,000 + 10,000 was refused) | Project onto one mode from the edge list, or analyze a part |
-| `nw2level` (two-mode indices with null models) | 100 + 50 nodes: 3.3 s | 300 + 150 nodes: 30 s | 1,000 + 500 nodes did not finish in 60 seconds (with 10 or with the default 100 null models) | A smaller network |
-| Prestige and other centralities: `nwprestige`, `nwcentral` | `nwprestige` with `domain`, `proximity` or `lin`, 10,000 nodes: 2.8 to 4.1 s; `indrow` 1.5 s | `domain`, `proximity`, `lin`, 20,000 nodes: 12 to 15 s; 100,000 nodes did not finish in 3 minutes. `nwcentral, measure(information)`, 5,000 nodes: 8 s | `indrow` at 20,000 nodes (16 GB); `eigrow` (2.5 s at 1,000) at 5,000 nodes, `nwcentral` `subgraph` at 5,000 and `information` at 10,000 nodes (estimated 5 to 7 minutes) | For the leading eigenvector of a large sparse network use `nwevcent` |
-| Paths by length: `nwkcensus` (`maxlen(3)`) | 5,000 nodes: 3.9 s | 10,000 nodes: 8.3 s; 20,000 nodes: 19 s | 100,000 nodes: 3 dense matrices (240 GB) | Keep the default `maxlen(3)` |
-| Several layers: `nwmultiplex` (2 layers), `nwstack` | 5,000 nodes: 1.0 to 2.7 s | | `nwmultiplex` at 10,000 nodes (16 dense matrices, 12.8 GB); `nwstack` over 12 GB at 10,000 nodes | A part of the network |
-| Temporal networks (events with times): `nwtpath`, `nwtseries`, `nwplotevents` | 10,000 nodes and 100,000 events: `nwtpath` 2.1 s, `nwplotevents` 0.6 s | 20,000 nodes: `nwtpath` 7.1 s, `nwtseries` (20 windows) 64 s; 100,000 nodes: `nwtpath` 139 s | `nwtseries` not tried at 100,000 nodes | Fewer windows (`width()`, `step()`) |
-| Plots: `nwplot` | Circle or grid layout, 10,000 nodes: 5 s (but unreadable); force-directed (`layout(kk)`), 5,000 nodes: 5 s | `layout(stress)`, 5,000 nodes: 10 s; `layout(frucht)`, 5,000 nodes: 50 s (10,000 nodes: over 3 minutes); `arcstyle(bundle)`, 1,000 nodes (about 10,000 ties): 19 s, 5,000 nodes: over 3 minutes | 20,000 nodes: about 10 dense matrices (32 GB) | Plot a part (`nwsubset`, `nwego`, `nwkcore`) or export with `nwexport` |
-| Other plots: `nwegoplot`, `nwplotmatrix`, `nwmovie`, `nwmoviexy` (two waves) | `nwegoplot`, 10,000 nodes: 5.5 s; `nwplotmatrix`, 1,000 nodes: 2.5 s; `nwmovie`, 1,000 nodes: 7 s | `nwmovie` and `nwmoviexy`, 5,000 nodes: 111 s | `nwplotmatrix` at 5,000 nodes (15 GB); `nwegoplot` over 12 GB at 20,000 nodes; `nwmovie` over 3 minutes at 10,000 and refused at 20,000 | Plot a part |
-| Generate random networks: `nwrandom`, `nwring`, `nwlattice`, `nwpref`, `nwsmall` | 100,000 nodes: 0.1 to 8.4 s | `nwrandom` with `prob()`, 100,000 nodes: 123 s | | |
+| Two-mode networks (`nw2fromedge`, `nw2set`, `nw2degree`, `nw2project`, `nwproject`, `nwmatching`, `nw2clustering`, `nw2toedge`, `nw2motifs`, `nw2nested`) | 5,000 + 2,500 nodes: 0.4 to 6.9 s | 10,000 + 5,000 nodes: 1.3 to 11 s, up to 3.8 GB (`nw2nested` 46 s) | Above 20,000 nodes in both modes together (20,000 + 10,000 was refused) | Project onto one mode from the edge list, or analyze a part |
+| `nw2level` (two-mode indices with null models) | 100 + 50 nodes: 3.2 s | 300 + 150 nodes: 29 s | 1,000 + 500 nodes did not finish in 60 seconds (with 10 or with the default 100 null models) | A smaller network |
+| Prestige and other centralities: `nwprestige`, `nwcentral` | `nwprestige` with `domain`, `proximity` or `lin`, 10,000 nodes: 2.7 to 2.8 s; `indrow` 1.5 s | `domain`, `proximity`, `lin`, 20,000 nodes: 12 s; 100,000 nodes did not finish in 3 minutes. `nwcentral, measure(information)`, 5,000 nodes: 7.6 s | `indrow` at 20,000 nodes (5 dense matrices, 16 GB); `eigrow` (2.4 s at 1,000) at 5,000 nodes, `nwcentral` `subgraph` at 5,000 and `information` at 10,000 nodes (estimated 5 to 7 minutes) | For the leading eigenvector of a large sparse network use `nwevcent` |
+| Paths by length: `nwkcensus` (`maxlen(3)`) | 5,000 nodes: 3.6 s | 10,000 nodes: 8.0 s; 20,000 nodes: 19 s | 100,000 nodes: 3 dense matrices (240 GB) | Keep the default `maxlen(3)` |
+| Several layers: `nwmultiplex` (2 layers), `nwstack` | 5,000 nodes: 0.9 to 2.5 s | | `nwmultiplex` at 10,000 nodes (16 dense matrices, 12.8 GB); `nwstack` over 12 GB at 10,000 nodes | A part of the network |
+| Temporal networks (events with times): `nwtpath`, `nwtseries`, `nwplotevents` | 10,000 nodes and 100,000 events: `nwtpath` 2.0 s, `nwplotevents` 0.3 s | 20,000 nodes: `nwtpath` 6.1 s, `nwtseries` (20 windows) 56 s; 100,000 nodes: `nwtpath` 103 s | `nwtseries` at 100,000 nodes did not finish in 3 minutes | Fewer windows (`width()`, `step()`) |
+| Plots: `nwplot` | Circle or grid layout, 10,000 nodes: 4.7 s (but unreadable); force-directed (`layout(kk)`), 5,000 nodes: 4.8 s | `layout(stress)`, 5,000 nodes: 9.5 s; `layout(frucht)`, 5,000 nodes: 48 s (10,000 nodes: over 3 minutes); `arcstyle(bundle)`, 1,000 nodes (about 10,000 ties): 18 s, 5,000 nodes: over 3 minutes | 20,000 nodes: about 10 dense matrices (32 GB) | Plot a part (`nwsubset`, `nwego`, `nwkcore`) or export with `nwexport` |
+| Other plots: `nwegoplot`, `nwplotmatrix`, `nwmovie`, `nwmoviexy` (two waves) | `nwegoplot`, 10,000 nodes: 5.0 s; `nwplotmatrix`, 1,000 nodes: 2.3 s; `nwmovie`, 1,000 nodes: 5.9 s | `nwmovie` and `nwmoviexy`, 5,000 nodes: 109 s | `nwplotmatrix` at 5,000 nodes (15 GB); `nwegoplot` over 12 GB at 20,000 nodes; `nwmovie` over 5 minutes at 10,000 and refused at 20,000 | Plot a part |
+| Generate random networks: `nwrandom`, `nwring`, `nwlattice`, `nwpref`, `nwsmall` | 100,000 nodes: 0.06 to 6.5 s | `nwrandom` with `prob()`, 100,000 nodes: 114 s | | |
 | `nwload`, `nwtostata`, `nwvalidvars` | | | Stata's own limits: number of variables in your Stata (`nwtostata` refused at 5,000 nodes in Stata/MP with `maxvar` 5,000; `nwload` loads only the node labels above 1,000 nodes without `force`), and the length of a macro (`nwvalidvars` at 100,000 nodes) | Do not load a large network as variables; the commands work without |
 
-1. These two rows come from a separate run on the same computer, in Stata/BE 19.5, on random valued undirected networks with 3 ties drawn per node (values 1 to 9) and on the Swedish directors (5,092 + 455 nodes, 5,669 ties); medians of 3 runs.
-2. Measured on its own, outside the audit (which stopped it after 60 seconds at 1,000 nodes); almost all the time is the drawing: `nwhierarchy` itself takes 1.2 s at 1,000 nodes.
-
-Two times are not in line with the size: `nwrandom` (density .0001) took 14 s at 5,000 nodes but 0.07 s at 10,000, and
-`nwcug` took 76 s at 5,000 nodes but 1.5 s at 10,000; the earlier audit showed the same pattern.
+1. These two rows come from a separate run on the same computer, in Stata/MP 19.5 (8 cores), on random valued undirected networks with 3 ties drawn per node (values 1 to 9) and on the Swedish directors (5,092 + 455 nodes, 5,669 ties); medians of 3 runs. With tie values, `nwbetween` and `nwcloseness` run on one processor.
+2. Measured on its own, outside the audit (which stopped it after 60 seconds at 1,000 nodes); almost all the time is the drawing: `nwhierarchy` itself takes 0.8 s at 1,000 nodes.
+3. `nwcollapse` and `nwhomophily` were made faster in 3.61.0, which came out after this audit. `nwcollapse` with `sum`, `mean`, `max`, `min` or `count` and `by()` (up to 2,000 groups) no longer builds the list of all pairs, and has no limit of 7,071 nodes for these statistics; `nwhomophily` draws the ties from the weight matrix. Measured on a Mac in Stata/BE (not on the Linux PC, so not comparable with the other numbers): `nwcollapse` 1.2 s at 5,000 nodes (39 s before) and about 80 s at 100,000 nodes with 40 ties per node and 20 groups; `nwhomophily` 12 s at 5,000 nodes (82 s before). The same seed gives the same network. A Linux measurement will replace these.
 
 Not measured, because their time does not depend on the size of a network: `nwdraw` and `nwedit` (interactive),
 `nwnetworkdata`, `nwwebuse` and `nwupdate` (they download), `nwversion`, `nwcoefplot` and `nwcompare` (they work on
 stored estimates), and `nwegomerge` (it merges separate ego networks).
+
+### Several processors
+
+Seconds on the same directed random networks (10 ties per node), with `set processors` 1 and 8, Stata/MP 19.5; the results on 8 processors equal those on 1 (betweenness up to about 4e-14 relative, from the order of summation).
+
+| Command | 5,000 nodes, 1 / 8 processors | 10,000 nodes, 1 / 8 | 20,000 nodes, 1 / 8 | Speedup at 20,000 |
+|---|---|---|---|---|
+| `nwbetween` | 1.05 / 0.27 | 4.8 / 0.92 | 21.0 / 3.8 | 5.6 |
+| `nwcloseness` | 0.35 / 0.13 | 1.45 / 0.37 | 6.6 / 1.1 | 5.9 |
+| `nwkatz` | 0.81 / 0.25 | 3.4 / 0.78 | 14.9 / 2.4 | 6.3 |
+| `nwgeodesic` | 1.42 / 0.79 | 5.6 / 2.8 | 28.7 / 14.2 | 2.0 |
+| `nwreach` | 1.53 / 0.83 | 6.1 / 3.1 | 24.9 / 12.3 | 2.0 |
 
 ## Why a command is limited: three reasons
 
@@ -139,6 +153,8 @@ for betweenness, closeness and distances at 1,000 to 20,000 nodes):
 - Louvain communities cannot be compared value for value (the method is randomized). Scored by the same modularity
   function, the partitions were of the same quality within the run-to-run variation (for example 0.1818 against 0.1830 at
   20,000 nodes, 0.1595 against 0.1603 at 100,000), on random networks that have no real community structure.
+
+**This comparison is the 3.59.1 run.** With 3.60.0 on 8 processors, betweenness and closeness are 4 to 6 times faster than the nwcommands numbers below (see "Several processors" above); the igraph numbers are unchanged. A rerun of the comparison on 3.60.0 has not been done.
 
 **Speed, seconds (nwcommands 3.59.1 / igraph 2.3.4).**
 
@@ -217,7 +233,7 @@ and do not use `force` on a computer you share.
   two-mode: N and N/2 nodes). No real networks of this size.
 - **Procedure:** each command was run on networks of 1,000, 5,000, 10,000, 20,000 and 100,000 nodes with a limit of
   60 seconds at 1,000 nodes and 180 to 300 seconds above, and a memory cap of 12 GB, in Stata/MP 19.5 on one Linux PC
-  with nwcommands 3.59.1 (see the setup at the top). Results were compared with the known structure of the generated
+  with nwcommands 3.60.0 (see the setup at the top). Results were compared with the known structure of the generated
   network where that was possible; no wrong result was found.
 - **Not measured:** networks above 100,000 nodes; commands marked "not tried"; denser networks than 10 ties per node;
   Stata/BE and /SE (apart from the two valued and two-mode rows); Windows and macOS; real networks. Where this page
