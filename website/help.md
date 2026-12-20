@@ -1,6 +1,6 @@
 ---
 title: "Help and about"
-nav_order: 9
+nav_order: 7
 description: "Where to ask questions, report problems and follow announcements for nwcommands, nwsaom, nwergm, nwdynam, nwrem, nwalaam, nwlsm and nwsbm."
 permalink: /help/
 has_children: true

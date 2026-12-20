@@ -4,7 +4,7 @@ nav_order: 10
 has_children: true
 permalink: /nwlsm/
 description: "nwlsm: latent space models for networks (Hoff, Raftery and Handcock) for Stata, following the R package latentnet, with a latent space model for social influence. Installation, two worked tutorials and how to cite."
-parent: "Packages and reference"
+parent: "Packages"
 ---
 
 <h1 class="pkg-logo"><img src="{{ '/assets/images/packages/nwlsm.png' | relative_url }}" alt="nwlsm" width="193" height="76"></h1>

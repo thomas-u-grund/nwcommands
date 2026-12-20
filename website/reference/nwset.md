@@ -1,7 +1,6 @@
 ---
 title: "nwset"
 parent: "Core command reference"
-grand_parent: "Packages and reference"
 nav_exclude: true
 search_exclude: false
 description: "Declare data to be network data"

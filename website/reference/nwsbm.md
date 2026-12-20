@@ -1,7 +1,6 @@
 ---
 title: "nwsbm"
 parent: "Core command reference"
-grand_parent: "Packages and reference"
 nav_exclude: true
 search_exclude: false
 description: "nwsbm: stochastic block models for networks, in the separate nwsbm package (GPL-3)."

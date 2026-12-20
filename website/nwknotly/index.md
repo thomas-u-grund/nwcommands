@@ -3,7 +3,7 @@ title: "nwknotly (collect networks live)"
 nav_order: 12
 permalink: /nwknotly/
 description: "nwknotly: collect a network live in class or in a survey. People answer on their phones, the network grows on your screen and arrives in Stata. Installation, tutorial and the knotly website."
-parent: "Packages and reference"
+parent: "Packages"
 ---
 
 <h1 class="pkg-logo"><img src="{{ '/assets/images/packages/nwknotly.png' | relative_url }}" alt="nwknotly" width="249" height="75"></h1>

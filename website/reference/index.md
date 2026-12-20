@@ -1,8 +1,7 @@
 ---
 title: "Core command reference"
-parent: "Packages and reference"
-nav_order: 2
-has_children: false
+nav_order: 5
+has_children: true
 ---
 
 # Core command reference
@@ -10,7 +9,7 @@ has_children: false
 All commands of the core package nwcommands, grouped as in `help nwtopical`.
 
 `nwsaom`, `nwergm`, `nwdynam`, `nwrem`, `nwalaam`, `nwlsm` and `nwsbm` are not part of the core. They are separate GPL-3
-packages with their own pages under [Packages and reference](/packages/); the entries below only point to them. The
+packages with their own pages under [Packages](/packages/); the entries below only point to them. The
 complete syntax is in each package's own Stata help (`help nwsaom` etc.).
 
 ## Concepts

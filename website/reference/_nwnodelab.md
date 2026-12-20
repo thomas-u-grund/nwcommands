@@ -1,7 +1,6 @@
 ---
 title: "_nwnodelab"
 parent: "Core command reference"
-grand_parent: "Packages and reference"
 nav_exclude: true
 search_exclude: false
 description: "Returns the nodelab of a node given its nodeid"

@@ -1,8 +1,9 @@
 ---
 title: "What's new"
-nav_order: 1.5
+nav_order: 0.1
 description: "The new features of nwcommands and its model packages, newest first: what each does, the command to use it and the R package it follows."
 permalink: /whats-new/
+parent: "Help and about"
 ---
 
 # What's new

@@ -1,5 +1,5 @@
 ---
-title: "Packages and reference"
+title: "Packages"
 nav_order: 4
 has_children: true
 has_toc: false
@@ -7,7 +7,7 @@ permalink: /packages/
 description: "The nwcommands core and the seven model packages for Stata: what each does, how to install it, its reference pages and manual."
 ---
 
-# Packages and reference
+# Packages
 {: .no_toc }
 
 One page for each package: what it does, how to install it, its reference pages, its manual and how to cite it. The

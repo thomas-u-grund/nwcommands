@@ -1,7 +1,6 @@
 ---
 title: "nwbridges"
 parent: "Core command reference"
-grand_parent: "Packages and reference"
 nav_exclude: true
 search_exclude: false
 description: "Find bridges (ties whose removal disconnects the network)"

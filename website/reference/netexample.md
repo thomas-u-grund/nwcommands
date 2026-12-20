@@ -1,7 +1,6 @@
 ---
 title: "netexample"
 parent: "Core command reference"
-grand_parent: "Packages and reference"
 nav_exclude: true
 search_exclude: false
 description: "Example network data sets"

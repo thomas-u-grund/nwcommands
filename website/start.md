@@ -12,6 +12,8 @@ description: "New to nwcommands? Install it, plot your first network, bring in y
 
 This page takes you from installation to a plot of your own data in about 15 minutes. Follow it from top to bottom.
 
+New to network analysis? Read [What is a network?](what-is-a-network/) first: it explains nodes, ties, edge lists and adjacency matrices, and how nwcommands stores a network.
+
 1. TOC
 {:toc}
 

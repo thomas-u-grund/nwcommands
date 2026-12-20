@@ -3,6 +3,7 @@ title: "The networkdata collection"
 parent: "Data sets"
 permalink: /datasets/schoch/
 description: "The 2,274 networks of David Schoch's R package networkdata, loadable with nwwebuse: what they are, where they come from, how to cite them."
+grand_parent: "Core command reference"
 ---
 
 # The networkdata collection

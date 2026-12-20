@@ -1,7 +1,6 @@
 ---
 title: "nwfactions"
 parent: "Core command reference"
-grand_parent: "Packages and reference"
 nav_exclude: true
 search_exclude: false
 description: "Partition nodes into a specified number of cohesive factions"

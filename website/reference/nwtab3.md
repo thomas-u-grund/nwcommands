@@ -1,7 +1,6 @@
 ---
 title: "nwtabulate"
 parent: "Core command reference"
-grand_parent: "Packages and reference"
 nav_exclude: true
 search_exclude: false
 description: "Two-way table of network and node-attribute"

@@ -4,6 +4,7 @@ parent: "Teaching and workshops"
 nav_order: 3
 description: "Material for instructors who teach with the book Network Analysis with Stata: course outlines, notes on every chapter and assignments with other data sets."
 permalink: /book/teaching/
+grand_parent: "Book companion"
 ---
 
 # Teaching with the book

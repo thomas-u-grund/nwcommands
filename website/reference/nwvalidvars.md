@@ -1,7 +1,6 @@
 ---
 title: "nwvalidvars"
 parent: "Core command reference"
-grand_parent: "Packages and reference"
 nav_exclude: true
 search_exclude: false
 description: "Validate Stata variables for a network"

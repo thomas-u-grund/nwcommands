@@ -1,8 +1,9 @@
 ---
 title: "Videos"
-nav_order: 3.5
+nav_order: 3
 permalink: /videos/
 description: "Short video tutorials on network analysis in Stata with nwcommands: the core commands and the packages for statistical models of networks."
+parent: "Start here"
 ---
 
 # Videos
