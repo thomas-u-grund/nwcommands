@@ -4,6 +4,7 @@ parent: "Core command reference"
 nav_order: 2
 description: "Which core commands are comfortable, workable or refused at which network size, from measured run times."
 permalink: /nwcommands/size-limits/
+no_rail: true
 ---
 
 # How large a network can I analyze?

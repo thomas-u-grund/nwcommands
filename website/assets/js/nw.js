@@ -122,7 +122,7 @@
   }
 
   var hs = [].slice.call(main.querySelectorAll('h2[id],h3[id]')).filter(function (h) { return h.textContent.trim() && !h.classList.contains('no_toc'); });
-  if (hs.length < 3) return;
+  if (hs.length < 3 || body.classList.contains('nw-norail')) return;
   var rail = document.createElement('aside'); rail.className = 'otp'; rail.setAttribute('aria-label', 'On this page');
   rail.innerHTML = '<h4>On this page</h4><ul></ul>'; var ul = rail.querySelector('ul'), links = [];
   hs.forEach(function (h) { var li = document.createElement('li'), a = document.createElement('a'); a.href = '#' + h.id; a.textContent = h.textContent.replace(/^#\s*/, ''); if (h.tagName === 'H3') a.className = 'h3'; li.appendChild(a); ul.appendChild(li); links.push([a, h]); });
