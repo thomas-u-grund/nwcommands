@@ -3439,7 +3439,7 @@ real matrix nwg_distsums(real scalar n, real matrix el, real scalar reverse, rea
 	real scalar st
 	real matrix res
 
-	res = nwg_comb(25, n, el, J(0, 1, .), (reverse, alpha), aux, st)
+	res = nwg_comb(25, n, el, J(0, 1, .), (reverse, alpha, max((1, st_numscalar("c(processors)")))), aux, st)
 	if (st != 0) nwg_fail(st, "distance sums")
 	return(res)
 }
@@ -11021,7 +11021,7 @@ real matrix `NWdef'::calculate_distances_bfs_native(){
 	D = J(n, n, .)
 	for (i = 1; i <= n; i = i + nb){
 		m = min((nb, n - i + 1))
-		argstr = strofreal(2) + " " + strofreal(n) + " " + strofreal(isdirect) + " " + strofreal(nties) + " " + strofreal(i) + (blocks ? " " + strofreal(m) : "")
+		argstr = strofreal(2) + " " + strofreal(n) + " " + strofreal(isdirect) + " " + strofreal(nties) + " " + strofreal(i) + (blocks ? " " + strofreal(m) + " " + strofreal(max((1, st_numscalar("c(processors)")))) : "")
 		cmd = "plugin call nwgraph_native v1 v2 " + vl + ", " + char(34) + argstr + char(34)
 		stata(cmd)
 		D[|i, 1 \ i + m - 1, n|] = st_data((1::n), invtokens(vn[1..m]))'

@@ -814,18 +814,75 @@ done:
 	exactly the row sums of the matrices that nwgeodesic builds (unvalued, diagonal and unreachable
 	cells missing, i.e. counted as 0), without ever holding an n x n matrix.  Memory is O(n + ties).
 */
-static int comb_distsum(nwint n, nwint nties, const nwint *ei, const nwint *ej, int reverse, double alpha) {
-	nwint *ptr = NULL, *idx = NULL, *cur = NULL, *queue = NULL, *dist = NULL;
-	nwint k, s, h, t, v, w, a, b, cnt;
+#if !defined(_WIN32) && !defined(NW_NO_THREADS)
+#include <pthread.h>
+#endif
+
+/* one thread's share of the sources (s = first, first + step, ...); every source writes its own row of g_res, so the
+   threads share only the read-only adjacency and the result is identical to the serial one */
+typedef struct {
+	nwint n, first, step;
+	const nwint *ptr, *idx;
+	double alpha;
+	int rc;
+} ds_job;
+
+static void ds_run(ds_job *job) {
+	nwint n = job->n, k, s, h, t, v, w, cnt;
+	nwint *queue = (nwint *)malloc((size_t)(n + 1) * sizeof(nwint));
+	nwint *dist = (nwint *)malloc((size_t)(n + 1) * sizeof(nwint));
 	double far, kz;
-	int rc = 0;
+	job->rc = 0;
+	if (!queue || !dist) { job->rc = 2; free(queue); free(dist); return; }
+	for (v = 0; v <= n; v++) dist[v] = -1;
+	for (s = job->first; s <= n; s += job->step) {
+		nwint lv = 1, pos = 1;
+		h = 0; t = 0;
+		queue[t++] = s;
+		dist[s] = 0;
+		far = 0; kz = 0; cnt = 0;
+		while (h < t) {
+			v = queue[h++];
+			for (k = job->ptr[v]; k < job->ptr[v + 1]; k++) {
+				w = job->idx[k];
+				if (dist[w] < 0) {
+					dist[w] = dist[v] + 1;
+					queue[t++] = w;
+				}
+			}
+		}
+		/* the queue lists the nodes in order of distance: add the levels one by one */
+		while (pos < t) {
+			nwint c0 = 0;
+			while (pos < t && dist[queue[pos]] == lv) { c0++; pos++; }
+			far += (double)c0 * (double)lv;
+			kz += (double)c0 * pow(job->alpha, (double)lv);
+			cnt += c0;
+			lv++;
+		}
+		g_res[(s - 1) * 3 + 0] = far;
+		g_res[(s - 1) * 3 + 1] = (double)cnt;
+		g_res[(s - 1) * 3 + 2] = kz;
+		for (h = 0; h < t; h++) dist[queue[h]] = -1;
+	}
+	free(queue); free(dist);
+}
+
+#if !defined(_WIN32) && !defined(NW_NO_THREADS)
+static void *ds_thread(void *arg) { ds_run((ds_job *)arg); return NULL; }
+#endif
+
+/* nthreads <= 1: serial; more: the sources are dealt out to that many pthreads (Windows builds run serially) */
+static int comb_distsum(nwint n, nwint nties, const nwint *ei, const nwint *ej, int reverse, double alpha, int nthreads) {
+	nwint *ptr = NULL, *idx = NULL, *cur = NULL;
+	nwint k, v, a, b;
+	ds_job *jobs = NULL;
+	int rc = 0, t;
 
 	ptr = (nwint *)calloc((size_t)(n + 3), sizeof(nwint));
 	idx = (nwint *)malloc((size_t)(nties > 0 ? nties : 1) * sizeof(nwint));
 	cur = (nwint *)malloc((size_t)(n + 2) * sizeof(nwint));
-	queue = (nwint *)malloc((size_t)(n + 1) * sizeof(nwint));
-	dist = (nwint *)malloc((size_t)(n + 1) * sizeof(nwint));
-	if (!ptr || !idx || !cur || !queue || !dist) { free(ptr); free(idx); free(cur); free(queue); free(dist); return 2; }
+	if (!ptr || !idx || !cur) { free(ptr); free(idx); free(cur); return 2; }
 	for (k = 0; k < nties; k++) {
 		a = reverse ? ej[k] : ei[k];
 		b = reverse ? ei[k] : ej[k];
@@ -841,39 +898,39 @@ static int comb_distsum(nwint n, nwint nties, const nwint *ei, const nwint *ej, 
 		if (a < 1 || b < 1 || a > n || b > n) continue;
 		idx[cur[a]++] = b;
 	}
-	if (res_alloc(n, 3)) { free(ptr); free(idx); free(cur); free(queue); free(dist); return 2; }
-	for (v = 0; v <= n; v++) dist[v] = -1;
-	for (s = 1; s <= n; s++) {
-		nwint lv = 1, pos = 1;
-		h = 0; t = 0;
-		queue[t++] = s;
-		dist[s] = 0;
-		far = 0; kz = 0; cnt = 0;
-		while (h < t) {
-			v = queue[h++];
-			for (k = ptr[v]; k < ptr[v + 1]; k++) {
-				w = idx[k];
-				if (dist[w] < 0) {
-					dist[w] = dist[v] + 1;
-					queue[t++] = w;
-				}
-			}
-		}
-		/* the queue lists the nodes in order of distance: add the levels one by one */
-		while (pos < t) {
-			nwint c0 = 0;
-			while (pos < t && dist[queue[pos]] == lv) { c0++; pos++; }
-			far += (double)c0 * (double)lv;
-			kz += (double)c0 * pow(alpha, (double)lv);
-			cnt += c0;
-			lv++;
-		}
-		g_res[(s - 1) * 3 + 0] = far;
-		g_res[(s - 1) * 3 + 1] = (double)cnt;
-		g_res[(s - 1) * 3 + 2] = kz;
-		for (h = 0; h < t; h++) dist[queue[h]] = -1;
+	free(cur);
+	if (res_alloc(n, 3)) { free(ptr); free(idx); return 2; }
+#if defined(_WIN32) || defined(NW_NO_THREADS)
+	nthreads = 1;
+#endif
+	if (nthreads < 1) nthreads = 1;
+	if (nthreads > 64) nthreads = 64;
+	if ((nwint)nthreads > n) nthreads = (int)(n > 0 ? n : 1);
+	jobs = (ds_job *)calloc((size_t)nthreads, sizeof(ds_job));
+	if (!jobs) { free(ptr); free(idx); return 2; }
+	for (t = 0; t < nthreads; t++) {
+		jobs[t].n = n; jobs[t].first = t + 1; jobs[t].step = nthreads;
+		jobs[t].ptr = ptr; jobs[t].idx = idx; jobs[t].alpha = alpha;
 	}
-	free(ptr); free(idx); free(cur); free(queue); free(dist);
-	pub_result(0, n, 3);
+	if (nthreads == 1) { ds_run(&jobs[0]); rc = jobs[0].rc; }
+#if !defined(_WIN32) && !defined(NW_NO_THREADS)
+	else {
+		pthread_t *th = (pthread_t *)calloc((size_t)nthreads, sizeof(pthread_t));
+		int *started = (int *)calloc((size_t)nthreads, sizeof(int));
+		if (!th || !started) rc = 2;
+		else {
+			for (t = 1; t < nthreads; t++) started[t] = (pthread_create(&th[t], NULL, ds_thread, &jobs[t]) == 0);
+			ds_run(&jobs[0]);
+			for (t = 1; t < nthreads; t++) {
+				if (started[t]) pthread_join(th[t], NULL);
+				else ds_run(&jobs[t]);
+			}
+			for (t = 0; t < nthreads; t++) if (jobs[t].rc) rc = jobs[t].rc;
+		}
+		free(th); free(started);
+	}
+#endif
+	free(jobs); free(ptr); free(idx);
+	if (rc == 0) pub_result(0, n, 3);
 	return rc;
 }

@@ -1428,7 +1428,7 @@ static int comb_call(int argc, char *argv[]) {
 			rc = comb_louvain(n, nties, ei, ej, ew, p[3]);
 			break;
 		case ALG_DISTSUM:
-			rc = comb_distsum(n, nties, ei, ej, (int)p[3], p[4]);
+			rc = comb_distsum(n, nties, ei, ej, (int)p[3], p[4], (int)p[5]);
 			break;
 		case ALG_CLUSTERING:
 			rc = comb_clustering(n, nties, ei, ej, (int)p[3]);
