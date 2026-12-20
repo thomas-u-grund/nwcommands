@@ -39,8 +39,12 @@ syntax, mat(string) [ gen(namelist min=1) stub(string) ]
 		local cols = r(cols)
 		// each column becomes a Stata variable: fail early and clearly when the flavour cannot hold them
 		if `cols' + c(k) > c(max_k_theory) {
-			dis as error "{p 0 0 2}nwtostata would create `cols' variables, but `c(flavor)' Stata allows at most `c(max_k_theory)' variables (`c(k)' in use).{p_end}"
-			dis as error "Use the Mata matrix directly (nwtomata) or a larger Stata flavour."
+			// c(flavor) is "IC" for BE and for MP; the edition (BE, SE, MP) is what the user knows; in SE and MP the limit is set by maxvar
+			local __ed "`c(edition_real)'"
+			if "`__ed'" == "" local __ed "`c(flavor)'"
+			dis as error "{p 0 0 2}nwtostata would create `cols' variables, but Stata/`__ed' allows at most `c(max_k_theory)' variables (`c(k)' in use).{p_end}"
+			if inlist("`__ed'", "SE", "MP") dis as error "Use the Mata matrix directly (nwtomata), or raise the limit with {bf:set maxvar}."
+			else dis as error "Use the Mata matrix directly (nwtomata); Stata/BE cannot raise this limit."
 			exit 900
 		}
 		forvalues i = 1/`cols' {

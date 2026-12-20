@@ -6,6 +6,10 @@ versions follow [Semantic Versioning](https://semver.org/). The model families h
 
 ## [Unreleased]
 
+- `nwrandomwalk`: the memory guard counts 6 dense matrices (it counted 3), the number measured at 10,000 nodes (4.7 GB); a directed network of 20,000 nodes is now refused with error 484 instead of running out of memory. The directed walk solves a dense system (time grows with the cube of the nodes: 0.7 s at 4,000 nodes, about 10 s at 10,000); option `symmetrize` uses the stored ties and takes 0.1 s at 4,000 nodes.
+- `nwdendrogram`: a tree of more than 300 nodes prints a note that drawing can take minutes (about 100 seconds for 600 nodes and 3 minutes for 1,000 on a Mac); before 3.20.1 such trees were not drawn at all, which is why older timings are much shorter.
+- `nwtostata, stub()`: the message when the variables do not fit names the edition (BE, SE or MP; `c(flavor)` says "IC" for both BE and MP) and says what can be done (`set maxvar` in SE and MP; the Mata matrix in BE).
+
 ## [3.59.1] - 2026-12-18
 
 **Summary.** `nwinstall, all` also installs the companion package `nwknotly`; the `nwinstall` help file is complete again (long lines had cut it off) and the other help pages and the website name `nwknotly`.
