@@ -8,8 +8,8 @@ tempname fh
 
 * ---- a summary keeps its quotes, braces, backtick, dollar sign, percent sign and later bars (the text goes to the screen as it is)
 file open `fh' using `"`dir'/q.txt"', write text replace
-file write `fh' `"nwcommands|3.60.0|2099-01-01|stopped with "file ..." and {braces} and 50% and a|bar"'  _n
-file write `fh' "nwcommands|3.59.0|2099-01-01" _n
+file write `fh' `"nwcommands|9.60.0|2099-01-01|stopped with "file ..." and {braces} and 50% and a|bar"'  _n
+file write `fh' "nwcommands|3.1.0|2099-01-01" _n
 file write `fh' "nwcommands|3.58.0" _n
 file write `fh' "nwcommands||2099-01-01|no version" _n
 file write `fh' "||3.70.0|2099-01-01|no package" _n
@@ -20,7 +20,7 @@ file write `fh' "nwfoo|9.9.9|2099-01-01|unknown package" _n
 file close `fh'
 nwupdate, from(`"`dir'/q.txt"') package(nwcommands)
 assert r(nreleases) == 4
-assert "`r(latest_nwcommands)'" == "3.60.0"
+assert "`r(latest_nwcommands)'" == "9.60.0"
 assert r(nbehind) == 1
 
 * ---- the output shows the text after a quote
