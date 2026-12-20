@@ -29,7 +29,7 @@ the command alone, after the network was built. The results of 176 of the 181 re
 structure of the generated network (number of nodes and ties, degrees, components, distances and similar); no wrong
 result was found. The other five (`nwtpath`, `nwtseries`, `nwplotevents`, `nwfromego`, `nwtostata`) work on event or ego
 data or only create variables, and have no such reference. Two-mode networks have N nodes in the first mode and N/2 in
-the second.
+the second. The rows for `nwcollapse` and `nwhomophily` were measured with nwcommands 3.61.0 on 21 December 2026, which changed only these two commands.
 
 Betweenness, closeness, Katz centrality and the all-pairs distances (`nwgeodesic`, `nwreach`) use all the processors
 Stata may use (`c(processors)`; 1 in Stata/BE and /SE). How much that helps is shown below the table.
@@ -56,6 +56,7 @@ memory cap of the test, not by the command.
 | Clustering, community detection, ego networks, eigenvector centrality, shared neighbors, mixing, motifs, factions, core-periphery, `nwcug` (5 repetitions) | 20,000 nodes: up to 2.4 s (`nwshared` 8 s) | 100,000 nodes: 0.3 to 19 s; `nwshared` 51 s | Not tried beyond 100,000 nodes | |
 | Heavier counting: `nwtriads`, `nwburt`, `nwsimmelian`, `nwclique` | 5,000 nodes: 0.02 to 0.13 s; 20,000 nodes: 0.09 to 1.3 s | 100,000 nodes: `nwburt` 0.4 s, `nwsimmelian` 0.6 s, `nwtriads` 0.9 s, `nwclique` 41 s and 3.2 GB (most of it storing the result matrix) | Not tried beyond 100,000 nodes | `nwclique, nomatrix` does not build the matrix (not measured in this run) |
 | `nwconstraint` | 20,000 nodes: 1.9 s | 100,000 nodes: 9 s, 4.4 GB | Not tried beyond 100,000 nodes | |
+| `nwcollapse` (`by()` with `max`; `sum`, `mean`, `min` and `count` work the same way, from the existing ties; other statistics see below) | 20,000 nodes: 2.3 s | 100,000 nodes: 12 s, 1.0 GB | Not tried beyond 100,000 nodes; with other statistics or more than 2,000 groups the list of all pairs is built and the limit is 7,071 nodes | `nwtoedge, compress` and Stata's `collapse` |
 | `nwcloseness`, `nwkatz` | 20,000 nodes: 1.2 s (`nwcloseness`), 2.4 s (`nwkatz`) | | 100,000 nodes: the commands estimate about 5 minutes and refuse (limit 2 minutes) | `nwdegree`, `nwpagerank`, or run on a part of the network (`nwsubset`) |
 | `nwbetween` | 10,000 nodes: 0.9 s; 20,000 nodes: 3.6 s | | 100,000 nodes: estimated 15 minutes, refused | As above |
 | Valued networks (tie values used): `nwbetween`, `nwcloseness` (see note 1) | 1,000 nodes: 0.15 s each | 5,000 nodes: 3.8 s (`nwbetween`), 3.7 s (`nwcloseness`); 10,000 nodes: 17 s and 16 s, with 3 ties drawn per node | Not tried beyond 10,000 nodes | `binary` gives the hop count |
@@ -71,7 +72,7 @@ memory cap of the test, not by the command.
 | Correspondence analysis, scaling and regular equivalence: `nwca`, `nwmds`, `nwregular` | 1,000 nodes: 0.02 to 0.2 s; 5,000 nodes: `nwregular` 0.6 s | 5,000 nodes: `nwmds` 8.6 s, `nwca` 18 s; 10,000 nodes: `nwregular` 2.2 s, `nwmds` 63 s, `nwca` 134 s (8.9 GB) | 20,000 nodes: `nwca` and `nwmds` over 12 GB, `nwregular` over 3 minutes | A sample, or a subset of nodes |
 | Random walks: `nwrandomwalk` (hitting times along the ties) | 100,000 nodes: 1.3 s | | Not tried beyond 100,000 nodes | |
 | Dense matrices: `nwtomata`, `nwreplacemat`, `nwdyadprob` | 10,000 nodes: 0.4 to 1.8 s | 20,000 nodes: `nwtomata` 1.6 s, 6.1 GB; `nwreplacemat` 1.7 s, 12 GB | `nwtomata` and `nwreplacemat` at 100,000 nodes (75 GB); `nwdyadprob` over 12 GB at 20,000 nodes | `nwtomatafast` and the sparse commands |
-| One row per pair: `nwtoedge` without `compress`, `nwhomophily`, `nwcollapse` (see note 3) | 1,000 nodes: 0.4 to 2.1 s | 5,000 nodes in 3.60.0: 17 s (`nwtoedge`), 45 s (`nwcollapse`), 75 s (`nwhomophily`) | Above 7,071 nodes (more than 50,000,000 rows); since 3.61.0 not for `nwcollapse` with `sum`, `mean`, `max`, `min` or `count` and `by()` | `nwtoedge, compress` lists only the existing ties |
+| One row per pair: `nwtoedge` without `compress`, `nwhomophily` | 1,000 nodes: 0.4 s each | 5,000 nodes: 15 s (`nwhomophily`), 17 s (`nwtoedge`) | Above 7,071 nodes (more than 50,000,000 rows) | `nwtoedge, compress` lists only the existing ties |
 | Maximal subgroups: `nwnclique`, `nwnclan`, `nwkplex` | `nwnclan` with `n(2)`, 1,000 nodes: 3.0 s | | `nwnclique` with `n(2)` and `nwkplex` with `k(2)` stop at 1,000 nodes (more than 100,000 maximal sets); `nwnclan` at 5,000 nodes (result matrix too large) | `countonly`, `maxcliques()`; see below |
 | Two-mode networks (`nw2fromedge`, `nw2set`, `nw2degree`, `nw2project`, `nwproject`, `nwmatching`, `nw2clustering`, `nw2toedge`, `nw2motifs`, `nw2nested`) | 5,000 + 2,500 nodes: 0.4 to 6.9 s | 10,000 + 5,000 nodes: 1.3 to 11 s, up to 3.8 GB (`nw2nested` 46 s) | Above 20,000 nodes in both modes together (20,000 + 10,000 was refused) | Project onto one mode from the edge list, or analyze a part |
 | `nw2level` (two-mode indices with null models) | 100 + 50 nodes: 3.2 s | 300 + 150 nodes: 29 s | 1,000 + 500 nodes did not finish in 60 seconds (with 10 or with the default 100 null models) | A smaller network |
@@ -86,8 +87,6 @@ memory cap of the test, not by the command.
 
 1. These two rows come from a separate run on the same computer, in Stata/MP 19.5 (8 cores), on random valued undirected networks with 3 ties drawn per node (values 1 to 9) and on the Swedish directors (5,092 + 455 nodes, 5,669 ties); medians of 3 runs. With tie values, `nwbetween` and `nwcloseness` run on one processor.
 2. Measured on its own, outside the audit (which stopped it after 60 seconds at 1,000 nodes); almost all the time is the drawing: `nwhierarchy` itself takes 0.8 s at 1,000 nodes.
-3. `nwcollapse` and `nwhomophily` were made faster in 3.61.0, which came out after this audit. `nwcollapse` with `sum`, `mean`, `max`, `min` or `count` and `by()` (up to 2,000 groups) no longer builds the list of all pairs, and has no limit of 7,071 nodes for these statistics; `nwhomophily` draws the ties from the weight matrix. Measured on a Mac in Stata/BE (not on the Linux PC, so not comparable with the other numbers): `nwcollapse` 1.2 s at 5,000 nodes (39 s before) and about 80 s at 100,000 nodes with 40 ties per node and 20 groups; `nwhomophily` 12 s at 5,000 nodes (82 s before). The same seed gives the same network. A Linux measurement will replace these.
-
 Not measured, because their time does not depend on the size of a network: `nwdraw` and `nwedit` (interactive),
 `nwnetworkdata`, `nwwebuse` and `nwupdate` (they download), `nwversion`, `nwcoefplot` and `nwcompare` (they work on
 stored estimates), and `nwegomerge` (it merges separate ego networks).
