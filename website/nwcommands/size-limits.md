@@ -24,8 +24,7 @@ networks of 1,000, 5,000, 10,000, 20,000 and 100,000 nodes, with about **10 ties
 100,000 nodes), in **Stata/BE** on a **Mac with 64 GB of memory** (version 3.3.0 of the core). Seconds are wall-clock
 times on a computer that was also doing other work; repeat runs differed by up to about 10 percent.
 Nine commands (`nwclustering`, `nwtriads`, `nwevcent`, `nwburt`, `nwsimmelian`, `nwconstraint`, `nwpagerank`,
-`nwclique` and `nwkcomponents` with `k(2)`) have been made faster since that audit; the table marks them, and
-the section [Faster commands](#faster-commands) gives their times before and after.
+`nwclique` and `nwkcomponents` with `k(2)`) have been made faster since that audit; the table marks them.
 
 - **Size is the number of nodes**, but the number of ties matters too. A network with 30 ties per node is
   slower than one with 10, in some commands much slower.
@@ -100,81 +99,6 @@ These commands were not part of the audit above. The sizes are those named in th
 - `nwplot` with `layout(stress)` uses the distances between all pairs of nodes (from 100 nodes on a pivot MDS start, as `layout_with_pmds()`): 1,000 nodes take about 8 seconds, 2,000 nodes about 30 seconds, and 5,000 nodes minutes and more than 1 GB of memory; above 2,500 nodes `nwplot` says so before it starts. For many nodes the sizes of nodes, ties and labels shrink on their own (`autosize`, from 50 nodes on, for the layouts stress, arc, chord and hive; `noautosize` switches it off).
 - `nwplot` with `arcstyle(bundle)` runs in the compiled plugin of the core: 5,000 ties take about 2 seconds, 21,000 ties about 30 seconds. Without a plugin for your platform the Mata routine takes 46 seconds for 5,000 ties and about 15 minutes for 21,000 (the time grows with the square of the number of ties).
 - `nwprestige, type(eigrow)`, `nwkcensus`, `nwsummarize, krackhardt` and `nwkatz` (`walks`, `bonpow`) estimate their run time and stop at once with error 484 when it is above two minutes; the option `force` runs them anyway.
-
-## Faster commands
-
-Nine commands now run their main loop in the compiled graph plugin that `nwinstall` fetches for your platform.
-Their results are the same as before (counts exactly; centralities to the last digits; the differences measured
-were 1e-15 relative or smaller). Where the plugin of your platform is older or missing, the commands use the Mata code,
-and the times of the earlier audit apply. The Mata code is also used in a few cases (`nwclustering` for the weighted
-measures, `nwtriads` and `nwsimmelian` and `nwclique` for networks with self-loops, `nwburt` with `dyadredundancy` and
-`dyadconstraint`, `nwconstraint` for two-mode networks).
-
-Seconds, before / after, in Stata/BE on a Mac, random networks with 10 ties per node (directed for `nwpagerank`,
-undirected for `nwclique`, `nwburt`, `nwsimmelian` and `nwconstraint`; `nwclustering`, `nwtriads` and `nwevcent` on random networks of the same density):
-
-| Command | 5,000 nodes | 20,000 nodes | 100,000 nodes |
-|---|---|---|---|
-| `nwclustering` (binary) | 1.15 / 0.06 | | 26.1 / 0.7 |
-| `nwtriads` | 3.4 / 0.08 | | 73 / 1.0 |
-| `nwevcent` | 0.69 / 0.05 | | 13.7 / 0.5 |
-| `nwburt` | 1.18 / 0.03 | | 25.6 / 0.17 |
-| `nwsimmelian` | 0.51 / 0.08 | | 11.6 / 0.75 |
-| `nwconstraint` | 0.58 / 0.44 | | 13.3 / 10.4; later 9.7 / 2.2 (5 ties drawn per node) |
-| `nwpagerank` | 0.12 / 0.03 | | 1.9 / 0.3 |
-| `nwclique` (minsize 3) | 0.35 / 0.10 | 3.3 / 1.0 | search alone 45 / 0.6 |
-| `nwkcomponents` (`k(2)`) | 1.8 / 0.1 | 67 / 1.0 | over 120 / about 60 |
-
-Two limits remain, and they are Stata's, not the kernels':
-
-- **`nwclique` and `nwkcomponents`:** from about 40,000 nodes on, most of the time is Stata's `st_matrix()` storing
-  `r(clique_matrix)` or `r(kcomp_matrix)`; the time grows with the square of the number of columns, whatever the number
-  of rows. This is why `nwkcomponents` still takes about a minute at 100,000 nodes.
-- **`nwclique` with `nomatrix`:** the matrix is not built or stored, and the variable and `r(cliques)` stay the same: 100,000 nodes take 0.26 s instead of 36.7 s (random network with 5 ties drawn per node; `nwkcomponents` has the same option).
-- **`nwconstraint`:** after the speed round of the Mata library, 100,000 nodes take 2.2 s for an undirected and 0.70 s for a directed network (5 ties drawn per node; 9.7 and 2.9 s before).
-
-### Valued and two-mode networks (version 3.7.0)
-
-Version 3.7.0 adds compiled kernels for commands that work with tie values or on two-mode networks. Seconds of the complete command,
-Stata/BE 18 on an Apple-silicon Mac, random sparse valued undirected networks with 3 ties per node (values 1 to 9); "Mata" is the code of
-version 3.6.0, which is still used where the plugin of your platform is older. Results are equal to the Mata code (PageRank and betweenness to 1e-9)
-and to R's igraph.
-
-| Command | Input | Mata | Plugin |
-|---|---|---|---|
-| `nwbetween` (valued) | 300 nodes | 3.28 | 0.020 |
-| | 1,000 nodes | 110.6 | 0.13 |
-| | 5,000 nodes | not run (n-by-n work space per source) | 3.4 |
-| | 10,000 nodes | not run | 14.5 |
-| `nwcloseness` (valued) | 300 nodes | 3.18 (with `force`) | 0.024 |
-| | 1,000 / 5,000 / 10,000 nodes | not run | 0.15 / 3.4 / 14.3 |
-| `nwgeodesic` (valued), distance matrix | 1,000 nodes | not run | 0.14 |
-| `nwcommunity` (two-mode, 30 starts) | Southern women (32 nodes) | 0.026 | 0.007 |
-| | 5,092 + 455 directors, 5,669 ties | 2.38 | 0.088 |
-| `nwmatching` (valued, two-mode) | 100 + 100 nodes | 0.025 | 0.008 |
-| | 300 + 300 nodes | 0.33 | 0.013 |
-| | 455 + 5,092 nodes | not possible (dense matrix) | 0.21 |
-| `nwpermute, swap` (100,000 attempts) | 5,092 + 455 directors | 0.138 | 0.020 |
-| `nwpagerank` (valued) | 1,000 / 5,000 / 10,000 nodes | 0.026 / 0.046 / 0.087 | 0.013 / 0.029 / 0.049 |
-
-`nwbetween` on a valued network was the bottleneck: the Mata routine allocates an n-by-n work matrix for every source node. Weighted PageRank and tie
-swapping were already fast in Mata; the plugin adds a small factor and avoids the n-by-n matrix. The random starting orders of the two-mode search and of
-the tie swapping come from a generator of their own, so the same `set seed` gives the same result on every platform with the new plugin, but not the
-draws of the Mata code; Barber's Q is equal on the Southern women (0.3455) and the same within the run-to-run variation on the directors.
-
-Nothing else on this page was measured again. In particular, `nwbetween` and `nwcloseness` on binary networks, `nwkatz` and the commands with
-an n-by-n result are as limited as before.
-
-### Bipartite motifs (version 3.8.0)
-
-`nwmotifs` on a two-mode network (the command `nw2motifs`) counts the 17 bipartite motifs of two to five nodes and the positions of every node in them in the compiled plugin, without matrices of the size of the network. Seconds of the complete command, Stata/BE 18 on an Apple-silicon Mac, the Swedish directors (5,092 + 455 nodes, 5,669 ties); `bmotif` 2.0.2 in R needs 54 s for `mcount` and `node_positions` of the five-node set together and cannot do the six-node set on this network. The counts are equal to `bmotif`.
-
-| Input | `nwmotifs` (motif table) | with the node positions (`generate()`) | R `bmotif` (table and positions) |
-|---|---|---|---|
-| Swedish directors, motifs up to five nodes | 0.015 | 0.04 | 54 |
-| Swedish directors, with `sixnode` | | 0.05 | not possible (memory) |
-
-The node positions are stored in up to 46 (148 with `sixnode`) variables, one per position, so the output of the directors needs 5,547 observations times 46 variables; `matrix()` is refused above the matrix limit of your Stata flavor (`c(max_matdim)`).
 
 ## Compared with R's igraph
 
@@ -289,7 +213,8 @@ and do not use `force` on a computer you share.
   compared with the known structure of the generated network (number of nodes and ties, degrees, components, distances
   and similar); no wrong result was found.
 - **Not measured:** networks above 100,000 nodes; commands marked "not tried"; denser networks than 10 ties per node;
-  Stata/MP; Windows and Linux (the measurements are from macOS). Where this page gives an estimated time (for
+  Stata/MP; Windows and Linux (the measurements in the tables above are from macOS; the comparison with igraph
+  is a separate run on Linux with Stata/MP 19.5, see its setup). Where this page gives an estimated time (for
   example, 15 minutes for `nwbetween` at 100,000 nodes), it is an estimate from smaller runs, not a measurement.
 - **Small timings are noisy.** Differences of a few seconds between neighboring sizes should not be read as a trend (some
   1,000-node runs were slower than the same command at 5,000 nodes).
