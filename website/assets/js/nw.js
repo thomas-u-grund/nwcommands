@@ -86,10 +86,11 @@
     }
     setTimeout(fly, (q && q[1] === "1") ? 1500 : 4000);
     if (window.nwNet && window.nwNet.tree) {
+      // the page opens with the tree, which then dissolves into the network; later it grows again now and then
       var grow = function () { window.nwNet.tree(true); setTimeout(function () { window.nwNet.tree(false); }, 7000); };
-      setTimeout(grow, (q && q[1] === "1") ? 9000 : 15000); setInterval(grow, 45000);
+      if (window.nwNet.treeStart) { window.nwNet.treeStart(); setTimeout(function () { window.nwNet.tree(false); }, 5500); }
+      setInterval(grow, 50000);
     }
-    setInterval(fly, 26000 + Math.random() * 12000);
   })();
 
 
