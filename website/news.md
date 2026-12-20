@@ -1,10 +1,11 @@
 ---
 title: "News"
-nav_order: 8
+nav_order: 0.2
 description: "News about nwcommands and the book: workshops, talks, teaching material and other announcements."
 permalink: /news/
 has_children: true
 has_toc: false
+parent: "Help and about"
 ---
 
 # News

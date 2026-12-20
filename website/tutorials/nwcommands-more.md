@@ -36,5 +36,5 @@ Two-mode and valued networks, networks over time, testing hypotheses, a first lo
 - [Tutorial 24: Events and Time Windows](../24-events-time-windows/) — looking at time-stamped events and cutting them
    into windows: timeline and arc diagram (`nwplotevents`), a window of a temporal network (`nwattime`), a series
    of statistics per window and the trajectory of single actors (`nwtseries`)
-- [Tutorial 25: Collecting Networks in the Room](../25-collecting-networks/) — a group builds a network together on
+- [Collecting Networks in the Room](../25-collecting-networks/) — a group builds a network together on
    their phones and it arrives in Stata ([`nwknotly`](https://thomas-u-grund.github.io/knotly/))

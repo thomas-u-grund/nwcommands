@@ -1,7 +1,6 @@
 ---
 title: "nwrem"
 parent: "Core command reference"
-grand_parent: "Packages and reference"
 nav_exclude: true
 search_exclude: false
 description: "nwrem: relational event models (REM), in the separate nwrem package (GPL-3)."

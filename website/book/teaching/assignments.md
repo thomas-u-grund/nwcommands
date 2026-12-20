@@ -4,6 +4,7 @@ parent: "Teaching and workshops"
 nav_order: 5
 description: "Nine assignments that apply the methods of Network Analysis with Stata to data sets that nwwebuse loads but the book's chapters do not use as their main example."
 permalink: /book/teaching/assignments/
+grand_parent: "Book companion"
 ---
 
 # Assignments with other data

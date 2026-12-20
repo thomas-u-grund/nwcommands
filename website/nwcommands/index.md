@@ -4,7 +4,7 @@ nav_order: 4
 has_children: true
 description: "The nwcommands core package: network import, generation, description, analysis and visualization in Stata."
 permalink: /nwcommands/
-parent: "Packages and reference"
+parent: "Packages"
 ---
 
 <h1 class="pkg-logo no_toc"><img src="{{ '/assets/images/packages/nwcommands.png' | relative_url }}" alt="nwcommands" width="346" height="76"></h1>

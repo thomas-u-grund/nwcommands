@@ -1,7 +1,6 @@
 ---
 title: "nwsimindex"
-parent: "Command reference"
-grand_parent: "nwcommands (core)"
+parent: "Core command reference"
 nav_exclude: true
 search_exclude: false
 description: "Common-neighbor similarity indices between all node pairs"

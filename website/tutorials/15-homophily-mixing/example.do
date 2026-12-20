@@ -21,4 +21,4 @@ nwmixing glasgow1, attribute(smoke1) permutations(1) row
 nwcorrelate glasgow1 glasgow2
 
 * 4. Plot
-nwplot glasgow1, color(smoke1) label(_nwnode) scheme(s1network) export("plot_glasgow_smoke.svg") replace
+nwplot glasgow1, color(smoke1) label(_nwnode) edgeopacity(60) scheme(s1network) export("plot_glasgow_smoke.svg") replace

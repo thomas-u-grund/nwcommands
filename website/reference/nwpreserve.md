@@ -1,7 +1,6 @@
 ---
 title: "nwpreserve"
 parent: "Core command reference"
-grand_parent: "Packages and reference"
 nav_exclude: true
 search_exclude: false
 description: "Preserve and restore network data"

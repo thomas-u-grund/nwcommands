@@ -20,7 +20,7 @@ nwsummarize randval
 * of ties at random
 nwsmall 20, k(2) prob(.1) undirected
 nwsummarize
-nwplot, layout(circle) scheme(s1network) export("plot_smallworld.svg") replace
+nwplot, layout(circle) edgeopacity(60) scheme(s1network) export("plot_smallworld.svg") replace
 
 * nwpref: Barabasi-Albert preferential attachment - new nodes are more
 * likely to connect to already well-connected ones, producing hubs
@@ -29,12 +29,12 @@ nwsummarize
 nwdegree, generate(deg)
 sort deg _nwnode
 list _nwnode deg in -5/-1
-nwplot, layout(circle) scheme(s1network) size(deg) export("plot_prefattach.svg") replace
+nwplot, layout(circle) edgeopacity(60) scheme(s1network) size(deg) export("plot_prefattach.svg") replace
 
 * nwlattice: a structured grid, exactly 4 neighbors per node with wrap
 nwlattice 4 4, xwrap ywrap
 nwsummarize
-nwplot, layout(grid) label(_nwnode) scheme(s1network) export("plot_lattice.svg") replace
+nwplot, layout(grid) label(_nwnode) edgeopacity(60) scheme(s1network) export("plot_lattice.svg") replace
 
 * nwrandom, degree(): a random network in which every node has a given
 * degree (Havel-Hakimi construction, then random tie swaps)

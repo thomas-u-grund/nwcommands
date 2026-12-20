@@ -1,7 +1,6 @@
 ---
 title: "nwmotifs"
 parent: "Core command reference"
-grand_parent: "Packages and reference"
 nav_exclude: true
 search_exclude: false
 description: "4-node undirected motif/graphlet census"

@@ -1,6 +1,6 @@
 ---
 title: "Installation"
-parent: "Packages and reference"
+parent: "Start here"
 nav_order: 1
 description: "Installing the nwcommands core and, optionally, the model packages."
 permalink: /nwcommands/install/

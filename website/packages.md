@@ -1,5 +1,5 @@
 ---
-title: "Packages and reference"
+title: "Packages"
 nav_order: 4
 has_children: true
 has_toc: false
@@ -7,7 +7,7 @@ permalink: /packages/
 description: "The nwcommands core and the seven model packages for Stata: what each does, how to install it, its reference pages and manual."
 ---
 
-# Packages and reference
+# Packages
 {: .no_toc }
 
 One page for each package: what it does, how to install it, its reference pages, its manual and how to cite it. The
@@ -61,7 +61,7 @@ of the core are in the [core command reference](../reference/).
 </div>
 
 **nwknotly** collects a network live: people scan a code, answer on their phones, and the network grows on your screen
-and arrives in Stata. It needs the core. See [Tutorial 25](../tutorials/25-collecting-networks/) and the
+and arrives in Stata. It needs the core. See [the nwknotly tutorial](../tutorials/25-collecting-networks/) and the
 [knotly website](https://thomas-u-grund.github.io/knotly/), which also covers the R package and the web version.
 
 ```stata

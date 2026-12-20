@@ -1,6 +1,6 @@
 ---
 title: "When things go wrong: more"
-parent: "Book companion"
+parent: "Core command reference"
 nav_order: 6
 description: "More error messages and installation details that go with Appendix B of the book: several groups in nwsaom, two mistakes that the package stops with a message, and building plugins and Mata libraries."
 permalink: /book/troubleshooting/

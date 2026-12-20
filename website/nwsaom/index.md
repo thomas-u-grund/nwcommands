@@ -4,7 +4,7 @@ nav_order: 6
 has_children: true
 permalink: /nwsaom/
 description: "nwsaom: stochastic actor-oriented models for Stata, after RSiena. Installation, worked tutorials, a guide for RSiena users, an effect overview and how to cite."
-parent: "Packages and reference"
+parent: "Packages"
 ---
 
 <h1 class="pkg-logo"><img src="{{ '/assets/images/packages/nwsaom.png' | relative_url }}" alt="nwsaom" width="253" height="76"></h1>

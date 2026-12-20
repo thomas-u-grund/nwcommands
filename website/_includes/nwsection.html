@@ -1,0 +1,16 @@
+{%- comment -%}
+  Prints the title of the top-level section of the current page: follows the parent titles upward until a page without
+  a parent is reached (the menu has at most three levels). Empty on the home page.
+{%- endcomment -%}
+{%- assign nw_top = "" -%}
+{%- if page.url == "/" -%}
+{%- elsif page.parent -%}
+  {%- assign nw_top = page.parent -%}
+  {%- for i in (1..3) -%}
+    {%- assign nw_up = site.html_pages | where: "title", nw_top | first -%}
+    {%- if nw_up.parent -%}{%- assign nw_top = nw_up.parent -%}{%- else -%}{%- break -%}{%- endif -%}
+  {%- endfor -%}
+{%- else -%}
+  {%- assign nw_top = page.title -%}
+{%- endif -%}
+{{- nw_top -}}

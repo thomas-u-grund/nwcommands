@@ -4,7 +4,7 @@ nav_order: 11
 has_children: true
 permalink: /nwsbm/
 description: "nwsbm: stochastic block models and latent block models for networks in Stata, following the R packages sbm, blockmodels and greed. Installation, two worked tutorials and how to cite."
-parent: "Packages and reference"
+parent: "Packages"
 ---
 
 <h1 class="pkg-logo"><img src="{{ '/assets/images/packages/nwsbm.png' | relative_url }}" alt="nwsbm" width="213" height="76"></h1>

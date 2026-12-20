@@ -12,6 +12,7 @@
 {%- assign style = site.data.package_styles[pkg] -%}
 {%- assign mark = style.logo | default: "#7f15f3" %}
 <style id="menu-marks">
+  :root { --pk: {{ mark }}; --pk-ink: {{ style.accent | default: "#7f15f3" }}; --pk-soft: color-mix(in srgb, {{ mark }} 13%, white); --pk-faint: color-mix(in srgb, {{ mark }} 7%, white); }
   body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 4px; background: {{ mark }}; z-index: 1000; }
   .site-nav .nav-list-link.active { box-shadow: inset 3px 0 0 {{ mark }}; }
 </style>

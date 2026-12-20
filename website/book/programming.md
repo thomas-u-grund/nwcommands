@@ -1,6 +1,6 @@
 ---
 title: "Programming with networks in Mata"
-parent: "Book companion"
+parent: "Core command reference"
 nav_order: 4
 description: "How to write a new network command, in Stata and Mata, with nwtomata and the nwapi functions: a companion to the book."
 permalink: /book/programming/

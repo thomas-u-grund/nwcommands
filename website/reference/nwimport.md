@@ -1,7 +1,6 @@
 ---
 title: "nwimport"
 parent: "Core command reference"
-grand_parent: "Packages and reference"
 nav_exclude: true
 search_exclude: false
 description: "Import a network from a Pajek, UCINET, GML, GraphML, GEXF, VNA or edge list file"

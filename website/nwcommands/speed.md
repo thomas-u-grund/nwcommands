@@ -1,6 +1,6 @@
 ---
 title: "Speed compared with R"
-parent: "Packages and reference"
+parent: "Packages"
 nav_order: 3
 description: "Run times of the Stata model packages against ergm, RSiena, goldfish, latentnet, sbm, blockmodels, relevent and ALAAMEE, with the cases where R is faster and what the ratios do not show."
 permalink: /nwcommands/speed/
@@ -139,3 +139,12 @@ The tables, the cases and their limits are on the speed page of each package:
 - **Scripts and raw timings** of this run are not yet in the public repository.
 
 Last updated 3 December 2026.
+
+## Notes on the figures on the home page
+
+The package cards on the [home page](/) show one speed ratio and one coverage figure for each package. This is how they were obtained.
+
+- \* Median over our benchmark models: one Linux computer, one thread, default settings, 26 November 2026 (goldfish: its compiled engine).
+- &dagger; R with its reference linear algebra library; with Intel's MKL, tried on one network, R was faster.
+- &Dagger; Measured on 2 December 2026 with later releases. REM: median over the 24 of 30 cells in which relevent finished. ALAAM: against ALAAMEE, a Python program.
+- &sect; Coverage counts what the R package documents. nwsaom: 1,163 of the 1,201 effects of RSiena 1.6.6. nwergm: all 139 terms of ergm 4.12.0 (Curve with linear maps only and altkstar with an estimated decay for MPLE only are partial), and 161 of the 171 terms of ergm, ergm.multi 0.3.0, tergm 4.2.2 and ergm.count 4.1.3 (all of ergm.multi and ergm.count, five of the 15 of tergm); missing are ten edge-age terms of tergm. nwrem: all 27 effects of relevent. nwdynam: all 23 effects of goldfish 1.6.12 and all 32 combinations of effect and sub-model of its interaction-group model (some arguments are not available). nwalaam: all 78 change statistics of ALAAMEE 2.4.4. nwlsm: all 4 distribution families and all 14 model terms of latentnet 2.12.0, all 32 dyad-independent terms of ergm, all 13 models of amen 1.4.5. nwsbm: the model configurations of sbm 1.0.0 (simple, bipartite, multiplex, multipartite, with node covariates, dynamic), with the limits named in the manual. The package pages list what is missing. The programs do not always do the same amount of work: [method, all results and limits](nwcommands/speed/).

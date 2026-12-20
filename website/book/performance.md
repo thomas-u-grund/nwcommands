@@ -1,9 +1,10 @@
 ---
 title: "Performance and network size"
-parent: "Book companion"
+parent: "Core command reference"
 nav_order: 3
 description: "Which nwcommands commands are comfortable, workable or refused at which network size, by command family (Appendix A of the book)."
 permalink: /book/performance/
+nav_exclude: true
 ---
 
 # Performance and network size

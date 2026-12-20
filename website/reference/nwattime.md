@@ -1,7 +1,6 @@
 ---
 title: "nwattime"
 parent: "Core command reference"
-grand_parent: "Packages and reference"
 nav_exclude: true
 search_exclude: false
 description: "Static graph view of a temporal network at a given time"

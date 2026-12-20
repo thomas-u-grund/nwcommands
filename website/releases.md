@@ -4,6 +4,7 @@ nav_order: 1
 description: "Release notes of nwcommands, nwsaom, nwergm, nwdynam, nwrem, nwalaam, nwlsm and nwsbm: the current version of each package and the dated list of all releases, newest first."
 permalink: /releases/
 parent: "News"
+grand_parent: "Help and about"
 ---
 
 # Release notes

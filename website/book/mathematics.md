@@ -1,6 +1,6 @@
 ---
 title: "Mathematical reference: derivations and details"
-parent: "Book companion"
+parent: "Core command reference"
 nav_order: 5
 description: "Definitions, derivations, option-by-option rules, secondary variants and worked examples behind Appendix E of the book, Mathematical and graph-theoretical reference."
 permalink: /book/mathematics/

@@ -1,7 +1,6 @@
 ---
 title: "nwalaam"
 parent: "Core command reference"
-grand_parent: "Packages and reference"
 nav_exclude: true
 search_exclude: false
 description: "nwalaam: autologistic actor attribute models (ALAAM), in the separate nwalaam package (GPL-3)."

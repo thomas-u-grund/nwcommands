@@ -4,7 +4,7 @@ nav_order: 5
 has_children: true
 permalink: /nwergm/
 description: "nwergm: exponential random graph models (ERGM) for Stata, after R's ergm, with Bayesian estimation and ERGMs for egocentric data. Installation, tutorials, a map of the terms, a guide for ergm users and how to cite."
-parent: "Packages and reference"
+parent: "Packages"
 ---
 
 <h1 class="pkg-logo"><img src="{{ '/assets/images/packages/nwergm.png' | relative_url }}" alt="nwergm" width="212" height="76"></h1>

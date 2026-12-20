@@ -23,7 +23,7 @@ With no styling options, `nwplot` just shows the structure:
 ```stata
 . nwwebuse florentine, nwclear
 
-. nwplot flomarriage, scheme(s1network) export("plot_basic.svg") replace
+. nwplot flomarriage, edgeopacity(60) scheme(s1network) export("plot_basic.svg") replace
 Calculating node coordinates...
 Plotting network...
 Exporting graph to plot_basic.svg...
@@ -38,8 +38,8 @@ file plot_basic.svg saved as SVG format
 (Kamada-Kawai) is a force-directed layout that pulls connected nodes closer together:
 
 ```stata
-. nwplot flomarriage, layout(circle) scheme(s1network) export("plot_circle.svg") replace
-. nwplot flomarriage, layout(kk) scheme(s1network) export("plot_kk.svg") replace
+. nwplot flomarriage, layout(circle) edgeopacity(60) scheme(s1network) export("plot_circle.svg") replace
+. nwplot flomarriage, layout(kk) edgeopacity(60) scheme(s1network) export("plot_kk.svg") replace
 ```
 
 | `layout(circle)` | `layout(kk)` |
@@ -57,7 +57,7 @@ On a valued network the layouts `kk` and `frucht` use the tie values as strength
 ```stata
 . nwwebuse glasgow, nwclear
 
-. nwplot glasgow1, color(smoke1) symbol(sport1) size(alcohol1) scheme(s1network) export("plot_styled.svg") replace
+. nwplot glasgow1, color(smoke1) symbol(sport1) size(alcohol1) edgeopacity(60) scheme(s1network) export("plot_styled.svg") replace
 Calculating node coordinates...
 Generating splines...
 Plotting network...
@@ -74,8 +74,8 @@ nwcommands ships three schemes purpose-built for network plots — `s1network` (
 distinct by default:
 
 ```stata
-. nwplot glasgow1, color(smoke1) symbol(sport1) size(alcohol1) scheme(s2network) export("plot_scheme2.svg") replace
-. nwplot glasgow1, color(smoke1) symbol(sport1) size(alcohol1) scheme(s3network) export("plot_scheme3.svg") replace
+. nwplot glasgow1, color(smoke1) symbol(sport1) size(alcohol1) edgeopacity(60) scheme(s2network) export("plot_scheme2.svg") replace
+. nwplot glasgow1, color(smoke1) symbol(sport1) size(alcohol1) edgeopacity(60) scheme(s3network) export("plot_scheme3.svg") replace
 ```
 
 | `scheme(s2network)` | `scheme(s3network)` |
@@ -101,7 +101,7 @@ civic council):
 
 . label values business business
 
-. nwplot flomarriage, size(wealth) bordercolor(business) borderwidth(priorates) label(_nwnode) scheme(s1network) export("plot_borders.svg") replace
+. nwplot flomarriage, size(wealth) bordercolor(business) borderwidth(priorates) label(_nwnode) edgeopacity(60) scheme(s1network) export("plot_borders.svg") replace
 ```
 
 ![Florentine marriage network with node rings for business ties and priorates](plot_borders.svg)
@@ -156,7 +156,7 @@ also get `sp_2`, `sp_3`, ...), and that new network can be passed straight to `e
   Path 1: medici <=> barbadori <=> castellani <=> peruzzi
   Path 2: medici <=> ridolfi <=> strozzi <=> peruzzi
 
-. nwplot flomarriage, edgecolor(sp_1, legendoff) scheme(s1network) export("plot_path.svg") replace
+. nwplot flomarriage, edgecolor(sp_1, legendoff) edgeopacity(60) scheme(s1network) export("plot_path.svg") replace
 ```
 
 ![Shortest path between medici and peruzzi highlighted](plot_path.svg)
@@ -377,7 +377,7 @@ copy "https://nwcommands.org/tutorials/06-visualization/lazega_saved_edges.csv" 
 They bring the edits back like this:
 
 ```stata
-. nwplot lazega_adv, nodexy(x y) importcoords("lazega_saved_nodes.csv") edgeimport("lazega_saved_edges.csv") color(office, colorpalette(navy dkorange gs12)) symbol(practice) size(indeg) label(_nwnode) scheme(s1mono) labelopt(mlabsize(tiny)) nodefactor(0.37) export("plot_lazega_bringback.svg") replace
+. nwplot lazega_adv, nodexy(x y) importcoords("lazega_saved_nodes.csv") edgeimport("lazega_saved_edges.csv") color(office, colorpalette(navy dkorange gs12)) symbol(practice) size(indeg) label(_nwnode) edgeopacity(60) scheme(s1mono) labelopt(mlabsize(tiny)) nodefactor(0.37) export("plot_lazega_bringback.svg") replace
 (9 vars, 71 obs)
 (4 vars, 892 obs)
 Generating splines...

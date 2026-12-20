@@ -38,5 +38,5 @@ nwcoreperiphery likes, generate(cp)
 tabulate cp faction
 
 * 6. Plot
-nwplot likes, color(faction) label(_nwnode) scheme(s1network) export("plot_sampson_faction.svg") replace
-nwplot likes, color(comm) label(_nwnode) scheme(s1network) export("plot_sampson_comm.svg") replace
+nwplot likes, color(faction) label(_nwnode) edgeopacity(60) scheme(s1network) export("plot_sampson_faction.svg") replace
+nwplot likes, color(comm) label(_nwnode) edgeopacity(60) scheme(s1network) export("plot_sampson_comm.svg") replace

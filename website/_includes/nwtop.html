@@ -1,0 +1,29 @@
+{%- comment -%}
+  The top bar (wide screens): logo, the six main sections, a "More" menu, the search box (moved here by
+  assets/js/nw.js), and the links at the right. Narrow screens keep the theme's own header and menu.
+{%- endcomment -%}
+{%- capture nw_sec -%}{% include nwsection.html %}{%- endcapture -%}
+<div class="nwtop">
+  <a href="{{ '/' | relative_url }}" class="site-title nwbrand lh-tight">{% include title.html %}</a>
+  <nav class="nwtabs" aria-label="Sections">
+    <a href="{{ '/start/' | relative_url }}"{% if nw_sec == "Start here" %} class="on" aria-current="true"{% endif %}>Start</a>
+    <a href="{{ '/tutorials/' | relative_url }}"{% if nw_sec == "Tutorials" %} class="on" aria-current="true"{% endif %}>Tutorials</a>
+    <a href="{{ '/packages/' | relative_url }}"{% if nw_sec == "Packages" %} class="on" aria-current="true"{% endif %}>Packages</a>
+    <a href="{{ '/reference/' | relative_url }}"{% if nw_sec == "Core command reference" %} class="on" aria-current="true"{% endif %}>Reference</a>
+    <a href="{{ '/book/' | relative_url }}"{% if nw_sec == "Book companion" %} class="on" aria-current="true"{% endif %}>Book</a>
+    <a href="{{ '/help/' | relative_url }}"{% if nw_sec == "Help and about" %} class="on" aria-current="true"{% endif %}>Help</a>
+    <details class="nwmore">
+      <summary>More</summary>
+      <div class="nwmenu">
+        {%- for link in site.aux_links -%}{%- if link[1][0] contains "issues/new" %}
+        <a class="aux" href="{{ link[1][0] }}">{{ link[0] }}</a>{% endif -%}{%- endfor %}
+      </div>
+    </details>
+  </nav>
+  <div class="nwspacer"></div>
+  <div class="nwlinks">
+    <a class="site-button wn" href="{{ '/whats-new/' | relative_url }}">What's new</a>
+    {%- for link in site.aux_links -%}{%- unless link[1][0] contains "issues/new" %}
+    <a href="{{ link[1][0] }}">{{ link[0] }}</a>{% endunless -%}{%- endfor %}
+  </div>
+</div>

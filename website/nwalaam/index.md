@@ -4,7 +4,7 @@ nav_order: 9
 has_children: true
 permalink: /nwalaam/
 description: "nwalaam: autologistic actor attribute models (ALAAM) for Stata, following ALAAMEE and MPNet. Installation, worked tutorials and how to cite."
-parent: "Packages and reference"
+parent: "Packages"
 ---
 
 <h1 class="pkg-logo"><img src="{{ '/assets/images/packages/nwalaam.png' | relative_url }}" alt="nwalaam" width="256" height="76"></h1>

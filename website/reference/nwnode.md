@@ -1,7 +1,6 @@
 ---
 title: "nwnode"
 parent: "Core command reference"
-grand_parent: "Packages and reference"
 nav_exclude: true
 search_exclude: false
 description: "Check whether a node exists in a network"

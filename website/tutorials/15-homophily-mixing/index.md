@@ -196,7 +196,7 @@ second, although far from identical. The significance test for this is in [Tutor
 ## Plot
 
 ```stata
-. nwplot glasgow1, color(smoke1) label(_nwnode) scheme(s1network) export("plot_glasgow_smoke.svg") replace
+. nwplot glasgow1, color(smoke1) label(_nwnode) edgeopacity(60) scheme(s1network) export("plot_glasgow_smoke.svg") replace
 ```
 
 ![Glasgow friendship network, colored by smoking](plot_glasgow_smoke.svg)

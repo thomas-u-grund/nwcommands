@@ -1,8 +1,9 @@
 ---
 title: "Try it first"
-nav_order: 3.2
+nav_order: 2
 permalink: /try-it-first/
 description: "Short browser exercises that introduce one idea of network analysis each, in about five minutes and without Stata, before the tutorial that goes with it."
+parent: "Start here"
 ---
 
 # Try it first
