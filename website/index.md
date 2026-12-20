@@ -38,6 +38,14 @@ permalink: /
   <a class="rv" href="{{ '/tutorials/25-collecting-networks/' | relative_url }}"><b>I want to collect data</b><span>Let a class or a survey build the network on their phones.</span></a>
 </div>
 
+<div class="story-section">
+  <p class="feature-kicker">In 22 seconds</p>
+  <h2 id="see-it">From a list of ties to a model.</h2>
+  <p class="stage-sub">Import a network, draw it, describe it, test it against chance and model it, all in Stata and in one suite. Press nothing: it starts when you scroll here.</p>
+{% include story.html %}
+  <p class="stage-btns"><a class="btn btn-primary" href="{{ '/start/' | relative_url }}">Start here</a> <a class="btn" href="{{ '/videos/' | relative_url }}">Video tutorials</a></p>
+</div>
+
 ## Made with nwcommands
 
 <div class="gallery">
@@ -59,14 +67,6 @@ permalink: /
     <div><b>Show the code</b><span>Participants scan the QR code with their phones. There is nothing to install.</span></div>
     <div><b>See it grow</b><span>The network builds up on your screen. Save it for R, Stata, Gephi or a spreadsheet.</span></div>
   </div>
-</div>
-
-<div class="story-section">
-  <p class="feature-kicker">In 22 seconds</p>
-  <h2 id="see-it">From a list of ties to a model.</h2>
-  <p class="stage-sub">Import a network, draw it, describe it, test it against chance and model it, all in Stata and in one suite. Press nothing: it starts when you scroll here.</p>
-{% include story.html %}
-  <p class="stage-btns"><a class="btn btn-primary" href="{{ '/start/' | relative_url }}">Start here</a> <a class="btn" href="{{ '/videos/' | relative_url }}">Video tutorials</a></p>
 </div>
 
 ## The packages
