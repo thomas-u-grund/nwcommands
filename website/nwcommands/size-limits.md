@@ -183,73 +183,76 @@ benchmark run, so read it as what that run shows and no more.
 
 **Setup.** Random directed networks of 1,000, 5,000, 20,000 and 100,000 nodes, every node drawing 10 distinct targets
 (10,000 to 1,000,000 ties), the same edge list read by both programs; the undirected variant is the same list with
-reciprocal pairs merged. nwcommands 3.3.1 (that is, **before** the speed-ups above) in Stata 18 BE; R 4.6.0 with
-igraph 2.3.2; Apple M5 Pro, 64 GB. Medians of 3 repetitions up to 20,000 nodes, one run at 100,000. The computer was not
-idle (two other long R jobs were running on separate cores), so timings carry noise: the same command varied from
-12.5 to 36 seconds in three repetitions at 20,000 nodes. The nwcommands times include the command's own overhead and
-writing the result into the data set; the igraph times are the R function call and nothing else, so the comparison
-favors igraph by a few milliseconds and by the cost of writing results.
+reciprocal pairs merged. nwcommands 3.59.1 in Stata/MP 19.5; R 4.6.0 with igraph 2.3.4 (from CRAN). Linux, Intel Core
+i7-12700K, 128 GB, December 2026. Medians of 3 repetitions up to 20,000 nodes, one run at 100,000; igraph's betweenness
+and closeness at 100,000 nodes were stopped after 120 seconds. The computer was otherwise idle, and Stata and R never ran
+at the same time. The nwcommands times include the command's own overhead and writing the result into the data set; the
+igraph times are the R function call and nothing else, so the comparison favors igraph by a few milliseconds and by the
+cost of writing results. An earlier run of this comparison (nwcommands 3.3.1, igraph 2.3.2, on an Apple M5 Pro) is
+replaced by this one; absolute times differ between the two computers, so compare the ratios.
 
-**Same numbers.** On the measures compared, nwcommands gives the same numbers as igraph (checked per node at all sizes
-unless noted):
+**Same numbers.** On the measures compared, nwcommands gives the same numbers as igraph (checked per node at all sizes,
+for betweenness, closeness and distances at 1,000 to 20,000 nodes):
 
-- degree, number of components and coreness (k-core): identical;
-- local clustering: equal to 1e-9 or better; global transitivity: identical to 14 digits;
-- betweenness (undirected and directed) and closeness: the same values up to about 1e-7 relative error,
-  because nwcommands stores betweenness in single precision; the closeness is igraph's normalized closeness. A
-  directed network is analysed with the direction of its ties, as igraph does (option `sym` symmetrizes it first);
-- PageRank (damping .85): largest difference 1e-11;
-- triad census: all 16 counts identical, checked at 1,000 and 5,000 nodes only;
-- mean distance and diameter of all-pairs geodesics: identical at 1,000 and 20,000 nodes. When some pairs are not
-  connected, igraph returns `Inf` and `nwgeodesic` reports `-1` and the number of unconnected pairs, a different
-  convention;
-- eigenvector centrality: the same ranking (correlation 1) on a different scale, so compare ranks or rescale;
+- degree, number of components, the 16 counts of the triad census, mean distance and diameter of all-pairs geodesics:
+  identical;
+- betweenness (undirected and directed) and closeness: the same values up to about 1e-15 relative error; the closeness
+  is igraph's normalized closeness. A directed network is analysed with the direction of its ties, as igraph does
+  (option `sym` symmetrizes it first);
+- PageRank (damping .85): largest difference 3e-11; local clustering: equal to 3e-9 or better; global transitivity:
+  identical to 14 digits;
+- coreness (k-core): `nwkcore` counts every neighbour of a node once, whether the tie is sent, received or both. This
+  is igraph's `coreness()` of the network with the directions ignored (identical at all sizes); igraph's
+  `coreness(mode = "all")` on the directed network counts a reciprocated tie twice and gives different values;
+- eigenvector centrality: the same values up to a constant factor (correlation 1), so compare ranks or rescale;
 - Louvain communities cannot be compared value for value (the method is randomized). Scored by the same modularity
-  function, the partitions were of the same quality within the run-to-run variation (for example 0.1767 against 0.1831 at
-  20,000 nodes, 0.1604 against 0.1595 at 100,000), on random networks that have no real community structure.
+  function, the partitions were of the same quality within the run-to-run variation (for example 0.1818 against 0.1830 at
+  20,000 nodes, 0.1595 against 0.1603 at 100,000), on random networks that have no real community structure.
 
-**Speed, seconds (nwcommands 3.3.1 / igraph).**
+**Speed, seconds (nwcommands 3.59.1 / igraph 2.3.4).**
 
-| Measure | 5,000 nodes | 20,000 nodes | 100,000 nodes |
-|---|---|---|---|
-| Betweenness (undirected) | 1.74 / 2.00 | 28.7 / 33.4 | refused by the guard / over 120 s |
-| Betweenness (directed) | 0.90 / 1.19 | 18.5 / 23.5 | refused / over 120 s |
-| Closeness (undirected) | 0.66 / 0.61 | 10.2 / 12.0 | refused / over 120 s |
-| All-pairs geodesics (directed) | 0.60 / 0.64 | 10.7 / 12.0 | refused / not run (an 80 GB matrix) |
-| Louvain communities | 0.13 / 0.095 | 0.56 / 0.46 | 6.98 / 23.6 (one run each) |
-| Build the network from an edge list | 0.12 / 0.013 | 0.47 / 0.056 | 2.77 / 0.38 |
-| Degree | 0.022 / 0.001 | 0.073 / 0.001 | 0.30 / 0.005 |
-| Components | 0.019 / 0.001 | 0.066 / 0.001 | 0.27 / 0.019 |
-| Coreness (k-core) | 0.026 / 0.001 | 0.10 / 0.004 | 0.48 / 0.023 |
-| PageRank | 0.11 / 0.005 | 0.40 / 0.020 | 1.80 / 0.11 |
-| Clustering | 1.12 / 0.003 | 4.77 / 0.013 | 29.3 / 0.083 |
-| Eigenvector centrality | 0.64 / 0.007 | 2.63 / 0.025 | 12.9 / 0.16 |
-| Triad census | 3.11 / 0.034 | 12.5 / 0.14 | over 120 / 0.88 |
+| Measure | 1,000 nodes | 5,000 nodes | 20,000 nodes | 100,000 nodes |
+|---|---|---|---|---|
+| Betweenness (undirected) | 0.072 / 0.084 | 1.74 / 2.62 | 30.4 / 48.1 | refused by the guard / over 120 s |
+| Betweenness (directed) | 0.048 / 0.059 | 1.02 / 1.52 | 20.8 / 31.6 | refused / over 120 s |
+| Closeness (undirected) | 0.040 / 0.028 | 0.62 / 0.74 | 11.1 / 14.7 | refused / over 120 s |
+| All-pairs geodesics (directed) | 0.044 / 0.025 | 0.95 / 0.75 | 15.2 / 14.6 | refused / not run (an 80 GB matrix) |
+| Louvain communities | 0.018 / 0.018 | 0.15 / 0.17 | 0.64 / 0.61 | 6.6 / 21.4 (one run each) |
+| Build the network from an edge list | 0.021 / 0.003 | 0.087 / 0.019 | 0.21 / 0.084 | 0.82 / 0.58 |
+| Degree | 0.009 / under 0.001 | 0.021 / under 0.001 | 0.082 / 0.001 | 0.38 / 0.005 |
+| Components | 0.011 / under 0.001 | 0.033 / 0.001 | 0.13 / 0.007 | 0.52 / 0.039 |
+| Coreness (k-core) | 0.018 / under 0.001 | 0.061 / 0.001 | 0.23 / 0.004 | 1.07 / 0.038 |
+| PageRank | 0.011 / 0.001 | 0.023 / 0.005 | 0.068 / 0.021 | 0.23 / 0.12 |
+| Clustering | 0.012 / 0.001 | 0.022 / 0.004 | 0.073 / 0.015 | 0.33 / 0.098 |
+| Eigenvector centrality | 0.010 / 0.001 | 0.023 / 0.005 | 0.073 / 0.021 | 0.40 / 0.13 |
+| Triad census | 0.013 / 0.009 | 0.044 / 0.047 | 0.18 / 0.21 | 0.89 / 1.32 |
 
 **What this shows.**
 
-- For the measures that start a search from every node (betweenness, closeness, all-pairs distances), nwcommands ran at
-  about igraph's speed from 5,000 to 20,000 nodes (ratios 0.8 to 1.1). At 1,000 nodes igraph was faster by a factor of
-  1.4 to 2.8, where the fixed cost of a Stata command shows. At 100,000 nodes neither program finished betweenness or
-  closeness within 120 seconds; nwcommands refuses at once, as designed.
-- On many other measures nwcommands was slower, by factors from about 6 to about 370 in this run: building the network,
-  degree, components, coreness, PageRank, clustering, eigenvector centrality and the triad census, and Louvain by 1.2 to
-  1.6 up to 20,000 nodes. In absolute terms the linear-time measures are still a few seconds at a million ties. Part of the
-  gap is Stata overhead and writing results, which R's functions do not do here.
-- **These ratios are from before the speed-ups of this release.** Clustering, the triad census and eigenvector
-  centrality are the largest ratios in the table; with the compiled kernels `nwclustering` takes 0.7 s, `nwtriads` 1.0 s and
-  `nwevcent` 0.5 s at 100,000 nodes (the [table above](#faster-commands), measured on a different random network and not
-  in the same run as igraph). The comparison with igraph has not been repeated with the new code, so no new ratios are
-  given here.
-- igraph can compute distances from a sample of source nodes (0.4 s for 100 sources at 100,000 nodes in this run);
+- For the measures that start a search from every node, nwcommands was faster than igraph for betweenness from 1,000
+  nodes on (ratios 0.6 to 0.9) and for closeness from 5,000 nodes on (0.8). All-pairs distances took 1.3 times igraph's
+  time at 5,000 nodes and the same time at 20,000. At 1,000 nodes the fixed cost of a Stata command shows in closeness and
+  distances (closeness 1.4, distances 1.8). At 100,000 nodes neither program finished betweenness or closeness within 120
+  seconds; nwcommands refuses at once, as designed.
+- The triad census was as fast as igraph's or faster (0.7 at 100,000 nodes), and Louvain was as fast up to 20,000 nodes
+  and three times faster at 100,000.
+- PageRank, clustering, eigenvector centrality and building the network were slower, by factors of 1.4 to 3.4 at
+  100,000 nodes and more at small sizes, where a Stata command's fixed cost of about 10 milliseconds dominates.
+- Degree, components and coreness were slower by factors of about 13 to 80, but in absolute terms they take under a
+  second at a million ties. Most of it is Stata overhead and writing results, which R's functions do not do here.
+- Compared with the earlier run (nwcommands 3.3.1), the largest gaps are gone: clustering went from a ratio of about 350
+  to 3.4, eigenvector centrality from about 80 to 3, and the triad census, which did not finish at 100,000 nodes within
+  120 seconds, is now faster than igraph's.
+- igraph can compute distances from a sample of source nodes (0.54 s for 100 sources at 100,000 nodes in this run);
   nwcommands has no such option.
 
-**What we claim, and what we do not.** We claim that the commands above give the same results as igraph on these measures
-and that, for betweenness, closeness and all-pairs distances at 5,000 to 20,000 nodes, the run times in this benchmark
-were close to igraph's. We do not claim that nwcommands is as fast as R in general: it was slower than igraph on most
-of the measures compared, as the table shows. Not tested: weighted networks, undirected networks for most measures,
-other computers, Windows and Linux, Stata/MP, R packages that use several cores, memory use, other software
-(NetworkX, graph-tool and so on) and anything beyond the measures listed.
+**What we claim, and what we do not.** We claim that the commands above give the same results as igraph on these
+measures (with the conventions noted for coreness and eigenvector centrality), and that in this benchmark nwcommands was
+as fast as igraph or faster for betweenness, closeness, the triad census and Louvain from 5,000 nodes on, and about as
+fast for all-pairs distances. We do not claim that nwcommands is as fast as R in general: it was slower on the
+linear-time measures, as the table shows. Not tested: weighted networks, undirected networks for most measures, other
+computers (this run is one Linux PC), Windows and macOS in this version, Stata/BE and /SE, R packages that use several
+cores, memory use, other software (NetworkX, graph-tool and so on) and anything beyond the measures listed.
 
 ## What the refusal means
 
