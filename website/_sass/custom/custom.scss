@@ -512,3 +512,10 @@ html, body { overflow-x: hidden; }
 @keyframes stRing { 0% { opacity: .9; transform: scale(.55); } 100% { opacity: 0; transform: scale(1.7); } }
 @keyframes stBar { from { opacity: 0; transform: scaleY(0); } to { opacity: 1; transform: scaleY(1); } }
 @keyframes stProg { to { width: 100%; } }
+
+/* pages without the right-hand "On this page" menu (front matter no_rail) use the full width, so wide tables fit */
+@media (min-width: 50rem) {
+  .nw-modern.nw-norail .main-content-wrap { max-width: 92rem !important; }
+  .nw-modern.nw-norail .main-content table { font-size: .9rem; }
+  .nw-modern.nw-norail .main-content main > p, .nw-modern.nw-norail .main-content main > ul, .nw-modern.nw-norail .main-content main > ol, .nw-modern.nw-norail .main-content main > h1, .nw-modern.nw-norail .main-content main > h2, .nw-modern.nw-norail .main-content main > h3, .nw-modern.nw-norail .main-content main > blockquote { max-width: 50rem; }
+}
