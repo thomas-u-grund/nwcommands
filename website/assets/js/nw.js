@@ -53,6 +53,40 @@
     } else { body.classList.add('nw-nosidebar'); }
   }
 
+
+  /* Festive extra: from 1 December to 6 January a Santa hat sits on the home page title and a sled now and then crosses
+     the top of the page. ?xmas=1 shows it any time, ?xmas=0 switches it off. Not shown with reduced motion (the hat stays). */
+  (function () {
+    var q = location.search.match(/[?&]xmas=(\d)/), d = new Date(), m = d.getMonth(), day = d.getDate();
+    var season = m === 11 || (m === 0 && day <= 6);
+    if (q ? q[1] !== '1' : !season) return;
+    var title = document.querySelector('.aur-title');
+    if (!title) return;
+    var hat = document.createElement('span'); hat.className = 'xhat'; hat.setAttribute('aria-hidden', 'true');
+    hat.innerHTML = '<svg viewBox="0 0 100 80"><path d="M10 66 C14 28 40 8 76 14 C70 22 72 30 82 40 C88 48 90 58 92 66 Z" fill="#d7263d"/><path d="M76 14 C84 20 92 22 98 20 C94 30 90 32 82 40 C72 30 70 22 76 14Z" fill="#b81c31"/><rect x="4" y="60" width="94" height="17" rx="8.5" fill="#fff"/><circle cx="90" cy="19" r="9" fill="#fff"/></svg>';
+    title.appendChild(hat);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var hero = document.querySelector('.aur-hero'); if (!hero) return;
+    var sled = document.createElement('div'); sled.className = 'xsled'; sled.setAttribute('aria-hidden', 'true');
+    sled.innerHTML = '<svg viewBox="0 0 330 110"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M6 72 L60 66 M44 52 L74 60" stroke="#8a5a2b" stroke-width="3"/><path d="M60 66 L98 62 M98 62 L132 58" stroke="#8a5a2b" stroke-width="3"/></g>'
+      + '<g><ellipse cx="38" cy="60" rx="21" ry="13" fill="#8a5a2b"/><circle cx="60" cy="48" r="9" fill="#8a5a2b"/><path d="M62 40 L56 28 M66 40 L72 28 M56 28 L52 24 M72 28 L77 24" stroke="#6e4720" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="69" cy="49" r="3" fill="#d7263d"/><path d="M26 71 L24 86 M48 71 L50 86" stroke="#6e4720" stroke-width="3" stroke-linecap="round"/></g>'
+      + '<path d="M82 70 L100 64 L116 68" stroke="#e29204" stroke-width="1.6" fill="none"/>'
+      + '<path d="M120 52 C120 80 150 86 190 86 L292 86 C304 86 308 76 302 70 C294 80 280 78 270 74 L270 52 Z" fill="#d7263d"/><path d="M108 90 L316 90 C324 90 326 80 318 78" stroke="#8a5a2b" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M130 86 L130 92 M200 86 L200 92 M280 86 L280 92" stroke="#8a5a2b" stroke-width="3"/>'
+      + '<ellipse cx="232" cy="50" rx="32" ry="16" fill="#00836f"/><path d="M214 40 C220 32 232 30 242 34" stroke="#fff" stroke-width="2" fill="none" opacity=".5"/>'
+      + '<circle cx="168" cy="44" r="12" fill="#f6d3b0"/><path d="M156 42 C158 28 174 26 180 40 C176 36 164 36 156 42Z" fill="#fff"/><path d="M156 42 C154 28 168 22 182 28 L190 22 C190 32 186 38 180 40 C176 34 162 34 156 42Z" fill="#d7263d"/><circle cx="191" cy="21" r="4" fill="#fff"/><path d="M158 50 C160 60 176 60 178 50 C172 54 164 54 158 50Z" fill="#fff"/><path d="M148 62 C148 52 156 50 168 56 C180 50 190 52 192 62 L194 86 L146 86Z" fill="#d7263d"/><path d="M146 80 L194 80" stroke="#222" stroke-width="4"/></svg>';
+    hero.appendChild(sled);
+    function fly() {
+      sled.style.top = (6 + Math.random() * 18).toFixed(0) + '%';
+      sled.classList.remove('go'); void sled.offsetWidth; sled.classList.add('go');
+    }
+    setTimeout(fly, (q && q[1] === "1") ? 1500 : 4000);
+    if (window.nwNet && window.nwNet.tree) {
+      var grow = function () { window.nwNet.tree(true); setTimeout(function () { window.nwNet.tree(false); }, 7000); };
+      setTimeout(grow, (q && q[1] === "1") ? 9000 : 15000); setInterval(grow, 45000);
+    }
+    setInterval(fly, 26000 + Math.random() * 12000);
+  })();
+
   var items = [].slice.call(document.querySelectorAll('[data-depth]'));
   if (items.length && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     var mx = 0, my = 0;

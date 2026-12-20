@@ -22,7 +22,7 @@ permalink: /
   </div>
 </div>
 <script src="{{ '/assets/js/net.js' | relative_url }}"></script>
-<script>NWNet(document.getElementById('aur-canvas'),{dark:false,parallax:1.2,n:80,edge:.9});</script>
+<script>window.nwNet=NWNet(document.getElementById('aur-canvas'),{dark:false,parallax:1.2,n:80,edge:.9});</script>
 
 <div class="aur-stats">
   <div><b>161</b><span>commands</span></div>
