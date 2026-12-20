@@ -61,8 +61,9 @@ Each section lists them: [nwsaom](../nwsaom/citation/), [nwdynam](../nwdynam/cit
 | nwalaam | GNU General Public License, version 3 |
 | nwlsm | GNU General Public License, version 3 |
 | nwsbm | GNU General Public License, version 3 |
+| nwknotly | GNU General Public License, version 3 |
 
-All eight packages are free software. The full license text is the `LICENSE` file in each repository.
+All nine packages are free software. The full license text is the `LICENSE` file in each repository.
 The model packages are separate from the core and need it to run; they contain none of its code.
 
 ## Releases
