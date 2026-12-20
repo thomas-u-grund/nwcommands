@@ -75,6 +75,10 @@ program nwdendrogram
 	qui replace `hgt' = float(`hgt')
 
 	tempname _level
+	// drawing the wheel is slow on large trees (about 100 seconds for 600 nodes and 3 minutes for 1,000 on a Mac)
+	if _N > 300 {
+		di "{txt}{p 0 2 2}(note: nwdendrogram draws one ring for every merge; a tree of `=_N' nodes can take minutes to draw. Cut the tree first or plot a subset of nodes if this is too slow.){p_end}"
+	}
 	
 	local i = 1
 	local mylevels ""

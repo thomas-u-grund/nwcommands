@@ -45,7 +45,7 @@ program nwrandomwalk, rclass
 
 	tempname __nw_ht
 	if `__dirdo' {
-		_nwdenseguard, command(nwrandomwalk) nodes(`nodes') copies(3) alternative(A random walk on a directed network needs the dense transition matrix. Use sym for the symmetrized network, which is solved on the stored ties, or look at a part of the network (nwsubset).)
+		_nwdenseguard, command(nwrandomwalk) nodes(`nodes') copies(6) alternative(A random walk on a directed network needs the dense transition matrix. Use sym for the symmetrized network, which is solved on the stored ties, or look at a part of the network (nwsubset).)
 		capture noisily mata: `__nw_ht' = nw_hitting_directed(`netobj', `tid', `__wtd')
 	}
 	else {
