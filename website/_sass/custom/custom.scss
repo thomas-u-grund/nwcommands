@@ -449,3 +449,66 @@ html, body { overflow-x: hidden; }
 @keyframes xfly { 0% { transform: translate(-25vw, 20px) rotate(4deg); opacity: 0; } 6% { opacity: 1; } 50% { transform: translate(50vw, -14px) rotate(-3deg); } 94% { opacity: 1; } 100% { transform: translate(112vw, 16px) rotate(3deg); opacity: 0; } }
 @media (max-width: 49.99rem) { .xhat { width: .5em; left: -.1em; } .xsled { width: 17rem; } }
 @media (prefers-reduced-motion: reduce) { .xhat { animation: none; } }
+
+/* the 22-second animation on the home page (generated markup: tools/make_story_include.py; start/pause: assets/js/nw.js) */
+.story-section { text-align: center; margin: 3.5rem 0 2.5rem; }
+.nw-modern .main-content .story-section h2::before { display: none; }
+.story-section h2 { margin-top: .2rem; }
+.story { position: relative; max-width: 66rem; margin: 1.6rem auto 1.4rem; border-radius: 26px; overflow: hidden; text-align: left;
+  background: radial-gradient(40rem 24rem at 0% 0%, rgba(127,21,243,.13), transparent 62%), radial-gradient(38rem 24rem at 100% 100%, rgba(0,147,146,.13), transparent 62%), #fff;
+  border: 1px solid rgba(20,20,40,.07); box-shadow: 0 18px 50px rgba(60,30,120,.10); }
+.story svg { display: block; width: 100%; height: auto; font-family: inherit; }
+.story .a, .story .pop { opacity: 0; }
+.story .a { transform-box: fill-box; }
+.story .pop { transform-box: fill-box; transform-origin: center; }
+.story .e { fill: none; stroke: #9a96b4; stroke-width: 2.6; stroke-linecap: round; }
+.story .draw { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.story .fam { stroke-width: 3.2; opacity: .55; }
+.story .obs { stroke: #7f15f3; stroke-width: 5; stroke-linecap: round; }
+.story .nd { fill: #3d3b57; transform-box: fill-box; transform-origin: center; }
+.story .ring { fill: none; stroke: #7f15f3; stroke-width: 4; opacity: 0; transform-box: fill-box; transform-origin: center; }
+.story .bar { transform-box: fill-box; transform-origin: 50% 100%; opacity: 0; }
+.story .s-bar { fill: rgba(70,60,120,.2); }
+.story .s-k { font-size: 22px; font-weight: 700; letter-spacing: .2em; fill: #7f15f3; }
+.story .s-h { font-size: 68px; font-weight: 700; letter-spacing: -.035em; fill: #1c1b2b; }
+.story .s-chip rect { fill: #1c1b2b; }
+.story .s-chip text { font: 500 24px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #f4f0ff; }
+.story .s-chip .p { fill: #b794f6; }
+.story .s-n { font-size: 17px; font-weight: 600; fill: #5c5a73; text-anchor: middle; }
+.story .s-pill { fill: rgba(127,21,243,.09); stroke: rgba(127,21,243,.28); }
+.story .s-pill.p { fill: #7f15f3; stroke: none; }
+.story .s-pt { font-size: 21px; font-weight: 600; fill: #1c1b2b; text-anchor: middle; }
+.story .s-pt.w { fill: #fff; }
+.story .s-ax { font-size: 18px; fill: #8a88a0; }
+.story .s-ob { font-size: 21px; font-weight: 700; fill: #7f15f3; text-anchor: end; }
+.story .s-pn { font-size: 24px; font-weight: 700; }
+.story .s-pk { font-size: 19px; fill: #6b6a82; }
+.story .s-core { font-size: 24px; font-weight: 700; fill: #1c1b2b; text-anchor: middle; }
+.story .s-end { font-size: 124px; font-weight: 700; letter-spacing: -.045em; }
+.story .s-sub { font-size: 34px; fill: #4a4960; }
+.story .s-url { font-size: 42px; font-weight: 700; fill: #7f15f3; letter-spacing: -.01em; }
+.story-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(20,20,40,.05); }
+.story-bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #7f15f3, #009392, #e29204); }
+.story-replay { position: absolute; right: 1.1rem; bottom: 1.2rem; font: 600 .85rem/1 inherit; padding: .55rem .95rem; border-radius: 999px; border: 1px solid rgba(20,20,40,.14); background: rgba(255,255,255,.92); color: #1c1b2b; cursor: pointer; opacity: 0; pointer-events: none; transition: opacity .3s; }
+.story-replay:hover { border-color: #7f15f3; color: #7f15f3; }
+.story.done .story-replay { opacity: 1; pointer-events: auto; }
+.story.play .a { animation: stIn .6s cubic-bezier(.2,.7,.2,1) var(--t, 0s) both; }
+.story.play .a.out { animation: stIn .6s cubic-bezier(.2,.7,.2,1) var(--t, 0s) both, stOut .5s ease var(--e) forwards; }
+.story.play .pop { animation: stPop .55s cubic-bezier(.3,1.5,.5,1) var(--t, 0s) both; }
+.story.play .draw { animation: stDraw .55s ease-out var(--t, 0s) both; }
+.story.play .nd { animation: stCol .6s ease var(--t2) forwards, stGrow .7s cubic-bezier(.3,1.4,.5,1) var(--t3) forwards; }
+.story.play .ring { animation: stRing 1.5s ease-out var(--t) 3 forwards; }
+.story.play .bar { animation: stBar .6s cubic-bezier(.3,1.3,.5,1) var(--t) both; }
+.story.play .story-bar i { animation: stProg 22.2s linear forwards; }
+.story.paused *, .story.paused { animation-play-state: paused !important; }
+.story.static .a:not(.fin), .story.static .pop, .story.static .story-bar, .story.static .story-replay { display: none; }
+.story.static .fin { opacity: 1; }
+@keyframes stIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@keyframes stOut { from { opacity: 1; } to { opacity: 0; } }
+@keyframes stPop { from { opacity: 0; transform: scale(.2); } to { opacity: 1; transform: scale(1); } }
+@keyframes stDraw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes stCol { to { fill: var(--c); } }
+@keyframes stGrow { to { transform: scale(var(--k)); } }
+@keyframes stRing { 0% { opacity: .9; transform: scale(.55); } 100% { opacity: 0; transform: scale(1.7); } }
+@keyframes stBar { from { opacity: 0; transform: scaleY(0); } to { opacity: 1; transform: scaleY(1); } }
+@keyframes stProg { to { width: 100%; } }

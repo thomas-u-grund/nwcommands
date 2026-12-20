@@ -61,16 +61,12 @@ permalink: /
   </div>
 </div>
 
-<div class="feature feature-flip">
-  <div class="feature-text">
-    <p class="feature-kicker">In 22 seconds</p>
-    <h2 id="see-it">A short look at nwcommands.</h2>
-    <p>The free package for network analysis in Stata: import, plot, analyze and model, in one suite. For a longer introduction, <a href="{{ '/videos/' | relative_url }}">the video tutorials</a> go through the commands one by one.</p>
-    <p><a class="btn btn-primary" href="{{ '/start/' | relative_url }}">Start here</a> <a class="btn" href="{{ '/videos/' | relative_url }}">All videos</a></p>
-  </div>
-  <div class="feature-media">
-{% include video.html key="trailer" %}
-  </div>
+<div class="story-section">
+  <p class="feature-kicker">In 22 seconds</p>
+  <h2 id="see-it">From a list of ties to a model.</h2>
+  <p class="stage-sub">Import a network, draw it, describe it, test it against chance and model it, all in Stata and in one suite. Press nothing: it starts when you scroll here.</p>
+{% include story.html %}
+  <p class="stage-btns"><a class="btn btn-primary" href="{{ '/start/' | relative_url }}">Start here</a> <a class="btn" href="{{ '/videos/' | relative_url }}">Video tutorials</a></p>
 </div>
 
 ## The packages
