@@ -6,6 +6,10 @@ versions follow [Semantic Versioning](https://semver.org/). The model families h
 
 ## [Unreleased]
 
+## [3.61.0] - 2026-12-21
+
+**Summary.** Two commands that built a Stata dataset with a row for every pair of nodes no longer do: `nwcollapse` is 30 times faster at 5,000 nodes and has no node limit for the common statistics, `nwhomophily` is 7 times faster. Both give the same results as before.
+
 ### Changed
 - **`nwcollapse`** with `sum`, `mean`, `max`, `min` or `count` and `by()` (up to 2,000 groups) computes the statistic of each pair of groups from the existing ties and the number of dyads, so it no longer builds the list of all dyads: 5,000 nodes take 1.2 s instead of 39 s, and the limit of 7,071 nodes no longer applies to these statistics (100,000 nodes: about 80 s). The result is the same network (the new test compares both ways on 70 random networks); a mean is no longer rounded to seven digits (it was stored in a float variable). Other statistics, options for `collapse` and more than 2,000 groups work as before.
 - **`nwhomophily` and `nwdyadprob, density()`** draw the ties from the weight matrix in Mata instead of from a Stata dataset with a row for every dyad: 5,000 nodes take 12 s instead of 82 s. The random numbers are used in the same order, so the same seed gives the same network (the new test compares both ways on 60 random cases, both kinds of sampling). The limit of 7,071 nodes stays.

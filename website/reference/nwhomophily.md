@@ -115,7 +115,7 @@ Generates a one-mode network. **Directed:** directed by default, `undirected` fo
 
 ## Limits
 
-The tie probabilities are an *n*-by-*n* matrix and the ties are drawn with these weights from the list of all dyads ([nwdyadprob](nwdyadprob)), so the time and the memory grow with the square of the number of nodes. At density 0.0001, 5,000 nodes need about 5.3 GB. Above 7,071 nodes the command stops at once with r(484) (more than 50,000,000 dyads), before any matrix is built.
+The tie probabilities are an *n*-by-*n* matrix and the ties are drawn with these weights from all dyads ([nwdyadprob](nwdyadprob)), so the time and the memory grow with the square of the number of nodes. Since the next version the ties are drawn from the matrix itself (the same ties for the same seed as before): 5,000 nodes take about 12 seconds instead of 80 (Stata/BE on a Mac). Above 7,071 nodes the command stops at once with r(484) (more than 50,000,000 dyads), before any matrix is built.
 
 <!-- try-it-first: begin -->
 ## Try it first
@@ -131,4 +131,4 @@ A short exercise in the browser introduces the idea before the command (about fi
 
 ---
 
-*nwcommands version 3.51.0, 8 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.61.0, 21 December 2026* ([check your installed version](nwversion))
