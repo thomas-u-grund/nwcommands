@@ -421,3 +421,19 @@ table.compact td:first-child, table.compact th:first-child { text-align: left; }
 
 .nwtop { display: none; }
 @media (min-width: 50rem) { .nwtop { display: flex; } }
+
+/* narrow screens: the hero keeps side padding, nothing may run wider than the screen */
+html, body { overflow-x: hidden; }
+.aur-hero-text { padding-left: 1.1rem !important; padding-right: 1.1rem !important; box-sizing: border-box; }
+@media (max-width: 49.99rem) {
+  .aur-hero { min-height: 0 !important; }
+  .aur-hero-text { padding-top: 2.5rem !important; padding-bottom: 2.5rem !important; }
+  .aur-title { font-size: 2.6rem !important; }
+  .aur-hero canvas { opacity: .55; }
+  .hero2-install { max-width: 100%; overflow-x: auto; }
+  .aur-stats { gap: 1rem; } .aur-stats div { min-width: 40%; }
+  .gallery { grid-template-columns: 1fr !important; } .gallery figure.g-wide, .gallery figure.g-half { grid-column: auto !important; grid-row: auto !important; }
+  .feature, .feature-flip { grid-template-columns: 1fr !important; } .feature-flip .feature-text { order: 0 !important; }
+  .steps3 { grid-template-columns: 1fr !important; }
+  .paths { grid-template-columns: 1fr 1fr !important; }
+}
