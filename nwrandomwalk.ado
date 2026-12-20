@@ -45,8 +45,15 @@ program nwrandomwalk, rclass
 
 	tempname __nw_ht
 	if `__dirdo' {
-		_nwdenseguard, command(nwrandomwalk) nodes(`nodes') copies(6) alternative(A random walk on a directed network needs the dense transition matrix. Use sym for the symmetrized network, which is solved on the stored ties, or look at a part of the network (nwsubset).)
-		capture noisily mata: `__nw_ht' = nw_hitting_directed(`netobj', `tid', `__wtd')
+		// up to 2,000 nodes the dense system is solved directly (as before); above that it is solved on the stored ties by an
+		// iterative method, with no n x n matrix and so no memory limit
+		if `nodes' <= 2000 {
+			_nwdenseguard, command(nwrandomwalk) nodes(`nodes') copies(6) alternative(A random walk on a directed network needs the dense transition matrix. Use sym for the symmetrized network, which is solved on the stored ties, or look at a part of the network (nwsubset).)
+			capture noisily mata: `__nw_ht' = nw_hitting_directed(`netobj', `tid', `__wtd')
+		}
+		else {
+			capture noisily mata: `__nw_ht' = nw_hitting_directed_sparse(`netobj', `tid', `__wtd')
+		}
 	}
 	else {
 		capture noisily mata: `__nw_ht' = `netobj'->calculate_randomwalk_hitting(`tid', `__wtd')
@@ -86,6 +93,9 @@ program nwrandomwalk, rclass
 end
 
 capture mata: mata drop nw_hitting_directed()
+capture mata: mata drop nw_hitting_directed_sparse()
+capture mata: mata drop nw_sparse_backreach()
+capture mata: mata drop nw_sparse_matvec()
 capture mata: mata drop nw_backreach()
 mata:
 // 1 for every node from which a node of the set S can be reached along the arcs of A, 0 otherwise
@@ -151,6 +161,140 @@ real colvector nw_hitting_directed(pointer(class nw_def scalar) scalar p, real s
 	M = I(rows(keep)) - P
 	ix = lusolve(M, J(rows(keep), 1, 1))
 	h[keep] = ix
+	return(h)
+}
+// the same on the stored ties, without an n x n matrix: backward searches on the arc list, then the system (I - P) h = 1
+// on the nodes that reach the target with certainty, solved by BiCGStab (each step is one pass over the arcs)
+real colvector nw_sparse_backreach(real colvector ai, real colvector aj, real scalar n, real colvector S)
+{
+	real colvector o, pre, ptr, seen, queue
+	real scalar head, tail, u, k, m
+
+	m = rows(ai)
+	o = order(aj, 1)
+	pre = ai[o]
+	ptr = J(n + 1, 1, 0)
+	for (k = 1; k <= m; k++) ptr[aj[k]] = ptr[aj[k]] + 1
+	for (k = 2; k <= n; k++) ptr[k] = ptr[k] + ptr[k - 1]
+	// the predecessors of u are pre[ptr[u-1]+1 .. ptr[u]] (ptr[0] = 0)
+	seen = J(n, 1, 0)
+	queue = J(n, 1, 0)
+	tail = 0
+	for (head = 1; head <= rows(S); head++) {
+		tail = tail + 1
+		queue[tail] = S[head]
+		seen[S[head]] = 1
+	}
+	head = 1
+	while (head <= tail) {
+		u = queue[head]
+		head = head + 1
+		for (k = (u > 1 ? ptr[u - 1] : 0) + 1; k <= ptr[u]; k++) {
+			if (seen[pre[k]] == 0) {
+				seen[pre[k]] = 1
+				tail = tail + 1
+				queue[tail] = pre[k]
+			}
+		}
+	}
+	return(seen)
+}
+
+// y = x - P x for P given as arcs (bi, bj, bw) sorted by bi; rows lists the rows that have arcs, info their panels
+real colvector nw_sparse_matvec(real colvector x, real colvector bj, real colvector bw, real matrix info, real colvector rows_)
+{
+	real colvector y
+
+	y = x
+	if (rows(rows_) > 0) y[rows_] = y[rows_] - panelsum(bw :* x[bj], info)
+	return(y)
+}
+
+real colvector nw_hitting_directed_sparse(pointer(class nw_def scalar) scalar p, real scalar t, real scalar wtd)
+{
+	real matrix E, info
+	real colvector ai, aj, aw, deg, hasin, reach, bad, h, ix, newid, sel, o, bi, bj, bw, rws
+	real colvector x, b, r, rh, pv, v, s, tv
+	real scalar n, nk, k, it, rho, rhonew, alpha, omega, beta, nb, tol, maxit, ok
+
+	n = p->get_nodes()
+	E = p->edgelist()
+	E = select(E, (E[., 3] :> 0) :& (E[., 1] :!= E[., 2]))
+	ai = E[., 1]
+	aj = E[., 2]
+	aw = wtd ? E[., 3] : J(rows(E), 1, 1)
+	deg = J(n, 1, 0)
+	hasin = J(n, 1, 0)
+	for (k = 1; k <= rows(ai); k++) {
+		deg[ai[k]] = deg[ai[k]] + aw[k]
+		hasin[aj[k]] = 1
+	}
+	if (min(deg :+ hasin) == 0) {
+		errprintf("{p 0 2 2}nwrandomwalk: every node must have at least one tie (an isolate has no well-defined hitting time) - remove isolates first.{p_end}\n")
+		exit(error(6556))
+	}
+	// the arcs out of the target are removed (the walk stops there)
+	sel = (ai :!= t)
+	ai = select(ai, sel); aj = select(aj, sel); aw = select(aw, sel)
+	reach = nw_sparse_backreach(ai, aj, n, t)
+	bad = nw_sparse_backreach(ai, aj, n, selectindex(reach :== 0))
+	h = J(n, 1, .)
+	h[t] = 0
+	ix = selectindex((bad :== 0) :& ((1::n) :!= t))
+	nk = rows(ix)
+	if (nk == 0) return(h)
+	newid = J(n, 1, 0)
+	newid[ix] = (1::nk)
+	sel = (newid[ai] :> 0) :& (newid[aj] :> 0)
+	bi = newid[select(ai, sel)]
+	bj = newid[select(aj, sel)]
+	bw = select(aw, sel) :/ deg[ix][bi]
+	o = order(bi, 1)
+	bi = bi[o]; bj = bj[o]; bw = bw[o]
+	if (rows(bi) > 0) {
+		info = panelsetup(bi, 1)
+		rws = bi[info[., 1]]
+	}
+	else {
+		info = J(0, 2, .)
+		rws = J(0, 1, .)
+	}
+	// BiCGStab for (I - P) x = 1
+	b = J(nk, 1, 1)
+	x = b
+	r = b - nw_sparse_matvec(x, bj, bw, info, rws)
+	rh = r
+	nb = sqrt(sum(b :^ 2))
+	tol = 1e-12
+	maxit = 20000
+	rho = 1; alpha = 1; omega = 1
+	v = J(nk, 1, 0); pv = J(nk, 1, 0)
+	ok = (sqrt(sum(r :^ 2)) <= tol * nb)
+	for (it = 1; it <= maxit & !ok; it++) {
+		rhonew = quadcross(rh, r)
+		if (rhonew == 0) break
+		beta = (rhonew / rho) * (alpha / omega)
+		pv = r + beta * (pv - omega * v)
+		v = nw_sparse_matvec(pv, bj, bw, info, rws)
+		alpha = rhonew / quadcross(rh, v)
+		s = r - alpha * v
+		if (sqrt(sum(s :^ 2)) <= tol * nb) {
+			x = x + alpha * pv
+			ok = 1
+			break
+		}
+		tv = nw_sparse_matvec(s, bj, bw, info, rws)
+		omega = quadcross(tv, s) / quadcross(tv, tv)
+		x = x + alpha * pv + omega * s
+		r = s - omega * tv
+		rho = rhonew
+		if (sqrt(sum(r :^ 2)) <= tol * nb) ok = 1
+	}
+	if (!ok) {
+		errprintf("{p 0 2 2}nwrandomwalk: the iterative solution did not converge; use option symmetrize or look at a part of the network (nwsubset).{p_end}\n")
+		exit(error(430))
+	}
+	h[ix] = x
 	return(h)
 }
 end
