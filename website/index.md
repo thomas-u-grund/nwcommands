@@ -10,7 +10,7 @@ permalink: /
   <canvas id="aur-canvas" aria-hidden="true"></canvas>
   <div class="aur-hero-text">
     <h1 class="aur-title">Networks,<br><em>in Stata.</em></h1>
-    <p class="aur-lead">Fast network analysis: import, generate, describe, analyze and plot networks, and fit statistical network models, from the command line or from dialog boxes.</p>
+    <p class="aur-lead">Free and open source (GPL-3). Fast network analysis: import, generate, describe, analyze and plot networks, and fit statistical network models, from the command line or from dialog boxes.</p>
     <p class="aur-btns">
       <a class="btn btn-primary" href="{{ '/start/' | relative_url }}">Start here</a>
       <a class="btn" href="{{ '/start/what-is-a-network/' | relative_url }}">What is a network?</a>
