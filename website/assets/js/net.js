@@ -17,7 +17,7 @@
     // neighbours along the outline are tied, a few nodes inside are baubles, the top node is the star
     var treeBuilt=false;
     function buildTree(){
-      treeBuilt=true; var u=H/W, TC=.56, SC=.92, pts=[], k;
+      treeBuilt=true; var u=H/W, TC=.70, SC=.85, pts=[], k;
       function X(dx){return TC+dx*u*SC} 
       var half=[[0,.08],[.20,.30],[.12,.30],[.30,.50],[.17,.50],[.40,.70],[.06,.70],[.06,.84]];  // right side, top to trunk, in height units
       var poly=[]; half.forEach(function(h){poly.push([X(h[0]),h[1]])}); poly.push([X(0),.84]);
@@ -63,10 +63,10 @@
     function frame(now){
       var t=(now-t0)/1000; c.clearRect(0,0,W,H);
       if(cur!=mode){layoutTargets(mode);cur=mode}
-      tm+=((mode==4?1:0)-tm)*.04; if(Math.abs(tm)<.002)tm=0;
+      tm+=((mode==4?1:0)-tm)*.075; if(Math.abs(tm)<.002)tm=0;
       var par=o.parallax||0;
       var pos=nodes.map(function(n){
-        n.cx+=(n.tx-n.cx)*.045; n.cy+=(n.ty-n.cy)*.045; n.cs+=(n.ts-n.cs)*.06;
+        var ee=tm>0||mode==4?.1:.045; n.cx+=(n.tx-n.cx)*ee; n.cy+=(n.ty-n.cy)*ee; n.cs+=(n.ts-n.cs)*.06;
         var dr=reduce?0:1, ox=Math.sin(t*.4+n.ph)*.008*dr, oy=Math.cos(t*.35+n.ph)*.008*dr;
         var px=(n.cx+ox)*W - mx*par*n.z*60, py=(n.cy+oy)*H - my*par*n.z*40 - sx*par*(n.z-.5)*.18;
         return [px,py];});
