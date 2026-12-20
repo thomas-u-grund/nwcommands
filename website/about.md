@@ -8,9 +8,9 @@ parent: "Help and about"
 
 # About
 
-nwcommands and the model packages nwsaom, nwergm, nwdynam, nwrem, nwalaam, nwlsm and nwsbm are written and maintained by
-[**Thomas U. Grund**](http://www.grund.co.uk), RWTH Aachen University. He is the author of the eight packages, which are free
-software under the GNU General Public License, version 3.
+nwcommands, the model packages nwsaom, nwergm, nwdynam, nwrem, nwalaam, nwlsm and nwsbm, and the data-collection package
+nwknotly are written and maintained by [**Thomas U. Grund**](http://www.grund.co.uk), RWTH Aachen University. He is the
+author of the nine packages, which are free software under the GNU General Public License, version 3.
 
 - Code and issues: [github.com/thomas-u-grund](https://github.com/thomas-u-grund)
 - Questions and bug reports: see [Get help](/help/)

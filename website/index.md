@@ -10,7 +10,7 @@ permalink: /
   <canvas id="aur-canvas" aria-hidden="true"></canvas>
   <div class="aur-hero-text">
     <h1 class="aur-title">Networks,<br><em>in Stata.</em></h1>
-    <p class="aur-lead">Fast network analysis: import, generate, describe, analyze and plot networks, and fit statistical network models, from the command line or from dialog boxes.</p>
+    <p class="aur-lead">Free and open source (GPL-3). Fast network analysis: import, generate, describe, analyze and plot networks, and fit statistical network models, from the command line or from dialog boxes.</p>
     <p class="aur-btns">
       <a class="btn btn-primary" href="{{ '/start/' | relative_url }}">Start here</a>
       <a class="btn" href="{{ '/start/what-is-a-network/' | relative_url }}">What is a network?</a>
@@ -22,7 +22,7 @@ permalink: /
   </div>
 </div>
 <script src="{{ '/assets/js/net.js' | relative_url }}"></script>
-<script>NWNet(document.getElementById('aur-canvas'),{dark:false,parallax:1.2,n:80,edge:.9});</script>
+<script>window.nwNet=NWNet(document.getElementById('aur-canvas'),{dark:false,parallax:1.2,n:80,edge:.9});</script>
 
 <div class="aur-stats">
   <div><b>161</b><span>commands</span></div>
@@ -42,12 +42,10 @@ permalink: /
 
 <div class="gallery">
   <figure class="g-wide"><img src="{{ '/assets/images/figure-styles/fs_flows_ribbons.png' | relative_url }}" alt="Ribbon diagram of moves between US states"><figcaption><code>nwplot flows, layout(chord, ribbons)</code>: who moves where, grouped by region.</figcaption></figure>
-  <figure><img src="{{ '/assets/images/home/plot-kk.png' | relative_url }}" alt="Friendship network of 50 pupils in a Kamada-Kawai layout, coloured by smoking"><figcaption><code>layout(kk)</code>, colour: smoking, size: popularity</figcaption></figure>
-  <figure><img src="{{ '/assets/images/home/plot-stress.png' | relative_url }}" alt="The same network in a stress layout, coloured by sport"><figcaption><code>layout(stress)</code>, colour: sport</figcaption></figure>
+  <figure><img src="{{ '/assets/images/home/plot-clean.png' | relative_url }}" alt="Friendship network of 33 pupils, coloured by smoking, size by number of friends"><figcaption><code>layout(kk)</code>, colour: smoking, size: friends</figcaption></figure>
   <figure><a href="{{ '/start/' | relative_url }}"><img src="{{ '/assets/images/start/florentine.png' | relative_url }}" alt="Marriage ties among 16 Florentine families"></a><figcaption>Marriage ties among Florentine families</figcaption></figure>
-  <figure><a href="{{ '/tutorials/06-visualization/' | relative_url }}"><img src="{{ '/tutorials/06-visualization/interactive_pictograms.png' | relative_url }}" alt="Interactive plot of an advice network with pictograms for men and women"></a><figcaption>An interactive plot with pictograms (<code>nwplot, interactive</code>)</figcaption></figure>
-  <figure class="g-half"><img src="{{ '/assets/images/whats-new/wn_chord.svg' | relative_url }}" alt="Chord diagram"><figcaption><code>layout(chord)</code></figcaption></figure>
-  <figure class="g-half"><img src="{{ '/assets/images/whats-new/wn_hive.svg' | relative_url }}" alt="Hive plot"><figcaption><code>layout(hive)</code></figcaption></figure>
+  <figure><a href="{{ '/tutorials/06-visualization/' | relative_url }}"><img src="{{ '/assets/images/home/plot-pictograms.png' | relative_url }}" alt="Friendship network of 19 lawyers drawn with man and woman pictograms"></a><figcaption>Pictograms: friendship among 19 lawyers</figcaption></figure>
+  <figure><img src="{{ '/assets/images/whats-new/wn_hive.svg' | relative_url }}" alt="Hive plot"><figcaption><code>layout(hive)</code></figcaption></figure>
 </div>
 
 <div class="stage">
