@@ -43,7 +43,7 @@
     size(); window.addEventListener('resize',function(){size();treeBuilt=false;if(mode==4){cur=-1}});
     window.addEventListener('pointermove',function(e){mx=(e.clientX/innerWidth-.5);my=(e.clientY/innerHeight-.5)});
     window.addEventListener('scroll',function(){sx=window.scrollY});
-    var api={setMode:function(m){mode=m}, nodes:nodes, tree:function(on){mode=on?4:0}};
+    var api={setMode:function(m){mode=m}, nodes:nodes, tree:function(on){mode=on?4:0}, treeStart:function(){mode=4;cur=4;layoutTargets(4);nodes.forEach(function(q){q.cx=q.tx;q.cy=q.ty;q.cs=q.ts});tm=1}};
     function layoutTargets(m){
       // 0 scatter (as drawn) | 1 clusters by colour | 2 circle | 3 sized by degree
       var deg=nodes.map(function(){return 0}); edges.forEach(function(e){deg[e[0]]++;deg[e[1]]++});
