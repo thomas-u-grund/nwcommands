@@ -42,12 +42,10 @@ permalink: /
 
 <div class="gallery">
   <figure class="g-wide"><img src="{{ '/assets/images/figure-styles/fs_flows_ribbons.png' | relative_url }}" alt="Ribbon diagram of moves between US states"><figcaption><code>nwplot flows, layout(chord, ribbons)</code>: who moves where, grouped by region.</figcaption></figure>
-  <figure><img src="{{ '/assets/images/home/plot-kk.png' | relative_url }}" alt="Friendship network of 50 pupils in a Kamada-Kawai layout, coloured by smoking"><figcaption><code>layout(kk)</code>, colour: smoking, size: popularity</figcaption></figure>
-  <figure><img src="{{ '/assets/images/home/plot-stress.png' | relative_url }}" alt="The same network in a stress layout, coloured by sport"><figcaption><code>layout(stress)</code>, colour: sport</figcaption></figure>
+  <figure><img src="{{ '/assets/images/home/plot-clean.png' | relative_url }}" alt="Friendship network of 33 pupils, coloured by smoking, size by number of friends"><figcaption><code>layout(kk)</code>, colour: smoking, size: friends</figcaption></figure>
   <figure><a href="{{ '/start/' | relative_url }}"><img src="{{ '/assets/images/start/florentine.png' | relative_url }}" alt="Marriage ties among 16 Florentine families"></a><figcaption>Marriage ties among Florentine families</figcaption></figure>
-  <figure><a href="{{ '/tutorials/06-visualization/' | relative_url }}"><img src="{{ '/tutorials/06-visualization/interactive_pictograms.png' | relative_url }}" alt="Interactive plot of an advice network with pictograms for men and women"></a><figcaption>An interactive plot with pictograms (<code>nwplot, interactive</code>)</figcaption></figure>
-  <figure class="g-half"><img src="{{ '/assets/images/whats-new/wn_chord.svg' | relative_url }}" alt="Chord diagram"><figcaption><code>layout(chord)</code></figcaption></figure>
-  <figure class="g-half"><img src="{{ '/assets/images/whats-new/wn_hive.svg' | relative_url }}" alt="Hive plot"><figcaption><code>layout(hive)</code></figcaption></figure>
+  <figure><img src="{{ '/assets/images/whats-new/wn_chord.svg' | relative_url }}" alt="Chord diagram"><figcaption><code>layout(chord)</code></figcaption></figure>
+  <figure><img src="{{ '/assets/images/whats-new/wn_hive.svg' | relative_url }}" alt="Hive plot"><figcaption><code>layout(hive)</code></figcaption></figure>
 </div>
 
 <div class="stage">
