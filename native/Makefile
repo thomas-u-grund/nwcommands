@@ -48,7 +48,7 @@ unix: unix-nwgraph
 unix-nwgraph:
 	mkdir -p ../lib/plugins/unix
 	gcc -shared -fPIC -DSYSTEM=OPUNIX $(CFLAGS) -o ../lib/plugins/unix/nwgraph_unix.plugin \
-		nwgraph.c spi/stplugin.c -ldl -lm
+		nwgraph.c spi/stplugin.c -ldl -lm -lpthread
 	@echo "Built ../lib/plugins/unix/nwgraph_unix.plugin"
 	@file ../lib/plugins/unix/nwgraph_unix.plugin
 

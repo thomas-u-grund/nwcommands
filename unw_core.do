@@ -10914,7 +10914,9 @@ real matrix `NWdef'::calculate_betweenness_native(){
 
 	if (nties > 0) st_store((1::nties), ("v1","v2"), ties[.,(1,2)])
 
-	argstr = strofreal(1) + " " + strofreal(n) + " " + strofreal(isdirect) + " " + strofreal(nties)
+	// the fifth number is the number of threads: the processors Stata may use (c(processors): 1 in Stata/BE and /SE,
+	// up to the licence in /MP); a plugin built before this argument existed ignores it
+	argstr = strofreal(1) + " " + strofreal(n) + " " + strofreal(isdirect) + " " + strofreal(nties) + " " + strofreal(max((1, st_numscalar("c(processors)"))))
 
 	// see ErgmNativeSampleCore()'s own identical comment (unw_ergm.do) on
 	// why redefining an already-loaded plugin-type program is left in
