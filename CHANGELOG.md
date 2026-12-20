@@ -6,6 +6,11 @@ versions follow [Semantic Versioning](https://semver.org/). The model families h
 
 ## [Unreleased]
 
+### Changed
+- **`nwcollapse`** with `sum`, `mean`, `max`, `min` or `count` and `by()` (up to 2,000 groups) computes the statistic of each pair of groups from the existing ties and the number of dyads, so it no longer builds the list of all dyads: 5,000 nodes take 1.2 s instead of 39 s, and the limit of 7,071 nodes no longer applies to these statistics (100,000 nodes: about 80 s). The result is the same network (the new test compares both ways on 70 random networks); a mean is no longer rounded to seven digits (it was stored in a float variable). Other statistics, options for `collapse` and more than 2,000 groups work as before.
+- **`nwhomophily` and `nwdyadprob, density()`** draw the ties from the weight matrix in Mata instead of from a Stata dataset with a row for every dyad: 5,000 nodes take 12 s instead of 82 s. The random numbers are used in the same order, so the same seed gives the same network (the new test compares both ways on 60 random cases, both kinds of sampling). The limit of 7,071 nodes stays.
+
+
 ## [3.60.0] - 2026-12-20
 
 **Summary.** Speed and size limits found by a benchmark of all commands on Linux (Stata/MP 19.5, nwcommands 3.59.1; see the page "How large a network can I analyze?"): the compiled kernels for betweenness, closeness, Katz and all-pairs distances use several processors; a directed `nwrandomwalk` works on the stored ties above 2,000 nodes; `nwrandom, density()` and `nwcug` no longer take a slow path between 2,001 and 5,000 nodes. The core Mata library is rebuilt, so the model packages are released again in step (requires core 3.60.0).
