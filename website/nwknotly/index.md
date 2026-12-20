@@ -12,7 +12,7 @@ Collect a network live in the room, or in a survey: people answer on their phone
 {: .fs-6 .fw-300 }
 
 [Install](#install){: .btn .btn-primary .fs-5 .mb-4 .mb-md-0 .mr-2 }
-[Tutorial 25](../tutorials/25-collecting-networks/){: .btn .fs-5 .mb-4 .mb-md-0 .mr-2 }
+[Tutorial 1](../tutorials/25-collecting-networks/){: .btn .fs-5 .mb-4 .mb-md-0 .mr-2 }
 [knotly website](https://thomas-u-grund.github.io/knotly/){: .btn .fs-5 .mb-4 .mb-md-0 .mr-2 }
 [nwknotly on GitHub](https://github.com/thomas-u-grund/knotly){: .btn .fs-5 .mb-4 .mb-md-0 }
 
@@ -26,7 +26,7 @@ described on the [knotly website](https://thomas-u-grund.github.io/knotly/).
 
 `nwknotly shared` runs a session for a class or a team, `nwknotly ego` collects personal networks, and `db nwknotly` opens a
 dialog. The help file (`help nwknotly`) lists all options. The worked example is
-[Tutorial 25: Collecting Networks in the Room](../tutorials/25-collecting-networks/).
+[Tutorial 1: Collecting Networks in the Room](../tutorials/25-collecting-networks/).
 
 ## Install
 

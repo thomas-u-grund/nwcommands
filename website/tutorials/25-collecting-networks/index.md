@@ -1,11 +1,11 @@
 ---
-title: "Tutorial 25: Collecting Networks in the Room"
+title: "Tutorial 1: Collecting Networks in the Room"
 parent: "nwknotly: collect networks"
 nav_order: 25
 description: "A group, such as a class, a team or an audience, builds a network together on their phones, and it arrives in Stata: nwknotly. Class lists, several questions, personal networks, practice mode, and what to tell participants."
 ---
 
-# Tutorial 25: Collecting Networks in the Room
+# Tutorial 1: Collecting Networks in the Room
 
 A network is easiest to understand when you are part of it. With `nwknotly` the people in the room scan a QR code, answer one or
 more network questions on their phones, and the network grows on your screen. When you are done, it is in Stata, ready

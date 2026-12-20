@@ -116,7 +116,7 @@ nodes — the classic "small-world" effect:
    Mean degree:  4.00
    Temporal: false
 
-. nwplot, layout(circle) scheme(s1network) export("plot_smallworld.svg") replace
+. nwplot, layout(circle) edgeopacity(60) scheme(s1network) export("plot_smallworld.svg") replace
 ```
 
 ![Small-world network on a circle layout](plot_smallworld.svg)
@@ -188,7 +188,7 @@ first eligible targets for every later arrival — ends up with degree 11. Sizin
 makes the hub visible directly:
 
 ```stata
-. nwplot, layout(circle) scheme(s1network) size(deg) export("plot_prefattach.svg") replace
+. nwplot, layout(circle) edgeopacity(60) scheme(s1network) size(deg) export("plot_prefattach.svg") replace
 ```
 
 ![Preferential-attachment network with node size proportional to degree](plot_prefattach.svg)
@@ -218,7 +218,7 @@ ones above). `xwrap`/`ywrap` wrap the grid's edges around so every node has exac
    Mean outdegree:  4.00
    Temporal: false
 
-. nwplot, layout(grid) label(_nwnode) scheme(s1network) export("plot_lattice.svg") replace
+. nwplot, layout(grid) label(_nwnode) edgeopacity(60) scheme(s1network) export("plot_lattice.svg") replace
 ```
 
 ![4x4 wrapped lattice network on a grid layout](plot_lattice.svg)

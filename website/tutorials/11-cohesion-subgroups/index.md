@@ -259,8 +259,8 @@ not as a core with a periphery, and the command tells you so rather than forcing
 Any of the group variables can colour a plot. First the known factions, then the communities found:
 
 ```stata
-. nwplot likes, color(faction) label(_nwnode) scheme(s1network) export("plot_sampson_faction.svg") replace
-. nwplot likes, color(comm) label(_nwnode) scheme(s1network) export("plot_sampson_comm.svg") replace
+. nwplot likes, color(faction) label(_nwnode) edgeopacity(60) scheme(s1network) export("plot_sampson_faction.svg") replace
+. nwplot likes, color(comm) label(_nwnode) edgeopacity(60) scheme(s1network) export("plot_sampson_comm.svg") replace
 ```
 
 ![Sampson's monks, coloured by faction](plot_sampson_faction.svg)

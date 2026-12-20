@@ -20,7 +20,7 @@ nwsummarize women
 nwcommunity women, generate(group)
 
 * Plot the two modes in two columns
-nwplot davis, layout(bipartite, vertical) color(_nwmode) label(_nwnode) scheme(s1network) export("plot_davis.svg") replace
+nwplot davis, layout(bipartite, vertical) color(_nwmode) label(_nwnode) edgeopacity(60) scheme(s1network) export("plot_davis.svg") replace
 
 * Part of the network: the flag, the two modes and the level labels are kept
 nwkeepnodes davis, nodes(Brenda Charlotte Dorothy Eleanor E1 E2 E3 E4 E5) generate(small)

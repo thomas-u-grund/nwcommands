@@ -33,7 +33,7 @@ without Stata, and then lead to the tutorial that goes with it.
 
 | Group | Tutorials | What you learn |
 |---|---|---|
-| [nwknotly: collect networks](nwknotly/) | 25 | Collect a network live in class or in a survey and analyze it in Stata |
+| [nwknotly: collect networks](nwknotly/) | 1 | Collect a network live in class or in a survey and analyze it in Stata |
 
 ## Statistical models
 

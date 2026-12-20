@@ -3,19 +3,19 @@
 
 * A basic plot of the current network - no styling, just structure
 nwwebuse florentine, nwclear
-nwplot flomarriage, scheme(s1network) export("plot_basic.svg") replace
+nwplot flomarriage, edgeopacity(60) scheme(s1network) export("plot_basic.svg") replace
 
 * Layout algorithms position the same nodes differently
-nwplot flomarriage, layout(circle) scheme(s1network) export("plot_circle.svg") replace
-nwplot flomarriage, layout(kk) scheme(s1network) export("plot_kk.svg") replace
+nwplot flomarriage, layout(circle) edgeopacity(60) scheme(s1network) export("plot_circle.svg") replace
+nwplot flomarriage, layout(kk) edgeopacity(60) scheme(s1network) export("plot_kk.svg") replace
 
 * Color, symbol, and size can each be driven by a variable
 nwwebuse glasgow, nwclear
-nwplot glasgow1, color(smoke1) symbol(sport1) size(alcohol1) scheme(s1network) export("plot_styled.svg") replace
+nwplot glasgow1, color(smoke1) symbol(sport1) size(alcohol1) edgeopacity(60) scheme(s1network) export("plot_styled.svg") replace
 
 * nwcommands ships three schemes purpose-built for network plots
-nwplot glasgow1, color(smoke1) symbol(sport1) size(alcohol1) scheme(s2network) export("plot_scheme2.svg") replace
-nwplot glasgow1, color(smoke1) symbol(sport1) size(alcohol1) scheme(s3network) export("plot_scheme3.svg") replace
+nwplot glasgow1, color(smoke1) symbol(sport1) size(alcohol1) edgeopacity(60) scheme(s2network) export("plot_scheme2.svg") replace
+nwplot glasgow1, color(smoke1) symbol(sport1) size(alcohol1) edgeopacity(60) scheme(s3network) export("plot_scheme3.svg") replace
 
 * Node borders: ring colour and ring width show two more variables
 nwwebuse florentine, nwclear
@@ -23,7 +23,7 @@ nwdegree flobusiness, generate(bizdeg)
 generate business = bizdeg > 0
 label define business 0 "no" 1 "yes"
 label values business business
-nwplot flomarriage, size(wealth) bordercolor(business) borderwidth(priorates) label(_nwnode) scheme(s1network) export("plot_borders.svg") replace
+nwplot flomarriage, size(wealth) bordercolor(business) borderwidth(priorates) label(_nwnode) edgeopacity(60) scheme(s1network) export("plot_borders.svg") replace
 
 * Dense networks: semi-transparent ties (the airports of Alaska and Hawaii are left out)
 nwwebuse usair, nwclear
@@ -33,7 +33,7 @@ nwplot usair if Lat < 50 & Lon > -125, nodexy(Lon Lat) basemap(usmap if !inlist(
 * Highlight a shortest path between two nodes
 nwwebuse florentine, nwclear
 nwpath flomarriage, ego(medici) alter(peruzzi) generate(sp)
-nwplot flomarriage, edgecolor(sp_1, legendoff) scheme(s1network) export("plot_path.svg") replace
+nwplot flomarriage, edgecolor(sp_1, legendoff) edgeopacity(60) scheme(s1network) export("plot_path.svg") replace
 
 * interactive opens an editable, browser-based version of the same plot:
 * drag nodes to reposition them, edit the color/shape legend directly
@@ -67,7 +67,7 @@ foreach f in lazega_saved_nodes.csv lazega_saved_edges.csv {
 }
 * 3. Bring the edits back.  nodefactor() sets the size of the symbols; without
 * it, nwplot uses the slider value saved in the node file.
-nwplot lazega_adv, nodexy(x y) importcoords("lazega_saved_nodes.csv") edgeimport("lazega_saved_edges.csv") color(office, colorpalette(navy dkorange gs12)) symbol(practice) size(indeg) label(_nwnode) scheme(s1mono) labelopt(mlabsize(tiny)) nodefactor(0.37) export("plot_lazega_bringback.svg") replace
+nwplot lazega_adv, nodexy(x y) importcoords("lazega_saved_nodes.csv") edgeimport("lazega_saved_edges.csv") color(office, colorpalette(navy dkorange gs12)) symbol(practice) size(indeg) label(_nwnode) edgeopacity(60) scheme(s1mono) labelopt(mlabsize(tiny)) nodefactor(0.37) export("plot_lazega_bringback.svg") replace
 
 nwwebuse glasgow, nwclear
 
