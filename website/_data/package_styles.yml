@@ -29,3 +29,7 @@ nwsbm:
   logo: "#e29204"
   accent: "#986203"
   tint: "#fdf7ed"
+nwknotly:
+  logo: "#ff8f00"
+  accent: "#a85f00"
+  tint: "#fff6ea"

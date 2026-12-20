@@ -9,6 +9,7 @@
 {%- if pkg == "tutorials" and parts[2] -%}
   {%- assign pkg = parts[2] -%}
 {%- endif -%}
+{%- if page.package -%}{%- assign pkg = page.package -%}{%- endif -%}
 {%- assign style = site.data.package_styles[pkg] -%}
 {%- assign mark = style.logo | default: "#7f15f3" %}
 <style id="menu-marks">

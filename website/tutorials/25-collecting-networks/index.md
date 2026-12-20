@@ -1,6 +1,7 @@
 ---
 title: "Tutorial 1: Collecting Networks in the Room"
 parent: "nwknotly: collect networks"
+package: nwknotly
 nav_order: 25
 description: "A group, such as a class, a team or an audience, builds a network together on their phones, and it arrives in Stata: nwknotly. Class lists, several questions, personal networks, practice mode, and what to tell participants."
 ---
