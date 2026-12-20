@@ -92,6 +92,26 @@
     setInterval(fly, 26000 + Math.random() * 12000);
   })();
 
+
+  /* the 22-second animation (home page): starts when it is scrolled into view, pauses when it leaves, can be replayed */
+  [].slice.call(document.querySelectorAll('.story')).forEach(function (st) {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { st.classList.add('static'); return; }
+    var dur = parseInt(st.getAttribute('data-dur'), 10) || 22200, timer = 0, left = dur, since = 0;
+    function fin() { st.classList.add('done'); }
+    function start() { st.classList.remove('play', 'done', 'paused'); void st.offsetWidth; st.classList.add('play'); clearTimeout(timer); left = dur; since = Date.now(); timer = setTimeout(fin, left); }
+    function pause() { if (st.classList.contains('play') && !st.classList.contains('done') && !st.classList.contains('paused')) { st.classList.add('paused'); clearTimeout(timer); left -= Date.now() - since; } }
+    function resume() { if (st.classList.contains('paused')) { st.classList.remove('paused'); since = Date.now(); timer = setTimeout(fin, left); } }
+    var btn = st.querySelector('.story-replay'); if (btn) btn.onclick = start;
+    if (!('IntersectionObserver' in window)) { start(); return; }
+    new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (e.isIntersecting) { if (!st.classList.contains('play')) start(); else resume(); }
+        else if (st.classList.contains('done')) { st.classList.remove('play', 'done'); }
+        else pause();
+      });
+    }, { threshold: 0.55 }).observe(st);
+  });
+
   var items = [].slice.call(document.querySelectorAll('[data-depth]'));
   if (items.length && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     var mx = 0, my = 0;
