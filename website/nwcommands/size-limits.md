@@ -289,7 +289,8 @@ and do not use `force` on a computer you share.
   compared with the known structure of the generated network (number of nodes and ties, degrees, components, distances
   and similar); no wrong result was found.
 - **Not measured:** networks above 100,000 nodes; commands marked "not tried"; denser networks than 10 ties per node;
-  Stata/MP; Windows and Linux (the measurements are from macOS). Where this page gives an estimated time (for
+  Stata/MP; Windows and Linux (the measurements in the tables above are from macOS; the comparison with igraph
+  is a separate run on Linux with Stata/MP 19.5, see its setup). Where this page gives an estimated time (for
   example, 15 minutes for `nwbetween` at 100,000 nodes), it is an estimate from smaller runs, not a measurement.
 - **Small timings are noisy.** Differences of a few seconds between neighboring sizes should not be read as a trend (some
   1,000-node runs were slower than the same command at 5,000 nodes).
