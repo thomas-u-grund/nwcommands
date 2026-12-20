@@ -222,7 +222,7 @@ program nwrandom
 				local __sparsegen 1
 			}
 		}
-		else if "`density'" != "" & "`prob'" == "" & `nodes' > 5000 {
+		else if "`density'" != "" & "`prob'" == "" {
 			mata: st_local("__dv", strofreal(`density', "%21.12g"))
 			if `__dv' <= .2 {
 				local __sparsegen 2
