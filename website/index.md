@@ -137,6 +137,8 @@ permalink: /
 
 ## What's new
 
+**Version 3.60 (20 December 2026).** Betweenness, closeness and distances use several processors (Stata/MP), and random walks and random networks work on much larger networks (see [What's new](whats-new/)).
+
 **Version 3.58 (16 December 2026).** `nwedit` changes a network in a window, `nwegomerge` merges ego networks, and with the companion package [`nwknotly`](tutorials/25-collecting-networks/) a group builds a network together on their phones (see the [knotly website](https://thomas-u-grund.github.io/knotly/): Stata, R and a web version).
 
 <p style="display:flex;gap:1rem;align-items:center;margin:1.2rem 0">

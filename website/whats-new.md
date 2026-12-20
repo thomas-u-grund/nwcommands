@@ -11,7 +11,15 @@ parent: "Help and about"
 
 The features added in the last releases, grouped by what you can do with them. Each entry names the command and the R package whose results it matches. Every release, with the fixes and the results that change, is on the [Release notes](../releases/) page. To see which version you have and whether there is a newer one, type `nwupdate` in Stata ([help page](../reference/nwupdate)).
 
-Last updated 16 December 2026 (nwcommands 3.58; nwcommands 3.57, 3.56 and 3.55; nwsaom 1.16 and 1.15; nwergm 1.22, nwdynam 1.14 and nwalaam 1.6; nwcommands 3.54.0; nwsaom 1.13.0 on 10 December and 1.13.1 and 1.14.0 on 11 December; new teaching slides with In class activities, nwcommands 3.53.2; redone teaching slides on 15 December; nwcommands 3.53 and nwergm 1.21, nwlsm 1.3, nwsaom 1.12, nwdynam 1.13 and nwsbm 1.4 on 9 December; nwcommands 3.52.5 and nwrem 1.9.0 on 8 December; the other model packages as released on 6 and 7 December).
+Last updated 20 December 2026 (nwcommands 3.60; nwcommands 3.58; nwcommands 3.57, 3.56 and 3.55; nwsaom 1.16 and 1.15; nwergm 1.22, nwdynam 1.14 and nwalaam 1.6; nwcommands 3.54.0; nwsaom 1.13.0 on 10 December and 1.13.1 and 1.14.0 on 11 December; new teaching slides with In class activities, nwcommands 3.53.2; redone teaching slides on 15 December; nwcommands 3.53 and nwergm 1.21, nwlsm 1.3, nwsaom 1.12, nwdynam 1.13 and nwsbm 1.4 on 9 December; nwcommands 3.52.5 and nwrem 1.9.0 on 8 December; the other model packages as released on 6 and 7 December).
+
+## New in the core, version 3.60 (20 December 2026)
+
+| Command | What it does | Follows |
+|---|---|---|
+| [`nwbetween`](../reference/nwbetween), [`nwcloseness`](../reference/nwcloseness), [`nwkatz`](../reference/nwkatz), [`nwgeodesic`](../reference/nwgeodesic), [`nwreach`](../reference/nwreach) | **Several processors**: the compiled searches use as many threads as Stata may use (Stata/MP), identical results (betweenness to about 1e-14) | `igraph::betweenness`, `igraph::closeness`, `igraph::distances` |
+| [`nwrandomwalk`](../reference/nwrandomwalk) | **Directed networks above 2,000 nodes** are solved on the stored ties, with no matrix of the size of the network: 100,000 nodes in about 5 seconds | `igraph::random_walk` |
+| [`nwrandom`](../reference/nwrandom) with `density()`, [`nwcug`](../reference/nwcug) | **Fast between 2,001 and 5,000 nodes** (11 s became 0.06 s; the same seed gives a different network in this range) | none |
 
 ## New in the core, version 3.58 (16 December 2026)
 

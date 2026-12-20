@@ -145,8 +145,8 @@ tie values. {bf:Two-mode:} not applicable. {bf:Signed:} not checked. See {help n
 
 {pstd}
 {opt prob()} above 2,000 nodes draws the ties as a list from the same random numbers as the matrix version (the same seed gives
-the same network). {opt density()} above 5,000 nodes draws the positions of the ties directly instead of shuffling all {it:n}^2
-cells: a different random-number stream (and the same distribution); with 5,000 nodes or fewer the shuffle is used.
+the same network). {opt density()} above 2,000 nodes draws the positions of the ties directly instead of shuffling all {it:n}^2
+cells: a different random-number stream (and the same distribution); with 2,000 nodes or fewer the shuffle is used (before version 3.60.0 the limit was 5,000 nodes: the same {opt seed} gives a different network between 2,001 and 5,000 nodes).
 {opt weights()} and {opt census()} work on the matrix.
 
 
@@ -194,4 +194,4 @@ Then read {browse "https://nwcommands.org/tutorials/07-generating-networks/":Tut
 	{help nwsmall}, {help nwpref}, {help nwlattice}, {help nwring}, {help nwcug}, {help nwpermute}
 
 {hline}
-{pstd}{it:nwcommands version 3.59.1, 18 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.60.0, 20 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

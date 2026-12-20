@@ -68,7 +68,7 @@ Katz centrality already established for an analogous exact random-walk quantity.
 {pstd}
 {bf:Directed:} the walk follows the direction of the ties, as {cmd:igraph::random_walk(mode = "out")} does; the hitting time is missing for a node from which the target is not reached with certainty
 (it can run into a node without outgoing
-ties or into a part of the network from which the target cannot be reached), and the network must fit into a dense matrix (above that, error 484; {opt sym} is solved on the stored ties); {opt sym}
+ties or into a part of the network from which the target cannot be reached), and up to 2,000 nodes the dense system is used (the memory guard refuses what would not fit, error 484), above that the system is solved on the stored ties; {opt sym}
 symmetrizes first; the output says which
 was done. {bf:Valued:} the walk steps with probability w_ij / s_i by default;
 {opt binary} ignores the values. {bf:Two-mode:} not supported (error 6088); {opt onemode} uses the bipartite graph
@@ -81,7 +81,9 @@ read as a one-mode network. {bf:Signed:} not checked. See {help nwnetworktypes}.
 Up to 1,500 nodes the hitting times come from the dense linear system (LU decomposition). Above that the system, which is
 symmetric and positive definite for the walk on an undirected or symmetrized network, is solved by conjugate gradients on the stored ties
 (relative residual 1e-13; the result agrees with the dense solution to better than 1e-13 relative, and the dense route
-is still the fallback if the iteration does not converge).
+is still the fallback if the iteration does not converge). The walk along the direction of the ties on a directed network is not symmetric: up to 2,000 nodes
+it is solved by the dense LU decomposition, above that by BiCGStab on the stored ties (relative residual 1e-12; no matrix of the size of the network, so 100,000 nodes
+with 40 ties per node take about 5 seconds; the result agrees with the dense solution to about 1e-14, and the command stops with r(430) if the iteration does not converge).
 
 
 {title:Examples}
@@ -119,4 +121,4 @@ See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands
 	{help nwpagerank}, {help nwgeodesic}, {help nwkatz}, {help nwmaxflow}
 
 {hline}
-{pstd}{it:nwcommands version 3.59.1, 18 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.60.0, 20 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

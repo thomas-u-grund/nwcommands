@@ -48,14 +48,14 @@ unix: unix-nwgraph
 unix-nwgraph:
 	mkdir -p ../lib/plugins/unix
 	gcc -shared -fPIC -DSYSTEM=OPUNIX $(CFLAGS) -o ../lib/plugins/unix/nwgraph_unix.plugin \
-		nwgraph.c spi/stplugin.c -ldl -lm
+		nwgraph.c spi/stplugin.c -ldl -lm -lpthread
 	@echo "Built ../lib/plugins/unix/nwgraph_unix.plugin"
 	@file ../lib/plugins/unix/nwgraph_unix.plugin
 
 # Stata-free test of the kernels (no plugin, no Stata): see test/README.txt and
 # .github/workflows/test-kernels.yml.  Run from native/; --small skips the cases of 66,000 nodes and more.
 test:
-	$(CC) -O2 -ffp-contract=off -Wall -Wextra -Itest/stub -I. test/test_kernels.c -o test/test_kernels -lm
+	$(CC) -O2 -ffp-contract=off -Wall -Wextra -Itest/stub -I. test/test_kernels.c -o test/test_kernels -lm -lpthread
 	cd .. && native/test/test_kernels
 
 clean:

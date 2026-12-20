@@ -14,16 +14,28 @@ The current version of each package and every release, newest first. Each entry 
 
 | Package | Current version | Released | Release notes | Package page |
 |---|---|---|---|---|
-| **nwcommands** | 3.59.1 | 18 December 2026 | [all releases of nwcommands](https://github.com/thomas-u-grund/nwcommands/releases) | [nwcommands](../nwcommands/) |
-| **nwsaom** | 1.16.0 | 12 December 2026 | [all releases of nwsaom](https://github.com/thomas-u-grund/nwsaom/releases) | [nwsaom](../nwsaom/) |
-| **nwergm** | 1.22.2 | 14 December 2026 | [all releases of nwergm](https://github.com/thomas-u-grund/nwergm/releases) | [nwergm](../nwergm/) |
-| **nwdynam** | 1.14.1 | 12 December 2026 | [all releases of nwdynam](https://github.com/thomas-u-grund/nwdynam/releases) | [nwdynam](../nwdynam/) |
-| **nwrem** | 1.9.4 | 10 December 2026 | [all releases of nwrem](https://github.com/thomas-u-grund/nwrem/releases) | [nwrem](../nwrem/) |
+| **nwcommands** | 3.60.0 | 20 December 2026 | [all releases of nwcommands](https://github.com/thomas-u-grund/nwcommands/releases) | [nwcommands](../nwcommands/) |
+| **nwsaom** | 1.16.1 | 20 December 2026 | [all releases of nwsaom](https://github.com/thomas-u-grund/nwsaom/releases) | [nwsaom](../nwsaom/) |
+| **nwergm** | 1.22.3 | 20 December 2026 | [all releases of nwergm](https://github.com/thomas-u-grund/nwergm/releases) | [nwergm](../nwergm/) |
+| **nwdynam** | 1.14.2 | 20 December 2026 | [all releases of nwdynam](https://github.com/thomas-u-grund/nwdynam/releases) | [nwdynam](../nwdynam/) |
+| **nwrem** | 1.9.5 | 20 December 2026 | [all releases of nwrem](https://github.com/thomas-u-grund/nwrem/releases) | [nwrem](../nwrem/) |
 | **nwalaam** | 1.6.0 | 12 December 2026 | [all releases of nwalaam](https://github.com/thomas-u-grund/nwalaam/releases) | [nwalaam](../nwalaam/) |
 | **nwlsm** | 1.3.2 | 12 December 2026 | [all releases of nwlsm](https://github.com/thomas-u-grund/nwlsm/releases) | [nwlsm](../nwlsm/) |
 | **nwsbm** | 1.4.1 | 10 December 2026 | [all releases of nwsbm](https://github.com/thomas-u-grund/nwsbm/releases) | [nwsbm](../nwsbm/) |
 
 ## All releases
+
+<a id="nwcommands-3-60-0"></a>
+<a id="nwsaom-1-16-1"></a>
+<a id="nwergm-1-22-3"></a>
+<a id="nwdynam-1-14-2"></a>
+<a id="nwrem-1-9-5"></a>
+
+### 20 December 2026: nwcommands 3.60.0, nwsaom 1.16.1, nwergm 1.22.3, nwdynam 1.14.2 and nwrem 1.9.5
+
+**nwcommands 3.60.0** ([release notes](https://github.com/thomas-u-grund/nwcommands/releases/tag/v3.60.0)). Results that change: `nwrandom, density()` between 2,001 and 5,000 nodes (and `nwcug`, which uses it) draws the ties as a list, so the same `seed()` gives a different, equally random network; `nwbetween` on several processors differs from the serial run by about 1e-14 relative. Changed: the compiled kernels for `nwbetween`, `nwcloseness`, `nwkatz`, `nwgeodesic` and `nwreach` use several processors (Stata/MP); a directed `nwrandomwalk` above 2,000 nodes is solved on the stored ties (100,000 nodes in about 5 seconds); `nwrandom, density()` and `nwcug` are fast between 2,001 and 5,000 nodes; `nwdendrogram` warns that large trees take minutes; the message of `nwtostata` names the edition of Stata. The core Mata library is rebuilt.
+
+**nwsaom 1.16.1** ([release notes](https://github.com/thomas-u-grund/nwsaom/releases/tag/v1.16.1)), **nwergm 1.22.3** ([release notes](https://github.com/thomas-u-grund/nwergm/releases/tag/v1.22.3)), **nwdynam 1.14.2** ([release notes](https://github.com/thomas-u-grund/nwdynam/releases/tag/v1.14.2)) and **nwrem 1.9.5** ([release notes](https://github.com/thomas-u-grund/nwrem/releases/tag/v1.9.5)). Rebuilt for nwcommands 3.60.0; they require core 3.60.0 or later; no other change.
 
 <a id="nwcommands-3-59-1"></a>
 

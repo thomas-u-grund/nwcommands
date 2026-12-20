@@ -6,7 +6,17 @@ versions follow [Semantic Versioning](https://semver.org/). The model families h
 
 ## [Unreleased]
 
-- `nwrandomwalk`: the memory guard counts 6 dense matrices (it counted 3), the number measured at 10,000 nodes (4.7 GB); a directed network of 20,000 nodes is now refused with error 484 instead of running out of memory. The directed walk solves a dense system (time grows with the cube of the nodes: 0.7 s at 4,000 nodes, about 10 s at 10,000); option `symmetrize` uses the stored ties and takes 0.1 s at 4,000 nodes.
+## [3.60.0] - 2026-12-20
+
+**Summary.** Speed and size limits found by a benchmark of all commands on Linux (Stata/MP 19.5, nwcommands 3.59.1; see the page "How large a network can I analyze?"): the compiled kernels for betweenness, closeness, Katz and all-pairs distances use several processors; a directed `nwrandomwalk` works on the stored ties above 2,000 nodes; `nwrandom, density()` and `nwcug` no longer take a slow path between 2,001 and 5,000 nodes. The core Mata library is rebuilt, so the model packages are released again in step (requires core 3.60.0).
+
+### Results that change (read before you re-run old analyses)
+- `nwrandom, density()` draws the ties as a list from 2,001 nodes on (from 5,001 before); between 2,001 and 5,000 nodes it shuffled all n x n cells: 11 s instead of 0.06 s at 5,000 nodes with density .0001. `nwcug` draws its null networks the same way: 53 s instead of 0.5 s at 5,000 nodes (5 repetitions). The same `seed()` gives a different (equally random) network than before in this size range.
+- `nwbetween` (unweighted, compiled kernel): with several processors (Stata/MP) the scores are added in a different order and differ from the serial run by about 1e-14 relative; Stata/BE and /SE run on one processor and give the same digits as before. All other results of the changed kernels (`nwcloseness`, `nwkatz`, `nwgeodesic`, `nwreach`) are identical.
+
+### Changed
+- **Several processors (plugin kernels, version needs a rebuilt plugin and library).** `nwbetween` (unweighted), `nwcloseness`/`nwkatz` (distance sums) and the all-pairs distances of `nwgeodesic`/`nwreach` run their breadth-first searches on as many threads as Stata may use (`c(processors)`: 1 in Stata/BE and /SE, the licence in /MP; pthreads on macOS and Linux, Windows builds stay serial). Test on a Mac with 8 threads, random directed network with 10 ties per node: betweenness 6,000 nodes 1.35 s on one thread, 0.21 s on 8 (the scores differ from the serial run by about 1e-14 relative, a different summation order); distance sums 8,000 nodes 0.97 s on one thread, 0.14 s on 8 (identical results); distances of 64 sources identical. A plugin or library of an older release ignores the thread count and runs serially.
+- `nwrandomwalk` on a directed network of more than 2,000 nodes solves the system on the stored ties (BiCGStab, relative residual 1e-12), with no n x n matrix: 0.2 s at 5,000 nodes, 0.75 s at 20,000 and 4.5 s at 100,000 nodes (40 ties per node), where it was refused or ran out of memory; the result equals the dense solution to 2e-14 (checked at 1,500 nodes). Up to 2,000 nodes the dense solution is used as before (its memory guard counts 6 matrices, not 3). Option `symmetrize` is unchanged.
 - `nwdendrogram`: a tree of more than 300 nodes prints a note that drawing can take minutes (about 100 seconds for 600 nodes and 3 minutes for 1,000 on a Mac); before 3.20.1 such trees were not drawn at all, which is why older timings are much shorter.
 - `nwtostata, stub()`: the message when the variables do not fit names the edition (BE, SE or MP; `c(flavor)` says "IC" for both BE and MP) and says what can be done (`set maxvar` in SE and MP; the Mata matrix in BE).
 

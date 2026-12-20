@@ -118,13 +118,82 @@
    adjlist_t.
    =================================================================== */
 
-static int betweenness_unweighted(nwint n, int directed, nwint *ei, nwint *ej, nwint nties) {
-	nwint i, k, src;
+/* One thread's share of the sources (src = first, first + step, ...): its own work arrays and its own score vector,
+   so that the threads share only the read-only adjacency. */
+typedef struct {
+	nwint n, first, step;
+	const nwint *rowptr, *colidx;
+	double *Cb;      /* this thread's scores, length n + 1 */
+	int rc;
+} bc_job;
+
+static void bc_run(bc_job *job) {
+	nwint n = job->n, i, k, src;
+	const nwint *rowptr = job->rowptr, *colidx = job->colidx;
+	double *Cb = job->Cb;
+	nwint *stack = (nwint *)malloc((size_t)n * sizeof(nwint));
+	nwint *queue = (nwint *)malloc((size_t)n * sizeof(nwint));
+	double *sigma = (double *)malloc((size_t)(n + 1) * sizeof(double));
+	nwint *dist = (nwint *)malloc((size_t)(n + 1) * sizeof(nwint));
+	double *delta = (double *)malloc((size_t)(n + 1) * sizeof(double));
+	nwint *predcount = (nwint *)malloc((size_t)(n + 1) * sizeof(nwint));
+	nwint *predcap = (nwint *)calloc((size_t)(n + 1), sizeof(nwint));
+	nwint **preds = (nwint **)calloc((size_t)(n + 1), sizeof(nwint *));
+	job->rc = 0;
+	if (!stack || !queue || !sigma || !dist || !delta || !predcount || !predcap || !preds) { job->rc = 909; goto bcdone; }
+	for (src = job->first; src <= n; src += job->step) {
+		nwint sp = 0, qh = 0, qt = 0;
+		for (i = 1; i <= n; i++) { dist[i] = -1; sigma[i] = 0.0; delta[i] = 0.0; predcount[i] = 0; }
+		dist[src] = 0;
+		sigma[src] = 1.0;
+		queue[qt++] = src;
+		while (qh < qt) {
+			nwint v = queue[qh++];
+			stack[sp++] = v;
+			for (k = rowptr[v]; k < rowptr[v + 1]; k++) {
+				nwint w = colidx[k];
+				if (dist[w] < 0) {
+					dist[w] = dist[v] + 1;
+					queue[qt++] = w;
+				}
+				if (dist[w] == dist[v] + 1) {
+					sigma[w] += sigma[v];
+					if (predcount[w] >= predcap[w]) {
+						nwint nc = predcap[w] ? predcap[w] * 2 : 4;
+						nwint *np = (nwint *)realloc(preds[w], (size_t)nc * sizeof(nwint));
+						if (!np) { job->rc = 909; goto bcdone; }
+						preds[w] = np; predcap[w] = nc;
+					}
+					preds[w][predcount[w]++] = v;
+				}
+			}
+		}
+		while (sp > 0) {
+			nwint w = stack[--sp];
+			for (k = 0; k < predcount[w]; k++) {
+				nwint v = preds[w][k];
+				delta[v] += (sigma[v] / sigma[w]) * (1.0 + delta[w]);
+			}
+			if (w != src) Cb[w] += delta[w];
+		}
+	}
+bcdone:
+	if (preds) { for (i = 1; i <= n; i++) free(preds[i]); free(preds); }
+	free(predcap); free(predcount); free(delta); free(dist); free(sigma); free(queue); free(stack);
+}
+
+#if !defined(_WIN32) && !defined(NW_NO_THREADS)
+static void *bc_thread(void *arg) { bc_run((bc_job *)arg); return NULL; }
+#endif
+
+/* nthreads: 1 = the plain serial loop (the same sums in the same order as before); more: the sources are dealt out
+   to that many threads (pthreads; Windows builds run serially) and the score vectors are added in thread order, so
+   the result differs from the serial one only in the last digits (rounding of a different summation order) */
+static int betweenness_unweighted(nwint n, int directed, nwint *ei, nwint *ej, nwint nties, int nthreads) {
+	nwint i, k, t;
 	nwint *deg = NULL, *rowptr = NULL, *colidx = NULL, *cursor = NULL;
-	nwint *stack = NULL, *queue = NULL, *dist = NULL;
-	double *sigma = NULL, *delta = NULL, *Cb = NULL;
-	nwint *predcount = NULL, *predcap = NULL;
-	nwint **preds = NULL;
+	double *Cb = NULL;
+	bc_job *jobs = NULL;
 	int rc = 0;
 
 	/* The caller (unw_core.do's own calculate_betweenness_native())
@@ -148,76 +217,58 @@ static int betweenness_unweighted(nwint n, int directed, nwint *ei, nwint *ej, n
 	free(cursor); cursor = NULL;
 	free(deg); deg = NULL;
 
-	Cb = (double *)calloc((size_t)(n + 1), sizeof(double));
-	stack = (nwint *)malloc((size_t)n * sizeof(nwint));
-	queue = (nwint *)malloc((size_t)n * sizeof(nwint));
-	sigma = (double *)malloc((size_t)(n + 1) * sizeof(double));
-	dist = (nwint *)malloc((size_t)(n + 1) * sizeof(nwint));
-	delta = (double *)malloc((size_t)(n + 1) * sizeof(double));
-	predcount = (nwint *)malloc((size_t)(n + 1) * sizeof(nwint));
-	predcap = (nwint *)calloc((size_t)(n + 1), sizeof(nwint));
-	preds = (nwint **)calloc((size_t)(n + 1), sizeof(nwint *));
-	if (!Cb || !stack || !queue || !sigma || !dist || !delta || !predcount || !predcap || !preds) {
-		rc = 909;
-		goto cleanup;
-	}
+#if defined(_WIN32) || defined(NW_NO_THREADS)
+	nthreads = 1;
+#endif
+	if (nthreads < 1) nthreads = 1;
+	if (nthreads > 64) nthreads = 64;
+	if ((nwint)nthreads > n) nthreads = (int)(n > 0 ? n : 1);
 
-	for (src = 1; src <= n; src++) {
-		nwint sp = 0, qh = 0, qt = 0;
-		for (i = 1; i <= n; i++) { dist[i] = -1; sigma[i] = 0.0; delta[i] = 0.0; predcount[i] = 0; }
-		dist[src] = 0;
-		sigma[src] = 1.0;
-		queue[qt++] = src;
-		while (qh < qt) {
-			nwint v = queue[qh++];
-			stack[sp++] = v;
-			for (k = rowptr[v]; k < rowptr[v + 1]; k++) {
-				nwint w = colidx[k];
-				if (dist[w] < 0) {
-					dist[w] = dist[v] + 1;
-					queue[qt++] = w;
-				}
-				if (dist[w] == dist[v] + 1) {
-					sigma[w] += sigma[v];
-					if (predcount[w] >= predcap[w]) {
-						predcap[w] = predcap[w] ? predcap[w] * 2 : 4;
-						preds[w] = (nwint *)realloc(preds[w], (size_t)predcap[w] * sizeof(nwint));
-					}
-					preds[w][predcount[w]++] = v;
-				}
-			}
-		}
-		while (sp > 0) {
-			nwint w = stack[--sp];
-			for (k = 0; k < predcount[w]; k++) {
-				nwint v = preds[w][k];
-				delta[v] += (sigma[v] / sigma[w]) * (1.0 + delta[w]);
-			}
-			if (w != src) Cb[w] += delta[w];
-		}
+	Cb = (double *)calloc((size_t)(n + 1), sizeof(double));
+	jobs = (bc_job *)calloc((size_t)nthreads, sizeof(bc_job));
+	if (!Cb || !jobs) { rc = 909; goto cleanup; }
+	for (t = 0; t < nthreads; t++) {
+		jobs[t].n = n; jobs[t].first = t + 1; jobs[t].step = nthreads;
+		jobs[t].rowptr = rowptr; jobs[t].colidx = colidx;
+		/* thread 0 writes straight into Cb; the others into their own vector */
+		jobs[t].Cb = (t == 0) ? Cb : (double *)calloc((size_t)(n + 1), sizeof(double));
+		if (!jobs[t].Cb) { rc = 909; goto cleanup; }
 	}
+	if (nthreads == 1) {
+		bc_run(&jobs[0]);
+		rc = jobs[0].rc;
+	}
+#if !defined(_WIN32) && !defined(NW_NO_THREADS)
+	else {
+		pthread_t *th = (pthread_t *)calloc((size_t)nthreads, sizeof(pthread_t));
+		int *started = (int *)calloc((size_t)nthreads, sizeof(int));
+		if (!th || !started) rc = 909;
+		else {
+			for (t = 1; t < nthreads; t++) started[t] = (pthread_create(&th[t], NULL, bc_thread, &jobs[t]) == 0);
+			bc_run(&jobs[0]);
+			for (t = 1; t < nthreads; t++) {
+				if (started[t]) pthread_join(th[t], NULL);
+				else bc_run(&jobs[t]);   /* could not start a thread: do its share here */
+			}
+			for (t = 0; t < nthreads; t++) if (jobs[t].rc) rc = jobs[t].rc;
+		}
+		free(th); free(started);
+	}
+#endif
+	if (rc) goto cleanup;
+	for (t = 1; t < nthreads; t++) for (i = 1; i <= n; i++) Cb[i] += jobs[t].Cb[i];
 
 	if (!directed) {
 		for (i = 1; i <= n; i++) Cb[i] /= 2.0;
 	}
-
 	for (i = 1; i <= n; i++) NW_VSTORE(3, i, Cb[i]);
 
 cleanup:
-	if (preds) {
-		for (i = 1; i <= n; i++) free(preds[i]);
-		free(preds);
-	}
-	free(predcap);
-	free(predcount);
-	free(delta);
-	free(dist);
-	free(sigma);
-	free(queue);
-	free(stack);
+	if (jobs) { for (t = 1; t < nthreads; t++) free(jobs[t].Cb); free(jobs); }
 	free(Cb);
 	free(rowptr);
 	free(colidx);
+	(void)k;
 	return rc;
 }
 
@@ -240,11 +291,55 @@ cleanup:
    interpreter overhead this whole native path exists to avoid.
    =================================================================== */
 
-static int bfs_distances_from(nwint n, nwint *ei, nwint *ej, nwint nties, nwint source, nwint nblock) {
+/* one BFS from `src' into dist (length n + 1), unreached nodes -1 */
+static void bfs_one(nwint n, const nwint *rowptr, const nwint *colidx, nwint src, nwint *dist, nwint *queue) {
+	nwint i, k, qh = 0, qt = 0;
+	for (i = 1; i <= n; i++) dist[i] = -1;
+	dist[src] = 0;
+	queue[qt++] = src;
+	while (qh < qt) {
+		nwint v = queue[qh++];
+		for (k = rowptr[v]; k < rowptr[v + 1]; k++) {
+			nwint w = colidx[k];
+			if (dist[w] < 0) {
+				dist[w] = dist[v] + 1;
+				queue[qt++] = w;
+			}
+		}
+	}
+}
+
+/* a thread's share of the block: blocks b = first, first + step, ... of the n + 1 wide rows of dbuf */
+typedef struct {
+	nwint n, source, nblock, first, step;
+	const nwint *rowptr, *colidx;
+	nwint *dbuf;
+	int rc;
+} bfs_job;
+
+static void bfs_run(bfs_job *job) {
+	nwint b, src, n = job->n;
+	nwint *queue = (nwint *)malloc((size_t)n * sizeof(nwint));
+	job->rc = 0;
+	if (!queue) { job->rc = 909; return; }
+	for (b = job->first; b < job->nblock; b += job->step) {
+		src = job->source + b;
+		if (src > n) break;
+		bfs_one(n, job->rowptr, job->colidx, src, job->dbuf + b * (n + 1), queue);
+	}
+	free(queue);
+}
+
+#if !defined(_WIN32) && !defined(NW_NO_THREADS)
+static void *bfs_thread(void *arg) { bfs_run((bfs_job *)arg); return NULL; }
+#endif
+
+static int bfs_distances_from(nwint n, nwint *ei, nwint *ej, nwint nties, nwint source, nwint nblock, int nthreads) {
 	nwint i, k, b, src;
 	nwint *deg = NULL, *rowptr = NULL, *colidx = NULL, *cursor = NULL;
-	nwint *queue = NULL, *dist = NULL;
-	int rc = 0;
+	nwint *dbuf = NULL;
+	bfs_job *jobs = NULL;
+	int rc = 0, t;
 
 	deg = (nwint *)calloc((size_t)(n + 1), sizeof(nwint));
 	for (i = 0; i < nties; i++) deg[ei[i]]++;
@@ -258,32 +353,48 @@ static int bfs_distances_from(nwint n, nwint *ei, nwint *ej, nwint nties, nwint 
 	free(cursor); cursor = NULL;
 	free(deg); deg = NULL;
 
-	dist = (nwint *)malloc((size_t)(n + 1) * sizeof(nwint));
-	queue = (nwint *)malloc((size_t)n * sizeof(nwint));
-	if (!dist || !queue) { rc = 909; goto cleanup; }
-
 	/* nblock sources source, source+1, ... (the default is the one source): the graph is built once for all of them and
-	   the distances of source+b go to output variable 3+b (variables 3.. of the call). */
+	   the distances of source+b go to output variable 3+b (variables 3.. of the call). The searches of the block are
+	   independent: with nthreads > 1 they are dealt out to threads (each into its own row of dbuf); the results are
+	   identical to the serial ones, and the stores into the dataset stay in this thread. */
+#if defined(_WIN32) || defined(NW_NO_THREADS)
+	nthreads = 1;
+#endif
+	if (nthreads < 1) nthreads = 1;
+	if (nthreads > 64) nthreads = 64;
+	if ((nwint)nthreads > nblock) nthreads = (int)nblock;
+	dbuf = (nwint *)malloc((size_t)nblock * (size_t)(n + 1) * sizeof(nwint));
+	jobs = (bfs_job *)calloc((size_t)nthreads, sizeof(bfs_job));
+	if (!dbuf || !jobs) { rc = 909; goto cleanup; }
+	for (t = 0; t < nthreads; t++) {
+		jobs[t].n = n; jobs[t].source = source; jobs[t].nblock = nblock;
+		jobs[t].first = t; jobs[t].step = nthreads;
+		jobs[t].rowptr = rowptr; jobs[t].colidx = colidx; jobs[t].dbuf = dbuf;
+	}
+	if (nthreads == 1) { bfs_run(&jobs[0]); rc = jobs[0].rc; }
+#if !defined(_WIN32) && !defined(NW_NO_THREADS)
+	else {
+		pthread_t *th = (pthread_t *)calloc((size_t)nthreads, sizeof(pthread_t));
+		int *started = (int *)calloc((size_t)nthreads, sizeof(int));
+		if (!th || !started) rc = 909;
+		else {
+			for (t = 1; t < nthreads; t++) started[t] = (pthread_create(&th[t], NULL, bfs_thread, &jobs[t]) == 0);
+			bfs_run(&jobs[0]);
+			for (t = 1; t < nthreads; t++) {
+				if (started[t]) pthread_join(th[t], NULL);
+				else bfs_run(&jobs[t]);
+			}
+			for (t = 0; t < nthreads; t++) if (jobs[t].rc) rc = jobs[t].rc;
+		}
+		free(th); free(started);
+	}
+#endif
+	if (rc) goto cleanup;
+
 	for (b = 0; b < nblock; b++) {
+		const nwint *dist = dbuf + b * (n + 1);
 		src = source + b;
 		if (src > n) break;
-		for (i = 1; i <= n; i++) dist[i] = -1;
-		dist[src] = 0;
-		{
-			nwint qh = 0, qt = 0;
-			queue[qt++] = src;
-			while (qh < qt) {
-				nwint v = queue[qh++];
-				for (k = rowptr[v]; k < rowptr[v + 1]; k++) {
-					nwint w = colidx[k];
-					if (dist[w] < 0) {
-						dist[w] = dist[v] + 1;
-						queue[qt++] = w;
-					}
-				}
-			}
-		}
-
 		/* Matches bfs_hopdist_from()'s own convention exactly: the source
 		   itself is left MISSING on return (Brute_dist()'s original
 		   "_editvalue(dist,0,.)" behavior, which calculate_distances_bfs()
@@ -297,10 +408,11 @@ static int bfs_distances_from(nwint n, nwint *ei, nwint *ej, nwint nties, nwint 
 	}
 
 cleanup:
-	free(dist);
-	free(queue);
+	free(dbuf);
+	free(jobs);
 	free(rowptr);
 	free(colidx);
+	(void)k;
 	return rc;
 }
 
@@ -584,6 +696,7 @@ static nwint next_long(void) {
 STDLL stata_call(int argc, char *argv[]) {
 	char *argbuf;
 	nwint algcode, n, directed, nties, source, nblock = 1, target = 0, i;
+	int nthreads = 1;
 	nwint *ei = NULL, *ej = NULL;
 	int rc = 0;
 
@@ -600,8 +713,9 @@ STDLL stata_call(int argc, char *argv[]) {
 	   before freeing argbuf - strtok() state lives inside it. */
 	source   = (algcode == ALG_BFS_DISTANCES) ? next_long() : 0;
 	/* an optional number of consecutive sources (plugin kernel version 5): one call, one graph, nblock columns of distances */
-	if (algcode == ALG_BFS_DISTANCES) { char *tk = strtok(NULL, " \t"); if (tk) nblock = (nwint)atof(tk); if (nblock < 1) nblock = 1; }
+	if (algcode == ALG_BFS_DISTANCES) { char *tk = strtok(NULL, " \t"); if (tk) nblock = (nwint)atof(tk); if (nblock < 1) nblock = 1; { char *tk2 = strtok(NULL, " \t"); if (tk2) nthreads = (int)atof(tk2); } }
 	if (algcode == ALG_KCONN_SEARCH || algcode == ALG_KK_STRESS) target = next_long();
+	if (algcode == ALG_BETWEENNESS) { char *tk = strtok(NULL, " \t"); if (tk) nthreads = (int)atof(tk); }
 	free(argbuf);
 
 	if (nties > 0) {
@@ -616,10 +730,10 @@ STDLL stata_call(int argc, char *argv[]) {
 
 	switch (algcode) {
 		case ALG_BETWEENNESS:
-			rc = betweenness_unweighted(n, (int)directed, ei, ej, nties);
+			rc = betweenness_unweighted(n, (int)directed, ei, ej, nties, nthreads);
 			break;
 		case ALG_BFS_DISTANCES:
-			rc = bfs_distances_from(n, ei, ej, nties, source, nblock);
+			rc = bfs_distances_from(n, ei, ej, nties, source, nblock, nthreads);
 			break;
 		case ALG_KK_STRESS:
 			rc = kk_stress(n, ei, ej, nties, target);
