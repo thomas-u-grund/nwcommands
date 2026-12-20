@@ -126,4 +126,4 @@ See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands
    {help nwkeepnodes}, {help nwdrop}, {help nwclear}, {help nwkeep}
 
 {hline}
-{pstd}{it:nwcommands version 3.60.0, 20 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.61.0, 21 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

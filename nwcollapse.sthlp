@@ -66,9 +66,13 @@ supported (error 6088; use {help nwproject} first). {bf:Signed:} not checked. Se
 {title:Limits}
 
 {pstd}
-The collapse is done on the list of all dyads of the network (see {help nwtoedge}), so the time and the memory grow with the
-square of the number of nodes. With 10 ties per node and 5 groups,
-5,000 nodes need about 4.5 GB; above 7,071 nodes (50,000,000 dyads) the command stops at once with r(484),
+With the statistics {bf:sum}, {bf:mean}, {bf:max}, {bf:min} and {bf:count} and option {opt by()} (up to 2,000 groups) the
+statistic of each pair of groups is computed from the existing ties and the number of dyads of the pair, so no list of all dyads is built
+and the number of nodes is not limited (the next version; 100,000 nodes with 40 ties per node and 20 groups took about 80 seconds in
+Stata/BE on a Mac). The result is the one the other way gives; a mean is no longer rounded to seven digits.
+Any other statistic, options for {cmd:collapse}, or more than 2,000 groups use the list of all dyads of the network
+(see {help nwtoedge}), so the time and the memory grow with the square of the number of nodes: 5,000 nodes need about 4.5 GB,
+and above 7,071 nodes (50,000,000 dyads) the command stops at once with r(484),
 a message that says why and what to do instead.
 
 
@@ -103,4 +107,4 @@ See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands
 	{help collapse}
 
 {hline}
-{pstd}{it:nwcommands version 3.60.0, 20 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.61.0, 21 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
