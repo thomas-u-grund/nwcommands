@@ -77,4 +77,4 @@ A short exercise in the browser introduces the idea before the command (about fi
 
 ---
 
-*nwcommands version 3.61.2, 21 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.61.3, 21 December 2026* ([check your installed version](nwversion))

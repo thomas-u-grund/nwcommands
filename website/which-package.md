@@ -71,7 +71,7 @@ General Public License, version 3.
 
 | Package | What it does | Follows | Version |
 |---|---|---|---|
-| [**nwcommands**](../nwcommands/) (core) | Import, generate, describe, analyze and plot networks | | 3.61.2 |
+| [**nwcommands**](../nwcommands/) (core) | Import, generate, describe, analyze and plot networks | | 3.61.3 |
 | [**nwsaom**](../nwsaom/) | Stochastic actor-oriented models (SAOM) for network panels ([Manual](https://doi.org/10.5281/zenodo.23623807)) | R package RSiena | 1.16.1 |
 | [**nwergm**](../nwergm/) | Exponential random graph models (ERGM) for one network ([Manual](https://doi.org/10.5281/zenodo.23661331)) | R package `ergm` (statnet) | 1.22.3 |
 | [**nwdynam**](../nwdynam/) | Dynamic network actor models (DyNAM) for event data ([Manual](https://doi.org/10.5281/zenodo.24398099)) | R package `goldfish` | 1.14.2 |
@@ -79,3 +79,4 @@ General Public License, version 3.
 | [**nwalaam**](../nwalaam/) | Autologistic actor attribute models (ALAAM) for a binary outcome on the actors of one network ([Manual](https://doi.org/10.5281/zenodo.24397901)) | ALAAMEE (Python) and MPNet | 1.6.0 |
 | [**nwlsm**](../nwlsm/) | Latent space models for the ties of a network, and for social influence ([Manual](https://doi.org/10.5281/zenodo.24398243)) | R package `latentnet` | 1.3.2 |
 | [**nwsbm**](../nwsbm/) | Stochastic block models and latent block models: which actors play the same role ([Manual](https://doi.org/10.5281/zenodo.24398296)) | R packages `sbm`, `blockmodels` and `greed` | 1.4.1 |
+| [**nwknotly**](../nwknotly/) | Live collection of network data in class or in a survey: a session builds a network together on the participants' phones | [knotly](https://thomas-u-grund.github.io/knotly/) (R package and website) | 0.12.2 |

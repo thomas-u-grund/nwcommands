@@ -44,10 +44,10 @@ program def nwhomophily
 	// cause. Resolved the same way: only when the caller did NOT supply
 	// name(), pre-resolve the actual (possibly auto-incremented) target
 	// name via nwvalidate before nwset ever sees it.
-	// the dyad weights are drawn for all n*n dyads (nwdyadprob, density()), which nwtoedge refuses above 50,000,000
-	// rows (7,071 nodes): say so now, not after building several n x n matrices
-	if `nodes' * `nodes' > 5e7 {
-		di "{err}{p 0 0 2}nwhomophily weights all `=`nodes'*(`nodes'-1)' dyads of the `nodes' nodes (more than 50,000,000 rows). Above 7,071 nodes use nwrandom or nwset with ties you generate yourself.{p_end}"
+	// the dyad weights are drawn for all n*n dyads (nwdyadprob, density()): about 86 bytes per dyad (8.6 GB and about 70 s at
+	// 10,000 nodes, measured on Linux with 3.61.2). Refused above 100,000,000 dyads (10,000 nodes): say so now, not after building several n x n matrices
+	if `nodes' * `nodes' > 1e8 {
+		di "{err}{p 0 0 2}nwhomophily weights all `=`nodes'*(`nodes'-1)' dyads of the `nodes' nodes (more than 100,000,000 rows; the matrices need about 86 bytes per dyad, 8.6 GB at 10,000 nodes). Above 10,000 nodes use nwrandom or nwset with ties you generate yourself.{p_end}"
 		exit 484
 	}
 

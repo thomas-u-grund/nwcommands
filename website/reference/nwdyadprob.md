@@ -59,7 +59,7 @@ The program needs no additional packages: the weighted sampling of ties is built
 
 ## Limits
 
-With `mat()` the probabilities are an *n*-by-*n* matrix held by you plus three copies in the command. `density()` weights all dyads and is refused above 7,071 nodes.
+With `mat()` the probabilities are an *n*-by-*n* matrix held by you plus three copies in the command. `density()` weights all dyads and is refused above 10,000 nodes (100,000,000 dyads; the command needs about 86 bytes per dyad, 8.6 GB at 10,000 nodes).
 
 ## Examples
 
@@ -140,4 +140,4 @@ The result can be nicely plotted in the following way:
 
 ---
 
-*nwcommands version 3.61.2, 21 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.61.3, 21 December 2026* ([check your installed version](nwversion))

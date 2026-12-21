@@ -117,6 +117,13 @@ an existing Stata variable's values among each node's network neighbors (alters)
 {help nwaltergen}, which documents the full syntax, options, and missing-value/directed-network
 conventions.
 
+{pstd}
+{bf:Which network?} The network is not part of the expression. Without an option, {cmd:nwgenvar} uses the {bf:current network}, the one
+set or created most recently ({help nwcurrent}), and says so ({it:no network name given: using the current network ...}). To name the network, add {opth net(netname)}:
+{cmd:nwgenvar rich = mean(alter.wealth), net(flomarriage)}. {opt hop(#)} counts neighbors that many steps away and {opt replace} overwrites
+an existing variable (see {help nwaltergen}).
+{p_end}
+
 
 {title:Network types}
 
@@ -130,7 +137,7 @@ networks is in the help of that function (see {help nwnetworktypes}).{p_end}
 	{cmd:. nwwebuse florentine, nwclear}
 	{cmd:. nwgenvar mydeg = degree(flomarriage)}
 	{cmd:. nwgenvar mybet = between(flomarriage)}
-	{cmd:. nwgenvar rich = mean(alter.wealth)}
+	{cmd:. nwgenvar rich = mean(alter.wealth), net(flomarriage)}
 	{cmd:. list mydeg mybet rich in 1/5}
 
 
@@ -140,4 +147,4 @@ networks is in the help of that function (see {help nwnetworktypes}).{p_end}
 See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
 
 {hline}
-{pstd}{it:nwcommands version 3.61.2, 21 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.61.3, 21 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

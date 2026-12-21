@@ -130,4 +130,4 @@ The arc diagram holds 22 points for each event, so 5,000 events make 110,000 poi
 
 ---
 
-*nwcommands version 3.61.2, 21 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.61.3, 21 December 2026* ([check your installed version](nwversion))

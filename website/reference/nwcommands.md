@@ -24,7 +24,7 @@ A **self-loop** is a tie from a node to itself. Most networks have none; nwcomma
 
 **How nwcommands keeps a network.** Each network is an adjacency matrix in Mata together with a few facts about it; you never need to handle the matrix yourself ([nwtomata](nwtomata) copies it out if you want it).
 
-- **name** --- `nwwebuse florentine, nwclear` loads two networks, `flomarriage` and `flobusiness`. Several networks exist side by side and most commands take the name of the network to work on (*netname*). If you leave it out, the command uses the **current network**, the one you used last. [nwset](nwset) and [nwsummarize](nwsummarize) show what is in memory.
+- **name** --- `nwwebuse florentine, nwclear` loads two networks, `flomarriage` and `flobusiness`. Several networks exist side by side and most commands take the name of the network to work on (*netname*). If you leave it out, the command uses the **current network**, the one set or created most recently ([nwcurrent](nwcurrent) shows it and changes it). [nwsummarize](nwsummarize) shows what is in memory.
 - **kind** --- A network knows whether it is directed, valued, two-mode or temporal, and how many nodes and ties it has: `nwsummarize flomarriage` prints all of it.
 - **nodes** --- Information about the nodes lives in ordinary Stata variables, one observation per node in the order of the matrix; `_nwnode` holds the node names (see [Node attributes](nwcommands) below). So `regress`, `tabulate` and the rest of Stata work on network data unchanged, and `nwplot, color(`*var*`)` colours nodes by a variable.
 
@@ -74,4 +74,4 @@ Questions and bug reports: [https://nwcommands.org/help/](https://nwcommands.org
 
 ---
 
-*nwcommands version 3.61.2, 21 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.61.3, 21 December 2026* ([check your installed version](nwversion))

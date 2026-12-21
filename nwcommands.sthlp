@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 3.61.2  21dec2026}{...}
+{* *! version 3.61.3  21dec2026}{...}
 
 
 {title:nwcommands {hline 2} Network analysis in Stata}
@@ -62,7 +62,7 @@ matrix yourself ({help nwtomata} copies it out if you want it).
 {p2colset 8 24 26 2}{...}
 {p2col:{bf:name}}{stata "nwwebuse florentine, nwclear":nwwebuse florentine, nwclear} loads two networks, {cmd:flomarriage} and {cmd:flobusiness}.
 Several networks exist side by side and most commands take the name of the network to work on ({it:netname}). If you leave it out, the command
-uses the {bf:current network}, the one you used last. {help nwset} and {help nwsummarize} show what is in memory.{p_end}
+uses the {bf:current network}, the one set or created most recently ({help nwcurrent} shows it and changes it). {help nwsummarize} shows what is in memory.{p_end}
 {p2col:{bf:kind}}A network knows whether it is directed, valued, two-mode or temporal, and how many nodes and ties it has:
 {stata "nwsummarize flomarriage":nwsummarize flomarriage} prints all of it.{p_end}
 {p2col:{bf:nodes}}Information about the nodes lives in ordinary Stata variables, one observation per node in the order of the matrix;
@@ -178,4 +178,4 @@ nwcommands is free software under the GNU General Public License, version 3, as 
 {help nwintro}, {help nwtopical}, {help nwinstall}, {help nwversion}
 
 {hline}
-{pstd}{it:nwcommands version 3.61.2, 21 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.61.3, 21 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
