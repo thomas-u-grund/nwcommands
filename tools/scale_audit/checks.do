@@ -399,6 +399,41 @@ real scalar nwa_modq(string scalar v)
     return(q)
 }
 
+// degrees of a valued network are the sums of the tie values (strength); compared to a relative 1e-12
+real scalar nwa_degcmp_tol(string scalar vout, string scalar vin)
+{
+    external real colvector NWA_from, NWA_to, NWA_val
+    real colvector d, e
+    real scalar n, i
+    n = max(NWA_from \ NWA_to)
+    d = J(n, 1, 0); e = J(n, 1, 0)
+    for (i = 1; i <= rows(NWA_val); i++) {
+        d[NWA_from[i]] = d[NWA_from[i]] + NWA_val[i]
+        e[NWA_to[i]] = e[NWA_to[i]] + NWA_val[i]
+    }
+    return(sum(abs(st_data((1, n), vout) - d) :> 1e-12 * (1 :+ abs(d))) + sum(abs(st_data((1, n), vin) - e) :> 1e-12 * (1 :+ abs(e))))
+}
+
+// hitting times of a random walk along the direction of the ties: h[a] = 1 + mean(h over the out-neighbours of a)
+real scalar nwa_hitcheck_dir(string scalar v, real scalar target)
+{
+    external real colvector NWA_from, NWA_to
+    real colvector h, sm, nb
+    real scalar n, i, a, bad
+    n = max(NWA_from \ NWA_to)
+    h = st_data((1, n), v)
+    bad = (abs(h[target]) > 1e-9)
+    sm = nwa_samples()
+    for (i = 1; i <= rows(sm); i++) {
+        a = sm[i]
+        if (a == target) continue
+        nb = select(NWA_to, NWA_from :== a)
+        if (rows(nb) == 0) continue
+        if (abs(h[a] - (1 + mean(h[nb]))) > 1e-6 * max((1, abs(h[a])))) bad++
+    }
+    return(bad)
+}
+
 // hitting-time identity h(i) = 1 + mean of h over the neighbours of i (undirected simple graph), h(target) = 0, on the sample nodes
 real scalar nwa_hitcheck(string scalar v, real scalar target)
 {

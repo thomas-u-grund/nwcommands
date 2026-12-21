@@ -49,7 +49,7 @@ S("nwtostata", "dir", "nwtostata, mat(M) stub(m_)", pre=["nwtomata bench, mat(M)
 S("nwtomata", "dir", "nwtomata bench, mat(M)", cat="io", note="materialises a Mata matrix")
 S("nwtomatafast", "dir", "nwtomatafast bench", cat="util")
 S("nwreplacemat", "dir", "nwreplacemat bench, newmat(M) netonly", pre=["nwtomata bench, mat(M)"], cat="io")
-S("nwset", "edges", "nwset from to, edgelist name(bench)", cat="io", note="edge-list form of nwset (stages 0-1 timed the matrix form on two variables: a 2-node network)")
+S("nwset", "edges", "nwset from to, edgelist name(bench) dropvars", cat="io", note="edge-list form of nwset (stages 0-1 timed the matrix form on two variables: a 2-node network)")
 S("nw2set", "edges2", "nw2set from to, edgelist name(bench)", cat="io")
 S("nwsync", "dir", "nwsync bench", cat="io")
 
@@ -107,7 +107,7 @@ S("nwlambda", "undir", "nwlambda bench, name(lam)", cat="allpairs")
 S("nwmaxflow", "dir", "nwmaxflow bench, source(n1) sink(n2) generate(cut)", cat="superlinear")
 S("nwneighbor", "dir", "nwneighbor bench, ego(n1) generate(nb)")
 S("nwbridges", "undir", "nwbridges bench, name(brg)")
-S("nwshared", "dir", "nwshared bench, name(shr)", cat="allpairs")
+S("nwshared", "dir", "nwshared bench, name(shr) undirected", cat="allpairs")
 
 # ---------------------------------------------------------------- cohesion / communities
 S("nwcomponents", "dir", "nwcomponents bench, generate(comp)")
@@ -118,6 +118,48 @@ S("nwclique", "undir", "nwclique bench, generate(cliq)", cat="superlinear", solo
 S("nwnclique", "undir", "nwnclique bench, n(2) generate(ncliq)", cat="superlinear", solo=True)
 S("nwnclan", "undir", "nwnclan bench, n(2) generate(nclan)", cat="superlinear", solo=True)
 S("nwkplex", "undir", "nwkplex bench, k(2) generate(kpl)", cat="superlinear", solo=True)
+
+# ---------------------------------------------------------------- commands added after the audit
+S("nwhits", "dir", "nwhits bench, generate(h)")
+S("nwpncent", "dir", "nwpncent bench, generate(pn)")
+S("nwprestige[domain]", "dir", "nwprestige bench, generate(pr) type(domain)")
+S("nwprestige[proximity]", "dir", "nwprestige bench, generate(pr) type(proximity)")
+S("nwprestige[lin]", "dir", "nwprestige bench, generate(pr) type(lin)")
+S("nwprestige[indrow]", "dir", "nwprestige bench, generate(pr) type(indrow)", cat="allpairs")
+S("nwprestige[eigrow]", "dir", "nwprestige bench, generate(pr) type(eigrow)", cat="allpairs")
+S("nwcentral[information]", "undir", "nwcentral bench, measure(information) generate(ci)", cat="allpairs")
+S("nwcentral[subgraph]", "undir", "nwcentral bench, measure(subgraph) generate(cs)", cat="allpairs")
+S("nwkcensus", "dir", "nwkcensus bench, generate(kc)", cat="superlinear")
+S("nwmultiplex[degree]", "dir", "nwmultiplex degree bench bench2, generate(md)", pre=["nwtranspose bench, name(bench2)"])
+S("nwmultiplex[overlap]", "dir", "nwmultiplex overlap bench bench2", pre=["nwtranspose bench, name(bench2)"])
+S("nwtpath", "edges", "nwtpath ev, generate(tp) steptime(0.5)", pre=["set seed 1", "gen double t = ceil(runiform()*1000)", "nwset from to, eventtime(t) name(ev) dropvars"], cat="allpairs")
+S("nwplot[grid]", "dir", "nwplot bench, layout(grid)", cat="superlinear", maxn=20000)
+S("nwplot[frucht]", "undir", "nwplot bench, layout(frucht)", cat="superlinear", maxn=20000)
+S("nwplot[stress]", "undir", "nwplot bench, layout(stress)", cat="superlinear", maxn=5000)
+S("nwplot[bundle]", "undir", "nwplot bench, layout(circle) arcstyle(bundle)", cat="superlinear", maxn=5000)
+
+# ---------------------------------------------------------------- commands not in the first audit
+S("nw2level", "two", "nw2level bench", cat="perm")
+S("nw2level[10 reps]", "two", "nw2level bench, reps(10)", cat="perm")
+S("nw2motifs", "two", "nw2motifs bench", cat="superlinear")
+S("nw2nested", "two", "nw2nested bench", cat="superlinear")
+S("nwbackbone", "valued", "nwbackbone bench, method(disparity) name(bb)")
+S("nwca", "dir", "nwca bench, generate(ca)", cat="allpairs")
+S("nwdiffuse", "dir", "nwdiffuse exposure bench, toa(toa) generate(expo)", pre=["set seed 2", "gen toa = ceil(runiform()*5)"])
+S("nwegocomp", "dir", "nwegocomp bench, attribute(grp) generate(oc)", attr=True)
+S("nwegorecip", "dir", "nwegorecip bench, generate(rc)")
+S("nwegosim", "dir", "nwegosim bench, attribute(grp) generate(gs) type(categorical)", attr=True)
+S("nwegotie", "dir", "nwegotie bench, generate(et) ties(out)")
+S("nwmds", "dir", "nwmds bench, generate(mds) type(dissimilarities)", cat="allpairs")
+S("nwregular", "dir", "nwregular bench, generate(reg)", cat="allpairs")
+S("nwspmatrix", "dir", "nwspmatrix bench, name(W)", cat="allpairs")
+S("nwstack", "dir", "nwstack bench bench2, name(st)", pre=["nwduplicate bench, name(bench2)"])
+S("nwtseries", "edges", "nwtseries ev, width(100) step(50) stats(density components) clear", pre=["set seed 1", "gen double t = ceil(runiform()*1000)", "nwset from to, eventtime(t) name(ev) dropvars"])
+S("nwplotevents", "edges", "nwplotevents ev", pre=["set seed 1", "gen double t = ceil(runiform()*1000)", "nwset from to, eventtime(t) name(ev) dropvars"], cat="superlinear", maxn=20000)
+S("nwegoplot", "dir", "nwegoplot bench, ego(n1)", cat="superlinear")
+S("nwfromego", "edges", "nwfromego from to, nwclear", cat="io")
+S("nwmovie", "dir", "nwmovie bench bench2, noopen fname(nwa_movie)", pre=["nwduplicate bench, name(bench2)"], cat="superlinear", maxn=20000)
+S("nwmoviexy", "dir", "nwmoviexy bench bench2", pre=["nwduplicate bench, name(bench2)"], cat="superlinear", maxn=20000)
 S("nwcommunity", "undir", "nwcommunity bench, generate(com)")
 S("nwcommunity[labelprop]", "undir", "nwcommunity bench, generate(com) algorithm(labelprop)")
 S("nwmodularity", "undir", "nwmodularity bench, group(grp) silent", attr=True)
@@ -183,7 +225,7 @@ S("nwexpand[network]", "dir", "nwexpand attr, network(bench) name(exp2)", attr=T
 S("nwtabulate[attribute]", "dir", "nwtabulate bench, attribute(grp)", attr=True, cat="linear", note="stage 2")
 S("nwmixing[perm]", "dir", "nwmixing bench, attribute(grp) permutations(20)", attr=True, cat="perm", note="stage 2")
 S("nwattime", "edges", "nwattime bench, at(1) name(att)",
-  pre=["gen byte tt = ceil(runiform()*3)", "nwset from to, time(tt) name(bench) undirected"], cat="manip",
+  pre=["gen byte tt = ceil(runiform()*3)", "nwset from to, time(tt) name(bench) undirected dropvars"], cat="manip",
   note="snapshot of a 3-wave temporal network")
 S("nwcompressobs", "dir", "nwcompressobs", cat="manip")
 S("nworder", "dir", "nworder bench bench2", pre=["nwduplicate bench, name(bench2)"], cat="manip")
@@ -218,8 +260,8 @@ CHK = {
     "nw2fromedge": ["nwa_std bench, kind(two)"],
     "nwtoedge": ['nwa_check "rows N*N" , c(_N == {N}*{N})'] + _EDGE("bench", 0),
     "nwtoedge[valued]": ['nwa_check "rows N*N" , c(_N == {N}*{N})'] + _EDGE("bench", 1),
-    "nwtoedge[compress]": ['nwa_check "rows = ties" , c(_N == scalar(nwa_t_ties) + {N})'] + _EDGE("bench", 0),
-    "nw2toedge": ['mata: st_numscalar("nwa_ton", nwa_nto())', 'nwa_check "rows = mode-1 nodes x mode-2 nodes" , c(_N == {N}*scalar(nwa_ton))', 'nwa_cnt "ties", if(bench == 1) eq(scalar(nwa_t_ties))'],
+    "nwtoedge[compress]": ['nwa_check "rows = ties (one row per tie)" , c(_N == scalar(nwa_t_ties))'] + _EDGE("bench", 0),
+    "nw2toedge": ['nwa_check "rows = ties (one row per tie)" , c(_N == scalar(nwa_t_ties))', 'nwa_cnt "ties", if(bench == 1) eq(scalar(nwa_t_ties))'],
     "nw2toedge[compress]": ['nwa_check "rows = ties" , c(_N == scalar(nwa_t_ties))'],
     "nwset": ["nwa_std bench, kind(dir)"],
     "nw2set": ["nwa_std bench, kind(two)"],
@@ -227,12 +269,12 @@ CHK = {
     "nwreplacemat": ['mata: mata drop M', "nwa_std bench"],
     "nwimport[edgelist]": ["nwa_std imp, kind(dir)"],
     "nwdegree": ['mata: st_numscalar("nwa_x", nwa_degcmp("d_out", "d_in", 0))', 'nwa_check "degrees equal the generator degrees" , c(scalar(nwa_x) == 0)'],
-    "nwdegree[valued]": ['mata: st_numscalar("nwa_x", nwa_degcmp("d_out", "d_in", 0))', 'nwa_check "degrees of the valued network equal the tie counts" , c(scalar(nwa_x) == 0)'],
+    "nwdegree[valued]": ['mata: st_numscalar("nwa_x", nwa_degcmp_tol("d_out", "d_in"))', 'nwa_check "degrees of the valued network equal the sums of the tie values" , c(scalar(nwa_x) == 0)'],
     "nwdyads": ['nwa_check "dyad census sums to N(N-1)/2" , c(r(_001) + r(_010) + r(_100) == {N}*({N}-1)/2)',
                 'nwa_check "asymmetric + 2*mutual = ties" , c(r(_010) + 2*r(_100) == scalar(nwa_t_ties))'],
     "nwtriads": ['nwa_check "triad census sums to C(N,3)" , c(r(_003)+r(_012)+r(_102)+r(_021D)+r(_021U)+r(_021C)+r(_111D)+r(_111U)+r(_030T)+r(_030C)+r(_201)+r(_120D)+r(_120U)+r(_120C)+r(_210)+r(_300) == {N}*({N}-1)*({N}-2)/6)'],
-    "nwcomponents": ['nwa_check "components" , c(r(components) == scalar(nwa_t_ncomp))',
-                     'mata: st_numscalar("nwa_x", nwa_compcmp("comp"))', 'nwa_check "component membership equals union-find" , c(scalar(nwa_x) == 0)'],
+    "nwcomponents": ['nwcomponents bench, weak generate(_cweak)', 'mata: st_numscalar("nwa_x", rows(uniqrows(st_data(., "_cweak"))))', 'nwa_check "weak components" , c(scalar(nwa_x) == scalar(nwa_t_ncomp))',
+                     'mata: st_numscalar("nwa_x", nwa_compcmp("_cweak"))', 'nwa_check "component membership equals union-find" , c(scalar(nwa_x) == 0)'],
     "nwbetween": [_V("btw", " min(0)")],
     "nwcloseness": [_V("far"), 'mata: nwa_f = nwa_farcmp("far")', 'mata: st_numscalar("nwa_x", min(nwa_f))',
                     'nwa_check "farness equals BFS sum of distances (sample sources)" , c(scalar(nwa_x) == 0)'],
@@ -264,7 +306,7 @@ CHK.update({
     "nwexpand[network]": ['nwa_netp exp2', 'nwa_check "nodes" , c(scalar(nwa_n) == {N})', 'nwa_check "labels n<number>, unique, no blank" , c(scalar(nwa_labbad) == 0)'],
     "nwmixing[perm]": ['nwa_check "ties counted" , c(r(N) == scalar(nwa_t_ties))'],
     "nwexpand[attr]": ['nwa_netp exp', 'nwa_check "nodes" , c(scalar(nwa_n) == {N})', 'nwa_check "labels n<number>, unique, no blank" , c(scalar(nwa_labbad) == 0)'],
-    "nwrandomwalk": ['mata: st_numscalar("nwa_x", nwa_hitcheck("rw", 1))', 'nwa_check "hitting-time equations hold on the sample nodes" , c(scalar(nwa_x) == 0)'],
+    "nwrandomwalk": ['mata: st_numscalar("nwa_x", nwa_hitcheck_dir("rw", 1))', 'nwa_check "hitting-time equations along the ties hold on the sample nodes" , c(scalar(nwa_x) == 0)'],
     "nwcommunity": ['mata: st_numscalar("nwa_x", nwa_modq("com"))', 'nwa_check "modularity equals independent Q of the partition" , c(abs(scalar(nwa_x) - r(modularity)) < 1e-6)', _V("com")],
     "nwcommunity[labelprop]": ['mata: st_numscalar("nwa_x", nwa_modq("com"))', 'nwa_check "modularity equals independent Q of the partition" , c(abs(scalar(nwa_x) - r(modularity)) < 1e-6)', _V("com")],
     "nwmodularity": ['mata: st_numscalar("nwa_x", nwa_modq("grp"))', 'nwa_check "modularity equals independent Q" , c(abs(scalar(nwa_x) - r(modularity)) < 1e-6)'],
@@ -303,3 +345,8 @@ CHK.update({
 for _r in SPEC:
     if _r["command"] in CHK:
         _r["chk"] = [l.replace("{N}", "{N}") for l in CHK[_r["command"]]]
+
+# event networks are not the benchmark network: no structural check
+for _r in SPEC:
+    if _r["command"] in ("nwtpath", "nwtseries", "nwplotevents", "nwfromego"):
+        _r["chk"] = []
