@@ -78,4 +78,4 @@ This load the Florentine dataset from the internet and appends it to the existin
 
 ---
 
-*nwcommands version 3.61.2, 21 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.61.3, 21 December 2026* ([check your installed version](nwversion))

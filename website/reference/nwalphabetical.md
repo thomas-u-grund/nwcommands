@@ -173,4 +173,4 @@ search_exclude: false
 - [`nwversion`](nwversion) --- Version of nwcommands and of the installed model packages
 - [`nwwebuse`](nwwebuse) --- Load network data over the web
 
-*nwcommands version 3.61.2, 21 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.61.3, 21 December 2026* ([check your installed version](nwversion))

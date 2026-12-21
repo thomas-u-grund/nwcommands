@@ -8,6 +8,10 @@ versions follow [Semantic Versioning](https://semver.org/). The model families h
 
 ## [Unreleased]
 
+## [3.61.3] - 2026-12-21
+
+**Summary.** Guards calibrated from the Linux measurements (`nwbetween` above 20,000 nodes, `nwhomophily` now up to 10,000 nodes), `nwinstall` without an option is an error, help for the current network and `nwgenvar`. The Mata library and the plugins are unchanged, so the model packages need no rebuild.
+
 ### Changed
 - **`nwhomophily` and `nwdyadprob, density()` are allowed up to 10,000 nodes** (100,000,000 dyads; they were refused above 7,071). Measured with 3.61.2 on a Linux PC: 10,000 nodes take 71 s and 8.6 GB (about 86 bytes per dyad), 14,000 nodes 149 s and 17 GB.
 - **Time guard of `nwbetween` above 20,000 nodes:** the search gets slower per tie as the arrays no longer fit in the processor cache; the estimate for 100,000 nodes with 1,000,000 arcs on 8 processors was 3 minutes, the run took 5.7 minutes. The rate now falls with the number of nodes beyond 20,000 (estimate about 6 minutes), so such a run is refused before it starts.
