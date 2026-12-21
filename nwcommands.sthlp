@@ -77,7 +77,8 @@ plugin. Restart Stata afterwards. {help nwinstall##buildplugin:nwinstall} says w
 {pstd}
 {bf:Several processors} (version 3.60.0). The kernels for {help nwbetween:nwbetween} (unweighted), {help nwcloseness:nwcloseness}, {help nwkatz:nwkatz} and the distances of
 {help nwgeodesic:nwgeodesic} and {help nwreach:nwreach} run their searches on as many threads as Stata may use ({cmd:c(processors)}): one in Stata/BE and Stata/SE, the number
-of cores of your licence in Stata/MP ({cmd:set processors}). A Windows plugin runs on one thread.
+of cores of your licence in Stata/MP ({cmd:set processors}). From version 3.62.0 this includes the searches on tie values (least-cost paths with Dijkstra's
+search) of {cmd:nwbetween}, {cmd:nwcloseness} and {cmd:nwgeodesic} on a valued network. A Windows plugin runs on one thread.
 
 {pstd}
 {bf:Mata library.} If the Mata library of nwcommands (lnwcommands.mlib) does not load in your Stata, for example with r(3499) because a newer Stata built it,
