@@ -29,9 +29,9 @@ the command alone, after the network was built. The results of 176 of the 181 re
 structure of the generated network (number of nodes and ties, degrees, components, distances and similar); no wrong
 result was found. The other five (`nwtpath`, `nwtseries`, `nwplotevents`, `nwfromego`, `nwtostata`) work on event or ego
 data or only create variables, and have no such reference. Two-mode networks have N nodes in the first mode and N/2 in
-the second. The rows for `nwcollapse` and `nwhomophily` were measured with nwcommands 3.61.0 on 21 December 2026, which changed only these two commands.
+the second. The rows for `nwcollapse` and `nwhomophily` were measured with nwcommands 3.61.0 on 21 December 2026, which changed only these two commands. The rows for `nwbetween`, `nwcloseness`, `nwkatz`, `nwgeodesic`, `nwreach` and the valued searches, and the table of processors below, were measured with nwcommands 3.61.1 on 21 December 2026.
 
-Betweenness, closeness, Katz centrality and the all-pairs distances (`nwgeodesic`, `nwreach`) use all the processors
+Betweenness, closeness, Katz centrality and the all-pairs distances (`nwgeodesic`, `nwreach`), also on tie values, use all the processors
 Stata may use (`c(processors)`; 1 in Stata/BE and /SE). How much that helps is shown below the table.
 
 - **Size is the number of nodes**, but the number of ties matters too. A network with 30 ties per node is
@@ -57,9 +57,9 @@ memory cap of the test, not by the command.
 | Heavier counting: `nwtriads`, `nwburt`, `nwsimmelian`, `nwclique` | 5,000 nodes: 0.02 to 0.13 s; 20,000 nodes: 0.09 to 1.3 s | 100,000 nodes: `nwburt` 0.4 s, `nwsimmelian` 0.6 s, `nwtriads` 0.9 s, `nwclique` 41 s and 3.2 GB (most of it storing the result matrix) | Not tried beyond 100,000 nodes | `nwclique, nomatrix` does not build the matrix (not measured in this run) |
 | `nwconstraint` | 20,000 nodes: 1.9 s | 100,000 nodes: 9 s, 4.4 GB | Not tried beyond 100,000 nodes | |
 | `nwcollapse` (`by()` with `max`; `sum`, `mean`, `min` and `count` work the same way, from the existing ties; other statistics see below) | 20,000 nodes: 2.3 s | 100,000 nodes: 12 s, 1.0 GB | Not tried beyond 100,000 nodes; with other statistics or more than 2,000 groups the list of all pairs is built and the limit is 7,071 nodes | `nwtoedge, compress` and Stata's `collapse` |
-| `nwcloseness`, `nwkatz` | 20,000 nodes: 1.2 s (`nwcloseness`), 2.4 s (`nwkatz`) | | 100,000 nodes: the commands estimate about 5 minutes and refuse (limit 2 minutes) | `nwdegree`, `nwpagerank`, or run on a part of the network (`nwsubset`) |
-| `nwbetween` | 10,000 nodes: 0.9 s; 20,000 nodes: 3.6 s | | 100,000 nodes: estimated 15 minutes, refused | As above |
-| Valued networks (tie values used): `nwbetween`, `nwcloseness` (see note 1) | 1,000 nodes: 0.15 s each | 5,000 nodes: 3.8 s (`nwbetween`), 3.7 s (`nwcloseness`); 10,000 nodes: 17 s and 16 s, with 3 ties drawn per node | Not tried beyond 10,000 nodes | `binary` gives the hop count |
+| `nwcloseness`, `nwkatz` | 20,000 nodes: 1.1 s (`nwcloseness`), 2.4 s (`nwkatz`) | 100,000 nodes: 35 s (`nwcloseness`), 77 s (`nwkatz`) | Not tried beyond 100,000 nodes | |
+| `nwbetween` | 10,000 nodes: 0.9 s; 20,000 nodes: 4.0 s | | 100,000 nodes: estimated 3 minutes with 8 processors, refused (limit 2 minutes) | `nwdegree`, `nwpagerank`, `nwevcent`, or run on a part of the network (`nwsubset`) |
+| Valued networks (tie values used): `nwbetween`, `nwcloseness` (see note 1) | 5,000 nodes: 0.6 s each; 10,000 nodes: 2.4 s (`nwbetween`), 2.2 s (`nwcloseness`), with 3 ties drawn per node | | Not tried beyond 10,000 nodes | `binary` gives the hop count |
 | Two-mode networks with tie values or in a community search: `nwcommunity`, `nwmatching` (valued), `nwpermute, swap` (see note 1) | The 5,092 + 455 directors: `nwcommunity` (30 starts) 0.22 s, `nwmatching` 0.11 s, `nwpermute, swap` with 100,000 attempts 0.30 s | | | |
 | `nwkcomponents` with `k(2)` | 5,000 nodes: 0.1 s; 20,000 nodes: 1.2 s | | 100,000 nodes: estimated 43 minutes, refused (`force` not tried) | `nwcomponents`, `nwkcore`, or a part of the network |
 | `nwcohesion` | 5,000 nodes: 2.2 s | 10,000 nodes: 9 s; 20,000 nodes: 35 s | 100,000 nodes: estimated 13 minutes, refused | `nwcomponents`, `nwkcore`, or a part of the network |
@@ -85,7 +85,7 @@ memory cap of the test, not by the command.
 | Generate random networks: `nwrandom`, `nwring`, `nwlattice`, `nwpref`, `nwsmall` | 100,000 nodes: 0.06 to 6.5 s | `nwrandom` with `prob()`, 100,000 nodes: 114 s | | |
 | `nwload`, `nwtostata`, `nwvalidvars` | | | Stata's own limits: number of variables in your Stata (`nwtostata` refused at 5,000 nodes in Stata/MP with `maxvar` 5,000; `nwload` loads only the node labels above 1,000 nodes without `force`), and the length of a macro (`nwvalidvars` at 100,000 nodes) | Do not load a large network as variables; the commands work without |
 
-1. These two rows come from a separate run on the same computer, in Stata/MP 19.5 (8 cores), on random valued undirected networks with 3 ties drawn per node (values 1 to 9) and on the Swedish directors (5,092 + 455 nodes, 5,669 ties); medians of 3 runs. With tie values, `nwbetween` and `nwcloseness` run on one processor.
+1. These two rows come from a separate run on the same computer, in Stata/MP 19.5 (8 cores), on random valued undirected networks with 3 ties drawn per node (values 1 to 9) and on the Swedish directors (5,092 + 455 nodes, 5,669 ties); medians of 3 runs.
 2. Measured on its own, outside the audit (which stopped it after 60 seconds at 1,000 nodes); almost all the time is the drawing: `nwhierarchy` itself takes 0.8 s at 1,000 nodes.
 Not measured, because their time does not depend on the size of a network: `nwdraw` and `nwedit` (interactive),
 `nwnetworkdata`, `nwwebuse` and `nwupdate` (they download), `nwversion`, `nwcoefplot` and `nwcompare` (they work on
@@ -93,15 +93,17 @@ stored estimates), and `nwegomerge` (it merges separate ego networks).
 
 ### Several processors
 
-Seconds on the same directed random networks (10 ties per node), with `set processors` 1 and 8, Stata/MP 19.5; the results on 8 processors equal those on 1 (betweenness up to about 4e-14 relative, from the order of summation).
+Seconds on the same directed random networks (10 ties per node), with `set processors` 1 and 8, Stata/MP 19.5, nwcommands 3.61.1. The results on 8 processors equal those on 1 (betweenness up to about 3e-14 relative, from the order of summation).
 
 | Command | 5,000 nodes, 1 / 8 processors | 10,000 nodes, 1 / 8 | 20,000 nodes, 1 / 8 | Speedup at 20,000 |
 |---|---|---|---|---|
-| `nwbetween` | 1.05 / 0.27 | 4.8 / 0.92 | 21.0 / 3.8 | 5.6 |
-| `nwcloseness` | 0.35 / 0.13 | 1.45 / 0.37 | 6.6 / 1.1 | 5.9 |
-| `nwkatz` | 0.81 / 0.25 | 3.4 / 0.78 | 14.9 / 2.4 | 6.3 |
-| `nwgeodesic` | 1.42 / 0.79 | 5.6 / 2.8 | 28.7 / 14.2 | 2.0 |
-| `nwreach` | 1.53 / 0.83 | 6.1 / 3.1 | 24.9 / 12.3 | 2.0 |
+| `nwbetween` | 0.99 / 0.34 | 4.8 / 0.89 | 20.7 / 4.0 | 5.2 |
+| `nwcloseness` | 0.35 / 0.13 | 1.45 / 0.37 | 6.6 / 1.1 | 6.0 |
+| `nwkatz` | 0.79 / 0.25 | 3.3 / 0.77 | 15.1 / 2.4 | 6.2 |
+| `nwgeodesic` | 1.42 / 0.72 | 5.6 / 2.9 | 28.4 / 13.8 | 2.1 |
+| `nwreach` | 1.51 / 0.80 | 6.1 / 3.0 | 24.6 / 12.0 | 2.1 |
+| `nwbetween`, tie values (3 ties per node, undirected) | 3.9 / 0.64 | 17.2 / 2.4 | | 7.2 (at 10,000) |
+| `nwcloseness`, tie values | 3.7 / 0.63 | 15.9 / 2.2 | | 7.1 (at 10,000) |
 
 ## Why a command is limited: three reasons
 
