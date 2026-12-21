@@ -74,4 +74,4 @@ Questions and bug reports: [https://nwcommands.org/help/](https://nwcommands.org
 
 ---
 
-*nwcommands version 3.61.1, 21 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.61.2, 21 December 2026* ([check your installed version](nwversion))

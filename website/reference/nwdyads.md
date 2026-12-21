@@ -112,4 +112,4 @@ A network held as stored ties is counted from its ties (each tie is matched with
 
 ---
 
-*nwcommands version 3.61.1, 21 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.61.2, 21 December 2026* ([check your installed version](nwversion))

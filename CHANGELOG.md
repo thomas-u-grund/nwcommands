@@ -6,6 +6,10 @@ versions follow [Semantic Versioning](https://semver.org/). The model families h
 
 ## [Unreleased]
 
+## [3.61.2] - 2026-12-21
+
+**Summary.** `help nwcommands` explains what a network is. Help and documentation only; the Mata library and the plugins are unchanged, so the model packages need no rebuild.
+
 ### Added
 - **`help nwcommands`: new section "What is a network?"** (nodes, ties, the four questions that describe any network, edge list and adjacency matrix, how nwcommands keeps a network, the current network, vocabulary), a short version of the website page.
 

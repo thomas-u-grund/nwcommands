@@ -81,4 +81,4 @@ Build a small two-mode network (3 people x 2 events) and convert it to an edgeli
 
 ---
 
-*nwcommands version 3.61.1, 21 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.61.2, 21 December 2026* ([check your installed version](nwversion))
