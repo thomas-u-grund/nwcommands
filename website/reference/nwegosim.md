@@ -126,4 +126,4 @@ Zegers, F.E. and ten Berge, J.M.F. (1985). A family of association coefficients 
 
 ---
 
-*nwcommands version 3.61.1, 21 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.61.2, 21 December 2026* ([check your installed version](nwversion))

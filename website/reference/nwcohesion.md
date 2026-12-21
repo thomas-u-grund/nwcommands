@@ -81,4 +81,4 @@ Even, S. (1979). *Graph Algorithms*. Computer Science Press. (the vertex-splitti
 
 ---
 
-*nwcommands version 3.61.1, 21 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.61.2, 21 December 2026* ([check your installed version](nwversion))

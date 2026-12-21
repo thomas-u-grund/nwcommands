@@ -137,4 +137,4 @@ A two-mode network is stored as one dense matrix over the nodes of both modes (t
 
 ---
 
-*nwcommands version 3.61.1, 21 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.61.2, 21 December 2026* ([check your installed version](nwversion))

@@ -122,4 +122,4 @@ Magnani, M., Rossi, L. (2011). The ML-model for multi-layer social networks. *AS
 
 ---
 
-*nwcommands version 3.61.1, 21 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.61.2, 21 December 2026* ([check your installed version](nwversion))
