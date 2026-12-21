@@ -104,4 +104,4 @@ Then read {browse "https://nwcommands.org/tutorials/07-generating-networks/":Tut
 	{help nwpref}, {help nwrandom}, {help nwring}, {help nwsmall}
 
 {hline}
-{pstd}{it:nwcommands version 3.61.0, 21 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.61.1, 21 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

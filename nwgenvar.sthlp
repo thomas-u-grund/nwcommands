@@ -140,4 +140,4 @@ networks is in the help of that function (see {help nwnetworktypes}).{p_end}
 See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
 
 {hline}
-{pstd}{it:nwcommands version 3.61.0, 21 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.61.1, 21 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

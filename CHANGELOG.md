@@ -6,6 +6,10 @@ versions follow [Semantic Versioning](https://semver.org/). The model families h
 
 ## [Unreleased]
 
+## [3.61.1] - 2026-12-21
+
+**Summary.** Searches on tie values (valued `nwbetween`, `nwcloseness`, `nwgeodesic`) use several processors; serial distances are back to their 3.59.1 speed; the time guard counts the processors. The Mata library is unchanged, so the model packages need no rebuild.
+
 ### Changed
 - **Valued networks on several processors:** the compiled searches on tie values (Dijkstra's search, step cost 1/value^alpha) of `nwbetween`, `nwcloseness` and `nwgeodesic` use the processors Stata may use, as the searches without tie values did from 3.60.0. They were the slow case of the size audit (valued `nwbetween` and `nwcloseness`, 10,000 nodes: 16 to 17 s on one processor). The distances and distance sums are the same as on one processor; betweenness differs by about 1e-14 relative (order of the additions). The time guard knows that a search on tie values is about 9 times slower per tie than one without, and counts the processors.
 - **Distances from every node on one processor** (`nwgeodesic`, `nwreach`) use again the way they had before 3.60.0: one row of distances is reused and stored at once, with no buffer for the whole block. On the Linux PC of the size audit the serial run of 3.60.0 was 40% slower than 3.59.1 (20,000 nodes: 28.7 s against 20.2 s); on a Mac the two were equal. The several-processor path is unchanged.
