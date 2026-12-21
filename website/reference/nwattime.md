@@ -16,8 +16,10 @@ Static graph view of a temporal network at a given time
 nwattime
 [netname]
 ,
-at(#)
-[name(newnetname)
+at(#) | from(#) to(#)
+[agg:regate(binary|count|first|last)
+rule(any|all)
+name(newnetname)
 xvars
 replace]
 ```
@@ -25,6 +27,9 @@ replace]
 | | |
 |---|---|
 | `at(#)` | The timepoint to slice at |
+| `from(#)` `to(#)` | Slice a window of time, from <= time < to, instead of one timepoint; either end may be left out (open window) |
+| `agg:regate(string)` | How the observations of a tie in the window become its value: `binary` (default), `count`, `first` or `last`; with a window only |
+| `rule(string)` | Interval networks, with a window: `any` (default; active at some moment of the window) or `all` (active throughout) |
 | `name(newnetname)` | Name of the new static network; default = *atview* |
 | `xvars` | Generate Stata variables for the new network |
 | `replace` | overwrite a network of the name given in `name()` if it exists; without it a name in use is an error |
@@ -47,7 +52,7 @@ The slicing rule depends on the source network's own temporal semantics:
 - an exact-timestamp match: every event recorded at precisely *t* becomes a binary tie in
 - the static view. This is the one place an event network is allowed to become a persistent graph in
 - this package, and only because *t* was explicitly requested - no windowing or aggregation across a
-- range of timestamps is done (not yet supported)
+- range of timestamps is done with `at()`; use `from()` and `to()` for a window
 
 For example, a network declared with `nwset ego alter, time(wave)` can be sliced to the ties that existed in wave 2:
 
@@ -64,6 +69,27 @@ For example, a network declared with `nwset ego alter, time(wave)` can be sliced
 . nwattime mynet, at(2) name(wave2)
 ```
 
+## Windows
+
+With `from(#)` and `to(#)` the static view holds the ties observed in the window [*from*, *to*): *from* included, *to* excluded. A window needs *from* < *to*; leaving out one option opens that end of the window. `at()` cannot be combined with a window; without a window the command works as described above. Every observation in the window (an event, a wave of a snapshot network, an interval of an interval network) is counted; `r(nobs)` holds their number. An observation belongs to the window as follows:
+
+- **event**
+- *from* <= time < *to*
+- **snapshot**
+- the wave lies in the window: *from* <= wave < *to*
+- **interval**
+- with `rule(any)` (the default) the interval overlaps the window: *start* < *to* and *end* > *from*,
+- that is, the tie is active at some moment of the window. With `rule(all)` the interval covers the window: *start* <= *from*
+- and *end* >= *to*, the tie is active throughout. A missing *end* is open-ended. `rule()` applies to interval networks only
+
+`aggregate()` sets the value of a tie that has observations in the window. `binary` (the default) gives every such tie the value 1. `count` gives the number of its observations (events, waves or intervals). `first` and `last` give the value of its earliest or latest observation (by time, for intervals by start); the value is the one declared with the time variable, 1 without a value variable, and for a snapshot or interval network without values the value of the tie itself. A tie whose chosen value is 0 or missing is not in the view. In an undirected network the events of a pair in either direction count for the same tie. These results agree with `network.extract(onset=, terminus=, rule="any"/"all")` of the R package networkDynamic.
+
+For example, the ties of the first three time units of an event network, with the number of events per pair as the tie value:
+
+```stata
+. nwattime events, from(0) to(3) aggregate(count) name(early)
+```
+
 ## Network types
 
 **Directed:** kept from the source network. **Valued:** in a snapshot or interval network the ties of the slice have the values declared for that time or period (1 without a value variable; a tie whose value there is 0 or missing is not in the slice). In an event network every event pair at *t* has the value 1. **Two-mode:** a temporal two-mode network ([nwset](nwset) with `twomode` and `time()`, `interval()` or `eventtime()`) gives a two-mode slice with the same modes and level labels. **Signed:** negative values are not treated specially. See [nwnetworktypes](nwnetworktypes).
@@ -78,7 +104,9 @@ For a temporal network of more than 2,000 nodes the times (or the starts and end
 
 - **Scalars**
 - **r(ties)** --- number of rows in the tie list of the static view (an undirected tie is stored as two rows, so this is twice the number of ties in the printed *Ties* line)
-- **r(at)** --- the timepoint sliced at
+- **r(at)** --- the timepoint sliced at (without a window)
+- **r(from)**, **r(to)** --- the window; missing for an end that was left open (with a window)
+- **r(nobs)** --- number of observations (events, waves or intervals) in the window (with a window)
 
 ## Also see
 
@@ -86,4 +114,4 @@ For a temporal network of more than 2,000 nodes the times (or the starts and end
 
 ---
 
-*nwcommands version 3.52.0, 8 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.61.1, 21 December 2026* ([check your installed version](nwversion))

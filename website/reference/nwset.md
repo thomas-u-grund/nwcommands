@@ -311,9 +311,10 @@ Options `time()` and `interval()` keep the times as a list with one entry per ro
 
 ## Also see
 
-- [nwattributes](nwattributes) (node attributes and the node order), [nodeid](nodeid), [nwname](nwname), [nwds](nwds), [nwload](nwload), [nwvalidate](nwvalidate), [nwsummarize](nwsummarize), [nw2fromedge](nw2fromedge), [nw2project](nw2project) ([nwproject](nwproject)),
+- [nwattributes](nwattributes) (node attributes and the node order), [nodeid](nodeid), [nwname](nwname), [nwds](nwds), [nwload](nwload), [nwvalidate](nwvalidate), [nwsummarize](nwsummarize), [nw2fromedge](nw2fromedge),
+- [nw2project](nw2project) ([nwproject](nwproject)),
 - [nwattime](nwattime), [feasible network sizes](nwintro)
 
 ---
 
-*nwcommands version 3.51.0, 8 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.61.1, 21 December 2026* ([check your installed version](nwversion))

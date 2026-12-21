@@ -5,7 +5,7 @@ nav_exclude: true
 search_exclude: false
 ---
 
-# Alphabetical list of network commands
+# `nwalphabetical`
 
 - [`animate`](animate) --- Animate graphs
 - [`nw2clustering`](nw2clustering) --- Clustering coefficient (transitivity) of a two-mode network
@@ -173,4 +173,4 @@ search_exclude: false
 - [`nwversion`](nwversion) --- Version of nwcommands and of the installed model packages
 - [`nwwebuse`](nwwebuse) --- Load network data over the web
 
-*nwcommands version 3.51.0, 8 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.61.1, 21 December 2026* ([check your installed version](nwversion))

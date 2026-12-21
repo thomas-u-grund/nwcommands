@@ -32,4 +32,4 @@ To change how a graph *looks*, use `nwplot ..., interactive`.
 
 ---
 
-*nwcommands version 3.58.0, 16 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.61.1, 21 December 2026* ([check your installed version](nwversion))

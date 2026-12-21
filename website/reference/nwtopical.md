@@ -10,6 +10,7 @@ search_exclude: false
 ## Contents
 
 - [NW-2.1] [Concepts](#concepts)
+- [NW-2.1] [Import/Export](#importexport)
 - [NW-2.2] [Import/Export](#importexport)
 - [NW-2.3] [Generators](#generators)
 - [NW-2.4] [Information](#information)
@@ -37,6 +38,11 @@ search_exclude: false
 - **[netname](netname)** --- Name of an existing network
 - **[newnetname](newnetname)** --- Name of a new network
 - **[nodeid](nodeid)** --- Identification of nodes
+
+### Import/Export
+
+- **[nwdraw](nwdraw)** --- Draw a network on screen and send it to Stata
+- **[nwedit](nwedit)** --- Change a network in a window
 
 ### Import/Export
 
@@ -93,6 +99,7 @@ search_exclude: false
 - **[nwdichotomize](nwdichotomize)** --- Dichotomize a network at a threshold
 - **[nwdrop](nwdrop)** --- Drop networks or nodes
 - **[nwdropnodes](nwdropnodes)** --- Drop nodes from a network
+- **[nwegomerge](nwegomerge)** --- Merge ego networks into one network
 - **[nwkeep](nwkeep)** --- Keep networks or nodes
 - **[nwkeepnodes](nwkeepnodes)** --- Keep nodes of a network
 - **[nwnoderename](nwnoderename)** --- Rename a single node in a network
@@ -171,9 +178,9 @@ search_exclude: false
 #### Clustering, mixing and balance
 
 - **[nw2clustering](nw2clustering)** --- Clustering coefficient (transitivity) of a two-mode network
+- **[nw2level](nw2level)** --- Network-level and level-specific indices of a two-mode network (after R's bipartite::networklevel)
 - **[nw2motifs](nw2motifs)** --- Bipartite motifs of a two-mode network
 - **[nw2nested](nw2nested)** --- Nestedness of a two-mode network: NODF and C-score
-- **[nw2level](nw2level)** --- Network-level and level-specific indices of a two-mode network (after R's bipartite::networklevel)
 - **[nwassortativity](nwassortativity)** --- Newman's assortativity coefficient
 - **[nwbalance](nwbalance)** --- Structural balance of a signed network
 - **[nwclustering](nwclustering)** --- Clustering coefficient (transitivity) of a network
@@ -238,8 +245,8 @@ search_exclude: false
 - **[nwmovie](nwmovie)** --- Interactive, animated network movie (panel waves or a relational-event timeline)
 - **[nwmoviexy](nwmoviexy)** --- Animate a sequence of networks (alias for nwmovie)
 - **[nwplot](nwplot)** --- Plot a network
-- **[nwplotmatrix](nwplotmatrix)** --- Plot a network as sociomatrix
 - **[nwplotevents](nwplotevents)** --- Plot the sequence of relational events
+- **[nwplotmatrix](nwplotmatrix)** --- Plot a network as sociomatrix
 
 ### Programming
 
@@ -264,6 +271,8 @@ The statistical network models are separate packages that need the core. Install
 - **[nwsbm](https://nwcommands.org/nwsbm/)** --- Stochastic block models (SBM, latent block models) for one-mode and two-mode networks
 - **[nwlsm](https://nwcommands.org/nwlsm/)** --- Latent space models for networks (Hoff, Raftery and Handcock)
 
+Live data collection: [nwknotly](https://thomas-u-grund.github.io/knotly/) collects networks in class or in a survey; `nwinstall, all` installs it with the core.
+
 ---
 
-*nwcommands version 3.51.0, 8 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.61.1, 21 December 2026* ([check your installed version](nwversion))

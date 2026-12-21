@@ -55,4 +55,4 @@ A network held as stored ties keeps the ties between the remaining nodes without
 
 ---
 
-*nwcommands version 3.51.0, 8 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.61.1, 21 December 2026* ([check your installed version](nwversion))

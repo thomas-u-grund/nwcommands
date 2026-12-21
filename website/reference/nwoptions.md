@@ -39,9 +39,9 @@ Measures such as [nwdegree](nwdegree), [nwbetween](nwbetween), or [nwcommunity](
 . mata: M = floor(6 :* runiform(8, 8))
 . mata: _diag(M, 0)
 . nwset, mat(M) name(friends) directed
-. nwrecode friends (2/5 = 1)              changes friends
-. nwrecode friends (2/5 = 1), name(any)    leaves friends, makes any
 ```
+- `. nwrecode friends (2/5 = 1)` *changes friends*
+- `. nwrecode friends (2/5 = 1), name(any)` *leaves friends, makes any*
 
 [nwsubset](nwsubset) and [nwduplicate](nwduplicate) always make a new network. [nwpermute](nwpermute) needs `name()` or `replace`. For the commands of the first list, `replace` without `name()` is accepted: the network is changed in place. In [nwpath](nwpath), `name()` is the stem of the names of the networks that show the paths.
 
@@ -63,12 +63,11 @@ Where `replace` appears inside `saving()`, `save()`, or `export()`, it refers to
 
 [nwuse](nwuse), [nwwebuse](nwwebuse), and [nwimport](nwimport) bring networks into memory together with data about their nodes. When something is already in memory that would be lost, they stop and ask for one of these options:
 
-| Option | What it does |
-|:---|:---|
-| `nwclear` | remove the networks and the data in memory, then load |
-| `nwappend` | keep what is in memory and add the new networks |
-| `clear` | load and discard what is in memory, as `nwclear` does |
-| `force` | (`nwuse` and `nwwebuse`, with `nwappend`) when a network being added has the name of one in memory, give the new one another name |
+- `nwclear`: remove the networks and the data in memory, then load
+- `nwappend`: keep what is in memory and add the new networks
+- `clear`: load and discard what is in memory, as `nwclear` does
+- `force`: (`nwuse` and `nwwebuse`, with `nwappend`) when a network being added has the name of one in memory,
+- give the new one another name
 
 In [nwset](nwset) and [nw2set](nw2set), which create a network from what is already in memory, the words mean something narrower: `clear` removes the existing networks and keeps the data, and `nwclear` removes both.
 
@@ -84,4 +83,4 @@ Many commands that create or change networks take `xvars`, which also writes the
 
 ---
 
-*nwcommands version 3.51.0, 8 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.61.1, 21 December 2026* ([check your installed version](nwversion))

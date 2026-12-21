@@ -1,7 +1,8 @@
 ---
 title: "Core command reference"
-nav_order: 5
-has_children: true
+parent: "Packages and reference"
+nav_order: 2
+has_children: false
 ---
 
 # Core command reference
@@ -31,6 +32,7 @@ complete syntax is in each package's own Stata help (`help nwsaom` etc.).
 - [`nwfromedge`](nwfromedge) --- Import network data from an edge list
 - [`nwfromego`](nwfromego) --- Network of egocentric survey data: ego, alter and alter-alter tables
 - [`nwimport`](nwimport) --- Import a network from a Pajek, UCINET, GML, GraphML, GEXF, VNA or edge list file
+- [`nwnetworkdata`](nwnetworkdata) --- Import the networks of the networkdata collection (R package by David Schoch) from GitHub
 - [`nwsave`](nwsave) --- Save network data in a file
 - [`nwset`](nwset) --- Declare data to be network data
 - [`nwtoedge`](nwtoedge) --- Convert a network to an edge list
@@ -68,17 +70,18 @@ complete syntax is in each package's own Stata help (`help nwsaom` etc.).
 
 - [`nw2project`](nw2project) --- One-mode projection of a two-mode network
 - [`nwaddnodes`](nwaddnodes) --- Add nodes to network
-- [`nwbackbone`](nwbackbone) --- Backbone extraction for valued networks and two-mode projections
 - [`nwattime`](nwattime) --- Static graph view of a temporal network at a given time
-- [`nwtpath`](nwtpath) --- Time-respecting paths, reachable sets, temporal closeness and betweenness, and tie durations of a temporal network
-- [`nwtseries`](nwtseries) --- Statistics of a temporal network in a series of time windows
+- [`nwattributes`](nwattributes) --- Node attributes: how the rows of the data belong to the nodes
+- [`nwbackbone`](nwbackbone) --- Backbone extraction for valued networks and two-mode projections
 - [`nwcollapse`](nwcollapse) --- Collapse a network
 - [`nwdichotomize`](nwdichotomize) --- Dichotomize a network at a threshold
 - [`nwdrop`](nwdrop) --- Drop networks or nodes
 - [`nwdropnodes`](nwdropnodes) --- Drop nodes from a network
+- [`nwegomerge`](nwegomerge) --- Merge ego networks into one network
 - [`nwkeep`](nwkeep) --- Keep networks or nodes
 - [`nwkeepnodes`](nwkeepnodes) --- Keep nodes of a network
 - [`nwnoderename`](nwnoderename) --- Rename a single node in a network
+- [`nwoptions`](nwoptions) --- Options that many commands share
 - [`nwpreserve`](nwpreserve) --- Preserve and restore network data
 - [`nwproject`](nwproject) --- One-mode projection of a two-mode network (alias for nw2project)
 - [`nwrecode`](nwrecode) --- Recode a network
@@ -129,6 +132,25 @@ complete syntax is in each package's own Stata help (`help nwsaom` etc.).
 - [`nwmodularity`](nwmodularity) --- Score an existing node partition using Newman's modularity
 - [`nwspectral`](nwspectral) --- Graph Laplacian spectral analysis
 
+### Paths, flows and ego networks
+
+- [`nwaltergen`](nwaltergen) --- Generate a variable from alter/neighbor attributes
+- [`nwego`](nwego) --- Ego-network size and density
+- [`nwegocomp`](nwegocomp) --- Composition of the ego networks by a node attribute
+- [`nwegorecip`](nwegorecip) --- Reciprocity of the ties of each node
+- [`nwegosim`](nwegosim) --- Similarity of ego and alters on a node attribute (homophily of each node)
+- [`nwegotie`](nwegotie) --- Egonet tie composition and valued tie composition
+- [`nwgeodesic`](nwgeodesic) --- Calculate shortest paths between nodes
+- [`nwlambda`](nwlambda) --- Edge (line) connectivity matrix between all node pairs
+- [`nwmatching`](nwmatching) --- Maximum-cardinality bipartite matching
+- [`nwmaxflow`](nwmaxflow) --- Maximum flow and minimum cut between two nodes
+- [`nwneighbor`](nwneighbor) --- Extract the network neighbors of a node
+- [`nwpath`](nwpath) --- Paths between nodes
+- [`nwrandomwalk`](nwrandomwalk) --- Mean random-walk hitting time to a target node
+- [`nwreach`](nwreach) --- Reachability network
+- [`nwtpath`](nwtpath) --- Time-respecting paths, reachable sets, temporal closeness and betweenness, and tie durations of a temporal network
+- [`nwtseries`](nwtseries) --- Statistics of a temporal network in a series of time windows
+
 ### Positions, roles and similarity
 
 - [`nwbrokerage`](nwbrokerage) --- Gould-Fernandez brokerage roles
@@ -141,17 +163,17 @@ complete syntax is in each package's own Stata help (`help nwsaom` etc.).
 - [`nwfactions`](nwfactions) --- Partition nodes into a specified number of cohesive factions
 - [`nwhierarchy`](nwhierarchy) --- Hierarchical clustering of nodes (role/position analysis)
 - [`nwmds`](nwmds) --- Classical multidimensional scaling of the matrix of a network
+- [`nwregular`](nwregular) --- Classes of regularly equivalent nodes
 - [`nwshared`](nwshared) --- Number of shared neighbors of all pairs of nodes, as a network
 - [`nwsimilar`](nwsimilar) --- Generate node similarities
-- [`nwregular`](nwregular) --- Classes of regularly equivalent nodes
 - [`nwsimindex`](nwsimindex) --- Common-neighbor similarity indices between all node pairs
 
 ### Clustering, mixing and balance
 
 - [`nw2clustering`](nw2clustering) --- Clustering coefficient (transitivity) of a two-mode network
+- [`nw2level`](nw2level) --- Network-level and level-specific indices of a two-mode network (after R's bipartite::networklevel)
 - [`nw2motifs`](nw2motifs) --- Bipartite motifs of a two-mode network
 - [`nw2nested`](nw2nested) --- Nestedness of a two-mode network: NODF and C-score
-- [`nw2level`](nw2level) --- Network-level and level-specific indices of a two-mode network (after R's bipartite::networklevel)
 - [`nwassortativity`](nwassortativity) --- Newman's assortativity coefficient
 - [`nwbalance`](nwbalance) --- Structural balance of a signed network
 - [`nwclustering`](nwclustering) --- Clustering coefficient (transitivity) of a network
@@ -180,16 +202,16 @@ complete syntax is in each package's own Stata help (`help nwsaom` etc.).
 - [`nwcoefplot`](nwcoefplot) --- Coefficient plot of network model results
 - [`nwcompare`](nwcompare) --- Compare the fit statistics of stored network models
 - [`nwcorrelate`](nwcorrelate) --- Correlate networks and variables
-- [`nwmultiplex`](nwmultiplex) --- Multilayer (multiplex) networks: layer overlap, correlation, multiplex degree, neighbours and flattening
 - [`nwcug`](nwcug) --- Conditional Uniform Graph (CUG) test
 - [`nwqap`](nwqap) --- Multivariate QAP regression
-- [`nwspmatrix`](nwspmatrix) --- Spatial weighting matrix from a network, for spregress
+- [`nwspmatrix`](nwspmatrix) --- Spatial weighting matrix from a network, for `spregress`
 - [`nwutility`](nwutility) --- Utility scores of Jackson and Wolinsky (1996)
 
 ### Other analysis tools
 
 - [`nwcontext`](nwcontext) --- Create a context variable
 - [`nwdiffuse`](nwdiffuse) --- Diffusion and contagion on a network: exposure, thresholds, adoption curve, hazard data, simulation of diffusion and SIR/SIS epidemics
+- [`nwmultiplex`](nwmultiplex) --- Multilayer (multiplex) networks: layer overlap, correlation, multiplex degree, neighbours and flattening
 - [`nwnode`](nwnode) --- Check whether a node exists in a network
 - [`nwturnover`](nwturnover) --- Tie turnover/stability between two waves of the same network
 - [`nwvalue`](nwvalue) --- Return a tie value
@@ -206,6 +228,7 @@ complete syntax is in each package's own Stata help (`help nwsaom` etc.).
 
 ## Utilities
 
+- [`nwapi`](nwapi) --- Mata functions to read networks
 - [`nwclear`](nwclear) --- Clear all networks and variables from memory
 - [`nwcurrent`](nwcurrent) --- Report and set current network
 - [`nwerrorcodes`](nwerrorcodes) --- Return codes of nwcommands
@@ -213,27 +236,24 @@ complete syntax is in each package's own Stata help (`help nwsaom` etc.).
 - [`nwload`](nwload) --- Load a network as Stata variables
 - [`nwnetworktypes`](nwnetworktypes) --- How commands classify binary/directed/weighted/signed/two-mode networks
 - [`nworder`](nworder) --- Reorder the networks in memory
-- [`nwversion`](nwversion) --- Version of nwcommands and of the installed model packages
 - [`nwupdate`](nwupdate) --- What has been released since your installed version
+- [`nwversion`](nwversion) --- Version of nwcommands and of the installed model packages
 
 ## Visualization
 
 - [`animate`](animate) --- Animate graphs
 - [`nwdendrogram`](nwdendrogram) --- Plot a wheel dendrogram
+- [`nwegoplot`](nwegoplot) --- Draw the ego network of one node, ego in the center
 - [`nwmovie`](nwmovie) --- Interactive, animated network movie (panel waves or a relational-event timeline)
 - [`nwmoviexy`](nwmoviexy) --- Animate a sequence of networks (alias for nwmovie)
 - [`nwplot`](nwplot) --- Plot a network
-- [`nwdraw`](nwdraw) --- Draw a network on screen and send it to Stata
-- [`nwedit`](nwedit) --- Change a network in a window
-- [`nwegoplot`](nwegoplot) --- Draw the ego network of one node, ego in the center
-- [`nwplotmatrix`](nwplotmatrix) --- Plot a network as sociomatrix
 - [`nwplotevents`](nwplotevents) --- Plot the sequence of relational events
+- [`nwplotmatrix`](nwplotmatrix) --- Plot a network as sociomatrix
 
 ## Programming
 
 - [`nwcompressobs`](nwcompressobs) --- Drop observations that no network needs
 - [`nwsync`](nwsync) --- Synchronize a network with Stata variables
-- [`nwattributes`](nwattributes) --- Node attributes: how the rows of the data belong to the nodes
 - [`nwtomata`](nwtomata) --- Return the adjacency matrix of a network
 - [`nwtomatafast`](nwtomatafast) --- Return a link to the adjacency matrix of a network
 - [`nwtostata`](nwtostata) --- Copy a Mata matrix into Stata variables
@@ -249,10 +269,11 @@ complete syntax is in each package's own Stata help (`help nwsaom` etc.).
 - [`_nwtomata`](_nwtomata)
 - [`nwalphabetical`](nwalphabetical)
 - [`nwcommands`](nwcommands)
+- [`nwdraw`](nwdraw)
+- [`nwedit`](nwedit)
 - [`nwinternals`](nwinternals)
 - [`nwintro`](nwintro)
 - [`nwkcensus`](nwkcensus)
-- [`nwoptions`](nwoptions) --- Options that many commands share
 - [`nwprogramming`](nwprogramming)
 - [`nwstart`](nwstart)
 - [`nwtab1`](nwtab1)
