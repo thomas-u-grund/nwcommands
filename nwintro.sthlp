@@ -209,7 +209,7 @@ Further limits:
 {p 8 12 2}o {help nwspectral}, {help nwconcor}, {help nwhierarchy} and {help nwdendrogram}: running time grows steeply
 with the number of nodes; refused above 6,000 nodes unless {opt force} is given.{p_end}
 {p 8 12 2}o {help nwcorrelate} of the nodes of one network: refused above 7,000 nodes.{p_end}
-{p 8 12 2}o {help nwhomophily}, {help nwcollapse}, and {help nwtoedge} and {help nw2toedge} without {opt compress} (one
+{p 8 12 2}o {help nwhomophily}: refused above 100,000,000 dyads (10,000 nodes); {help nwcollapse}, {help nwtoedge} and {help nw2toedge} without {opt compress} (one
 row per dyad): refused above 50,000,000 dyads (7,071 nodes for a directed network).{p_end}
 {p 8 12 2}o {help nwplotmatrix}: refused above 2,500 nodes.{p_end}
 {p 8 12 2}o {help nwbetween}, {help nwcloseness}, {help nwkatz}, {help nwkcomponents} and {help nwcohesion} stop with

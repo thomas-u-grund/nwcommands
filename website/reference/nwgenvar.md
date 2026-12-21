@@ -62,6 +62,8 @@ The number of an observation `_n` in `newvar` corresponds to the [nodeid](nodeid
 
 `nwgenvar` *newvar* `=` *stat*`(alter.`*srcvar*`)` generates a variable summarizing an existing Stata variable's values among each node's network neighbors (alters) - e.g. `nwgenvar exposure = mean(alter.smoking)`. *stat* is one of **mean**, **wmean**, **sum**, **min**, **max**, **sd**, **count**, **diversity**, or **proportion** (written `proportion(alter.`*srcvar*`==`*value*`)`). This is a thin shortcut for [nwaltergen](nwaltergen), which documents the full syntax, options, and missing-value/directed-network conventions.
 
+**Which network?** The network is not part of the expression. Without an option, `nwgenvar` uses the **current network**, the one set or created most recently ([nwcurrent](nwcurrent)), and says so (*no network name given: using the current network ...*). To name the network, add `net(netname)`: `nwgenvar rich = mean(alter.wealth), net(flomarriage)`. `hop(#)` counts neighbors that many steps away and `replace` overwrites an existing variable (see [nwaltergen](nwaltergen)).
+
 ## Network types
 
 The command works the same for every network type; what a function does with directed, valued, two-mode and signed networks is in the help of that function (see [nwnetworktypes](nwnetworktypes)).
@@ -72,10 +74,10 @@ The command works the same for every network type; what a function does with dir
 . nwwebuse florentine, nwclear
 . nwgenvar mydeg = degree(flomarriage)
 . nwgenvar mybet = between(flomarriage)
-. nwgenvar rich = mean(alter.wealth)
+. nwgenvar rich = mean(alter.wealth), net(flomarriage)
 . list mydeg mybet rich in 1/5
 ```
 
 ---
 
-*nwcommands version 3.61.2, 21 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.61.1, 21 December 2026* ([check your installed version](nwversion))

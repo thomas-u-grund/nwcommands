@@ -124,7 +124,7 @@ Further limits:
 - [nwspectral](nwspectral), [nwconcor](nwconcor), [nwhierarchy](nwhierarchy) and [nwdendrogram](nwdendrogram): running time grows steeply
 - with the number of nodes; refused above 6,000 nodes unless `force` is given.
 - [nwcorrelate](nwcorrelate) of the nodes of one network: refused above 7,000 nodes.
-- [nwhomophily](nwhomophily), [nwcollapse](nwcollapse), and [nwtoedge](nwtoedge) and [nw2toedge](nw2toedge) without `compress` (one
+- [nwhomophily](nwhomophily): refused above 100,000,000 dyads (10,000 nodes); [nwcollapse](nwcollapse), [nwtoedge](nwtoedge) and [nw2toedge](nw2toedge) without `compress` (one
 - row per dyad): refused above 50,000,000 dyads (7,071 nodes for a directed network).
 - [nwplotmatrix](nwplotmatrix): refused above 2,500 nodes.
 - [nwbetween](nwbetween), [nwcloseness](nwcloseness), [nwkatz](nwkatz), [nwkcomponents](nwkcomponents) and [nwcohesion](nwcohesion) stop with
@@ -150,4 +150,4 @@ These limits do not cover every shape of network; the help file of a command is 
 
 ---
 
-*nwcommands version 3.61.2, 21 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.61.1, 21 December 2026* ([check your installed version](nwversion))

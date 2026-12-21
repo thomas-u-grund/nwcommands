@@ -88,7 +88,7 @@ always creates a one-mode network. {bf:Signed:} not checked. See {help nwnetwork
 {title:Limits}
 
 {pstd}
-With {opt mat()} the probabilities are an {it:n}-by-{it:n} matrix held by you plus three copies in the command. {opt density()} weights all dyads and is refused above 7,071 nodes.
+With {opt mat()} the probabilities are an {it:n}-by-{it:n} matrix held by you plus three copies in the command. {opt density()} weights all dyads and is refused above 10,000 nodes (100,000,000 dyads; the command needs about 86 bytes per dyad, 8.6 GB at 10,000 nodes).
 
 
 {title:Examples}

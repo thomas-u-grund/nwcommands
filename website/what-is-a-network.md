@@ -88,7 +88,7 @@ The matrix is the form that nearly all network measures are computed from. The *
 
 nwcommands keeps each network as an **adjacency matrix** in Mata, Stata's matrix language, together with a few facts about it. You never have to handle the matrix yourself, but the design explains four things you will see all the time.
 
-**A network has a name.** `nwwebuse florentine` loads two networks of the Florentine families of the fifteenth century, `flomarriage` and `flobusiness`. Several networks can exist side by side, and most commands take the name of the network to work on. If you leave it out, the command uses the **current network**, the one you used last.
+**A network has a name.** `nwwebuse florentine` loads two networks of the Florentine families of the fifteenth century, `flomarriage` and `flobusiness`. Several networks can exist side by side, and most commands take the name of the network to work on. If you leave it out, the command uses the **current network**, the one set or created most recently (`nwcurrent` shows it and changes it).
 
 **A network knows what kind it is.** `nwsummarize` prints the four answers from above, and the size:
 

@@ -202,9 +202,9 @@ program nwdyadprob
 	if "`density'" != "" {
 		// Generate network from weight network
 		// density() draws the ties with weights from a list of ALL dyads: n*n rows. nwtoedge refuses above
-		// 50,000,000 rows (7,071 nodes); stop here with the reason instead of after the dense work
-		if `nodes' * `nodes' > 5e7 {
-			di "{err}{p 0 0 2}density() weights all `=`nodes'*(`nodes'-1)' dyads of the `nodes' nodes (more than 50,000,000 rows). Above 7,071 nodes use nwrandom or nwset with ties you generate yourself.{p_end}"
+		// 100,000,000 rows (10,000 nodes: about 86 bytes per dyad, 8.6 GB); stop here with the reason instead of after the dense work
+		if `nodes' * `nodes' > 1e8 {
+			di "{err}{p 0 0 2}density() weights all `=`nodes'*(`nodes'-1)' dyads of the `nodes' nodes (more than 100,000,000 rows; the matrices need about 86 bytes per dyad, 8.6 GB at 10,000 nodes). Above 10,000 nodes use nwrandom or nwset with ties you generate yourself.{p_end}"
 			exit `errDenseTooLarge'
 		}
 		preserve

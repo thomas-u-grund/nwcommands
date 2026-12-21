@@ -159,11 +159,11 @@ ties are 0/1. {bf:Two-mode:} not applicable. {bf:Signed:} not applicable. See {h
 
 {pstd}
 The tie probabilities are an {it:n}-by-{it:n} matrix and the ties are drawn with these weights from all dyads
-({help nwdyadprob}), so the time and the memory grow with the square of the number of nodes. Since the next version the ties are drawn
+({help nwdyadprob}), so the time and the memory grow with the square of the number of nodes. Since version 3.61.0 the ties are drawn
 from the matrix itself (the same ties for the same seed as before): 5,000 nodes take about 12 seconds instead of 80 (Stata/BE on a Mac).
-Above 7,071 nodes the command stops at once with r(484)
-(more
-than 50,000,000 dyads), before any matrix is built.
+Above 10,000 nodes the command stops at once with r(484)
+(more than 100,000,000 dyads), before any matrix is built. The memory is about 86 bytes per dyad (8.6 GB at 10,000 nodes) and the time grows like
+{it:n}^2.2 (about 70 seconds at 10,000 nodes on a Linux PC).
 
 
 {title:Compiled plugin, manual and version}

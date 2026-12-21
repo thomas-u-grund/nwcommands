@@ -46,6 +46,12 @@ program nwinstall, rclass
 		}
 	}
 
+	// nwinstall with no option does nothing (and must not send an install count): say what to type
+	if "`update'`menu'`usermenu'`gui'`permanently'`dialog'`remove'`downloadoff'`help'`ado'`ext'`all'`localcopy'`models'`everything'`modelpkg'`dupcheck'" == "" {
+		di as err "{p 0 0 2}nwinstall needs an option; without one it installs nothing. To install or update the core type {stata nwinstall, all:nwinstall, all}; add the model packages and nwknotly with {stata nwinstall, everything:nwinstall, everything}. In a do-file or batch run add {bf:nogui}, for example {bf:nwinstall, all nogui}. See {help nwinstall}.{p_end}"
+		exit 198
+	}
+
 	// everything = the core (exactly what all installs) plus the seven model packages (what models installs), as one consistent set
 	if "`everything'" != "" {
 		local all "all"
