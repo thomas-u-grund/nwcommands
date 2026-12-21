@@ -23,6 +23,60 @@ with a dialog box. Tutorials, data sets and manuals are at {browse "https://nwco
 {help nwinternals:{col 14}{bf:[NW-7]}{col 31}{bf:Internal helper programs}}
 
 
+{marker whatis}{...}
+{title:What is a network?}
+
+{pstd}
+A {bf:network} is a set of {bf:nodes} and the {bf:ties} between them. Nodes can be people, organizations, countries, genes or web pages;
+a tie says that two nodes are related: they are friends, they trade, they cite each other, one wrote to the other. The relations are
+data too: a table of pupils with age and smoking status says nothing about who is friends with whom, a network records exactly that.
+The words below are used on every help page. A longer version with pictures is at {browse "https://nwcommands.org/what-is-a-network"}.
+{p_end}
+
+{pstd}
+{bf:Four questions describe any network.} {help nwsummarize} reports the answers.
+{p_end}
+{p2colset 8 38 40 2}{...}
+{p2col:{bf:Direction?}}{it:undirected}: if A is tied to B, B is tied to A (marriage between families). {it:directed}: A can name B without B naming A (friendship nominations).{p_end}
+{p2col:{bf:Strength?}}{it:binary}: a tie is there or not. {it:valued}: each tie has a number (emails sent).{p_end}
+{p2col:{bf:Kinds of nodes?}}{it:one-mode}: all nodes are of one kind (pupils and pupils). {it:two-mode}: ties run between two kinds only (people and clubs).{p_end}
+{p2col:{bf:Over time?}}{it:static}: one snapshot. {it:temporal}: several waves, or ties with times.{p_end}
+{p2colreset}{...}
+
+{pstd}
+A {bf:self-loop} is a tie from a node to itself. Most networks have none; nwcommands tells you when a network does.
+{p_end}
+
+{pstd}
+{bf:Two ways to write a network.} An {bf:edge list} has one row per tie (A B, A C, B C, C D, D E): this is how most data arrive, for example from a
+survey that asks for up to five friends. An {bf:adjacency matrix} is a square table with one row and one column per node; the cell in row {it:i}
+and column {it:j} is 1 if {it:i} is tied to {it:j} and 0 if not (the tie value in a valued network). The diagonal is empty without self-loops;
+in an undirected network the matrix is symmetric, in a directed one row {it:i} lists whom {it:i} names. Most measures are computed from the matrix:
+the {bf:degree} of a node (its number of ties) is its row sum, and the {bf:density} of a network is the share of all possible ties that exist.
+{p_end}
+
+{pstd}
+{bf:How nwcommands keeps a network.} Each network is an adjacency matrix in Mata together with a few facts about it; you never need to handle the
+matrix yourself ({help nwtomata} copies it out if you want it).
+{p_end}
+{p2colset 8 24 26 2}{...}
+{p2col:{bf:name}}{stata "nwwebuse florentine, nwclear":nwwebuse florentine, nwclear} loads two networks, {cmd:flomarriage} and {cmd:flobusiness}.
+Several networks exist side by side and most commands take the name of the network to work on ({it:netname}). If you leave it out, the command
+uses the {bf:current network}, the one you used last. {help nwset} and {help nwsummarize} show what is in memory.{p_end}
+{p2col:{bf:kind}}A network knows whether it is directed, valued, two-mode or temporal, and how many nodes and ties it has:
+{stata "nwsummarize flomarriage":nwsummarize flomarriage} prints all of it.{p_end}
+{p2col:{bf:nodes}}Information about the nodes lives in ordinary Stata variables, one observation per node in the order of the matrix;
+{cmd:_nwnode} holds the node names (see {help nwcommands##attributes:Node attributes} below). So {help regress}, {help tabulate} and the rest of
+Stata work on network data unchanged, and {cmd:nwplot, color(}{it:var}{cmd:)} colours nodes by a variable.{p_end}
+{p2colreset}{...}
+
+{pstd}
+{bf:Vocabulary.} {it:node} (vertex, actor): one member of the network, one observation in Stata. {it:tie} (edge, arc, link): a relation between two nodes;
+{it:edge} is the undirected word, {it:arc} the directed one. {it:netname}: the name of a network. See also {help nwnetworktypes} for what each command does with
+directed, valued and two-mode networks.
+{p_end}
+
+{marker attributes}{...}
 {title:Node attributes}
 
 {pstd}

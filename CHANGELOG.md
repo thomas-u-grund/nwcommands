@@ -6,6 +6,9 @@ versions follow [Semantic Versioning](https://semver.org/). The model families h
 
 ## [Unreleased]
 
+### Added
+- **`help nwcommands`: new section "What is a network?"** (nodes, ties, the four questions that describe any network, edge list and adjacency matrix, how nwcommands keeps a network, the current network, vocabulary), a short version of the website page.
+
 ## [3.61.1] - 2026-12-21
 
 **Summary.** Searches on tie values (valued `nwbetween`, `nwcloseness`, `nwgeodesic`) use several processors; the time guard counts the processors. The Mata library is unchanged, so the model packages need no rebuild.
