@@ -87,13 +87,13 @@ Many commands work like the Stata commands they are named after. The full list o
 
 ## Statistical network models
 
-The statistical models for networks are separate packages that build on `nwcommands`: `nwsaom` (stochastic actor-oriented models), `nwergm` (exponential random graph models), `nwdynam` (dynamic network actor models), `nwrem` (relational event models), `nwalaam` (autologistic actor attribute models), `nwlsm` (latent space models) and `nwsbm` (stochastic block models). Install them with `nwinstall, models`; [nwversion](nwversion) shows which are installed. Which package you need is explained at [https://nwcommands.org/which-package/](https://nwcommands.org/which-package/).
+The statistical models for networks are separate packages that build on `nwcommands`: `nwsaom` (stochastic actor-oriented models), `nwergm` (exponential random graph models), `nwdynam` (dynamic network actor models), `nwrem` (relational event models), `nwalaam` (autologistic actor attribute models), `nwlsm` (latent space models) and `nwsbm` (stochastic block models). Install them with `nwinstall, models`; [nwversion](nwversion) shows which are installed. The companion package [nwknotly](https://thomas-u-grund.github.io/knotly/) (collect networks live in class or in a survey) is installed together with the core by `nwinstall, all`. Which package you need is explained at [https://nwcommands.org/which-package/](https://nwcommands.org/which-package/).
 
 ## Questions, bugs and getting involved
 
 Ask questions in the GitHub Discussions of the package, and report errors, wrong results and feature requests as GitHub issues:
 
-[https://github.com/thomas-u-grund/nwcommands/discussions](https://github.com/thomas-u-grund/nwcommands/discussions)<br>[https://github.com/thomas-u-grund/nwcommands/issues](https://github.com/thomas-u-grund/nwcommands/issues)
+[https://github.com/thomas-u-grund/nwcommands/discussions](https://github.com/thomas-u-grund/nwcommands/discussions)<br> [https://github.com/thomas-u-grund/nwcommands/issues](https://github.com/thomas-u-grund/nwcommands/issues)
 
 New releases and workshops are announced on the nwcommands mailing list, [https://groups.google.com/g/nwcommands](https://groups.google.com/g/nwcommands). If you want to contribute to the software, start with the repository, [https://github.com/thomas-u-grund/nwcommands](https://github.com/thomas-u-grund/nwcommands), or write to [thomas.u.grund@gmail.com](mailto:thomas.u.grund@gmail.com).
 
@@ -150,4 +150,4 @@ These limits do not cover every shape of network; the help file of a command is 
 
 ---
 
-*nwcommands version 3.51.0, 8 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.61.1, 21 December 2026* ([check your installed version](nwversion))

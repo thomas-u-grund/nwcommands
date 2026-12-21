@@ -46,7 +46,7 @@ Only the cells that you name change: in an undirected network, also replace the 
 
 Set all dyads x_ij of an existing network *mynet* to a constant:
 
-**. nwrandom 5, prob(.3) name(mynet)**<br>**. nwreplace mynet = 99**
+**. nwrandom 5, prob(.3) name(mynet)**<br> **. nwreplace mynet = 99**
 
 ## Network expressions
 
@@ -125,4 +125,4 @@ Again, one can limit such a nwreplace command by using network subsetting. Furth
 
 ---
 
-*nwcommands version 3.51.0, 8 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.61.1, 21 December 2026* ([check your installed version](nwversion))

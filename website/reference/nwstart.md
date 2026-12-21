@@ -84,7 +84,7 @@ Twenty-three worked tutorials, each with real Stata output, are at [https://nwco
 - **22** --- [Reading networks in Mata with the nwapi functions](https://nwcommands.org/tutorials/22-programming-mata-internals/)
 - **23** --- [Diffusion and contagion](https://nwcommands.org/tutorials/23-diffusion/)
 
-The statistical model packages have their own tutorials: [nwsaom](https://nwcommands.org/nwsaom/), [nwergm](https://nwcommands.org/nwergm/), [nwdynam](https://nwcommands.org/nwdynam/), [nwrem](https://nwcommands.org/nwrem/), [nwalaam](https://nwcommands.org/nwalaam/), [nwsbm](https://nwcommands.org/nwsbm/) and [nwlsm](https://nwcommands.org/nwlsm/).
+The statistical model packages have their own tutorials: [nwsaom](https://nwcommands.org/nwsaom/), [nwergm](https://nwcommands.org/nwergm/), [nwdynam](https://nwcommands.org/nwdynam/), [nwrem](https://nwcommands.org/nwrem/), [nwalaam](https://nwcommands.org/nwalaam/), [nwsbm](https://nwcommands.org/nwsbm/) and [nwlsm](https://nwcommands.org/nwlsm/). To collect network data live in class or in a survey, use [nwknotly](https://thomas-u-grund.github.io/knotly/), installed with `nwinstall, all`.
 
 Before a tutorial, try its idea in the browser: [Try it first](https://nwcommands.org/try-it-first/) has short exercises (about five minutes each, no Stata needed) that end with the same network in Stata.
 
@@ -101,4 +101,4 @@ Most commands also have a dialog box: after `nwinstall, all`, the **Network Anal
 
 ---
 
-*nwcommands version 3.51.0, 8 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.61.1, 21 December 2026* ([check your installed version](nwversion))

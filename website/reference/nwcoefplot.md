@@ -41,7 +41,7 @@ namelist holds names of results saved with estimates store; a period (.) stands 
 
 Equations are never mixed on one axis unless `mixeq` is given: a model with several equations (for example the network and outcome equations of `nwlsm` with `influence()`) gets one panel for each, with its own scale. The axis of a panel always contains all intervals and the reference line (0, or 1 with `eform`), with a margin; with `eform` the axis is logarithmic and labelled at 1, 2, 5 times powers of ten.
 
-`eform` gives odds ratios after `nwergm`, `nwalaam` and `nwlsm` with the Bernoulli or binomial family, and rate ratios after `nwdynam` and `nwrem` (and after `nwlsm` with the Poisson family). It is refused for `nwsaom` and `nwsbm`, whose parameters are not log odds or log rates; in the outcome equation of `nwlsm` the coefficients stay on their own scale. For other commands the axis reads "Exponentiated coefficient".
+`eform` gives odds ratios after `nwergm`, `nwalaam` and `nwlsm` with the Bernoulli or binomial family, odds ratios after the choice sub-models of `nwdynam`, and rate ratios after the rate sub-model of `nwdynam` and after `nwrem` (and after `nwlsm` with the Poisson family). It is refused for `nwsaom` and `nwsbm`, whose parameters are not log odds or log rates; in the outcome equation of `nwlsm` the coefficients stay on their own scale. For other commands the axis reads "Exponentiated coefficient".
 
 `keep()` and `drop()` take coefficient names or patterns with `*` and `?`. A pattern is compared with the name (`edges`, `gwesp*`) and with *eq*`:`*name* (`network:*`). The order of the `keep()` patterns is the order of the coefficients from top to bottom.
 
@@ -72,6 +72,7 @@ With a list of models the coefficients of different models are drawn in one row 
 - **`r(n_panels)`** --- number of panels
 - **`r(n_models)`** --- number of models
 - **`r(models)`** --- names of the models
+- **`r(xtitle)`** --- the axis title
 
 ## Also see
 
@@ -79,4 +80,4 @@ With a list of models the coefficients of different models are drawn in one row 
 
 ---
 
-*nwcommands version 3.51.0, 8 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.61.1, 21 December 2026* ([check your installed version](nwversion))

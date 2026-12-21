@@ -15,6 +15,8 @@ Node attributes are ordinary Stata variables: **row i of the data belongs to nod
 
 If you have installed only the package `nwcommands` so far, `nwinstall, all` downloads the commands, help files and dialog boxes; see [nwinstall](nwinstall). [nwversion](nwversion) shows the installed version.
 
+The same command installs the companion package [nwknotly](https://thomas-u-grund.github.io/knotly/), which collects network data live in class or in a survey.
+
 ## Statistical network models
 
 The statistical models are separate packages that need this core. Install them with `nwinstall, models`.
@@ -49,4 +51,4 @@ Questions and bug reports: [https://nwcommands.org/help/](https://nwcommands.org
 
 ---
 
-*nwcommands version 3.51.0, 8 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.61.1, 21 December 2026* ([check your installed version](nwversion))

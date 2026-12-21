@@ -39,4 +39,4 @@ If one wants to know the nodelab that corresponds to a nodeid one can use [_nwno
 
 ---
 
-*nwcommands version 3.51.0, 8 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.61.1, 21 December 2026* ([check your installed version](nwversion))

@@ -129,10 +129,15 @@ Widths are in the units of marker sizes and are multiplied by `nodefactor()`. A 
 . nwwebuse florentine, nwclear
 . nwplot flomarriage, color(seat) size(wealth) bordercolor(seat) borderwidth(priorates)
 ```
-
-*Semi-transparent ties.* `edgeopacity(#)` sets the opacity of all ties and arrowheads in percent, from 0 (invisible) to 100 (solid). The ties keep their colours, also those of `edgecolor()`, of signed ties and of `layers()`, and the legend keys stay solid. Every tie is drawn once, so only the places where ties cross or coincide, and the shaft under an arrowhead, are darker. It also works in the `interactive` view, and cannot be combined with `layout(chord, ribbons)`. See [Tutorial 6](../tutorials/06-visualization/).
-
-*Pictograms.* The shape drop-downs of the interactive view also offer pictograms: people (person, woman, man, child, senior, couple, family, group), places and organisations (house, building, factory, school, hospital, bank, church, shop), work and communication (briefcase, laptop, phone, envelope, document, book, chat), transport and symbols (car, airplane, flag, star, heart, shield, lightbulb) and nature (tree, paw, fish). None is assigned automatically. A pictogram takes the color of its group and follows `size()` and the node size slider; it is drawn somewhat larger than an ordinary shape. When `color()` and `symbol()` group the nodes differently, shapes and pictograms have rows of their own; with a single color group each of these rows has its own color picker. For example, choose *man* and *woman* in the page written by
+- *Pictograms.* The shape drop-downs of the interactive view also offer pictograms: people (person,
+- woman, man, child, senior, couple, family, group), places and organisations (house, building, factory,
+- school, hospital, bank, church, shop), work and communication (briefcase, laptop, phone, envelope,
+- document, book, chat), transport and symbols (car, airplane, flag, star, heart, shield, lightbulb) and
+- nature (tree, paw, fish). None is assigned automatically. A pictogram takes the color of its group and
+- follows `size()` and the node size slider; it is drawn somewhat larger than an ordinary shape. When
+- `color()` and `symbol()` group the nodes differently, shapes and pictograms have rows of their
+- own; with a single color group each of these rows has its own color picker. For example, choose
+- *man* and *woman* in the page written by
 
 ```stata
 . nwwebuse lazega, nwclear
@@ -408,4 +413,4 @@ A short exercise in the browser introduces the idea before the command (about fi
 
 ---
 
-*nwcommands version 3.55.0, 12 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.61.1, 21 December 2026* ([check your installed version](nwversion))

@@ -97,7 +97,7 @@ Generates a one-mode network. **Directed:** directed by default, `undirected` fo
 
 ## Limits
 
-`prob()` above 2,000 nodes draws the ties as a list from the same random numbers as the matrix version (the same seed gives the same network). `density()` above 5,000 nodes draws the positions of the ties directly instead of shuffling all *n*^2 cells: a different random-number stream (and the same distribution); with 5,000 nodes or fewer the shuffle is used. `weights()` and `census()` work on the matrix.
+`prob()` above 2,000 nodes draws the ties as a list from the same random numbers as the matrix version (the same seed gives the same network). `density()` above 2,000 nodes draws the positions of the ties directly instead of shuffling all *n*^2 cells: a different random-number stream (and the same distribution); with 2,000 nodes or fewer the shuffle is used (before version 3.60.0 the limit was 5,000 nodes: the same `seed` gives a different network between 2,001 and 5,000 nodes). `weights()` and `census()` work on the matrix.
 
 ## Examples
 
@@ -133,4 +133,4 @@ A short exercise in the browser introduces the idea before the command (about fi
 
 ---
 
-*nwcommands version 3.51.0, 8 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.61.1, 21 December 2026* ([check your installed version](nwversion))

@@ -53,4 +53,4 @@ The two-step paths i -> k -> j are listed from the stored ties (the sum over k o
 
 ---
 
-*nwcommands version 3.51.0, 8 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.61.1, 21 December 2026* ([check your installed version](nwversion))
