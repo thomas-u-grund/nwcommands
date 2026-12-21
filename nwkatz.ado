@@ -35,7 +35,7 @@ program nwkatz
 	local __nmiss = r(nmissing)
 	_nwdatasync `netname'
 	if "`walks'" == "" {
-		_nwtimeguard, command(nwkatz) nodes(`nodes') model(bfs) netobj(`netobj') rate(6.6e8) alternative(The Katz centrality of the distance sums needs one breadth-first search from every node. Compute it for a part of the network (nwsubset), or use nwdegree, nwpagerank or nwevcent, which scale to millions of ties.) `force'
+		_nwtimeguard, command(nwkatz) nodes(`nodes') model(bfs) netobj(`netobj') rate(6.6e8) threads(`=max(1, c(processors))') alternative(The Katz centrality of the distance sums needs one breadth-first search from every node. Compute it for a part of the network (nwsubset), or use nwdegree, nwpagerank or nwevcent, which scale to millions of ties.) `force'
 	}
 
 	local original `netname'

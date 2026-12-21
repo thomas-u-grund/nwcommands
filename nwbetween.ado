@@ -103,7 +103,7 @@ program nwbetween
 		// binary ignores the values
 		local __wtd = ("`weighted'" != "" | ("`valued'" == "true" & "`binary'" == ""))
 		if `__kind' == 1 {
-			_nwtimeguard, command(nwbetween) nodes(`nodes') model(bfs) netobj(`netobj') rate(2.2e8) alternative(Betweenness needs one shortest-path search from every node. Compute it for a part of the network (nwsubset), or use nwdegree, nwpagerank or nwevcent, which scale to millions of ties.) `force'
+			_nwtimeguard, command(nwbetween) nodes(`nodes') model(bfs) netobj(`netobj') rate(2.2e8) threads(`=cond(`__wtd', 1, max(1, c(processors)))') alternative(Betweenness needs one shortest-path search from every node. Compute it for a part of the network (nwsubset), or use nwdegree, nwpagerank or nwevcent, which scale to millions of ties.) `force'
 		}
 		else {
 			// stress and load run in Mata (about 3 and 2 million tie visits per second)

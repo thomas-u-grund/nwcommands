@@ -200,7 +200,7 @@ program nwcloseness
 			noi di "{err}Option {bf:twomode} needs a two-mode network; `netname_temp' is one-mode."
 			exit 198
 		}
-		_nwtimeguard, command(nwcloseness) nodes(`nodes') model(bfs) netobj(`netobj') rate(6.6e8) alternative(Closeness needs one breadth-first search from every node. Compute it for a part of the network (nwsubset), or use nwdegree, nwpagerank or nwevcent, which scale to millions of ties.) `force'
+		_nwtimeguard, command(nwcloseness) nodes(`nodes') model(bfs) netobj(`netobj') rate(6.6e8) threads(`=max(1, c(processors))') alternative(Closeness needs one breadth-first search from every node. Compute it for a part of the network (nwsubset), or use nwdegree, nwpagerank or nwevcent, which scale to millions of ties.) `force'
 		preserve
 		// The farness of a node is the sum of its distances to the nodes it can reach. With a plugin of the current
 		// generation it comes from one breadth-first search per node over the stored ties (kernel 25, O(nodes x ties),
