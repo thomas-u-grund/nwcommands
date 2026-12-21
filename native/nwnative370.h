@@ -594,6 +594,45 @@ done:
 }
 
 /* ---------------------------------------------------------------- */
+/* threads for the weighted searches (47, 48, 49)                    */
+/* ---------------------------------------------------------------- */
+/* par_run(nt, jobs, size, fn): fn(jobs + t * size) for t = 0 .. nt-1; t = 0 runs in this thread, the others in pthreads
+   (a thread that cannot be started is run here at the end); Windows builds run them one after the other */
+typedef void (*par_fn)(void *);
+typedef struct { par_fn fn; void *arg; } par_start_t;
+#if !defined(_WIN32) && !defined(NW_NO_THREADS)
+static void *par_thread(void *a) { par_start_t *s = (par_start_t *)a; s->fn(s->arg); return NULL; }
+#endif
+static void par_run(int nt, void *jobs, size_t size, par_fn fn) {
+	int t;
+#if !defined(_WIN32) && !defined(NW_NO_THREADS)
+	if (nt > 1) {
+		pthread_t *th = (pthread_t *)calloc((size_t)nt, sizeof(pthread_t));
+		par_start_t *st = (par_start_t *)calloc((size_t)nt, sizeof(par_start_t));
+		int *started = (int *)calloc((size_t)nt, sizeof(int));
+		if (th && st && started) {
+			for (t = 1; t < nt; t++) { st[t].fn = fn; st[t].arg = (char *)jobs + (size_t)t * size; started[t] = (pthread_create(&th[t], NULL, par_thread, &st[t]) == 0); }
+			fn(jobs);
+			for (t = 1; t < nt; t++) { if (started[t]) pthread_join(th[t], NULL); else fn((char *)jobs + (size_t)t * size); }
+			free(th); free(st); free(started);
+			return;
+		}
+		free(th); free(st); free(started);
+	}
+#endif
+	for (t = 0; t < nt; t++) fn((char *)jobs + (size_t)t * size);
+}
+static int par_count(int nthreads, nwint work) {
+	if (nthreads < 1) nthreads = 1;
+	if (nthreads > 64) nthreads = 64;
+#if defined(_WIN32) || defined(NW_NO_THREADS)
+	nthreads = 1;
+#endif
+	if ((nwint)nthreads > work) nthreads = (int)(work > 0 ? work : 1);
+	return nthreads;
+}
+
+/* ---------------------------------------------------------------- */
 /* 47: weighted betweenness (Brandes with Dijkstra)                  */
 /* ---------------------------------------------------------------- */
 typedef struct { double d; nwint v; } bw_hn_t;
@@ -626,51 +665,32 @@ static bw_hn_t bw_pop(bw_hn_t *h, nwint *hn) {
 	return top;
 }
 
-static int comb_betweenw(nwint n, nwint nties, const nwint *ei, const nwint *ej, const double *ew, double alpha, int directed) {
-	nwint *optr = NULL, *oidx = NULL, *iptr = NULL, *pred = NULL, *npred = NULL, *order = NULL, *cur = NULL;
-	double *ocost = NULL, *D = NULL, *S = NULL, *Dd = NULL, *Cb = NULL;
-	unsigned char *settled = NULL;
-	bw_hn_t *heap = NULL;
-	nwint i, k, s, m = 0, nord, hn;
-	int rc = 0;
+/* the sources first, first + step, ... of a Brandes search with Dijkstra; every job has its own work space and scores */
+typedef struct {
+	nwint n, m, first, step;
+	const nwint *optr, *oidx, *iptr;
+	const double *ocost;
+	double *Cb;
+	int rc;
+} bwj_t;
 
-	if (n <= 0) { if (res_alloc(0, 1)) return 2; pub_result(0, 0, 1); return 0; }
-	optr = (nwint *)calloc((size_t)n + 2, sizeof(nwint));
-	iptr = (nwint *)calloc((size_t)n + 2, sizeof(nwint));
-	if (!optr || !iptr) { rc = 2; goto done; }
-	for (k = 0; k < nties; k++) {
-		if (ei[k] < 1 || ej[k] < 1 || ei[k] > n || ej[k] > n || ei[k] == ej[k] || !(ew[k] > 0)) continue;
-		optr[ei[k]]++; iptr[ej[k]]++; m++;
-	}
-	{
-		nwint ro = 0, ri = 0;
-		for (i = 0; i < n; i++) {
-			nwint co = optr[i + 1], ci = iptr[i + 1];
-			optr[i] = ro; ro += co; iptr[i] = ri; ri += ci;
-		}
-		optr[n] = ro; iptr[n] = ri;
-	}
-	oidx = (nwint *)malloc((size_t)(m + 1) * sizeof(nwint));
-	ocost = (double *)malloc((size_t)(m + 1) * sizeof(double));
-	pred = (nwint *)malloc((size_t)(m + 1) * sizeof(nwint));
-	cur = (nwint *)malloc((size_t)n * sizeof(nwint));
-	npred = (nwint *)malloc((size_t)n * sizeof(nwint));
-	order = (nwint *)malloc((size_t)n * sizeof(nwint));
-	D = (double *)malloc((size_t)n * sizeof(double));
-	S = (double *)malloc((size_t)n * sizeof(double));
-	Dd = (double *)malloc((size_t)n * sizeof(double));
-	Cb = (double *)calloc((size_t)n, sizeof(double));
-	settled = (unsigned char *)malloc((size_t)n);
-	heap = (bw_hn_t *)malloc((size_t)(m + 2) * sizeof(bw_hn_t));
-	if (!oidx || !ocost || !pred || !cur || !npred || !order || !D || !S || !Dd || !Cb || !settled || !heap) { rc = 2; goto done; }
-	for (i = 0; i < n; i++) cur[i] = optr[i];
-	for (k = 0; k < nties; k++) {
-		if (ei[k] < 1 || ej[k] < 1 || ei[k] > n || ej[k] > n || ei[k] == ej[k] || !(ew[k] > 0)) continue;
-		oidx[cur[ei[k] - 1]] = ej[k] - 1;
-		ocost[cur[ei[k] - 1]] = pow(ew[k], -alpha);
-		cur[ei[k] - 1]++;
-	}
-	for (s = 0; s < n; s++) {
+static void bwj_run(void *arg) {
+	bwj_t *J = (bwj_t *)arg;
+	nwint n = J->n, m = J->m, s, i, k, nord, hn;
+	const nwint *optr = J->optr, *oidx = J->oidx, *iptr = J->iptr;
+	const double *ocost = J->ocost;
+	nwint *pred = (nwint *)malloc((size_t)(m + 1) * sizeof(nwint));
+	nwint *npred = (nwint *)malloc((size_t)n * sizeof(nwint));
+	nwint *order = (nwint *)malloc((size_t)n * sizeof(nwint));
+	double *D = (double *)malloc((size_t)n * sizeof(double));
+	double *S = (double *)malloc((size_t)n * sizeof(double));
+	double *Dd = (double *)malloc((size_t)n * sizeof(double));
+	unsigned char *settled = (unsigned char *)malloc((size_t)n);
+	bw_hn_t *heap = (bw_hn_t *)malloc((size_t)(m + 2) * sizeof(bw_hn_t));
+	double *Cb = J->Cb;
+	J->rc = 0;
+	if (!pred || !npred || !order || !D || !S || !Dd || !settled || !heap) { J->rc = 2; goto done; }
+	for (s = J->first; s < n; s += J->step) {
 		for (i = 0; i < n; i++) { D[i] = -1; S[i] = 0; Dd[i] = 0; npred[i] = 0; settled[i] = 0; }
 		D[s] = 0; S[s] = 1;
 		nord = 0; hn = 0;
@@ -705,12 +725,64 @@ static int comb_betweenw(nwint n, nwint nties, const nwint *ei, const nwint *ej,
 			if (w != s) Cb[w] += Dd[w];
 		}
 	}
+done:
+	free(pred); free(npred); free(order); free(D); free(S); free(Dd); free(settled); free(heap);
+}
+
+/* nthreads <= 1: serial; more: the sources are dealt out to that many threads, each with its own scores, which are added in
+   thread order (the sums differ from the serial ones by about 1e-14 relative, from the order of the additions) */
+static int comb_betweenw(nwint n, nwint nties, const nwint *ei, const nwint *ej, const double *ew, double alpha, int directed, int nthreads) {
+	nwint *optr = NULL, *oidx = NULL, *iptr = NULL, *cur = NULL;
+	double *ocost = NULL, *Cb = NULL;
+	bwj_t *jobs = NULL;
+	nwint i, k, m = 0;
+	int rc = 0, t, nt;
+
+	if (n <= 0) { if (res_alloc(0, 1)) return 2; pub_result(0, 0, 1); return 0; }
+	optr = (nwint *)calloc((size_t)n + 2, sizeof(nwint));
+	iptr = (nwint *)calloc((size_t)n + 2, sizeof(nwint));
+	if (!optr || !iptr) { rc = 2; goto done; }
+	for (k = 0; k < nties; k++) {
+		if (ei[k] < 1 || ej[k] < 1 || ei[k] > n || ej[k] > n || ei[k] == ej[k] || !(ew[k] > 0)) continue;
+		optr[ei[k]]++; iptr[ej[k]]++; m++;
+	}
+	{
+		nwint ro = 0, ri = 0;
+		for (i = 0; i < n; i++) {
+			nwint co = optr[i + 1], ci = iptr[i + 1];
+			optr[i] = ro; ro += co; iptr[i] = ri; ri += ci;
+		}
+		optr[n] = ro; iptr[n] = ri;
+	}
+	oidx = (nwint *)malloc((size_t)(m + 1) * sizeof(nwint));
+	ocost = (double *)malloc((size_t)(m + 1) * sizeof(double));
+	cur = (nwint *)malloc((size_t)n * sizeof(nwint));
+	if (!oidx || !ocost || !cur) { rc = 2; goto done; }
+	for (i = 0; i < n; i++) cur[i] = optr[i];
+	for (k = 0; k < nties; k++) {
+		if (ei[k] < 1 || ej[k] < 1 || ei[k] > n || ej[k] > n || ei[k] == ej[k] || !(ew[k] > 0)) continue;
+		oidx[cur[ei[k] - 1]] = ej[k] - 1;
+		ocost[cur[ei[k] - 1]] = pow(ew[k], -alpha);
+		cur[ei[k] - 1]++;
+	}
+	nt = par_count(nthreads, n);
+	jobs = (bwj_t *)calloc((size_t)nt, sizeof(bwj_t));
+	Cb = (double *)calloc((size_t)n * (size_t)nt, sizeof(double));
+	if (!jobs || !Cb) { rc = 2; goto done; }
+	for (t = 0; t < nt; t++) {
+		jobs[t].n = n; jobs[t].m = m; jobs[t].first = t; jobs[t].step = nt;
+		jobs[t].optr = optr; jobs[t].oidx = oidx; jobs[t].iptr = iptr; jobs[t].ocost = ocost;
+		jobs[t].Cb = Cb + (size_t)t * (size_t)n;
+	}
+	par_run(nt, jobs, sizeof(bwj_t), bwj_run);
+	for (t = 0; t < nt; t++) if (jobs[t].rc) rc = jobs[t].rc;
+	if (rc) goto done;
+	for (t = 1; t < nt; t++) for (i = 0; i < n; i++) Cb[i] += Cb[(size_t)t * (size_t)n + i];
 	if (res_alloc(n, 1)) { rc = 2; goto done; }
 	for (i = 0; i < n; i++) g_res[i] = directed ? Cb[i] : Cb[i] / 2;
 	pub_result(0, n, 1);
 done:
-	free(optr); free(oidx); free(ocost); free(iptr); free(pred); free(cur); free(npred); free(order);
-	free(D); free(S); free(Dd); free(Cb); free(settled); free(heap);
+	free(optr); free(oidx); free(ocost); free(iptr); free(cur); free(jobs); free(Cb);
 	return rc;
 }
 
@@ -766,41 +838,64 @@ static void dj_run(const dj_t *g, nwint s, double *D, bw_hn_t *heap, unsigned ch
 	}
 }
 
-static int comb_distw(nwint n, nwint nties, const nwint *ei, const nwint *ej, const double *ew, double alpha, nwint start, nwint count, int block) {
-	dj_t g;
-	double *D = NULL;
-	unsigned char *settled = NULL;
-	bw_hn_t *heap = NULL;
-	nwint s, i;
-	int rc = 0;
+/* the sources first, first + step, ... (0-based, from start0): the sum and the number of reached nodes, or (block) the
+   distances in column s - start0 of g_res; the rows written by different jobs are different, so no job waits for another */
+typedef struct {
+	const dj_t *g;
+	nwint start0, count, first, step;
+	int block, rc;
+} dwj_t;
 
-	if (n <= 0) { if (res_alloc(0, 1)) return 2; pub_result(0, 0, 1); return 0; }
-	if (dj_build(&g, n, nties, ei, ej, ew, alpha)) return 2;
-	D = (double *)malloc((size_t)n * sizeof(double));
-	settled = (unsigned char *)malloc((size_t)n);
-	heap = (bw_hn_t *)malloc((size_t)(g.ptr[n] + 2) * sizeof(bw_hn_t));
-	if (!D || !settled || !heap) { rc = 2; goto done; }
-	if (block) {
-		if (start < 1 || count < 1 || start + count - 1 > n) { rc = 2; goto done; }
-		if (res_alloc(n, count)) { rc = 2; goto done; }
-		for (s = 0; s < count; s++) {
-			dj_run(&g, start - 1 + s, D, heap, settled);
-			for (i = 0; i < n; i++) g_res[i * count + s] = D[i] < 0 ? SV_missval : D[i];
+static void dwj_run(void *arg) {
+	dwj_t *J = (dwj_t *)arg;
+	nwint n = J->g->n, s, i;
+	double *D = (double *)malloc((size_t)n * sizeof(double));
+	unsigned char *settled = (unsigned char *)malloc((size_t)n);
+	bw_hn_t *heap = (bw_hn_t *)malloc((size_t)(J->g->ptr[n] + 2) * sizeof(bw_hn_t));
+	J->rc = 0;
+	if (!D || !settled || !heap) { J->rc = 2; goto done; }
+	if (J->block) {
+		for (s = J->first; s < J->count; s += J->step) {
+			dj_run(J->g, J->start0 + s, D, heap, settled);
+			for (i = 0; i < n; i++) g_res[i * J->count + s] = D[i] < 0 ? SV_missval : D[i];
 		}
-		pub_result(0, n, count);
 	}
 	else {
-		if (res_alloc(n, 2)) { rc = 2; goto done; }
-		for (s = 0; s < n; s++) {
+		for (s = J->first; s < n; s += J->step) {
 			double sum = 0; nwint cnt = 0;
-			dj_run(&g, s, D, heap, settled);
+			dj_run(J->g, s, D, heap, settled);
 			for (i = 0; i < n; i++) if (i != s && D[i] >= 0) { sum += D[i]; cnt++; }
 			g_res[2 * s] = sum; g_res[2 * s + 1] = (double)cnt;
 		}
-		pub_result(0, n, 2);
 	}
 done:
-	free(D); free(settled); free(heap); dj_free(&g);
+	free(D); free(settled); free(heap);
+}
+
+static int comb_distw(nwint n, nwint nties, const nwint *ei, const nwint *ej, const double *ew, double alpha, nwint start, nwint count, int block, int nthreads) {
+	dj_t g;
+	dwj_t *jobs = NULL;
+	int rc = 0, t, nt;
+
+	if (n <= 0) { if (res_alloc(0, 1)) return 2; pub_result(0, 0, 1); return 0; }
+	if (dj_build(&g, n, nties, ei, ej, ew, alpha)) return 2;
+	if (block) {
+		if (start < 1 || count < 1 || start + count - 1 > n) { rc = 2; goto done; }
+		if (res_alloc(n, count)) { rc = 2; goto done; }
+	}
+	else if (res_alloc(n, 2)) { rc = 2; goto done; }
+	nt = par_count(nthreads, block ? count : n);
+	jobs = (dwj_t *)calloc((size_t)nt, sizeof(dwj_t));
+	if (!jobs) { rc = 2; goto done; }
+	for (t = 0; t < nt; t++) {
+		jobs[t].g = &g; jobs[t].start0 = start - 1; jobs[t].count = count; jobs[t].first = t; jobs[t].step = nt; jobs[t].block = block;
+	}
+	par_run(nt, jobs, sizeof(dwj_t), dwj_run);
+	for (t = 0; t < nt; t++) if (jobs[t].rc) rc = jobs[t].rc;
+	if (rc) goto done;
+	if (block) pub_result(0, n, count); else pub_result(0, n, 2);
+done:
+	free(jobs); dj_free(&g);
 	return rc;
 }
 
@@ -811,9 +906,9 @@ static int comb_n370(nwint alg, nwint n, nwint nties, const nwint *ei, const nwi
 		case ALG_PAGERANKW: return comb_pagerankw(n, nties, ei, ej, ew, p[3], (nwint)p[4], p[5]);
 		case ALG_MATCHW:    return comb_matchw(n, nties, ei, ej, ew, nv);
 		case ALG_SWAP:      return comb_swap(n, nties, ei, ej, ew, (nwint)p[3], p[4]);
-		case ALG_BETWEENW:  return comb_betweenw(n, nties, ei, ej, ew, p[3], (int)p[4]);
-		case ALG_DISTSUMW:  return comb_distw(n, nties, ei, ej, ew, p[3], 0, 0, 0);
-		case ALG_DISTBLOCK: return comb_distw(n, nties, ei, ej, ew, p[3], (nwint)p[4], (nwint)p[5], 1);
+		case ALG_BETWEENW:  return comb_betweenw(n, nties, ei, ej, ew, p[3], (int)p[4], (int)p[5]);
+		case ALG_DISTSUMW:  return comb_distw(n, nties, ei, ej, ew, p[3], 0, 0, 0, (int)p[4]);
+		case ALG_DISTBLOCK: return comb_distw(n, nties, ei, ej, ew, p[3], (nwint)p[4], (nwint)p[5], 1, (int)p[6]);
 		default: SF_error("nwgraph: unknown algorithm code\n"); return 198;
 	}
 }

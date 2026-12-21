@@ -363,6 +363,26 @@ static int bfs_distances_from(nwint n, nwint *ei, nwint *ej, nwint nties, nwint 
 	if (nthreads < 1) nthreads = 1;
 	if (nthreads > 64) nthreads = 64;
 	if ((nwint)nthreads > nblock) nthreads = (int)nblock;
+	if (nthreads == 1) {
+		/* one thread: as before threads existed (3.59.1): one row of distances reused for each source and stored at
+		   once, with no buffer for the whole block (the block buffer was slower on a computer with smaller caches) */
+		nwint *dist = (nwint *)malloc((size_t)(n + 1) * sizeof(nwint));
+		nwint *queue = (nwint *)malloc((size_t)n * sizeof(nwint));
+		if (!dist || !queue) rc = 909;
+		else {
+			for (b = 0; b < nblock; b++) {
+				src = source + b;
+				if (src > n) break;
+				bfs_one(n, rowptr, colidx, src, dist, queue);
+				for (i = 1; i <= n; i++) {
+					if (i == src || dist[i] < 0) NW_VSTORE(3 + b, i, SV_missval);
+					else NW_VSTORE(3 + b, i, (double)dist[i]);
+				}
+			}
+		}
+		free(dist); free(queue);
+		goto cleanup;
+	}
 	dbuf = (nwint *)malloc((size_t)nblock * (size_t)(n + 1) * sizeof(nwint));
 	jobs = (bfs_job *)calloc((size_t)nthreads, sizeof(bfs_job));
 	if (!dbuf || !jobs) { rc = 909; goto cleanup; }

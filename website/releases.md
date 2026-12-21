@@ -14,7 +14,7 @@ The current version of each package and every release, newest first. Each entry 
 
 | Package | Current version | Released | Release notes | Package page |
 |---|---|---|---|---|
-| **nwcommands** | 3.61.0 | 21 December 2026 | [all releases of nwcommands](https://github.com/thomas-u-grund/nwcommands/releases) | [nwcommands](../nwcommands/) |
+| **nwcommands** | 3.61.1 | 21 December 2026 | [all releases of nwcommands](https://github.com/thomas-u-grund/nwcommands/releases) | [nwcommands](../nwcommands/) |
 | **nwsaom** | 1.16.1 | 20 December 2026 | [all releases of nwsaom](https://github.com/thomas-u-grund/nwsaom/releases) | [nwsaom](../nwsaom/) |
 | **nwergm** | 1.22.3 | 20 December 2026 | [all releases of nwergm](https://github.com/thomas-u-grund/nwergm/releases) | [nwergm](../nwergm/) |
 | **nwdynam** | 1.14.2 | 20 December 2026 | [all releases of nwdynam](https://github.com/thomas-u-grund/nwdynam/releases) | [nwdynam](../nwdynam/) |
@@ -24,6 +24,12 @@ The current version of each package and every release, newest first. Each entry 
 | **nwsbm** | 1.4.1 | 10 December 2026 | [all releases of nwsbm](https://github.com/thomas-u-grund/nwsbm/releases) | [nwsbm](../nwsbm/) |
 
 ## All releases
+
+<a id="nwcommands-3-61-1"></a>
+
+### 21 December 2026: nwcommands 3.61.1
+
+**nwcommands 3.61.1** ([release notes](https://github.com/thomas-u-grund/nwcommands/releases/tag/v3.61.1)). Changed: the compiled searches on tie values (valued `nwbetween`, `nwcloseness` and `nwgeodesic`) use the processors Stata may use (Stata/MP); the distances of `nwgeodesic` and `nwreach` on one processor are back to the speed of 3.59.1 (3.60.0 was 40% slower on one computer); the time guard of `nwbetween`, `nwcloseness` and `nwkatz` counts the processors, and knows that a search on tie values is slower. The Mata library is unchanged: no other package changes.
 
 <a id="nwcommands-3-61-0"></a>
 

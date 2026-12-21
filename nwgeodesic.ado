@@ -576,7 +576,7 @@ real matrix nw2_fastdist(pointer(class nw_def scalar) scalar p, real scalar alph
 	D = J(n, n, .)
 	for (a = 1; a <= n; a = a + 400) {
 		b = min((400, n - a + 1))
-		r = nwg_comb(49, n, el, J(0, 1, .), (alpha, a, b), aux, st)
+		r = nwg_comb(49, n, el, J(0, 1, .), (alpha, a, b, max((1, st_numscalar("c(processors)")))), aux, st)
 		if (st != 0 | rows(r) != n | cols(r) != b) return(J(0, 0, .))
 		D[(a..(a + b - 1)), .] = r'
 	}

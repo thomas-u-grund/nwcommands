@@ -72,3 +72,42 @@ assert scalar(bfdiff) == 0
 mata: st_numscalar("bfn", sum(BF1 :< .))
 assert scalar(bfn) > `nb' * (`n' - 1) / 2
 di "=== native breadth-first distances: 8 threads equal the serial result REGRESSION VERIFIED ==="
+
+* --- weighted searches on a valued network (Dijkstra): kernel 47 weighted betweenness (arguments alpha directed threads), kernel 48
+*     weighted distance sums (alpha threads) and kernel 49 weighted distances of a block of sources (alpha start count threads), each
+*     through nwg_comb(). Betweenness on 8 threads equals the serial one up to rounding, the distances exactly.
+mata:
+real matrix wnet(real scalar n, real scalar m)
+{
+	return((ceil(runiform(m, 1) :* n), ceil(runiform(m, 1) :* n), 1 :+ floor(runiform(m, 1) :* 5)))
+}
+end
+mata: WEL = wnet(500, 3000)
+foreach dir in 0 1 {
+	foreach T in 1 8 {
+		mata: WB`T' = nwg_comb(47, 500, WEL, J(0, 1, .), (1, `dir', `T'), aux = ., st = .)
+		mata: st_numscalar("wst", st)
+		assert scalar(wst) == 0
+	}
+	mata: st_numscalar("wbdiff", max(abs(WB1 - WB8) :/ (1 :+ abs(WB1))))
+	assert scalar(wbdiff) < 1e-9
+	mata: st_numscalar("wbmax", max(WB1))
+	assert scalar(wbmax) > 0 & scalar(wbmax) < .
+}
+foreach T in 1 8 {
+	mata: WS`T' = nwg_comb(48, 500, WEL, J(0, 1, .), (1, `T'), aux = ., st = .)
+	mata: st_numscalar("wst", st)
+	assert scalar(wst) == 0
+	mata: WD`T' = nwg_comb(49, 500, WEL, J(0, 1, .), (1, 11, 60, `T'), aux = ., st = .)
+	mata: st_numscalar("wst", st)
+	assert scalar(wst) == 0
+}
+mata: st_numscalar("wsdiff", max(abs(WS1 - WS8)))
+assert scalar(wsdiff) == 0
+mata: st_numscalar("wddiff", sum((WD1 :!= WD8) :& (WD1 :< .) :& (WD8 :< .)) + sum(missing(WD1) :!= missing(WD8)))
+assert scalar(wddiff) == 0
+mata: st_numscalar("wsreach", min(WS1[., 2]))
+assert scalar(wsreach) > 0
+mata: st_numscalar("wdn", sum(WD1 :< .))
+assert scalar(wdn) > 60 * 250
+di "=== native weighted betweenness and distances: 8 threads equal the serial result REGRESSION VERIFIED ==="

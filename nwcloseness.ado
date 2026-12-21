@@ -200,7 +200,8 @@ program nwcloseness
 			noi di "{err}Option {bf:twomode} needs a two-mode network; `netname_temp' is one-mode."
 			exit 198
 		}
-		_nwtimeguard, command(nwcloseness) nodes(`nodes') model(bfs) netobj(`netobj') rate(6.6e8) alternative(Closeness needs one breadth-first search from every node. Compute it for a part of the network (nwsubset), or use nwdegree, nwpagerank or nwevcent, which scale to millions of ties.) `force'
+		// tie values: a search with Dijkstra's heap, about 9 times slower per tie than the breadth-first search
+		_nwtimeguard, command(nwcloseness) nodes(`nodes') model(bfs) netobj(`netobj') rate(`=cond("`valued'" == "true" & "`binary'" == "", 7e7, 6.6e8)') threads(`=max(1, c(processors))') alternative(Closeness needs one breadth-first search from every node. Compute it for a part of the network (nwsubset), or use nwdegree, nwpagerank or nwevcent, which scale to millions of ties.) `force'
 		preserve
 		// The farness of a node is the sum of its distances to the nodes it can reach. With a plugin of the current
 		// generation it comes from one breadth-first search per node over the stored ties (kernel 25, O(nodes x ties),
@@ -441,7 +442,7 @@ real matrix nw2_wsums(pointer(class nw_def scalar) scalar p, real scalar alpha)
 	real scalar st
 	real matrix r
 
-	r = nwg_comb(48, p->get_nodes(), p->edgelist(), J(0, 1, .), (alpha), aux, st)
+	r = nwg_comb(48, p->get_nodes(), p->edgelist(), J(0, 1, .), (alpha, max((1, st_numscalar("c(processors)")))), aux, st)
 	if (st != 0 | rows(r) != p->get_nodes() | cols(r) != 2) nwg_fail(st, "nwcloseness")
 	return(r)
 }

@@ -103,7 +103,7 @@ program nwbetween
 		// binary ignores the values
 		local __wtd = ("`weighted'" != "" | ("`valued'" == "true" & "`binary'" == ""))
 		if `__kind' == 1 {
-			_nwtimeguard, command(nwbetween) nodes(`nodes') model(bfs) netobj(`netobj') rate(2.2e8) alternative(Betweenness needs one shortest-path search from every node. Compute it for a part of the network (nwsubset), or use nwdegree, nwpagerank or nwevcent, which scale to millions of ties.) `force'
+			_nwtimeguard, command(nwbetween) nodes(`nodes') model(bfs) netobj(`netobj') rate(`=cond(`__wtd', 7e7, 2.2e8)') threads(`=max(1, c(processors))') alternative(Betweenness needs one shortest-path search from every node. Compute it for a part of the network (nwsubset), or use nwdegree, nwpagerank or nwevcent, which scale to millions of ties.) `force'
 		}
 		else {
 			// stress and load run in Mata (about 3 and 2 million tie visits per second)
@@ -457,7 +457,7 @@ real colvector nw2_fastbtw(pointer(class nw_def scalar) scalar p, real scalar al
 
 	if (st_global("NW_NOFASTKERNELS") != "") return(J(0, 1, .))
 	if (nwg_comb_version() < 10) return(J(0, 1, .))
-	r = nwg_comb(47, p->get_nodes(), p->edgelist(), J(0, 1, .), (alpha, p->isdirect), aux, st)
+	r = nwg_comb(47, p->get_nodes(), p->edgelist(), J(0, 1, .), (alpha, p->isdirect, max((1, st_numscalar("c(processors)")))), aux, st)
 	if (st != 0 | rows(r) != p->get_nodes() | cols(r) != 1) return(J(0, 1, .))
 	return(r)
 }
