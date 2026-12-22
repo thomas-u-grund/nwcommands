@@ -21,7 +21,7 @@ permalink: /
   <canvas id="aur-canvas" aria-hidden="true"></canvas>
 </div>
 <script src="{{ '/assets/js/net.js' | relative_url }}"></script>
-<script>window.nwNet=NWNet(document.getElementById('aur-canvas'),{dark:false,parallax:1.2,n:80,edge:.9});</script>
+<script>window.nwNet=NWNet(document.getElementById('aur-canvas'),{dark:false,parallax:1.2,n:120,edge:.9});</script>
 
 
 <ul class="home-paths">

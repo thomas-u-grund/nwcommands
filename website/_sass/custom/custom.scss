@@ -538,13 +538,12 @@ body.nw-home.nw-modern::before { background: #fff; }   // plain background: the 
 .nw-home .main-content h2::before { display: none !important; }
 .nw-home .main-content img:not(.pkg-card-logo img) { box-shadow: none; }
 
-/* hero: text column of fixed width on the left, the network graphic in its own column on the right (below the text on phones) */
-.nw-home .aur-hero { display: grid !important; grid-template-columns: minmax(0, 36rem) minmax(0, 1fr); column-gap: 2rem; align-items: center;
-  width: 100vw !important; margin: 0 0 0 calc(50% - 50vw) !important; transform: none !important; min-height: 0 !important; overflow: hidden; background: none;
+/* hero: the network graphic fills the whole hero, faded, under the text column (fixed width, on the left) */
+.nw-home .aur-hero { position: relative; display: block !important; width: 100vw !important; margin: 0 0 0 calc(50% - 50vw) !important; transform: none !important; min-height: 31rem !important; overflow: hidden; background: none; box-sizing: border-box;
   padding: 0 0 0 max(1.1rem, calc((100vw - 58rem) / 2)) !important; }
 .nw-home .aur-hero::after { content: none; }
-.nw-home .aur-hero canvas { position: static; inset: auto; width: 100%; height: 100%; min-height: 24rem; z-index: 0; opacity: 1; display: block; width: calc(100% - 1.5rem); }
-.nw-home .aur-hero-text { max-width: 36rem; margin: 0; padding: 2.5rem 0 2.5rem !important; pointer-events: auto; }
+.nw-home .aur-hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; opacity: .6; display: block; }
+.nw-home .aur-hero-text { position: relative; z-index: 2; max-width: 36rem; margin: 0; padding: 3.2rem 0 3rem !important; pointer-events: auto; }
 .nw-home .aur-title { font-size: clamp(2.4rem, 4.4vw, 3.4rem) !important; line-height: 1.12 !important; letter-spacing: -.02em; font-weight: 700; color: var(--home-ink); margin: 0 0 1rem !important; }
 .nw-home .aur-title em { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: var(--home-accent); font-style: normal; }
 .nw-home .aur-lead { font-size: 1.05rem; line-height: 1.6; color: #3a3a48; max-width: 34rem; margin: 0 0 1.2rem; }
@@ -593,9 +592,9 @@ body.nw-home.nw-modern::before { background: #fff; }   // plain background: the 
 .nw-home .start-small { font-size: .85rem; color: #5d5d6b; margin-top: 1.2rem; }
 
 @media (max-width: 49.99rem) {
-  .nw-home .aur-hero { grid-template-columns: minmax(0, 1fr); padding: 0 1.1rem !important; width: 100vw !important; }
-  .nw-home .aur-hero-text { padding: 1.5rem 0 1rem !important; }
-  .nw-home .aur-hero canvas { min-height: 0; height: 15rem; margin-top: .5rem; }
+  .nw-home .aur-hero { padding: 0 1.1rem !important; width: 100vw !important; min-height: 0 !important; }
+  .nw-home .aur-hero-text { padding: 1.8rem 0 1.5rem !important; }
+  .nw-home .aur-hero canvas { opacity: .32; }
   .nw-home .aur-title { font-size: 2.3rem !important; }
   .nw-home .aur-hero .hero2-install { font-size: .74rem; }
 }
