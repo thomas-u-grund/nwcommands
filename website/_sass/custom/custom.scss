@@ -522,4 +522,4 @@ html, body { overflow-x: hidden; }
 
 /* package grid: thin border, no coloured top edge, no shadow, no lift, small radius */
 .main-content a.pkg-card { border: 1px solid $border-color !important; border-radius: 4px; box-shadow: none; transition: none; padding: .9rem 1rem; }
-.main-content a.pkg-card:hover { transform: none; box-shadow: none; border-color: $link-color !important; }
+.main-content a.pkg-card:hover { transform: none; box-shadow: none; border-color: $border-color !important; }
