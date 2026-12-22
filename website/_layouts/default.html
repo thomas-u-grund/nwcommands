@@ -9,7 +9,7 @@ layout: table_wrappers
 
 <html lang="{{ site.lang | default: 'en-US' }}">
 {% include head.html %}
-<body class="nw-modern{% if page.no_rail %} nw-norail{% endif %}" data-section="{% include nwsection.html %}">
+<body class="nw-modern{% if page.no_rail %} nw-norail{% endif %}{% if page.url == '/' %} nw-home{% endif %}" data-section="{% include nwsection.html %}">
   <a class="skip-to-main" href="#main-content">Skip to main content</a>
   {% include icons/icons.html %}
   {% include nwtop.html %}
