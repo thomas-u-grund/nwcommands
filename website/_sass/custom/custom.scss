@@ -569,3 +569,12 @@ html, body { overflow-x: hidden; }
 /* the install box: one solid colour, no shadow, no transparency over the background */
 .hero2-install, .aur-hero .hero2-install { background: #f6f4fb !important; background-image: none !important; box-shadow: none !important; backdrop-filter: none !important; border: 1px solid $border-color; border-radius: 4px; }
 .band-code { background: #f6f4fb !important; background-image: none !important; box-shadow: none !important; backdrop-filter: none !important; }
+/* hero text on the same left edge as the content below it; the network keeps the right side */
+@media (min-width: 62rem) {
+  .aur-hero-text { max-width: 37rem !important; margin: 0 0 0 calc(50% - 30.1rem) !important; }
+  .aur-title { font-size: clamp(3rem, 5.2vw, 4.6rem) !important; }
+  .aur-btns .btn { padding: .6rem 1.05rem; }
+}
+@media (min-width: 62rem) {
+  .aur-hero .hero2-install { font-size: .76rem !important; padding-right: 3rem !important; width: max-content !important; max-width: none !important; }
+}
