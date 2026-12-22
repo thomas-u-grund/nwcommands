@@ -523,3 +523,58 @@ html, body { overflow-x: hidden; }
 /* package grid: thin border, no coloured top edge, no shadow, no lift, small radius */
 .main-content a.pkg-card { border: 1px solid $border-color !important; border-radius: 4px; box-shadow: none; transition: none; padding: .9rem 1rem; }
 .main-content a.pkg-card:hover { transform: none; box-shadow: none; border-color: $border-color !important; }
+
+/* ===== Home page, 22 Dec 2026: solid colours, plainer structure (no gradients, no card grid) ===== */
+.aur-blob { display: none !important; }
+.aur-hero::after { display: none !important; }
+.aur-title em { background: none !important; -webkit-background-clip: initial !important; background-clip: initial !important; color: #7f15f3 !important; }
+.hero2-fig::before { display: none !important; }
+.story { background: #f3effb !important; box-shadow: none !important; border: 0 !important; border-radius: 6px !important; }
+.story-bar i { background: #7f15f3 !important; }
+.stage { background: #f3effb !important; border: 0 !important; box-shadow: none !important; text-align: left !important; padding: 2rem 0 !important; border-radius: 6px !important; }
+.stage h2, .stage-sub, .stage-btns { text-align: left !important; margin-left: 0 !important; }
+.stage .frame { box-shadow: none !important; border: 1px solid #dcd8e8; border-radius: 6px !important; }
+.steps3 { border-top: 1px solid #dcd8e8; margin-top: 1.4rem; }
+.steps3 > div { background: none !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
+.story-section { text-align: left !important; }
+.story-section h2, .story-section .stage-sub { text-align: left !important; margin-left: 0 !important; max-width: 44rem; }
+.btn { box-shadow: none !important; }
+.plainstats { font-size: 1.05rem; margin: 1.6rem 0 1.2rem; max-width: 44rem; }
+.plainstats b { font-weight: 700; color: #7f15f3; }
+.startlist { margin: 1.2rem 0 2.4rem; max-width: 46rem; }
+.startlist h2 { font-size: 1.1rem !important; margin: 0 0 .4rem !important; letter-spacing: 0 !important; }
+.startlist h2::before { display: none !important; }
+.startlist a { display: grid; grid-template-columns: 12rem 1fr; gap: 1rem; padding: .7rem 0; border-top: 1px solid $border-color; text-decoration: none; background-image: none !important; }
+.startlist a:last-child { border-bottom: 1px solid $border-color; }
+.startlist b { color: #14141c; }
+.startlist span { color: #5d5d6b; }
+.startlist a:hover b { color: #7f15f3; }
+.gallery { grid-template-columns: 1.5fr 1fr 1fr !important; align-items: start; }
+.gallery figure.g-wide { grid-column: 1 !important; grid-row: span 3 !important; }
+.gallery figure:not(.g-wide) img { height: auto !important; max-height: 12rem; }
+.gallery figure { border-radius: 6px !important; padding: .4rem !important; box-shadow: none !important; border: 1px solid $border-color !important; }
+.pkg-grid { display: block !important; }
+.main-content a.pkg-card { display: grid; grid-template-columns: 12rem 1fr 13rem; gap: 1rem; align-items: center; border: 0 !important; border-top: 1px solid $border-color !important; border-radius: 0; padding: .7rem 0; background: none !important; }
+.main-content a.pkg-card:last-child { border-bottom: 1px solid $border-color !important; }
+.pkg-card-logo img { max-height: 2rem; width: auto; }
+.pkg-card-text { font-size: .9rem !important; }
+.pkg-card-speed, .pkg-card-cov { font-size: .8rem !important; grid-column: 3; margin: 0 !important; }
+@media (max-width: 62rem) {
+  .startlist a { grid-template-columns: 1fr; gap: .1rem; }
+  .gallery { grid-template-columns: 1fr 1fr !important; }
+  .gallery figure.g-wide { grid-column: span 2 !important; grid-row: auto !important; }
+  .main-content a.pkg-card { grid-template-columns: 1fr; gap: .3rem; }
+  .pkg-card-speed, .pkg-card-cov { grid-column: 1; }
+}
+/* the install box: one solid colour, no shadow, no transparency over the background */
+.hero2-install, .aur-hero .hero2-install { background: #f6f4fb !important; background-image: none !important; box-shadow: none !important; backdrop-filter: none !important; border: 1px solid $border-color; border-radius: 4px; }
+.band-code { background: #f6f4fb !important; background-image: none !important; box-shadow: none !important; backdrop-filter: none !important; }
+/* hero text on the same left edge as the content below it; the network keeps the right side */
+@media (min-width: 62rem) {
+  .aur-hero-text { max-width: 37rem !important; margin: 0 0 0 calc(50% - 30.1rem) !important; }
+  .aur-title { font-size: clamp(3rem, 5.2vw, 4.6rem) !important; }
+  .aur-btns .btn { padding: .6rem 1.05rem; }
+}
+@media (min-width: 62rem) {
+  .aur-hero .hero2-install { font-size: .76rem !important; padding-right: 3rem !important; width: max-content !important; max-width: none !important; }
+}
