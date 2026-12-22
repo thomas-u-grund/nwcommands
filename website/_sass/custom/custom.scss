@@ -519,3 +519,7 @@ html, body { overflow-x: hidden; }
   .nw-modern.nw-norail .main-content table { font-size: .9rem; }
   .nw-modern.nw-norail .main-content main > p, .nw-modern.nw-norail .main-content main > ul, .nw-modern.nw-norail .main-content main > ol, .nw-modern.nw-norail .main-content main > h1, .nw-modern.nw-norail .main-content main > h2, .nw-modern.nw-norail .main-content main > h3, .nw-modern.nw-norail .main-content main > blockquote { max-width: 50rem; }
 }
+
+/* package grid: thin border, no coloured top edge, no shadow, no lift, small radius */
+.main-content a.pkg-card { border: 1px solid $border-color !important; border-radius: 4px; box-shadow: none; transition: none; padding: .9rem 1rem; }
+.main-content a.pkg-card:hover { transform: none; box-shadow: none; border-color: $link-color !important; }

@@ -18,7 +18,7 @@ permalink: /
     </p>
     <pre class="hero2-install"><span>. net install nwcommands, from(https://nwcommands.org/net/) replace</span>
 <span>. nwinstall, everything</span></pre>
-    <p class="hero2-fast"><a href="{{ '/nwcommands/speed/' | relative_url }}">How fast? The model packages compared with R &rarr;</a></p>
+    <p class="hero2-fast"><a href="{{ '/nwcommands/speed/' | relative_url }}">How fast? The model packages compared with R.</a></p>
   </div>
 </div>
 <script src="{{ '/assets/js/net.js' | relative_url }}"></script>
@@ -41,7 +41,7 @@ permalink: /
 <div class="story-section">
   <p class="feature-kicker">In 22 seconds</p>
   <h2 id="see-it">From a list of ties to a model.</h2>
-  <p class="stage-sub">Import a network, draw it, describe it, test it against chance and model it, all in Stata and in one suite. Press nothing: it starts when you scroll here.</p>
+  <p class="stage-sub">Import a network, draw it, describe it, test it against chance and model it, all in Stata and in one suite. The animation starts when you scroll to it.</p>
 {% include story.html %}
   <p class="stage-btns"><a class="btn btn-primary" href="{{ '/start/' | relative_url }}">Start here</a> <a class="btn" href="{{ '/videos/' | relative_url }}">Video tutorials</a></p>
 </div>
@@ -58,7 +58,7 @@ permalink: /
 
 <div class="stage">
   <p class="feature-kicker">Collect data</p>
-  <h2 id="knotly">Watch a network appear in the room.</h2>
+  <h2 id="knotly">Collect network data in class or in a survey</h2>
   <p class="stage-sub">With <a href="{{ '/nwknotly/' | relative_url }}">nwknotly</a> and the <a href="https://thomas-u-grund.github.io/knotly/">knotly</a> web tool, people pick names or draw ties on their phones, and the network grows on your screen. When you are done, it is in Stata. Free, no app and no account.</p>
   <p class="stage-btns"><a class="btn btn-primary" href="{{ '/tutorials/25-collecting-networks/' | relative_url }}">The tutorial</a> <a class="btn" href="https://thomas-u-grund.github.io/knotly/">knotly website</a></p>
   <video class="frame" src="{{ '/assets/images/home/knotly-screen.mp4' | relative_url }}" poster="{{ '/assets/images/home/knotly-screen.jpg' | relative_url }}" width="1100" height="660" autoplay muted loop playsinline aria-label="A screen with a QR code; the network grows as people join"></video>
