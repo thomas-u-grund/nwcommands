@@ -520,6 +520,82 @@ html, body { overflow-x: hidden; }
   .nw-modern.nw-norail .main-content main > p, .nw-modern.nw-norail .main-content main > ul, .nw-modern.nw-norail .main-content main > ol, .nw-modern.nw-norail .main-content main > h1, .nw-modern.nw-norail .main-content main > h2, .nw-modern.nw-norail .main-content main > h3, .nw-modern.nw-norail .main-content main > blockquote { max-width: 50rem; }
 }
 
-/* package grid: thin border, no coloured top edge, no shadow, no lift, small radius */
-.main-content a.pkg-card { border: 1px solid $border-color !important; border-radius: 4px; box-shadow: none; transition: none; padding: .9rem 1rem; }
-.main-content a.pkg-card:hover { transform: none; box-shadow: none; border-color: $link-color !important; }
+/* ====== Home page, sober look (body.nw-home only): plain background, one deep-blue accent, flat boxes, small radii, no shadows ====== */
+.nw-home {
+  --home-accent: #1d4e89;
+  --home-accent-dark: #143a69;
+  --home-ink: #14141c;
+  --pk: var(--home-accent); --pk-ink: var(--home-accent);
+}
+body.nw-home.nw-modern::before { background: #fff; }   // plain background: the lilac, mint and peach glow of the other pages is off here
+.nw-home { background: #fff; }
+.nw-home .main-content a:not(.btn):not(.pkg-card):not(.site-button) { color: var(--home-accent); }
+.nw-home .main-content a:not(.btn):not(.pkg-card):hover { color: var(--home-accent-dark); }
+.nw-home .btn { border-radius: 4px; box-shadow: none; }
+.nw-home .btn-primary, .nw-home .btn-primary:hover { background: var(--home-accent); border-color: var(--home-accent); color: #fff; background-image: none; }
+.nw-home .btn-primary:hover { background: var(--home-accent-dark); }
+.nw-home .main-content h2 { font-weight: 700; letter-spacing: -.01em; margin-top: 2.4rem; }
+.nw-home .main-content h2::before { display: none !important; }
+.nw-home .main-content img:not(.pkg-card-logo img) { box-shadow: none; }
+
+/* hero: text column of fixed width on the left, the network graphic in its own column on the right (below the text on phones) */
+.nw-home .aur-hero { display: grid !important; grid-template-columns: minmax(0, 36rem) minmax(0, 1fr); column-gap: 2rem; align-items: center;
+  width: 100vw !important; margin: 0 0 0 calc(50% - 50vw) !important; transform: none !important; min-height: 0 !important; overflow: hidden; background: none;
+  padding: 0 0 0 max(1.1rem, calc((100vw - 58rem) / 2)) !important; }
+.nw-home .aur-hero::after { content: none; }
+.nw-home .aur-hero canvas { position: static; inset: auto; width: 100%; height: 100%; min-height: 24rem; z-index: 0; opacity: 1; display: block; width: calc(100% - 1.5rem); }
+.nw-home .aur-hero-text { max-width: 36rem; margin: 0; padding: 2.5rem 0 2.5rem !important; pointer-events: auto; }
+.nw-home .aur-title { font-size: clamp(2.4rem, 4.4vw, 3.4rem) !important; line-height: 1.12 !important; letter-spacing: -.02em; font-weight: 700; color: var(--home-ink); margin: 0 0 1rem !important; }
+.nw-home .aur-title em { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: var(--home-accent); font-style: normal; }
+.nw-home .aur-lead { font-size: 1.05rem; line-height: 1.6; color: #3a3a48; max-width: 34rem; margin: 0 0 1.2rem; }
+.nw-home .aur-btns { margin: 0 0 1.2rem; display: flex; flex-wrap: wrap; gap: .5rem 1.2rem; align-items: center; }
+.nw-home .aur-btns .btn { font-size: .95rem; padding: .5rem 1.1rem; margin: 0; border-radius: 4px; }
+.nw-home .aur-more { font-size: .95rem; }
+.nw-home .hero2-install, .nw-home .start-code { background: #f6f6f8; border: 1px solid $border-color; border-radius: 4px; box-shadow: none; }
+.nw-home .hero2-install span::first-letter { color: inherit; }
+.nw-home .aur-hero .hero2-install { max-width: 100%; width: auto; font-size: .78rem; padding-right: 3.2rem; white-space: pre-wrap !important; word-break: normal !important; overflow-wrap: anywhere; overflow-x: visible; }
+.nw-home .hero2-fast { font-size: .9rem; }
+
+/* four ways in: a plain list */
+.nw-home .home-paths { margin: 1.6rem 0 1rem; padding-left: 1.2rem; }
+.nw-home .home-paths li { margin: .25rem 0; }
+
+/* the animation: no glow behind it, thin border */
+.nw-home .story-section { text-align: left; margin: 2.4rem 0 1.5rem; }
+.nw-home .story-section .stage-sub { margin: 0 0 1rem; max-width: none; }
+.nw-home .story { background: #fff; border: 1px solid $border-color; border-radius: 4px; box-shadow: none; margin: 1rem 0; max-width: none; }
+
+/* knotly section */
+.nw-home .stage { text-align: left; margin: 2.4rem 0 1.5rem; padding: 0; background: none; border: 0; border-radius: 0; }
+.nw-home .stage h2 { font-size: 1.5rem !important; line-height: 1.25 !important; letter-spacing: -.01em; margin: 0 0 .6rem !important; }
+.nw-home .stage-sub { margin: 0 0 .8rem; max-width: none; font-size: 1rem; color: inherit; }
+.nw-home .stage .frame { border-radius: 4px; border: 1px solid $border-color; box-shadow: none; margin: 1rem 0; }
+.nw-home .steps3 { display: block; margin: 1rem 0 0; padding-left: 1.4rem; text-align: left; }
+.nw-home .steps3 li { margin: .3rem 0; }
+.nw-home .steps3 li::before, .nw-home .steps3 li::marker { content: none; }
+.nw-home .steps3 li { list-style: decimal; display: list-item; padding: 0; }
+.nw-home .steps3 li::marker { content: normal; color: inherit; }
+
+/* gallery and figures: flat */
+.nw-home .gallery figure { border: 1px solid $border-color; border-radius: 4px; box-shadow: none; padding: .5rem; }
+.nw-home .gallery img { border-radius: 2px !important; }
+.nw-home .home-figs img { border-radius: 4px; }
+
+/* package grid: thin border, no coloured edge, no shadow, no lift */
+.nw-home .pkg-card { border: 1px solid $border-color !important; border-radius: 4px; box-shadow: none; transition: none; padding: .9rem 1rem; }
+.nw-home .pkg-card:hover { transform: none; box-shadow: none; border-color: var(--home-accent) !important; }
+.nw-home .pkg-card-speed, .nw-home .pkg-card-cov { color: #3a3a48; font-weight: 400; }
+
+/* two lines to get started: plain section */
+.nw-home .home-start { margin: 2.4rem 0 1.5rem; padding: 0; text-align: left; }
+.nw-home .start-code { display: block; width: auto; max-width: 100%; position: relative; padding: .8rem 3.2rem .8rem 1rem; margin: .6rem 0 .8rem; font-size: .85rem; line-height: 1.6; white-space: pre-wrap !important; word-break: normal !important; overflow-wrap: anywhere; }
+.nw-home .start-code .copy-btn { top: .5rem; right: .5rem; opacity: .7; }
+.nw-home .start-small { font-size: .85rem; color: #5d5d6b; margin-top: 1.2rem; }
+
+@media (max-width: 49.99rem) {
+  .nw-home .aur-hero { grid-template-columns: minmax(0, 1fr); padding: 0 1.1rem !important; width: 100vw !important; }
+  .nw-home .aur-hero-text { padding: 1.5rem 0 1rem !important; }
+  .nw-home .aur-hero canvas { min-height: 0; height: 15rem; margin-top: .5rem; }
+  .nw-home .aur-title { font-size: 2.3rem !important; }
+  .nw-home .aur-hero .hero2-install { font-size: .74rem; }
+}
