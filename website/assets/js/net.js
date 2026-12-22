@@ -1,6 +1,6 @@
 /* nwcommands landing: a drifting network on a canvas. Options: {dark, parallax, story} */
 (function(){
-  var P=['#2c4a73','#5d7b99','#98a6b5']; // muted blues and grey (sober home page)
+  var P=['#7f15f3','#009392','#e29204']; // brand purple, teal, orange
   window.NWNet=function(canvas,o){
     o=o||{}; var c=canvas.getContext('2d'), W,H,dpr=Math.min(2,window.devicePixelRatio||1);
     var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -71,7 +71,7 @@
         var px=(n.cx+ox)*W - mx*par*n.z*60, py=(n.cy+oy)*H - my*par*n.z*40 - sx*par*(n.z-.5)*.18;
         return [px,py];});
       edges.forEach(function(e){var a=pos[e[0]],b=pos[e[1]], z=(nodes[e[0]].z+nodes[e[1]].z)/2;
-        c.strokeStyle=(o.dark?'rgba(200,180,255,':'rgba(70,90,120,')+(.10+.22*z)*(o.edge||1)*Math.max(0,1-tm*3)+')'; c.lineWidth=.6+z*.9;
+        c.strokeStyle=(o.dark?'rgba(200,180,255,':'rgba(90,70,140,')+(.10+.22*z)*(o.edge||1)*Math.max(0,1-tm*3)+')'; c.lineWidth=.6+z*.9;
         c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.stroke();});
       if(tm>.78){c.lineWidth=1.5; c.strokeStyle='rgba(18,110,64,'+(.75*Math.max(0,Math.min(1,(tm-.78)*4.5)))+')'; treeEdges.forEach(function(e){var a=pos[e[0]],b=pos[e[1]]; c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.stroke();});}
       nodes.forEach(function(n,i){var p=pos[i]; c.globalAlpha=(.35+.65*n.z)*(1-tm)+tm*.95; c.fillStyle=tm>.01?mix(P[n.k],n.tcol,tm):P[n.k]; c.beginPath();c.arc(p[0],p[1],n.cs*(.6+n.z*.6),0,6.283);c.fill();

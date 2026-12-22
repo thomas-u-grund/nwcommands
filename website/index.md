@@ -6,35 +6,44 @@ permalink: /
 ---
 
 <div class="aur-hero">
+  <div class="aur-blob a1" data-depth="-.10"></div><div class="aur-blob a2" data-depth=".08"></div><div class="aur-blob a3" data-depth=".16"></div>
+  <canvas id="aur-canvas" aria-hidden="true"></canvas>
   <div class="aur-hero-text">
     <h1 class="aur-title">Networks,<br><em>in Stata.</em></h1>
-    <p class="aur-lead">Free and open source (GPL-3). Fast network analysis: import, generate, describe, analyze and plot networks, and fit statistical network models, from the command line or from dialog boxes. 161 commands, 148 dialog boxes and 7 model packages.</p>
+    <p class="aur-lead">Free and open source (GPL-3). Fast network analysis: import, generate, describe, analyze and plot networks, and fit statistical network models, from the command line or from dialog boxes.</p>
     <p class="aur-btns">
       <a class="btn btn-primary" href="{{ '/start/' | relative_url }}">Start here</a>
-      <a class="aur-more" href="{{ '/start/what-is-a-network/' | relative_url }}">What is a network?</a>
-      <a class="aur-more" href="{{ '/reference/' | relative_url }}">Command reference</a>
+      <a class="btn" href="{{ '/start/what-is-a-network/' | relative_url }}">What is a network?</a>
+      <a class="btn" href="{{ '/reference/' | relative_url }}">Command reference</a>
     </p>
     <pre class="hero2-install"><span>. net install nwcommands, from(https://nwcommands.org/net/) replace</span>
 <span>. nwinstall, everything</span></pre>
     <p class="hero2-fast"><a href="{{ '/nwcommands/speed/' | relative_url }}">How fast? The model packages compared with R.</a></p>
   </div>
-  <canvas id="aur-canvas" aria-hidden="true"></canvas>
 </div>
 <script src="{{ '/assets/js/net.js' | relative_url }}"></script>
-<script>window.nwNet=NWNet(document.getElementById('aur-canvas'),{dark:false,parallax:1.2,n:120,edge:.9});</script>
+<script>window.nwNet=NWNet(document.getElementById('aur-canvas'),{dark:false,parallax:1.2,n:80,edge:.9});</script>
 
+<div class="aur-stats">
+  <div><b>161</b><span>commands</span></div>
+  <div><b>148</b><span>dialog boxes</span></div>
+  <div><b>7</b><span>model packages</span></div>
+  <div><b>up to 382&times;</b><span>faster than the R reference</span></div>
+</div>
 
-<ul class="home-paths">
-  <li><a href="{{ '/start/what-is-a-network/' | relative_url }}"><b>New to networks?</b></a> What a network is and how nwcommands stores it, then install and plot.</li>
-  <li><a href="{{ '/tutorials/03-importing-exporting/' | relative_url }}"><b>I have data.</b></a> Import an edge list, a matrix or a survey.</li>
-  <li><a href="{{ '/which-package/' | relative_url }}"><b>I need a model.</b></a> ERGM, SAOM, DyNAM, REM, ALAAM, latent space or block model?</li>
-  <li><a href="{{ '/tutorials/25-collecting-networks/' | relative_url }}"><b>I want to collect data.</b></a> Let a class or a survey build the network on their phones.</li>
-</ul>
+<div class="paths">
+  <a class="rv" href="{{ '/start/what-is-a-network/' | relative_url }}"><b>New to networks?</b><span>What a network is and how nwcommands stores it, then install and plot.</span></a>
+  <a class="rv" href="{{ '/tutorials/03-importing-exporting/' | relative_url }}"><b>I have data</b><span>Import an edge list, a matrix or a survey.</span></a>
+  <a class="rv" href="{{ '/which-package/' | relative_url }}"><b>I need a model</b><span>ERGM, SAOM, DyNAM, REM, ALAAM, latent space or block model?</span></a>
+  <a class="rv" href="{{ '/tutorials/25-collecting-networks/' | relative_url }}"><b>I want to collect data</b><span>Let a class or a survey build the network on their phones.</span></a>
+</div>
 
 <div class="story-section">
-  <h2 id="see-it">From a list of ties to a model, in 22 seconds</h2>
+  <p class="feature-kicker">In 22 seconds</p>
+  <h2 id="see-it">From a list of ties to a model.</h2>
   <p class="stage-sub">Import a network, draw it, describe it, test it against chance and model it, all in Stata and in one suite. The animation starts when you scroll to it.</p>
 {% include story.html %}
+  <p class="stage-btns"><a class="btn btn-primary" href="{{ '/start/' | relative_url }}">Start here</a> <a class="btn" href="{{ '/videos/' | relative_url }}">Video tutorials</a></p>
 </div>
 
 ## Made with nwcommands
@@ -48,15 +57,16 @@ permalink: /
 </div>
 
 <div class="stage">
+  <p class="feature-kicker">Collect data</p>
   <h2 id="knotly">Collect network data in class or in a survey</h2>
   <p class="stage-sub">With <a href="{{ '/nwknotly/' | relative_url }}">nwknotly</a> and the <a href="https://thomas-u-grund.github.io/knotly/">knotly</a> web tool, people pick names or draw ties on their phones, and the network grows on your screen. When you are done, it is in Stata. Free, no app and no account.</p>
-  <p class="stage-btns"><a href="{{ '/tutorials/25-collecting-networks/' | relative_url }}">The tutorial</a> · <a href="https://thomas-u-grund.github.io/knotly/">knotly website</a></p>
+  <p class="stage-btns"><a class="btn btn-primary" href="{{ '/tutorials/25-collecting-networks/' | relative_url }}">The tutorial</a> <a class="btn" href="https://thomas-u-grund.github.io/knotly/">knotly website</a></p>
   <video class="frame" src="{{ '/assets/images/home/knotly-screen.mp4' | relative_url }}" poster="{{ '/assets/images/home/knotly-screen.jpg' | relative_url }}" width="1100" height="660" autoplay muted loop playsinline aria-label="A screen with a QR code; the network grows as people join"></video>
-  <ol class="steps3">
-    <li><b>Set it up.</b> Paste your list of names and write your own questions, or let people draw their personal networks.</li>
-    <li><b>Show the code.</b> Participants scan the QR code with their phones. There is nothing to install.</li>
-    <li><b>See it grow.</b> The network builds up on your screen. Save it for R, Stata, Gephi or a spreadsheet.</li>
-  </ol>
+  <div class="steps3">
+    <div><b>Set it up</b><span>Paste your list of names and write your own questions, or let people draw their personal networks.</span></div>
+    <div><b>Show the code</b><span>Participants scan the QR code with their phones. There is nothing to install.</span></div>
+    <div><b>See it grow</b><span>The network builds up on your screen. Save it for R, Stata, Gephi or a spreadsheet.</span></div>
+  </div>
 </div>
 
 ## The packages
@@ -116,13 +126,13 @@ permalink: /
 </div>
 
 
-<div class="home-start">
+<div class="band">
   <h2 id="install">Two lines to get started</h2>
-  <pre class="start-code"><span>. net install nwcommands, from(https://nwcommands.org/net/) replace</span>
+  <pre class="band-code"><span>. net install nwcommands, from(https://nwcommands.org/net/) replace</span>
 <span>. nwinstall, everything</span></pre>
   <p>Needs Stata 17 or later; Stata BE is enough.</p>
-  <p class="band-btns"><a class="btn btn-primary" href="{{ '/start/' | relative_url }}">Start here</a></p>
-  <p class="start-small">Speed and coverage are measured against the R packages on one Linux computer, one thread, with the default settings, as the median over our benchmark models. <a href="{{ '/nwcommands/speed/' | relative_url }}">Method, all results and limits</a>.</p>
+  <p class="band-btns"><a class="btn btn-primary" href="{{ '/start/' | relative_url }}">Start here</a> <a class="btn" href="{{ '/start/what-is-a-network/' | relative_url }}">What is a network?</a></p>
+  <p class="band-small">Speed and coverage are measured against the R packages on one Linux computer, one thread, with the default settings, as the median over our benchmark models. <a href="{{ '/nwcommands/speed/' | relative_url }}">Method, all results and limits</a>.</p>
 </div>
 
 ## What's new
