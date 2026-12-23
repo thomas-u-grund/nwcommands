@@ -35,12 +35,12 @@ permalink: /
   <a href="{{ '/tutorials/25-collecting-networks/' | relative_url }}"><b>Collect data</b><span>Students or respondents enter ties on their phones.</span></a>
 </div>
 
-<div class="story-section">
+<div class="band-full"><div class="band-inner"><div class="story-section">
   <h2 id="see-it">A short walk through an analysis</h2>
   <p class="stage-sub">The animation shows five steps: import a network, draw it, describe it, test it against chance, and fit a model. It plays when you scroll to it and lasts 22 seconds.</p>
 {% include story.html %}
   <p class="stage-btns"><a class="btn btn-primary" href="{{ '/start/' | relative_url }}">Start here</a> <a class="btn" href="{{ '/videos/' | relative_url }}">Video tutorials</a></p>
-</div>
+</div></div></div>
 
 ## Made with nwcommands
 
@@ -53,7 +53,7 @@ permalink: /
   <figure class="g-full g-globe"><iframe src="{{ '/assets/globe/migration.html?bare&cx=.5&rs=.42' | relative_url }}" title="International migration between countries on a globe" loading="lazy"></iframe><figcaption><code>nwglobe migration, light borders</code>: migrants between countries, 2024 (UN DESA). Drag to turn it.</figcaption></figure>
 </div>
 
-<div class="stage">
+<div class="band-full"><div class="band-inner"><div class="stage">
   <h2 id="knotly">Collect network data in class or in a survey</h2>
   <p class="stage-sub">Participants open a link on their phone and pick the people they know, or draw ties. You watch the network form on your screen. The result loads straight into Stata with <a href="{{ '/nwknotly/' | relative_url }}">nwknotly</a>; the web tool is <a href="https://thomas-u-grund.github.io/knotly/">knotly</a>. There is nothing to install and no account to make.</p>
   <p class="stage-btns"><a class="btn btn-primary" href="{{ '/tutorials/25-collecting-networks/' | relative_url }}">The tutorial</a> <a class="btn" href="https://thomas-u-grund.github.io/knotly/">knotly website</a></p>
@@ -63,7 +63,7 @@ permalink: /
     <div><b>Show the code</b><span>Participants scan the QR code with their phones. There is nothing to install.</span></div>
     <div><b>See it grow</b><span>The network builds up on your screen. Save it for R, Stata, Gephi or a spreadsheet.</span></div>
   </div>
-</div>
+</div></div></div>
 
 ## The packages
 {: #the-packages }
@@ -122,16 +122,18 @@ permalink: /
 </div>
 
 
-<div class="band">
+<div class="band-full"><div class="band-inner"><div class="band">
   <h2 id="install">Two lines to get started</h2>
   <pre class="band-code"><span>. net install nwcommands, from(https://nwcommands.org/net/) replace</span>
 <span>. nwinstall, everything</span></pre>
   <p>Needs Stata 17 or later; Stata BE is enough.</p>
   <p class="band-btns"><a class="btn btn-primary" href="{{ '/start/' | relative_url }}">Start here</a> <a class="btn" href="{{ '/start/what-is-a-network/' | relative_url }}">What is a network?</a></p>
   <p class="band-small">Speed and coverage are measured against the R packages on one Linux computer, one thread, with the default settings, as the median over our benchmark models. <a href="{{ '/nwcommands/speed/' | relative_url }}">Method, all results and limits</a>.</p>
-</div>
+</div></div></div>
 
 ## What's new
+
+**Version 3.62 (23 December 2026).** `nwglobe` draws a network whose nodes are places on Earth as a globe you can turn with the mouse, and can write a video of it (see [What's new](whats-new/)). The example network `airlines` has 700 airports and their routes.
 
 **Version 3.61 (21 December 2026).** `nwcollapse` merges nodes into groups on large networks and `nwhomophily` is seven times faster (see [What's new](whats-new/)).
 
