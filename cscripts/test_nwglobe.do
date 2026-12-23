@@ -81,5 +81,9 @@ while r(eof) == 0 {
 }
 file close `fhb'
 chk "borders in page" "`hasb'" 1
+capture nwglobe g4, lat(lat) lon(lon) flow(sideways) saving("`f'") replace noopen
+chk "flow values" "`=_rc'" 198
+nwglobe g4, lat(lat) lon(lon) flow(off) saving("`f'") replace noopen
+chk "flow off runs" "`r(edges)'" 4
 capture erase "`f'"
 di as txt "=== nwglobe REGRESSION VERIFIED ==="
