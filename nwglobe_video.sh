@@ -14,9 +14,10 @@ tmp="$(mktemp -d)"; n=$((secs * fps))
 export chrome page size tmp n
 frame() {
   i="$1"
+  tt=$(awk -v i="$i" -v n="$n" 'BEGIN{printf "%.3f", 10.4*i/n}')
   lon=$(awk -v i="$i" -v n="$n" 'BEGIN{printf "%.2f", 10 + 360*i/n}')
   "$chrome" --headless=new --user-data-dir="$tmp/prof$i" --disable-gpu --hide-scrollbars --window-size="$((size + 40)),$((size + 200))" \
-    --virtual-time-budget=4000 --dump-dom "file://$page?still&bare&lon=$lon&lat=18&sq=$size&cx=.5&rs=.42" 2>/dev/null \
+    --virtual-time-budget=4000 --dump-dom "file://$page?still&bare&lon=$lon&lat=18&t=$tt&sq=$size&cx=.5&rs=.42" 2>/dev/null \
     | grep -o 'data:image/png;base64,[^<]*' | sed 's/.*base64,//' | base64 -d > "$tmp/f$(printf %05d "$i").png"
   rm -rf "$tmp/prof$i"
 }
