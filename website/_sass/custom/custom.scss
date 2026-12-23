@@ -618,3 +618,24 @@ html, body { overflow-x: hidden; }
 
 .gallery figure.g-full { grid-column: 1 / -1; }
 .gallery figure.g-globe iframe { width: 100%; height: min(34rem, 80vw); border: 0; display: block; background: #fff; border-radius: 8px; }
+
+/* home page: the text under the banner starts where the text in the banner starts */
+@media (min-width: 62rem) {
+  main:has(.aur-hero.is-globe) > p,
+  main:has(.aur-hero.is-globe) > h2,
+  main:has(.aur-hero.is-globe) > h3,
+  main:has(.aur-hero.is-globe) > ul,
+  main:has(.aur-hero.is-globe) > .startlist {
+    position: relative;
+    left: calc(-1 * max(0px, (min(78rem, 100vw - 3rem) - min(58rem, 100vw - 4rem)) / 2 - 3.9rem));
+  }
+}
+
+/* home page: the dark banner runs over the whole width of the browser; its content keeps the width of the page */
+body { overflow-x: clip; }
+.aur-hero.is-globe { width: 100vw !important; margin-left: calc(50% - 50vw) !important; transform: none !important; border-radius: 0 !important; margin-top: -1rem !important; }
+@media (min-width: 62rem) {
+  .aur-hero.is-globe { padding-left: calc((100vw - min(78rem, 100vw - 3rem)) / 2 + 2.8rem) !important; padding-right: 2.8rem !important; }
+  .aur-hero.is-globe .globe-frame { inset: 0 auto 0 50% !important; width: min(78rem, calc(100vw - 3rem)) !important; transform: translateX(-50%); }
+  .aur-hero.is-globe .globe-cap { right: calc((100vw - min(78rem, 100vw - 3rem)) / 2 + 1.2rem); }
+}

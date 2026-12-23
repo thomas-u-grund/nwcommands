@@ -67,14 +67,25 @@ network. Put the coordinates in variables in that order. The page needs no softw
 
 {title:Examples}
 
-{pstd}Airports: an edge list of airport numbers with the number of routes, and the airports with coordinates{p_end}
+{pstd}The example network {cmd:airlines}: the 700 busiest airports of 2014 and the routes between them. The airports carry their
+coordinates as the node variables {cmd:Lat} and {cmd:Lon}, and the node names are the airport codes{p_end}
+{phang2}{cmd:. {stata "nwwebuse airlines, nwclear":nwwebuse airlines, nwclear}}{p_end}
+{phang2}{cmd:. {stata "nwglobe airlines, latitude(Lat) longitude(Lon) edgeopacity(55)":nwglobe airlines, latitude(Lat) longitude(Lon) edgeopacity(55)}}{p_end}
+
+{pstd}Draw only the busier routes, outline the countries, and use the white page{p_end}
+{phang2}{cmd:. {stata "nwglobe airlines, latitude(Lat) longitude(Lon) minweight(3) borders light":nwglobe airlines, latitude(Lat) longitude(Lon) minweight(3) borders light}}{p_end}
+
+{pstd}Without the moving lights, keeping the page; the tooltip shows the airport name{p_end}
+{phang2}{cmd:. nwglobe airlines, latitude(Lat) longitude(Lon) tooltip(Name) flow(off) saving(airlines.html) replace}{p_end}
+
+{pstd}Also write a video of the globe turning once, for social media{p_end}
+{phang2}{cmd:. nwglobe airlines, latitude(Lat) longitude(Lon) edgeopacity(55) video(airlines.mp4)}{p_end}
+
+{pstd}Your own data: an edge list of place numbers, and a data set with the coordinates of the places (one row per node, in the order of the nodes){p_end}
 {phang2}{cmd:. import delimited edges.csv, clear}{p_end}
 {phang2}{cmd:. nwfromedge u v w, name(flights) undirected}{p_end}
 {phang2}{cmd:. import delimited airports.csv, clear}{p_end}
 {phang2}{cmd:. nwglobe flights, latitude(lat) longitude(lon) label(iata) tooltip(name)}{p_end}
-
-{pstd}Colour by region, draw only the busier routes, and keep the page{p_end}
-{phang2}{cmd:. nwglobe flights, lat(lat) lon(lon) label(iata) color(region) minweight(3) saving(flights.html) replace}{p_end}
 
 
 {title:Stored results}
@@ -90,7 +101,8 @@ network. Put the coordinates in variables in that order. The page needs no softw
 {title:Remarks}
 
 {pstd}
-The coastlines are Natural Earth (public domain). Every node needs coordinates; a node without them stops the command, so
+The coastlines and country outlines are Natural Earth (public domain); the example network {cmd:airlines} is from OpenFlights (openflights.org/data, 2014, Open Database License). Every node needs
+coordinates; a node without them stops the command, so
 make a smaller network first with {help nwsubset} if some places are unknown. Several thousand ties are drawn smoothly;
 for a very dense network use {opt minweight()}.
 

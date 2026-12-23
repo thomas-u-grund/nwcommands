@@ -23,7 +23,7 @@ permalink: /
 </div>
 <script src="{{ '/assets/js/net.js' | relative_url }}"></script>
 
-<p class="plainstats"><b>161</b> commands, <b>148</b> of them with a dialog box, and <b>7</b> model packages. The model packages run up to <b>382&times;</b> faster than their R references in the best case; the <a href="{{ '/nwcommands/speed/' | relative_url }}">comparison page</a> gives typical figures and the settings.</p>
+<p class="plainstats"><b>162</b> commands, <b>148</b> of them with a dialog box, and <b>7</b> model packages. The model packages run up to <b>382&times;</b> faster than their R references in the best case; the <a href="{{ '/nwcommands/speed/' | relative_url }}">comparison page</a> gives typical figures and the settings.</p>
 
 <div class="startlist">
   <h2>Where to start</h2>
