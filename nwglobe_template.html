@@ -18,6 +18,7 @@ function rot(v,s=1){const a=-rotL*rad,b=rotP*rad;let x=v[0]*Math.cos(a)+v[2]*Mat
  const y2=y*Math.cos(b)-z*Math.sin(b),z2=y*Math.sin(b)+z*Math.cos(b);return[x,y2,z2]}
 function proj(v,s=1){const r=rot(v);return[cx+r[0]*R*s,cy-r[1]*R*s,r[2]]}
 const NV=NODES.map(n=>vec(n[2],n[3])),maxw=Math.max(1e-9,...EDGES.map(e=>e[2]));
+const minwv=Math.max(1e-9,Math.min(...EDGES.map(e=>e[2]))),LOGW=maxw/minwv>500;function wn(x){return LOGW?(Math.log(x)-Math.log(minwv))/(Math.log(maxw)-Math.log(minwv)):x/maxw}
 document.getElementById('ttl').textContent=META.title;document.getElementById('sub').textContent=META.nodes+' nodes, '+META.edges+' ties'+(META.note?' ('+META.note+')':'');
 const CV=COAST.map(l=>{const o=[];for(let i=0;i<l.length;i+=2)o.push(vec(l[i+1],l[i]));return o});
 function slerp(a,b,t,om){const s=Math.sin(om);return a.map((_,i)=>(Math.sin((1-t)*om)*a[i]+Math.sin(t*om)*b[i])/s)}
@@ -48,7 +49,7 @@ function draw(now){const dt=(now-last)/1000;last=now;
    const n=Math.max(8,Math.round(om*18));let pts=[],vis=false;
    for(let i=0;i<=n;i++){const t=i/n,p=slerp(a,b,t,om),h=1+LIFT*Math.sin(Math.PI*t)*Math.min(1,om/1.2)*1.0;const q=proj(p,h);const r=rot(p);pts.push([q[0],q[1],r[2]*h]);}
    ctx.beginPath();let on=false;for(const p of pts){if(p[2]>-0.02){if(!on){ctx.moveTo(p[0],p[1]);on=true}else ctx.lineTo(p[0],p[1])}else on=false}
-   const w=e[2]/maxw;const OP=document.getElementById('op').value/100;const dep=Math.max(.12,Math.min(1,((ra[2]+rb[2])/2)*1.4+.45));
+   const w=LOGW?.05+.95*wn(e[2]):wn(e[2]);const OP=document.getElementById('op').value/100;const dep=Math.max(.12,Math.min(1,((ra[2]+rb[2])/2)*1.4+.45));
    if(hot){ctx.strokeStyle='#ffd166ee';ctx.lineWidth=1.4}else if(hover>=0){ctx.strokeStyle='#3fd9a80d';ctx.lineWidth=.5}else{ctx.strokeStyle='rgba(63,217,168,'+((0.07+0.35*Math.sqrt(w))*dep*META.alpha*OP)+')';ctx.lineWidth=(.35+1.6*Math.sqrt(w))*(.5+.5*META.alpha)}
    ctx.stroke();
    // moving pulse
