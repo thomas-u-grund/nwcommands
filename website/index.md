@@ -47,7 +47,7 @@ permalink: /
   <figure><img src="{{ '/assets/images/home/plot-clean.png' | relative_url }}" alt="Friendship network of 33 pupils, coloured by smoking, size by number of friends"><figcaption><code>layout(kk)</code>, colour: smoking, size: friends</figcaption></figure>
   <figure><a href="{{ '/start/' | relative_url }}"><img src="{{ '/assets/images/start/florentine.png' | relative_url }}" alt="Marriage ties among 16 Florentine families"></a><figcaption>Marriage ties among Florentine families</figcaption></figure>
   <figure><img src="{{ '/assets/images/home/large-network.jpg' | relative_url }}" alt="A network of 2,000 nodes in 12 communities, coloured by community, with semi-transparent ties"><figcaption><code>layout(stress)</code>, <code>edgeopacity(40)</code>: 2,000 nodes, colour: community</figcaption></figure>
-  <figure><img src="{{ '/assets/images/whats-new/wn_hive.svg' | relative_url }}" alt="Hive plot"><figcaption><code>layout(hive)</code></figcaption></figure>
+  <figure class="g-half g-globe"><iframe src="{{ '/assets/globe/migration.html?bare&cx=.5&rs=.5' | relative_url }}" title="International migration between countries on a globe" loading="lazy"></iframe><figcaption><code>nwglobe migration, light borders</code>: migrants between countries, 2024 (UN DESA). Drag to turn it.</figcaption></figure>
 </div>
 
 <div class="stage">
