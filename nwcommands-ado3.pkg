@@ -57,6 +57,8 @@ f scheme-s2network.scheme
 f scheme-s3network.scheme
 f nwmovie_template.html
 f nwplot_template.html
+f nwglobe_template.html
+f nwglobe_coast.txt
 f nwdraw_template.html
 f lib/vendor/cytoscape.min.js
 f lib/vendor/gif.js

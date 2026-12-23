@@ -84,4 +84,5 @@ f nwplot.ado
 f nwegoplot.ado
 f nwplotmatrix.ado
 f nwplotevents.ado
+f nwglobe.ado
 f nwpref.ado
