@@ -15,20 +15,20 @@
 {p 8 17 2}
 {cmdab:nwglobe}
 [{it:{help netname}}]
-{cmd:,} {opth lat:itude(varname)} {opth lon:gitude(varname)} [{it:{help nwglobe##options:options}}]
+[{cmd:,} {it:{help nwglobe##options:options}}]
 
 {synoptset 26 tabbed}{...}
 {marker options}{...}
 {synopthdr}
 {synoptline}
-{syntab:Required}
-{synopt:{opth lat:itude(varname)}}latitude of each node in degrees (-90 to 90){p_end}
-{synopt:{opth lon:gitude(varname)}}longitude of each node in degrees (-180 to 180){p_end}
+{syntab:Position}
+{synopt:{opth lat:itude(varname)}}latitude of each node in degrees (-90 to 90); default: the variable {cmd:lat}, {cmd:Lat} or {cmd:latitude}{p_end}
+{synopt:{opth lon:gitude(varname)}}longitude of each node in degrees (-180 to 180); default: the variable {cmd:lon}, {cmd:Lon}, {cmd:long}, {cmd:lng} or {cmd:longitude}{p_end}
 
 {syntab:Nodes}
 {synopt:{opth siz:e(varname)}}node size from this variable; default: the number of ties of the node{p_end}
 {synopt:{opth col:or(varname)}}one colour for each value of this variable (eight colours in turn){p_end}
-{synopt:{opth lab:el(varname)}}text shown next to the large nodes and in the tooltip (string){p_end}
+{synopt:{opth lab:el(varname)}}text shown next to the large nodes and in the tooltip (string); default: the node names in {cmd:_nwnode}, as in a saved network{p_end}
 {synopt:{opth tool:tip(varname)}}the text shown when the mouse is over a node (string){p_end}
 
 {syntab:Ties}

@@ -43,6 +43,7 @@ variables of a data set without loading it.
         {it:Event data}
         {help netexample##manufacturing:manufacturing}{col 29}{stata "nwwebuse manufacturing, nwclear":use} | {stata "describe using https://nwcommands.org/examples/manufacturing.dta":describe}
         {it:Networks that are not social}
+        {help netexample##airlines:airlines}{col 29}{stata "nwwebuse airlines, nwclear":use} | {stata "describe using https://nwcommands.org/examples/airlines.nwdta":describe}
         {help netexample##chesapeake:chesapeake}{col 29}{stata "nwwebuse chesapeake, nwclear":use} | {stata "describe using https://nwcommands.org/examples/chesapeake.nwdta":describe}
         {help netexample##macaque:macaque}{col 29}{stata "nwwebuse macaque, nwclear":use} | {stata "describe using https://nwcommands.org/examples/macaque.nwdta":describe}
         {help netexample##usair:usair}{col 29}{stata "nwwebuse usair, nwclear":use} | {stata "describe using https://nwcommands.org/examples/usair_bts.nwdta":describe}
@@ -765,6 +766,20 @@ covered by the GPL-3 of nwcommands.
 Negyessy, L., Nepusz, T., Kocsis, L., and Bazso, F. (2006). Prediction of the main cortical areas and connections involved in the tactile function of the visual cortex by network analysis. European
 Journal of Neuroscience, 23(7), 1919-1930.
 
+
+{marker airlines}
+{title:Airline routes, 2014 (airlines)}
+
+{pstd}
+{bf:Networks:} {it:airlines}{p_end}
+
+{pstd}
+An undirected, valued network of the 700 busiest airports in 2014 and the 12,174 routes between them; the tie value is the number of airlines on a route.
+The node variables are {it:Name}, {it:Country}, {it:Lat} and {it:Lon}, and the node names are the IATA codes. Draw it on a globe with
+{cmd:nwglobe airlines} (see {help nwglobe}).{p_end}
+
+{pstd}
+{bf:Source:} OpenFlights airports and routes database (openflights.org/data), 2014, Open Database License (ODbL).{p_end}
 
 {marker usair}
 {title:US airports data}

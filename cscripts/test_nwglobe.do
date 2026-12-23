@@ -56,5 +56,15 @@ chk "strength values" "`=_rc'" 198
 replace lat = 40.7 in 2
 nwglobe g4, lat(lat) lon(lon) strength(none) edgewidth(2) saving("`f'") replace noopen
 chk "strength none runs" "`r(edges)'" 4
+* defaults: no latitude()/longitude() -> lat and lon are found; without them an error
+nwglobe g4, saving("`f'") replace noopen
+chk "default lat/lon found" "`r(edges)'" 4
+rename lat Lat
+rename lon Long
+nwglobe g4, saving("`f'") replace noopen
+chk "Lat and Long found" "`r(edges)'" 4
+rename Lat y1
+capture nwglobe g4, saving("`f'") replace noopen
+chk "no coordinates found" "`=_rc'" 111
 capture erase "`f'"
 di as txt "=== nwglobe REGRESSION VERIFIED ==="

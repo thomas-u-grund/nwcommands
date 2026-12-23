@@ -5,11 +5,33 @@ capture program drop nwglobe
 program nwglobe, rclass
 	version 14.0
 	_nwlibcheck
-	syntax [anything(name=netname)] , LATitude(varname numeric) LONgitude(varname numeric) ///
-		[ SIZe(varname numeric) COLor(varname numeric) LABel(varname string) TOOLtip(varname string) ///
+	syntax [anything(name=netname)] [ , LATitude(varname numeric) LONgitude(varname numeric) ///
+		SIZe(varname numeric) COLor(varname numeric) LABel(varname string) TOOLtip(varname string) ///
 		MINWeight(real 0) EDGEOPacity(real 60) EDGEWidth(real 1) STRength(string) TITle(string) SAVing(string) NOOpen replace ]
 
 	_nwsyntax `netname', max(1)
+	// no latitude() or longitude(): look for the usual names (lat, latitude, lon, long, lng, longitude; any case)
+	if "`latitude'" == "" {
+		foreach v in lat Lat LAT latitude Latitude LATITUDE {
+			capture confirm numeric variable `v'
+			if !_rc & "`latitude'" == "" local latitude `v'
+		}
+	}
+	if "`longitude'" == "" {
+		foreach v in lon Lon LON long Long LONG lng Lng longitude Longitude LONGITUDE {
+			capture confirm numeric variable `v'
+			if !_rc & "`longitude'" == "" local longitude `v'
+		}
+	}
+	if "`latitude'" == "" | "`longitude'" == "" {
+		di as err "{p 0 0 2}No latitude and longitude found. Name the variables with {bf:latitude()} and {bf:longitude()}, or call them {bf:lat} and {bf:lon}.{p_end}"
+		exit 111
+	}
+	// no label(): use the node names kept in _nwnode (as saved with the network), if there are any
+	if "`label'" == "" {
+		capture confirm string variable _nwnode
+		if !_rc local label _nwnode
+	}
 	if `nodes' > _N {
 		di as err "{p 0 0 2}The data have " _N " rows but network {bf:`netname'} has `nodes' nodes: nwglobe reads one row per node (the same rows as {bf:nwplot, nodexy()}).{p_end}"
 		exit 198

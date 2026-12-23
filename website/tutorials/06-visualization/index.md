@@ -406,6 +406,21 @@ Things to know about the bring-back:
 
 See [nwplot](../../reference/nwplot) for all options of the interactive view.
 
+## A network on a globe
+
+When the nodes are places on Earth, `nwglobe` draws the network on a globe. It writes one self-contained web page that you turn with the mouse; the ties are drawn as arcs above the surface, and a slider changes how strongly they show. The example network, `airlines`, holds the 700 busiest airports of 2014 and the 12,174 routes between them (value: the number of airlines on a route). The airports carry their latitude and longitude as node variables, so `nwglobe` finds them without further options.
+
+```
+. nwwebuse airlines, nwclear
+. nwglobe airlines, edgeopacity(55) title("Airline routes, 2014")
+```
+
+<iframe src="airlines_globe.html" width="100%" height="640" style="border:1px solid #d0d7de; border-radius:6px;" loading="lazy"></iframe>
+
+The nodes are as large as their number of ties, and the labels of the large ones show. Use `latitude()` and `longitude()` if the variables have other names, `color()` to colour the nodes by a variable (one colour for each value), `minweight()` to leave out the weak ties, and `strength()` and `edgewidth()` to set how the tie value shows. See [nwglobe](../../reference/nwglobe) for all options.
+
+Data: airline routes from [OpenFlights](https://openflights.org/data) (2014, Open Database License), airport coordinates likewise.
+
 ## Movies
 
 `nwmovie` turns a sequence of waves of the same network into a single, self-contained,
