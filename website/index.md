@@ -6,7 +6,9 @@ permalink: /
 ---
 
 <div class="aur-hero is-globe">
-  <iframe class="globe-frame" src="{{ '/assets/globe/flights.html?bare&cx=.77&rs=.39' | relative_url }}" title="Airline routes on a globe: drag to turn it" loading="lazy"></iframe>
+  <iframe class="globe-frame" data-src="{{ '/assets/globe/flights.html?bare&rs=.39' | relative_url }}" title="Airline routes on a globe: drag to turn it"></iframe>
+  <script>(function(){var f=document.currentScript.previousElementSibling,vw=document.documentElement.clientWidth,r=parseFloat(getComputedStyle(document.documentElement).fontSize),bw=Math.min(78*r,vw-3*r),m=(vw-bw)/2,wide=vw>=62*r;
+  f.src=f.getAttribute('data-src')+'&cx='+(wide?(0.77*bw/(bw+m)).toFixed(3):'.77');})();</script>
   <div class="aur-hero-text">
     <h1 class="aur-title">Network analysis<br><em>for Stata.</em></h1>
     <p class="aur-lead">nwcommands adds network analysis to Stata. It imports and describes networks, draws them, and fits models such as ERGM and SAOM. Every command works from the command line, and most also have a dialog box. It is free software under the GPL-3.</p>
@@ -47,6 +49,7 @@ permalink: /
   <figure><img src="{{ '/assets/images/home/plot-clean.png' | relative_url }}" alt="Friendship network of 33 pupils, coloured by smoking, size by number of friends"><figcaption><code>layout(kk)</code>, colour: smoking, size: friends</figcaption></figure>
   <figure><a href="{{ '/start/' | relative_url }}"><img src="{{ '/assets/images/start/florentine.png' | relative_url }}" alt="Marriage ties among 16 Florentine families"></a><figcaption>Marriage ties among Florentine families</figcaption></figure>
   <figure><img src="{{ '/assets/images/home/large-network.jpg' | relative_url }}" alt="A network of 2,000 nodes in 12 communities, coloured by community, with semi-transparent ties"><figcaption><code>layout(stress)</code>, <code>edgeopacity(40)</code>: 2,000 nodes, colour: community</figcaption></figure>
+  <figure><img src="{{ '/assets/images/whats-new/wn_hive.svg' | relative_url }}" alt="Hive plot"><figcaption><code>layout(hive)</code></figcaption></figure>
   <figure class="g-full g-globe"><iframe src="{{ '/assets/globe/migration.html?bare&cx=.5&rs=.42' | relative_url }}" title="International migration between countries on a globe" loading="lazy"></iframe><figcaption><code>nwglobe migration, light borders</code>: migrants between countries, 2024 (UN DESA). Drag to turn it.</figcaption></figure>
 </div>
 

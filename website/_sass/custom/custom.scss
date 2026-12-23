@@ -636,6 +636,23 @@ body { overflow-x: clip; }
 .aur-hero.is-globe { width: 100vw !important; margin-left: calc(50% - 50vw) !important; transform: none !important; border-radius: 0 !important; margin-top: -1rem !important; }
 @media (min-width: 62rem) {
   .aur-hero.is-globe { padding-left: calc((100vw - min(78rem, 100vw - 3rem)) / 2 + 2.8rem) !important; padding-right: 2.8rem !important; }
-  .aur-hero.is-globe .globe-frame { inset: 0 auto 0 50% !important; width: min(78rem, calc(100vw - 3rem)) !important; transform: translateX(-50%); }
+  .aur-hero.is-globe .globe-frame { inset: 0 0 0 auto !important; left: calc(50vw - min(78rem, 100vw - 3rem) / 2) !important; width: calc(50vw + min(78rem, 100vw - 3rem) / 2) !important; transform: none; }
   .aur-hero.is-globe .globe-cap { right: calc((100vw - min(78rem, 100vw - 3rem)) / 2 + 1.2rem); }
+}
+
+/* home page: the walk-through and the knotly block are bands over the whole browser width, in the colour of the knotly box */
+.story-section, .stage {
+  margin-left: calc(50% - 50vw); width: 100vw; box-sizing: border-box; border: 0; border-radius: 0;
+  padding-left: calc(50vw - 50% + 1.5rem); padding-right: calc(50vw - 50% + 1.5rem);
+  background: linear-gradient(rgba(201,162,255,.22), rgba(143,227,220,.10) 80%, rgba(255,255,255,0));
+}
+.story-section { margin-top: 3rem; margin-bottom: 0; padding-top: 3rem; padding-bottom: 2.4rem; }
+.stage { margin-top: 0; margin-bottom: 0; padding-top: 3rem; padding-bottom: 2.4rem; }
+
+@media (min-width: 62rem) {
+  .story-section > h2, .story-section > .stage-sub, .story-section > .stage-btns,
+  .stage > h2, .stage > .stage-sub, .stage > .stage-btns {
+    position: relative; text-align: left; margin-left: 0; margin-right: 0; max-width: none;
+    left: calc(-1 * (max(0px, (min(78rem, 100vw - 3rem) - min(58rem, 100vw - 4rem)) / 2 - 3.9rem) + 1.5rem));
+  }
 }
