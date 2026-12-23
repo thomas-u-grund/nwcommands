@@ -1,0 +1,95 @@
+{smcl}
+{* *! version 1.0.0  23dec2026}{...}
+{helpb nwtopical##visualization:[NW-2.8] Visualization}
+
+
+{title:Title}
+
+{p2colset 9 18 20 2}{...}
+{p2col :nwglobe {hline 2}}A network on a globe that you can turn with the mouse{p_end}
+{p2colreset}{...}
+
+
+{title:Syntax}
+
+{p 8 17 2}
+{cmdab:nwglobe}
+[{it:{help netname}}]
+{cmd:,} {opth lat:itude(varname)} {opth lon:gitude(varname)} [{it:{help nwglobe##options:options}}]
+
+{synoptset 26 tabbed}{...}
+{marker options}{...}
+{synopthdr}
+{synoptline}
+{syntab:Required}
+{synopt:{opth lat:itude(varname)}}latitude of each node in degrees (-90 to 90){p_end}
+{synopt:{opth lon:gitude(varname)}}longitude of each node in degrees (-180 to 180){p_end}
+
+{syntab:Nodes}
+{synopt:{opth siz:e(varname)}}node size from this variable; default: the number of ties of the node{p_end}
+{synopt:{opth col:or(varname)}}one colour for each value of this variable (eight colours in turn){p_end}
+{synopt:{opth lab:el(varname)}}text shown next to the large nodes and in the tooltip (string){p_end}
+{synopt:{opth tool:tip(varname)}}the text shown when the mouse is over a node (string){p_end}
+
+{syntab:Ties}
+{synopt:{opt minw:eight(#)}}draw only ties whose value is at least #; makes a dense network readable{p_end}
+
+{syntab:Page}
+{synopt:{opt tit:le(text)}}title in the corner of the page; default: the network name{p_end}
+{synopt:{opt sav:ing(filename)}}where to write the page; default: a file in the temporary folder{p_end}
+{synopt:{opt replace}}overwrite the file{p_end}
+{synopt:{opt noo:pen}}write the page but do not open it{p_end}
+{synoptline}
+
+
+{title:Description}
+
+{pstd}
+{cmd:nwglobe} draws a network on a globe. The nodes sit at their latitude and longitude, the ties are arcs that lift off the
+surface, and the coastlines show where things are. The result is one web page that works without an internet connection:
+drag to turn the globe, scroll to zoom, hover over a node to see its ties. Use it for flights, trade, migration or
+collaboration between places, and for illustrations.
+
+{pstd}
+Like {help nwplot} with {opt nodexy()}, {cmd:nwglobe} reads one row of the data for each node, in the order of the nodes of the
+network. Put the coordinates in variables in that order. The page needs no software other than a browser.
+
+
+{title:Examples}
+
+{pstd}Airports: an edge list of airport numbers with the number of routes, and the airports with coordinates{p_end}
+{phang2}{cmd:. import delimited edges.csv, clear}{p_end}
+{phang2}{cmd:. nwfromedge u v w, name(flights) undirected}{p_end}
+{phang2}{cmd:. import delimited airports.csv, clear}{p_end}
+{phang2}{cmd:. nwglobe flights, latitude(lat) longitude(lon) label(iata) tooltip(name)}{p_end}
+
+{pstd}Colour by region, draw only the busier routes, and keep the page{p_end}
+{phang2}{cmd:. nwglobe flights, lat(lat) lon(lon) label(iata) color(region) minweight(3) saving(flights.html) replace}{p_end}
+
+
+{title:Stored results}
+
+{synoptset 15 tabbed}{...}
+{p2col 5 15 19 2: Scalars}{p_end}
+{synopt:{cmd:r(nodes)}}number of nodes{p_end}
+{synopt:{cmd:r(edges)}}number of ties drawn{p_end}
+{p2col 5 15 19 2: Macros}{p_end}
+{synopt:{cmd:r(file)}}the page that was written{p_end}
+
+
+{title:Remarks}
+
+{pstd}
+The coastlines are Natural Earth (public domain). Every node needs coordinates; a node without them stops the command, so
+make a smaller network first with {help nwsubset} if some places are unknown. Several thousand ties are drawn smoothly;
+for a very dense network use {opt minweight()}.
+
+{pstd}
+Not in this version: ties that are not between two places on the globe, two-mode layers, and arrows for directed ties
+(directed ties are drawn as arcs from the first to the second node without arrowheads).
+
+
+{title:Also see}
+
+{pstd}
+{help nwplot}, {help nwmovie}

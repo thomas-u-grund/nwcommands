@@ -278,6 +278,7 @@
 {p2col:    {bf:{help nwdendrogram }}}Plot a wheel dendrogram{p_end}
 {p2col:    {bf:{help nwegoplot }}}Draw the ego network of one node, ego in the center{p_end}
 {p2col:    {bf:{help nwmovie }}}Interactive, animated network movie (panel waves or a relational-event timeline){p_end}
+{p2col:    {bf:{help nwglobe }}}A network on a globe you can turn with the mouse (nodes need latitude and longitude){p_end}
 {p2col:    {bf:{help nwmoviexy }}}Animate a sequence of networks (alias for nwmovie){p_end}
 {p2col:    {bf:{help nwplot }}}Plot a network{p_end}
 {p2col:    {bf:{help nwplotevents }}}Plot the sequence of relational events{p_end}

@@ -1,0 +1,174 @@
+*! nwglobe: a network on a rotating globe (a self-contained web page you can turn with the mouse)
+*! Nodes need a latitude and a longitude (variables in the data, one row per node, as in nwplot, nodexy()).
+
+capture program drop nwglobe
+program nwglobe, rclass
+	version 14.0
+	_nwlibcheck
+	syntax [anything(name=netname)] , LATitude(varname numeric) LONgitude(varname numeric) ///
+		[ SIZe(varname numeric) COLor(varname numeric) LABel(varname string) TOOLtip(varname string) ///
+		MINWeight(real 0) TITle(string) SAVing(string) NOOpen replace ]
+
+	_nwsyntax `netname', max(1)
+	if `nodes' > _N {
+		di as err "{p 0 0 2}The data have " _N " rows but network {bf:`netname'} has `nodes' nodes: nwglobe reads one row per node (the same rows as {bf:nwplot, nodexy()}).{p_end}"
+		exit 198
+	}
+	quietly count if missing(`latitude', `longitude') in 1/`nodes'
+	if r(N) > 0 {
+		di as err "{p 0 0 2}`r(N)' of the `nodes' nodes have no latitude or longitude. Fill them in, or make a smaller network with {bf:nwsubset} first.{p_end}"
+		exit 416
+	}
+	quietly summarize `latitude' in 1/`nodes'
+	local bad = (r(min) < -90 | r(max) > 90)
+	quietly summarize `longitude' in 1/`nodes'
+	if `bad' | r(min) < -180 | r(max) > 360 {
+		di as err "{p 0 0 2}Latitudes run from -90 to 90 and longitudes from -180 to 180 (degrees). Check {bf:latitude()} and {bf:longitude()}.{p_end}"
+		exit 198
+	}
+	if `"`saving'"' == "" local saving `"`c(tmpdir)'/nwglobe_`netname'.html"'
+	local saving = subinstr(`"`saving'"', "\", "/", .)
+	capture confirm file `"`saving'"'
+	if !_rc & "`replace'" == "" {
+		di as err "{p 0 0 2}File `saving' exists already; use {bf:replace}.{p_end}"
+		exit 602
+	}
+	if `"`title'"' == "" local title "`netname'"
+	foreach f in nwglobe_template.html nwglobe_coast.txt {
+		capture findfile `f'
+		if _rc {
+			di as err "{p 0 0 2}`f' not found; reinstall the package with {bf:nwinstall, all}.{p_end}"
+			exit 601
+		}
+		local p_`=subinstr("`f'", ".", "_", .)' `"`r(fn)'"'
+	}
+
+	// the ties: written straight to a file by Mata; the degrees come back in a variable
+	tempvar deg
+	quietly gen double `deg' = .
+	tempfile fedges fnodes
+	quietly nwtomata `netname', mat(__nwglobe_m)
+	mata: _nwglobe_edges(`"`fedges'"', `minweight', "`deg'", `nodes', ("`directed'" == "true"))
+	local nedges = r(nedges)
+	capture mata: mata drop __nwglobe_m
+
+	// size: 0 to 1 (the square root of it is the radius)
+	tempvar sz
+	if "`size'" == "" quietly gen double `sz' = `deg'
+	else quietly gen double `sz' = `size'
+	quietly summarize `sz' in 1/`nodes'
+	local smin = r(min)
+	local smax = r(max)
+	quietly replace `sz' = cond(`smax' > `smin', (`sz' - `smin') / (`smax' - `smin'), .5)
+
+	// colour: one colour per value of color(), eight in turn
+	tempvar cg
+	if "`color'" != "" quietly egen `cg' = group(`color') in 1/`nodes'
+	else quietly gen byte `cg' = 0
+	local pal0 "#e8fff7"
+	local pal1 "#7fe3c3"
+	local pal2 "#ffd166"
+	local pal3 "#ff7a90"
+	local pal4 "#8ab4ff"
+	local pal5 "#c59bff"
+	local pal6 "#9be564"
+	local pal7 "#ffa75e"
+	local pal8 "#d9d9d9"
+
+	// the nodes: label, tooltip, latitude, longitude, size, colour
+	tempname fh
+	quietly file open `fh' using `"`fnodes'"', write text replace
+	forvalues i = 1/`nodes' {
+		local lab "`i'"
+		if "`label'" != "" local lab = `label'[`i']
+		local tip "`lab'"
+		if "`tooltip'" != "" local tip = `tooltip'[`i']
+		else local tip "`lab' (`=`deg'[`i']' ties)"
+		foreach v in lab tip {
+			local `v' = subinstr(subinstr(subinstr(`"``v''"', "\", "", .), `"""', "", .), char(10), " ", .)
+			local `v' = subinstr(`"``v''"', "</", "< /", .)
+		}
+		local c = `cg'[`i']
+		if `c' == . local c 0
+		else if "`color'" != "" local c = mod(`c' - 1, 8) + 1
+		file write `fh' `"["`lab'","`tip'",`=string(`latitude'[`i'], "%9.4f")',`=string(`longitude'[`i'], "%9.4f")',`=string(`sz'[`i'], "%6.4f")',"`pal`c''"],"' _n
+	}
+	file close `fh'
+
+	local note ""
+	if `minweight' > 0 local note "ties of at least `minweight'"
+	local title = subinstr(subinstr(`"`title'"', "\", "", .), `"""', "", .)
+	mata: _nwglobe_build(`"`p_nwglobe_template_html'"', `"`p_nwglobe_coast_txt'"', `"`fnodes'"', `"`fedges'"', `"`saving'"', `"`title'"', `nodes', `nedges', `"`note'"')
+	di as txt "Globe written to {bf:`saving'}"
+	return local file `"`saving'"'
+	return scalar nodes = `nodes'
+	return scalar edges = `nedges'
+	if "`noopen'" == "" {
+		di as txt "Opening the globe: drag to turn it, scroll to zoom, hover over a node."
+		_nwopenviewer `"`saving'"'
+	}
+end
+
+capture mata: mata drop _nwglobe_edges()
+capture mata: mata drop _nwglobe_build()
+capture mata: mata drop _nwglobe_slurp()
+mata:
+// ties of the network (matrix __nwglobe_m) as [from,to,weight] lines; degrees into a variable
+void _nwglobe_edges(string scalar fn, real scalar minw, string scalar degvar, real scalar n, real scalar directed)
+{
+	external real matrix __nwglobe_m
+	real matrix M
+	real scalar i, j, fh, ne
+	real colvector d
+	M = __nwglobe_m
+	for (i = 1; i <= rows(M); i++) M[i, i] = 0
+	d = rowsum(M :!= 0)
+	st_store((1::n), degvar, d[|1 \ n|])
+	if (fileexists(fn)) unlink(fn)
+	fh = fopen(fn, "w")
+	ne = 0
+	for (i = 1; i <= rows(M); i++) {
+		for (j = (directed ? 1 : i + 1); j <= cols(M); j++) {
+			if (M[i, j] != 0 & abs(M[i, j]) >= minw & i != j) {
+				fwrite(fh, "[" + strofreal(i - 1) + "," + strofreal(j - 1) + "," + strofreal(abs(M[i, j]), "%12.6g") + "],")
+				ne++
+			}
+		}
+	}
+	fclose(fh)
+	st_numscalar("r(nedges)", ne)
+}
+
+string scalar _nwglobe_slurp(string scalar fn)
+{
+	// bytes, not lines: fget() cuts a line off silently after 32,768 characters
+	real scalar fh
+	string scalar s, chunk
+	fh = fopen(fn, "r")
+	s = ""
+	chunk = fread(fh, 1000000)
+	while (chunk != J(0, 0, "")) {
+		s = s + chunk
+		chunk = fread(fh, 1000000)
+	}
+	fclose(fh)
+	return(s)
+}
+
+void _nwglobe_build(string scalar tplfn, string scalar coastfn, string scalar nodesfn, string scalar edgesfn,
+	string scalar outfn, string scalar title, real scalar nn, real scalar ne, string scalar note)
+{
+	string scalar tpl, data, q
+	real scalar fh
+	q = char(34)
+	data = "const META={title:" + q + title + q + ",nodes:" + strofreal(nn) + ",edges:" + strofreal(ne) + ",note:" + q + note + q + "};" + char(10) +
+		"const NODES=[" + subinstr(subinstr(_nwglobe_slurp(nodesfn), char(10), ""), "</", "< /") + "];" + char(10) +
+		"const EDGES=[" + _nwglobe_slurp(edgesfn) + "];" + char(10) +
+		"const COAST=" + _nwglobe_slurp(coastfn) + ";" + char(10)
+	tpl = subinstr(_nwglobe_slurp(tplfn), "/*NWGLOBE_DATA*/", data)
+	if (fileexists(outfn)) unlink(outfn)
+	fh = fopen(outfn, "w")
+	fwrite(fh, tpl)
+	fclose(fh)
+}
+end
