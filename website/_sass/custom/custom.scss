@@ -625,7 +625,8 @@ html, body { overflow-x: hidden; }
   main:has(.aur-hero.is-globe) > h2,
   main:has(.aur-hero.is-globe) > h3,
   main:has(.aur-hero.is-globe) > ul,
-  main:has(.aur-hero.is-globe) > .startlist {
+  main:has(.aur-hero.is-globe) > .startlist,
+  main:has(.aur-hero.is-globe) > .pkg-grid {
     position: relative;
     left: calc(-1 * max(0px, (min(78rem, 100vw - 3rem) - min(58rem, 100vw - 4rem)) / 2 - 3.9rem));
   }
@@ -658,3 +659,15 @@ body { overflow-x: clip; }
   .nw-modern .nwtop { top: 0 !important; height: calc(3.6rem + 4px) !important; padding-top: 4px !important; box-sizing: border-box !important;
     background: linear-gradient(90deg, rgba(201,162,255,.55), rgba(143,227,220,.55)) top / 100% 4px no-repeat, rgba(255,255,255,.94) !important; }
 }
+
+/* the packages as plain white cards */
+.pkg-grid { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 1rem; margin: 1rem 0 1.5rem; }
+.main-content a.pkg-card { display: flex; flex-direction: column; gap: .5rem; align-items: stretch; background: #fff !important; border: 1px solid #e7e8ec !important; border-radius: 8px; padding: 1.1rem 1.2rem; box-shadow: none !important; transition: none; transform: none; }
+.main-content a.pkg-card:hover { transform: none; box-shadow: none !important; border-color: #c9c9d3 !important; }
+.main-content a.pkg-card:last-child { border-bottom: 1px solid #e7e8ec !important; }
+.pkg-card-logo { min-height: 2rem; display: flex; align-items: center; }
+.pkg-card-logo img { max-height: 2rem; width: auto; }
+.pkg-card-text { font-size: .88rem !important; }
+.pkg-card-speed, .pkg-card-cov { grid-column: auto; font-size: .78rem !important; }
+.pkg-card-speed { margin-top: auto !important; padding-top: .3rem; }
+@media (min-width: 62rem) { main:has(.aur-hero.is-globe) > .pkg-grid { width: calc(100% + 2 * max(0px, (min(78rem, 100vw - 3rem) - min(58rem, 100vw - 4rem)) / 2 - 3.9rem)); } }
