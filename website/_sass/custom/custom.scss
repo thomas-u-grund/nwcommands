@@ -618,3 +618,15 @@ html, body { overflow-x: hidden; }
 
 .gallery figure.g-full { grid-column: 1 / -1; }
 .gallery figure.g-globe iframe { width: 100%; height: min(34rem, 80vw); border: 0; display: block; background: #fff; border-radius: 8px; }
+
+/* home page: the text under the banner starts where the text in the banner starts */
+@media (min-width: 62rem) {
+  main:has(.aur-hero.is-globe) > p,
+  main:has(.aur-hero.is-globe) > h2,
+  main:has(.aur-hero.is-globe) > h3,
+  main:has(.aur-hero.is-globe) > ul,
+  main:has(.aur-hero.is-globe) > .startlist {
+    position: relative;
+    left: calc(-1 * max(0px, (min(78rem, 100vw - 3rem) - min(58rem, 100vw - 4rem)) / 2 - 3.9rem));
+  }
+}

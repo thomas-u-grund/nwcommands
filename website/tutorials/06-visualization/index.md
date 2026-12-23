@@ -415,7 +415,7 @@ When the nodes are places on Earth, `nwglobe` draws the network on a globe. It w
 . nwglobe airlines, latitude(Lat) longitude(Lon) edgeopacity(55) title("Airline routes, 2014")
 ```
 
-<iframe src="airlines_globe.html" width="100%" height="640" style="border:1px solid #d0d7de; border-radius:6px;" loading="lazy"></iframe>
+<iframe src="airlines_globe.html?cx=.5&rs=.42" width="100%" height="640" style="border:1px solid #d0d7de; border-radius:6px;" loading="lazy"></iframe>
 
 The nodes are as large as their number of ties, and the labels of the large ones show. Use `latitude()` and `longitude()` if the variables have other names, `color()` to colour the nodes by a variable (one colour for each value), `minweight()` to leave out the weak ties, and `strength()` and `edgewidth()` to set how the tie value shows. See [nwglobe](../../reference/nwglobe) for all options.
 
