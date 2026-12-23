@@ -173,6 +173,12 @@ These show that the commands work on any network.
 - **Terms:** [CC BY-SA 2.0 UK](https://creativecommons.org/licenses/by-sa/2.0/uk/), as distributed in the R package igraphdata; not covered by the GPL-3 of nwcommands.
 - **Load:** `nwwebuse macaque`
 
+### airlines: airline routes of the world, 2014
+- **What:** the 700 busiest airports of 2014 and the 12,174 routes between them, undirected; the tie value is the number of airlines flying a route (1 to 39). Node names are IATA codes; attributes: `Name`, `Country`, `Lat` and `Lon`. Made for [`nwglobe`](reference/nwglobe), which draws it on a globe.
+- **Source:** OpenFlights airports and routes database ([openflights.org/data](https://openflights.org/data)), 2014.
+- **Terms:** [Open Database License (ODbL)](https://opendatacommons.org/licenses/odbl/1-0/); not covered by the GPL-3 of nwcommands.
+- **Load:** `nwwebuse airlines`
+
 ### usair: US airports
 - **What:** the 50 best connected US airports of 2025 (those with direct routes to the most other airports) and the routes among them, directed. Attributes: `Name`, `City`, `Lat`, `Lon` and `degree`, the number of airports an airport is directly tied to in the full network.
 - **Source:** U.S. Bureau of Transportation Statistics, as for `usair_full` below.
