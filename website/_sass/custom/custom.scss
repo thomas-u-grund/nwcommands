@@ -650,3 +650,11 @@ body { overflow-x: clip; }
 .band-inner .band-code { margin-left: 0; }
 @media (min-width: 62rem) { .band-inner { padding: 0; } }
 .band-inner .band p, .band-inner .band .band-btns { margin-left: 0 !important; margin-right: 0 !important; text-align: left !important; max-width: 44rem; }
+.aur-hero.is-globe .globe-cap a { color: #b98cff; pointer-events: auto; text-decoration: underline; margin-left: .5rem; }
+.aur-hero.is-globe .globe-cap { pointer-events: none; }
+
+/* the top bar starts at the very top of the window (it used to start 4px lower, and the scrolling page showed through that strip) */
+@media (min-width: 50rem) {
+  .nw-modern .nwtop { top: 0 !important; height: calc(3.6rem + 4px) !important; padding-top: 4px !important; box-sizing: border-box !important;
+    background: linear-gradient(90deg, rgba(201,162,255,.55), rgba(143,227,220,.55)) top / 100% 4px no-repeat, rgba(255,255,255,.94) !important; }
+}
