@@ -25,6 +25,12 @@ The current version of each package and every release, newest first. Each entry 
 
 ## All releases
 
+<a id="nwcommands-3-62-0"></a>
+
+### 23 December 2026: nwcommands 3.62.0
+
+**nwcommands 3.62.0** ([release notes](https://github.com/thomas-u-grund/nwcommands/releases/tag/v3.62.0)). New: `nwglobe` draws a network whose nodes have a latitude and a longitude on a globe that you turn with the mouse (web page; options for tie width and opacity, moving lights, country outlines, a white page, and an MP4 video for social media). New example network `airlines` (700 airports, 12,174 routes, OpenFlights 2014). The Mata library and the plugins are unchanged.
+
 <a id="nwcommands-3-61-3"></a>
 
 ### 21 December 2026: nwcommands 3.61.3

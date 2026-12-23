@@ -6,7 +6,15 @@ versions follow [Semantic Versioning](https://semver.org/). The model families h
 
 ## [Unreleased]
 
-## [Unreleased]
+## [3.62.0] - 2026-12-23
+
+**Summary.** One new command, `nwglobe`, which draws a network on a globe that you turn with the mouse, and one new example network, `airlines`. The Mata library and the plugins are unchanged.
+
+### Added
+- **`nwglobe`**: writes a network whose nodes have a latitude and a longitude as one self-contained web page: a globe you turn with the mouse, with the ties as arcs above the surface, a slider for how strongly they show, hover texts and labels. Options: `latitude()` and `longitude()` (found by name when left out: `lat`, `Lat`, `latitude`, `lon`, `Lon`, `long`, `lng`, `longitude`), `size()`, `color()`, `label()` (default: the node names), `tooltip()`, `minweight()`, `edgeopacity()`, `edgewidth()`, `strength()` (how the tie value shows: width, opacity, both, none), `flow()` (the moving lights on the ties: on, off, slow, fast), `borders` (country outlines), `light` (white page), `video()` with `vidseconds()`, `vidfps()` and `vidsize()` (an MP4 of the globe turning once, for social media; needs Google Chrome and ffmpeg, macOS or Linux), `title()`, `saving()`, `noopen`, `replace`.
+- **Example network `airlines`** (`nwwebuse airlines`): the 700 busiest airports of 2014 and the 12,174 routes between them (value: the number of airlines on a route), with `Name`, `Country`, `Lat` and `Lon`. Source: OpenFlights (openflights.org/data), Open Database License. Listed in `help netexample` and on the data sets page.
+- Visualization tutorial: a section "A network on a globe".
+- New data files for `nwglobe`: `nwglobe_template.html`, `nwglobe_coast.txt` and `nwglobe_borders.txt` (coastlines and country outlines from Natural Earth, public domain), and `nwglobe_video.sh`.
 
 ## [3.61.3] - 2026-12-21
 
