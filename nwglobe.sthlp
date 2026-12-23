@@ -34,6 +34,8 @@
 {syntab:Ties}
 {synopt:{opt minw:eight(#)}}draw only ties whose value is at least #; makes a dense network readable{p_end}
 {synopt:{opt edgeop:acity(#)}}how strongly ties show, 0 to 100 percent; default 60 (the page also has a slider){p_end}
+{synopt:{opt edgew:idth(#)}}width of the ties: 1 is the usual width, 2 twice as wide (the page also has a slider); a tie is drawn wider the larger its value{p_end}
+{synopt:{opt str:ength(how)}}how the value of a tie shows: {cmd:both} (default: wider and less transparent the larger the value), {cmd:width}, {cmd:opacity} or {cmd:none} (all ties alike){p_end}
 
 {syntab:Page}
 {synopt:{opt tit:le(text)}}title in the corner of the page; default: the network name{p_end}

@@ -51,5 +51,10 @@ capture nwglobe g4, lat(lat) lon(lon) saving("`f'") replace noopen
 chk "latitude out of range" "`=_rc'" 198
 capture nwglobe g4, lat(lat) lon(lon) edgeopacity(120) saving("`f'") replace noopen
 chk "edgeopacity range" "`=_rc'" 198
+capture nwglobe g4, lat(lat) lon(lon) strength(foo) saving("`f'") replace noopen
+chk "strength values" "`=_rc'" 198
+replace lat = 40.7 in 2
+nwglobe g4, lat(lat) lon(lon) strength(none) edgewidth(2) saving("`f'") replace noopen
+chk "strength none runs" "`r(edges)'" 4
 capture erase "`f'"
 di as txt "=== nwglobe REGRESSION VERIFIED ==="
