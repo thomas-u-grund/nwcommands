@@ -33,6 +33,7 @@
 
 {syntab:Ties}
 {synopt:{opt minw:eight(#)}}draw only ties whose value is at least #; makes a dense network readable{p_end}
+{synopt:{opt edgeop:acity(#)}}how strongly ties show, 0 to 100 percent; default 60 (the page also has a slider){p_end}
 
 {syntab:Page}
 {synopt:{opt tit:le(text)}}title in the corner of the page; default: the network name{p_end}

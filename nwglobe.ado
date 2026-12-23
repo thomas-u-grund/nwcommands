@@ -7,7 +7,7 @@ program nwglobe, rclass
 	_nwlibcheck
 	syntax [anything(name=netname)] , LATitude(varname numeric) LONgitude(varname numeric) ///
 		[ SIZe(varname numeric) COLor(varname numeric) LABel(varname string) TOOLtip(varname string) ///
-		MINWeight(real 0) TITle(string) SAVing(string) NOOpen replace ]
+		MINWeight(real 0) EDGEOPacity(real 60) TITle(string) SAVing(string) NOOpen replace ]
 
 	_nwsyntax `netname', max(1)
 	if `nodes' > _N {
@@ -32,6 +32,10 @@ program nwglobe, rclass
 	if !_rc & "`replace'" == "" {
 		di as err "{p 0 0 2}File `saving' exists already; use {bf:replace}.{p_end}"
 		exit 602
+	}
+	if `edgeopacity' < 0 | `edgeopacity' > 100 {
+		di as err "edgeopacity() is a percentage from 0 to 100."
+		exit 198
 	}
 	if `"`title'"' == "" local title "`netname'"
 	foreach f in nwglobe_template.html nwglobe_coast.txt {
@@ -98,7 +102,7 @@ program nwglobe, rclass
 	local note ""
 	if `minweight' > 0 local note "ties of at least `minweight'"
 	local title = subinstr(subinstr(`"`title'"', "\", "", .), `"""', "", .)
-	mata: _nwglobe_build(`"`p_nwglobe_template_html'"', `"`p_nwglobe_coast_txt'"', `"`fnodes'"', `"`fedges'"', `"`saving'"', `"`title'"', `nodes', `nedges', `"`note'"')
+	mata: _nwglobe_build(`"`p_nwglobe_template_html'"', `"`p_nwglobe_coast_txt'"', `"`fnodes'"', `"`fedges'"', `"`saving'"', `"`title'"', `nodes', `nedges', `"`note'"', `edgeopacity' / 100)
 	di as txt "Globe written to {bf:`saving'}"
 	return local file `"`saving'"'
 	return scalar nodes = `nodes'
@@ -156,12 +160,12 @@ string scalar _nwglobe_slurp(string scalar fn)
 }
 
 void _nwglobe_build(string scalar tplfn, string scalar coastfn, string scalar nodesfn, string scalar edgesfn,
-	string scalar outfn, string scalar title, real scalar nn, real scalar ne, string scalar note)
+	string scalar outfn, string scalar title, real scalar nn, real scalar ne, string scalar note, real scalar alpha)
 {
 	string scalar tpl, data, q
 	real scalar fh
 	q = char(34)
-	data = "const META={title:" + q + title + q + ",nodes:" + strofreal(nn) + ",edges:" + strofreal(ne) + ",note:" + q + note + q + "};" + char(10) +
+	data = "const META={title:" + q + title + q + ",nodes:" + strofreal(nn) + ",edges:" + strofreal(ne) + ",note:" + q + note + q + ",alpha:" + strofreal(alpha) + "};" + char(10) +
 		"const NODES=[" + subinstr(subinstr(_nwglobe_slurp(nodesfn), char(10), ""), "</", "< /") + "];" + char(10) +
 		"const EDGES=[" + _nwglobe_slurp(edgesfn) + "];" + char(10) +
 		"const COAST=" + _nwglobe_slurp(coastfn) + ";" + char(10)

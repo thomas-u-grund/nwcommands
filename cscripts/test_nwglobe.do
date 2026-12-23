@@ -49,5 +49,7 @@ chk "missing coordinates" "`=_rc'" 416
 replace lat = 95 in 2
 capture nwglobe g4, lat(lat) lon(lon) saving("`f'") replace noopen
 chk "latitude out of range" "`=_rc'" 198
+capture nwglobe g4, lat(lat) lon(lon) edgeopacity(120) saving("`f'") replace noopen
+chk "edgeopacity range" "`=_rc'" 198
 capture erase "`f'"
 di as txt "=== nwglobe REGRESSION VERIFIED ==="
