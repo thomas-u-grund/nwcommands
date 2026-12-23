@@ -615,3 +615,5 @@ html, body { overflow-x: hidden; }
 .globe-note p { margin: 0 0 .4rem; }
 .globe-note pre { margin: 0; padding: .6rem .8rem; background: #f6f4fb; border: 1px solid #e4e0ee; border-radius: 8px; font-size: .72rem; line-height: 1.5; overflow-x: auto; width: fit-content; max-width: 100%; color: #3a3a4a; }
 .globe-note code { color: #3a3a4a; }
+
+.gallery figure.g-globe iframe { width: 100%; height: 16rem; border: 0; display: block; background: #fff; border-radius: 8px; }

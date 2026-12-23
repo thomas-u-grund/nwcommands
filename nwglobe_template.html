@@ -10,7 +10,7 @@ canvas{display:block;width:100vw;height:100vh;cursor:grab;touch-action:pan-y}#ti
 const SK=new URLSearchParams(location.search).get('skip')||'';const STILL=location.search.includes('still');const cv=document.getElementById('c'),ctx=cv.getContext('2d'),tip=document.getElementById('tip');
 let W,H,R,cx,cy,dpr=window.devicePixelRatio||1,rotL=-10,rotP=25,zoom=1,hover=-1,drag=null,last=performance.now();
 const rad=Math.PI/180, LIFT=0.28;
-const QP=new URLSearchParams(location.search),NARROW=innerWidth<700,CXF=NARROW?.98:(+QP.get('cx')||(innerWidth>900?.74:.5)),RS=NARROW?.46:(+QP.get('rs')||.4);
+const QP=new URLSearchParams(location.search),NARROW=innerWidth<700,CXF=NARROW&&!QP.has('cx')?.98:(+QP.get('cx')||(innerWidth>900?.74:.5)),RS=NARROW&&!QP.has('rs')?.46:(+QP.get('rs')||.4);
 const FLOW=META.flow===undefined?1:META.flow;
 const LT=!!META.light||QP.has('light');
 if(LT)document.write('<style>html,body{background:#fff!important;color:#334!important}#ui b{color:#112!important}#tip{background:#fffffff2!important;border-color:#a99bd0!important;color:#223}</style>');
