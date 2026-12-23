@@ -5,9 +5,8 @@ description: "nwcommands: network analysis for Stata. Import, generate, describe
 permalink: /
 ---
 
-<div class="aur-hero">
-  <div class="aur-blob a1" data-depth="-.10"></div><div class="aur-blob a2" data-depth=".08"></div><div class="aur-blob a3" data-depth=".16"></div>
-  <canvas id="aur-canvas" aria-hidden="true"></canvas>
+<div class="aur-hero is-globe">
+  <iframe class="globe-frame" src="{{ '/assets/globe/flights.html?bare&cx=.77&rs=.39' | relative_url }}" title="Airline routes on a globe: drag to turn it" loading="lazy"></iframe>
   <div class="aur-hero-text">
     <h1 class="aur-title">Network analysis<br><em>for Stata.</em></h1>
     <p class="aur-lead">nwcommands adds network analysis to Stata. It imports and describes networks, draws them, and fits models such as ERGM and SAOM. Every command works from the command line, and most also have a dialog box. It is free software under the GPL-3.</p>
@@ -20,9 +19,9 @@ permalink: /
 <span>. nwinstall, everything</span></pre>
     <p class="hero2-fast"><a href="{{ '/nwcommands/speed/' | relative_url }}">How fast? The model packages compared with R.</a></p>
   </div>
+  <p class="globe-cap">Airline routes (OpenFlights, 2014), drawn with <code>nwglobe</code>. Drag to turn the globe.</p>
 </div>
 <script src="{{ '/assets/js/net.js' | relative_url }}"></script>
-<script>window.nwNet=NWNet(document.getElementById('aur-canvas'),{dark:false,parallax:1.2,n:80,edge:.9});</script>
 
 <p class="plainstats"><b>161</b> commands, <b>148</b> of them with a dialog box, and <b>7</b> model packages. The model packages run up to <b>382&times;</b> faster than their R references in the best case; the <a href="{{ '/nwcommands/speed/' | relative_url }}">comparison page</a> gives typical figures and the settings.</p>
 
@@ -181,3 +180,10 @@ More in the other packages and elsewhere:
 
 [All new features](whats-new/) · [News](news/) · [Release notes](releases/)
 
+<div class="globe-note" id="globe-code">
+  <p>The globe at the top of this page is drawn with <a href="{{ '/reference/' | relative_url }}"><code>nwglobe</code></a>. It takes a network and a latitude and longitude for each node, and writes one web page that turns with the mouse. Data: airline routes from <a href="https://openflights.org/data">OpenFlights</a> (2014), the 700 busiest airports.</p>
+<pre>. import delimited edges.csv, clear
+. nwfromedge from to routes, name(flights) undirected
+. import delimited airports.csv, clear
+. nwglobe flights, latitude(lat) longitude(lon) label(iata) tooltip(name) edgeopacity(55)</pre>
+</div>
