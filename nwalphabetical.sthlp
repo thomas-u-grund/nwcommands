@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 3.61.3  21dec2026}{...}
+{* *! version 3.62.0  23dec2026}{...}
 {phang}
 {help nwcommands:NW-3 alphabetical} {hline 2} Alphabetical list of network commands
 
@@ -79,6 +79,7 @@
 {p2col:{bf:{help nwgenerate }}}Generate a network from a function or a network expression{p_end}
 {p2col:{bf:{help nwgenvar }}}Generate variables from networks with network functions (like egen){p_end}
 {p2col:{bf:{help nwgeodesic }}}Calculate shortest paths between nodes{p_end}
+{p2col:{bf:{help nwglobe }}}A network on a globe you can turn with the mouse (nodes need latitude and longitude){p_end}
 {p2col:{bf:{help nwhierarchy }}}Hierarchical clustering of nodes (role/position analysis){p_end}
 {p2col:{bf:{help nwhits }}}Hubs and authorities{p_end}
 {p2col:{bf:{help nwhomophily }}}Generate a homophily network{p_end}
@@ -182,4 +183,4 @@ Which package do you need? See {browse "https://nwcommands.org/which-package/"}.
 {p_end}
 
 {hline}
-{pstd}{it:nwcommands version 3.61.3, 21 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.62.0, 23 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

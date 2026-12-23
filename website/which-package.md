@@ -64,14 +64,14 @@ For a first comparison of nwsaom, nwdynam and nwrem on the same kind of data, se
 
 ## The packages and their versions
 
-nwcommands is a family of nine packages. The core handles networks (161 commands and 148 dialog boxes).
+nwcommands is a family of nine packages. The core handles networks (162 commands and 148 dialog boxes).
 Seven model packages and the data-collection package [nwknotly](../nwknotly/) build on it. They are installed separately. Each model package follows an established program
 (an R package, or for nwalaam the Python program ALAAMEE) without replacing it. The core, all seven model packages and nwknotly are free software under the GNU
 General Public License, version 3.
 
 | Package | What it does | Follows | Version |
 |---|---|---|---|
-| [**nwcommands**](../nwcommands/) (core) | Import, generate, describe, analyze and plot networks | | 3.61.3 |
+| [**nwcommands**](../nwcommands/) (core) | Import, generate, describe, analyze and plot networks | | 3.62.0 |
 | [**nwsaom**](../nwsaom/) | Stochastic actor-oriented models (SAOM) for network panels ([Manual](https://doi.org/10.5281/zenodo.23623807)) | R package RSiena | 1.16.1 |
 | [**nwergm**](../nwergm/) | Exponential random graph models (ERGM) for one network ([Manual](https://doi.org/10.5281/zenodo.23661331)) | R package `ergm` (statnet) | 1.22.3 |
 | [**nwdynam**](../nwdynam/) | Dynamic network actor models (DyNAM) for event data ([Manual](https://doi.org/10.5281/zenodo.24398099)) | R package `goldfish` | 1.14.2 |

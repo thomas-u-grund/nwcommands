@@ -103,3 +103,6 @@ Not in this version: ties that are not between two places on the globe, two-mode
 
 {pstd}
 {help nwplot}, {help nwmovie}
+
+{hline}
+{pstd}{it:nwcommands version 3.62.0, 23 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
