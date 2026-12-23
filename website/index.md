@@ -21,7 +21,7 @@ permalink: /
 <span>. nwinstall, everything</span></pre>
     <p class="hero2-fast"><a href="{{ '/nwcommands/speed/' | relative_url }}">How fast? The model packages compared with R.</a></p>
   </div>
-  <p class="globe-cap">Airline routes (OpenFlights, 2014), drawn with <code>nwglobe</code>. Drag to turn the globe.</p>
+  <p class="globe-cap">Airline routes (OpenFlights, 2014), drawn with <code>nwglobe</code>. Drag to turn the globe. <a href="#globe-code">Stata code</a></p>
 </div>
 <script src="{{ '/assets/js/net.js' | relative_url }}"></script>
 
@@ -186,9 +186,7 @@ More in the other packages and elsewhere:
 [All new features](whats-new/) · [News](news/) · [Release notes](releases/)
 
 <div class="globe-note" id="globe-code">
-  <p>The globe at the top of this page is drawn with <a href="{{ '/reference/' | relative_url }}"><code>nwglobe</code></a>. It takes a network and a latitude and longitude for each node, and writes one web page that turns with the mouse. Data: airline routes from <a href="https://openflights.org/data">OpenFlights</a> (2014), the 700 busiest airports.</p>
-<pre>. import delimited edges.csv, clear
-. nwfromedge from to routes, name(flights) undirected
-. import delimited airports.csv, clear
-. nwglobe flights, latitude(lat) longitude(lon) label(iata) tooltip(name) edgeopacity(55)</pre>
+  <p>The globe at the top of this page is drawn with <a href="{{ '/reference/nwglobe' | relative_url }}"><code>nwglobe</code></a>, which takes a network whose nodes have a latitude and a longitude and writes one web page that turns with the mouse. The network <code>airlines</code> comes with nwcommands: the 700 busiest airports of 2014 and the routes between them, from <a href="https://openflights.org/data">OpenFlights</a> (Open Database License).</p>
+<pre>. nwwebuse airlines, nwclear
+. nwglobe airlines, latitude(Lat) longitude(Lon) edgeopacity(55) title("Airline routes, 2014")</pre>
 </div>
