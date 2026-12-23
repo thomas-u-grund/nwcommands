@@ -22,6 +22,7 @@ function proj(v,s=1){const r=rot(v);return[cx+r[0]*R*s,cy-r[1]*R*s,r[2]]}
 const NV=NODES.map(n=>vec(n[2],n[3])),maxw=Math.max(1e-9,...EDGES.map(e=>e[2]));
 const minwv=Math.max(1e-9,Math.min(...EDGES.map(e=>e[2]))),LOGW=maxw/minwv>500;function wn(x){return LOGW?(Math.log(x)-Math.log(minwv))/(Math.log(maxw)-Math.log(minwv)):x/maxw}
 document.getElementById('ttl').textContent=META.title;document.getElementById('sub').textContent=META.nodes+' nodes, '+META.edges+' ties'+(META.note?' ('+META.note+')':'');
+const BV=BORD.map(l=>{const o=[];for(let i=0;i<l.length;i+=2)o.push(vec(l[i+1],l[i]));return o});
 const CV=COAST.map(l=>{const o=[];for(let i=0;i<l.length;i+=2)o.push(vec(l[i+1],l[i]));return o});
 function slerp(a,b,t,om){const s=Math.sin(om);return a.map((_,i)=>(Math.sin((1-t)*om)*a[i]+Math.sin(t*om)*b[i])/s)}
 const ARC=EDGES.map(e=>{const a=NV[e[0]],b=NV[e[1]];const d=Math.min(1,Math.max(-1,a[0]*b[0]+a[1]*b[1]+a[2]*b[2])),om=Math.acos(d);return{om}});
@@ -42,6 +43,7 @@ function draw(now){const dt=(now-last)/1000;last=now;
  }
  // land
  if(!SK.includes('land')){ctx.strokeStyle='#6fc4a4cc';ctx.lineWidth=1.1;CV.forEach(l=>line(l));}
+ if(BV.length&&!SK.includes('land')){ctx.strokeStyle='#6fc4a466';ctx.lineWidth=.7;BV.forEach(l=>line(l));}
  // arcs
  if(document.getElementById('arcs').checked){
   ctx.lineCap='round';

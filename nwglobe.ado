@@ -7,7 +7,7 @@ program nwglobe, rclass
 	_nwlibcheck
 	syntax [anything(name=netname)] [ , LATitude(varname numeric) LONgitude(varname numeric) ///
 		SIZe(varname numeric) COLor(varname numeric) LABel(varname string) TOOLtip(varname string) ///
-		MINWeight(real 0) EDGEOPacity(real 60) EDGEWidth(real 1) STRength(string) TITle(string) SAVing(string) NOOpen replace ]
+		MINWeight(real 0) EDGEOPacity(real 60) EDGEWidth(real 1) STRength(string) TITle(string) SAVing(string) BORDers NOOpen replace ]
 
 	_nwsyntax `netname', max(1)
 	// no latitude() or longitude(): look for the usual names (lat, latitude, lon, long, lng, longitude; any case)
@@ -71,7 +71,9 @@ program nwglobe, rclass
 		exit 198
 	}
 	if `"`title'"' == "" local title "`netname'"
-	foreach f in nwglobe_template.html nwglobe_coast.txt {
+	local files nwglobe_template.html nwglobe_coast.txt
+	if "`borders'" != "" local files `files' nwglobe_borders.txt
+	foreach f in `files' {
 		capture findfile `f'
 		if _rc {
 			di as err "{p 0 0 2}`f' not found; reinstall the package with {bf:nwinstall, all}.{p_end}"
@@ -135,7 +137,7 @@ program nwglobe, rclass
 	local note ""
 	if `minweight' > 0 local note "ties of at least `minweight'"
 	local title = subinstr(subinstr(`"`title'"', "\", "", .), `"""', "", .)
-	mata: _nwglobe_build(`"`p_nwglobe_template_html'"', `"`p_nwglobe_coast_txt'"', `"`fnodes'"', `"`fedges'"', `"`saving'"', `"`title'"', `nodes', `nedges', `"`note'"', `edgeopacity' / 100, `edgewidth', `sw', `so')
+	mata: _nwglobe_build(`"`p_nwglobe_template_html'"', `"`p_nwglobe_coast_txt'"', `"`p_nwglobe_borders_txt'"', `"`fnodes'"', `"`fedges'"', `"`saving'"', `"`title'"', `nodes', `nedges', `"`note'"', `edgeopacity' / 100, `edgewidth', `sw', `so')
 	di as txt "Globe written to {bf:`saving'}"
 	return local file `"`saving'"'
 	return scalar nodes = `nodes'
@@ -192,7 +194,7 @@ string scalar _nwglobe_slurp(string scalar fn)
 	return(s)
 }
 
-void _nwglobe_build(string scalar tplfn, string scalar coastfn, string scalar nodesfn, string scalar edgesfn,
+void _nwglobe_build(string scalar tplfn, string scalar coastfn, string scalar bordfn, string scalar nodesfn, string scalar edgesfn,
 	string scalar outfn, string scalar title, real scalar nn, real scalar ne, string scalar note, real scalar alpha, real scalar wmul, real scalar sw, real scalar so)
 {
 	string scalar tpl, data, q
@@ -201,7 +203,8 @@ void _nwglobe_build(string scalar tplfn, string scalar coastfn, string scalar no
 	data = "const META={title:" + q + title + q + ",nodes:" + strofreal(nn) + ",edges:" + strofreal(ne) + ",note:" + q + note + q + ",alpha:" + strofreal(alpha) + ",wmul:" + strofreal(wmul) + ",sw:" + strofreal(sw) + ",so:" + strofreal(so) + "};" + char(10) +
 		"const NODES=[" + subinstr(subinstr(_nwglobe_slurp(nodesfn), char(10), ""), "</", "< /") + "];" + char(10) +
 		"const EDGES=[" + _nwglobe_slurp(edgesfn) + "];" + char(10) +
-		"const COAST=" + _nwglobe_slurp(coastfn) + ";" + char(10)
+		"const COAST=" + _nwglobe_slurp(coastfn) + ";" + char(10) +
+		"const BORD=" + (bordfn == "" ? "[]" : _nwglobe_slurp(bordfn)) + ";" + char(10)
 	tpl = subinstr(_nwglobe_slurp(tplfn), "/*NWGLOBE_DATA*/", data)
 	if (fileexists(outfn)) unlink(outfn)
 	fh = fopen(outfn, "w")

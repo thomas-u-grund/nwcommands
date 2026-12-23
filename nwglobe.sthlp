@@ -38,6 +38,7 @@
 {synopt:{opt str:ength(how)}}how the value of a tie shows: {cmd:both} (default: wider and less transparent the larger the value), {cmd:width}, {cmd:opacity} or {cmd:none} (all ties alike){p_end}
 
 {syntab:Page}
+{synopt:{opt bord:ers}}draw the outlines of the countries (Natural Earth, 1:110 million) in addition to the coastlines{p_end}
 {synopt:{opt tit:le(text)}}title in the corner of the page; default: the network name{p_end}
 {synopt:{opt sav:ing(filename)}}where to write the page; default: a file in the temporary folder{p_end}
 {synopt:{opt replace}}overwrite the file{p_end}
