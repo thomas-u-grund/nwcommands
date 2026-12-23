@@ -7,10 +7,11 @@ program nwglobe, rclass
 	_nwlibcheck
 	syntax [anything(name=netname)] [ , LATitude(varname numeric) LONgitude(varname numeric) ///
 		SIZe(varname numeric) COLor(varname numeric) LABel(varname string) TOOLtip(varname string) ///
-		MINWeight(real 0) EDGEOPacity(real 60) EDGEWidth(real 1) STRength(string) TITle(string) SAVing(string) NOOpen replace ]
+		MINWeight(real 0) EDGEOPacity(real 60) EDGEWidth(real 1) STRength(string) TITle(string) SAVing(string) BORDers LIGHT FLOW(string) VIDeo(string) VIDSeconds(integer 10) VIDFps(integer 24) VIDSize(integer 1080) NOOpen replace ]
 
 	_nwsyntax `netname', max(1)
 	// no latitude() or longitude(): look for the usual names (lat, latitude, lon, long, lng, longitude; any case)
+	if "`latitude'`longitude'" == "" local auto 1
 	if "`latitude'" == "" {
 		foreach v in lat Lat LAT latitude Latitude LATITUDE {
 			capture confirm numeric variable `v'
@@ -27,6 +28,7 @@ program nwglobe, rclass
 		di as err "{p 0 0 2}No latitude and longitude found. Name the variables with {bf:latitude()} and {bf:longitude()}, or call them {bf:lat} and {bf:lon}.{p_end}"
 		exit 111
 	}
+	if "`auto'" != "" di as txt "Using {bf:`latitude'} as latitude and {bf:`longitude'} as longitude (set them with {bf:latitude()} and {bf:longitude()})."
 	// no label(): use the node names kept in _nwnode (as saved with the network), if there are any
 	if "`label'" == "" {
 		capture confirm string variable _nwnode
@@ -55,6 +57,12 @@ program nwglobe, rclass
 		di as err "{p 0 0 2}File `saving' exists already; use {bf:replace}.{p_end}"
 		exit 602
 	}
+	if "`flow'" == "" local flow "on"
+	if !inlist("`flow'", "on", "off", "slow", "fast") {
+		di as err "flow() is one of: on, off, slow, fast."
+		exit 198
+	}
+	local flowspeed = cond("`flow'" == "off", 0, cond("`flow'" == "slow", .4, cond("`flow'" == "fast", 2.5, 1)))
 	if "`strength'" == "" local strength "both"
 	if !inlist("`strength'", "both", "width", "opacity", "none") {
 		di as err "strength() is one of: both, width, opacity, none."
@@ -71,7 +79,10 @@ program nwglobe, rclass
 		exit 198
 	}
 	if `"`title'"' == "" local title "`netname'"
-	foreach f in nwglobe_template.html nwglobe_coast.txt {
+	local files nwglobe_template.html nwglobe_coast.txt
+	if "`borders'" != "" local files `files' nwglobe_borders.txt
+	if `"`video'"' != "" local files `files' nwglobe_video.sh
+	foreach f in `files' {
 		capture findfile `f'
 		if _rc {
 			di as err "{p 0 0 2}`f' not found; reinstall the package with {bf:nwinstall, all}.{p_end}"
@@ -103,6 +114,17 @@ program nwglobe, rclass
 	if "`color'" != "" quietly egen `cg' = group(`color') in 1/`nodes'
 	else quietly gen byte `cg' = 0
 	local pal0 "#e8fff7"
+	if "`light'" != "" {
+		local pal1 "#6f42c1"
+		local pal2 "#d9730d"
+		local pal3 "#1f8a70"
+		local pal4 "#c2255c"
+		local pal5 "#1c7ed6"
+		local pal6 "#e8590c"
+		local pal7 "#5c940d"
+		local pal8 "#495057"
+	}
+	else {
 	local pal1 "#7fe3c3"
 	local pal2 "#ffd166"
 	local pal3 "#ff7a90"
@@ -111,6 +133,8 @@ program nwglobe, rclass
 	local pal6 "#9be564"
 	local pal7 "#ffa75e"
 	local pal8 "#d9d9d9"
+	}
+	if "`light'" != "" local pal0 "#5b3aa8"
 
 	// the nodes: label, tooltip, latitude, longitude, size, colour
 	tempname fh
@@ -135,11 +159,29 @@ program nwglobe, rclass
 	local note ""
 	if `minweight' > 0 local note "ties of at least `minweight'"
 	local title = subinstr(subinstr(`"`title'"', "\", "", .), `"""', "", .)
-	mata: _nwglobe_build(`"`p_nwglobe_template_html'"', `"`p_nwglobe_coast_txt'"', `"`fnodes'"', `"`fedges'"', `"`saving'"', `"`title'"', `nodes', `nedges', `"`note'"', `edgeopacity' / 100, `edgewidth', `sw', `so')
+	mata: _nwglobe_build(`"`p_nwglobe_template_html'"', `"`p_nwglobe_coast_txt'"', `"`p_nwglobe_borders_txt'"', `"`fnodes'"', `"`fedges'"', `"`saving'"', `"`title'"', `nodes', `nedges', `"`note'"', `edgeopacity' / 100, `edgewidth', `sw', `so', ("`light'" != ""), `flowspeed')
 	di as txt "Globe written to {bf:`saving'}"
 	return local file `"`saving'"'
 	return scalar nodes = `nodes'
 	return scalar edges = `nedges'
+	if `"`video'"' != "" {
+		local video = subinstr(`"`video'"', "\", "/", .)
+		if !regexm(lower(`"`video'"'), "\.mp4$") local video `"`video'.mp4"'
+		capture confirm file `"`video'"'
+		if !_rc & "`replace'" == "" {
+			di as err "{p 0 0 2}File `video' exists already; use {bf:replace}.{p_end}"
+			exit 602
+		}
+		di as txt "Drawing `=`vidseconds'*`vidfps'' frames and joining them into a video (a minute or two)..."
+		quietly shell bash "`p_nwglobe_video_sh'" "`saving'" "`video'" `vidseconds' `vidfps' `vidsize'
+		capture confirm file `"`video'"'
+		if _rc {
+			di as err "{p 0 0 2}The video was not made. It needs Google Chrome (or Chromium) and {bf:ffmpeg} on the computer (macOS or Linux).{p_end}"
+			exit 601
+		}
+		di as txt "Video written to {bf:`video'}"
+		return local video `"`video'"'
+	}
 	if "`noopen'" == "" {
 		di as txt "Opening the globe: drag to turn it, scroll to zoom, hover over a node."
 		_nwopenviewer `"`saving'"'
@@ -192,16 +234,17 @@ string scalar _nwglobe_slurp(string scalar fn)
 	return(s)
 }
 
-void _nwglobe_build(string scalar tplfn, string scalar coastfn, string scalar nodesfn, string scalar edgesfn,
-	string scalar outfn, string scalar title, real scalar nn, real scalar ne, string scalar note, real scalar alpha, real scalar wmul, real scalar sw, real scalar so)
+void _nwglobe_build(string scalar tplfn, string scalar coastfn, string scalar bordfn, string scalar nodesfn, string scalar edgesfn,
+	string scalar outfn, string scalar title, real scalar nn, real scalar ne, string scalar note, real scalar alpha, real scalar wmul, real scalar sw, real scalar so, real scalar light, real scalar flow)
 {
 	string scalar tpl, data, q
 	real scalar fh
 	q = char(34)
-	data = "const META={title:" + q + title + q + ",nodes:" + strofreal(nn) + ",edges:" + strofreal(ne) + ",note:" + q + note + q + ",alpha:" + strofreal(alpha) + ",wmul:" + strofreal(wmul) + ",sw:" + strofreal(sw) + ",so:" + strofreal(so) + "};" + char(10) +
+	data = "const META={title:" + q + title + q + ",nodes:" + strofreal(nn) + ",edges:" + strofreal(ne) + ",note:" + q + note + q + ",alpha:" + strofreal(alpha) + ",wmul:" + strofreal(wmul) + ",sw:" + strofreal(sw) + ",so:" + strofreal(so) + ",light:" + strofreal(light) + ",flow:" + strofreal(flow) + "};" + char(10) +
 		"const NODES=[" + subinstr(subinstr(_nwglobe_slurp(nodesfn), char(10), ""), "</", "< /") + "];" + char(10) +
 		"const EDGES=[" + _nwglobe_slurp(edgesfn) + "];" + char(10) +
-		"const COAST=" + _nwglobe_slurp(coastfn) + ";" + char(10)
+		"const COAST=" + _nwglobe_slurp(coastfn) + ";" + char(10) +
+		"const BORD=" + (bordfn == "" ? "[]" : _nwglobe_slurp(bordfn)) + ";" + char(10)
 	tpl = subinstr(_nwglobe_slurp(tplfn), "/*NWGLOBE_DATA*/", data)
 	if (fileexists(outfn)) unlink(outfn)
 	fh = fopen(outfn, "w")

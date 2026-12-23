@@ -59,6 +59,8 @@ f nwmovie_template.html
 f nwplot_template.html
 f nwglobe_template.html
 f nwglobe_coast.txt
+f nwglobe_borders.txt
+f nwglobe_video.sh
 f nwdraw_template.html
 f lib/vendor/cytoscape.min.js
 f lib/vendor/gif.js

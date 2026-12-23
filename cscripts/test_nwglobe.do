@@ -66,5 +66,24 @@ chk "Lat and Long found" "`r(edges)'" 4
 rename Lat y1
 capture nwglobe g4, saving("`f'") replace noopen
 chk "no coordinates found" "`=_rc'" 111
+rename y1 lat
+rename Long lon
+replace lat = 40.7 in 2
+nwglobe g4, lat(lat) lon(lon) borders saving("`f'") replace noopen
+chk "borders runs" "`r(edges)'" 4
+tempname fhb
+file open `fhb' using "`f'", read text
+file read `fhb' line
+local hasb 0
+while r(eof) == 0 {
+	if strpos(`"`macval(line)'"', "const BORD=[[") local hasb 1
+	file read `fhb' line
+}
+file close `fhb'
+chk "borders in page" "`hasb'" 1
+capture nwglobe g4, lat(lat) lon(lon) flow(sideways) saving("`f'") replace noopen
+chk "flow values" "`=_rc'" 198
+nwglobe g4, lat(lat) lon(lon) flow(off) saving("`f'") replace noopen
+chk "flow off runs" "`r(edges)'" 4
 capture erase "`f'"
 di as txt "=== nwglobe REGRESSION VERIFIED ==="

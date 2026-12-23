@@ -38,6 +38,13 @@
 {synopt:{opt str:ength(how)}}how the value of a tie shows: {cmd:both} (default: wider and less transparent the larger the value), {cmd:width}, {cmd:opacity} or {cmd:none} (all ties alike){p_end}
 
 {syntab:Page}
+{synopt:{opth vid:eo(filename)}}also write a video of the globe turning once (MP4, for Facebook, X and presentations); needs Google Chrome and ffmpeg, macOS or Linux{p_end}
+{synopt:{opt vidsec:onds(#)}}length of the video in seconds; default 10{p_end}
+{synopt:{opt vidf:ps(#)}}frames per second; default 24{p_end}
+{synopt:{opt vidsi:ze(#)}}width and height of the video in pixels (square); default 1080{p_end}
+{synopt:{opt flow(how)}}the small lights that move along the ties: {cmd:on} (default), {cmd:off}, {cmd:slow} or {cmd:fast}{p_end}
+{synopt:{opt light}}white page with dark ties and nodes instead of the dark page; fits a white web page{p_end}
+{synopt:{opt bord:ers}}draw the outlines of the countries (Natural Earth, 1:110 million) in addition to the coastlines{p_end}
 {synopt:{opt tit:le(text)}}title in the corner of the page; default: the network name{p_end}
 {synopt:{opt sav:ing(filename)}}where to write the page; default: a file in the temporary folder{p_end}
 {synopt:{opt replace}}overwrite the file{p_end}

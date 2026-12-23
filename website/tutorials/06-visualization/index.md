@@ -408,11 +408,11 @@ See [nwplot](../../reference/nwplot) for all options of the interactive view.
 
 ## A network on a globe
 
-When the nodes are places on Earth, `nwglobe` draws the network on a globe. It writes one self-contained web page that you turn with the mouse; the ties are drawn as arcs above the surface, and a slider changes how strongly they show. The example network, `airlines`, holds the 700 busiest airports of 2014 and the 12,174 routes between them (value: the number of airlines on a route). The airports carry their latitude and longitude as node variables, so `nwglobe` finds them without further options.
+When the nodes are places on Earth, `nwglobe` draws the network on a globe. It writes one self-contained web page that you turn with the mouse; the ties are drawn as arcs above the surface, and a slider changes how strongly they show. The example network, `airlines`, holds the 700 busiest airports of 2014 and the 12,174 routes between them (value: the number of airlines on a route). The airports carry their latitude and longitude as the node variables `Lat` and `Lon`, and `latitude()` and `longitude()` name them. (If you leave the two options out, `nwglobe` looks for variables called `lat`, `Lat`, `latitude` and `lon`, `Lon`, `long`, `lng`, `longitude`, and says which ones it used.)
 
 ```
 . nwwebuse airlines, nwclear
-. nwglobe airlines, edgeopacity(55) title("Airline routes, 2014")
+. nwglobe airlines, latitude(Lat) longitude(Lon) edgeopacity(55) title("Airline routes, 2014")
 ```
 
 <iframe src="airlines_globe.html" width="100%" height="640" style="border:1px solid #d0d7de; border-radius:6px;" loading="lazy"></iframe>
