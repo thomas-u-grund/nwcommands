@@ -244,6 +244,7 @@ complete syntax is in each package's own Stata help (`help nwsaom` etc.).
 - [`animate`](animate) --- Animate graphs
 - [`nwdendrogram`](nwdendrogram) --- Plot a wheel dendrogram
 - [`nwegoplot`](nwegoplot) --- Draw the ego network of one node, ego in the center
+- [`nwglobe`](nwglobe) --- A network on a globe that you can turn with the mouse
 - [`nwmovie`](nwmovie) --- Interactive, animated network movie (panel waves or a relational-event timeline)
 - [`nwmoviexy`](nwmoviexy) --- Animate a sequence of networks (alias for nwmovie)
 - [`nwplot`](nwplot) --- Plot a network
