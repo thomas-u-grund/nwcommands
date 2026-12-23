@@ -67,24 +67,40 @@ Like [nwplot](nwplot) with `nodexy()`, `nwglobe` reads one row of the data for e
 
 ## Remarks
 
-The coastlines are Natural Earth (public domain). Every node needs coordinates; a node without them stops the command, so make a smaller network first with [nwsubset](nwsubset) if some places are unknown. Several thousand ties are drawn smoothly; for a very dense network use `minweight()`.
+The coastlines and country outlines are Natural Earth (public domain); the example network `airlines` is from OpenFlights (openflights.org/data, 2014, Open Database License). Every node needs coordinates; a node without them stops the command, so make a smaller network first with [nwsubset](nwsubset) if some places are unknown. Several thousand ties are drawn smoothly; for a very dense network use `minweight()`.
 
 Not in this version: ties that are not between two places on the globe, two-mode layers, and arrows for directed ties (directed ties are drawn as arcs from the first to the second node without arrowheads).
 
 ## Examples
 
-Airports: an edge list of airport numbers with the number of routes, and the airports with coordinates
+The example network `airlines`: the 700 busiest airports of 2014 and the routes between them. The airports carry their coordinates as the node variables `Lat` and `Lon`, and the node names are the airport codes
+
+```stata
+. nwwebuse airlines, nwclear
+. nwglobe airlines, latitude(Lat) longitude(Lon) edgeopacity(55)
+```
+Draw only the busier routes, outline the countries, and use the white page
+
+```stata
+. nwglobe airlines, latitude(Lat) longitude(Lon) minweight(3) borders light
+```
+Without the moving lights, keeping the page; the tooltip shows the airport name
+
+```stata
+. nwglobe airlines, latitude(Lat) longitude(Lon) tooltip(Name) flow(off) saving(airlines.html) replace
+```
+Also write a video of the globe turning once, for social media
+
+```stata
+. nwglobe airlines, latitude(Lat) longitude(Lon) edgeopacity(55) video(airlines.mp4)
+```
+Your own data: an edge list of place numbers, and a data set with the coordinates of the places (one row per node, in the order of the nodes)
 
 ```stata
 . import delimited edges.csv, clear
 . nwfromedge u v w, name(flights) undirected
 . import delimited airports.csv, clear
 . nwglobe flights, latitude(lat) longitude(lon) label(iata) tooltip(name)
-```
-Colour by region, draw only the busier routes, and keep the page
-
-```stata
-. nwglobe flights, lat(lat) lon(lon) label(iata) color(region) minweight(3) saving(flights.html) replace
 ```
 
 ## Stored results

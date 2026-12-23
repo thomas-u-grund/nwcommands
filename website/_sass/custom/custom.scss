@@ -630,3 +630,12 @@ html, body { overflow-x: hidden; }
     left: calc(-1 * max(0px, (min(78rem, 100vw - 3rem) - min(58rem, 100vw - 4rem)) / 2 - 3.9rem));
   }
 }
+
+/* home page: the dark banner runs over the whole width of the browser; its content keeps the width of the page */
+body { overflow-x: clip; }
+.aur-hero.is-globe { width: 100vw !important; margin-left: calc(50% - 50vw) !important; transform: none !important; border-radius: 0 !important; margin-top: -1rem !important; }
+@media (min-width: 62rem) {
+  .aur-hero.is-globe { padding-left: calc((100vw - min(78rem, 100vw - 3rem)) / 2 + 2.8rem) !important; padding-right: 2.8rem !important; }
+  .aur-hero.is-globe .globe-frame { inset: 0 auto 0 50% !important; width: min(78rem, calc(100vw - 3rem)) !important; transform: translateX(-50%); }
+  .aur-hero.is-globe .globe-cap { right: calc((100vw - min(78rem, 100vw - 3rem)) / 2 + 1.2rem); }
+}
