@@ -47,7 +47,7 @@
 {synopt:{opt bord:ers}}draw the outlines of the countries (Natural Earth, 1:110 million) in addition to the coastlines{p_end}
 {synopt:{opt tit:le(text)}}title in the corner of the page; default: the network name{p_end}
 {synopt:{opt sav:ing(filename)}}where to write the page; default: a file in the temporary folder{p_end}
-{synopt:{opt replace}}overwrite the file{p_end}
+{synopt:{opt replace}}overwrite the files named in {opt saving()} and {opt video()}{p_end}
 {synopt:{opt noo:pen}}write the page but do not open it{p_end}
 {synoptline}
 
@@ -118,4 +118,4 @@ Not in this version: ties that are not between two places on the globe, two-mode
 {help nwplot}, {help nwmovie}
 
 {hline}
-{pstd}{it:nwcommands version 3.64.1, 26 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.64.2, 26 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

@@ -29,9 +29,9 @@ To change how a graph {it:looks}, use {cmd:nwplot ..., interactive}.
 
 {title:Examples}
 
-{phang2}{cmd:. webnwuse florentine, nwclear}{p_end}
+{phang2}{cmd:. nwwebuse florentine, nwclear}{p_end}
 {phang2}{cmd:. nwedit flomarriage}{p_end}
 {phang2}{cmd:. nwedit flomarriage, color(wealth) size(priorates) name(mine)}{p_end}
 
 {hline}
-{pstd}{it:nwcommands version 3.64.1, 26 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.64.2, 26 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

@@ -6,6 +6,23 @@ versions follow [Semantic Versioning](https://semver.org/). The model families h
 
 ## [Unreleased]
 
+## [3.64.2] - 2026-12-26
+
+**Summary.** Large networks are handled much faster by many commands, large network files can be imported, and several errors are fixed. No results change. The Mata library changed; the published model packages work with it unchanged, so only the core needs to be installed again (`nwinstall, all`).
+
+### Faster
+- Much faster on large networks: many commands that read the ties, among them `nwbrokerage`, `nwego`, `nwassortativity`, `nwaltergen`, `nwbridges` (undirected), `nwduplicate` and `nwtranspose` (100,000 nodes: `nwbrokerage` 10 s instead of 4 minutes).
+- `nwuse` loads files with many networks much faster (1,000 networks of 100 nodes: 75 s instead of 4.5 minutes).
+- A two-way table of `nwtabulate` for a two-mode network needs much less memory and time.
+
+### Fixed
+- `nwimport` of Pajek, UCINET, GML, GraphML, GEXF and VNA files with very many nodes or long node names.
+- `nwuse` of a one-node network saved with other networks.
+- `nwcommunity` on a directed network with one tie, and `nwaltergen, proportion()` on a one-node network.
+- `nwgen` network expressions and `nwtabulate` of two networks stop with a message when they would need more than 12 GB (option `force`).
+- `nwglobe` draws its temporary page again without `replace`.
+- Examples in the help of `nwedit`, `nwdiffuse`, `nwplot` and `nwca` that failed as printed.
+
 ## [3.64.1] - 2026-12-26
 
 **Summary.** Fixes from a round of edge-case testing, among them three crashes of `nwqap` that came with 3.63.0. Some results change (see below). The Mata library changed; the published model packages work with it unchanged, so only the core needs to be installed again (`nwinstall, all`).

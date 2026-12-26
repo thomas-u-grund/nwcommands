@@ -56,7 +56,7 @@ nwglobe
 | `bord:ers` | draw the outlines of the countries (Natural Earth, 1:110 million) in addition to the coastlines |
 | `tit:le(text)` | title in the corner of the page; default: the network name |
 | `sav:ing(filename)` | where to write the page; default: a file in the temporary folder |
-| `replace` | overwrite the file |
+| `replace` | overwrite the files named in `saving()` and `video()` |
 | `noo:pen` | write the page but do not open it |
 
 ## Description
@@ -117,4 +117,4 @@ Your own data: an edge list of place numbers, and a data set with the coordinate
 
 ---
 
-*nwcommands version 3.62.0, 23 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.64.2, 26 December 2026* ([check your installed version](nwversion))

@@ -54,10 +54,12 @@ program nwglobe, rclass
 		di as err "{p 0 0 2}Latitudes run from -90 to 90 and longitudes from -180 to 180 (degrees). Check {bf:latitude()} and {bf:longitude()}.{p_end}"
 		exit 198
 	}
-	if `"`saving'"' == "" local saving `"`c(tmpdir)'/nwglobe_`netname'.html"'
+	// the page in the temporary folder is nwglobe's own and is written again; a file named in saving() needs replace
+	local own = (`"`saving'"' == "")
+	if `own' local saving `"`c(tmpdir)'/nwglobe_`netname'.html"'
 	local saving = subinstr(`"`saving'"', "\", "/", .)
 	capture confirm file `"`saving'"'
-	if !_rc & "`replace'" == "" {
+	if !_rc & "`replace'" == "" & !`own' {
 		di as err "{p 0 0 2}File `saving' exists already; use {bf:replace}.{p_end}"
 		exit 602
 	}

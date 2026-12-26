@@ -54,13 +54,14 @@ Map of people and organizations of a two-mode network
 . use "https://nwcommands.org/examples/institutions.dta", clear
 . nwset person institution, twomode name(mynet)
 . nwca mynet, generate(_ca)
-. twoway scatter _ca2 _ca1, mlabel(_nwnode) aspectratio(1) yline(0) xline(0)
 . matrix list r(singular)
+. twoway scatter _ca2 _ca1, mlabel(_nwnode) aspectratio(1) yline(0) xline(0)
 ```
 Senders and receivers of a valued one-mode network, three dimensions
 
 ```stata
-. nwca advice, generate(_ca) dimensions(3) replace
+. nwwebuse lazega, nwclear
+. nwca lazega_adv, generate(_ca) dimensions(3)
 ```
 
 ## Stored results
@@ -96,4 +97,4 @@ Borgatti, S.P., Everett, M.G., Johnson, J.C. and Agneessens, F. (2022). *Analyzi
 
 ---
 
-*nwcommands version 3.61.3, 21 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.64.2, 26 December 2026* ([check your installed version](nwversion))

@@ -133,10 +133,10 @@ Simulate an epidemic with recovery
 Simulate an independent cascade and a threshold model on a random network
 
 ```stata
-. nwrandom 200, prob(0.03) name(rnd) directed
-. nwdiffuse simulate rnd, model(cascade) prob(0.2) nseeds(5) seed(1) generate(t_ic) steps(30)
-. nwdiffuse simulate rnd, model(fraction) threshold(0.3) nseeds(20) seed(1) generate(t_fr) steps(30)
-. nwdiffuse curve rnd, toa(t_ic) graph
+. nwrandom 200, prob(0.03) name(rnd2) directed
+. nwdiffuse simulate rnd2, model(cascade) prob(0.2) nseeds(5) seed(1) generate(t_ic) steps(30)
+. nwdiffuse simulate rnd2, model(fraction) threshold(0.3) nseeds(20) seed(1) generate(t_fr) steps(30)
+. nwdiffuse curve rnd2, toa(t_ic) graph
 ```
 
 ## Stored results
@@ -172,4 +172,4 @@ A short exercise in the browser introduces the idea before the command (about fi
 
 ---
 
-*nwcommands version 3.61.3, 21 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.64.2, 26 December 2026* ([check your installed version](nwversion))

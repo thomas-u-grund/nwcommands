@@ -25,11 +25,11 @@ To change how a graph *looks*, use `nwplot ..., interactive`.
 ## Examples
 
 ```stata
-. webnwuse florentine, nwclear
+. nwwebuse florentine, nwclear
 . nwedit flomarriage
 . nwedit flomarriage, color(wealth) size(priorates) name(mine)
 ```
 
 ---
 
-*nwcommands version 3.61.3, 21 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.64.2, 26 December 2026* ([check your installed version](nwversion))

@@ -46,7 +46,7 @@ end
 
 capture program drop _nwfromedge_main
 program _nwfromedge_main
-	syntax varlist(min=2 max=3) [if] [, overwrite REPLACE labprefix(string) noclear xvars name(string) labs(string asis) directed undirected forcedirected forceundirected twomode valued unvalued keeporiginal selfloop nonodealign]
+	syntax varlist(min=2 max=3) [if] [, overwrite REPLACE labprefix(string) noclear xvars name(string) labs(string asis) labsmata(name) directed undirected forcedirected forceundirected twomode valued unvalued keeporiginal selfloop nonodealign]
 
 	// HARMONISATION: `twomode' makes the existing, separate `nw2fromedge'
 	// command reachable directly from `nwfromedge' too - mirroring
@@ -238,7 +238,7 @@ program _nwfromedge_main
 		// Node labels travel through Mata, never through a macro: a macro
 		// of 100,000 labels overflows Stata/BE's 264,408-character limit
 		// (r(920)), and building it cost O(n^2).
-		if "`labs'" == "" {
+		if "`labs'`labsmata'" == "" {
 			capture mata: mata drop __nwlabvec
 			putmata __nwlabvec = `fromvar'
 		}
@@ -256,10 +256,17 @@ program _nwfromedge_main
 		drop if _merge != 3
 		drop _merge
 
-		destring `fromvar', force replace
-		destring `tovar', force replace
-		replace `fromvar' = `_fromvarid'
-		replace `tovar' = `_tovarid'
+		// the node numbers take the place of the names (not destring: it is slow, and its result was overwritten)
+		drop `fromvar'
+		gen long `fromvar' = `_fromvarid'
+		capture confirm string variable `tovar'
+		if _rc == 0 {
+			drop `tovar'
+			gen long `tovar' = `_tovarid'
+		}
+		else {
+			replace `tovar' = `_tovarid'
+		}
 		// a pair listed more than once: the last row counts, as with numeric ids
 		// (one keep for all rows: `by: keep' runs keep once per group, which is slow in Stata 19 when many networks are stored)
 		tempvar _lastrow
@@ -297,7 +304,7 @@ program _nwfromedge_main
 			capture mata: mata drop __nwrank
 			mata: __nwego = *__nwP[1]; __nwalter = *__nwP[2]; __nwvalue = *__nwP[3]; __nwrank = *__nwP[4]
 			mata: st_local("maxNodes", strofreal(max((max(__nwego), max(__nwalter))), "%18.0g"))
-			if "`rawtype'" == "numeric" & "`labs'" == "" {
+			if "`rawtype'" == "numeric" & "`labs'`labsmata'" == "" {
 				capture mata: mata drop __nwlabvec
 				mata: __nwlabvec = "`labprefix'" :+ strofreal(*__nwP[5], "%18.0g")
 			}
@@ -351,7 +358,7 @@ program _nwfromedge_main
 		if "`keeporiginal'" != "" {
 			putmata `__nwfe_orig' = `_rawid', replace
 		}
-		if "`labs'" == "" {
+		if "`labs'`labsmata'" == "" {
 			capture mata: mata drop __nwlabvec
 			putmata __nwlabvec = `_rawid'
 			mata: __nwlabvec = "`labprefix'" :+ strofreal(__nwlabvec, "%18.0g")
@@ -484,7 +491,12 @@ program _nwfromedge_main
 	// get_nodenames_from_string() returns a column vector; create_by_name_sparse()
 	// requires a string rowvector (same transpose nwset.ado applies at its own
 	// call site, see its line using __nwnew rows()).
-	if `"`labs'"' == "" {
+	if "`labsmata'" != "" {
+		// labsmata(name): the labels are a Mata string column vector (nwimport: a long list does not fit in a macro)
+		mata: `__nwnodenames' = (get_nodenames_from_vector(`labsmata', `maxNodes', "`cDftNodepref'"))'
+		mata: `__nwnodenames' = nwfromedge_padlabs(`__nwnodenames', rows(`labsmata'), "`cDftNodepref'")
+	}
+	else if `"`labs'"' == "" {
 		mata: `__nwnodenames' = (get_nodenames_from_vector(__nwlabvec, `maxNodes', "`cDftNodepref'"))'
 		capture mata: mata drop __nwlabvec
 	}

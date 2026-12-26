@@ -2331,7 +2331,7 @@ real rowvector fast_min_cut_search_edges(real scalar n, real colvector eu, real 
 	// isolated node), making rowptr[v0]+1 > rowptr[v0+1] and silently
 	// pulling two bogus colidx entries into neighbors_v0 instead of
 	// correctly finding none, without this guard.
-	if (rowptr[v0]+1 <= rowptr[v0+1]) neighbors_v0 = colidx[(rowptr[v0]+1)::rowptr[v0+1]]'
+	if (rowptr[v0]+1 <= rowptr[v0+1]) neighbors_v0 = colidx[|rowptr[v0]+1,1 \ rowptr[v0+1],1|]'
 	else neighbors_v0 = J(1,0,0)
 	isNbrJ = J(1, n, 0)
 	if (cols(neighbors_v0) > 0) isNbrJ[neighbors_v0] = J(1, cols(neighbors_v0), 1)
@@ -2358,7 +2358,7 @@ real rowvector fast_min_cut_search_edges(real scalar n, real colvector eu, real 
 	// allocation is the only per-i cost beyond the O(degree) fill).
 	for (i=1; i<=cols(neighbors_v0) & !(has_target & minflow < target); i++) {
 		isNbrJ = J(1, n, 0)
-		isNbrJ[colidx[(rowptr[neighbors_v0[i]]+1)::rowptr[neighbors_v0[i]+1]]'] = J(1, deg[neighbors_v0[i]], 1)
+		isNbrJ[colidx[|rowptr[neighbors_v0[i]]+1,1 \ rowptr[neighbors_v0[i]+1],1|]'] = J(1, deg[neighbors_v0[i]], 1)
 		for (j=i+1; j<=cols(neighbors_v0) & !(has_target & minflow < target); j++) {
 			if (isNbrJ[neighbors_v0[j]] == 0) {
 				f = maxflow_sparse_query_buffered(edgeToP, edgeCapP, edgeRevP, headEdgeP, nextEdgeP, n, bignum, neighbors_v0[i], neighbors_v0[j], &visited, &queue, &parentEdge, &stamp)
@@ -3386,7 +3386,8 @@ real matrix nwg_symweights(real scalar n, real matrix el, real scalar val)
 	o = order(key, 1)
 	ks = key[o]
 	ws = w[o]
-	first = 1 \ (ks[|2 \ rows(ks)|] :!= ks[|1 \ rows(ks) - 1|])
+	// (one tie only: the range 2 \ rows(ks) would be invalid)
+	first = (rows(ks) > 1 ? 1 \ (ks[|2 \ rows(ks)|] :!= ks[|1 \ rows(ks) - 1|]) : 1)
 	f = selectindex(first)
 	nxt = J(rows(f), 1, 0)
 	keep = selectindex(f :< rows(ks))
@@ -5862,7 +5863,8 @@ real matrix nw_group_counts(real colvector x, real colvector cw){
 	cum = runningsum(cs)
 	ends = nw_which(d)
 	// last row of every group
-	ends = (m > 1 ? (ends[|2 \ rows(ends)|] :- 1) : J(0, 1, 0)) \ m
+	// (with a single group there is no earlier group to end)
+	ends = (rows(ends) > 1 ? (ends[|2 \ rows(ends)|] :- 1) : J(0, 1, 0)) \ m
 	cnt = cum[ends]
 	if (rows(ends) > 1) cnt = cnt - (0 \ cnt[|1 \ rows(ends)-1|])
 	return((xs[nw_which(d)], cnt))
@@ -7242,13 +7244,13 @@ real matrix `NWdef'::calculate_2mode_degree(real scalar alpha){
 	for (i=1; i<=n1; i++){
 		node = idx1[i]
 		k = rowptr[node+1] - rowptr[node]
-		s = (k > 0 ? sum(cweight[(rowptr[node]::(rowptr[node+1]-1)),1]) : 0)
+		s = (k > 0 ? sum(cweight[|rowptr[node],1 \ rowptr[node+1]-1,1|]) : 0)
 		result[node,1] = editmissing((k * ((s/k)^alpha)), 0) / n2
 	}
 	for (i=1; i<=n2; i++){
 		node = idx2[i]
 		k = rowptr[node+1] - rowptr[node]
-		s = (k > 0 ? sum(cweight[(rowptr[node]::(rowptr[node+1]-1)),1]) : 0)
+		s = (k > 0 ? sum(cweight[|rowptr[node],1 \ rowptr[node+1]-1,1|]) : 0)
 		result[node,1] = editmissing((k * ((s/k)^alpha)), 0) / n1
 	}
 	return(result)
@@ -7861,7 +7863,7 @@ real matrix `NWdef'::calculate_kcore(){
 			nb = neighbors(i)
 		}
 		if (rows(nb) > 0){
-			adjmat[i, (1::rows(nb))'] = nb'
+			adjmat[|i,1 \ i,rows(nb)|] = nb'
 		}
 	}
 	}
@@ -9621,8 +9623,8 @@ void `NWdef'::build_sparse_index(){
 		rowptr[i] = pos
 		if (PI[i] != NULL){
 			k = rows(*PI[i])
-			colidx[(pos::(pos+k-1)),1] = *PI[i]
-			cweight[(pos::(pos+k-1)),1] = *PW[i]
+			colidx[|pos,1 \ pos+k-1,1|] = *PI[i]
+			cweight[|pos,1 \ pos+k-1,1|] = *PW[i]
 			pos = pos + k
 		}
 	}
@@ -9648,7 +9650,7 @@ void `NWdef'::build_sparse_index(){
 		// needed here at all.
 		for (i = 1; i <= n; i++){
 			if (rowptr[i+1] > rowptr[i]){
-				rowidx[(rowptr[i]::(rowptr[i+1]-1)),1] = J(rowptr[i+1]-rowptr[i], 1, i)
+				rowidx[|rowptr[i],1 \ rowptr[i+1]-1,1|] = J(rowptr[i+1]-rowptr[i], 1, i)
 			}
 		}
 		build_reverse_index(rowidx, nnz)
@@ -9903,7 +9905,7 @@ void `NWdef'::ensure_dense_built(){
 	e = J(n, n, 0)
 	for (i = 1; i <= n; i++){
 		if (rowptr[i+1] > rowptr[i]){
-			e[i, colidx[(rowptr[i]::(rowptr[i+1]-1)),1]'] = cweight[(rowptr[i]::(rowptr[i+1]-1)),1]'
+			e[i, colidx[|rowptr[i],1 \ rowptr[i+1]-1,1|]'] = cweight[|rowptr[i],1 \ rowptr[i+1]-1,1|]'
 		}
 	}
 	if (isselfloop == 0){
@@ -9922,7 +9924,7 @@ void `NWdef'::ensure_dense_built(){
 real matrix `NWdef'::neighbors(real scalar i){
 	ensure_sparse_built()
 	if (rowptr[i+1] > rowptr[i]){
-		return(colidx[(rowptr[i]::(rowptr[i+1]-1)),1])
+		return(colidx[|rowptr[i],1 \ rowptr[i+1]-1,1|])
 	}
 	return(J(0,1,0))
 }
@@ -9934,7 +9936,7 @@ real matrix `NWdef'::neighbors_in(real scalar i){
 	}
 	if (rev_pending == 1) ensure_reverse_built()
 	if (rowptr_in[i+1] > rowptr_in[i]){
-		return(colidx_in[(rowptr_in[i]::(rowptr_in[i+1]-1)),1])
+		return(colidx_in[|rowptr_in[i],1 \ rowptr_in[i+1]-1,1|])
 	}
 	return(J(0,1,0))
 }
@@ -9956,7 +9958,7 @@ real scalar `NWdef'::degree_in(real scalar i){
 real scalar `NWdef'::has_edge(real scalar i, real scalar j){
 	ensure_sparse_built()
 	if (rowptr[i+1] > rowptr[i]){
-		return(sum(colidx[(rowptr[i]::(rowptr[i+1]-1)),1] :== j) > 0)
+		return(sum(colidx[|rowptr[i],1 \ rowptr[i+1]-1,1|] :== j) > 0)
 	}
 	return(0)
 }
@@ -9966,7 +9968,7 @@ real scalar `NWdef'::edge_weight(real scalar i, real scalar j){
 
 	ensure_sparse_built()
 	if (rowptr[i+1] > rowptr[i]){
-		idx = selectindex(colidx[(rowptr[i]::(rowptr[i+1]-1)),1] :== j)
+		idx = selectindex(colidx[|rowptr[i],1 \ rowptr[i+1]-1,1|] :== j)
 		// selectindex() of a column condition without a match is a 0 x 1 matrix (cols() is 1): count the elements
 		if (rows(idx) * cols(idx) > 0){
 			return(cweight[rowptr[i] + idx[1] - 1, 1])
@@ -9990,7 +9992,7 @@ real matrix `NWdef'::edgelist(){
 	out = J(nnz, 3, 0)
 	for (i = 1; i <= n; i++){
 		if (rowptr[i+1] > rowptr[i]){
-			out[(rowptr[i]::(rowptr[i+1]-1)), 1] = J(rowptr[i+1]-rowptr[i], 1, i)
+			out[|rowptr[i],1 \ rowptr[i+1]-1,1|] = J(rowptr[i+1]-rowptr[i], 1, i)
 		}
 	}
 	if (nnz > 0){
@@ -12294,7 +12296,7 @@ real matrix `NWdef'::get_indegree(real scalar alpha){
 			for (i=1; i<=n; i++){
 				if (rowptr[i+1] > rowptr[i]){
 					k[i,1] = rowptr[i+1] - rowptr[i]
-					s[i,1] = sum(cweight[(rowptr[i]::(rowptr[i+1]-1)),1])
+					s[i,1] = sum(cweight[|rowptr[i],1 \ rowptr[i+1]-1,1|])
 				}
 			}
 		}
@@ -12311,7 +12313,7 @@ real matrix `NWdef'::get_indegree(real scalar alpha){
 			for (i=1; i<=n; i++){
 				if (rowptr_in[i+1] > rowptr_in[i]){
 					k[i,1] = rowptr_in[i+1] - rowptr_in[i]
-					s[i,1] = sum(cweight[edgeid_in[(rowptr_in[i]::(rowptr_in[i+1]-1)),1],1])
+					s[i,1] = sum(cweight[edgeid_in[|rowptr_in[i],1 \ rowptr_in[i+1]-1,1|],1])
 				}
 			}
 		}
@@ -12338,7 +12340,7 @@ real matrix `NWdef'::get_outdegree(real scalar alpha){
 		for (i=1; i<=n; i++){
 			if (rowptr[i+1] > rowptr[i]){
 				k[i,1] = rowptr[i+1] - rowptr[i]
-				s[i,1] = sum(cweight[(rowptr[i]::(rowptr[i+1]-1)),1])
+				s[i,1] = sum(cweight[|rowptr[i],1 \ rowptr[i+1]-1,1|])
 			}
 		}
 	}

@@ -607,6 +607,8 @@ Draw self-loops, and draw two layers of one set of nodes on one picture.{p_end}
 {pstd}
 This is how to control the legend of the plot. All options that can be used for twoway legends are valid.{p_end}
 	{phang2}
+	{cmd:. nwwebuse gang, nwclear}{p_end}
+	{phang2}
 	{cmd:. nwplot gang, size(Arrests, forcekeys(5 10 20)) legendopt(on pos(3) cols(1))}
 
 {pstd}
@@ -687,7 +689,7 @@ resolution:
 
 {pstd}
 The graph itself is unaffected by {opt export()} - it remains the normal, currently active Stata graph
-afterward, so the Graph Editor, {stata graph save}, and a second {help graph export} in a different format
+afterward, so the Graph Editor, {helpb graph_save:graph save}, and a second {help graph export} in a different format
 all continue to work exactly as they would without {opt export()}.
 
 
@@ -912,4 +914,4 @@ Then read {browse "https://nwcommands.org/tutorials/06-visualization/":Tutorial 
 		{help nwplotmatrix}, {help nwplotevents}, {help nwegoplot}, {help nwmovie}, {help netexample}
 
 {hline}
-{pstd}{it:nwcommands version 3.64.1, 26 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.64.2, 26 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
