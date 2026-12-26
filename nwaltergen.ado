@@ -114,7 +114,8 @@ program nwaltergen
 		// by calculate_alterstat()'s own downstream missing-dropping
 		// logic, exactly as it already is for every other stat).
 		mata: `__nw_srcvar' = (`__nw_srcvar' `matapropop' `propval')
-		mata: `__nw_srcvar'[selectindex(st_data(1::`nodes',"`srcvar'"):==.)] = J(sum(st_data(1::`nodes',"`srcvar'"):==.), 1, .)
+		// (0 times a missing value is missing; a selectindex() assignment fails on one node, where it returns a row)
+		mata: `__nw_srcvar' = `__nw_srcvar' :+ 0 :* st_data(1::`nodes', "`srcvar'")
 	}
 	if `hop' == 1 {
 		mata: `__nw_alterstat' = `netobj'->calculate_alterstat(`__nw_srcvar', "`stat'")
