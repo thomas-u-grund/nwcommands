@@ -59,7 +59,9 @@ networks; default is to change the networks themselves{p_end}
 {cmd:nwrecode} changes the dyad values of networks according to
 the specified rules. It works almost exactly as {help recode}, but for networks. Dyad
 values that do not meet any of the conditions of the
-rules are left unchanged, unless an {it:otherwise} rule is specified.
+rules are left unchanged, unless an {it:otherwise} rule is specified. Rules are matched against the exact tie
+value; a value stored with float precision only (a network made from a float variable) is matched as typed, so
+{cmd:(0.1=5)} changes it.
 
 {pstd}
 {cmd:min} and {cmd:max} provide a convenient way to refer to the minimum and
@@ -177,4 +179,4 @@ See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands
 {p 4 4 2}{help nwreplace}, {help recode}, {help nwdichotomize} (a thin wrapper around this command for the common single-cutoff case){p_end}
 
 {hline}
-{pstd}{it:nwcommands version 3.64.0, 26 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.64.1, 26 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

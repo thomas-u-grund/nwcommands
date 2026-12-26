@@ -678,7 +678,11 @@ program _nwimport_pajek
 		capture replace _fromid = trim(_fromid)
 		capture replace _toid = trim(_toid)
 		_nwimport_loops _fromid _toid _value
-		qui nwfromedge _fromid _toid _value, name(`name') labs(`labs') `nwfromedgeopt' `=cond(`__haswt', "valued", "unvalued")' `__nwi_loop'
+		// nwfromedge sets the local labs to the node order of the network: keep the file's order for the modes
+		local __filelabs `"`labs'"'
+		// a two-mode network is aligned to other networks only once its modes are declared
+		local __align = cond("`n1'" != "", "nonodealign", "")
+		qui nwfromedge _fromid _toid _value, name(`name') labs(`labs') `nwfromedgeopt' `=cond(`__haswt', "valued", "unvalued")' `__nwi_loop' `__align'
 	
 		unw_defs
 		nwload, labelonly
@@ -689,7 +693,7 @@ program _nwimport_pajek
 			qui merge m:n `nw_nodename' using `dict', nogenerate
 		}
 		if "`n1'" != "" {
-			_nwimport_apply2mode `name', n(`size') n1(`n1') labs(`labs') desc1(`"`__lv1'"') desc2(`"`__lv2'"')
+			_nwimport_apply2mode `name', n(`size') n1(`n1') labs(`__filelabs') desc1(`"`__lv1'"') desc2(`"`__lv2'"')
 		}
 end
 
@@ -1237,10 +1241,12 @@ program _nwimport_gml
 			global NWIMPORT_relabel "1"
 		}
 		_nwimport_loops _fromid _toid _value
-		nwfromedge _fromid _toid _value, name(`name') labs(`labs') `nwfromedgeopt' `=cond(`__haswt', "valued", "unvalued")' `__nwi_loop'
+		local __filelabs `"`labs'"'
+		local __align = cond("`nwmodes'" != "", "nonodealign", "")
+		nwfromedge _fromid _toid _value, name(`name') labs(`labs') `nwfromedgeopt' `=cond(`__haswt', "valued", "unvalued")' `__nwi_loop' `__align'
 		if "`nwmodes'" != "" {
 			// the attribute nwmode (written by nwexport for a two-mode network) gives the mode of every node
-			_nwimport_apply2mode `name', labs(`labs') modes(`nwmodes') desc1(`"`__lv1'"') desc2(`"`__lv2'"')
+			_nwimport_apply2mode `name', labs(`__filelabs') modes(`nwmodes') desc1(`"`__lv1'"') desc2(`"`__lv2'"')
 		}
 		restore
 end
@@ -2861,7 +2867,9 @@ program _nwimport_xchg
 	if `nwxc_relab' global NWIMPORT_relabel "1"
 	_nwimport_loops _fromid _toid _value
 	mata: st_local("labs", nwxc_labs())
-	qui nwfromedge _fromid _toid _value, name(`name') labs(`labs') `nwfromedgeopt' `=cond(`nwxc_haswt', "valued", "unvalued")' `__nwi_loop'
+	local __filelabs `"`labs'"'
+	local __align = cond(`nwxc_ismode', "nonodealign", "")
+	qui nwfromedge _fromid _toid _value, name(`name') labs(`labs') `nwfromedgeopt' `=cond(`nwxc_haswt', "valued", "unvalued")' `__nwi_loop' `__align'
 
 	nwload, labelonly
 	if `hasdict' {
@@ -2874,7 +2882,7 @@ program _nwimport_xchg
 	}
 	if `nwxc_ismode' {
 		mata: st_local("modes", nwxc_modes())
-		_nwimport_apply2mode `name', labs(`labs') modes(`modes') desc1(`"`nwxc_d1'"') desc2(`"`nwxc_d2'"')
+		_nwimport_apply2mode `name', labs(`__filelabs') modes(`modes') desc1(`"`nwxc_d1'"') desc2(`"`nwxc_d2'"')
 	}
 	mata: nwxc_clear()
 	restore, not

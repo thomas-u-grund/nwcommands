@@ -39,7 +39,7 @@ The scores are scaled to unit length (the squares of the scores sum to 1), as `x
 
 On an undirected network the hub and the authority scores are equal, and equal to the eigenvector centrality ([nwevcent](nwevcent)). A node without ties has the score 0.
 
-A valued network is analysed with its tie values (a tie of 3 counts three times a tie of 1); option `binary` ignores them. Missing ties are treated as 0 and their number is shown. The result is unique only when the leading eigenvalue of *A A'* is a single eigenvalue: when, for example, the network consists of separate parts that are equally strong, the scores are not determined by the network and `nwhits` says so (`r(degenerate)`).
+A valued network is analysed with its tie values (a tie of 3 counts three times a tie of 1); option `binary` ignores them. Missing ties are treated as 0 and their number is shown. The result is unique only when the leading eigenvalue of *A A'* is a single eigenvalue (on an undirected network without negative values: the largest eigenvalue of *A*, so that bipartite and two-mode networks have unique scores). When, for example, the network consists of separate parts that are equally strong, the scores are not determined by the network and `nwhits` says so (`r(degenerate)`).
 
 ## Network types
 
@@ -80,4 +80,4 @@ The numbers follow `xucinet::xhubsauthorities` (Borgatti, Agneessens and Everett
 
 ---
 
-*nwcommands version 3.61.3, 21 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.64.1, 26 December 2026* ([check your installed version](nwversion))

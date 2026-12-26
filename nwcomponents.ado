@@ -178,7 +178,9 @@ program nwcomponents, rclass
 				noi di "{txt}{p 2 2 2}(first 30 of `lcomp' components shown; use {bf:listall} for the full table){p_end}"
 			}
 			else {
-				noi di "{txt}{p 2 2 2}(the table of the `lcomp' components is not shown; sizes are in r(comp_sizeid)){p_end}"
+				local __where "sizes are in r(comp_sizeid)"
+				if "`countonly'" != "" local __where "without {bf:countonly}, their sizes are in r(comp_sizeid)"
+				noi di "{txt}{p 2 2 2}(the table of the `lcomp' components is not shown; `__where'){p_end}"
 			}
 			noi di " "
 			noi di " "

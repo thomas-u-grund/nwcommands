@@ -150,4 +150,4 @@ These limits do not cover every shape of network; the help file of a command is 
 
 ---
 
-*nwcommands version 3.61.3, 21 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.64.1, 26 December 2026* ([check your installed version](nwversion))

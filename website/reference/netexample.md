@@ -38,6 +38,7 @@ The datasets listed are in [Stata network file-format](nwsave) and hosted on the
 - *Event data*
 - [manufacturing](netexample)`use` | `describe`
 - *Networks that are not social*
+- [airlines](netexample)`use` | `describe`
 - [chesapeake](netexample)`use` | `describe`
 - [macaque](netexample)`use` | `describe`
 - [usair](netexample)`use` | `describe`
@@ -391,6 +392,14 @@ Taken from the R package `igraphdata`, which distributes the data under [CC BY-S
 
 Negyessy, L., Nepusz, T., Kocsis, L., and Bazso, F. (2006). Prediction of the main cortical areas and connections involved in the tactile function of the visual cortex by network analysis. European Journal of Neuroscience, 23(7), 1919-1930.
 
+## Airline routes, 2014 (airlines)
+
+**Networks:** *airlines*
+
+An undirected, valued network of the 700 busiest airports in 2014 and the 12,174 routes between them; the tie value is the number of airlines on a route. The node variables are *Name*, *Country*, *Lat* and *Lon*, and the node names are the IATA codes. Draw it on a globe with `nwglobe airlines` (see [nwglobe](nwglobe)).
+
+**Source:** OpenFlights airports and routes database (openflights.org/data), 2014, Open Database License (ODbL).
+
 ## US airports data
 
 **Networks:** *usair*
@@ -457,4 +466,4 @@ To see what the collection holds, list all data sets, or describe one:
 
 ---
 
-*nwcommands version 3.61.3, 21 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.64.1, 26 December 2026* ([check your installed version](nwversion))

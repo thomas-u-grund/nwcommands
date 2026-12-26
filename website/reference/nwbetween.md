@@ -49,7 +49,7 @@ edge(name)]
 | `onemode` | Two-mode network: the betweenness of the bipartite graph read as a one-mode graph, not divided by the largest possible value (`standardize` then divides as for any graph) |
 | `type(type)` | **betweenness** (the default), **stress** or **load**: the path-counting centrality to calculate |
 | `edge(name)` | store the betweenness of the *ties* (Brandes 2001; igraph `edge_betweenness()`) as the values of a new network *name*; no `generate()`, `type()`, `standardize`, `weighted`, `twomode` or `onemode`; unvalued (or `binary`) one-mode network; `symmetrize` and `cutoff()` may be used; needs the native plugin |
-| `cut:off(#)` | betweenness only: count the shortest paths of at most # steps (igraph `betweenness(cutoff=)`); 0, the default, counts all; needs the native plugin |
+| `cut:off(#)` | betweenness only: count the shortest paths of at most # steps (igraph `betweenness(cutoff=)`); 0, the default, counts all; on a valued network with `binary`; needs the native plugin |
 
 ## Description
 
@@ -137,4 +137,4 @@ Short exercises in the browser introduce the idea before the command (about five
 
 ---
 
-*nwcommands version 3.61.3, 21 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.64.1, 26 December 2026* ([check your installed version](nwversion))

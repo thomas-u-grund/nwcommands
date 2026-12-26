@@ -105,6 +105,9 @@ A network of 100,000 nodes with 10 ties per node needs about 0.6 GB. When the es
 - **Scalars**
 - **r(cl\_central)** --- Freeman's closeness centralization (igraph *centr\_clo*): the sum of the differences between the largest closeness and every closeness, divided by its largest possible value; stored for the closeness (not `harmonic`, `legacy`, `cutoff()`, `twomode`, not for tie values) of the last network in a [netlist](netlist)
 
+- The largest possible value is that of a connected network. On a network that is not connected the index is not bounded by 1
+- (as in igraph); nodes without a closeness are left out of the sum.
+
 <!-- try-it-first: begin -->
 ## Try it first
 
@@ -125,4 +128,4 @@ Marchiori, M. and Latora, V. (2000). Harmony in the small-world. *Physica A* 285
 
 ---
 
-*nwcommands version 3.61.3, 21 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.64.1, 26 December 2026* ([check your installed version](nwversion))

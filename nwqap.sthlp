@@ -42,7 +42,7 @@
 {synopt:{opt perm:utations(#)}}number of QAP permutations; default = 500{p_end}
 {synopt:{opt mode}({it:{help nwexpand##expand_mode:mode}})}modes for expanding variables to networks{p_end}
 {synopt:{opt type}({it:{help nwqap##regcmd:regcmd}})}regression command to be used for dyad dataset; default = {it:logit}{p_end}
-{synopt:{opt typeoptions(regoptions)}}options to be passed on to the regression command{p_end}
+{synopt:{opt typeoptions(regoptions)}}options to be passed on to the regression command; the model must keep its constant{p_end}
 {synopt:{opt detail}}display details of regression results and the permutation progress lines{p_end}
 {synopt:{opt save}({it:{help filename}})}save coefficients from permutations in file{p_end}
 {synopt:{opth predict(newnetname)}}store the fitted dyad-level values (from {bf:type()}'s own default prediction, e.g. Pr(y=1) for {bf:logit}/{bf:probit}, the fitted mean for {bf:regress}) as a new
@@ -183,11 +183,6 @@ p-value of the plain permutation, because semi-partialling is not defined for it
 always a linear one, whatever {opt type()} is: for a logit or probit model the printed
 coefficients are those of the model, and the p-values come from the linear regression.
 
-{pstd}
-Up to nwcommands 3.39.0, {opt qapspp} also residualized the dependent network and compared
-coefficients instead of {it:t} statistics. Its p-values differ from those of the present version.
-
-
 {marker missing}{...}
 {title:Missing values}
 
@@ -300,7 +295,7 @@ of that name).
 
 {p2col 5 20 24 2: Matrices}{p_end}
 {synopt:{bf:e(b)}}coefficient vector{p_end}
-{synopt:{bf:e(V)}}diagonal matrix of QAP-permutation coefficient variances{p_end}
+{synopt:{bf:e(V)}}diagonal matrix of QAP-permutation coefficient variances (0 with {bf:permutations(1)}){p_end}
 {synopt:{bf:e(pvalues)}}matrix with QAP p-values, in the same column order as {bf:e(b)}{p_end}
 {synopt:{bf:e(dsp_t)}}with {opt qapspp}: the observed t statistics of the independent variables{p_end}
 
@@ -316,4 +311,4 @@ See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands
 	{help nwergm}, {help nwpermute}
 
 {hline}
-{pstd}{it:nwcommands version 3.64.0, 26 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.64.1, 26 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

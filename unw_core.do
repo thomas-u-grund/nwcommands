@@ -6052,6 +6052,27 @@ void nw_exp_ucinet_rect(string scalar fname, pointer(class nw_def scalar) scalar
 	nw_exp_gml_edges() then appends the edge blocks and the closing bracket.
 */
 /*
+	Tie values as they are listed, tabulated and matched by nwrecode: a value
+	that is stored with float precision only (a float variable or matrix, such
+	as .100000001490) is given as typed (.1); every other value is exact.
+	Integers are never changed.
+*/
+real colvector nw_typedvalue(real colvector v){
+	real colvector r, sel, t, ok
+
+	r = v
+	if (rows(v) == 0) return(r)
+	sel = nw_which((v :< .) :& (v :!= trunc(v)))
+	if (rows(sel) == 0) return(r)
+	// strofreal() keeps about 7 digits; accepted only if it is the same float
+	t = strtoreal(strofreal(v[sel]))
+	ok = (floatround(v[sel]) :== v[sel]) :& (floatround(t) :== v[sel])
+	if (!any(ok)) return(r)
+	r[sel[nw_which(ok)]] = t[nw_which(ok)]
+	return(r)
+}
+
+/*
 	Numbers as text without losing digits: 15 significant digits when that
 	reads back exactly, 17 otherwise (strofreal() with the default format
 	keeps 7 digits, and 3 from 1e7 on).
@@ -8487,12 +8508,14 @@ real scalar nw_hitting_cg_min()
 	h(i) = 1 + mean of h over the neighbours of i, h(t) = 0, i.e. the symmetric positive definite system
 	(D - A) h = deg on the nodes other than t (the Laplacian grounded at t).  Conjugate gradients with a
 	Jacobi preconditioner, one panelsum() per iteration, stopped at a relative residual of 1e-13.
+	Missing for the nodes outside the component of t.
 	Returns a 0 x 1 vector (the caller then takes the dense route) when an
-	isolate exists, or the tolerance is not reached in 5,000 iterations (e.g. a disconnected network).
+	isolate exists, or the tolerance is not reached in 5,000 iterations.
 */
 real colvector nw_hitting_cg(pointer (class nw_def scalar) scalar thisnw, real scalar t, | real scalar weighted)
 {
 	real colvector r, c, w, key, deg, x, res, z, p, q, tmp, o, wv
+	real colvector comp, reached, other
 	real matrix info, T
 	real scalar n, it, rz, rz0, alpha, beta, bnorm, wtd
 
@@ -8509,7 +8532,8 @@ real colvector nw_hitting_cg(pointer (class nw_def scalar) scalar thisnw, real s
 	}
 	else {
 	r = thisnw->csr_rows(); c = thisnw->colidx; w = thisnw->cweight
-	tmp = selectindex((r :!= c) :& (w :> 0))
+	// a missing tie value is no tie
+	tmp = selectindex((r :!= c) :& (w :> 0) :& (w :< .))
 	if (rows(tmp) == 0) return(J(0, 1, .))
 	key = sort(uniqrows((r[tmp] :* (n + 1) :+ c[tmp]) \ (c[tmp] :* (n + 1) :+ r[tmp])), 1)
 	r = floor(key :/ (n + 1))
@@ -8521,9 +8545,19 @@ real colvector nw_hitting_cg(pointer (class nw_def scalar) scalar thisnw, real s
 	deg[r[info[., 1]]] = panelsum(wv, info)
 	if (min(deg) == 0) return(J(0, 1, .))
 
-	// b = deg on the non-target nodes
+	// the component of the target (ties are listed in both directions, or are symmetric)
+	comp = J(n, 1, 0)
+	comp[t] = 1
+	do {
+		reached = J(n, 1, 0)
+		reached[r[info[., 1]]] = panelsum(comp[c], info)
+		reached = (reached :> 0) :& (comp :== 0)
+		comp = comp :| reached
+	} while (any(reached))
+
+	// b = deg on the non-target nodes of that component
 	x = J(n, 1, 0)
-	res = deg
+	res = deg :* comp
 	res[t] = 0
 	bnorm = sqrt(sum(res:^2))
 	z = res :/ deg
@@ -8540,6 +8574,8 @@ real colvector nw_hitting_cg(pointer (class nw_def scalar) scalar thisnw, real s
 		res = res - alpha :* q
 		if (sqrt(sum(res:^2)) <= 1e-13 * bnorm){
 			x[t] = 0
+			other = selectindex(comp :== 0)
+			if (rows(other) > 0 & cols(other) > 0) x[other] = J(rows(other), 1, .)
 			return(x)
 		}
 		z = res :/ deg
@@ -8588,7 +8624,8 @@ real colvector nw_hitting_cg(pointer (class nw_def scalar) scalar thisnw, real s
 real matrix `NWdef'::calculate_randomwalk_hitting(real scalar t, | real scalar weighted){
 	real matrix A, P, M, rhs, h
 	real scalar n, i, d, wtd
-	real colvector deg
+	real colvector deg, comp, front, keep
+	real scalar m, tk
 
 	wtd = (args() >= 2 ? weighted : 0)
 	n = get_nodes()
@@ -8610,7 +8647,11 @@ real matrix `NWdef'::calculate_randomwalk_hitting(real scalar t, | real scalar w
 		_editmissing(A, 0)
 		A = A :* (A :> 0)
 	}
-	else A = *get_matrix_mod(0, 0)
+	else {
+		// a missing tie value is no tie
+		A = *get_matrix_mod(0, 0)
+		_editmissing(A, 0)
+	}
 	_diag(A, 0)
 	deg = rowsum(A)
 	if (min(deg) == 0) {
@@ -8618,16 +8659,26 @@ real matrix `NWdef'::calculate_randomwalk_hitting(real scalar t, | real scalar w
 		exit(error(6556))
 	}
 
-	P = J(n,n,0)
-	for (i=1; i<=n; i++) P[i,.] = A[i,.] :/ deg[i]
+	// only the component of the target has finite hitting times; the other nodes stay missing
+	comp = J(n, 1, 0)
+	comp[t] = 1
+	front = t
+	while (rows(front) > 0) {
+		front = nw_which((rowsum(A[., front] :!= 0) :> 0) :& (comp :== 0))
+		if (rows(front) > 0) comp[front] = J(rows(front), 1, 1)
+	}
+	keep = nw_which(comp)
+	m = rows(keep)
+	P = A[keep, keep] :/ deg[keep]
+	M = I(m) - P
+	rhs = J(m,1,1)
+	tk = nw_which(keep :== t)
+	M[tk,.] = J(1,m,0)
+	M[tk,tk] = 1
+	rhs[tk] = 0
 
-	M = I(n) - P
-	rhs = J(n,1,1)
-	M[t,.] = J(1,n,0)
-	M[t,t] = 1
-	rhs[t] = 0
-
-	h = lusolve(M, rhs)
+	h = J(n, 1, .)
+	h[keep] = lusolve(M, rhs)
 	return(h)
 }
 
@@ -11493,7 +11544,7 @@ string matrix `NWdef'::get_edgelist(real scalar undirected){
 	else {
 		z = J(get_nodes(), get_nodes(), 1)
 	}
-	return(select((vec(sender), vec(receiver), strofreal(vec(e)), strofreal(vec(z)), strofreal(vec(e')),strofreal(vec(sender_num)), strofreal(vec(receiver_num))), vec(z)))
+	return(select((vec(sender), vec(receiver), nw_realstr(nw_typedvalue(vec(e))), strofreal(vec(z)), nw_realstr(nw_typedvalue(vec(e'))),strofreal(vec(sender_num)), strofreal(vec(receiver_num))), vec(z)))
 }
 
 
@@ -11502,7 +11553,7 @@ string matrix `NWdef'::get_edgelist(real scalar undirected){
 	the lower triangle with `undirected'), written straight into three new
 	variables of the data in memory (which must have no observations): ego and
 	alter as the node names, value as the number get_edgelist() would show as
-	text and destring would read back (12 significant digits), in the same row
+	text and destring would read back (nw_typedvalue()), in the same row
 	order.  Replaces building a seven-column string matrix and parsing it again
 	(four times slower).  Refused beyond 5e7 rows, where the list would take
 	several GB and minutes; nwtoedge, compress lists only the ties.
@@ -11540,13 +11591,13 @@ void `NWdef'::edgelist_full_to_vars(real scalar undirected, string scalar vego, 
 			return
 		}
 	}
-	// the text round trip, once per distinct value
+	// values stored as float come out as typed (nw_typedvalue()), once per distinct value
 	p = order(v, 1)
 	d = J(m, 1, 0)
 	d[1] = 1
 	if (m > 1) d[|2 \ m|] = (v[p])[|2 \ m|] :!= (v[p])[|1 \ m-1|]
 	g = runningsum(d)
-	vals = strtoreal(strofreal((v[p])[nw_which(d)]))
+	vals = nw_typedvalue((v[p])[nw_which(d)])
 	// (a single distinct value is a scalar: it cannot be indexed by g)
 	v[p] = (rows(vals) == 1 ? J(m, 1, vals) : vals[g])
 	nm = nodes
@@ -11605,8 +11656,8 @@ void `NWdef'::value_counts_to_vars(real scalar undirected, string scalar vval, s
 		cw = J(rows(w), 1, 1)
 	}
 	uc = nw_group_counts(w, cw)
-	// the text round trip, then merge values that coincide afterwards
-	rt = strtoreal(strofreal(uc[,1]))
+	// values stored as float come out as typed, then merge values that coincide afterwards
+	rt = nw_typedvalue(uc[,1])
 	uc = nw_group_counts(rt, uc[,2])
 	uc = select(uc, uc[,2] :> 0)
 	st_addobs(rows(uc))
@@ -11618,7 +11669,7 @@ void `NWdef'::value_counts_to_vars(real scalar undirected, string scalar vval, s
 	Recode the tie values in place (nwrecode): oldv holds the distinct values
 	the cells of this network show (as value_counts_to_vars() lists them,
 	ascending, missing last) and newv what each becomes.  Every stored tie
-	takes the new value of its (text-round-tripped) old one; ties that become
+	takes the new value of its (nw_typedvalue()) old one; ties that become
 	0 are dropped.  Only valid when 0 stays 0, missing stays missing and no
 	tie becomes missing (nw_recode_fastok()).  O(ties).  Returns 1 when the
 	recoded matrix is symmetric, else 0.
@@ -11639,7 +11690,7 @@ real scalar `NWdef'::recode_weights(real colvector oldv, real colvector newv){
 		isvalued = wasvalued
 		return(1)
 	}
-	rt = strtoreal(strofreal(el[,3]))
+	rt = nw_typedvalue(el[,3])
 	// position of every tie value among the distinct old values
 	x = oldv \ rt
 	isold = J(rows(oldv), 1, 1) \ J(m, 1, 0)
@@ -11668,13 +11719,13 @@ real scalar `NWdef'::recode_weights(real colvector oldv, real colvector newv){
 
 /*
 	nw_recode_matrix(M, oldv, newv): M with every cell replaced by the new
-	value of its (text-round-tripped) old value; the cells of M hold only
+	value of its (nw_typedvalue()) old value; the cells of M hold only
 	values listed in oldv.
 */
 real matrix nw_recode_matrix(real matrix M, real colvector oldv, real colvector newv){
 	real colvector x, o, isold, pos, idx
 
-	x = oldv \ strtoreal(strofreal(vec(M)))
+	x = oldv \ nw_typedvalue(vec(M))
 	isold = J(rows(oldv), 1, 1) \ J(rows(x) - rows(oldv), 1, 0)
 	o = order((x, isold :== 0), (1, 2))
 	pos = J(rows(x), 1, 0)

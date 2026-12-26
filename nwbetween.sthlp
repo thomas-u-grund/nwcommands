@@ -53,7 +53,9 @@ graph){p_end}
 {synopt:{opt type(type)}}{bf:betweenness} (the default), {bf:stress} or {bf:load}: the path-counting centrality to calculate{p_end}
 {synopt:{opt edge(name)}}store the betweenness of the {it:ties} (Brandes 2001; igraph {cmd:edge_betweenness()}) as the values of a new network {it:name}; no {opt generate()}, {opt type()},
 {opt standardize}, {opt weighted}, {opt twomode} or {opt onemode}; unvalued (or {opt binary}) one-mode network; {opt symmetrize} and {opt cutoff()} may be used; needs the native plugin{p_end}
-{synopt:{opt cut:off(#)}}betweenness only: count the shortest paths of at most # steps (igraph {cmd:betweenness(cutoff=)}); 0, the default, counts all; needs the native plugin{p_end}
+{synopt:{opt cut:off(#)}}betweenness only: count the shortest paths of at most # steps (igraph {cmd:betweenness(cutoff=)});
+0, the default, counts all; on a valued network with {opt binary};
+needs the native plugin{p_end}
 
 
 {title:Description}
@@ -226,4 +228,4 @@ Then read {browse "https://nwcommands.org/tutorials/09-centrality/":Tutorial 9: 
 {p 4 4 2}{help nwpath}, {help nwgeodesic}, {help nwcloseness}, {help nwkatz}, {help nwdegree}, {help nwevcent}, {help nwcentral}, {help nwprestige}{p_end}
 
 {hline}
-{pstd}{it:nwcommands version 3.64.0, 26 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.64.1, 26 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

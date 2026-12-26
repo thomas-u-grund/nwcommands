@@ -243,6 +243,7 @@ search_exclude: false
 - **[nwdendrogram](nwdendrogram)** --- Plot a wheel dendrogram
 - **[nwegoplot](nwegoplot)** --- Draw the ego network of one node, ego in the center
 - **[nwmovie](nwmovie)** --- Interactive, animated network movie (panel waves or a relational-event timeline)
+- **[nwglobe](nwglobe)** --- A network on a globe you can turn with the mouse (nodes need latitude and longitude)
 - **[nwmoviexy](nwmoviexy)** --- Animate a sequence of networks (alias for nwmovie)
 - **[nwplot](nwplot)** --- Plot a network
 - **[nwplotevents](nwplotevents)** --- Plot the sequence of relational events
@@ -275,4 +276,4 @@ Live data collection: [nwknotly](https://thomas-u-grund.github.io/knotly/) colle
 
 ---
 
-*nwcommands version 3.61.3, 21 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.64.1, 26 December 2026* ([check your installed version](nwversion))

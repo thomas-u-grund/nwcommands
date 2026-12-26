@@ -56,8 +56,10 @@ On an undirected network the hub and the authority scores are equal, and equal t
 {pstd}
 A valued network is analysed with its tie values (a tie of 3 counts three times a tie of 1); option {opt binary}
 ignores them. Missing ties are treated as 0 and their number is shown. The result is unique only when the
-leading eigenvalue of {it:A A'} is a single eigenvalue: when, for example, the network consists of separate parts
-that are equally strong, the scores are not determined by the network and {cmd:nwhits} says so ({cmd:r(degenerate)}).
+leading eigenvalue of {it:A A'} is a single eigenvalue (on an undirected network without negative values: the
+largest eigenvalue of {it:A}, so that bipartite and two-mode networks have unique scores). When, for example, the
+network consists of separate parts that are equally strong, the scores are not determined by the network and
+{cmd:nwhits} says so ({cmd:r(degenerate)}).
 
 
 {title:Network types}
@@ -120,4 +122,4 @@ See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands
 	{help nwevcent}, {help nwpagerank}, {help nwkatz}, {help nwdegree}, {help nwpncent}
 
 {hline}
-{pstd}{it:nwcommands version 3.64.0, 26 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.64.1, 26 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

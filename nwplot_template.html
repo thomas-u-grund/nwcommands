@@ -684,12 +684,23 @@ function arrowFit(w) {
   return target / Math.max(Math.pow(13.37 * w, 0.9), 29);
 }
 
+let allNodeData = [], allEdgeData = [];
+// one saved row for every node or tie, in the order of the data: live(k) for the k-th drawn one, gone(d, i) for one not drawn
+function allRows(all, live, gone) {
+  let k = 0;
+  return all.map((d, i) => d.missing ? gone(d, i) : live(k++, i));
+}
+
 function render(data) {
   // nwplot, pictograms(): the node starts with the pictogram; its ordinary shape stays the one written for Stata
   for (const n of data.nodes) {
     if (n.plain_shape === undefined) n.plain_shape = n.shape;
     if (n.pictogram && (n.pictogram in ICONS)) n.shape = ICON_PREFIX + n.pictogram;
   }
+  // nwplot, nodexy(): a node with a missing coordinate and its ties are not drawn; their rows stay in the saved files
+  allNodeData = data.nodes;
+  allEdgeData = data.edges;
+  data = Object.assign({}, data, { nodes: data.nodes.filter(n => !n.missing), edges: data.edges.filter(e => !e.missing) });
   hasNodeLegend = !!data.has_node_legend;
   hasEdgeLegend = !!data.has_edge_legend;
   hasSizeLegend = !!data.has_size_legend;
@@ -1284,10 +1295,11 @@ function nodeEditRecords() {
   // .not('.nwedit-pacman'): the Easter egg's synthetic node (see
   // setupPacmanEasterEgg) is not part of NODE_DATA and must never leak into
   // the row-order-keyed CSV that importcoords() reads back into Stata.
-  cy.nodes().not('.nwedit-pacman').forEach((n, i) => {
-    const p = n.position();
-    const d = n.data();
-    recs.push([
+  const live = cy.nodes().not('.nwedit-pacman').toArray();
+  const rows = allRows(allNodeData, (k, i) => {
+    const p = live[k].position();
+    const d = live[k].data();
+    return [
       i + 1,
       (p.x / 1000).toFixed(5),
       (-p.y / 1000).toFixed(5),   // flip back to Stata's y-up
@@ -1297,19 +1309,29 @@ function nodeEditRecords() {
       d.shape_group,
       nodefactor,
       edgefactor
-    ]);
+    ];
+  }, (n, i) => {
+    // no coordinate; colour and shape as the drawn nodes of the same group have them now
+    const c = live.find(m => m.data('color_group') === n.color_group);
+    const s = live.find(m => m.data('shape_group') === n.shape_group);
+    return [i + 1, '', '', hexToRgbString(c ? c.data('color') : rgbStringToHex(n.color)),
+      s ? plainShape(s.data()) : (n.plain_shape || n.shape), n.color_group, n.shape_group, nodefactor, edgefactor];
   });
-  return recs;
+  return recs.concat(rows);
 }
 const NODE_STRING_COLS = [3, 4];
 
 function edgeEditRecords() {
   const recs = [['edge_row','color','style','edgecolor_group']];
-  cy.edges().forEach((e, i) => {
-    const d = e.data();
-    recs.push([i + 1, hexToRgbString(d.color), d.style, d.edgecolor_group]);
+  const live = cy.edges().toArray();
+  const rows = allRows(allEdgeData, (k, i) => {
+    const d = live[k].data();
+    return [i + 1, hexToRgbString(d.color), d.style, d.edgecolor_group];
+  }, (e, i) => {
+    const m = live.find(x => x.data('edgecolor_group') === e.edgecolor_group);
+    return [i + 1, hexToRgbString(m ? m.data('color') : rgbStringToHex(e.color)), m ? m.data('style') : e.style, e.edgecolor_group];
   });
-  return recs;
+  return recs.concat(rows);
 }
 const EDGE_STRING_COLS = [1, 2];
 

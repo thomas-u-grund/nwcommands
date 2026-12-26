@@ -59,7 +59,7 @@ xvars]
 
 Alternatively, the overall density of the network can be specified with **density()**. This option always generates the same number of ties (*density* times the number of possible ties, rounded down), where each tie has the same probability to exist.
 
-Lastly, one can also generate a random network that has a specific [dyad census](nwdyads) using `census()` (see [nwdyads](nwdyads)).
+Lastly, one can also generate a random network that has a specific [dyad census](nwdyads) using `census()` (see [nwdyads](nwdyads)). An undirected network has no asymmetric dyads, so with `undirected` give the number of mutual dyads only.
 
 A random network with given degrees is drawn with `degree()` (undirected) or with `outdegree()` and `indegree()` (directed); see *Networks with given degrees* below.
 
@@ -133,4 +133,4 @@ A short exercise in the browser introduces the idea before the command (about fi
 
 ---
 
-*nwcommands version 3.61.3, 21 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.64.1, 26 December 2026* ([check your installed version](nwversion))

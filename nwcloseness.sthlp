@@ -170,6 +170,8 @@ Marchiori, M. and Latora, V. (2000). Harmony in the small-world. {it:Physica A} 
 {p2col 5 20 24 2: Scalars}{p_end}
 {synopt:{bf:r(cl_central)}}Freeman's closeness centralization (igraph {it:centr_clo}): the sum of the differences between the largest closeness and every closeness, divided by its largest possible
 value; stored for the closeness (not {opt harmonic}, {opt legacy}, {opt cutoff()}, {opt twomode}, not for tie values) of the last network in a {help netlist}{p_end}
+{p 8 8 2}The largest possible value is that of a connected network. On a network that is not connected the index is not bounded by 1
+(as in igraph); nodes without a closeness are left out of the sum.{p_end}
 {p2colreset}{...}
 
 
@@ -196,4 +198,4 @@ Then read {browse "https://nwcommands.org/tutorials/09-centrality/":Tutorial 9: 
 	{help nwgeodesic}, {help nwpath}, {help nwbetween}, {help nwdegree}, {help nwevcent}, {help nwkatz}, {help nwcentral}, {help nwprestige}
 
 {hline}
-{pstd}{it:nwcommands version 3.64.0, 26 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.64.1, 26 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

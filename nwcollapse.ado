@@ -49,6 +49,10 @@ program _nwcollapse_main
 		di "{err}option label() needs option by()"
 		exit 198
 	}
+	if "`by'" == "" {
+		di "{err}option by() required"
+		exit 198
+	}
 	_nwsyntax `netname'
 	// BUGFIX: collapsing a two-mode network used to silently produce a
 	// result reported as an ordinary one-mode network (mode2 flipped
@@ -141,7 +145,7 @@ program _nwcollapse_main
 	// nwtoedge ... aggregate followed by collapse gives. Other statistics, options for collapse, a missing by()
 	// or many groups (more than 2,000) take the way through the list of all dyads below.
 	local __fast 0
-	if "`by'" != "" & `"`options'"' == "" & "$NW_COLLAPSE_SLOW" == "" & inlist("`stat'", "sum", "mean", "max", "min", "count") {
+	if `"`options'"' == "" & "$NW_COLLAPSE_SLOW" == "" & inlist("`stat'", "sum", "mean", "max", "min", "count") {
 		tempvar __gid
 		qui egen long `__gid' = group(`by') if `running' <= `nodes', missing
 		qui summ `__gid', meanonly
@@ -176,9 +180,29 @@ program _nwcollapse_main
 		// would any other with no such history.
 		char _dta[nwtoedge_nodes] ""
 
-		tempvar _newfrom _newto
-
 		keep _fromid _toid `__nwcolcopy' `by'_fromid `by'_toid
+		// an undirected network lists each pair once: both directions, so that each pair of groups holds all its ties
+		if "`directed'" == "false" {
+			tempvar __two __copy __f __b
+			qui gen byte `__two' = 1 + (_fromid != _toid)
+			qui expand `__two', generate(`__copy')
+			qui gen `: type _fromid' `__f' = _fromid
+			qui replace _fromid = _toid if `__copy'
+			qui replace _toid = `__f' if `__copy'
+			qui gen `: type `by'_fromid' `__b' = `by'_fromid
+			qui replace `by'_fromid = `by'_toid if `__copy'
+			qui replace `by'_toid = `__b' if `__copy'
+			drop `__two' `__copy' `__f' `__b'
+			sort _fromid _toid
+		}
+		// one label per group: the first of its node names
+		tempvar __o
+		qui gen long `__o' = _n
+		foreach __e in from to {
+			qui bys `by'_`__e'id (_`__e'id): replace _`__e'id = _`__e'id[1]
+		}
+		sort `__o'
+		drop `__o'
 		capture noisily collapse (`stat') `__nwcolcopy' (firstnm) _fromid _toid , by(`by'_fromid `by'_toid) `options'
 		if _rc {
 			local __nwcrc = _rc
@@ -237,14 +261,14 @@ void nwcol_run(string scalar netv, string scalar stat, real scalar und, string s
 	external string colvector nwcol_names
 	external real colvector nwcol_gid
 	external transmorphic colvector nwcol_by
-	real scalar n, G, k, i, nt, a, b, g, lo, hi, mid, nrow, r, m, z, val, w
-	real colvector v, f, t, cnt, minidx, seen, first, start, flat, fill, rows_a, rows_b
-	real matrix S, NZ, NM, MX, MN, R, D, Astar
+	real scalar n, G, k, i, d, nt, a, b, g, nrow, r, m, z, val, w
+	real colvector v, cnt, first, rows_a, rows_b
+	real matrix S, NZ, NM, MX, MN, R, D
 	string colvector fn, tn, outf, outt
 	string scalar ft
 	transmorphic scalar H
 	transmorphic colvector bf, bt
-	real colvector cols, rk, p, PA, SA, bestp
+	real colvector cols, p
 
 	n = rows(nwcol_names)
 	G = max(nwcol_gid)
@@ -255,111 +279,55 @@ void nwcol_run(string scalar netv, string scalar stat, real scalar und, string s
 	H = asarray_create("string")
 	for (i = 1; i <= n; i++) asarray(H, nwcol_names[i], i)
 	S = J(G, G, 0); NZ = S; NM = S; MX = J(G, G, .); MN = J(G, G, .)
+	// an undirected list holds each pair once: a tie counts in both directions
 	for (k = 1; k <= nt; k++) {
 		if (!asarray_contains(H, fn[k]) | !asarray_contains(H, tn[k])) _error(3300, "nwcollapse: a tie names a node that is not in the network")
 		i = asarray(H, fn[k]); w = asarray(H, tn[k])
 		if (i == w) continue
-		a = nwcol_gid[i]; b = nwcol_gid[w]
-		if (missing(v[k])) NM[a, b] = NM[a, b] + 1
-		else if (v[k] != 0) {
-			NZ[a, b] = NZ[a, b] + 1
-			S[a, b] = S[a, b] + v[k]
-			if (missing(MX[a, b])) {
-				MX[a, b] = v[k]
-				MN[a, b] = v[k]
-			}
-			else {
-				if (v[k] > MX[a, b]) MX[a, b] = v[k]
-				if (v[k] < MN[a, b]) MN[a, b] = v[k]
+		for (d = 0; d <= und; d++) {
+			a = nwcol_gid[d ? w : i]; b = nwcol_gid[d ? i : w]
+			if (missing(v[k])) NM[a, b] = NM[a, b] + 1
+			else if (v[k] != 0) {
+				NZ[a, b] = NZ[a, b] + 1
+				S[a, b] = S[a, b] + v[k]
+				if (missing(MX[a, b])) {
+					MX[a, b] = v[k]
+					MN[a, b] = v[k]
+				}
+				else {
+					if (v[k] > MX[a, b]) MX[a, b] = v[k]
+					if (v[k] < MN[a, b]) MN[a, b] = v[k]
+				}
 			}
 		}
 	}
-	// groups: sizes, first node, the nodes in order
-	cnt = J(G, 1, 0)
-	minidx = J(G, 1, .)
-	for (i = 1; i <= n; i++) {
-		g = nwcol_gid[i]
-		cnt[g] = cnt[g] + 1
-		if (missing(minidx[g])) minidx[g] = i
-	}
-	start = J(G + 1, 1, 1)
-	for (g = 1; g <= G; g++) start[g + 1] = start[g] + cnt[g]
-	flat = J(n, 1, 0)
-	fill = start[|1 \ G|]
-	for (i = 1; i <= n; i++) {
-		g = nwcol_gid[i]
-		flat[fill[g]] = i
-		fill[g] = fill[g] + 1
-	}
-	// the list of all dyads is sorted by the names of the two nodes (as text), so the first row of a pair of groups
-	// starts at the node of the first group whose name comes first, among those that have a row with the second group
+	// groups: size, and the first of the node names (as text), which names the group
 	p = order(nwcol_names, 1)
-	rk = J(n, 1, 0)
-	rk[p] = (1::n)
-	PA = J(n, 1, 0)
-	SA = J(n, 1, 0)
-	for (g = 1; g <= G; g++) {
-		for (i = start[g]; i < start[g + 1]; i++) {
-			PA[i] = (i == start[g] ? flat[i] : (rk[flat[i]] < rk[PA[i - 1]] ? flat[i] : PA[i - 1]))
-		}
-		for (i = start[g + 1] - 1; i >= start[g]; i--) {
-			SA[i] = (i == start[g + 1] - 1 ? flat[i] : (rk[flat[i]] < rk[SA[i + 1]] ? flat[i] : SA[i + 1]))
-		}
+	cnt = J(G, 1, 0)
+	first = J(G, 1, .)
+	for (i = 1; i <= n; i++) {
+		g = nwcol_gid[p[i]]
+		cnt[g] = cnt[g] + 1
+		if (missing(first[g])) first[g] = p[i]
 	}
-	// rows of the list of all dyads per pair of groups (the diagonal is a row with a missing value)
+	// dyads per pair of groups (the dyads of a node with itself are not counted)
+	R = cnt * cnt'
 	D = J(G, G, 0)
-	if (und) {
-		R = J(G, G, 0)
-		seen = J(G, 1, 0)
-		for (i = 1; i <= n; i++) {
-			g = nwcol_gid[i]
-			seen[g] = seen[g] + 1
-			R[g, .] = R[g, .] + seen'
-			D[g, g] = D[g, g] + 1
-		}
-	}
-	else {
-		R = cnt * cnt'
-		for (g = 1; g <= G; g++) D[g, g] = cnt[g]
-	}
+	for (g = 1; g <= G; g++) D[g, g] = cnt[g]
 	nrow = 0
 	for (a = 1; a <= G; a++) for (b = 1; b <= G; b++) if (R[a, b] > 0) nrow++
 	outf = J(nrow, 1, ""); outt = J(nrow, 1, "")
 	val = .
 	cols = J(nrow, 1, .)
 	rows_a = J(nrow, 1, .); rows_b = J(nrow, 1, .)
-	first = J(G, 1, .)
-	for (g = 1; g <= G; g++) first[g] = flat[start[g]]
 	r = 0
 	for (a = 1; a <= G; a++) {
 		for (b = 1; b <= G; b++) {
 			if (R[a, b] <= 0) continue
 			r++
 			rows_a[r] = a; rows_b[r] = b
-			// the first row of the pair in the list
-			if (und) {
-				// the rows have a node of a that is not before the first node of b (by node number)
-				lo = start[a]; hi = start[a + 1] - 1
-				while (lo < hi) {
-					mid = floor((lo + hi) / 2)
-					if (flat[mid] >= minidx[b]) hi = mid
-					else lo = mid + 1
-				}
-				w = SA[lo]
-				// the first partner of that node: the node of b with the first name among those not after it
-				lo = start[b]; hi = start[b + 1] - 1
-				while (lo < hi) {
-					mid = ceil((lo + hi) / 2)
-					if (flat[mid] <= w) lo = mid
-					else hi = mid - 1
-				}
-				outt[r] = nwcol_names[PA[lo]]
-			}
-			else {
-				w = SA[start[a]]
-				outt[r] = nwcol_names[SA[start[b]]]
-			}
-			outf[r] = nwcol_names[w]
+			outf[r] = nwcol_names[first[a]]
+			outt[r] = nwcol_names[first[b]]
 			m = R[a, b] - D[a, b] - NM[a, b]
 			z = m - NZ[a, b]
 			if (stat == "sum") val = S[a, b]

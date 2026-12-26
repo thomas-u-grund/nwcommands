@@ -62,7 +62,8 @@ collaboration between places, and for illustrations.
 
 {pstd}
 Like {help nwplot} with {opt nodexy()}, {cmd:nwglobe} reads one row of the data for each node, in the order of the nodes of the
-network. Put the coordinates in variables in that order. The page needs no software other than a browser.
+network. Put the coordinates in variables in that order. If the data name the nodes (variable {bf:_nwnode}), the rows may be sorted differently.
+A tie with a missing value is not drawn; a node with a missing {opt size()} value gets the smallest size. The page needs no software other than a browser.
 
 
 {title:Examples}
@@ -117,4 +118,4 @@ Not in this version: ties that are not between two places on the globe, two-mode
 {help nwplot}, {help nwmovie}
 
 {hline}
-{pstd}{it:nwcommands version 3.64.0, 26 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.64.1, 26 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

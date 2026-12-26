@@ -22,7 +22,8 @@ replace
 silent
 listall
 weak
-cutp:oints(name)]
+cutp:oints(name)
+count:only]
 ```
 
 | | |
@@ -33,6 +34,7 @@ cutp:oints(name)]
 | `weak` | On a directed network, ignore the direction of the ties (weakly connected components); the default is strongly connected components |
 | `cutp:oints(name)` | Also store the articulation points (cut vertices) in the 0/1 variable *name*; the network is read with the direction of its ties ignored; the number of biconnected components (blocks with at least one tie) is returned; as igraph `articulation_points()` and `biconnected_components()` |
 | `silent` | Suppress display of results |
+| `count:only` | Return only **r(components)** and **r(largest)**, not the matrix **r(comp\_sizeid)**; faster for networks with thousands of components |
 | `listall` | Print the full table of components; by default at most the first 30 rows are printed, with a note. Results in `r()` are unchanged |
 
 ## Description
@@ -83,6 +85,7 @@ The components are found from the stored ties. A network with more than 1,000 co
 
 - **Scalars**
 - **r(components)** --- number of components
+- **r(largest)** --- number of nodes of the largest component (with `countonly`)
 
 - **Macros**
 - **r(n\_cutpoints)** --- number of articulation points (with `cutpoints()`)
@@ -103,4 +106,4 @@ Short exercises in the browser introduce the idea before the command (about five
 
 ---
 
-*nwcommands version 3.61.3, 21 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.64.1, 26 December 2026* ([check your installed version](nwversion))

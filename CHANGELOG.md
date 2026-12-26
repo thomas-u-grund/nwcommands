@@ -6,6 +6,34 @@ versions follow [Semantic Versioning](https://semver.org/). The model families h
 
 ## [Unreleased]
 
+## [3.64.1] - 2026-12-26
+
+**Summary.** Fixes from a round of edge-case testing, among them three crashes of `nwqap` that came with 3.63.0. Some results change (see below). The Mata library changed; the published model packages work with it unchanged, so only the core needs to be installed again (`nwinstall, all`).
+
+### Results that change (read before you re-run old analyses)
+- `nwtoedge`, `nwrecode`, `nwtabulate` and `nwcollapse`: tie values that were not stored as float are no longer rounded to about 7 digits (16777217 stays 16777217). A rule such as `(0.3333333=5)` no longer matches 1/3.
+- `nwcollapse, by()` on undirected networks: one node per group (there could be more), and all ties between two groups are counted. Values and node names can differ from before.
+- `nwegomerge` keeps negative tie values (they became 0).
+- `nwhits` on undirected bipartite and two-mode networks: hub and authority scores are equal and match the eigenvector centrality.
+- `nwplotmatrix`: the smallest tie can no longer have the colour of "no tie", and `sortby()` orders the nodes within `group()` (it was ignored).
+- `nwplot`: the legend of `edgecolor()` lists only values that a tie has.
+- `nwbetween, cutoff()` on a valued network stops and asks for `binary` (`cutoff()` was ignored). `nwrandom, census()` with `undirected` refuses asymmetric dyads, and `nwplot` refuses a negative `nodefactor()`, `edgefactor()` or `arrowfactor()` with a message.
+
+### Fixed
+- `nwqap` no longer stops with a Mata error when the dependent network has no ties, when a predictor of `qapspp` has none, or for a very sparse network with missing values (all three since 3.63.0).
+- `nwqap` accepts `permutations(1)` and `qapspp` without independent variables, and gives a clear message for models without a constant.
+- `nwglobe` draws the ties between the right places after the data were sorted, and writes a working page when a size or a tie value is missing.
+- `nwdraw using` with a file it cannot read no longer clears the data and networks first; duplicate node names are named.
+- `nwcloseness, harmonic cutoff() replace` no longer empties the variable when it stops with an error. With several networks, each note names its network.
+- `nwhits` and `nwcloseness, harmonic` no longer drop a variable whose name only starts with the name of a new one.
+- `nwrandomwalk` on undirected networks: a missing tie value counts as no tie, and nodes outside the component of the target are missing (all nodes were).
+- Two-mode `nwfromedge`: a blank id in the row of an isolate no longer creates a node.
+- Two-mode `nwimport` (Pajek, GML, GraphML and others) no longer stops with r(459) when a network with the same node names in another order is in memory.
+- `nwplot`: networks without ties are drawn with `layout(frucht)` and `layout(mdsclassical)`, and a single node with `layout(hive)`. A note reports nodes without coordinates in `nodexy()`; the interactive view leaves them out (it placed them at 0).
+- `nwplotmatrix`: no errors with a single group or missing `blockcolor()` values; empty label and group names are no longer shown as numbers.
+- `nwcomponents, countonly` no longer points to `r(comp_sizeid)`.
+- `nwcollapse` without `by()` says that the option is required.
+
 ## [3.64.0] - 2026-12-26
 
 **Summary.** `nwtseries`, bundled plots and `nw2level` are faster for larger networks, the force-directed layouts a little faster, and one crash of `nw2level` is fixed. No results change. The Mata library is unchanged, so the model packages need no rebuild; the compiled plugin changed, so install the package again (`nwinstall, all`).
