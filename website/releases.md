@@ -29,7 +29,7 @@ The current version of each package and every release, newest first. Each entry 
 
 ### 26 December 2026: nwcommands 3.64.2
 
-**nwcommands 3.64.2** ([release notes](https://github.com/thomas-u-grund/nwcommands/releases/tag/v3.64.2)). Results that change: none. Faster: many commands that read the ties are much faster on large networks (100,000 nodes: `nwbrokerage` 10 seconds instead of 4 minutes), and `nwuse` loads files with many networks much faster. Fixed: `nwimport` of large Pajek, UCINET, GML, GraphML, GEXF and VNA files; `nwgen` expressions and `nwtabulate` stop with a message instead of using more than 12 GB; help examples that failed as printed. Only the core needs to be installed again (`nwinstall, all`): the model packages are unchanged.
+**nwcommands 3.64.2** ([release notes](https://github.com/thomas-u-grund/nwcommands/releases/tag/v3.64.2)). Results that change: none. Faster: many commands that read the ties are much faster on large networks (100,000 nodes, Stata/BE 17 on a Mac: `nwbrokerage` 10 seconds instead of 4 minutes; with Stata/MP 19.5 on Linux it was already about 7 seconds), and `nwuse` loads files with many networks much faster. Fixed: `nwimport` of large Pajek, UCINET, GML, GraphML, GEXF and VNA files; `nwgen` expressions and `nwtabulate` stop with a message instead of using more than 12 GB; help examples that failed as printed. Only the core needs to be installed again (`nwinstall, all`): the model packages are unchanged.
 
 <a id="nwcommands-3-64-1"></a>
 
