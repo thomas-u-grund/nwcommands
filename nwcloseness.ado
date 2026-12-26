@@ -106,6 +106,32 @@ program nwcloseness
 		exit 198
 	}
 	
+	// reverse (plain closeness) and cutoff() count steps: refused for every network of the list before anything is written
+	if `cutoff' > 0 | ("`reverse'" != "" & "`harmonic'" == "") {
+		local __alpha 1
+		if regexm(`"`options'"', "^alpha\(([^)]*)\)$") local __alpha = real(strtrim(regexs(1)))
+		local __allnets "`netname'"
+		foreach __n of local __allnets {
+			_nwsyntax `__n'
+			if "`valued'" == "true" & "`binary'" == "" & ("`harmonic'" == "" | `__alpha' != 0) {
+				if "`harmonic'" != "" di "{err}{p 0 0 2}Option {bf:cutoff()} counts steps: with {bf:harmonic} on a valued network add {bf:binary}.{p_end}"
+				else di "{err}{p 0 0 2}Options {bf:reverse} and {bf:cutoff()} count steps: on a valued network add {bf:binary}.{p_end}"
+				exit 198
+			}
+		}
+		if `cutoff' > 0 {
+			mata: st_local("__ok", strofreal(nwb1_ok()))
+			if !`__ok' {
+				di "{err}{p 0 0 2}Option {bf:cutoff()} needs the native plugin of the current version, which this platform does not have.{p_end}"
+				exit 198
+			}
+		}
+		local netname "`__allnets'"
+	}
+
+	// _nwsyntax inside the loop resets netname and networks
+	local __allnets "`netname'"
+	local __nnets : word count `netname'
 	set more off
 	local __anyvalued 0
 	local __notes ""
@@ -119,7 +145,7 @@ program nwcloseness
 		local __lastnet `netname_temp'
 		local symopt ""
 		local __lab ""
-		if `networks' > 1 local __lab "`netname_temp': "
+		if `__nnets' > 1 local __lab "`netname_temp': "
 		if "`directed'" == "true" & "`symmetrize'" != "" {
 			local symopt "sym"
 			local __notes `"`__notes' "`__lab'directed network symmetrized: the larger of the two directions of a tie""'
@@ -169,13 +195,7 @@ program nwcloseness
 				noi di "{err}Variable {bf:`_harm'`k'} already exists; use {bf:replace}"
 				exit 110
 			}
-			capture drop `_harm'`k'
-			qui gen double `_harm'`k' = .
 			local __hdir = ("`directed'" == "true")
-			if `cutoff' > 0 & `__hval' {
-				noi di "{err}{p 0 0 2}Option {bf:cutoff()} counts steps: with {bf:harmonic} on a valued network add {bf:binary}.{p_end}"
-				exit 198
-			}
 			// unvalued searches: native kernel 64 (plugin generation 17 or later); valued ones and older plugins: the Mata code
 			mata: __nwcloseness_h = J(0, 1, .)
 			if !`__hval' mata: __nwcloseness_h = nwb1_harm(`netobj', `__hdir', ("`symopt'" != ""), ("`reverse'" != ""), `cutoff')
@@ -188,6 +208,10 @@ program nwcloseness
 				mata: __nwcloseness_h = nwx_harmonic(`netobj', `__hdir', `__hval', ("`symopt'" != ""), ("`reverse'" != ""), `__ha')
 			}
 			if "`standardize'" != "" mata: __nwcloseness_h = __nwcloseness_h :/ (`nodes' - 1)
+			// the variable is touched only now that the scores exist (a variable that only starts with the name survives)
+			capture confirm new variable `_harm'`k'
+			if _rc capture drop `_harm'`k'
+			qui gen double `_harm'`k' = .
 			mata: st_store((1::`nodes'), "`_harm'`k'", __nwcloseness_h)
 			mata: mata drop __nwcloseness_h
 			label variable `_harm'`k' "Harmonic centrality (`netname_temp')"
@@ -393,7 +417,7 @@ program nwcloseness
 	mata: st_rclear()
 	if "`silent'" == "" {
 		di "{hline 40}"
-		di "{txt}  Network name: {res}`netname'"
+		di "{txt}  Network name: {res}`__allnets'"
 		di "{hline 40}"
 		if "`harmonic'" != "" {
 			di "{txt}    Harmonic centrality"
