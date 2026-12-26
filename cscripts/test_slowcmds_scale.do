@@ -52,7 +52,7 @@ string colvector t_ties(real matrix M, string rowvector labs, real scalar undire
     for (j = 1; j <= cols(M); j++) {
         for (i = 1; i <= rows(M); i++) {
             if (i != j & M[i,j] != 0 & M[i,j] < .) {
-                if (!undirected | i >= j) out = out \ (labs[i] + "|" + labs[j] + "|" + strofreal(strtoreal(strofreal(M[i,j]))))
+                if (!undirected | i >= j) out = out \ (labs[i] + "|" + labs[j] + "|" + strofreal(nw_typedvalue(M[i,j])))
             }
         }
     }
@@ -78,11 +78,11 @@ real scalar t_sameasmatrix(real matrix MM, string rowvector labs, real scalar un
         R[i, j] = V[k]
         if (undirected) R[j, i] = V[k]
     }
-    // the list holds the values as text with 12 digits (as nwtoedge always did)
+    // values stored as float come out as typed, every other value exactly (nw_typedvalue())
     MMr = MM
     for (i = 1; i <= n; i++) {
         for (j = 1; j <= n; j++) {
-            if (MMr[i,j] < .) MMr[i,j] = strtoreal(strofreal(MMr[i,j]))
+            if (MMr[i,j] < .) MMr[i,j] = nw_typedvalue(MMr[i,j])
         }
     }
     _diag(MMr, .)
@@ -370,7 +370,7 @@ forvalues s = 1/30 {
     preserve
     clear
     mata: v = t_cells(MM, "`isdir'" == "false")
-    mata: st_addobs(rows(v)); junk = st_addvar("double", "x"); st_store(., "x", strtoreal(strofreal(v)))
+    mata: st_addobs(rows(v)); junk = st_addvar("double", "x"); st_store(., "x", nw_typedvalue(v))
     quietly tab x, matcell(T0) matrow(R0)
     restore
     mata: st_numscalar("ok", all(st_matrix("T0") :== Tn) & all(st_matrix("R0") :== Rn))
