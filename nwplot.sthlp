@@ -115,7 +115,7 @@ The picture differs from the one of the ordinary drawing only by anti-aliasing a
 {it:netname}. The first network is layer 1; every layer has its own colour and a legend entry. Ties of different layers between the same two nodes do not overlap: layer 1 keeps its usual shape, each
 further layer is curved by a larger amount than the one before. Arrowheads stand on the ties of directed layers only. Not with {opt edgecolor()}, {opt interactive}, {cmd:arcstyle(bundle)} or
 {cmd:layout(arc)}, {cmd:chord}, {cmd:hive}; the layout is computed from {it:netname} alone, and the widths follow the tie values of every layer when the first network is valued{p_end}
-{p2col:{opth edgefactor(float)}}multiply all edge sizes by a factor{p_end}
+{p2col:{opth edgefactor(float)}}multiply all edge sizes by a factor (0 or larger){p_end}
 {p2col:{opt edgeop:acity(#)}}semi-transparent ties: opacity in percent, from 0 (invisible) to 100 (solid). It applies to every tie
 and arrowhead and keeps their colours (also those of {opt edgecolor()}, signed ties and {opt layers()}); legend keys stay solid. Every tie is
 drawn once, so that the value is what is seen; only the places where ties cross or coincide, and the shaft under an arrowhead, are darker.
@@ -143,7 +143,7 @@ Curved and bundled ties are made of short segments, whose joints can show on thi
 {p2col:{opth arcbend(float)}}control the degree of bend for curved arcs; default = 1{p_end}
 {p2col:{opth arcsplines(int)}}resolution for curved arcs{p_end}
 {p2col:{opt arrows}}force arrowheads on an otherwise-undirected network{p_end}
-{p2col:{opth arrowfactor(float)}}multiply arrowhead by a factor{p_end}
+{p2col:{opth arrowfactor(float)}}multiply arrowhead by a factor (0 or larger){p_end}
 {p2col:{opth arrowgap(float)}}control gap between arrowhead and node{p_end}
 {p2col:{opth arrowbarbfactor(float)}}control look of arrow{p_end}
 
@@ -169,6 +169,7 @@ Curved and bundled ties are made of short segments, whose joints can show on thi
 {p2col:{cmd: layout}([{it:{help nwplot##layoutstyle:layoutstyle}}] [,{it:{help nwplot##layout_sub:layout_sub}}])}change the overall layout/arrangement of nodes{p_end}
 {p2col:{opt nodexy}({it:{help varname:xvar} {help varname:yvar}})}use variables to force coordinates of nodes; in the {opt interactive} view coordinates outside the usual range (degrees, metres, ...)
 are shifted and scaled uniformly (aspect ratio kept) to a canvas of 1,500 pixels, and the default node and label size follow the node density{p_end}
+{p2col:}a node with a missing coordinate is not drawn in the graph, nor are its ties; a note says how many{p_end}
 {p2col:{opt base:map}({it:filename} [{cmd:if} {it:exp}] [{cmd:,} {it:{help line_options}}])}with {opt nodexy()}: draw outlines, such as the borders of a map, under the network;
 {it:filename} is a Stata
 file with the outline coordinates in {bf:_X} and {bf:_Y} (the {bf:*_shp.dta} file that {help spshape2dta} makes from a shapefile), a web address, or the name of a map among the example data

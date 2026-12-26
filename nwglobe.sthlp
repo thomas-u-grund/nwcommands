@@ -62,7 +62,8 @@ collaboration between places, and for illustrations.
 
 {pstd}
 Like {help nwplot} with {opt nodexy()}, {cmd:nwglobe} reads one row of the data for each node, in the order of the nodes of the
-network. Put the coordinates in variables in that order. The page needs no software other than a browser.
+network. Put the coordinates in variables in that order. If the data name the nodes (variable {bf:_nwnode}), the rows may be sorted differently.
+A tie with a missing value is not drawn; a node with a missing {opt size()} value gets the smallest size. The page needs no software other than a browser.
 
 
 {title:Examples}
