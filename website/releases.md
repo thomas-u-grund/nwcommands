@@ -14,7 +14,7 @@ The current version of each package and every release, newest first. Each entry 
 
 | Package | Current version | Released | Release notes | Package page |
 |---|---|---|---|---|
-| **nwcommands** | 3.63.0 | 26 December 2026 | [all releases of nwcommands](https://github.com/thomas-u-grund/nwcommands/releases) | [nwcommands](../nwcommands/) |
+| **nwcommands** | 3.64.0 | 26 December 2026 | [all releases of nwcommands](https://github.com/thomas-u-grund/nwcommands/releases) | [nwcommands](../nwcommands/) |
 | **nwsaom** | 1.16.1 | 20 December 2026 | [all releases of nwsaom](https://github.com/thomas-u-grund/nwsaom/releases) | [nwsaom](../nwsaom/) |
 | **nwergm** | 1.22.3 | 20 December 2026 | [all releases of nwergm](https://github.com/thomas-u-grund/nwergm/releases) | [nwergm](../nwergm/) |
 | **nwdynam** | 1.14.2 | 20 December 2026 | [all releases of nwdynam](https://github.com/thomas-u-grund/nwdynam/releases) | [nwdynam](../nwdynam/) |
@@ -24,6 +24,12 @@ The current version of each package and every release, newest first. Each entry 
 | **nwsbm** | 1.4.1 | 10 December 2026 | [all releases of nwsbm](https://github.com/thomas-u-grund/nwsbm/releases) | [nwsbm](../nwsbm/) |
 
 ## All releases
+
+<a id="nwcommands-3-64-0"></a>
+
+### 26 December 2026: nwcommands 3.64.0
+
+**nwcommands 3.64.0** ([release notes](https://github.com/thomas-u-grund/nwcommands/releases/tag/v3.64.0)). Results that change: none. Changed: `nwtseries` with component statistics is much faster for large networks; `nwplot, arcstyle(bundle)` draws more than 4,000 bundled ties as one line each, which Stata (not Stata 18) renders much faster (5,000 nodes: 15 seconds instead of more than 3 minutes), and the bundling computation uses several processors in Stata/MP; `nw2level` is faster for larger networks (1,000 by 500 nodes: 23 seconds instead of 59); the force-directed layouts are 10 to 20 percent faster with the same coordinates. New: `nwcomponents, countonly`. Fixed: `nw2level` stopped with an error on some networks where one level has a single node. The compiled plugin changed: install the package again with `nwinstall, all`. The Mata library is unchanged: no other package changes.
 
 <a id="nwcommands-3-63-0"></a>
 

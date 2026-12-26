@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 3.63.0  26dec2026}{...}
+{* *! version 3.64.0  26dec2026}{...}
 {phang}
 {help nwcommands:NW-2 topical} {hline 2} Topical list of network commands
 
@@ -324,4 +324,4 @@ Live data collection: {browse "https://thomas-u-grund.github.io/knotly/":nwknotl
 {p2colreset}{...}
 
 {hline}
-{pstd}{it:nwcommands version 3.63.0, 26 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.64.0, 26 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
