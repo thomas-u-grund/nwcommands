@@ -14,7 +14,7 @@ The current version of each package and every release, newest first. Each entry 
 
 | Package | Current version | Released | Release notes | Package page |
 |---|---|---|---|---|
-| **nwcommands** | 3.61.3 | 21 December 2026 | [all releases of nwcommands](https://github.com/thomas-u-grund/nwcommands/releases) | [nwcommands](../nwcommands/) |
+| **nwcommands** | 3.63.0 | 26 December 2026 | [all releases of nwcommands](https://github.com/thomas-u-grund/nwcommands/releases) | [nwcommands](../nwcommands/) |
 | **nwsaom** | 1.16.1 | 20 December 2026 | [all releases of nwsaom](https://github.com/thomas-u-grund/nwsaom/releases) | [nwsaom](../nwsaom/) |
 | **nwergm** | 1.22.3 | 20 December 2026 | [all releases of nwergm](https://github.com/thomas-u-grund/nwergm/releases) | [nwergm](../nwergm/) |
 | **nwdynam** | 1.14.2 | 20 December 2026 | [all releases of nwdynam](https://github.com/thomas-u-grund/nwdynam/releases) | [nwdynam](../nwdynam/) |
@@ -24,6 +24,12 @@ The current version of each package and every release, newest first. Each entry 
 | **nwsbm** | 1.4.1 | 10 December 2026 | [all releases of nwsbm](https://github.com/thomas-u-grund/nwsbm/releases) | [nwsbm](../nwsbm/) |
 
 ## All releases
+
+<a id="nwcommands-3-63-0"></a>
+
+### 26 December 2026: nwcommands 3.63.0
+
+**nwcommands 3.63.0** ([release notes](https://github.com/thomas-u-grund/nwcommands/releases/tag/v3.63.0)). Results that change: `nwqap, typeoptions()` now applies to the fit on the observed data as well as to the permutations, so an option that changes the coefficients gives different, correct p-values. Changed: `nwqap` is much faster with `type(regress)`, with `logit` and similar models when the predictors take few distinct values, and with `qapspp` on sparse networks, with the same results from the same seed (500 permutations of `logit` on 3,000 nodes and one binary predictor: about 10 seconds instead of 16 minutes); `nw2level` is about 9 times faster; on Windows the compiled searches use several processors (Stata/MP; tested with the Windows compiler, not yet inside Stata on Windows). The Mata library is unchanged: no other package changes.
 
 <a id="nwcommands-3-62-0"></a>
 
