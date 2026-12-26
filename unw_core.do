@@ -5863,7 +5863,8 @@ real matrix nw_group_counts(real colvector x, real colvector cw){
 	cum = runningsum(cs)
 	ends = nw_which(d)
 	// last row of every group
-	ends = (m > 1 ? (ends[|2 \ rows(ends)|] :- 1) : J(0, 1, 0)) \ m
+	// (with a single group there is no earlier group to end)
+	ends = (rows(ends) > 1 ? (ends[|2 \ rows(ends)|] :- 1) : J(0, 1, 0)) \ m
 	cnt = cum[ends]
 	if (rows(ends) > 1) cnt = cnt - (0 \ cnt[|1 \ rows(ends)-1|])
 	return((xs[nw_which(d)], cnt))
