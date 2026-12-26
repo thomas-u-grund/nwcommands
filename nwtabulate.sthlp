@@ -95,10 +95,17 @@ values do not count as the same group.
 
 {pstd}
 The table of one network counts the dyads of each value without listing them, so the time depends on the number of ties,
-not on the square of the number of nodes.
+not on the square of the number of nodes. A network held as a matrix (a two-mode network) is counted from that
+matrix, so there the time and the memory grow with the square of the number of nodes.
 The tabulation of a network by an attribute lists the ties only; the permutation test ({opt permutations()}, default 100) permutes the attribute on the dense
 matrix and takes most of the time (10,000 nodes: 4.8 GB). The tabulation of two
 networks uses the dyad list and the full matrix.
+
+{pstd}
+The command stops at once with r(484) when it would need more than 12 GB: the table of two networks above about
+9,000 to 10,000 nodes, and the permutation test of a network held as a matrix (two-mode) above about 14,000
+nodes ({opt permutations(1)} gives the table and the E-I index without the test). Option {opt force} runs the
+command anyway.
 
 {pstd}
 With {opt attribute()} the permutation test acts on the stored ties of a network that is held that way. The test of two networks works on the matrices.
@@ -140,12 +147,14 @@ Frequency weights of Stata stop at 2,147,483,647: a directed network of more tha
 {opt name(string)}
 {opt saving(filename)}
 {opt export(filename[, options])}
+{opt force}
 {it:{help tabulate twoway:tabulate2_options}}]
 
 
 {synoptset 25 tabbed}{...}
 {synopthdr}
 {synoptline}
+{synopt:{opt force}}run although the command would need more than 12 GB{p_end}
 {synopt:{opt plot}}Make a tabplot{p_end}
 {synopt:{opt eiplot}}Make a plot for significance of E-I-index{p_end}
 {synopt:{opt name(string)}}Name of the graphs in memory: {it:name}{bf:_plot} and {it:name}{bf:_eiplot}; the graphs are unnamed when {opt name()}, {opt saving()} and {opt export()} are all
@@ -294,6 +303,7 @@ further options in {opt plotoptions()} are passed to {help twoway}. The built-in
 {opt name(string)}
 {opt saving(filename)}
 {opt export(filename[, options])}
+{opt force}
 {it:{help tabulate twoway:tabulate2_options}}]
 
 
@@ -301,6 +311,7 @@ further options in {opt plotoptions()} are passed to {help twoway}. The built-in
 {synopthdr}
 {synoptline}
 {synopt:{opth attribute(varname)}}Node-level attribute, numeric or string{p_end}
+{synopt:{opt force}}run although the permutation test would need more than 12 GB{p_end}
 {synopt:{opt plot}}Make a tabplot{p_end}
 {synopt:{opt eiplot}}Make a plot for significance of E-I-index{p_end}
 {synopt:{opt name(string)}}Name of the graphs in memory: {it:name}{bf:_plot} and {it:name}{bf:_eiplot}; the graphs are unnamed when {opt name()}, {opt saving()} and {opt export()} are all

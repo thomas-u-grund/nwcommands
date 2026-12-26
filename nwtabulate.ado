@@ -46,7 +46,7 @@ end
 capture program drop nwtab1
 program nwtab1
 	
-	syntax [anything] , [selfloop *]
+	syntax [anything] , [selfloop force *]
 	preserve
 	
 	_nwsyntax `anything'
@@ -63,7 +63,9 @@ program nwtab1
 	_nwmissnote `netname', pairs
 	drop _all
 	tempvar freq
-	mata: `netobj'->value_counts_to_vars(("`directed'" == "false"), "`netname'", "`freq'", 0)
+	// a network held as a matrix (two-mode, or built from one) is counted column by column: listing all
+	// its cells at once needs many times the memory of the matrix itself
+	mata: nw_tab1_counts(`netobj', ("`directed'" == "false"), "`netname'", "`freq'")
 	qui compress `netname'
 	qui summarize `freq', meanonly
 	local ndyads = r(sum)
@@ -104,7 +106,7 @@ end
 
 capture program drop nwtab2
 program nwtab2
-	syntax anything(name=netname) [, eiplot eiplotoptions(string) unvalued plot plotoptions(string) permutations(integer 100) save(string) NAME(string) SAVing(string asis) EXPort(string asis) *]
+	syntax anything(name=netname) [, eiplot eiplotoptions(string) unvalued plot plotoptions(string) permutations(integer 100) save(string) NAME(string) SAVing(string asis) EXPort(string asis) force *]
 	// name(), saving() and export() of the two pictures (plot: name_plot, eiplot: name_eiplot); the pictures stay unnamed when none of the three is given
 	local __uname `"`name'"'
 	_nw_gfinish check, plot(`plot'`eiplot') name(`name') saving(`saving') export(`export') default(tabulate) cmd(nwtabulate)
@@ -125,6 +127,18 @@ program nwtab2
 		
 	
 	local netname0 `netname'
+	_nwsyntax `netname', max(2) min(2)
+	// the two networks are listed pair by pair (one row per pair of nodes): refuse before the list is made
+	local __copies = 14
+	local __n = 0
+	foreach net in `netname' {
+		_nwsyntax `net'
+		local __n = max(`__n', `nodes')
+		if "`directed'" == "true" local __copies = 18
+		if "`is2mode'" == "true" local __copies = max(`__copies', 16)
+	}
+	_nwdenseguard, command(nwtabulate) nodes(`__n') copies(`__copies') alternative(Two networks are compared over every pair of nodes. Tabulate one network at a time, or a part of both networks (nwsubset).) `force'
+	local netname `netname0'
 	_nwsyntax `netname', max(2) min(2)
 	local upper = "upper"
 	foreach net in `netname' {
@@ -259,7 +273,7 @@ end
 capture program drop nwtab3
 program nwtab3
 	// unvalued is accepted: this table counts ties, whatever their values
-	syntax anything(name=netname), attribute(varname) [, eiplot eiplotoptions(string) unvalued plot plotoptions(string) permutations(integer 100) save(string) NAME(string) SAVing(string asis) EXPort(string asis) *]
+	syntax anything(name=netname), attribute(varname) [, eiplot eiplotoptions(string) unvalued plot plotoptions(string) permutations(integer 100) save(string) NAME(string) SAVing(string asis) EXPort(string asis) force *]
 	// name(), saving() and export() of the two pictures (plot: name_plot, eiplot: name_eiplot); the pictures stay unnamed when none of the three is given
 	local __uname `"`name'"'
 	_nw_gfinish check, plot(`plot'`eiplot') name(`name') saving(`saving') export(`export') default(tabulate) cmd(nwtabulate)
@@ -280,6 +294,11 @@ program nwtab3
 		
 	
 	_nwsyntax `netname', max(1) min(1)
+	// the permutation test of a network held as a matrix (two-mode, or built from one) permutes the whole matrix
+	if `permutations' > 1 {
+		mata: st_local("__ties", strofreal(nw_ties_only(`netobj')))
+		if !`__ties' _nwdenseguard, command(nwtabulate) nodes(`nodes') copies(7) alternative(The permutation test works on the whole matrix of this network. Specify permutations(1) for the table and the E-I index without the test.) `force'
+	}
 	
 	local upper = "upper"
 	foreach net in `netname' {
@@ -423,10 +442,51 @@ end
 
 
 
+capture mata : mata drop nw_tab1_counts()
 capture mata : mata drop rep_EInet()
 capture mata : mata drop rep_EIattr()
 
 mata:
+// The distinct tie values and their dyad counts, as variables vval and vfreq: the result of value_counts_to_vars(),
+// without the copies of the whole matrix when the network is held as one.
+void nw_tab1_counts(pointer(class nw_def scalar) scalar p, real scalar undirected, string scalar vval, string scalar vfreq)
+{
+	pointer(real matrix) scalar e
+	real matrix uc
+	real colvector w
+	real scalar n, j, noself, last
+
+	if (p->edgelist_sparse_ok()) {
+		p->value_counts_to_vars(undirected, vval, vfreq, 0)
+		return
+	}
+	e = p->get_matrix()
+	n = rows(*e)
+	noself = (p->is_selfloop() == "false")
+	uc = J(0, 2, 0)
+	last = 0
+	for (j = 1; j <= n; j++) {
+		w = (*e)[., j]
+		if (noself) w[j] = .
+		// undirected: each pair once (row >= column)
+		if (undirected) w = w[|j \ n|]
+		// the two cells of weight 0 keep two distinct values in every column (dropped at the end)
+		uc = uc \ nw_group_counts(w \ 0 \ ., J(rows(w), 1, 1) \ 0 \ 0)
+		if (rows(uc) > 2 * last + 100000 | j == n) {
+			uc = nw_group_counts(uc[., 1], uc[., 2])
+			last = rows(uc)
+		}
+	}
+	uc = uc \ (0, 0) \ (., 0)
+	uc = nw_group_counts(uc[., 1], uc[., 2])
+	// values stored as float come out as typed, then values that coincide afterwards are merged
+	uc = nw_group_counts(nw_typedvalue(uc[., 1]) \ 0 \ ., uc[., 2] \ 0 \ 0)
+	uc = select(uc, uc[., 2] :> 0)
+	st_addobs(rows(uc))
+	st_store(., st_addvar("double", vval), uc[., 1])
+	st_store(., st_addvar("double", vfreq), uc[., 2])
+}
+
 // see rep_EIvar_net() in nwmixing.ado: the permutations act on the stored ties of a large network
 real matrix rep_EIattr_net(real scalar reps, pointer(class nw_def scalar) scalar p, real matrix attr)
 {

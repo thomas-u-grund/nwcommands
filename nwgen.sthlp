@@ -205,6 +205,16 @@ network per path found.
 {pmore2}Transpose a network (see {help nwtranspose}).
 
 
+{title:Memory}
+
+{pstd}
+A network expression is evaluated for every pair of nodes and holds about five {it:n}-by-{it:n} matrices. Above
+about 17,000 nodes (12 GB) the command stops at once with r(484). Option {opt force} runs it anyway (a network of
+more than 20,000 nodes is never turned into a matrix). To change single ties of a large network use
+{help nwrecode}, {help nwdichotomize}, {help nwfromedge} or {help nwset}, or work on a part of it
+({help nwsubset}).
+
+
 {title:Network types}
 
 {pstd}

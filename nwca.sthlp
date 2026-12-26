@@ -106,12 +106,13 @@ column node, so a directed network is not symmetrized. {bf:Valued:} the tie valu
 	{cmd:. use "https://nwcommands.org/examples/institutions.dta", clear}
 	{cmd:. nwset person institution, twomode name(mynet)}
 	{cmd:. nwca mynet, generate(_ca)}
-	{cmd:. twoway scatter _ca2 _ca1, mlabel(_nwnode) aspectratio(1) yline(0) xline(0)}
 	{cmd:. matrix list r(singular)}
+	{cmd:. twoway scatter _ca2 _ca1, mlabel(_nwnode) aspectratio(1) yline(0) xline(0)}
 
 {pstd}Senders and receivers of a valued one-mode network, three dimensions{p_end}
 
-	{cmd:. nwca advice, generate(_ca) dimensions(3) replace}
+	{cmd:. nwwebuse lazega, nwclear}
+	{cmd:. nwca lazega_adv, generate(_ca) dimensions(3)}
 
 
 {title:References}
