@@ -57,6 +57,8 @@ syntax [anything (name=formula)] [, detail type(string) typeoptions(string) mode
 		di "{err}Formula wrongly specified."
 		exit 198
 	}
+	// without an independent variable there is nothing to semi-partial; the constant has the plain p-value
+	if `vars' == 1 local qapspp ""
 	
 	local net = word("`formula'", 1)
 	// Consistency (moderate-severity pass, stat_models group): a
@@ -272,6 +274,13 @@ syntax [anything (name=formula)] [, detail type(string) typeoptions(string) mode
 		}
 
 		if "`__nwq_fast'" != "ols" mat __nwqap_temp_coeff = e(b)
+		if "`__nwq_fast'" == "" {
+			capture local __nwq_x = _b[_cons]
+			if _rc {
+				noi di "{err}{p 0 0 2}{bf:nwqap} needs a model with a constant; {bf:type(`type')} with these {bf:typeoptions()} has none.{p_end}"
+				exit 198
+			}
+		}
 		local post_txt = ""
 		local varsminus = `vars' - 1
 		forvalues i = 1/`varsminus' {
@@ -432,9 +441,10 @@ syntax [anything (name=formula)] [, detail type(string) typeoptions(string) mode
 		// r-class and would otherwise overwrite r(Var)/r(mean) before
 		// this loop iteration gets to use them
 		local entryvar = r(Var)
+		// one permutation has no variance; e(V) cannot hold a missing value
+		if missing(`entryvar') local entryvar = 0
 		if (`r(sd)' == 0) {
 			local novariation = "true"
-			di "`novariation'"
 		}
 		local diff = abs(r(mean) - `orig_result')
 		local upper_mark = r(mean) + `diff'
@@ -734,6 +744,11 @@ struct _nwqap_fast scalar _nwqap_fast_setup(real matrix datalong, real matrix Y,
 	// the dyads that enter every fit: off the diagonal, all predictors observed
 	y = floatround(vec(Y))
 	if (sum((y :>= .) :& offdiag)) return(S)
+	// a dependent network that does not vary (empty, complete, constant): nothing to gain, fit all dyads
+	x = select(y, offdiag)
+	if (type != "ols") x = (x :!= 0)
+	if (min(x) == max(x)) return(S)
+	x = J(0, 1, .)
 	valid = offdiag :& (rowmissing(X) :== 0)
 	S.N = sum(valid)
 	if (S.N <= cols(X) + 1) return(S)
@@ -801,7 +816,8 @@ real rowvector _nwqap_fast_ols(struct _nwqap_fast scalar S, real colvector p)
 	if (rows(S.v)) {
 		rows_ = _nwqap_fast_rows(S, p)
 		keep = selectindex(S.valid[rows_])
-		if (rows(keep)) {
+		// length(): selectindex() of one dyad that drops out is 1 x 0, not 0 x 1
+		if (length(keep)) {
 			v = S.v[keep]
 			rows_ = rows_[keep]
 			ysum = quadsum(v)
@@ -986,6 +1002,9 @@ real rowvector _nwqap_dsp_pvalue(real matrix datalong, real scalar nodes,
 		ia = ib = val = J(1, cols(A), NULL)
 		for (j = 1; j <= cols(A); j++) {
 			sel = selectindex(A[, j] :!= 0)
+			// a predictor (or dependent network) without ties: its sums stay 0
+			val[j] = &(J(0, 1, .))
+			if (!length(sel)) continue
 			ia[j] = &(mod(rows_[sel] :- 1, nodes) :+ 1)
 			ib[j] = &(floor((rows_[sel] :- 1) :/ nodes) :+ 1)
 			val[j] = &(A[sel, j])

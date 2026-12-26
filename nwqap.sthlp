@@ -42,7 +42,7 @@
 {synopt:{opt perm:utations(#)}}number of QAP permutations; default = 500{p_end}
 {synopt:{opt mode}({it:{help nwexpand##expand_mode:mode}})}modes for expanding variables to networks{p_end}
 {synopt:{opt type}({it:{help nwqap##regcmd:regcmd}})}regression command to be used for dyad dataset; default = {it:logit}{p_end}
-{synopt:{opt typeoptions(regoptions)}}options to be passed on to the regression command{p_end}
+{synopt:{opt typeoptions(regoptions)}}options to be passed on to the regression command; the model must keep its constant{p_end}
 {synopt:{opt detail}}display details of regression results and the permutation progress lines{p_end}
 {synopt:{opt save}({it:{help filename}})}save coefficients from permutations in file{p_end}
 {synopt:{opth predict(newnetname)}}store the fitted dyad-level values (from {bf:type()}'s own default prediction, e.g. Pr(y=1) for {bf:logit}/{bf:probit}, the fitted mean for {bf:regress}) as a new
@@ -300,7 +300,7 @@ of that name).
 
 {p2col 5 20 24 2: Matrices}{p_end}
 {synopt:{bf:e(b)}}coefficient vector{p_end}
-{synopt:{bf:e(V)}}diagonal matrix of QAP-permutation coefficient variances{p_end}
+{synopt:{bf:e(V)}}diagonal matrix of QAP-permutation coefficient variances (0 with {bf:permutations(1)}){p_end}
 {synopt:{bf:e(pvalues)}}matrix with QAP p-values, in the same column order as {bf:e(b)}{p_end}
 {synopt:{bf:e(dsp_t)}}with {opt qapspp}: the observed t statistics of the independent variables{p_end}
 
