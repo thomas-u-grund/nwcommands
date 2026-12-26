@@ -94,6 +94,7 @@
 
 #include "stplugin.h"
 #include "nwtypes.h"
+#include "nwthread.h"
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
@@ -182,12 +183,12 @@ bcdone:
 	free(predcap); free(predcount); free(delta); free(dist); free(sigma); free(queue); free(stack);
 }
 
-#if !defined(_WIN32) && !defined(NW_NO_THREADS)
+#ifndef NW_NO_THREADS
 static void *bc_thread(void *arg) { bc_run((bc_job *)arg); return NULL; }
 #endif
 
 /* nthreads: 1 = the plain serial loop (the same sums in the same order as before); more: the sources are dealt out
-   to that many threads (pthreads; Windows builds run serially) and the score vectors are added in thread order, so
+   to that many threads (see nwthread.h) and the score vectors are added in thread order, so
    the result differs from the serial one only in the last digits (rounding of a different summation order) */
 static int betweenness_unweighted(nwint n, int directed, nwint *ei, nwint *ej, nwint nties, int nthreads) {
 	nwint i, k, t;
@@ -217,7 +218,7 @@ static int betweenness_unweighted(nwint n, int directed, nwint *ei, nwint *ej, n
 	free(cursor); cursor = NULL;
 	free(deg); deg = NULL;
 
-#if defined(_WIN32) || defined(NW_NO_THREADS)
+#ifdef NW_NO_THREADS
 	nthreads = 1;
 #endif
 	if (nthreads < 1) nthreads = 1;
@@ -238,13 +239,13 @@ static int betweenness_unweighted(nwint n, int directed, nwint *ei, nwint *ej, n
 		bc_run(&jobs[0]);
 		rc = jobs[0].rc;
 	}
-#if !defined(_WIN32) && !defined(NW_NO_THREADS)
+#ifndef NW_NO_THREADS
 	else {
 		pthread_t *th = (pthread_t *)calloc((size_t)nthreads, sizeof(pthread_t));
 		int *started = (int *)calloc((size_t)nthreads, sizeof(int));
 		if (!th || !started) rc = 909;
 		else {
-			for (t = 1; t < nthreads; t++) started[t] = (pthread_create(&th[t], NULL, bc_thread, &jobs[t]) == 0);
+			for (t = 1; t < nthreads; t++) started[t] = (nw_thread_create(&th[t], bc_thread, &jobs[t]) == 0);
 			bc_run(&jobs[0]);
 			for (t = 1; t < nthreads; t++) {
 				if (started[t]) pthread_join(th[t], NULL);
@@ -330,7 +331,7 @@ static void bfs_run(bfs_job *job) {
 	free(queue);
 }
 
-#if !defined(_WIN32) && !defined(NW_NO_THREADS)
+#ifndef NW_NO_THREADS
 static void *bfs_thread(void *arg) { bfs_run((bfs_job *)arg); return NULL; }
 #endif
 
@@ -357,7 +358,7 @@ static int bfs_distances_from(nwint n, nwint *ei, nwint *ej, nwint nties, nwint 
 	   the distances of source+b go to output variable 3+b (variables 3.. of the call). The searches of the block are
 	   independent: with nthreads > 1 they are dealt out to threads (each into its own row of dbuf); the results are
 	   identical to the serial ones, and the stores into the dataset stay in this thread. */
-#if defined(_WIN32) || defined(NW_NO_THREADS)
+#ifdef NW_NO_THREADS
 	nthreads = 1;
 #endif
 	if (nthreads < 1) nthreads = 1;
@@ -392,13 +393,13 @@ static int bfs_distances_from(nwint n, nwint *ei, nwint *ej, nwint nties, nwint 
 		jobs[t].rowptr = rowptr; jobs[t].colidx = colidx; jobs[t].dbuf = dbuf;
 	}
 	if (nthreads == 1) { bfs_run(&jobs[0]); rc = jobs[0].rc; }
-#if !defined(_WIN32) && !defined(NW_NO_THREADS)
+#ifndef NW_NO_THREADS
 	else {
 		pthread_t *th = (pthread_t *)calloc((size_t)nthreads, sizeof(pthread_t));
 		int *started = (int *)calloc((size_t)nthreads, sizeof(int));
 		if (!th || !started) rc = 909;
 		else {
-			for (t = 1; t < nthreads; t++) started[t] = (pthread_create(&th[t], NULL, bfs_thread, &jobs[t]) == 0);
+			for (t = 1; t < nthreads; t++) started[t] = (nw_thread_create(&th[t], bfs_thread, &jobs[t]) == 0);
 			bfs_run(&jobs[0]);
 			for (t = 1; t < nthreads; t++) {
 				if (started[t]) pthread_join(th[t], NULL);

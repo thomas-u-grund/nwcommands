@@ -132,6 +132,8 @@ permalink: /
 
 ## What's new
 
+**Version 3.63 (26 December 2026).** QAP regression (`nwqap`) and the two-mode indices (`nw2level`) are much faster, with the same results (see [What's new](whats-new/)).
+
 **Version 3.62 (23 December 2026).** `nwglobe` draws a network whose nodes are places on Earth as a globe you can turn with the mouse, and can write a video of it (see [What's new](whats-new/)). The example network `airlines` has 700 airports and their routes.
 
 **Version 3.61 (21 December 2026).** `nwcollapse` merges nodes into groups on large networks and `nwhomophily` is seven times faster (see [What's new](whats-new/)).

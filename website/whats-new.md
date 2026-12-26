@@ -11,7 +11,14 @@ parent: "Help and about"
 
 The features added in the last releases, grouped by what you can do with them. Each entry names the command and the R package whose results it matches. Every release, with the fixes and the results that change, is on the [Release notes](../releases/) page. To see which version you have and whether there is a newer one, type `nwupdate` in Stata ([help page](../reference/nwupdate)).
 
-Last updated 23 December 2026 (nwcommands 3.62, 3.61 and 3.60; nwcommands 3.58; nwcommands 3.57, 3.56 and 3.55; nwsaom 1.16 and 1.15; nwergm 1.22, nwdynam 1.14 and nwalaam 1.6; nwcommands 3.54.0; nwsaom 1.13.0 on 10 December and 1.13.1 and 1.14.0 on 11 December; new teaching slides with In class activities, nwcommands 3.53.2; redone teaching slides on 15 December; nwcommands 3.53 and nwergm 1.21, nwlsm 1.3, nwsaom 1.12, nwdynam 1.13 and nwsbm 1.4 on 9 December; nwcommands 3.52.5 and nwrem 1.9.0 on 8 December; the other model packages as released on 6 and 7 December).
+Last updated 26 December 2026 (nwcommands 3.63, 3.62, 3.61 and 3.60; nwcommands 3.58; nwcommands 3.57, 3.56 and 3.55; nwsaom 1.16 and 1.15; nwergm 1.22, nwdynam 1.14 and nwalaam 1.6; nwcommands 3.54.0; nwsaom 1.13.0 on 10 December and 1.13.1 and 1.14.0 on 11 December; new teaching slides with In class activities, nwcommands 3.53.2; redone teaching slides on 15 December; nwcommands 3.53 and nwergm 1.21, nwlsm 1.3, nwsaom 1.12, nwdynam 1.13 and nwsbm 1.4 on 9 December; nwcommands 3.52.5 and nwrem 1.9.0 on 8 December; the other model packages as released on 6 and 7 December).
+
+## New in the core, version 3.63 (26 December 2026)
+
+| Command | What it does | Follows |
+|---|---|---|
+| [`nwqap`](../reference/nwqap) | **Much faster QAP regression**: 500 permutations of `logit` with a binary predictor on 3,000 nodes take about 10 seconds instead of 16 minutes; also `regress` and `qapspp`. Same results from the same seed | `sna::netlm`, `netlogit` |
+| [`nw2level`](../reference/nw2level) | **About 9 times faster** | `bipartite::networklevel` |
 
 ## New in the core, version 3.62 (23 December 2026)
 

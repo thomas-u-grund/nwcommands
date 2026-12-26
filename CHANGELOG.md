@@ -6,6 +6,21 @@ versions follow [Semantic Versioning](https://semver.org/). The model families h
 
 ## [Unreleased]
 
+## [3.63.0] - 2026-12-26
+
+**Summary.** `nwqap` and `nw2level` are much faster, the compiled searches use several processors on Windows too, and `nwqap, typeoptions()` is fixed. The Mata library is unchanged, so the model packages need no rebuild.
+
+### Results that change (read before you re-run old analyses)
+- `nwqap` with `typeoptions()`: an option that changes the coefficients now applies to the observed model as well (see Fixed).
+
+### Fixed
+- **`nwqap, typeoptions()` now applies to the fit on the observed data too.** It was used for the permutations only, so an option that changes the coefficients (such as `offset()` or `asis`) gave p-values that compared two different models. Re-run analyses that used such options.
+
+### Changed
+- **`nwqap` is much faster** with `type(regress)`, and with `logit` (the default), `logistic`, `probit` or `cloglog` when the predictors take few distinct values (binary networks, same-attribute terms). A permutation now changes only what depends on the ties instead of refitting all dyads. Same coefficients and p-values from the same seed. 500 permutations, 3,000 nodes, one binary predictor (Mac, Stata 17): about 16 minutes to 10 seconds (`logit`), about 3 minutes to 2 seconds (`regress`). Unchanged: `typeoptions()`, other commands, missing tie values, and many-valued predictors with `logit`. Missing attributes use the fast route; the extra permutations of `qapspp` are faster too when the networks are sparse and nothing is missing.
+- **`nw2level` is about 9 times faster** (300 + 150 nodes: 28 s to 3 s): the weighted cluster coefficient, H2 and the extinction indices. Same results. No change to the Mata library or the plugins.
+- **Windows: several processors.** The compiled searches of `nwbetween`, `nwcloseness`, `nwkatz`, `nwgeodesic` and `nwreach`, with and without tie values, use the processors Stata may use (`c(processors)`: more than one only in Stata/MP), as on macOS and Linux. Tested with the Windows compiler on GitHub without Stata; not yet run inside Stata on Windows.
+
 ## [3.62.0] - 2026-12-23
 
 **Summary.** One new command, `nwglobe`, which draws a network on a globe that you turn with the mouse, and one new example network, `airlines`. The Mata library and the plugins are unchanged.

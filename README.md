@@ -1,6 +1,6 @@
 # nwcommands
 
-**Version 3.62.0** (23 December 2026)
+**Version 3.63.0** (26 December 2026)
 
 Network analysis for Stata — 162 commands for importing, generating, describing,
 analyzing, and visualizing networks, alongside Stata's own regular

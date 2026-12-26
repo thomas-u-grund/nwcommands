@@ -163,6 +163,8 @@ real scalar nw2l_h2(real matrix W, real scalar intg)
 	real scalar tot, H2unc, H2max, H2imp, H2min, mn, gd, nr, nc, best, trow, thcol, mr, mc, scnd, thrd, i, j, k, rmax, cmax, v
 	real colvector rs, cs, rsrest, csrest
 	real matrix EX, NW, DF, FULL, OK, SM, NM, FST, GD, LG
+	real scalar filled, level, pos, first
+	real colvector rfull, cfull, cand, key
 	rs = rowsum(W)
 	cs = colsum(W)'
 	tot = sum(W)
@@ -175,22 +177,48 @@ real scalar nw2l_h2(real matrix W, real scalar intg)
 		NW = EX
 	}
 	else {
-		DF = EX
+		// fill up to the total, one unit at a time, as bipartite::H2fun does: among the open cells (row and column not full) with the
+		// smallest count, the one with the largest difference to its expectation (first in column order). The first step
+		// compares the expectations themselves. The cells of one count level are sorted once.
 		NW = floor(EX)
-		FULL = J(nr, nc, 0)
-		while (sum(NW) < tot) {
-			for (i = 1; i <= nr; i++) if (sum(NW[i, ]) == rs[i]) FULL[i, ] = J(1, nc, 1)
-			for (j = 1; j <= nc; j++) if (sum(NW[, j]) == cs[j]) FULL[, j] = J(nr, 1, 1)
-			OK = (FULL :== 0)
-			mn = min(select(vec(NW), vec(OK)))
-			SM = (NW :== mn)
-			gd = max(select(vec(DF), vec(SM :& OK)))
-			best = selectindex(vec(OK :& SM :& (DF :== gd)))
-			best = best[1]
-			i = mod(best - 1, nr) + 1
-			j = floor((best - 1) / nr) + 1
+		filled = sum(NW)
+		rfull = (rowsum(NW) :== rs)
+		cfull = (colsum(NW)' :== cs)
+		level = .
+		cand = J(0, 1, 0)
+		pos = 1
+		first = 1
+		while (filled < tot) {
+			while (pos <= rows(cand)) {
+				best = cand[pos]
+				i = mod(best - 1, nr) + 1
+				j = floor((best - 1) / nr) + 1
+				if (!rfull[i] & !cfull[j]) break
+				pos++
+			}
+			if (pos > rows(cand) | first) {
+				OK = J(nr, nc, 1) - ((rfull * J(1, nc, 1)) :| (J(nr, 1, 1) * cfull'))
+				level = min(select(vec(NW), vec(OK)))
+				cand = selectindex(vec(OK :& (NW :== level)))
+				key = vec(EX)
+				if (!first) key = key :- level
+				key = key[cand]
+				cand = cand[order((-key, cand), (1, 2))]
+				pos = 1
+				best = cand[1]
+				i = mod(best - 1, nr) + 1
+				j = floor((best - 1) / nr) + 1
+			}
 			NW[i, j] = NW[i, j] + 1
-			DF = EX - NW
+			filled = filled + 1
+			rfull[i] = (sum(NW[i, ]) == rs[i])
+			cfull[j] = (sum(NW[, j]) == cs[j])
+			if (first) {
+				first = 0
+				cand = J(0, 1, 0)
+				pos = 1
+			}
+			else pos++
 		}
 		H2max = nw2l_ent(NW :/ tot)
 		if (max(EX) > 0.3679 * tot) {
@@ -249,8 +277,8 @@ real scalar nw2l_h2(real matrix W, real scalar intg)
 		j = selectindex(csrest :== cmax)
 		j = j[1]
 		NW[i, j] = min((rmax, cmax))
-		rsrest = rs - rowsum(NW)
-		csrest = cs - colsum(NW)'
+		rsrest[i] = rs[i] - sum(NW[i, ])
+		csrest[j] = cs[j] - sum(NW[, j])
 	}
 	H2min = nw2l_ent(NW :/ sum(NW))
 	if (H2unc < H2min) H2min = H2unc
@@ -308,30 +336,34 @@ real scalar nw2l_cmax(real scalar a, real scalar b, real scalar n)
 real scalar nw2l_wcc(real matrix W)
 {
 	real matrix B, C
-	real scalar n1, n2, i1, i2, i3, p1, p2, num, den, am
-	real colvector r1, r3
+	real scalar n1, i1, i2, p1, p2, num, den, a, b
 	real rowvector c1, c2
+	real colvector i3, am
+	pointer(real colvector) rowvector N
 	B = (W :> 0)
+	// N[b]: the rows tied to column b, so that the closing step visits these only
 	n1 = rows(W)
-	n2 = cols(W)
 	C = B * B'
+	N = J(1, cols(W), NULL)
+	for (p2 = 1; p2 <= cols(W); p2++) N[p2] = &(selectindex(B[, p2]))
 	num = 0
 	den = 0
 	for (i1 = 1; i1 <= n1; i1++) {
 		c1 = selectindex(B[i1, ]')'
 		for (p1 = 1; p1 <= length(c1); p1++) {
+			a = c1[p1]
 			for (i2 = 1; i2 <= n1; i2++) {
-				if (i2 == i1 | B[i2, c1[p1]] == 0) continue
+				if (i2 == i1 | B[i2, a] == 0) continue
 				c2 = selectindex(B[i2, ]')'
 				for (p2 = 1; p2 <= length(c2); p2++) {
-					if (c2[p2] == c1[p1]) continue
-					for (i3 = 1; i3 <= n1; i3++) {
-						if (i3 == i1 | i3 == i2 | B[i3, c2[p2]] == 0) continue
-						am = (W[i1, c1[p1]] + W[i2, c1[p1]] + W[i2, c2[p2]] + W[i3, c2[p2]]) / 4
-						den = den + am
-						// i1 and i3 share a partner other than the two on the path
-						if (C[i1, i3] - B[i3, c1[p1]] - B[i1, c2[p2]] > 0) num = num + am
-					}
+					b = c2[p2]
+					if (b == a) continue
+					i3 = *N[b]
+					i3 = select(i3, (i3 :!= i1) :& (i3 :!= i2))
+					if (rows(i3) == 0) continue
+					am = ((W[i1, a] + W[i2, a] + W[i2, b]) :+ W[i3, b]) / 4
+					den = den + sum(am)
+					num = num + sum(am :* ((C[i3, i1] - B[i3, a] :- B[i1, b]) :> 0))
 				}
 			}
 		}
@@ -405,47 +437,49 @@ real scalar nw2l_fmmint(real colvector x, real colvector y)
 // meth = 1 random order, 2 most connected first (ties drawn at random); returns the rows (no, empty rows, empty columns)
 real matrix nw2l_extrun(real matrix W, real scalar kill, real scalar meth, real scalar nrep0)
 {
-	real matrix m2, n, dead
-	real colvector sq, cand, rs, cs
-	real scalar i, ex, supposed, nr, nc, hasdim, k
-	real rowvector sqr
-	dead = J(0, 3, 0)
-	m2 = W
+	real matrix B, dead
+	real colvector R, C, rdeg, cdeg, cand, deg
+	real scalar i, ex, supposed, nr, nc, v, nzr, nzc
+	// R, C: the rows and columns still in the web; rdeg, cdeg: their numbers of ties. A step takes one node out and updates
+	// the numbers of the other mode, so the web itself is never copied
+	B = (W :> 0)
+	rdeg = rowsum(B)
+	cdeg = colsum(B)'
+	R = (1::rows(W))
+	C = (1::cols(W))
+	dead = J(max((rows(W), cols(W))) + 1, 3, 0)
 	i = 1
 	while (1) {
-		n = m2
-		nr = rows(n)
-		nc = cols(n)
+		nr = rows(R)
+		nc = rows(C)
+		deg = (kill == 1 ? cdeg[C] : rdeg[R])
+		if (meth == 1) ex = ceil(runiform(1, 1) * rows(deg))
+		else {
+			cand = selectindex(deg :== max(deg))
+			ex = cand[ceil(runiform(1, 1) * rows(cand))]
+		}
+		if (ex > rows(deg)) ex = rows(deg)
 		if (kill == 1) {
-			if (meth == 1) ex = ceil(runiform(1, 1) * nc)
-			else {
-				sqr = colsum(n :> 0)
-				cand = selectindex((sqr :== max(sqr))')
-				ex = cand[ceil(runiform(1, 1) * rows(cand))]
-			}
-			if (ex > nc) ex = nc
-			n[, ex] = J(nr, 1, 0)
+			v = C[ex]
+			rdeg = rdeg - B[, v]
+			cdeg[v] = 0
 		}
 		else {
-			if (meth == 1) ex = ceil(runiform(1, 1) * nr)
-			else {
-				sq = rowsum(n :> 0)
-				cand = selectindex(sq :== max(sq))
-				ex = cand[ceil(runiform(1, 1) * rows(cand))]
-			}
-			if (ex > nr) ex = nr
-			n[ex, ] = J(1, nc, 0)
+			v = R[ex]
+			cdeg = cdeg - B[v, ]'
+			rdeg[v] = 0
 		}
-		rs = rowsum(n)
-		cs = colsum(n)'
-		dead = dead \ (i, sum(rs :== 0), sum(cs :== 0))
-		m2 = nw2l_empty(n)
-		if (kill == 2 & rows(m2) < 2) break
-		if (kill == 1 & cols(m2) < 2) break
+		nzr = sum(rdeg[R] :== 0)
+		nzc = sum(cdeg[C] :== 0)
+		dead[i, ] = (i, nzr, nzc)
+		R = select(R, rdeg[R] :> 0)
+		C = select(C, cdeg[C] :> 0)
+		if (kill == 2 & rows(R) < 2) break
+		if (kill == 1 & rows(C) < 2) break
 		if (nr == 1 | nc == 1) break
 		i++
 	}
-	dead = dead \ (rows(dead) + 1, rows(m2), cols(m2))
+	dead = dead[|1, 1 \ i, 3|] \ (i + 1, rows(R), rows(C))
 	if (kill == 2 & meth == 2) {
 		if (rows(uniqrows(dead[, 2])) > 1) dead[, 2] = J(rows(dead), 1, 1)
 	}

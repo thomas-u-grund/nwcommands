@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 3.62.0  23dec2026}{...}
+{* *! version 3.63.0  26dec2026}{...}
 
 
 {title:nwcommands {hline 2} Network analysis in Stata}
@@ -132,7 +132,7 @@ plugin. Restart Stata afterwards. {help nwinstall##buildplugin:nwinstall} says w
 {bf:Several processors} (version 3.60.0). The kernels for {help nwbetween:nwbetween} (unweighted), {help nwcloseness:nwcloseness}, {help nwkatz:nwkatz} and the distances of
 {help nwgeodesic:nwgeodesic} and {help nwreach:nwreach} run their searches on as many threads as Stata may use ({cmd:c(processors)}): one in Stata/BE and Stata/SE, the number
 of cores of your licence in Stata/MP ({cmd:set processors}). From version 3.61.1 this includes the searches on tie values (least-cost paths with Dijkstra's
-search) of {cmd:nwbetween}, {cmd:nwcloseness} and {cmd:nwgeodesic} on a valued network. A Windows plugin runs on one thread.
+search) of {cmd:nwbetween}, {cmd:nwcloseness} and {cmd:nwgeodesic} on a valued network. This holds on macOS, Linux and Windows.
 
 {pstd}
 {bf:Mata library.} If the Mata library of nwcommands (lnwcommands.mlib) does not load in your Stata, for example with r(3499) because a newer Stata built it,
@@ -178,4 +178,4 @@ nwcommands is free software under the GNU General Public License, version 3, as 
 {help nwintro}, {help nwtopical}, {help nwinstall}, {help nwversion}
 
 {hline}
-{pstd}{it:nwcommands version 3.62.0, 23 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.63.0, 26 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

@@ -187,11 +187,49 @@ syntax [anything (name=formula)] [, detail type(string) typeoptions(string) mode
 	qui replace `net' = .
 	
 	quietly postfile `memhold' `formula' using `results', replace
+
+	// Fast routes for the permutations; same draws, same estimates as fitting the model to all dyads each time.
+	//   ols     (regress): only X'y changes with a permutation, and it is a sum over the ties
+	//   grouped (logit, logistic, probit, cloglog): predictors with few distinct value patterns; the model is fitted to
+	//           one row per pattern and outcome with frequency weights, and a permutation changes the weights only
+	// Everything else (typeoptions(), other commands, missing values, collinear or many-valued predictors) refits all dyads.
+	local __nwq_fast ""
+	local __nwq_cmd "`type'"
+	capture unabcmd `type'
+	if _rc == 0 local __nwq_cmd "`r(cmd)'"
+	if `"`typeoptions'"' == "" & `vars' > 1 {
+		if "`__nwq_cmd'" == "regress" local __nwq_fast "ols"
+		if inlist("`__nwq_cmd'", "logit", "logistic", "probit", "cloglog") local __nwq_fast "grouped"
+	}
+	if "`__nwq_fast'" != "" {
+		mata: __nwqap_fast = _nwqap_fast_setup(__nwqap_datalong, __nwqap_dvnet, `nodes', "`__nwq_fast'")
+		mata: st_local("__nwq_ok", strofreal(__nwqap_fast.ok))
+		if !`__nwq_ok' local __nwq_fast ""
+	}
+	local __nwq_frame = c(frame)
+	local __nwq_wt ""
+	if "`__nwq_fast'" == "grouped" {
+		tempname __nwq_small
+		tempvar __nwq_f
+		frame create `__nwq_small'
+		local __nwq_frame "`__nwq_small'"
+		frame `__nwq_small' {
+			mata: st_local("__nwq_rows", strofreal(2 * rows(__nwqap_fast.U), "%18.0g"))
+			qui set obs `__nwq_rows'
+			qui foreach entry in `formula' {
+				gen `entry' = .
+			}
+			mata: st_store(., tokens(st_local("formula")), (J(rows(__nwqap_fast.U), 1, 1), __nwqap_fast.U \ J(rows(__nwqap_fast.U), 1, 0), __nwqap_fast.U))
+			qui gen double `__nwq_f' = 0
+		}
+		local __nwq_wt "[fweight = `__nwq_f']"
+	}
 	
 	// Run regression on permutations.
 	set more off
 	di 
 	local perm_running 1
+	capture noisily frame `__nwq_frame' {
 	qui forvalues j = 1/`permutations' {
 		if `j' == 1 & "`detail'" != "" {
 			noisily di "{txt}Permutation: 1 out of `permutations'"
@@ -211,11 +249,20 @@ syntax [anything (name=formula)] [, detail type(string) typeoptions(string) mode
 		local permok = 0
 		while `permok' == 0 {
 			local permattempts = `permattempts' + 1
-			mata: __nwqap_perm_net = permute_net(__nwqap_dvnet)
-			mata: __nwqap_net_long = transformIntoLong(__nwqap_perm_net)
-			mata: st_store(., "`net'", __nwqap_net_long)
-			capture `type' `formula', `typeoptions'
-			if _rc == 0 {
+			if "`__nwq_fast'" == "ols" {
+				mata: st_matrix("__nwqap_temp_coeff", _nwqap_fast_ols(__nwqap_fast, unorder(`nodes')))
+			}
+			else if "`__nwq_fast'" == "grouped" {
+				mata: st_store(., "`__nwq_f'", _nwqap_fast_weights(__nwqap_fast, unorder(`nodes')))
+				capture `type' `formula' `__nwq_wt'
+			}
+			else {
+				mata: __nwqap_perm_net = permute_net(__nwqap_dvnet)
+				mata: __nwqap_net_long = transformIntoLong(__nwqap_perm_net)
+				mata: st_store(., "`net'", __nwqap_net_long)
+				capture `type' `formula', `typeoptions'
+			}
+			if "`__nwq_fast'" == "ols" | _rc == 0 {
 				local permok = 1
 			}
 			else if `permattempts' >= 20 {
@@ -224,15 +271,21 @@ syntax [anything (name=formula)] [, detail type(string) typeoptions(string) mode
 			}
 		}
 
-		mat __nwqap_temp_coeff = e(b)
+		if "`__nwq_fast'" != "ols" mat __nwqap_temp_coeff = e(b)
 		local post_txt = ""
 		local varsminus = `vars' - 1
 		forvalues i = 1/`varsminus' {
 			local post_txt = "`post_txt' (`=strtrim(string(round(__nwqap_temp_coeff[1,`i'], 0.0001),"%9.0g"))')"
 		}
-		local post_txt ="(`=strtrim(string(round(_b[_cons], 0.0001),"%9.0g"))') `post_txt'"
+		local __nwq_cons = cond("`__nwq_fast'" == "", "_b[_cons]", "__nwqap_temp_coeff[1,`vars']")
+		local post_txt ="(`=strtrim(string(round(`__nwq_cons', 0.0001),"%9.0g"))') `post_txt'"
 		post `memhold' `post_txt'
 	}
+	}
+	local __nwq_rc = _rc
+	if "`__nwq_fast'" == "grouped" frame drop `__nwq_small'
+	capture mata: mata drop __nwqap_fast
+	if `__nwq_rc' exit `__nwq_rc'
 	postclose `memhold'
 	
 	// Run regression with original data.
@@ -248,10 +301,10 @@ syntax [anything (name=formula)] [, detail type(string) typeoptions(string) mode
 	// "r(2000);" printed, no diagnostic text at all. Captured and given
 	// a clear message instead.
 	if "`detail'" != "" {
-		capture noisily `type' `formula'
+		capture noisily `type' `formula', `typeoptions'
 	}
 	else {
-		capture quietly `type' `formula'
+		capture quietly `type' `formula', `typeoptions'
 	}
 	if _rc != 0 {
 		di "{err}{p 0 0 2}The observed-data model could not be fit ({bf:`type' `formula'} failed, error `=_rc') - this can happen with perfect prediction/separation, a fully degenerate dependent network, or a misspecified model. Try {bf:detail} to see the underlying regression command's own error text.{p_end}"
@@ -596,7 +649,8 @@ syntax [anything (name=formula)] [, detail type(string) typeoptions(string) mode
 		ereturn matrix dsp_t = `__dspt'
 	}
 	capture matrix drop __nwqap_reg_results __nwqap_permvar __nwqap_temp_coeff
-	mata: mata drop __nwqap_datalong __nwqap_net_long __nwqap_perm_net __nwqap_onenet __nwqap_dvnet
+	capture mata: mata drop __nwqap_datalong __nwqap_onenet __nwqap_dvnet
+	capture mata: mata drop __nwqap_net_long __nwqap_perm_net
 
 	capture mata: mata drop __nwqap_*
 	capture confirm number 0
@@ -641,6 +695,134 @@ real matrix transformOutOfLong(real matrix veclong, real scalar size){
 		mymat[,j] = veclong[|startindex,1\endindex,1|]
 	}
 	return(mymat)
+}
+end
+
+// Fast routes of the permutation loop (see the program). X and y are rounded to float, the type of the variables that the
+// full regression uses. Dyad (i,j) is row (j-1)*n+i; under the permutation p a tie from a to b moves to (ip[a], ip[b]) with
+// ip = invorder(p), as in y[p,p]. Dyads with a missing predictor are the same in every permutation and are left out once;
+// a missing tie value in the dependent network moves with the permutation, so that case refits all dyads.
+capture mata mata drop _nwqap_fast()
+capture mata mata drop _nwqap_fast_setup()
+capture mata mata drop _nwqap_fast_rows()
+capture mata mata drop _nwqap_fast_ols()
+capture mata mata drop _nwqap_fast_weights()
+mata:
+struct _nwqap_fast {
+	real scalar ok, n, N
+	real colvector a, b, v, id, total, valid
+	real matrix X, U, V
+	real rowvector xbar
+}
+
+struct _nwqap_fast scalar _nwqap_fast_setup(real matrix datalong, real matrix Y, real scalar n, string scalar type)
+{
+	struct _nwqap_fast scalar S
+	real matrix X, Sxx
+	real colvector offdiag, valid, y, cell, o, first, id, x
+	real scalar j, G
+
+	S.ok = 0
+	S.n = n
+	// many-valued predictors: leave at once when a sample of the dyads already has too many patterns for grouping
+	if (type != "ols") {
+		X = floatround(datalong[range(1, n * n, max((1, floor(n * n / 50000)))), 2..cols(datalong)])
+		if (2 * rows(uniqrows(X)) > 20000) return(S)
+	}
+	offdiag = _nwqap_diagmask(n)
+	X = floatround(datalong[, 2..cols(datalong)])
+	// the dyads that enter every fit: off the diagonal, all predictors observed
+	y = floatround(vec(Y))
+	if (sum((y :>= .) :& offdiag)) return(S)
+	valid = offdiag :& (rowmissing(X) :== 0)
+	S.N = sum(valid)
+	if (S.N <= cols(X) + 1) return(S)
+	cell = selectindex((y :!= 0) :& offdiag)
+	S.a = mod(cell :- 1, n) :+ 1
+	S.b = floor((cell :- 1) :/ n) :+ 1
+	S.v = y[cell]
+	y = cell = J(0, 1, .)
+	offdiag = J(0, 1, .)
+	if (type == "ols") {
+		// rows with a missing value (the diagonal) are left out by quadcross()
+		cell = selectindex(!valid)
+		X[cell, ] = J(rows(cell), cols(X), .)
+		S.valid = valid
+		S.xbar = J(1, cols(X), 0)
+		for (j = 1; j <= cols(X); j++) S.xbar[j] = quadsum(X[, j]) / S.N
+		Sxx = quadcrossdev(X, S.xbar, X, S.xbar)
+		S.V = invsym(Sxx)
+		if (diag0cnt(S.V)) return(S)
+		swap(S.X, X)
+	}
+	else {
+		cell = selectindex(!valid)
+		X[cell, ] = J(rows(cell), cols(X), .)
+		o = order(X, 1..cols(X))[|1 \ S.N|]
+		first = J(S.N, 1, 0)
+		first[1] = 1
+		for (j = 1; j <= cols(X); j++) {
+			x = X[o, j]
+			first[|2 \ S.N|] = first[|2 \ S.N|] :| (x[|2 \ S.N|] :!= x[|1 \ S.N - 1|])
+		}
+		x = J(0, 1, .)
+		id = runningsum(first)
+		G = id[S.N]
+		// worth it only if the grouped data set is much smaller than the full one
+		if (2 * G > 20000 | 8 * G > S.N) return(S)
+		S.U = X[select(o, first), ]
+		X = J(0, 0, .)
+		first = J(0, 1, .)
+		S.id = J(n * n, 1, .)
+		S.id[o] = id
+		S.total = J(G, 1, 0)
+		for (j = 1; j <= S.N; j++) S.total[id[j]] = S.total[id[j]] + 1
+	}
+	S.ok = 1
+	return(S)
+}
+
+// the rows of the long format that hold a tie after the permutation p
+real colvector _nwqap_fast_rows(struct _nwqap_fast scalar S, real colvector p)
+{
+	real colvector ip
+	ip = invorder(p)
+	return((ip[S.b] :- 1) :* S.n :+ ip[S.a])
+}
+
+// OLS coefficients, constant last
+real rowvector _nwqap_fast_ols(struct _nwqap_fast scalar S, real colvector p)
+{
+	real colvector b, v, rows_, keep
+	real rowvector xy
+	real scalar ysum
+	xy = J(1, cols(S.xbar), 0)
+	ysum = 0
+	if (rows(S.v)) {
+		rows_ = _nwqap_fast_rows(S, p)
+		keep = selectindex(S.valid[rows_])
+		if (rows(keep)) {
+			v = S.v[keep]
+			rows_ = rows_[keep]
+			ysum = quadsum(v)
+			xy = quadcross(v, S.X[rows_, ]) - ysum * S.xbar
+		}
+	}
+	b = S.V * xy'
+	return((b', ysum / S.N - S.xbar * b))
+}
+
+// frequencies of (outcome 1, pattern) and then (outcome 0, pattern)
+real colvector _nwqap_fast_weights(struct _nwqap_fast scalar S, real colvector p)
+{
+	real colvector s, g
+	real scalar k
+	s = J(rows(S.total), 1, 0)
+	if (rows(S.v)) {
+		g = S.id[_nwqap_fast_rows(S, p)]
+		for (k = 1; k <= rows(g); k++) if (g[k] < .) s[g[k]] = s[g[k]] + 1
+	}
+	return(s \ (S.total - s))
 }
 end
 
@@ -761,8 +943,11 @@ real rowvector _nwqap_dsp_pvalue(real matrix datalong, real scalar nodes,
 {
 	real scalar j, i, df, xx0, count, obsabs
 	real colvector offdiag, rows_, y, xk, e, e_full, ry, ep, ep_full, slopes
-	real matrix Z, ZZi, E
+	real matrix Z, ZZi, E, A
 	real rowvector obs, draw
+	pointer(real colvector) rowvector ia, ib, val
+	real colvector sel, p, q, gy
+	real scalar xx, xy, yy, ee, b, ssr, t, s
 
 	offdiag = _nwqap_diagmask(nodes)
 	rows_ = selectindex(offdiag)
@@ -791,6 +976,45 @@ real rowvector _nwqap_dsp_pvalue(real matrix datalong, real scalar nodes,
 	obsabs = abs(obs[2]) * (1 - 1e-10)
 	count = 0
 	slopes = J(permutations, 1, .)
+
+	// sparse dependent network and predictors: every sum of a draw comes from their nonzero cells. ry is orthogonal to Z, so
+	// with x* the permuted residual and q = Z'x*: rx'ry = x*'y - q'gy and rx'rx = x*'x* - q'(Z'Z)^-1 q; x*'x* and the sum of x*
+	// do not depend on the permutation
+	A = y
+	if (cols(Z) > 1) A = y, Z[, 2..cols(Z)]
+	if (4 * sum(A :!= 0) < rows(y)) {
+		ia = ib = val = J(1, cols(A), NULL)
+		for (j = 1; j <= cols(A); j++) {
+			sel = selectindex(A[, j] :!= 0)
+			ia[j] = &(mod(rows_[sel] :- 1, nodes) :+ 1)
+			ib[j] = &(floor((rows_[sel] :- 1) :/ nodes) :+ 1)
+			val[j] = &(A[sel, j])
+		}
+		gy = ZZi * cross(Z, y)
+		yy = quadcross(ry, ry)
+		ee = quadcross(e, e)
+		q = J(cols(Z), 1, quadsum(e))
+		for (i=1; i<=permutations; i++) {
+			p = unorder(nodes)
+			xy = 0
+			for (j = 1; j <= cols(A); j++) {
+				s = 0
+				if (rows(*val[j])) s = quadcross(*val[j], e_full[(p[*ib[j]] :- 1) :* nodes :+ p[*ia[j]]])
+				if (j == 1) xy = s
+				else q[j] = s
+			}
+			xx = ee - q' * ZZi * q
+			if (xx <= 1e-12 * xx0) continue
+			xy = xy - q' * gy
+			b = xy / xx
+			ssr = yy - b^2 * xx
+			t = (ssr <= 1e-14 * yy ? (b >= 0 ? 1 : -1) * 1e300 : b / sqrt(ssr / df / xx))
+			slopes[i] = b
+			if (abs(t) >= obsabs) count++
+		}
+		return(((count + 1) / (permutations + 1), variance(slopes), obs[2]))
+	}
+
 	for (i=1; i<=permutations; i++) {
 		ep_full = transformIntoLong(permute_net(E))
 		ep = ep_full[rows_]
