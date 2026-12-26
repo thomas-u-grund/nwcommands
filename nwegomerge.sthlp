@@ -59,4 +59,4 @@ people, check the result.
 {helpb nwfromego}, {helpb nwstack}, {helpb nwcollapse}
 
 {hline}
-{pstd}{it:nwcommands version 3.64.0, 26 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.64.1, 26 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

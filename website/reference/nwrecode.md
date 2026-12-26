@@ -34,7 +34,7 @@ nonmissing.
 
 ## Description
 
-`nwrecode` changes the dyad values of networks according to the specified rules. It works almost exactly as `recode`, but for networks. Dyad values that do not meet any of the conditions of the rules are left unchanged, unless an *otherwise* rule is specified.
+`nwrecode` changes the dyad values of networks according to the specified rules. It works almost exactly as `recode`, but for networks. Dyad values that do not meet any of the conditions of the rules are left unchanged, unless an *otherwise* rule is specified. Rules are matched against the exact tie value; a value stored with float precision only (a network made from a float variable) is matched as typed, so `(0.1=5)` changes it.
 
 `min` and `max` provide a convenient way to refer to the minimum and maximum for each dyad value in [netlist](netlist) and may be used in both the from-value and the to-value parts of the specification.
 
@@ -128,4 +128,4 @@ List the network adjacency matrices
 
 ---
 
-*nwcommands version 3.61.3, 21 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.64.1, 26 December 2026* ([check your installed version](nwversion))

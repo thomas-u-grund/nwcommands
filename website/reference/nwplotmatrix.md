@@ -73,7 +73,7 @@ The command also allows to display the tie values inside the patches. The look a
 . nwplotmatrix flomarriage, tievalue
 . nwplotmatrix flomarriage, tievalue tievalueopt(mlabsize(tiny) mlabcolor(yellow))
 ```
-The option `group(varname)` sorts the nodes by `varname` first and then adds lines to the sociomatrix to separate groups from each other. The example generates the variable seat, which is one when a family had some seats in the council.
+The option `group(varname)` sorts the nodes by `varname` first and then adds lines to the sociomatrix to separate groups from each other. Within a group, the order follows `sortby()`. The example generates the variable seat, which is one when a family had some seats in the council.
 
 ```stata
 . nwplotmatrix flomarriage, group(seat)
@@ -112,4 +112,4 @@ One box (five points) is drawn for every pair of nodes, so memory and time grow 
 
 ---
 
-*nwcommands version 3.61.3, 21 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.64.1, 26 December 2026* ([check your installed version](nwversion))

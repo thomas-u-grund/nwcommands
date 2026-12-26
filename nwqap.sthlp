@@ -183,11 +183,6 @@ p-value of the plain permutation, because semi-partialling is not defined for it
 always a linear one, whatever {opt type()} is: for a logit or probit model the printed
 coefficients are those of the model, and the p-values come from the linear regression.
 
-{pstd}
-Up to nwcommands 3.39.0, {opt qapspp} also residualized the dependent network and compared
-coefficients instead of {it:t} statistics. Its p-values differ from those of the present version.
-
-
 {marker missing}{...}
 {title:Missing values}
 
@@ -316,4 +311,4 @@ See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands
 	{help nwergm}, {help nwpermute}
 
 {hline}
-{pstd}{it:nwcommands version 3.64.0, 26 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.64.1, 26 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

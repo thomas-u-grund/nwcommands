@@ -39,7 +39,7 @@ force]
 | `perm:utations(#)` | number of QAP permutations; default = 500 |
 | `mode`(*[mode](nwexpand)*) | modes for expanding variables to networks |
 | `type`(*[regcmd](nwqap)*) | regression command to be used for dyad dataset; default = *logit* |
-| `typeoptions(regoptions)` | options to be passed on to the regression command |
+| `typeoptions(regoptions)` | options to be passed on to the regression command; the model must keep its constant |
 | `detail` | display details of regression results and the permutation progress lines |
 | `save`(*`filename`*) | save coefficients from permutations in file |
 | `predict(newnetname)` | store the fitted dyad-level values (from **type()**'s own default prediction, e.g. Pr(y=1) for **logit**/**probit**, the fitted mean for **regress**) as a new valued network |
@@ -93,8 +93,6 @@ Plain MR-QAP's own standard permutation test (the default, no `qapspp`) permutes
 `qapspp` instead uses the double semi-partialling (DSP) of Dekker, Krackhardt and Snijders (2007, "Sensitivity of MRQAP Tests to Collinearity and Autocorrelation Conditions", *Psychometrika* 72(4)). For each independent variable *x\_k* in turn, *x\_k* is regressed by ordinary least squares on the other independent variables and a constant, and the rows and columns of the matrix of residuals are permuted together. The unchanged dependent network is then regressed on the other independent variables, the constant and the permuted residuals, and the *t* statistic of the permuted residuals is kept. The observed *t* statistic comes from the same regression with the residuals not permuted; it is the *t* statistic of *x\_k* in the linear regression on all independent variables. The p-value is two-sided: the share of permutation statistics at least as large in absolute value, with the observed one counted as one more draw. The *t* statistic is used because it is asymptotically pivotal; Dekker et al. found that permutation tests of this kind behave better with it than with the coefficient itself. This is the procedure of `netlm(..., nullhyp = "qapspp")` in the R package `sna`.
 
 The observed *t* statistics are stored in `e(dsp_t)`. They are not to be compared with a *t* table, and the printed table does not show them. `e(V)` holds, on its diagonal, the variance of the permutation distribution of each linear coefficient. The constant keeps the p-value of the plain permutation, because semi-partialling is not defined for it. The test is always a linear one, whatever `type()` is: for a logit or probit model the printed coefficients are those of the model, and the p-values come from the linear regression.
-
-Up to nwcommands 3.39.0, `qapspp` also residualized the dependent network and compared coefficients instead of *t* statistics. Its p-values differ from those of the present version.
 
 ## Missing values
 
@@ -165,7 +163,7 @@ This example shows that two individuals are more likely to be friends at time2 (
 
 - **Matrices**
 - **e(b)** --- coefficient vector
-- **e(V)** --- diagonal matrix of QAP-permutation coefficient variances
+- **e(V)** --- diagonal matrix of QAP-permutation coefficient variances (0 with **permutations(1)**)
 - **e(pvalues)** --- matrix with QAP p-values, in the same column order as **e(b)**
 - **e(dsp\_t)** --- with `qapspp`: the observed t statistics of the independent variables
 
@@ -175,4 +173,4 @@ This example shows that two individuals are more likely to be friends at time2 (
 
 ---
 
-*nwcommands version 3.61.3, 21 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.64.1, 26 December 2026* ([check your installed version](nwversion))
