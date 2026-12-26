@@ -17,9 +17,10 @@
 */
 
 #define ALG_FRUCHT 62
+#define FR_BLOCK 64
 
 static int comb_frucht(nwint n, nwint m, const nwint *ei, const nwint *ej, const double *ew, const double *nv, const double *p) {
-	nwint it, iter = (nwint)p[3], v, u, e, i;
+	nwint it, iter = (nwint)p[3], v, e, i;
 	double *px = NULL, *py = NULL, *dx = NULL, *dy = NULL;
 	double k, temp, radius = 1.0, k2;
 	int status = 0, rc = 2;
@@ -38,15 +39,24 @@ static int comb_frucht(nwint n, nwint m, const nwint *ei, const nwint *ej, const
 		/* repulsion: node v gets the terms of u = 1..n in ascending order (those of u < v were added while u was the outer node) */
 		for (v = 0; v < n && !status; v++) {
 			double xv = px[v], yv = py[v], ax = dx[v], ay = dy[v];
-			for (u = v + 1; u < n; u++) {
-				double ddx = xv - px[u], ddy = yv - py[u];
-				double nd = sqrt(ddx * ddx + ddy * ddy), f;
-				if (!(nd > 0)) { status = 1; break; }
-				f = k2 / nd;
-				{
-					double fx = (ddx / nd) * f, fy = (ddy / nd) * f;
-					ax = ax + fx; ay = ay + fy;
-					dx[u] = dx[u] - fx; dy[u] = dy[u] - fy;
+			/* in blocks: the terms of a block are computed first (which the compiler can do several at a time), then
+			   added in the order of the nodes */
+			{
+				double tx[FR_BLOCK], ty[FR_BLOCK];
+				nwint a;
+				for (a = v + 1; a < n; a += FR_BLOCK) {
+					int len = n - a < FR_BLOCK ? (int)(n - a) : FR_BLOCK, b, bad = 0;
+					const double *X = px + a, *Y = py + a;
+					for (b = 0; b < len; b++) {
+						double ddx = xv - X[b], ddy = yv - Y[b];
+						double nd = sqrt(ddx * ddx + ddy * ddy), f = k2 / nd;
+						bad |= !(nd > 0);
+						tx[b] = (ddx / nd) * f;
+						ty[b] = (ddy / nd) * f;
+					}
+					if (bad) { status = 1; break; }
+					for (b = 0; b < len; b++) { dx[a + b] = dx[a + b] - tx[b]; dy[a + b] = dy[a + b] - ty[b]; }
+					for (b = 0; b < len; b++) { ax = ax + tx[b]; ay = ay + ty[b]; }
 				}
 			}
 			dx[v] = ax; dy[v] = ay;

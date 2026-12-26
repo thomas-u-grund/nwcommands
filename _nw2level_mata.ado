@@ -113,11 +113,14 @@ real colvector nw2l_dprime(real matrix W)
 {
 	real colvector q, cs, dprime, xx
 	real matrix X
-	real scalar i, j, n, nit, k, xsum, best, bestv, pi1, dmin, draw, dmax, restuse
-	real rowvector x, xn, p1, dstep, dchk, qq
+	real scalar i, j, n, nit, k, xsum, best, dmin, draw, dmax, restuse
+	real scalar tot
+	real rowvector x, xn, p1, dstep, dchk, qq, pi1, sel
 	n = rows(W)
 	cs = colsum(W)'
-	q = cs :/ sum(W)
+	tot = sum(W)
+	q = cs :/ tot
+	qq = q'
 	dprime = J(n, 1, .)
 	for (i = 1; i <= n; i++) {
 		x = W[i, ]
@@ -127,30 +130,23 @@ real colvector nw2l_dprime(real matrix W)
 		for (j = 1; j <= nit; j++) {
 			xsum = sum(xn)
 			p1 = xn :/ (xsum + 1)
-			dstep = J(1, cols(x), 0)
-			for (k = 1; k <= cols(x); k++) if (xn[k] != 0) dstep[k] = p1[k] * ln(p1[k] / q[k])
-			dchk = J(1, cols(x), .)
-			for (k = 1; k <= cols(x); k++) if (xn[k] < cs[k]) {
-				pi1 = (xn[k] + 1) / (xsum + 1)
-				dchk[k] = pi1 * ln(pi1 / q[k]) + sum(dstep) - dstep[k]
+			// all columns at once (a column without ties adds nothing)
+			dstep = editmissing(p1 :* ln(p1 :/ qq), 0)
+			pi1 = (xn :+ 1) :/ (xsum + 1)
+			dchk = (pi1 :* ln(pi1 :/ qq) :+ sum(dstep)) - dstep
+			sel = selectindex((xn :< cs') :& (dchk :< .))
+			if (length(sel) > 0) {
+				// the first column with the smallest value
+				best = sel[selectindex(dchk[sel] :== min(dchk[sel]))[1]]
+				xn[best] = xn[best] + 1
 			}
-			best = .
-			bestv = .
-			for (k = 1; k <= cols(x); k++) if (dchk[k] < .) {
-				if (best >= . | dchk[k] < bestv) {
-					best = k
-					bestv = dchk[k]
-				}
-			}
-			if (best < .) xn[best] = xn[best] + 1
 		}
 		// d of the minimal and of the observed row
-		qq = q'
 		draw = 0
 		for (k = 1; k <= cols(x); k++) if (x[k] > 0) draw = draw + (x[k] / sum(x)) * ln((x[k] / sum(x)) / qq[k])
 		dmin = 0
 		for (k = 1; k <= cols(x); k++) if (xn[k] > 0) dmin = dmin + (xn[k] / sum(xn)) * ln((xn[k] / sum(xn)) / qq[k])
-		dmax = ln(sum(W) / sum(x))
+		dmax = ln(tot / sum(x))
 		if (draw < dmin) dmin = draw
 		dprime[i] = (draw - dmin) / (dmax - dmin)
 	}
@@ -302,6 +298,8 @@ real scalar nw2l_cmax(real scalar a, real scalar b, real scalar n)
 	real matrix res
 	real colvector v, z
 	real scalar k, rem, h, A, B, J2
+	// both columns at most half full (the usual case in a sparse network): the ones never share a row
+	if (a <= n / 2 & b <= n / 2) return((a == 0 | b == 0) ? 0 : a * b)
 	res = J(n, 2, 0)
 	if (!(a == 0 | b == 0 | a == n | b == n)) {
 		if (a <= n / 2) {
@@ -533,38 +531,45 @@ real rowvector nw2l_extinct(real matrix W, real scalar kill, real scalar meth, r
 // average-linkage (UPGMA) tree height of the columns of W (bipartite::treeheight of hclust(dist(t(web)), "average"))
 real scalar nw2l_fc(real matrix W)
 {
-	real matrix D
-	real colvector size, act
-	real scalar n, i, j, k, m, bi, bj, bd, h, mx, tot, dn
+	real matrix D, U
+	real colvector size, act, rm, K, dn
+	real scalar n, i, k, m, bi, bj, bd, mx, tot
 	n = cols(W)
 	if (n < 2) return(0)
 	D = J(n, n, 0)
-	for (i = 1; i < n; i++) for (j = i + 1; j <= n; j++) {
-		D[i, j] = sqrt(sum((W[, i] - W[, j]) :^ 2))
-		D[j, i] = D[i, j]
+	for (i = 1; i < n; i++) {
+		D[|i, i + 1 \ i, n|] = sqrt(colsum((W[|1, i + 1 \ ., n|] :- W[, i]) :^ 2))
+		D[|i + 1, i \ n, i|] = D[|i, i + 1 \ i, n|]'
 	}
 	size = J(n, 1, 1)
 	act = J(n, 1, 1)
 	tot = 0
 	mx = 0
+	// U holds the distances of the pairs i < j of clusters that still exist (missing elsewhere)
+	U = D
+	for (i = 1; i <= n; i++) U[|i, 1 \ i, i|] = J(1, i, .)
 	for (m = 1; m < n; m++) {
-		bd = .
-		for (i = 1; i < n; i++) if (act[i]) for (j = i + 1; j <= n; j++) if (act[j]) {
-			if (bd >= . | D[i, j] < bd) {
-				bd = D[i, j]
-				bi = i
-				bj = j
-			}
-		}
+		// the closest pair; of equal ones the first by i and then j
+		rm = rowmin(U)
+		bd = min(rm)
+		bi = selectindex(rm :== bd)[1]
+		bj = selectindex(U[bi, ] :== bd)[1]
 		tot = tot + bd
 		if (bd > mx) mx = bd
-		for (k = 1; k <= n; k++) if (act[k] & k != bi & k != bj) {
-			dn = (size[bi] * D[k, bi] + size[bj] * D[k, bj]) / (size[bi] + size[bj])
-			D[k, bi] = dn
-			D[bi, k] = dn
+		act[bj] = 0
+		U[bj, ] = J(1, n, .)
+		U[, bj] = J(n, 1, .)
+		K = selectindex(act :& ((1::n) :!= bi))
+		if (rows(K) > 0) {
+			dn = (size[bi] :* D[K, bi] + size[bj] :* D[K, bj]) :/ (size[bi] + size[bj])
+			D[K, bi] = dn
+			D[bi, K] = dn'
+			for (k = 1; k <= rows(K); k++) {
+				if (K[k] < bi) U[K[k], bi] = dn[k]
+				else U[bi, K[k]] = dn[k]
+			}
 		}
 		size[bi] = size[bi] + size[bj]
-		act[bj] = 0
 	}
 	return(tot + mx)
 }
@@ -731,8 +736,8 @@ void nw2l_all(real matrix W0, real scalar higher, real scalar weighted, real sca
 		cs = colsum(W)'
 		c1 = selectindex(cs :== 1)
 		r1 = selectindex(rs :== 1)
-		for (k = 1; k <= rows(c1); k++) W2[, c1[k]] = J(n1, 1, 0)
-		for (k = 1; k <= rows(r1); k++) W2[r1[k], ] = J(1, n2, 0)
+		for (k = 1; k <= length(c1); k++) W2[, c1[k]] = J(n1, 1, 0)
+		for (k = 1; k <= length(r1); k++) W2[r1[k], ] = J(1, n2, 0)
 		rsm = rowsum(W2) * J(1, n2, 1)
 		csm = J(n1, 1, 1) * colsum(W2)
 		DL = W2 :/ rsm

@@ -624,6 +624,7 @@ done:
    status.  Distances are kept as 16-bit integers (n up to 60,000).
    =================================================================== */
 
+#define KK_BLOCK 64
 static int kk_stress(nwint n, nwint *ei, nwint *ej, nwint m, nwint iter) {
 	nwint i, j, k, t, e, maxfinite = 0, maxdist, maxdiag = 0;
 	nwint *deg = NULL, *rowptr = NULL, *colidx = NULL, *cursor = NULL, *queue = NULL;
@@ -679,17 +680,31 @@ static int kk_stress(nwint n, nwint *ei, nwint *ej, nwint m, nwint iter) {
 		for (i = 1; i <= n; i++) {
 			unsigned short *Di = D + (size_t)(i - 1) * (size_t)n;
 			double nx = 0.0, ny = 0.0, wsum = 0.0, xi = px[i], yi = py[i];
-			for (j = 1; j <= n; j++) {
-				double dx, dy, dij, d, w;
-				if (j == i) continue;
-				dx = xi - px[j]; dy = yi - py[j];
-				dij = sqrt(dx * dx + dy * dy);
-				if (dij < 1e-8) { status = 1; break; }
-				d = (Di[j - 1] == 0xFFFF) ? (double)(maxdist + 1) : (double)Di[j - 1];
-				w = 1.0 / (d * d);
-				nx = nx + w * (px[j] + d * (dx / dij));
-				ny = ny + w * (py[j] + d * (dy / dij));
-				wsum = wsum + w;
+			/* the other nodes in blocks: the terms of a block are computed first (which the compiler can do several at a
+			   time), then added in the order of the nodes, so the sums are those of one loop over j = 1..n */
+			{
+				double tx[KK_BLOCK], ty[KK_BLOCK], tw[KK_BLOCK], far = (double)(maxdist + 1);
+				int part;
+				for (part = 0; part < 2 && !status; part++) {
+					nwint lo = part ? i + 1 : 1, hi = part ? n + 1 : i, a;     /* j = lo .. hi - 1 */
+					for (a = lo; a < hi; a += KK_BLOCK) {
+						int len = hi - a < KK_BLOCK ? (int)(hi - a) : KK_BLOCK, b, bad = 0;
+						const double *X = px + a, *Y = py + a;
+						const unsigned short *Q = Di + (a - 1);
+						for (b = 0; b < len; b++) {
+							double dx = xi - X[b], dy = yi - Y[b];
+							double dij = sqrt(dx * dx + dy * dy);
+							double d = (Q[b] == 0xFFFF) ? far : (double)Q[b];
+							double w = 1.0 / (d * d);
+							bad |= (dij < 1e-8);
+							tx[b] = w * (X[b] + d * (dx / dij));
+							ty[b] = w * (Y[b] + d * (dy / dij));
+							tw[b] = w;
+						}
+						if (bad) { status = 1; break; }
+						for (b = 0; b < len; b++) { nx = nx + tx[b]; ny = ny + ty[b]; wsum = wsum + tw[b]; }
+					}
+				}
 			}
 			if (status) break;
 			px[i] = nx / wsum;
