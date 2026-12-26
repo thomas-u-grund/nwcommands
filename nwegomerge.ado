@@ -158,11 +158,13 @@ void _nwegomerge(string rowvector nets, real scalar pairs)
 	}
 	stata("capture mata: mata drop _nwem_M")
 	directed = strtoreal(st_local("directed"))
-	_nwem_A = J(rows(shown), rows(shown), 0)
+	// missing until a tie is seen: the largest of the values seen, also if all are negative
+	_nwem_A = J(rows(shown), rows(shown), .)
 	for (i = 1; i <= rows(E); i++) {
 		_nwem_A[E[i, 1], E[i, 2]] = max((_nwem_A[E[i, 1], E[i, 2]], E[i, 3]))
 		if (!directed) _nwem_A[E[i, 2], E[i, 1]] = _nwem_A[E[i, 1], E[i, 2]]
 	}
+	_editmissing(_nwem_A, 0)
 	used = asarray_create()                                   // every node needs a name of its own
 	for (i = 1; i <= rows(shown); i++) {
 		a = subinstr(shown[i], ",", " ")                      // commas separate names

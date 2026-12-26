@@ -17,8 +17,8 @@
 {cmdab: nwcollapse} 
 [{opt (stat)}]
 [{it:{help netname}}]
-[{cmd:,}
-{opth by(varname)} 
+{cmd:,}
+{opth by(varname)} [
 {opth label(varname)} 
 {opth name(newnetname)} 
 {opt replace}
@@ -30,8 +30,9 @@
 {pstd}
 This command collapses a network, i.e. it merges network nodes. It works very similar as {help collapse}. With option {opth by(varname)} one specifies which nodes should
 be merged. The rule for collapsing two nodes are specified with {it:stat}, by default {it:stat} = {bf:max} ({help collapse:see here for possible values}). For example, when nodes
-A and B are collapsed to node Z, Z inherits all the ties from node A and B. A merged node takes the label of the first node of its group with the prefix
-{bf:new_} (e.g. {it:new_A}); a node that is alone in its group keeps its label.
+A and B are collapsed to node Z, Z inherits all the ties from node A and B. A merged node takes the first label (in alphabetical order)
+of the nodes of its group, with the prefix
+{bf:new_} (e.g. {it:new_A}); a node that is alone in its group keeps its label. {opt by()} is required.
 
 {pstd}
 Option {opth label(varname)} says which node variable gives the label of a merged node. The merged node gets the value of {it:varname}; with {cmd:label(}{it:byvar}{cmd:)},
@@ -46,7 +47,8 @@ The new network has the new labels as its only node data: the node variables of 
 as a node variable). With {opt label()} set to the {opt by()} variable, the labels are the values of that variable, so {cmd:nwload} the new network and generate
 what you need from {cmd:_nwnode} (see the example). Ties inside a group (a node's tie to another node of the same group, or to itself) do not appear in the collapsed network:
 the diagonal of the collapsed network is empty, also with {it:stat} such as {bf:sum}.
-The collapsed network keeps the directedness of the original network.
+The collapsed network keeps the directedness of the original network; in an undirected network each pair of
+nodes counts once.
 
 {pstd}
 By default, an existing network is replaced, unless option {opt name(newnetname)} is specified; with {opt name()}, an existing network of that name is

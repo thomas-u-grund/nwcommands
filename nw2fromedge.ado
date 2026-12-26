@@ -33,6 +33,11 @@ program nw2fromedge
 	qui clonevar `__g2' = `group2'
 	local group1 `__g1'
 	local group2 `__g2'
+	// a blank identifier is no node: the row declares the node of the other variable as one without a tie
+	foreach __v in `group1' `group2' {
+		capture confirm string variable `__v'
+		if _rc == 0 qui replace `__v' = "" if strtrim(`__v') == ""
+	}
 	
 	// Check if the same numbers are used for the two modes
 	capture confirm numeric variable `group1'
@@ -62,19 +67,21 @@ program nw2fromedge
 		preserve
 		keep `group1'
 		rename `group1' id
+		drop if missing(id)
 		save `g1'
 		restore
 		preserve
 		keep `group2'
 		rename `group2' id
+		drop if missing(id)
 		merge m:n id using `g1'
 		sum _merge
 		restore
 		
 		// Same name used for both mode 1 and mode 2, need to distinguish
 		if `r(max)' == 3 {
-			replace `group1' = "m1_" + `group1'
-			replace `group2' = "m2_" + `group2'
+			replace `group1' = "m1_" + `group1' if `group1' != ""
+			replace `group2' = "m2_" + `group2' if `group2' != ""
 		}
 	}
 	
@@ -119,6 +126,7 @@ program nw2fromedge
 	local group2numeric = (_rc == 0)
 
 	keep `group1'
+	qui drop if missing(`group1')
 	gen `temp' = 1
 	collapse (mean) `temp', by(`group1')
 	if `group1numeric' & `group2numeric' {
@@ -138,6 +146,7 @@ program nw2fromedge
 	// network took 22 s at 30,000 nodes.
 	preserve
 	keep `group2'
+	qui drop if missing(`group2')
 	gen byte `temp' = 1
 	collapse (mean) `temp', by(`group2')
 	qui count

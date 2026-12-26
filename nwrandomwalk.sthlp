@@ -59,7 +59,9 @@ than just a scaled version of geodesic distance.
 Solved EXACTLY via the standard linear system this quantity satisfies (not simulated, and not
 subject to any Monte Carlo noise): for every node i other than the target, its own hitting time
 equals 1 plus the average of its own neighbors' hitting times; the target's own hitting time is
-fixed at 0. The same "solve directly, do not simulate" discipline {help nwkatz}'s own walk-counting
+fixed at 0. A missing tie value counts as no tie. In an undirected (or symmetrized) network with several
+components, the hitting time is missing for the nodes outside the component of the target.
+The same "solve directly, do not simulate" discipline {help nwkatz}'s own walk-counting
 Katz centrality already established for an analogous exact random-walk quantity.
 
 
