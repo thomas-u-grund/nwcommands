@@ -2797,22 +2797,34 @@ program nwplot, rclass
 		local __nwp_segarr 0
 	}
 	local __nwp_lines 0
-	if `__nwp_polyok' & ("`__nwp_l1if'" != "" | `__nwp_fastarr') & "`pc'" != "" {
-		mata: __nwp_sel = selectindex(st_data(., "value") :!= 0 :& st_data(., "__nwp_drawonce") :== 1 :& (st_local("__nwp_fastarr") == "1" :| st_data(., "arrow") :== 0) :& st_data(., "edgesize") :< . :& st_data(., "edgecolor") :< .)
+	// arcstyle(bundle) with more than 4,000 ties: one polyline for every tie instead of one segment for every pair of its points
+	local __nwp_bfast 0
+	if `__nwp_bundle' & `__nwp_polyok' & "`nofast'" == "" & "`__nwp_eop'" == "" {
+		qui count if __nwp_blast == 1 & edgesize < .
+		if r(N) > 4000 local __nwp_bfast 1
+	}
+	if `__nwp_polyok' & ("`__nwp_l1if'" != "" | `__nwp_fastarr' | `__nwp_bfast') & "`pc'" != "" {
+		mata: __nwp_sel = selectindex(st_data(., "value") :!= 0 :& st_data(., "__nwp_drawonce") :== 1 :& (st_local("__nwp_fastarr") == "1" :| st_local("__nwp_bfast") == "1" :| st_data(., "arrow") :== 0) :& st_data(., "edgesize") :< . :& st_data(., "edgecolor") :< .)
 		mata: st_numscalar("r(nsel)", rows(__nwp_sel))
 		local __nwp_nsel = r(nsel)
 		if `__nwp_nsel' > 0 {
 			local __nwp_n0 = _N
-			qui set obs `=`__nwp_n0' + 3 * `__nwp_nsel''
+			// every segment is a polyline of its own, but the segments of a bundled tie are joined into one
+			mata: __nwp_last = J(rows(__nwp_sel), 1, 1)
+			if `__nwp_bfast' mata: __nwp_last = (st_data(__nwp_sel, "__nwp_blast") :== 1)
+			mata: __nwp_last[rows(__nwp_last)] = 1
+			mata: st_numscalar("r(nrows)", rows(__nwp_sel) + 2 * sum(__nwp_last))
+			qui set obs `=`__nwp_n0' + r(nrows)'
 			qui gen double __nwp_lx = .
 			qui gen double __nwp_ly = .
 			qui gen double __nwp_lval = .
 			qui gen double __nwp_les = .
 			qui gen double __nwp_lec = .
 			mata: __nwp_M = st_data(__nwp_sel, ("sx", "sy", "ex", "ey", "value", "edgesize", "edgecolor"))
-			mata: __nwp_T = J(3 * rows(__nwp_M), 5, .); __nwp_T[3 * (1::rows(__nwp_M)) :- 2, .] = (__nwp_M[., (1, 2, 5, 6, 7)]); __nwp_T[3 * (1::rows(__nwp_M)) :- 1, .] = (__nwp_M[., (3, 4, 5, 6, 7)]); __nwp_T[3 * (1::rows(__nwp_M)), 3..5] = __nwp_M[., 5..7]
-			mata: st_store((`__nwp_n0' + 1 :: `__nwp_n0' + 3 * `__nwp_nsel'), ("__nwp_lx", "__nwp_ly", "__nwp_lval", "__nwp_les", "__nwp_lec"), __nwp_T)
-			mata: mata drop __nwp_M __nwp_T
+			mata: __nwp_L = selectindex(__nwp_last); __nwp_at = runningsum(1 :+ 2 :* __nwp_last) :- 2 :* __nwp_last
+			mata: __nwp_T = J(rows(__nwp_M) + 2 * rows(__nwp_L), 5, .); __nwp_T[__nwp_at, .] = __nwp_M[., (1, 2, 5, 6, 7)]; __nwp_T[__nwp_at[__nwp_L] :+ 1, .] = __nwp_M[__nwp_L, (3, 4, 5, 6, 7)]; __nwp_T[__nwp_at[__nwp_L] :+ 2, 3..5] = __nwp_M[__nwp_L, 5..7]
+			mata: st_store((`__nwp_n0' + 1 :: `__nwp_n0' + rows(__nwp_T)), ("__nwp_lx", "__nwp_ly", "__nwp_lval", "__nwp_les", "__nwp_lec"), __nwp_T)
+			mata: mata drop __nwp_M __nwp_T __nwp_L __nwp_at __nwp_last
 			local __nwp_lines 1
 		}
 		capture mata: mata drop __nwp_sel
