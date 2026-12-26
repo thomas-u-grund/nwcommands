@@ -256,10 +256,17 @@ program _nwfromedge_main
 		drop if _merge != 3
 		drop _merge
 
-		destring `fromvar', force replace
-		destring `tovar', force replace
-		replace `fromvar' = `_fromvarid'
-		replace `tovar' = `_tovarid'
+		// the node numbers take the place of the names (not destring: it is slow, and its result was overwritten)
+		drop `fromvar'
+		gen long `fromvar' = `_fromvarid'
+		capture confirm string variable `tovar'
+		if _rc == 0 {
+			drop `tovar'
+			gen long `tovar' = `_tovarid'
+		}
+		else {
+			replace `tovar' = `_tovarid'
+		}
 		// a pair listed more than once: the last row counts, as with numeric ids
 		// (one keep for all rows: `by: keep' runs keep once per group, which is slow in Stata 19 when many networks are stored)
 		tempvar _lastrow
