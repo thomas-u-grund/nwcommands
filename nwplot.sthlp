@@ -106,6 +106,7 @@ keep the default width) and the layouts {cmd:kk} and {cmd:frucht} use them as st
 black and white); {opt nosign} switches that off. {opt edgecolor()} given by you takes the place of the sign colours{p_end}
 {p2col:{opt nofast}}a network with more than 4,000 rows of ties (about 2,000 undirected or 4,000 directed ties) is drawn faster: every tie once, as one polyline for each class of ties, and, for a
 directed network in the default scheme, arrowheads drawn as lines in the data coordinates, which look like those of Stata but are not identical; combinations of size, color and symbol that no node has are left out.
+With {cmd:arcstyle(bundle)}, more than 4,000 bundled ties are drawn as one polyline each.
 The picture differs from the one of the ordinary drawing only by anti-aliasing and the shape of the heads. {opt nofast} draws every tie as a separate segment, as for a small network{p_end}
 {p2col:{opt selfloops}}draw the ties of a node to itself as small loops at the node; width, colour, pattern and (for a directed network) arrowhead follow the tie value as for every other tie. Without
 {opt selfloops} loops are not drawn, as the analysis commands ignore them by default. The network must have been set with self-loops allowed ({cmd:nwset, selfloop}); not for {cmd:layout(arc)},

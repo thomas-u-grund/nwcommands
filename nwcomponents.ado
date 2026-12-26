@@ -2,7 +2,9 @@
 capture program drop nwcomponents
 program nwcomponents, rclass
 	version 9
-	syntax [anything(name=netname)][, lgc GENerate(string) replace silent listall WEAK CUTPoints(string)]
+	// countonly (used by nwtseries): r(components) and r(largest) only; the matrix r(comp_sizeid) has one row per component, and
+	// Stata matrices with thousands of rows are slow to build and to return
+	syntax [anything(name=netname)][, lgc GENerate(string) replace silent listall WEAK CUTPoints(string) COUNTonly]
 	set more off
 
 	_nwsyntax `netname', max(9999)
@@ -104,21 +106,28 @@ program nwcomponents, rclass
 		mata: __nwcomponents_comp_sizeid = sort(__nwcomponents_comp_sizeid, (-1, 2))
 		tempname __nwcc_m __nwcc_n
 		mata: st_numscalar("`__nwcc_n'", __nwcomponents_comp_number)
-		mata: st_matrix("`__nwcc_m'", __nwcomponents_comp_sizeid)
+		if "`countonly'" == "" mata: st_matrix("`__nwcc_m'", __nwcomponents_comp_sizeid)
 		// the (first) largest component, for the lgc option
 		mata: st_numscalar("__nwcc_lgc", __nwcomponents_comp_id[selectindex(__nwcomponents_comp_size :== max(__nwcomponents_comp_size))[1]])
 
-		matrix colnames `__nwcc_m' = size compid share
+		if "`countonly'" == "" matrix colnames `__nwcc_m' = size compid share
+		else {
+			mata: st_local("__nwcc_largest", strofreal(__nwcomponents_comp_sizeid[1, 1], "%18.0g"))
+			return scalar largest = `__nwcc_largest'
+		}
 
 		return scalar components = `__nwcc_n'
 		return local connected = cond(`__dirdo', "strong", cond("`directed'" == "true", "weak", "undirected"))
 		local lcomp = `__nwcc_n'
 
-		mata: __nwcc_stripe = J(__nwcomponents_comp_number, 2, "")
-		mata: __nwcc_stripe[., 2] = "comp" :+ strofreal((1::__nwcomponents_comp_number))
-		mata: st_matrixrowstripe("`__nwcc_m'", __nwcc_stripe)
-		return matrix comp_sizeid = `__nwcc_m'
-		mata: mata drop __nwcomponents_comp_number __nwcomponents_comp_share __nwcomponents_comp_id __nwcomponents_comp_size __nwcomponents_comp_sizeid __nwcc_vals __nwcc_sorted __nwcc_info __nwcc_stripe
+		if "`countonly'" == "" {
+			mata: __nwcc_stripe = J(__nwcomponents_comp_number, 2, "")
+			mata: __nwcc_stripe[., 2] = "comp" :+ strofreal((1::__nwcomponents_comp_number))
+			mata: st_matrixrowstripe("`__nwcc_m'", __nwcc_stripe)
+			return matrix comp_sizeid = `__nwcc_m'
+			mata: mata drop __nwcc_stripe
+		}
+		mata: mata drop __nwcomponents_comp_number __nwcomponents_comp_share __nwcomponents_comp_id __nwcomponents_comp_size __nwcomponents_comp_sizeid __nwcc_vals __nwcc_sorted __nwcc_info
 
 		// Consistency (moderate-severity pass, cohesion_subgroups group):
 		// every sibling command in this group (nwclique/nwkcomponents/
