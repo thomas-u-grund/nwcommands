@@ -242,10 +242,10 @@ exactly (no interval censoring); adoption cannot be undone except in {cmd:model(
 {phang2}{cmd:. nwdiffuse simulate rnd, model(sis) beta(0.2) gamma(0.4) nseeds(5) seed(1) steps(100) generate(t_inf) replace plot(proportion) title(SIS epidemic)}{p_end}
 
 {pstd}Simulate an independent cascade and a threshold model on a random network{p_end}
-{phang2}{cmd:. nwrandom 200, prob(0.03) name(rnd) directed}{p_end}
-{phang2}{cmd:. nwdiffuse simulate rnd, model(cascade) prob(0.2) nseeds(5) seed(1) generate(t_ic) steps(30)}{p_end}
-{phang2}{cmd:. nwdiffuse simulate rnd, model(fraction) threshold(0.3) nseeds(20) seed(1) generate(t_fr) steps(30)}{p_end}
-{phang2}{cmd:. nwdiffuse curve rnd, toa(t_ic) graph}{p_end}
+{phang2}{cmd:. nwrandom 200, prob(0.03) name(rnd2) directed}{p_end}
+{phang2}{cmd:. nwdiffuse simulate rnd2, model(cascade) prob(0.2) nseeds(5) seed(1) generate(t_ic) steps(30)}{p_end}
+{phang2}{cmd:. nwdiffuse simulate rnd2, model(fraction) threshold(0.3) nseeds(20) seed(1) generate(t_fr) steps(30)}{p_end}
+{phang2}{cmd:. nwdiffuse curve rnd2, toa(t_ic) graph}{p_end}
 
 
 {title:Stored results}

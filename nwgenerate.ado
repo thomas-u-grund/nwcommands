@@ -72,6 +72,13 @@ program nwgenerate
 			exit `errNWsExists'
 		}
 	
+		// option force: skip the memory test below (not an option of nwset)
+		local __ng_force = ""
+		if strpos(" `options' ", " force ") != 0 {
+			local __ng_force "force"
+			local options : subinstr local options "force" "", word
+		}
+
 		// replace the network if it exists already
 		if (strpos("`options'", "replace")!=0){
 			local options ""
@@ -83,6 +90,11 @@ program nwgenerate
 
 		// evaluate network expression
 		_nwexpnetexp `netexp'
+		// the expression is worked out on n x n matrices: refuse before any of them is made
+		if "`last_netobj'" != "" {
+			mata: st_local("__ng_nodes", strofreal(`last_netobj'->get_nodes(), "%12.0f"))
+			_nwdenseguard, command(nwgen) nodes(`__ng_nodes') copies(5) alternative(A network expression is evaluated for every pair of nodes. Change tie values with nwrecode or nwdichotomize, add or remove ties with nwfromedge or nwset, or work on a part of the network (nwsubset).) `__ng_force'
+		}
 		// The hardcoded literal `xvars' this line used to append
 		// unconditionally (on top of `options') was a real, latent bug:
 		// `options' already holds the caller's own full raw option text
