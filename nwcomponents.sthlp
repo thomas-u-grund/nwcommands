@@ -23,7 +23,8 @@
 {opt silent}
 {opt listall}
 {opt weak}
-{opt cutp:oints(name)}]
+{opt cutp:oints(name)}
+{opt count:only}]
 
 
 {synoptset 25 tabbed}{...}
@@ -37,6 +38,7 @@ given){p_end}
 {synopt:{opt cutp:oints(name)}}Also store the articulation points (cut vertices) in the 0/1 variable {it:name}; the network is read with the direction of its ties ignored; the number of biconnected
 components (blocks with at least one tie) is returned; as igraph {cmd:articulation_points()} and {cmd:biconnected_components()}{p_end}
 {synopt:{opt silent}}Suppress display of results{p_end}
+{synopt:{opt count:only}}Return only {bf:r(components)} and {bf:r(largest)}, not the matrix {bf:r(comp_sizeid)}; faster for networks with thousands of components{p_end}
 {synopt:{opt listall}}Print the full table of components; by default at most the first 30 rows are printed, with a note. Results in {cmd:r()} are unchanged{p_end}
 
 {p2colreset}{...}
@@ -111,6 +113,7 @@ present; the command prints a note). {bf:Two-mode:} same as for the bipartite gr
 {synoptset 20 tabbed}{...}
 {p2col 5 20 24 2: Scalars}{p_end}
 {synopt:{bf:r(components)}}number of components{p_end}
+{synopt:{bf:r(largest)}}number of nodes of the largest component (with {opt countonly}){p_end}
 	  
 {p2col 5 20 24 2: Macros}{p_end}
 {synopt:{bf:r(n_cutpoints)}}number of articulation points (with {opt cutpoints()}){p_end}

@@ -6,6 +6,16 @@ versions follow [Semantic Versioning](https://semver.org/). The model families h
 
 ## [Unreleased]
 
+### Faster
+- `nwtseries` with component statistics is much faster for large networks (10,000 nodes, 20 windows: 15 s to under 2 s).
+- `nwplot, arcstyle(bundle)` draws more than 4,000 bundled ties as one polyline each, which Stata renders much faster (5,000 nodes: over 3 minutes to 15 s); the edge-bundling computation uses the processors Stata may use.
+- `nw2level` is faster for larger networks (1,000 by 500 nodes: 59 s to 23 s).
+- The compiled layouts of `layout(frucht)` and Kamada-Kawai (`nwplot`, `nwmovie`) are about 10 to 20 percent faster; coordinates are unchanged.
+- `nwcomponents` has a new option `countonly`: only `r(components)` and `r(largest)` are returned, not the matrix of component sizes.
+
+### Fixed
+- `nw2level` no longer stops with a "subscript invalid" error on some networks where one level has a single node.
+
 ## [3.63.0] - 2026-12-26
 
 **Summary.** `nwqap` and `nw2level` are much faster, the compiled searches use several processors on Windows too, and `nwqap, typeoptions()` is fixed. The Mata library is unchanged, so the model packages need no rebuild.
