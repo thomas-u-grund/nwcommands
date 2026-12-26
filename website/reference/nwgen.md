@@ -104,6 +104,10 @@ The command can also be used to generate networks. There are two ways to do this
 - `transpose(netname)`<br>
   Transpose a network (see [nwtranspose](nwtranspose)).
 
+## Memory
+
+A network expression is evaluated for every pair of nodes and holds about five *n*-by-*n* matrices. Above about 17,000 nodes (12 GB) the command stops at once with r(484). Option `force` runs it anyway (a network of more than 20,000 nodes is never turned into a matrix). To change single ties of a large network use [nwrecode](nwrecode), [nwdichotomize](nwdichotomize), [nwfromedge](nwfromedge) or [nwset](nwset), or work on a part of it ([nwsubset](nwsubset)).
+
 ## Network types
 
 The command works the same for every network type; what a function does with directed, valued, two-mode and signed networks is in the help of that function (see [nwnetworktypes](nwnetworktypes)).
@@ -132,4 +136,4 @@ Generate a new network with a network expression:
 
 ---
 
-*nwcommands version 3.61.3, 21 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.64.2, 26 December 2026* ([check your installed version](nwversion))

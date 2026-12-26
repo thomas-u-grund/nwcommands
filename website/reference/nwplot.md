@@ -247,6 +247,9 @@ Draw self-loops, and draw two layers of one set of nodes on one picture.
 This is how to control the legend of the plot. All options that can be used for twoway legends are valid.
 
 ```stata
+. nwwebuse gang, nwclear
+```
+```stata
 . nwplot gang, size(Arrests, forcekeys(5 10 20)) legendopt(on pos(3) cols(1))
 ```
 Because nwplot uses twoway plots one can  use all general twoway options to e.g. control the title of a plot.
@@ -311,7 +314,7 @@ Raster formats (PNG, TIF, ...) are also supported the same way; `exportopt()` pa
 ```stata
 . nwplot flomarriage, export("flomarriage.png") replace exportopt(width(2000))
 ```
-The graph itself is unaffected by `export()` - it remains the normal, currently active Stata graph afterward, so the Graph Editor, stata graph save, and a second `graph export` in a different format all continue to work exactly as they would without `export()`.
+The graph itself is unaffected by `export()` - it remains the normal, currently active Stata graph afterward, so the Graph Editor, `graph save`, and a second `graph export` in a different format all continue to work exactly as they would without `export()`.
 
 ## Stress, arc, chord and hive layouts
 
@@ -413,4 +416,4 @@ A short exercise in the browser introduces the idea before the command (about fi
 
 ---
 
-*nwcommands version 3.61.3, 21 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.64.2, 26 December 2026* ([check your installed version](nwversion))

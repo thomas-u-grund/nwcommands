@@ -72,7 +72,9 @@ In a table by `attribute()`, ties with a node whose attribute is missing are lef
 
 ## Limits
 
-The table of one network counts the dyads of each value without listing them, so the time depends on the number of ties, not on the square of the number of nodes. The tabulation of a network by an attribute lists the ties only; the permutation test (`permutations()`, default 100) permutes the attribute on the dense matrix and takes most of the time (10,000 nodes: 4.8 GB). The tabulation of two networks uses the dyad list and the full matrix.
+The table of one network counts the dyads of each value without listing them, so the time depends on the number of ties, not on the square of the number of nodes. A network held as a matrix (a two-mode network) is counted from that matrix, so there the time and the memory grow with the square of the number of nodes. The tabulation of a network by an attribute lists the ties only; the permutation test (`permutations()`, default 100) permutes the attribute on the dense matrix and takes most of the time (10,000 nodes: 4.8 GB). The tabulation of two networks uses the dyad list and the full matrix.
+
+The command stops at once with r(484) when it would need more than 12 GB: the table of two networks above about 9,000 to 10,000 nodes, and the permutation test of a network held as a matrix (two-mode) above about 14,000 nodes (`permutations(1)` gives the table and the E-I index without the test). Option `force` runs the command anyway.
 
 With `attribute()` the permutation test acts on the stored ties of a network that is held that way. The test of two networks works on the matrices.
 
@@ -119,4 +121,4 @@ The `plot` option draws the table with a built-in bar plot (the same plot the us
 
 ---
 
-*nwcommands version 3.61.3, 21 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.64.2, 26 December 2026* ([check your installed version](nwversion))

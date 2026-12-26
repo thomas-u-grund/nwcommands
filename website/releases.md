@@ -14,7 +14,7 @@ The current version of each package and every release, newest first. Each entry 
 
 | Package | Current version | Released | Release notes | Package page |
 |---|---|---|---|---|
-| **nwcommands** | 3.64.1 | 26 December 2026 | [all releases of nwcommands](https://github.com/thomas-u-grund/nwcommands/releases) | [nwcommands](../nwcommands/) |
+| **nwcommands** | 3.64.2 | 26 December 2026 | [all releases of nwcommands](https://github.com/thomas-u-grund/nwcommands/releases) | [nwcommands](../nwcommands/) |
 | **nwsaom** | 1.16.1 | 20 December 2026 | [all releases of nwsaom](https://github.com/thomas-u-grund/nwsaom/releases) | [nwsaom](../nwsaom/) |
 | **nwergm** | 1.22.3 | 20 December 2026 | [all releases of nwergm](https://github.com/thomas-u-grund/nwergm/releases) | [nwergm](../nwergm/) |
 | **nwdynam** | 1.14.2 | 20 December 2026 | [all releases of nwdynam](https://github.com/thomas-u-grund/nwdynam/releases) | [nwdynam](../nwdynam/) |
@@ -24,6 +24,12 @@ The current version of each package and every release, newest first. Each entry 
 | **nwsbm** | 1.4.1 | 10 December 2026 | [all releases of nwsbm](https://github.com/thomas-u-grund/nwsbm/releases) | [nwsbm](../nwsbm/) |
 
 ## All releases
+
+<a id="nwcommands-3-64-2"></a>
+
+### 26 December 2026: nwcommands 3.64.2
+
+**nwcommands 3.64.2** ([release notes](https://github.com/thomas-u-grund/nwcommands/releases/tag/v3.64.2)). Results that change: none. Faster: many commands that read the ties are much faster on large networks (100,000 nodes: `nwbrokerage` 10 seconds instead of 4 minutes), and `nwuse` loads files with many networks much faster. Fixed: `nwimport` of large Pajek, UCINET, GML, GraphML, GEXF and VNA files; `nwgen` expressions and `nwtabulate` stop with a message instead of using more than 12 GB; help examples that failed as printed. Only the core needs to be installed again (`nwinstall, all`): the model packages are unchanged.
 
 <a id="nwcommands-3-64-1"></a>
 

@@ -6,7 +6,9 @@ versions follow [Semantic Versioning](https://semver.org/). The model families h
 
 ## [Unreleased]
 
-The Mata library changed; the published model packages work with it unchanged.
+## [3.64.2] - 2026-12-26
+
+**Summary.** Large networks are handled much faster by many commands, large network files can be imported, and several errors are fixed. No results change. The Mata library changed; the published model packages work with it unchanged, so only the core needs to be installed again (`nwinstall, all`).
 
 ### Faster
 - Much faster on large networks: many commands that read the ties, among them `nwbrokerage`, `nwego`, `nwassortativity`, `nwaltergen`, `nwbridges` (undirected), `nwduplicate` and `nwtranspose` (100,000 nodes: `nwbrokerage` 10 s instead of 4 minutes).
