@@ -398,7 +398,7 @@ program nwplot, rclass
 	}
 	
 	// negative sizes would only fail inside twoway, without a message
-	foreach __o in edgefactor arrowfactor {
+	foreach __o in nodefactor edgefactor arrowfactor {
 		capture confirm number ``__o''
 		if !_rc {
 			if ``__o'' < 0 {
@@ -1831,7 +1831,7 @@ program nwplot, rclass
 		mata: __nwplot_Coord[.,1] = st_data((1,rows(__nwplot_M)),"`nodex'")
 		mata: __nwplot_Coord[.,2] = st_data((1,rows(__nwplot_M)),"`nodey'")
 		mata: st_local("__nwp_nxy", strofreal(sum(rowmissing(__nwplot_Coord) :> 0)))
-		if `__nwp_nxy' > 0 di "{txt}(note: `__nwp_nxy' of `nodes' nodes have a missing coordinate in {bf:nodexy()}; they and their ties are not drawn in the graph)"
+		if `__nwp_nxy' > 0 di "{txt}(note: `__nwp_nxy' of `nodes' nodes have a missing coordinate in {bf:nodexy()}; they and their ties are not drawn)"
 	}
 	
 	
@@ -4073,7 +4073,7 @@ string scalar _nwedit_buildjson(real scalar nn, real scalar nties,
 		real scalar hasnodelegend, real scalar hasedgelegend,
 		real scalar hassizelegend, real scalar sizelegendn)
 {
-	real colvector nxv, nyv, nsizev, ncolorv, nsymbolv, edgecolorv, recipv, edgewv, esv
+	real colvector nxv, nyv, nsizev, ncolorv, nsymbolv, edgecolorv, recipv, edgewv, esv, nomiss
 	real rowvector vmap
 	string colvector nlabelv
 	real matrix topology
@@ -4099,6 +4099,10 @@ string scalar _nwedit_buildjson(real scalar nn, real scalar nties,
 	ncolorv = st_data((1::nn), "ncolor")
 	nsymbolv = st_data((1::nn), "nsymbol")
 	nlabelv = st_sdata((1::nn), "nlabel")
+
+	// a node without a coordinate (nodexy()) is marked: the page does not draw it or its ties, but keeps
+	// its row in the files it saves (importcoords() and edgeimport() go by row)
+	nomiss = (nxv :>= .) :| (nyv :>= .)
 
 	// node coordinates on the viewer canvas (see _nwedit_viewmap())
 	vmap = _nwedit_viewmap(nn)
@@ -4165,7 +4169,7 @@ string scalar _nwedit_buildjson(real scalar nn, real scalar nties,
 		// *4 gave ~13px, reported as visibly too small once actually
 		// viewed in a real browser rather than just checked numerically).
 		sizepx = nsizev[i] * htmlnodefactor * 2 * 7
-		npieces[i] = "{" + _nwedit_border(i) +
+		npieces[i] = "{" + _nwedit_border(i) + (nomiss[i] ? q+"missing"+q+":true," : "") +
 			q+"id"+q+":"+q+"n"+strofreal(i)+q+"," +
 			q+"label"+q+":"+q+lbl+q+"," +
 			q+"group"+q+":"+q+"grp"+strofreal(cg)+q+"," +
@@ -4228,7 +4232,7 @@ string scalar _nwedit_buildjson(real scalar nn, real scalar nties,
 			if (edgegrouplbl == "") edgegrouplbl = "Group " + strofreal(ecg)
 			edgegrouplbl = subinstr(subinstr(edgegrouplbl, char(92), ""), q, "")
 			nemitted = nemitted + 1
-			epieces[nemitted] = "{" +
+			epieces[nemitted] = "{" + (nomiss[fromidx] | nomiss[toidx] ? q+"missing"+q+":true," : "") +
 				q+"id"+q+":"+q+"e"+strofreal(nemitted)+q+"," +
 				q+"source"+q+":"+q+"n"+strofreal(fromidx)+q+"," +
 				q+"target"+q+":"+q+"n"+strofreal(toidx)+q+"," +

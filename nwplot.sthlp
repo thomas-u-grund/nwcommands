@@ -57,7 +57,7 @@
 {p2col:{opt symbol}({it:{help varname}} [,{it:{help nwplot##node_sub:node_sub}}])}symbol of the nodes{p_end}
 {p2col:{opt borderc:olor}({it:{help varname}} [,{it:opts}])}colour of a ring around each node; see {help nwplot##borders:Node borders}{p_end}
 {p2col:{opt borderw:idth}({it:{help varname}} [,{it:opts}])}width of a ring around each node{p_end}
-{p2col:{opth nodefactor(float)}}multiply all node sizes by a factor{p_end}
+{p2col:{opth nodefactor(float)}}multiply all node sizes by a factor (0 or larger){p_end}
 {p2col:{opt autosize}}shrink nodes, ties, arrows and labels when there are more than 50 nodes (the default for layouts stress, arc, chord and hive); see {help nwplot##autosize:Automatic sizes}{p_end}
 {p2col:{opt noautosize}}keep the sizes whatever the number of nodes (the default for the other layouts){p_end}
 
@@ -169,7 +169,7 @@ Curved and bundled ties are made of short segments, whose joints can show on thi
 {p2col:{cmd: layout}([{it:{help nwplot##layoutstyle:layoutstyle}}] [,{it:{help nwplot##layout_sub:layout_sub}}])}change the overall layout/arrangement of nodes{p_end}
 {p2col:{opt nodexy}({it:{help varname:xvar} {help varname:yvar}})}use variables to force coordinates of nodes; in the {opt interactive} view coordinates outside the usual range (degrees, metres, ...)
 are shifted and scaled uniformly (aspect ratio kept) to a canvas of 1,500 pixels, and the default node and label size follow the node density{p_end}
-{p2col:}a node with a missing coordinate is not drawn in the graph, nor are its ties; a note says how many{p_end}
+{p2col:}a node with a missing coordinate is not drawn, nor are its ties, in the graph and in the {opt interactive} view; a note says how many{p_end}
 {p2col:{opt base:map}({it:filename} [{cmd:if} {it:exp}] [{cmd:,} {it:{help line_options}}])}with {opt nodexy()}: draw outlines, such as the borders of a map, under the network;
 {it:filename} is a Stata
 file with the outline coordinates in {bf:_X} and {bf:_Y} (the {bf:*_shp.dta} file that {help spshape2dta} makes from a shapefile), a web address, or the name of a map among the example data

@@ -99,7 +99,7 @@ mata: M = J(4, 4, 0); M[1,2] = M[2,3] = M[3,4] = 1
 nwset, mat(M) name(o)
 mata: C = J(4, 4, 0); C[1,2] = C[2,3] = 1; C[3,4] = 2
 nwset, mat(C) name(c)
-foreach opt in edgefactor arrowfactor {
+foreach opt in nodefactor edgefactor arrowfactor {
 	log using "`d'/msg.log", text replace name(msg)
 	capture noisily nwplot o, `opt'(-1)
 	local rc = _rc
@@ -125,6 +125,16 @@ log using "`d'/msg.log", text replace name(msg)
 nwplot o, nodexy(px py)
 log close msg
 mata: assert(has("`d'/msg.log", "1 of 4 nodes have a missing coordinate"))
+* the interactive page marks the node and its two ties as not drawn, and keeps their rows
+log using "`d'/msg.log", text replace name(msg)
+nwplot o, nodexy(px py) interactive noopen fname("`d'/int.html")
+log close msg
+mata: assert(has("`d'/msg.log", "1 of 4 nodes have a missing coordinate"))
+mata: s = invtokens(cat("`d'/int.html")', char(10))
+mata: k = `"{"missing":true,"id":"'
+mata: assert(strpos(s, k + `""n3""') & !strpos(s, k + `""n1""'))
+mata: assert(strpos(s, k + `""e2""') & strpos(s, k + `""e3""') & !strpos(s, k + `""e1""'))
+mata: assert(has("`d'/int.html", "allRows("))
 
 * ---- nwplotmatrix: one group, a group variable without values
 nwclear
