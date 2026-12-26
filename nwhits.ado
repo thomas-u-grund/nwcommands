@@ -48,15 +48,17 @@ program nwhits, rclass
 	tempname __nw_hits
 	local __max = ("`maxone'" != "")
 	local __bin = ("`binary'" != "")
-	mata: `__nw_hits' = nwx_hits(`netobj', `__bin', `__max')
+	mata: `__nw_hits' = nwx_hits(`netobj', `__bin', `__max', !`__isdir')
 	// no ties at all: the scores are not defined
 	if "`__nwx_noties'" == "1" {
 		mata: mata drop `__nw_hits'
 		di "{err}The network has no ties; hubs and authorities are not defined."
 		exit 459
 	}
+	// a variable that only starts with the name must survive (drop accepts abbreviations)
 	foreach v in `__vhub' `__vaut' {
-		capture drop `v'
+		capture confirm new variable `v'
+		if _rc capture drop `v'
 	}
 	qui gen double `__vhub' = .
 	qui gen double `__vaut' = .
@@ -109,14 +111,15 @@ mata:
 // Hub and authority scores. Returns an n x 2 matrix (hub, authority). The leading eigenvalue of A A' goes to
 // the local __nwx_lambda, a flag for a leading eigenvalue that is not unique to __nwx_degen, and __nwx_noties is
 // set to 1 when the network has no ties (the returned matrix is then n x 2 of missing values).
-real matrix nwx_hits(pointer(class nw_def scalar) scalar p, real scalar binary, real scalar maxone)
+real matrix nwx_hits(pointer(class nw_def scalar) scalar p, real scalar binary, real scalar maxone, real scalar undirected)
 {
+	real scalar und, s, target, maxit
 	real matrix el, E, Et, res
 	real colvector h, a, g, x, y, w
-	real scalar n, it, lam, lam2, nrm, d, mx, degen, prev, ok
+	real scalar n, it, lam, lam2, nrm, d, mx, degen, prev
 	real matrix info, infot
 
-	if (st_global("NW_HITSDENSE") != "") return(nwx_hits_dense(p, binary, maxone))
+	if (st_global("NW_HITSDENSE") != "") return(nwx_hits_dense(p, binary, maxone, undirected))
 	n = p->get_nodes()
 	el = p->edgelist()
 	if (rows(el) > 0) {
@@ -149,6 +152,20 @@ real matrix nwx_hits(pointer(class nw_def scalar) scalar p, real scalar binary, 
 		x = y
 		if (d < 1e-14) break
 	}
+	// An undirected network without negative values: the hub and authority scores are the eigenvector of the largest eigenvalue r
+	// of A. On a bipartite network -r is an eigenvalue too, A A' = A^2 has r^2 twice and the iteration stops at a mixture of the
+	// two eigenvectors; x + A x / r is the part that belongs to +r.
+	und = undirected & min(el[., 3]) > 0
+	s = 0
+	if (und) {
+		g = nwx_hits_mv(E, info, x, n)
+		s = sqrt(sum(g:^2))
+		if (s > 0) {
+			x = x + g :/ s
+			x = x :/ sqrt(sum(x:^2))
+		}
+	}
+
 	// Rayleigh quotient of the converged vector
 	h = x
 	g = nwx_hits_mv(Et, infot, h, n)
@@ -167,8 +184,12 @@ real matrix nwx_hits(pointer(class nw_def scalar) scalar p, real scalar binary, 
 			x = x :/ nrm
 			lam2 = 0
 			prev = -1
-			for (it = 1; it <= 400; it++) {
-				y = nwx_hits_mv(E, info, nwx_hits_mv(Et, infot, x, n), n)
+			// undirected: the operator A + r I, where only +r itself reaches 2 r (-r of a bipartite network becomes 0)
+			target = und ? 2 * s : lam
+			maxit = und ? 1600 : 400
+			for (it = 1; it <= maxit; it++) {
+				if (und) y = nwx_hits_mv(E, info, x, n) + s :* x
+				else y = nwx_hits_mv(E, info, nwx_hits_mv(Et, infot, x, n), n)
 				y = y - h :* sum(y :* h)
 				lam2 = sum(x :* y)
 				nrm = sqrt(sum(y:^2))
@@ -178,11 +199,11 @@ real matrix nwx_hits(pointer(class nw_def scalar) scalar p, real scalar binary, 
 				}
 				x = y :/ nrm
 				// the Rayleigh quotient never exceeds the second eigenvalue: reaching the first one settles it
-				if (abs(lam2 - lam) <= 1e-9 * lam) break
-				if (it > 10 & abs(lam2 - prev) <= 1e-11 * lam) break
+				if (abs(lam2 - target) <= 1e-9 * target) break
+				if (it > 10 & abs(lam2 - prev) <= 1e-11 * target) break
 				prev = lam2
 			}
-			if (abs(lam2 - lam) <= 1e-9 * lam) degen = 1
+			if (abs(lam2 - target) <= 1e-9 * target) degen = 1
 		}
 	}
 
@@ -215,8 +236,9 @@ real colvector nwx_hits_mv(real matrix E, real matrix info, real colvector v, re
 }
 
 // the dense eigendecomposition (the reference implementation; used with the global NW_HITSDENSE)
-real matrix nwx_hits_dense(pointer(class nw_def scalar) scalar p, real scalar binary, real scalar maxone)
+real matrix nwx_hits_dense(pointer(class nw_def scalar) scalar p, real scalar binary, real scalar maxone, real scalar undirected)
 {
+	real scalar und
 	real matrix A, X, res
 	real rowvector L
 	real colvector v
@@ -236,8 +258,11 @@ real matrix nwx_hits_dense(pointer(class nw_def scalar) scalar p, real scalar bi
 	}
 	st_local("__nwx_noties", "0")
 	res = J(n, 2, .)
+	// undirected without negative values: the eigenvector of the largest eigenvalue of A (see the sparse routine)
+	und = undirected & all(A :>= 0)
 	for (j = 1; j <= 2; j++) {
-		if (j == 1) symeigensystem(A * A', X, L)
+		if (und) symeigensystem(makesymmetric(A), X, L)
+		else if (j == 1) symeigensystem(A * A', X, L)
 		else symeigensystem(A' * A, X, L)
 		k = 1
 		for (s = 2; s <= cols(L); s++) if (L[s] > L[k]) k = s
@@ -251,7 +276,7 @@ real matrix nwx_hits_dense(pointer(class nw_def scalar) scalar p, real scalar bi
 		}
 		res[., j] = v
 		if (j == 1) {
-			st_local("__nwx_lambda", strofreal(L[k], "%20.15g"))
+			st_local("__nwx_lambda", strofreal(und ? L[k]^2 : L[k], "%20.15g"))
 			// a second eigenvalue equal to the first (up to rounding) leaves the eigenvector undetermined
 			degen = 0
 			for (s = 1; s <= cols(L); s++) if (s != k & abs(L[s] - L[k]) <= 1e-9 * L[k]) degen = 1

@@ -82,6 +82,23 @@ program nwbetween
 		di "{err}Option {bf:cutoff()} belongs to type(betweenness) on shortest paths counted in steps; it cannot be combined with {bf:type(stress)}, {bf:type(load)}, {bf:weighted}, {bf:twomode} or {bf:onemode}."
 		exit 198
 	}
+	// cutoff(): refused before anything is written (with edge() nwbetween_edge checks its one network itself)
+	if `cutoff' > 0 & "`edge'" == "" {
+		local __allnets "`netname'"
+		foreach __n of local __allnets {
+			_nwsyntax `__n'
+			if "`valued'" == "true" & "`binary'" == "" {
+				di "{err}{p 0 0 2}Option {bf:cutoff()} counts steps: on a valued network add {bf:binary}.{p_end}"
+				exit 198
+			}
+		}
+		mata: st_local("__ok", strofreal(nwb1_ok()))
+		if !`__ok' {
+			di as err "{p 0 0 2}Option {bf:cutoff()} needs the native plugin of the current version, which this platform does not have.{p_end}"
+			exit 198
+		}
+		local netname "`__allnets'"
+	}
 	if `__kind' > 1 & "`standardize'`weighted'`twomode'`onemode'" != "" {
 		di "{err}With type(`type') the options {bf:standardize}, {bf:weighted}, {bf:twomode} and {bf:onemode} do not apply."
 		exit 198
