@@ -11,7 +11,7 @@ versions follow [Semantic Versioning](https://semver.org/). The model families h
 **Summary.** Large networks are handled much faster by many commands, large network files can be imported, and several errors are fixed. No results change. The Mata library changed; the published model packages work with it unchanged, so only the core needs to be installed again (`nwinstall, all`).
 
 ### Faster
-- Much faster on large networks: many commands that read the ties, among them `nwbrokerage`, `nwego`, `nwassortativity`, `nwaltergen`, `nwbridges` (undirected), `nwduplicate` and `nwtranspose` (100,000 nodes: `nwbrokerage` 10 s instead of 4 minutes).
+- Much faster on large networks: many commands that read the ties, among them `nwbrokerage`, `nwego`, `nwassortativity`, `nwaltergen`, `nwbridges` (undirected), `nwduplicate` and `nwtranspose` (100,000 nodes, Stata/BE 17 on a Mac: `nwbrokerage` 10 s instead of 4 minutes; with Stata/MP 19.5 on Linux it was already about 7 s).
 - `nwuse` loads files with many networks much faster (1,000 networks of 100 nodes: 75 s instead of 4.5 minutes).
 - A two-way table of `nwtabulate` for a two-mode network needs much less memory and time.
 
