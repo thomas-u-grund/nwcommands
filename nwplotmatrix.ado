@@ -72,6 +72,7 @@ program nwplotmatrix
 		local xlabel = substr(`"`xlabel'"', 2,.)
 	}
 	
+	local usersort "`sortby'"
 	local oldoptions "`options'"
 	local oldlcolor "`lcolor'"
     qui if "`group'" != "" {
@@ -115,13 +116,18 @@ program nwplotmatrix
 			local lcolor `""scheme p2line""'
 		}
 		egen `_group' = group(`groupvar')
-		local sortby `_group'
+		local sortby `_group' `usersort'
 	}
 	
 	// blockcolor(): the nodes in blocks of the group variable (the order inside a block follows sortby(), else the node order)
 	tempvar _bgrp
 	if "`blockcolor'" != "" {
 		qui egen `_bgrp' = group(`blockcolor') if _n <= `nodes'
+		qui count if !missing(`_bgrp')
+		if r(N) == 0 {
+			di "{err}{p 0 0 2}{bf:blockcolor()}: {bf:`blockcolor'} is missing for every node.{p_end}"
+			exit 2000
+		}
 		local sortby "`_bgrp' `sortby'"
 	}
 	qui sort `nw_included' `sortby' `_sorting'
@@ -153,8 +159,11 @@ program nwplotmatrix
 		// heavier lines than the cell borders, unless the group() sub-options set a width
 		local __nwpm_lw "lwidth(medthick)"
 		if strpos(`"`groupopt'"', "lw") local __nwpm_lw ""
-		local xlinecmd `"xline(`xlines', `__nwpm_lw' `groupopt' lcolor(`lcolor'))"'
-		local ylinecmd `"yline(`ylines', `__nwpm_lw' `groupopt' lcolor(`lcolor'))"'
+		// one group only: there is no line to draw
+		if "`xlines'" != "" {
+			local xlinecmd `"xline(`xlines', `__nwpm_lw' `groupopt' lcolor(`lcolor'))"'
+			local ylinecmd `"yline(`ylines', `__nwpm_lw' `groupopt' lcolor(`lcolor'))"'
+		}
 		// the name of each group beside its block (at the top and at the left), unless node labels are shown
 		// a numeric group variable without a value label has no names to show (the picture stays as before)
 		capture confirm string variable `groupvar'
@@ -170,6 +179,7 @@ program nwplotmatrix
 						local __nwpm_v = `groupvar'[`__nwpm_start']
 						local __nwpm_nm : label (`groupvar') `__nwpm_v'
 					}
+					if `"`__nwpm_nm'"' == "" local __nwpm_nm " "
 					local __nwpm_gx `"`__nwpm_gx' `__nwpm_mid' `"`__nwpm_nm'"'"'
 					local __nwpm_gy `"`__nwpm_gy' `=1 - `__nwpm_mid'' `"`__nwpm_nm'"'"'
 					local __nwpm_start = `i' + 1
@@ -249,6 +259,8 @@ local xnames = ""
 if "`label'" != "" {
 	forvalues i = 1/ `nodes' {
 		local onelab = `label'[`i']
+		// an empty name stays empty on the axis (an empty label would show the position number)
+		if `"`onelab'"' == "" local onelab " "
 		local xnames `"`xnames' "`onelab'""'
 	}
 }
@@ -498,6 +510,23 @@ end
  *
  *************************************************/
 
+// puts one more cut into an ascending list of cuts
+capture program drop _nwpm_addcut
+prog def _nwpm_addcut, rclass
+syntax anything(name=cut), split(string)
+local new ""
+local done 0
+foreach s of local split {
+  if !`done' & `s' > `cut' {
+    local new "`new' `cut'"
+    local done 1
+  }
+  local new "`new' `s'"
+}
+if !`done' local new "`new' `cut'"
+return local split "`new'"
+end
+
 capture program drop _mkdata
 prog def _mkdata, rclass
 syntax , Mat(name) [Split(numlist)]
@@ -527,6 +556,40 @@ if "`split'"=="" {
     local split "`split'`entry' "
   }
   local split "`split' `max'"
+  // with many equal values the percentiles can leave "no tie" and the smallest tie in one colour class:
+  // add a cut between zero and the smallest positive value, and one between the negative values and zero
+  qui count if col1 == 0
+  if r(N) > 0 {
+    qui su col1 if col1 > 0 & col1 < ., meanonly
+    if r(N) > 0 {
+      local x = r(min)
+      local found 0
+      foreach s of local split {
+        if `s' > 0 & `s' <= `x' local found 1
+      }
+      if !`found' {
+        local cut = strtrim(string(`x', "%9.0g"))
+        if `cut' > `x' {
+          local q = 10^(floor(log10(`x')) - 2)
+          local cut = strtrim(string(floor(`x' * (1 - 1e-6) / `q') * `q', "%9.0g"))
+        }
+        _nwpm_addcut `cut', split(`split')
+        local split "`r(split)'"
+      }
+    }
+    qui su col1 if col1 < 0, meanonly
+    if r(N) > 0 {
+      local x = r(max)
+      local found 0
+      foreach s of local split {
+        if `s' > `x' & `s' <= 0 local found 1
+      }
+      if !`found' {
+        _nwpm_addcut 0, split(`split')
+        local split "`r(split)'"
+      }
+    }
+  }
 }
 return local split = "`split'"  
 
@@ -568,6 +631,7 @@ program _nwpm_block
 			if _rc == 0 local nm = `label'[`i']
 			else local nm : label (`label') `=`label'[`i']'
 			local nm = subinstr(`"`nm'"', char(34), "", .)
+			if `"`nm'"' == "" local nm " "
 			local xl `"`xl' `i' "`nm'""'
 			local yl `"`yl' `=1 - `i'' "`nm'""'
 		}
@@ -642,7 +706,7 @@ mata:
 void nwp_pm_build(real matrix A, real colvector g, real scalar K, real scalar minint)
 {
 	external real matrix __nwpm_PX, __nwpm_CL
-	real scalar n, i, j, v, vmax, a, b, gc, cap, used, k
+	real scalar n, i, j, v, vmax, a, b, gc, cap, used, k, top
 	real matrix PX, KEY, seen
 	real colvector cl
 	n = rows(A)
@@ -658,18 +722,20 @@ void nwp_pm_build(real matrix A, real colvector g, real scalar K, real scalar mi
 	PX = J(cap, 3, .)
 	used = 0
 	// a first pass collects the classes so that the class numbers are in order
-	seen = J(max(g) + 1, K, 0)
+	// nodes without a group belong to no block
+	top = max((0 \ select(g, g :< .)))
+	seen = J(top + 1, K, 0)
 	for (i = 1; i <= n; i++) {
 		for (j = 1; j <= n; j++) {
 			if (i == j | A[i, j] >= . | A[i, j] <= 0) continue
 			a = max((minint, min((1, A[i, j] / vmax))))
 			b = ceil(a * K)
-			gc = (g[i] == g[j]) ? g[i] : 0
+			gc = (g[i] == g[j] & g[i] < .) ? g[i] : 0
 			seen[gc + 1, b] = 1
 		}
 	}
 	cl = J(0, 2, .)
-	for (gc = 0; gc <= max(g); gc++) {
+	for (gc = 0; gc <= top; gc++) {
 		for (b = 1; b <= K; b++) {
 			if (seen[gc + 1, b]) cl = cl \ (gc, minint + (1 - minint) * (b - 0.5) / K)
 		}
@@ -680,7 +746,7 @@ void nwp_pm_build(real matrix A, real colvector g, real scalar K, real scalar mi
 			if (i == j | A[i, j] >= . | A[i, j] <= 0) continue
 			a = max((minint, min((1, A[i, j] / vmax))))
 			b = ceil(a * K)
-			gc = (g[i] == g[j]) ? g[i] : 0
+			gc = (g[i] == g[j] & g[i] < .) ? g[i] : 0
 			k = selectindex((cl[., 1] :== gc) :& (abs(cl[., 2] :- (minint + (1 - minint) * (b - 0.5) / K)) :< 1e-12))
 			if (used + 7 > cap) {
 				cap = 2 * cap

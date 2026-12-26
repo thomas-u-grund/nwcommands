@@ -397,6 +397,17 @@ program nwplot, rclass
 		local arrowfactor = 1
 	}
 	
+	// negative sizes would only fail inside twoway, without a message
+	foreach __o in edgefactor arrowfactor {
+		capture confirm number ``__o''
+		if !_rc {
+			if ``__o'' < 0 {
+				di "{err}`__o'() must not be negative."
+				exit 198
+			}
+		}
+	}
+	
 	if "`arrowgap'" == "" {
 		local arrowgap = 0
 	}
@@ -1277,6 +1288,13 @@ program nwplot, rclass
 			mata: __nwplot_edgecolormat = __nwplot_edgecolormat :+ (__nwplot_edgecolormat' :> __nwplot_edgecolormat) :* (__nwplot_edgecolormat' :- __nwplot_edgecolormat)
 		}
 		nwname `edgecolor', newdirected("`edgecolor_directed'")
+		// default keys: only the colours that a tie of the drawn network has
+		if "`forcekeys'" == "" & !`_ec_binned' {
+			mata: __nwp_ec = select(vec(__nwplot_edgecolormat), vec((__nwplot_plotmat :!= 0) :& !((J(rows(__nwplot_plotmat), cols(__nwplot_plotmat), ("`selfloops'" == "")) :& I(rows(__nwplot_plotmat), cols(__nwplot_plotmat))))))
+			mata: st_local("__nwp_eckeys", rows(__nwp_ec) ? invtokens(strofreal(uniqrows(__nwp_ec))') : "")
+			mata: mata drop __nwp_ec
+			local edgecolorkeys : list edgecolorkeys & __nwp_eckeys
+		}
 	}
 	else {
 		local _ec_binned = 0
@@ -1773,7 +1791,9 @@ program nwplot, rclass
 		// left-out node's own y along that same x=1.5 column, matching
 		// the k/num_isol convention netplotmds()/kklayout() already use
 		// for their own isolates.
-		mata: __mdsc_dispcomp = __nwplot_comp_freqid[(1::`components'), 2]
+		// no component is displayed when there is no tie (1::0 would count down, not be empty)
+		if `components' > 0 mata: __mdsc_dispcomp = __nwplot_comp_freqid[(1::`components'), 2]
+		else mata: __mdsc_dispcomp = J(0, 1, .)
 		mata: __mdsc_allcomp = st_data((1::`nodes'), "`_component'")
 		mata: __mdsc_isdisp = J(rows(__mdsc_allcomp), 1, 0)
 		mata: for (__mdsc_k=1; __mdsc_k<=rows(__mdsc_dispcomp); __mdsc_k++) __mdsc_isdisp = __mdsc_isdisp :| (__mdsc_allcomp :== __mdsc_dispcomp[__mdsc_k])
@@ -1810,6 +1830,8 @@ program nwplot, rclass
 		mata: __nwplot_Coord = J(rows(__nwplot_M),2,0)
 		mata: __nwplot_Coord[.,1] = st_data((1,rows(__nwplot_M)),"`nodex'")
 		mata: __nwplot_Coord[.,2] = st_data((1,rows(__nwplot_M)),"`nodey'")
+		mata: st_local("__nwp_nxy", strofreal(sum(rowmissing(__nwplot_Coord) :> 0)))
+		if `__nwp_nxy' > 0 di "{txt}(note: `__nwp_nxy' of `nodes' nodes have a missing coordinate in {bf:nodexy()}; they and their ties are not drawn in the graph)"
 	}
 	
 	
@@ -2013,7 +2035,7 @@ program nwplot, rclass
 	if _N < `nodes' qui set obs `nodes'
 	// hive plot: the axes, from the centre circle to the outermost node of the axis
 	local _nwp_axescmd ""
-	if "`layout'" == "hive" {
+	if "`layout'" == "hive" & `nodes' > 1 {
 		local __nwp_k = rowsof(__nwp_hiveaxes)
 		if _N < `__nwp_k' qui set obs `__nwp_k'
 		qui gen double __nwp_ax1 = .
@@ -4755,7 +4777,8 @@ real scalar nwp_frucht_native(real matrix M, real matrix Pos, real scalar Iter, 
 	// the pairs e1 < e2 with a tie (a missing value counts as a tie, as in the interpreted `M[e1,e2] != 0')
 	nz = selectindex(vec((M :!= 0) :& (lowertriangle(J(n, n, 1), 0)' :== 1) :& (J(n, n, 1) :- diag(J(n, 1, 1)) :== 1)))
 	m = length(nz)
-	T = (mod(nz :- 1, n) :+ 1, floor((nz :- 1) :/ n) :+ 1, J(m, 1, 1))
+	T = J(0, 3, 1)
+	if (m > 0) T = (mod(nz :- 1, n) :+ 1, floor((nz :- 1) :/ n) :+ 1, J(m, 1, 1))
 	if (wt & m > 0) T[., 3] = vec(M)[nz]
 	nz = .
 	// the interpreted loop takes the ties row by row (e1 ascending, then e2 ascending)

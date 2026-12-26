@@ -124,7 +124,8 @@ The command also allows to display the tie values inside the patches. The look a
 
 {pstd}
 The option {opth group(varname)} sorts the nodes by {help varname} first and then adds lines
-to the sociomatrix to separate groups from each other. The example generates the variable seat, 
+to the sociomatrix to separate groups from each other. Within a group, the order follows {opt sortby()}.
+The example generates the variable seat, 
 which is one when a family had some seats in the council.
 
 	{cmd:. nwplotmatrix flomarriage, group(seat)}	

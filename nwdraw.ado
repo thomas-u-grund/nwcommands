@@ -44,8 +44,8 @@ program define nwdraw, rclass
 
 	if `"`using'"' != "" {
 		confirm file `"`using'"'
-		if "`nwclear'" != "" nwclear
-		_nwdraw_load `"`using'"', name(`name') `replace'
+		// nwclear is done by the loading routine, after the file has been read
+		_nwdraw_load `"`using'"', name(`name') `replace' `nwclear'
 		return add
 		exit
 	}
@@ -516,6 +516,13 @@ void _nwdraw_parse(string scalar file)
 			if (_nwdraw_A[a, b] == 0) nties++
 			if (_nwdraw_A[a, b] == 0 | v > _nwdraw_A[a, b]) _nwdraw_A[a, b] = v
 			if (!directed) _nwdraw_A[b, a] = _nwdraw_A[a, b]
+		}
+	}
+	f = sort(_nwdraw_names, 1)'
+	for (i = 2; i <= cols(f); i++) {
+		if (f[i] == f[i - 1]) {
+			errprintf("two nodes of the drawing have the name %s; node names must differ\n", f[i])
+			exit(198)
 		}
 	}
 	st_local("isdir", strofreal(directed))

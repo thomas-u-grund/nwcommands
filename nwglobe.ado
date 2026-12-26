@@ -38,6 +38,10 @@ program nwglobe, rclass
 		di as err "{p 0 0 2}The data have " _N " rows but network {bf:`netname'} has `nodes' nodes: nwglobe reads one row per node (the same rows as {bf:nwplot, nodexy()}).{p_end}"
 		exit 198
 	}
+	// the rows of the data may have been sorted: put a copy of them in node order (the data themselves stay as they are)
+	preserve
+	capture confirm string variable _nwnode, exact
+	if !_rc | `"`: char _dta[nwnamed]'"' != "" _nwsyncrows `netname'
 	quietly count if missing(`latitude', `longitude') in 1/`nodes'
 	if r(N) > 0 {
 		di as err "{p 0 0 2}`r(N)' of the `nodes' nodes have no latitude or longitude. Fill them in, or make a smaller network with {bf:nwsubset} first.{p_end}"
@@ -98,7 +102,9 @@ program nwglobe, rclass
 	quietly nwtomata `netname', mat(__nwglobe_m)
 	mata: _nwglobe_edges(`"`fedges'"', `minweight', "`deg'", `nodes', ("`directed'" == "true"))
 	local nedges = r(nedges)
+	local nmiss = r(nmiss)
 	capture mata: mata drop __nwglobe_m
+	if `nmiss' > 0 di as txt "(note: `nmiss' ties with a missing value are not drawn)"
 
 	// size: 0 to 1 (the square root of it is the radius)
 	tempvar sz
@@ -107,6 +113,14 @@ program nwglobe, rclass
 	quietly summarize `sz' in 1/`nodes'
 	local smin = r(min)
 	local smax = r(max)
+	if r(N) == 0 {
+		di as err "{p 0 0 2}{bf:size()}: {bf:`size'} is missing for every node.{p_end}"
+		exit 2000
+	}
+	// a missing size: the smallest size, as in nwplot
+	quietly count if missing(`sz') in 1/`nodes'
+	if r(N) > 0 di as txt "(note: " r(N) " nodes have no value of {bf:`size'}; drawn with the smallest size)"
+	quietly replace `sz' = `smin' if missing(`sz')
 	quietly replace `sz' = cond(`smax' > `smin', (`sz' - `smin') / (`smax' - `smin'), .5)
 
 	// colour: one colour per value of color(), eight in turn
@@ -201,6 +215,9 @@ void _nwglobe_edges(string scalar fn, real scalar minw, string scalar degvar, re
 	real colvector d
 	M = __nwglobe_m
 	for (i = 1; i <= rows(M); i++) M[i, i] = 0
+	// ties with a missing value: not drawn and not counted
+	st_numscalar("r(nmiss)", sum(M :>= .) / (directed ? 1 : 2))
+	_editmissing(M, 0)
 	d = rowsum(M :!= 0)
 	st_store((1::n), degvar, d[|1 \ n|])
 	if (fileexists(fn)) unlink(fn)
