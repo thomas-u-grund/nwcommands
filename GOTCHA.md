@@ -1039,3 +1039,10 @@ about 250 numbers is too many tokens, fill it row by row.
 `_nwsyntax` returns `directed`, `labs`, `nodes`, ... with `c_local`, and commands that call it last (nwfromedge) pass them on to
 their caller. A program that keeps its own `labs` across such a call gets the network's node order instead: the two-mode
 importers gave the wrong modes (r(459)) when another network in memory changed the node order. Copy the local first.
+
+## Mata subscripts on large matrices
+
+A list subscript (`x[(a::b),c]`, `v[idx]`) costs time on every call that depends on the size of `x` (about 7 to 20
+microseconds for a few hundred thousand to a million elements, against 0.1 for a range subscript). In a loop over nodes or
+ties, read and write a contiguous block as `x[|a,c \ b,c|]`. A range with `b` = `a` - 1 is not empty but an error
+(r(3301)): guard it (no ties, one row). `a::a-1` is not empty either: it is the two numbers a, a-1.
