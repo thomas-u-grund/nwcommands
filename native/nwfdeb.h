@@ -88,12 +88,80 @@ static int fd_divide(const double *x, const double *y, nwint k, nwint pn, double
 	return 0;
 }
 
+/* The forces on the points of every tie depend only on the positions of the previous iteration, so the ties can be shared
+   out over threads (tie i goes to thread i mod nthreads; the numbers are the same for any number of threads). */
+typedef struct {
+	double *X, *Y, *FX, *FY;
+	const double *len;
+	const nwint *cs, *cl;
+	nwint m, np, cur, first, step;
+	double K, pn, eps;
+} fd_job;
+
+static void fd_forces(const fd_job *q) {
+	double *X = q->X, *Y = q->Y, K = q->K, pn = q->pn, eps = q->eps;
+	const nwint *cs = q->cs, *cl = q->cl;
+	nwint i, k, c, np = q->np, cur = q->cur;
+	for (i = q->first; i < q->m; i += q->step) {
+		double kP = q->len[i] > 0 ? K / q->len[i] / (pn + 1.0) : 0;
+		double *x = X + i * np, *y = Y + i * np, *fx = q->FX + i * np, *fy = q->FY + i * np;
+		fx[0] = fy[0] = fx[cur - 1] = fy[cur - 1] = 0;
+		for (k = 1; k < cur - 1; k++) {
+			fx[k] = (x[k - 1] - x[k] + x[k + 1] - x[k]) * kP;
+			fy[k] = (y[k - 1] - y[k] + y[k + 1] - y[k]) * kP;
+		}
+		if (cs[i + 1] > cs[i]) {
+			for (k = 1; k < cur - 1; k++) {
+				double sx = 0, sy = 0;
+				for (c = cs[i]; c < cs[i + 1]; c++) {
+					double dx = X[cl[c] * np + k] - x[k], dy = Y[cl[c] * np + k] - y[k], d;
+					if (fabs(dx) > eps || fabs(dy) > eps) {
+						d = sqrt(dx * dx + dy * dy);
+						sx += dx / d; sy += dy / d;
+					}
+				}
+				fx[k] += sx; fy[k] += sy;
+			}
+		}
+	}
+}
+
+#ifndef NW_NO_THREADS
+static void *fd_thread(void *arg) { fd_forces((const fd_job *)arg); return NULL; }
+#endif
+
+#define FD_MAXTHREADS 64
+static void fd_all(const fd_job *base, int nthreads) {
+	fd_job jobs[FD_MAXTHREADS];
+	int t;
+#ifndef NW_NO_THREADS
+	pthread_t th[FD_MAXTHREADS];
+	int started[FD_MAXTHREADS];
+	if (nthreads > FD_MAXTHREADS) nthreads = FD_MAXTHREADS;
+	if (nthreads < 1 || base->m < 200) nthreads = 1;       /* few ties: starting threads costs more than it saves */
+#else
+	nthreads = 1;
+#endif
+	for (t = 0; t < nthreads; t++) { jobs[t] = *base; jobs[t].first = t; jobs[t].step = nthreads; }
+#ifndef NW_NO_THREADS
+	for (t = 1; t < nthreads; t++) started[t] = (nw_thread_create(&th[t], fd_thread, &jobs[t]) == 0);
+	fd_forces(&jobs[0]);
+	for (t = 1; t < nthreads; t++) {
+		if (started[t]) pthread_join(th[t], NULL);
+		else fd_forces(&jobs[t]);
+	}
+#else
+	fd_forces(&jobs[0]);
+#endif
+}
+
 static int comb_fdeb(nwint m, const double *p) {
+	int nthreads = (int)p[12];                  /* 0 (not given) = one */
 	double K = p[3], Cc = p[4], Pn = p[5], Prate = p[6], S = p[7], Iter = p[8], Irate = p[9], thr = p[10], eps = p[11];
 	double *E = NULL, *len = NULL, *len2 = NULL, *X = NULL, *Y = NULL, *FX = NULL, *FY = NULL, *X2 = NULL, *Y2 = NULL;
 	char *miss = NULL;
 	nwint *cs = NULL, *cl = NULL;               /* compatible ties of every tie: start (m + 1), list */
-	nwint i, j, k, e, c, cy, np, np0, ncy, cnt, tot = 0, nf = 0;
+	nwint i, j, k, e, cy, np, np0, ncy, cnt, tot = 0, nf = 0;
 	double it;
 	nwint v;
 	int rc = 2;
@@ -168,27 +236,11 @@ static int comb_fdeb(nwint m, const double *p) {
 		nwint cur = np0;
 		for (cy = 1; cy <= ncy; cy++) {
 			for (it = 1; it <= iters; it++) {
-				for (i = 0; i < m; i++) {
-					double kP = len[i] > 0 ? K / len[i] / (pn + 1.0) : 0;
-					double *x = X + i * np, *y = Y + i * np, *fx = FX + i * np, *fy = FY + i * np;
-					fx[0] = fy[0] = fx[cur - 1] = fy[cur - 1] = 0;
-					for (k = 1; k < cur - 1; k++) {
-						fx[k] = (x[k - 1] - x[k] + x[k + 1] - x[k]) * kP;
-						fy[k] = (y[k - 1] - y[k] + y[k + 1] - y[k]) * kP;
-					}
-					if (cs[i + 1] > cs[i]) {
-						for (k = 1; k < cur - 1; k++) {
-							double sx = 0, sy = 0;
-							for (c = cs[i]; c < cs[i + 1]; c++) {
-								double dx = X[cl[c] * np + k] - x[k], dy = Y[cl[c] * np + k] - y[k], d;
-								if (fabs(dx) > eps || fabs(dy) > eps) {
-									d = sqrt(dx * dx + dy * dy);
-									sx += dx / d; sy += dy / d;
-								}
-							}
-							fx[k] += sx; fy[k] += sy;
-						}
-					}
+				{
+					fd_job base;
+					base.X = X; base.Y = Y; base.FX = FX; base.FY = FY; base.len = len; base.cs = cs; base.cl = cl;
+					base.m = m; base.np = np; base.cur = cur; base.K = K; base.pn = pn; base.eps = eps;
+					fd_all(&base, nthreads);
 				}
 				for (i = 0; i < m; i++) {
 					if (miss[i]) continue;

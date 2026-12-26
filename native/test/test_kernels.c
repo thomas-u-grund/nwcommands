@@ -1228,6 +1228,30 @@ static void test_native390(void) {
 		else result("fdeb_random", 0, "%s", why);
 	}
 
+	/* edge bundling on 1 and on 8 threads: identical numbers */
+	if (selected("threads_fdeb")) {
+		enum { M = 600 };
+		static int64_t x1[M], y1[M];
+		static double x2[M], y2[M];
+		kres_t a, b;
+		int i, j, started, ok = 1;
+		unsigned long long st = 54321ULL;
+		for (i = 0; i < M; i++) {
+			double v[4];
+			for (j = 0; j < 4; j++) { st = st * 6364136223846793005ULL + 1442695040888963407ULL; v[j] = (double)(st >> 33) / 2147483648.0 * 10.0; }
+			x1[i] = (int64_t)v[0]; y1[i] = (int64_t)v[1]; x2[i] = v[2]; y2[i] = v[3];
+		}
+		a = run_comb(61, M, M, x1, y1, x2, y2, "1 3 2 2 0.04 20 0.666666666666667 0.5 1e-8 1");
+		started = nw_threads_started;
+		b = run_comb(61, M, M, x1, y1, x2, y2, "1 3 2 2 0.04 20 0.666666666666667 0.5 1e-8 8");
+		started = nw_threads_started - started;
+		if (a.status != 0 || b.status != 0 || a.rows != b.rows || a.cols != b.cols) ok = 0;
+		else for (i = 0; i < a.rows * a.cols && ok; i++) if (a.res[i] != b.res[i]) ok = 0;
+		if (ok && started > 0) result("threads_fdeb", 1, "(identical on 1 and 8 threads, %d threads started)", started);
+		else result("threads_fdeb", 0, "status %d/%d, threads %d", a.status, b.status, started);
+		kres_free(&a); kres_free(&b);
+	}
+
 	/* force-directed layout (62) against a plain double loop over all ordered pairs in the form of fruchtrein() (valued and
 	   unvalued, 60 nodes, 40 iterations); two coinciding nodes give status 1 */
 	if (selected("frucht")) {

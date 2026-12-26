@@ -3385,7 +3385,8 @@ program _nwplot_fdeb_plugin
 		scalar __nwg_status = .
 		scalar __nwg_rows = .
 		scalar __nwg_cols = .
-		plugin call nwgraph_native v1 v2 v3 v4, "61 0 `__nties' `par'"
+		// the last number is the number of threads: the processors Stata may use (1 in Stata/BE and /SE)
+		plugin call nwgraph_native v1 v2 v3 v4, "61 0 `__nties' `par' `c(processors)'"
 		if scalar(__nwg_status) == 2 {
 			di "{err}layout(, bundle): not enough memory for the computation."
 			exit 900
