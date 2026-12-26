@@ -171,7 +171,7 @@ program nwtseries, rclass
 						}
 						else {
 							// component: number of the component (1 = largest); compsize: its size
-							nwcomponents `__v', generate(__nwts_k) replace silent
+							nwcomponents `__v', generate(__nwts_k) replace silent countonly
 							if "`s'" == "component" replace `s' = __nwts_k
 							else {
 								generate long __nwts_id = _n
@@ -272,9 +272,9 @@ program nwtseries, rclass
 			}
 			else if inlist("`s'", "components", "lcc") {
 				preserve
-				capture quietly nwcomponents `__v', generate(__nwts_c) replace silent
+				capture quietly nwcomponents `__v', generate(__nwts_c) replace silent countonly
 				if _rc == 0 {
-					local val = cond("`s'" == "components", r(components), el(r(comp_sizeid), 1, 1))
+					local val = cond("`s'" == "components", r(components), r(largest))
 				}
 				restore
 			}
