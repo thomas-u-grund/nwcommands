@@ -440,7 +440,8 @@ program _nwimport_pajek
 		capture file close importfile
 		file open importfile using `"`__nwi_file'"', read
 		file read importfile line
-		local labs ""
+		// the node labels are collected in Mata: a long list does not fit in a macro
+		mata: __nwimport_labs = J(0, 1, ""); __nwimport_nlabs = 0
 		qui while `"`line'"' != "" {
 			// get first word
 			local f_cmd : word 1 of `line'
@@ -492,7 +493,7 @@ program _nwimport_pajek
 							if `"`templab'"' == "" local templab "_"
 							local __relab 1
 						}
-						local labs "`labs'`templab',"
+						mata: nwimp_add(__nwimport_labs, __nwimport_nlabs, st_local("templab"))
 						local attributes_post ""
 						forvalues l = 3/`num_attributes' {
 
@@ -670,19 +671,19 @@ program _nwimport_pajek
 		else if `__nedges' | `__edgesec' {
 			local nwfromedgeopt "undirected"
 		}
+		mata: __nwimport_labs = nwimp_trim(__nwimport_labs, __nwimport_nlabs)
 		if `__relab' {
-			mata: st_local("labs", nwimp_uniquelist(st_local("labs")))
+			mata: __nwimport_labs = nwimp_uniquestr(__nwimport_labs)
 			global NWIMPORT_relabel "1"
 		}
 
 		capture replace _fromid = trim(_fromid)
 		capture replace _toid = trim(_toid)
 		_nwimport_loops _fromid _toid _value
-		// nwfromedge sets the local labs to the node order of the network: keep the file's order for the modes
-		local __filelabs `"`labs'"'
+		mata: st_local("__labopt", rows(__nwimport_labs) ? "labsmata(__nwimport_labs)" : "")
 		// a two-mode network is aligned to other networks only once its modes are declared
 		local __align = cond("`n1'" != "", "nonodealign", "")
-		qui nwfromedge _fromid _toid _value, name(`name') labs(`labs') `nwfromedgeopt' `=cond(`__haswt', "valued", "unvalued")' `__nwi_loop' `__align'
+		qui nwfromedge _fromid _toid _value, name(`name') `__labopt' `nwfromedgeopt' `=cond(`__haswt', "valued", "unvalued")' `__nwi_loop' `__align'
 	
 		unw_defs
 		nwload, labelonly
@@ -693,7 +694,7 @@ program _nwimport_pajek
 			qui merge m:n `nw_nodename' using `dict', nogenerate
 		}
 		if "`n1'" != "" {
-			_nwimport_apply2mode `name', n(`size') n1(`n1') labs(`__filelabs') desc1(`"`__lv1'"') desc2(`"`__lv2'"')
+			_nwimport_apply2mode `name', n(`size') n1(`n1') `__labopt' desc1(`"`__lv1'"') desc2(`"`__lv2'"')
 		}
 end
 
@@ -701,21 +702,21 @@ end
 capture program drop _nwimport_apply2mode
 program _nwimport_apply2mode
 	// declare the network a two-mode network after the import: the mode of every node comes either from the
-	// comma separated list modes() (parallel to labs()) or from n/n1 (the first n1 of n vertices form the first
+	// Mata vector modesmata() (parallel to the labels in labsmata()) or from n/n1 (the first n1 of n vertices form the first
 	// mode); a tie between two nodes of the same mode makes the file invalid
-	syntax [anything(name=netname)] [, LABS(string) MODES(string) N(integer 0) N1(integer 0) DESC1(string) DESC2(string)]
+	syntax [anything(name=netname)] [, LABSMATA(name) MODESMATA(name) N(integer 0) N1(integer 0) DESC1(string) DESC2(string)]
 	unw_defs
 	_nwsyntax `netname', max(1)
 	tempname lab md
-	if `"`labs'"' != "" {
-		mata: `lab' = tokens(`"`labs'"', ","); `lab' = select(`lab', `lab' :!= ",")
+	if "`labsmata'" != "" {
+		mata: `lab' = `labsmata''
 	}
 	else {
 		// a Pajek file without vertex lines: the nodes are n1, n2, ... (nwfromedge's labels for numeric ids)
 		mata: `lab' = "n" :+ strofreal(1::`n')'
 	}
-	if "`modes'" != "" {
-		mata: `md' = tokens("`modes'", ","); `md' = select(`md', `md' :!= ",")
+	if "`modesmata'" != "" {
+		mata: `md' = `modesmata''
 	}
 	else {
 		mata: `md' = (J(1, `n1', "1"), J(1, `n' - `n1', "2"))
@@ -1111,8 +1112,9 @@ program _nwimport_gml
 		gen _fromid = ""
 		gen _toid = ""
 		gen double _value = .
-		local labs ""
-		local nwmodes ""
+		// node labels and modes are collected in Mata: a long list does not fit in a macro
+		mata: __nwimport_labs = J(0, 1, ""); __nwimport_nlabs = 0
+		mata: __nwimport_modes = J(0, 1, ""); __nwimport_nmodes = 0
 		local __haswt 0
 		
 		tempfile __nwi_masked
@@ -1175,7 +1177,7 @@ program _nwimport_gml
 					// bug, not just cosmetic) as soon as it was actually
 					// exercised against a real (non-self-generated) GML
 					// fixture with labels.
-					local labs `"`labs'`nextlab',"'
+					mata: nwimp_add(__nwimport_labs, __nwimport_nlabs, st_local("nextlab"))
 				}
 				// the level labels of a two-mode network: graph attributes written by nwexport
 				if "``i''" == "nwmodelabel1" & "`mode'" == "" {
@@ -1185,7 +1187,8 @@ program _nwimport_gml
 					local __lv2 `"``=`i'+1''"'
 				}
 				if "``i''" == "nwmode" & "`mode'" == "node" {
-					local nwmodes "`nwmodes'``=`i'+1'',"
+					local __md `"``=`i'+1''"'
+					mata: nwimp_add(__nwimport_modes, __nwimport_nmodes, st_local("__md"))
 				}
 				if "``i''" == "source" & "`mode'" == "edge" {
 					local mode_sub = "edge_source"
@@ -1236,17 +1239,20 @@ program _nwimport_gml
 		// order of the node blocks) landed on the wrong nodes from 10 nodes on
 		capture destring _fromid _toid, replace
 		if "`nwfromedgeopt'" == "forcedirected" c_local __nwi_declared "directed"
+		mata: __nwimport_labs = nwimp_trim(__nwimport_labs, __nwimport_nlabs)
+		mata: __nwimport_modes = nwimp_trim(__nwimport_modes, __nwimport_nmodes)
 		if `__relab' {
-			mata: st_local("labs", nwimp_uniquelist(st_local("labs")))
+			mata: __nwimport_labs = nwimp_uniquestr(__nwimport_labs)
 			global NWIMPORT_relabel "1"
 		}
 		_nwimport_loops _fromid _toid _value
-		local __filelabs `"`labs'"'
-		local __align = cond("`nwmodes'" != "", "nonodealign", "")
-		nwfromedge _fromid _toid _value, name(`name') labs(`labs') `nwfromedgeopt' `=cond(`__haswt', "valued", "unvalued")' `__nwi_loop' `__align'
-		if "`nwmodes'" != "" {
+		mata: st_local("__labopt", rows(__nwimport_labs) ? "labsmata(__nwimport_labs)" : "")
+		mata: st_local("__ismode", strofreal(rows(__nwimport_modes) > 0))
+		local __align = cond(`__ismode', "nonodealign", "")
+		nwfromedge _fromid _toid _value, name(`name') `__labopt' `nwfromedgeopt' `=cond(`__haswt', "valued", "unvalued")' `__nwi_loop' `__align'
+		if `__ismode' {
 			// the attribute nwmode (written by nwexport for a two-mode network) gives the mode of every node
-			_nwimport_apply2mode `name', labs(`__filelabs') modes(`nwmodes') desc1(`"`__lv1'"') desc2(`"`__lv2'"')
+			_nwimport_apply2mode `name', `__labopt' modesmata(__nwimport_modes) desc1(`"`__lv1'"') desc2(`"`__lv2'"')
 		}
 		restore
 end
@@ -1644,7 +1650,7 @@ end
 
 capture program drop _nwimpdl_nodelist1
 program _nwimpdl_nodelist1
-	syntax, filehandler(string) nodes(int) [undirected directed rankedlist edgelist netlabs(string) labs(string asis) labelsembedded collabsembedded rowlabsembedded]
+	syntax, filehandler(string) nodes(int) [undirected directed rankedlist edgelist netlabs(string) labelsembedded collabsembedded rowlabsembedded]
 
 	preserve
 	clear
@@ -1655,7 +1661,9 @@ program _nwimpdl_nodelist1
 	gen double _value = .
 	
 	if "`labelsembedded'" != "" {
-		foreach onenode in `labs' {
+		mata: st_local("__nl", strofreal(rows(__nwimport_dllabs), "%18.0f"))
+		forvalues k = 1/`__nl' {
+			mata: st_local("onenode", __nwimport_dllabs[`k'])
 			local onenode = lower("`onenode'")
 			_insert_edge, from("`onenode'") to("`onenode'") value(0)
 		}
@@ -1671,20 +1679,20 @@ program _nwimpdl_nodelist1
 	file read `filehandler' line
 	
 	if "`collabsembedded'" != "" {
-		mata: st_local("labs", nwimp_dlline(st_local("line")))
+		mata: __nwimport_dllabs = tokens(nwimp_dlline(st_local("line")))'
 		file read `filehandler' line
 	}	
 	if "`rowlabsembedded'" != "" {
 		local r = 1
 	}	
 	
-	local lc : word count `labs'
-	local labscomplete = cond(`lc' == `nodes', "true", "")
+	mata: st_local("labscomplete", rows(__nwimport_dllabs) == `nodes' ? "true" : "")
+	mata: __nwimport_ndllabs = rows(__nwimport_dllabs)
 
 	while r(eof)==0 {	
 		if "`rowlabsembedded'" != "" & "`labscomplete'" == "" {
 			local onelab : word 1 of `line'
-			local labs `"`labs' `onelab'"'
+			mata: nwimp_add(__nwimport_dllabs, __nwimport_ndllabs, st_local("onelab"))
 		}
 		local wc : word count `line'
 		local sender : word `=1 + `r'' of `line'
@@ -1724,11 +1732,13 @@ program _nwimpdl_nodelist1
 	if "`labelsembedded'" == "" {
 		qui destring _fromid _toid, replace
 	}
-	// the labels go to nwfromedge separated by commas (a label may hold a blank)
-	_nwimpdl_comma __nwi_clabs `labs'
+	// the labels go to nwfromedge as a Mata vector, with the blanks and apostrophes of the words put back
+	mata: __nwimport_dllabs = nwimp_trim(__nwimport_dllabs, __nwimport_ndllabs)
+	mata: __nwimport_dllabs = nwimp_dlunmask(__nwimport_dllabs)
+	mata: st_local("__labopt", rows(__nwimport_dllabs) ? "labsmata(__nwimport_dllabs)" : "")
 	// a list without tie values (edgelist1 with two columns) is binary
 	_nwimport_loops _fromid _toid _value
-	nwfromedge _all, name(`netlabs') labs(`__nwi_clabs') `directed' `undirected' `xvars' `=cond(`__nwi_hasval', "valued", "unvalued")' `__nwi_loop'
+	nwfromedge _all, name(`netlabs') `__labopt' `directed' `undirected' `xvars' `=cond(`__nwi_hasval', "valued", "unvalued")' `__nwi_loop'
 	restore
 end
 
@@ -1883,7 +1893,8 @@ program _nwimpdl
 	local format = "fullmatrix"
 	local diagonal = ""
 	local labels_on = 0
-	local labs ""
+	// node labels are collected in Mata: a long list does not fit in a macro
+	mata: __nwimport_dllabs = J(0, 1, ""); __nwimport_ndllabs = 0
 	local netlabels_on = 0
 	local netlabs ""
 	local data_on = 0
@@ -1944,7 +1955,7 @@ program _nwimpdl
 			local key : list oneword_low  & keywords
 			
 			if `labels_on' == 1 & `netlabels_on' == 0 & "`key'" == "" {
-				local labs `"`labs' `oneword'"'
+				mata: nwimp_add(__nwimport_dllabs, __nwimport_ndllabs, st_local("oneword"))
 			}
 			else {
 				local labels_on = 0
@@ -2034,14 +2045,14 @@ program _nwimpdl
 		exit
 	}
 	
-	local labscount : word count `labs'
-	if `labscount' > `nodes' {
-		local newlabs ""
-		forvalues i = 1/`nodes' {
-			local onelab : word `i' of `labs'
-			local newlabs `"`newlabs' `onelab'"'
-		}
-		local labs `"`newlabs'"'
+	if "`nodes'" != "" {
+		mata: __nwimport_ndllabs = min((__nwimport_ndllabs, `nodes'))
+	}
+	mata: __nwimport_dllabs = nwimp_trim(__nwimport_dllabs, __nwimport_ndllabs)
+	// the matrix formats take the labels as a list of words (the list formats read them from Mata)
+	local labs ""
+	if inlist(lower("`format'"), "fullmatrix", "lowerhalf") {
+		mata: st_local("labs", invtokens(__nwimport_dllabs'))
 	}
 	
 	local format = lower("`format'")
@@ -2052,13 +2063,13 @@ program _nwimpdl
 			_nwimpdl_fullmatrix, filehandler(`importfile') labs(`labs') netlabs(`netlabs') nodes(`nodes') nets(`nets') diagonal(`diagonal') `rowlab_embedded' `collab_embedded'
 		}
 		if lower("`format'") == "nodelist1" {
-			qui _nwimpdl_nodelist1, filehandler(`importfile') labs(`labs') netlabs(`netlabs') nodes(`nodes') `labels_embedded' `rowlab_embedded' `collab_embedded'
+			qui _nwimpdl_nodelist1, filehandler(`importfile') netlabs(`netlabs') nodes(`nodes') `labels_embedded' `rowlab_embedded' `collab_embedded'
 		}
 		if lower("`format'") == "rankedlist1" {
-			qui _nwimpdl_nodelist1, rankedlist filehandler(`importfile') labs(`labs') netlabs(`netlabs') nodes(`nodes') `labels_embedded' `rowlab_embedded' `collab_embedded'
+			qui _nwimpdl_nodelist1, rankedlist filehandler(`importfile') netlabs(`netlabs') nodes(`nodes') `labels_embedded' `rowlab_embedded' `collab_embedded'
 		}
 		if lower("`format'") == "edgelist1" {
-			qui _nwimpdl_nodelist1, edgelist filehandler(`importfile') labs(`labs') netlabs(`netlabs') nodes(`nodes') `labels_embedded' `rowlab_embedded' `collab_embedded'
+			qui _nwimpdl_nodelist1, edgelist filehandler(`importfile') netlabs(`netlabs') nodes(`nodes') `labels_embedded' `rowlab_embedded' `collab_embedded'
 		}
 		if lower("`format'") == "lowerhalf" {
 			// BUGFIX: this checked a local named `rowlabsembedded' (no
@@ -2126,7 +2137,10 @@ end
 	
 capture mata: mata drop nwimp_maskapos()
 capture mata: mata drop nwimp_uniquestr()
-capture mata: mata drop nwimp_uniquelist()
+capture mata: mata drop nwimp_dlunmask()
+capture mata: mata drop nwimp_add()
+capture mata: mata drop nwimp_trim()
+capture mata: mata drop nwimp_wrap()
 capture mata: mata drop nwimp_cleanstr()
 capture mata: mata drop nwimp_cleanvars()
 capture mata: mata drop nwimp_dlline()
@@ -2222,14 +2236,26 @@ string colvector nwimp_uniquestr(string colvector s)
 	return(r)
 }
 
-string scalar nwimp_uniquelist(string scalar s)
+// puts the blanks and apostrophes of the words of a DL file back
+string colvector nwimp_dlunmask(string colvector L)
 {
-	string rowvector t
+	if (rows(L) == 0) return(J(0, 1, ""))
+	return(subinstr(subinstr(L, "__nwblank__", " "), "__nwapos__", char(39)))
+}
 
-	t = tokens(s, ",")
-	t = select(t, t :!= ",")
-	if (cols(t) == 0) return(s)
-	return(invtokens(nwimp_uniquestr(t')', ",") + ",")
+// appends s to the list L, of which the first n rows are used (L grows by doubling)
+void nwimp_add(string colvector L, real scalar n, string scalar s)
+{
+	if (n >= rows(L)) L = L \ J(max((1000, rows(L))), 1, "")
+	n++
+	L[n] = s
+}
+
+// the used rows of such a list, without empty entries
+string colvector nwimp_trim(string colvector L, real scalar n)
+{
+	if (n == 0) return(J(0, 1, ""))
+	return(select(L[|1 \ n|], L[|1 \ n|] :!= ""))
 }
 
 // cleans the node names in the string variables among vars, the same way in all of them
@@ -2432,10 +2458,50 @@ real scalar nwimp_utf8copy(string scalar fname, string scalar to)
 	return(1)
 }
 
+// a line of a DL header cut into lines of about 4000 characters, between words (as nwimp_dlline() separates them)
+string rowvector nwimp_wrap(string scalar line)
+{
+	string scalar sep
+	string rowvector out
+	real scalar i, j, n, start
+
+	n = strlen(line)
+	if (n <= 4000) return(line)
+	sep = " " + char(9) + char(13) + ",;="
+	out = J(1, 0, "")
+	start = 1
+	i = 1
+	while (i <= n) {
+		if (strpos(sep, substr(line, i, 1))) {
+			i++
+			continue
+		}
+		if (substr(line, i, 1) == char(34)) {
+			for (j = i + 1; j <= n; j++) {
+				if (substr(line, j, 1) == char(34)) {
+					if (j == n) break
+					if (strpos(sep, substr(line, j + 1, 1))) break
+				}
+			}
+			i = j + 1
+		}
+		else {
+			for (j = i; j <= n; j++) if (strpos(sep, substr(line, j, 1))) break
+			i = j
+		}
+		if (i - start >= 4000) {
+			out = out, substr(line, start, i - start)
+			start = i
+		}
+	}
+	if (start <= n) out = out, substr(line, start, n - start + 1)
+	return(out)
+}
+
 // a copy of a UCINET DL file for the readers: tabs replaced by blanks, no byte-order mark, no blank lines
 void nwimp_notabs(string scalar from, string scalar to)
 {
-	real scalar fi, fo, k, last, first
+	real scalar fi, fo, i, k, last, first, indata
 	string scalar buf, text, eol
 	string matrix piece
 	string rowvector L
@@ -2446,6 +2512,7 @@ void nwimp_notabs(string scalar from, string scalar to)
 	last = 0
 	first = 1
 	eol = char(10)
+	indata = 0
 	while (!last) {
 		piece = fread(fi, 65536)
 		last = (piece == J(0, 0, ""))
@@ -2461,6 +2528,19 @@ void nwimp_notabs(string scalar from, string scalar to)
 		}
 		text = substr(buf, 1, k)
 		buf = substr(buf, k + 1, .)
+		// the header is read line by line into macros: a long line (the labels of a big network) is split first
+		if (!indata) {
+			L = nwimp_lines(text)
+			for (i = 1; i <= cols(L); i++) {
+				if (strtrim(L[i]) == "") continue
+				if (indata) fwrite(fo, L[i] + eol)
+				else {
+					indata = (substr(strlower(strtrim(L[i])), 1, 5) == "data:")
+					fwrite(fo, invtokens(nwimp_wrap(L[i]), eol) + eol)
+				}
+			}
+			continue
+		}
 		// without an empty line or a line that ends in a blank there is nothing to leave out
 		if (substr(text, 1, 1) != eol & !strpos(text, eol + eol) & !strpos(text, " " + eol)) {
 			fwrite(fo, text)
@@ -2866,10 +2946,10 @@ program _nwimport_xchg
 	if `"`nwxc_note'"' != "" noi di `"{txt}{p 0 0 2}(note: `nwxc_note'){p_end}"'
 	if `nwxc_relab' global NWIMPORT_relabel "1"
 	_nwimport_loops _fromid _toid _value
-	mata: st_local("labs", nwxc_labs())
-	local __filelabs `"`labs'"'
+	mata: __nwimport_labs = nwxc_labs()
+	mata: st_local("__labopt", rows(__nwimport_labs) ? "labsmata(__nwimport_labs)" : "")
 	local __align = cond(`nwxc_ismode', "nonodealign", "")
-	qui nwfromedge _fromid _toid _value, name(`name') labs(`labs') `nwfromedgeopt' `=cond(`nwxc_haswt', "valued", "unvalued")' `__nwi_loop' `__align'
+	qui nwfromedge _fromid _toid _value, name(`name') `__labopt' `nwfromedgeopt' `=cond(`nwxc_haswt', "valued", "unvalued")' `__nwi_loop' `__align'
 
 	nwload, labelonly
 	if `hasdict' {
@@ -2881,8 +2961,8 @@ program _nwimport_xchg
 		char _dta[nwimport_attributes] "`attrnames'"
 	}
 	if `nwxc_ismode' {
-		mata: st_local("modes", nwxc_modes())
-		_nwimport_apply2mode `name', labs(`__filelabs') modes(`modes') desc1(`"`nwxc_d1'"') desc2(`"`nwxc_d2'"')
+		mata: __nwimport_modes = nwxc_modes()
+		_nwimport_apply2mode `name', `__labopt' modesmata(__nwimport_modes) desc1(`"`nwxc_d1'"') desc2(`"`nwxc_d2'"')
 	}
 	mata: nwxc_clear()
 	restore, not
@@ -3168,19 +3248,19 @@ void nwxc_finish(string colvector lab, string rowvector an, real rowvector at, s
 	if (modecol > 0) __nwimport_xc_mode = av[., modecol]
 }
 
-string scalar nwxc_labs()
+string colvector nwxc_labs()
 {
 	external string colvector __nwimport_xc_lab
 
 	__nwimport_xc_lab = nwimp_uniquestr(__nwimport_xc_lab)
-	return(invtokens(__nwimport_xc_lab', ",") + ",")
+	return(select(__nwimport_xc_lab, __nwimport_xc_lab :!= ""))
 }
 
-string scalar nwxc_modes()
+string colvector nwxc_modes()
 {
 	external string colvector __nwimport_xc_mode
 
-	return(invtokens(__nwimport_xc_mode', ",") + ",")
+	return(select(__nwimport_xc_mode, __nwimport_xc_mode :!= ""))
 }
 
 // the data set of the node variables: node names and the variables of the file

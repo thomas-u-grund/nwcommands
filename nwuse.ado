@@ -39,12 +39,12 @@ program nwuse
 	// has worked.
 	tempfile result
 	local __nwu_home = c(frame)
-	tempname __nwu_frame
+	tempname __nwu_frame __nwu_one
 	frame copy `__nwu_home' `__nwu_frame'
 	frame change `__nwu_frame'
 	local __nwu_plain ""
 	local __nwu_held ""
-	capture noisily _nwuse_work, basename(`"`basename'"') result(`"`result'"') `nwclear' `nwappend' `force' current(`__nwu_current')
+	capture noisily _nwuse_work, basename(`"`basename'"') result(`"`result'"') `nwclear' `nwappend' `force' current(`__nwu_current') one(`__nwu_one')
 	local __nwu_rc = _rc
 
 	if `__nwu_rc' {
@@ -73,6 +73,8 @@ program nwuse
 	capture mata: mata drop __nwmd
 	quietly frame change `__nwu_home'
 	frame drop `__nwu_frame'
+	// left over when the build of a network failed
+	capture frame drop `__nwu_one'
 	if `__nwu_rc' exit `__nwu_rc'
 
 	if "`__nwu_plain'" != "" {
@@ -103,7 +105,7 @@ end
 // for option nwclear.
 capture program drop _nwuse_work
 program _nwuse_work
-	syntax , basename(string asis) result(string asis) [nwclear nwappend force current(string)]
+	syntax , basename(string asis) result(string asis) [nwclear nwappend force current(string) one(string)]
 	unw_defs
 	local basename `basename'
 	local result `result'
@@ -223,8 +225,10 @@ program _nwuse_work
 		}
 	}
 	
+	// Every network is built in a frame of its own that holds only the columns it needs: copying the whole file for
+	// each network (preserve) made files with many networks very slow.
+	local __nwu_file = c(frame)
 	qui forvalues i = 1/`nets' {
-		preserve
 		local n = _nw_netname[`i']
 		local s = _nw_size[`i']
 		local d = _nw_directed[`i']
@@ -250,7 +254,8 @@ program _nwuse_work
 			if "`ttype'" != "" _nwtemporal take, tnet(`i') type(`ttype') tvars(`tvars')
 		}
 		local __nwu_key = cond(ustrlen("`n'") <= 15, "_nw_match_`n'", "_nw_m`i'")
-		keep if `__nwu_key'_nw_ego == 1
+		frame put _nw_ego _nw_alter `n' if `__nwu_key'_nw_ego == 1, into(`one')
+		frame change `one'
 		// Networks of different sizes in one file: the tie list of a network holds its pairs with every node of the file (the other
 		// networks' nodes with a missing value), so a smaller network came back with the nodes of the largest one as isolates.
 		// The file keeps the node list of each network (_nw_modes): rows with a node outside it are dropped, and the list itself is
@@ -258,7 +263,7 @@ program _nwuse_work
 		if `has_modes' {
 			capture confirm string variable _nw_ego _nw_alter
 			if _rc == 0 {
-				_nwuse_nodelist
+				_nwuse_nodelist `n'
 			}
 		}
 		// BUGFIX: this used to pass `n' (the raw, saved network name)
@@ -345,7 +350,8 @@ program _nwuse_work
 		// two-mode: the cells between two nodes of one mode are missing, as in a declared network
 		if "`t'" == "true" mata: `othernetobj'->clean_matrix_2mode()
 		mata: nw_align_to_networks(`othernetobj', __nw.nws.pdefs)
-		restore
+		frame change `__nwu_file'
+		frame drop `one'
 	}
 	
 	// The file has one row per observation of the saved data (and per node),
@@ -377,23 +383,19 @@ end
 // (Mata string __nwmd, "name=mode,name=mode,..."), and stores the list as the isolate list that nwfromedge adds.
 capture program drop _nwuse_nodelist
 program define _nwuse_nodelist
+	args value
 	tempvar ok
 	quietly gen byte `ok' = .
-	// the pairs are separated by the comma that follows "=mode"; a comma inside a name ("Smith, J.") is not a separator
-	mata: nwu_s = ustrregexra(__nwmd[1], "(=[0-9.]*),", "$1" + char(1))
-	mata: nwu_p = nw_splitchunks(nwu_s, char(1), "")
-	// "name=mode": the name is everything before the last "="
-	mata: nwu_nm = substr(nwu_p, 1, strlen(nwu_p) :- strpos(strreverse(nwu_p), "="))
-	mata: nwu_A = asarray_create()
-	mata: for (nwu_i = 1; nwu_i <= cols(nwu_nm); nwu_i++) asarray(nwu_A, nwu_nm[nwu_i], 1)
-	mata: nwu_e = st_sdata(., "_nw_ego")
-	mata: nwu_a = st_sdata(., "_nw_alter")
-	mata: nwu_ok = J(rows(nwu_e), 1, 0)
-	mata: for (nwu_i = 1; nwu_i <= rows(nwu_e); nwu_i++) nwu_ok[nwu_i] = asarray_contains(nwu_A, nwu_e[nwu_i]) & asarray_contains(nwu_A, nwu_a[nwu_i])
-	mata: st_store(., st_varindex(st_local("ok")), nwu_ok)
-	mata: st_global("_dta[nwtoedge_nodes]", invtokens(nwu_nm, ";"))
+	mata: _nwuse_nodekeep(__nwmd[1], st_local("ok"))
+	// a network without a pair of its own nodes among the rows (one node, in a file that holds other networks): one row
+	// of a node with itself and value 0 declares it, the list of nodes does the rest
+	quietly count if `ok' == 1
+	if r(N) == 0 & _N > 0 {
+		quietly replace _nw_alter = _nw_ego in 1
+		quietly replace `value' = 0 in 1
+		quietly replace `ok' = 1 in 1
+	}
 	quietly keep if `ok' == 1
-	capture mata: mata drop nwu_s nwu_p nwu_nm nwu_i nwu_A nwu_e nwu_a nwu_ok
 end
 
 // a second name for the object that holds all networks (Mata assigns a class
@@ -401,6 +403,33 @@ end
 capture mata: mata drop _nwuse_ref()
 mata:
 class nws scalar _nwuse_ref(class nws scalar x) return(x)
+end
+
+// marks in variable ok the ties between two nodes of the list s ("name=mode,name=mode,...") and stores the list of
+// the names as the isolate list
+capture mata: mata drop _nwuse_nodekeep()
+mata:
+void _nwuse_nodekeep(string scalar s, string scalar okvar)
+{
+	transmorphic A
+	string rowvector p, nm
+	string colvector e, a
+	real colvector ok
+	real scalar i
+
+	// the pairs are separated by the comma that follows "=mode"; a comma inside a name ("Smith, J.") is not a separator
+	p = nw_splitchunks(ustrregexra(s, "(=[0-9.]*),", "$1" + char(1)), char(1), "")
+	// "name=mode": the name is everything before the last "="
+	nm = substr(p, 1, strlen(p) :- strpos(strreverse(p), "="))
+	A = asarray_create()
+	for (i = 1; i <= cols(nm); i++) asarray(A, nm[i], 1)
+	e = st_sdata(., "_nw_ego")
+	a = st_sdata(., "_nw_alter")
+	ok = J(rows(e), 1, 0)
+	for (i = 1; i <= rows(e); i++) ok[i] = asarray_contains(A, e[i]) & asarray_contains(A, a[i])
+	st_store(., st_varindex(okvar), ok)
+	st_global("_dta[nwtoedge_nodes]", invtokens(nm, ";"))
+}
 end
 
 capture mata: mata drop _nwuse_columns()
