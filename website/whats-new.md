@@ -17,8 +17,8 @@ Last updated 26 December 2026 (nwcommands 3.64, 3.63, 3.62, 3.61 and 3.60; nwcom
 
 | Command | What it does | Follows |
 |---|---|---|
-| [`nwtseries`](../reference/nwtseries) | **Much faster component statistics** per time window for large networks | networkDynamic, sna |
-| [`nwplot`](../reference/nwplot) with `arcstyle(bundle)` | **Large bundled plots are drawn far faster** (5,000 nodes: 15 seconds instead of more than 3 minutes; not in Stata 18) | edgebundle |
+| [`nwtseries`](../reference/nwtseries) | **Much faster component statistics** per time window for large networks (100,000 nodes, 20 windows: 11 seconds instead of 20 minutes) | networkDynamic, sna |
+| [`nwplot`](../reference/nwplot) with `arcstyle(bundle)` | **Bundled plots with many ties are faster** (a quarter to a half less time; the faster drawing not in Stata 18) | edgebundle |
 | [`nw2level`](../reference/nw2level) | **Faster for larger networks** (1,000 by 500 nodes: 23 seconds instead of 59) | `bipartite::networklevel` |
 | [`nwcomponents`](../reference/nwcomponents) with `countonly` | **Number of components and size of the largest only**, without the matrix of sizes | |
 
