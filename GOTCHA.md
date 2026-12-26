@@ -1033,3 +1033,9 @@ about 250 numbers is too many tokens, fill it row by row.
 
 - `nwinstall_buildplugin.ado` fetches the source files named in `files_<pkg>` one by one; a file missing from the list is a compile error on the user's computer, not here (nwsbm lacked `sbm_multidep2.inc` and `sbm_multip.inc` at 3.53.0). `tools/check_buildplugin_lists.py` follows the `#include "..."` lines of each package's plugin source in `origin/main` of the model clones and fails on a missing file; the preflight runs it. A new C, header or include file of any package goes into its list in the same release.
 - The CI job that builds the Linux plugin runs on `ubuntu-22.04` (glibc 2.35) and fails when the plugin needs a GLIBC symbol above 2.34. On `ubuntu-latest` (glibc 2.39 at 3.53.0) the plugin needed GLIBC_2.38 and did not load on Ubuntu 22.04. Do not move the job back to `ubuntu-latest`.
+
+## _nwsyntax (and nwfromedge) overwrite the caller's local labs
+
+`_nwsyntax` returns `directed`, `labs`, `nodes`, ... with `c_local`, and commands that call it last (nwfromedge) pass them on to
+their caller. A program that keeps its own `labs` across such a call gets the network's node order instead: the two-mode
+importers gave the wrong modes (r(459)) when another network in memory changed the node order. Copy the local first.

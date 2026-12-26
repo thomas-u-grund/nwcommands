@@ -267,6 +267,10 @@ program nwrandom
 			if "`asym'" == "" {
 				local asym = 0	
 			}
+			if "`undirected'" != "" & `asym' > 0 {
+				di "{err}{p 0 0 2}An undirected network has no asymmetric dyads: with {bf:undirected} give {bf:census()} the number of mutual dyads only.{p_end}"
+				exit 198
+			}
 			local total = `mutual' + `asym'	
 			if `total' > `=((`nodes' * (`nodes'-1)) / 2)' {
 				// BUGFIX: was a bare `exit' (no return code) - the message

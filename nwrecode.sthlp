@@ -59,7 +59,9 @@ networks; default is to change the networks themselves{p_end}
 {cmd:nwrecode} changes the dyad values of networks according to
 the specified rules. It works almost exactly as {help recode}, but for networks. Dyad
 values that do not meet any of the conditions of the
-rules are left unchanged, unless an {it:otherwise} rule is specified.
+rules are left unchanged, unless an {it:otherwise} rule is specified. Rules are matched against the exact tie
+value; a value stored with float precision only (a network made from a float variable) is matched as typed, so
+{cmd:(0.1=5)} changes it.
 
 {pstd}
 {cmd:min} and {cmd:max} provide a convenient way to refer to the minimum and
