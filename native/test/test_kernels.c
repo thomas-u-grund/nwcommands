@@ -1528,6 +1528,72 @@ static void test_native390(void) {
 static int64_t choose2(int64_t k) { return k * (k - 1) / 2; }
 static int64_t choose3(int64_t k) { return k * (k - 1) * (k - 2) / 6; }
 
+/* several threads give the results of one thread, and threads do start (on every platform) */
+static void test_threads(void) {
+	const int64_t n = 3000, m = 30000;
+	graph_t g;
+	int64_t k;
+	double *w;
+	int q;
+	static const struct { const char *name; int alg; const char *one; const char *many; double tol; } T[] = {
+		{ "threads_distsum",      25, "0 0.5 1",       "0 0.5 8",       0 },
+		{ "threads_betweenness_w", 47, "1 1 1",        "1 1 8",         1e-9 },
+		{ "threads_distsum_w",    48, "1 1",           "1 8",           1e-9 },
+		{ "threads_distblock_w",  49, "1 1 40 1",      "1 1 40 8",      0 },
+	};
+	memset(&g, 0, sizeof g);
+	g.n = n;
+	g_reserve(&g, m);
+	for (k = 0; k < m; k++) {
+		int64_t a = 1 + (int64_t)(rnd64() % (uint64_t)n), b = 1 + (int64_t)(rnd64() % (uint64_t)n);
+		if (a == b) b = 1 + a % n;
+		g_arc(&g, a, b, 1.0 + (double)(rnd64() % 5));
+	}
+	for (q = 0; q < (int)(sizeof T / sizeof T[0]); q++) {
+		kres_t a, b;
+		int started;
+		if (!selected(T[q].name)) continue;
+		a = run_comb(T[q].alg, n, g.m, g.ei, g.ej, g.ew, NULL, T[q].one);
+		started = nw_threads_started;
+		b = run_comb(T[q].alg, n, g.m, g.ei, g.ej, g.ew, NULL, T[q].many);
+		started = nw_threads_started - started;
+		if (a.status != 0 || b.status != 0 || a.rows != b.rows || a.cols != b.cols || !a.res || !b.res) result(T[q].name, 0, "status %d/%d", a.status, b.status);
+		else if (started < 1) result(T[q].name, 0, "no thread was started");
+		else {
+			for (k = 0; k < a.rows * a.cols; k++) if (!close_enough(b.res[k], a.res[k], T[q].tol)) break;
+			result(T[q].name, k == a.rows * a.cols, "(%d threads started)", started);
+		}
+		kres_free(&a);
+		kres_free(&b);
+	}
+	/* betweenness (algorithm 1) and the distance block (algorithm 2) have their own argument strings */
+	w = (double *)malloc((size_t)n * 40 * sizeof(double));
+	for (q = 0; q < 2; q++) {
+		const char *name = q == 0 ? "threads_betweenness" : "threads_bfs_block";
+		int nvar = q == 0 ? 1 : 40, pass, v, ok = 1, started = 0;
+		if (!selected(name)) continue;
+		for (pass = 0; pass < 2 && ok; pass++) {
+			char args[128];
+			int before = nw_threads_started;
+			t_store_reset(g.m);
+			t_scal_clear();
+			for (k = 0; k < g.m; k++) { t_col(1)[k] = (double)g.ei[k]; t_col(2)[k] = (double)g.ej[k]; }
+			for (v = 0; v < nvar; v++) t_col(3 + v);
+			if (q == 0) snprintf(args, sizeof args, "1 %lld 1 %lld %d", (long long)n, (long long)g.m, pass ? 8 : 1);
+			else snprintf(args, sizeof args, "2 %lld 0 %lld 1 %d %d", (long long)n, (long long)g.m, nvar, pass ? 8 : 1);
+			if (call_plugin(args) != 0) { ok = 0; break; }
+			for (v = 0; v < nvar; v++) for (k = 0; k < n; k++) {
+				if (!pass) w[v * n + k] = t_col(3 + v)[k];
+				else if (!close_enough(t_col(3 + v)[k], w[v * n + k], q == 0 ? 1e-9 : 0)) ok = 0;
+			}
+			if (pass) started = nw_threads_started - before;
+		}
+		result(name, ok && started > 0, "(%d threads started)", started);
+	}
+	free(w);
+	g_free(&g);
+}
+
 static void test_large(void) {
 	double t0;
 	if (g_small) { printf("SKIP large cases (--small)\n"); g_skip++; return; }
@@ -1752,6 +1818,7 @@ int main(int argc, char **argv) {
 	test_analytic();
 	test_properties();
 	test_native390();
+	test_threads();
 	test_large();
 	if (g_stress > 0) test_stress(g_stress, 0.2);
 	res_clear();

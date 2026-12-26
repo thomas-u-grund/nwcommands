@@ -814,9 +814,7 @@ done:
 	exactly the row sums of the matrices that nwgeodesic builds (unvalued, diagonal and unreachable
 	cells missing, i.e. counted as 0), without ever holding an n x n matrix.  Memory is O(n + ties).
 */
-#if !defined(_WIN32) && !defined(NW_NO_THREADS)
-#include <pthread.h>
-#endif
+#include "nwthread.h"
 
 /* one thread's share of the sources (s = first, first + step, ...); every source writes its own row of g_res, so the
    threads share only the read-only adjacency and the result is identical to the serial one */
@@ -868,11 +866,11 @@ static void ds_run(ds_job *job) {
 	free(queue); free(dist);
 }
 
-#if !defined(_WIN32) && !defined(NW_NO_THREADS)
+#ifndef NW_NO_THREADS
 static void *ds_thread(void *arg) { ds_run((ds_job *)arg); return NULL; }
 #endif
 
-/* nthreads <= 1: serial; more: the sources are dealt out to that many pthreads (Windows builds run serially) */
+/* nthreads <= 1: serial; more: the sources are dealt out to that many threads */
 static int comb_distsum(nwint n, nwint nties, const nwint *ei, const nwint *ej, int reverse, double alpha, int nthreads) {
 	nwint *ptr = NULL, *idx = NULL, *cur = NULL;
 	nwint k, v, a, b;
@@ -900,7 +898,7 @@ static int comb_distsum(nwint n, nwint nties, const nwint *ei, const nwint *ej, 
 	}
 	free(cur);
 	if (res_alloc(n, 3)) { free(ptr); free(idx); return 2; }
-#if defined(_WIN32) || defined(NW_NO_THREADS)
+#ifdef NW_NO_THREADS
 	nthreads = 1;
 #endif
 	if (nthreads < 1) nthreads = 1;
@@ -913,13 +911,13 @@ static int comb_distsum(nwint n, nwint nties, const nwint *ei, const nwint *ej, 
 		jobs[t].ptr = ptr; jobs[t].idx = idx; jobs[t].alpha = alpha;
 	}
 	if (nthreads == 1) { ds_run(&jobs[0]); rc = jobs[0].rc; }
-#if !defined(_WIN32) && !defined(NW_NO_THREADS)
+#ifndef NW_NO_THREADS
 	else {
 		pthread_t *th = (pthread_t *)calloc((size_t)nthreads, sizeof(pthread_t));
 		int *started = (int *)calloc((size_t)nthreads, sizeof(int));
 		if (!th || !started) rc = 2;
 		else {
-			for (t = 1; t < nthreads; t++) started[t] = (pthread_create(&th[t], NULL, ds_thread, &jobs[t]) == 0);
+			for (t = 1; t < nthreads; t++) started[t] = (nw_thread_create(&th[t], ds_thread, &jobs[t]) == 0);
 			ds_run(&jobs[0]);
 			for (t = 1; t < nthreads; t++) {
 				if (started[t]) pthread_join(th[t], NULL);

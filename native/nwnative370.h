@@ -596,22 +596,22 @@ done:
 /* ---------------------------------------------------------------- */
 /* threads for the weighted searches (47, 48, 49)                    */
 /* ---------------------------------------------------------------- */
-/* par_run(nt, jobs, size, fn): fn(jobs + t * size) for t = 0 .. nt-1; t = 0 runs in this thread, the others in pthreads
-   (a thread that cannot be started is run here at the end); Windows builds run them one after the other */
+/* par_run(nt, jobs, size, fn): fn(jobs + t * size) for t = 0 .. nt-1; t = 0 runs in this thread, the others in threads
+   (a thread that cannot be started is run here at the end) */
 typedef void (*par_fn)(void *);
 typedef struct { par_fn fn; void *arg; } par_start_t;
-#if !defined(_WIN32) && !defined(NW_NO_THREADS)
+#ifndef NW_NO_THREADS
 static void *par_thread(void *a) { par_start_t *s = (par_start_t *)a; s->fn(s->arg); return NULL; }
 #endif
 static void par_run(int nt, void *jobs, size_t size, par_fn fn) {
 	int t;
-#if !defined(_WIN32) && !defined(NW_NO_THREADS)
+#ifndef NW_NO_THREADS
 	if (nt > 1) {
 		pthread_t *th = (pthread_t *)calloc((size_t)nt, sizeof(pthread_t));
 		par_start_t *st = (par_start_t *)calloc((size_t)nt, sizeof(par_start_t));
 		int *started = (int *)calloc((size_t)nt, sizeof(int));
 		if (th && st && started) {
-			for (t = 1; t < nt; t++) { st[t].fn = fn; st[t].arg = (char *)jobs + (size_t)t * size; started[t] = (pthread_create(&th[t], NULL, par_thread, &st[t]) == 0); }
+			for (t = 1; t < nt; t++) { st[t].fn = fn; st[t].arg = (char *)jobs + (size_t)t * size; started[t] = (nw_thread_create(&th[t], par_thread, &st[t]) == 0); }
 			fn(jobs);
 			for (t = 1; t < nt; t++) { if (started[t]) pthread_join(th[t], NULL); else fn((char *)jobs + (size_t)t * size); }
 			free(th); free(st); free(started);
@@ -625,7 +625,7 @@ static void par_run(int nt, void *jobs, size_t size, par_fn fn) {
 static int par_count(int nthreads, nwint work) {
 	if (nthreads < 1) nthreads = 1;
 	if (nthreads > 64) nthreads = 64;
-#if defined(_WIN32) || defined(NW_NO_THREADS)
+#ifdef NW_NO_THREADS
 	nthreads = 1;
 #endif
 	if ((nwint)nthreads > work) nthreads = (int)(work > 0 ? work : 1);
