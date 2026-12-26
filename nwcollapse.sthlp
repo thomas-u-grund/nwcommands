@@ -30,7 +30,8 @@
 {pstd}
 This command collapses a network, i.e. it merges network nodes. It works very similar as {help collapse}. With option {opth by(varname)} one specifies which nodes should
 be merged. The rule for collapsing two nodes are specified with {it:stat}, by default {it:stat} = {bf:max} ({help collapse:see here for possible values}). For example, when nodes
-A and B are collapsed to node Z, Z inherits all the ties from node A and B. A merged node takes the first label (in alphabetical order) of the nodes of its group, with the prefix
+A and B are collapsed to node Z, Z inherits all the ties from node A and B. A merged node takes the first label (in alphabetical order)
+of the nodes of its group, with the prefix
 {bf:new_} (e.g. {it:new_A}); a node that is alone in its group keeps its label. {opt by()} is required.
 
 {pstd}

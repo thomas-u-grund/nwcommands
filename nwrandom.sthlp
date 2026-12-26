@@ -69,7 +69,8 @@ Alternatively, the overall density of the network can be specified with
 ({it:density} times the number of possible ties, rounded down), where each tie has the same probability to exist.
 
 {pstd}
-Lastly, one can also generate a random network that has a specific {help nwdyads:dyad census} using {opt census()} (see {help nwdyads}). An undirected network has no asymmetric dyads, so with
+Lastly, one can also generate a random network that has a specific {help nwdyads:dyad census} using {opt census()} (see {help nwdyads}).
+An undirected network has no asymmetric dyads, so with
 {opt undirected} give the number of mutual dyads only.
 
 {pstd}
