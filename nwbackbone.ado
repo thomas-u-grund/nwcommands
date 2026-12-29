@@ -1,9 +1,10 @@
-*! nwbackbone: backbone extraction for valued networks and bipartite projections: global, disparity, lans, mlf, sdsm, fdsm, fixedrow, fixedcol, fixedfill (3.28.0)
+*! nwbackbone: backbone extraction for valued networks and bipartite projections: global, disparity, lans, mlf, sdsm, fdsm, fixedrow, fixedcol, fixedfill; noisecorrected, mst, strongest, metric, ultrametric, salience, doublystochastic
 capture program drop nwbackbone
 program nwbackbone, rclass
 	version 15
 	syntax [anything(name=netname)] , Method(string) [ALpha(real 0.05) THReshold(numlist min=1 max=2) MTC(string) ///
-		SIGned KEEPvalues MISSingaszero Project(integer 1) TRIals(integer 0) seed(integer -1) GENerate(string) name(string) replace silent]
+		SIGned KEEPvalues MISSingaszero Project(integer 1) TRIals(integer 0) seed(integer -1) GENerate(string) name(string) replace silent ///
+		TOP(integer -1) SCores]
 	if "`name'" != "" {
 		if "`generate'" != "" & "`generate'" != "`name'" {
 			di "{err}{p 0 0 2}Specify {bf:name()} or {bf:generate()}, not both ({bf:generate()} is the older spelling of {bf:name()}).{p_end}"
@@ -13,8 +14,37 @@ program nwbackbone, rclass
 	}
 
 	local method = lower("`method'")
-	_opts_oneof "global disparity lans mlf sdsm fdsm fixedrow fixedcol fixedfill" "method" "`method'"
-	local weighted = inlist("`method'", "global", "disparity", "lans", "mlf")
+	_opts_oneof "global disparity lans mlf noisecorrected mst strongest metric ultrametric salience doublystochastic sdsm fdsm fixedrow fixedcol fixedfill" "method" "`method'"
+	// structural methods keep ties by a rule, without a test
+	local structural = inlist("`method'", "mst", "strongest", "metric", "ultrametric", "salience", "doublystochastic")
+	local weighted = `structural' | inlist("`method'", "global", "disparity", "lans", "mlf", "noisecorrected")
+	if `structural' {
+		if "`signed'" != "" | "`mtc'" != "" | "`missingaszero'" != "" {
+			di "{err}{p 0 0 2}{bf:signed}, {bf:mtc()} and {bf:missingaszero} belong to the methods that test ties; {bf:method(`method')} tests nothing.{p_end}"
+			exit 198
+		}
+	}
+	if "`method'" == "strongest" {
+		if `top' == -1 local top = 1
+		if `top' < 1 {
+			di "{err}top() must be a positive integer."
+			exit 198
+		}
+	}
+	else if `top' != -1 {
+		di "{err}{bf:top()} is only for {bf:method(strongest)}."
+		exit 198
+	}
+	if "`scores'" != "" {
+		if !inlist("`method'", "salience", "doublystochastic") {
+			di "{err}{bf:scores} is only for {bf:method(salience)} and {bf:method(doublystochastic)}."
+			exit 198
+		}
+		if "`keepvalues'" != "" {
+			di "{err}Specify {bf:scores} or {bf:keepvalues}, not both."
+			exit 198
+		}
+	}
 	if "`mtc'" == "" local mtc "none"
 	if !inlist("`mtc'", "none", "holm", "hochberg", "hommel", "bonferroni", "BH", "BY", "fdr") {
 		di "{err}mtc() must be one of {bf:none holm hochberg hommel bonferroni BH BY fdr}."
@@ -39,8 +69,14 @@ program nwbackbone, rclass
 		}
 	}
 	else if "`threshold'" != "" {
-		di "{err}{bf:threshold()} is only for {bf:method(global)}."
-		exit 198
+		if !inlist("`method'", "salience", "doublystochastic") {
+			di "{err}{bf:threshold()} is only for {bf:method(global)}, {bf:salience} and {bf:doublystochastic}."
+			exit 198
+		}
+		if `: word count `threshold'' != 1 {
+			di "{err}{bf:method(`method')} takes one number in {bf:threshold()}."
+			exit 198
+		}
 	}
 	if "`method'" != "fdsm" & `trials' != 0 {
 		di "{err}{bf:trials()} is only for {bf:method(fdsm)}."
@@ -68,6 +104,10 @@ program nwbackbone, rclass
 		}
 		if `project' != 1 {
 			di "{err}{bf:project()} is only for a two-mode network."
+			exit 198
+		}
+		if "`method'" == "mst" & "`directed'" == "true" {
+			di "{err}{p 0 0 2}{bf:method(mst)} is defined for undirected networks; {bf:`netname'} is directed (see {help nwsym}).{p_end}"
 			exit 198
 		}
 	}
@@ -151,7 +191,7 @@ program nwbackbone, rclass
 	local mz = ("`missingaszero'" != "")
 	local sg = ("`signed'" != "")
 	local trg = `trials'
-	mata: `tri' = nw_backbone(`M', "`method'", `alpha', "`mtc'", `sg', `mz', `trg', `tr1', `tr2', `trh', `dirflag', "`keepvalues'" != "")
+	mata: `tri' = nw_backbone(`M', "`method'", `alpha', "`mtc'", `sg', `mz', `trg', `tr1', `tr2', `trh', `dirflag', "`keepvalues'" != "", `top', "`scores'" != "")
 	mata: st_local("nstat", strofreal(rows(`tri')))
 	mata: mata drop `M'
 
@@ -171,6 +211,10 @@ program nwbackbone, rclass
 	local prov "backbone (`method') of network `netname'"
 	if `weighted' == 0 local prov "`prov', mode `project'"
 	if "`method'" == "global" local prov "`prov', threshold `threshold'"
+	else if `structural' {
+		if "`method'" == "strongest" local prov "`prov', top `top'"
+		if "`threshold'" != "" local prov "`prov', threshold `threshold'"
+	}
 	else local prov "`prov', alpha `alpha', mtc `mtc'"
 	mata: `netobj'->set_provenance(`"`prov'"')
 	capture mata: mata drop `tri' `nm'
@@ -186,6 +230,8 @@ program nwbackbone, rclass
 	return scalar ties_in = `nin'
 	return scalar ties = `nout'
 	return scalar removed = `pct'
+	return scalar weight_kept = `shweight'
+	return scalar nodes_kept = `shnodes'
 	if "`method'" == "fdsm" return scalar trials = `ntrials'
 	if "`silent'" == "" {
 		di "{hline 40}"
@@ -194,12 +240,25 @@ program nwbackbone, rclass
 		if `weighted' == 0 di "{txt}  Projection of mode: {res}`project'"
 		di "{txt}  Method: {res}`method'" _c
 		if "`method'" == "global" di "{txt}, threshold {res}`threshold'"
+		else if `structural' {
+			if "`method'" == "strongest" di "{txt}, top {res}`top'"
+			else if "`threshold'" != "" di "{txt}, threshold {res}`threshold'"
+			else if "`method'" == "salience" di "{txt}, threshold {res}.5"
+			else di ""
+		}
 		else if "`method'" == "fdsm" di "{txt}, alpha {res}`alpha'{txt}, multiple-testing correction {res}`mtc'{txt}, Monte Carlo draws {res}`ntrials'"
 		else di "{txt}, alpha {res}`alpha'{txt}, multiple-testing correction {res}`mtc'"
 		di "{txt}  Ties tested: {res}`nin'{txt}; kept: {res}`nout'{txt} (" %4.1f `pct' "{txt}% removed)"
+		if `shweight' < . di "{txt}  Kept: {res}" %4.1f `shweight' "{txt}% of the tie weight, {res}" %4.1f `shnodes' "{txt}% of the nodes with a tie"
 	}
 end
 
+capture mata: mata drop nw_bb_nc()
+capture mata: mata drop nw_bb_find()
+capture mata: mata drop nw_bb_mst()
+capture mata: mata drop nw_bb_strongest()
+capture mata: mata drop nw_bb_paths()
+capture mata: mata drop nw_bb_ds()
 capture mata: mata drop nw_bb_selmodes()
 capture mata: mata drop nw_backbone()
 capture mata: mata drop nw_bb_pvals()
@@ -229,6 +288,184 @@ void nw_bb_selmodes(string rowvector modes, real scalar mode, real matrix M, str
 	s2 = selectindex(modes :!= strofreal(mode))'
 	M = M[s1, s2]
 	nm = nm[1, s1']
+}
+
+// noise-corrected filter (Coscia and Neffke 2017): the transformed lift of a tie divided by its posterior standard
+// deviation is compared with a standard normal distribution; prior and variance as in the authors' code
+void nw_bb_nc(real matrix A, real matrix upper, real matrix lower)
+{
+	real scalar n
+	real colvector ni, nj
+	real matrix NN, mu, va, al, be, ep, vn, kap, lift, sc, der, z
+	n = sum(A)
+	ni = rowsum(A)
+	nj = colsum(A)'
+	NN = ni * nj'
+	mu = NN :/ n^2
+	va = NN :* ((n :- ni) * (n :- nj)') :/ (n^4 * (n - 1))
+	al = (mu :^ 2 :/ va) :* (1 :- mu) - mu
+	be = (mu :/ va) :* (1 :- mu :^ 2) - (1 :- mu)
+	ep = (al + A) :/ (al + A + (n :- A) + be)
+	vn = ep :* (1 :- ep) :* n
+	kap = n :/ NN
+	lift = kap :* A
+	sc = (lift :- 1) :/ (lift :+ 1)
+	der = 2 :* (kap + A :* (1 :/ NN - n :* ((J(1, rows(A), 1) # ni) + (J(rows(A), 1, 1) # nj')) :/ NN :^ 2)) :/ (lift :+ 1) :^ 2
+	z = sc :/ sqrt(vn :* der :^ 2)
+	upper = normal(-z)
+	lower = normal(z)
+	if (all(A :== A')) {
+		upper = nw_bb_pmin(upper, upper')
+		lower = nw_bb_pmin(lower, lower')
+	}
+}
+
+real scalar nw_bb_find(real colvector par, real scalar node)
+{
+	real scalar i
+	i = node	// Mata passes arguments by reference: do not change the caller's variable
+	while (par[i] != i) {
+		par[i] = par[par[i]]
+		i = par[i]
+	}
+	return(i)
+}
+
+// maximum spanning forest of an undirected network (Kruskal; equal values are taken in node order)
+real matrix nw_bb_mst(real matrix A)
+{
+	real matrix E, B
+	real colvector par
+	real scalar n, i, k, a, b
+	n = rows(A)
+	E = J(0, 3, .)
+	for (i = 1; i < n; i++) {
+		for (k = i + 1; k <= n; k++) if (A[i, k] > 0) E = E \ (i, k, A[i, k])
+	}
+	B = J(n, n, 0)
+	if (rows(E) == 0) return(B)
+	E = E[order((-E[., 3], E[., 1], E[., 2]), (1, 2, 3)), .]
+	par = (1::n)
+	for (i = 1; i <= rows(E); i++) {
+		a = nw_bb_find(par, E[i, 1])
+		b = nw_bb_find(par, E[i, 2])
+		if (a == b) continue
+		par[a] = b
+		B[E[i, 1], E[i, 2]] = B[E[i, 2], E[i, 1]] = 1
+	}
+	return(B)
+}
+
+// the top strongest ties of every node (all ties equal to the last one are kept); undirected: kept by either end
+real matrix nw_bb_strongest(real matrix A, real scalar top, real scalar directed)
+{
+	real matrix B
+	real colvector v
+	real scalar i, n
+	n = rows(A)
+	B = J(n, n, 0)
+	for (i = 1; i <= n; i++) {
+		v = select(A[i, .]', A[i, .]' :> 0)
+		if (rows(v) == 0) continue
+		v = sort(v, -1)
+		B[i, .] = (A[i, .] :>= v[min((top, rows(v)))])
+	}
+	if (!directed) B = (B :| B')
+	return(B)
+}
+
+// shortest paths with tie length 1/value (compiled kernel): S = salience of every arc, K = 1 if no path is shorter
+void nw_bb_paths(real matrix A, real scalar minimax, real matrix S, real matrix K)
+{
+	real scalar n, m, st, i
+	real rowvector aux
+	real colvector ix, ei, ej
+	real matrix res
+	n = rows(A)
+	S = K = J(n, n, 0)
+	ix = selectindex(vec(A :> 0))
+	m = rows(ix)
+	if (m == 0) return
+	if (nwg_comb_version() < 18) {
+		errprintf("{p 0 0 2}nwbackbone: this method needs the current compiled plugin of nwcommands; reinstall nwcommands.{p_end}\n")
+		exit(601)
+	}
+	ei = mod(ix :- 1, n) :+ 1
+	ej = floor((ix :- 1) :/ n) :+ 1
+	res = nwg_comb(67, n, (ei, ej, 1 :/ vec(A)[ix]), J(0, 1, .), (minimax), aux = ., st = .)
+	if (st != 0) nwg_fail(st, "nwbackbone")
+	for (i = 1; i <= m; i++) {
+		S[ei[i], ej[i]] = res[i, 1] / n
+		K[ei[i], ej[i]] = res[i, 2]
+	}
+}
+
+// doubly stochastic filter (Slater 2009): Sinkhorn-Knopp scaling, then either a threshold on the scaled values or the
+// largest values until every connected component is connected again
+real matrix nw_bb_ds(real matrix A, real scalar thr, real scalar directed, real matrix S)
+{
+	real matrix D, B, E
+	real colvector r, c, par, comp, ix, sub
+	real scalar n, it, i, k, a, b, size, joined, h, floorv, conv
+	n = rows(A)
+	D = A
+	conv = 0
+	for (it = 1; it <= 1000; it++) {
+		r = rowsum(D)
+		D = editmissing(D :/ r, 0)
+		c = colsum(D)'
+		D = editmissing(D :/ c', 0)
+		r = rowsum(D)
+		c = colsum(D)'
+		if (max(abs(select(r, r :> 0) :- 1)) < 1e-8 & max(abs(select(c, c :> 0) :- 1)) < 1e-8) {
+			conv = 1
+			break
+		}
+	}
+	if (!conv) printf("{txt}note: the scaling to row and column sums of 1 did not converge in 1,000 steps; the last values are used.\n")
+	S = directed ? D : sqrt(D :* D')
+	B = J(n, n, 0)
+	if (thr < .) return((S :> thr) :& (A :> 0))
+	// the links, strongest first (undirected: each pair once)
+	E = J(0, 3, .)
+	for (i = 1; i <= n; i++) {
+		for (k = (directed ? 1 : i + 1); k <= n; k++) if (k != i & S[i, k] > 0) E = E \ (i, k, S[i, k])
+	}
+	if (rows(E) == 0) return(B)
+	E = E[order((-E[., 3], E[., 1], E[., 2]), (1, 2, 3)), .]
+	par = (1::n)
+	for (i = 1; i <= rows(E); i++) {
+		a = nw_bb_find(par, E[i, 1])
+		b = nw_bb_find(par, E[i, 2])
+		if (a != b) par[a] = b
+	}
+	comp = J(n, 1, 0)
+	for (i = 1; i <= n; i++) comp[i] = nw_bb_find(par, i)
+	par = (1::n)
+	ix = uniqrows(comp[E[., 1]])
+	for (h = 1; h <= rows(ix); h++) {
+		sub = selectindex(comp[E[., 1]] :== ix[h])
+		size = sum(comp :== ix[h])
+		joined = 1
+		i = 1
+		while (i <= rows(sub) & joined < size) {
+			floorv = E[sub[i], 3] - 1e-8
+			while (i <= rows(sub)) {
+				k = sub[i]
+				if (E[k, 3] < floorv) break
+				a = nw_bb_find(par, E[k, 1])
+				b = nw_bb_find(par, E[k, 2])
+				if (a != b) {
+					par[a] = b
+					joined++
+				}
+				B[E[k, 1], E[k, 2]] = 1
+				if (!directed) B[E[k, 2], E[k, 1]] = 1
+				i++
+			}
+		}
+	}
+	return(B)
 }
 
 // stable ascending order of p (ties by position)
@@ -674,6 +911,15 @@ void nw_bb_pvals(string scalar method, real matrix A, real scalar sgn, real scal
 		}
 		return
 	}
+	if (method == "noisecorrected") {
+		nw_bb_nc(A, upper, lower)
+		if (!sgn) lower = J(0, 0, .)
+		if (!mz) {
+			nw_bb_setmiss(upper, A :== 0)
+			if (sgn) nw_bb_setmiss(lower, A :== 0)
+		}
+		return
+	}
 	// projection methods: A is the incidence matrix
 	P = A * A'
 	if (method == "sdsm") {
@@ -753,9 +999,10 @@ real scalar nw_bb_hyptail(real scalar N, real scalar K, real scalar n, real scal
 // the backbone as a list of ties (row, column, value) in node numbers of the (chosen mode of the) network;
 // undirected: each tie in both directions. Sets the locals nin (ties tested), nout (ties kept) and ntrials (draws) of the caller.
 real matrix nw_backbone(real matrix A, string scalar method, real scalar alpha, string scalar mtc, real scalar sgn, real scalar mz, ///
-	real scalar trials, real scalar thr1, real scalar thr2, real scalar nthr, real scalar directed, real scalar keepvalues)
+	real scalar trials, real scalar thr1, real scalar thr2, real scalar nthr, real scalar directed, real scalar keepvalues,
+	real scalar top, real scalar scores)
 {
-	real matrix upper, lower, B, V
+	real matrix upper, lower, B, V, S, Z
 	real colvector k, vv
 	real scalar n, ntr, i
 	real rowvector info
@@ -766,13 +1013,33 @@ real matrix nw_backbone(real matrix A, string scalar method, real scalar alpha, 
 		if (nthr == 2) B = B - (mz ? (A :< thr2) : ((A :< thr2) :& (A :!= 0)))
 		info = (sum(A :!= 0) - sum(diagonal(A) :!= 0), 0, .)
 	}
+	else if (method == "mst" | method == "strongest" | method == "metric" | method == "ultrametric" | method == "salience" | method == "doublystochastic") {
+		V = A
+		_diag(V, 0)
+		S = J(0, 0, .)
+		if (method == "mst") B = nw_bb_mst(V)
+		else if (method == "strongest") B = nw_bb_strongest(V, top, directed)
+		else if (method == "doublystochastic") {
+			B = nw_bb_ds(V, nthr ? thr1 : ., directed, S)
+		}
+		else {
+			Z = J(0, 0, .)
+			nw_bb_paths(V, method == "ultrametric", S, Z)
+			if (method == "salience") {
+				if (!directed) S = S + S'
+				B = (S :> (nthr ? thr1 : 0.5)) :& (V :> 0)
+			}
+			else B = Z
+		}
+		info = (sum(V :!= 0), 0, .)
+	}
 	else {
-		if (method == "disparity" | method == "lans" | method == "mlf") V = A
+		if (method == "disparity" | method == "lans" | method == "mlf" | method == "noisecorrected") V = A
 		else V = A * A'
 		nw_bb_pvals(method, A, sgn, mz, trials, alpha, mtc, upper, lower, ntr)
 		B = nw_bb_retain(upper, lower, sgn, alpha, mtc)
 		info = (sum(V :!= 0) - sum(diagonal(V) :!= 0), 0, ntr)
-		if (method != "disparity" & method != "lans" & method != "mlf" & mz) info[1] = n * (n - 1)
+		if (method != "disparity" & method != "lans" & method != "mlf" & method != "noisecorrected" & mz) info[1] = n * (n - 1)
 	}
 	if (!directed) info[1] = info[1] / 2
 	info[2] = sum(B :!= 0) - sum(diagonal(B) :!= 0)
@@ -781,9 +1048,15 @@ real matrix nw_backbone(real matrix A, string scalar method, real scalar alpha, 
 	st_local("nin", strofreal(info[1]))
 	st_local("nout", strofreal(info[2]))
 	st_local("ntrials", strofreal(info[3]))
+	// shares kept: of the tie weight and of the nodes that have a tie
+	Z = V
+	_diag(Z, 0)
+	st_local("shweight", strofreal(100 * sum(Z :* (B :!= 0)) / sum(Z), "%21.0g"))
+	st_local("shnodes", strofreal(100 * sum((rowsum(B :!= 0) :+ colsum(B :!= 0)') :> 0) / sum((rowsum(Z :!= 0) :+ colsum(Z :!= 0)') :> 0), "%21.0g"))
 	k = selectindex(vec(B :!= 0))
 	if (rows(k) == 0) return(J(0, 3, .))
-	if (keepvalues) vv = vec(V)[k]
+	if (scores) vv = vec(S)[k]
+	else if (keepvalues) vv = vec(V)[k]
 	else vv = vec(B)[k]
 	return((mod(k :- 1, n) :+ 1, floor((k :- 1) :/ n) :+ 1, vv))
 }
