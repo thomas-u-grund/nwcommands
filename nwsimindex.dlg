@@ -6,20 +6,20 @@ OK ok1, label("OK")
 CANCEL can1, label("Cancel")
 SUBMIT sub1, label("Submit")
 RESET res1
-POSITION 10 10 550 254
+POSITION 10 10 550 338
 
 SCRIPT PREINIT
 BEGIN
 	program initialize
 END
 
-DIALOG main, title("nwsimindex - Common-neighbor similarity indices between all node pairs")
+DIALOG main, title("nwsimindex - Similarity indices and link prediction")
 BEGIN
   TEXT tx_net 20 20 260 ., label("Network(s):")
   COMBOBOX cb_net 290 20 190 ., dropdown contents(netlist) nomem
-  GROUPBOX gb_opt 10 44 520 160, label("Options")
-  TEXT tx_ed_measure 20 54 260 ., label("Similarity index to compute; default = jaccard")
-  EDIT ed_measure 290 54 190 ., nomem option(measure)
+  GROUPBOX gb_opt 10 44 520 244, label("Options")
+  TEXT tx_ed_measure 20 54 260 ., label("Index; default = jaccard")
+  COMBOBOX ed_measure 290 54 190 ., dropdownlist contents(list_measure) nomem option(measure)
   TEXT tx_cb_name 20 82 260 ., label("New similarity network; default = simindex")
   COMBOBOX cb_name 290 82 190 ., dropdown contents(netlist) nomem option(name)
   TEXT tx_cx_xvars 20 110 260 ., label("Generate Stata variables for the new network")
@@ -28,6 +28,23 @@ BEGIN
   CHECKBOX cx_replace 290 138 190 ., label("replace") option(replace)
   TEXT tx_cx_force 20 166 260 ., label("Run despite the time or memory guard")
   CHECKBOX cx_force 290 166 190 ., label("force") option(force)
+  TEXT tx_cb_test 20 194 260 ., label("Evaluate against the ties of network")
+  COMBOBOX cb_test 290 194 190 ., dropdown contents(netlist) nomem option(test)
+  TEXT tx_ed_holdout 20 222 260 ., label("Or: set aside this share of the ties")
+  EDIT ed_holdout 290 222 190 ., numonly nomem option(holdout)
+  TEXT tx_ed_atk 20 250 260 ., label("Precision and recall at k (numbers)")
+  EDIT ed_atk 290 250 190 ., nomem option(atk)
+END
+
+LIST list_measure
+BEGIN
+	common
+	jaccard
+	dice
+	cosine
+	adamicadar
+	resourcealloc
+	prefattach
 END
 
 LIST netlist
@@ -47,6 +64,9 @@ BEGIN
 	beginoptions
 		optionarg main.ed_measure
 		optionarg main.cb_name
+		optionarg main.cb_test
+		optionarg main.ed_holdout
+		optionarg main.ed_atk
 		option main.cx_xvars
 		option main.cx_replace
 		option main.cx_force

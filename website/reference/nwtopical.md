@@ -123,7 +123,7 @@ search_exclude: false
 
 - **[nw2degree](nw2degree)** --- Two-mode (bipartite) degree centrality
 - **[nwbetween](nwbetween)** --- Betweenness, stress and load centrality
-- **[nwcentral](nwcentral)** --- Information and subgraph centrality
+- **[nwcentral](nwcentral)** --- Information, subgraph and current-flow centrality, VoteRank and trophic levels
 - **[nwcentrality](nwcentrality)** --- Node centrality measures
 - **[nwcloseness](nwcloseness)** --- Closeness and harmonic centrality
 - **[nwdegree](nwdegree)** --- Degree centrality and distribution
@@ -142,7 +142,7 @@ search_exclude: false
 - **[nwcohesion](nwcohesion)** --- Moody-White structural cohesion hierarchy
 - **[nwcomponents](nwcomponents)** --- Network components and the largest component
 - **[nwkcomponents](nwkcomponents)** --- Maximal k-component enumeration
-- **[nwkcore](nwkcore)** --- k-core decomposition
+- **[nwkcore](nwkcore)** --- k-core, onion and k-truss decomposition
 - **[nwkplex](nwkplex)** --- Maximal k-plex enumeration
 - **[nwnclan](nwnclan)** --- Maximal n-clan enumeration
 - **[nwnclique](nwnclique)** --- Maximal n-clique enumeration
@@ -173,7 +173,7 @@ search_exclude: false
 - **[nwregular](nwregular)** --- Classes of regularly equivalent nodes
 - **[nwshared](nwshared)** --- Number of shared neighbors of all pairs of nodes, as a network
 - **[nwsimilar](nwsimilar)** --- Generate node similarities
-- **[nwsimindex](nwsimindex)** --- Common-neighbor similarity indices between all node pairs
+- **[nwsimindex](nwsimindex)** --- Similarity indices between all node pairs and link prediction
 
 #### Clustering, mixing and balance
 
@@ -200,7 +200,7 @@ search_exclude: false
 - **[nwmaxflow](nwmaxflow)** --- Maximum flow and minimum cut between two nodes
 - **[nwneighbor](nwneighbor)** --- Extract the network neighbors of a node
 - **[nwpath](nwpath)** --- Paths between nodes
-- **[nwrandomwalk](nwrandomwalk)** --- Mean random-walk hitting time to a target node
+- **[nwrandomwalk](nwrandomwalk)** --- Random-walk hitting times and the Kemeny constant
 - **[nwreach](nwreach)** --- Reachability network
 - **[nwtpath](nwtpath)** --- Time-respecting paths, reachable sets, temporal closeness and betweenness, and tie durations of a temporal network
 - **[nwtseries](nwtseries)** --- Statistics of a temporal network in a series of time windows

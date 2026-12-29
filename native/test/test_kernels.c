@@ -833,6 +833,53 @@ static void test_analytic(void) {
 			kres_free(&r);
 		}
 	}
+	{ /* kernels 73 to 78 (nwsna2.h): small graphs with answers by hand */
+		kres_t r;
+		if (selected("cfbetween_path5")) {   /* each tie once */
+			int64_t ei[4] = {1, 2, 3, 4}, ej[4] = {2, 3, 4, 5};
+			double e[5] = {0, 0.5, 2.0 / 3.0, 0.5, 0};
+			r = run_comb(73, 5, 4, ei, ej, NULL, NULL, "0");
+			if (r.status != 0 || r.rows != 5) result("cfbetween_path5", 0, "status %d", r.status); else check_vec("cfbetween_path5", r.res, e, 5, 1e-10, NULL);
+			kres_free(&r);
+		}
+		if (selected("voterank_path5")) {
+			graph_t g = g_path(5);
+			double e[5] = {0, 1, 0, 2, 0};
+			r = run_comb(74, 5, g.m, g.ei, g.ej, NULL, NULL, "5 1.6");
+			if (r.status != 0 || r.rows != 5) result("voterank_path5", 0, "status %d", r.status); else check_vec("voterank_path5", r.res, e, 5, 0, NULL);
+			kres_free(&r); g_free(&g);
+		}
+		if (selected("trophic_diamond")) {
+			int64_t ei[4] = {1, 1, 2, 3}, ej[4] = {2, 3, 4, 4};
+			double e[4] = {1, 2, 2, 3};
+			r = run_comb(75, 4, 4, ei, ej, NULL, NULL, "0");
+			if (r.status != 0 || r.rows != 4) result("trophic_diamond", 0, "status %d", r.status); else check_vec("trophic_diamond", r.res, e, 4, 1e-10, NULL);
+			kres_free(&r);
+		}
+		if (selected("onion_truss_clique_tail")) {   /* clique 1-4, tail 4-5-6, isolate 7 */
+			int64_t ei[8] = {1, 1, 1, 2, 2, 3, 4, 5}, ej[8] = {2, 3, 4, 3, 4, 4, 5, 6};
+			int64_t ai[16], aj[16];
+			double eo[7] = {4, 4, 4, 4, 3, 2, 1}, et[8] = {4, 4, 4, 4, 4, 4, 2, 2};
+			for (i = 0; i < 8; i++) { ai[i] = ei[i]; aj[i] = ej[i]; ai[8 + i] = ej[i]; aj[8 + i] = ei[i]; }
+			r = run_comb(76, 7, 16, ai, aj, NULL, NULL, "0");
+			if (r.status != 0 || r.rows != 7) result("onion_clique_tail", 0, "status %d", r.status); else check_vec("onion_clique_tail", r.res, eo, 7, 0, NULL);
+			kres_free(&r);
+			r = run_comb(77, 7, 8, ei, ej, NULL, NULL, "0");
+			if (r.status != 0 || r.rows != 8) result("truss_clique_tail", 0, "status %d", r.status); else check_vec("truss_clique_tail", r.res, et, 8, 0, NULL);
+			kres_free(&r);
+		}
+		if (selected("lfr_structure")) {   /* mu 0.1, exponents 2.5 and 1.5, mean degree 8, degrees <= 50, communities 20..60 */
+			int64_t k, m, bad = 0;
+			r = run_comb(78, 500, 0, NULL, NULL, NULL, NULL, "0.1 2.5 1.5 8 0 50 20 60 12345");
+			if (r.status != 0 || r.cols != 3) result("lfr_structure", 0, "status %d", r.status);
+			else {
+				m = (int64_t)r.a[1];
+				for (k = 0; k < m; k++) if (r.res[3 * k] < 1 || r.res[3 * k] > 500 || r.res[3 * k + 1] < 1 || r.res[3 * k + 1] > 500 || r.res[3 * k] == r.res[3 * k + 1]) bad++;
+				result("lfr_structure", !bad && m > 1800 && m < 2200, "%lld ties, %lld bad", (long long)m, (long long)bad);
+			}
+			kres_free(&r);
+		}
+	}
 	{ /* star of 10 */
 		double e[10]; for (i = 0; i < 10; i++) e[i] = 0; e[0] = 36;
 		legacy_call_betw("betweenness_star10", g_star(10), 0, e, 0);

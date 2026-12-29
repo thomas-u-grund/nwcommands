@@ -4,6 +4,18 @@ All notable changes to the nwcommands core package. The format follows [Keep a C
 versions follow [Semantic Versioning](https://semver.org/). The model families have their own packages and changelogs
 (`nwsaom`, `nwergm`, `nwdynam`, `nwrem`, `nwalaam`, `nwsbm`, `nwlsm`).
 
+## [Unreleased]
+
+The compiled plugin changed. The Mata library is unchanged.
+
+### Added
+- `nwsimindex`: the measures `resourcealloc` and `prefattach`, and link-prediction evaluation with `test()` (a later or held-out network) or `holdout()`, with AUC and precision and recall at k (`atk()`).
+- `nwcentral`: `measure(currentflow)` (current-flow betweenness), `measure(voterank)` with `top()`, and `measure(trophic)` (trophic levels and `r(incoherence)`).
+- `nwkcore`: `onion()` (onion layers) and `truss()` (network of truss numbers); `generate()` is not required with these.
+- `nwgeodesic`: `resistance` (effective resistance distances and the Kirchhoff index) and the stored result `r(wiener)` (Wiener index).
+- `nwrandomwalk, kemeny`: the Kemeny constant.
+- `nwrandom`: planted partition and stochastic block models (`blocks()` with `pin()`, `pout()` or `blockprob()`) and LFR benchmark networks (`lfr`).
+
 ## [3.65.0] - 2026-12-29
 
 **Summary.** `nwbackbone` has eleven new methods for valued networks, several errors of `nwbackbone` are fixed, and the menu in Stata's User menu is now called "Network analysis". The Mata library is unchanged, so the model packages need no rebuild; the compiled plugin changed, so install the package again (`nwinstall, all`).

@@ -199,6 +199,16 @@ runc nwcloseness2   : nwcloseness g, generate(cl_c cl_f cl_n) replace silent leg
 runc nwbetween      : nwbetween g, generate(b1) replace silent
 runc nwbetween2     : nwbetween g, generate(b2) replace silent onemode
 runc nwgeodesic     : nwgeodesic g, name(gd) nwreplace force
+runc nwkcore_sna2   : nwkcore g, onion(onl) truss(trs) replace silent
+runc nwcentral_flow : nwcentral g, measure(currentflow) generate(cfb) replace silent
+runc nwcentral_vote : nwcentral g, measure(voterank) generate(vrk) replace silent
+nwset, mat((0,1,1,0,0,0,0,0\0,0,0,1,0,0,0,0\0,0,0,1,0,0,0,0\0,0,0,0,1,0,0,0\0,0,0,0,0,1,0,0\0,0,0,0,0,0,1,0\0,0,0,0,0,0,0,1\0,0,0,0,0,0,0,0)) name(dag) labs(a,b,c,d,e,f,gg,h)
+runc nwcentral_trop : nwcentral dag, measure(trophic) binary generate(tro) replace silent
+runc nwsimindex_eval: nwsimindex g, measure(resourcealloc) holdout(.2) name(gra) replace
+runc nwgeodesic_res : nwgeodesic g, resistance name(gres) replace
+runc nwrandomwalk_k : nwrandomwalk g, kemeny silent
+runc nwrandom_sbm   : nwrandom 8, blocks(4 4) pin(.8) pout(.1) name(gsbm) generate(sbmb) replace
+runc nwrandom_lfr   : nwrandom 40, lfr mu(.1) tau1(2.5) tau2(1.5) avgdegree(4) maxcommunity(20) name(glfr) generate(lfrc) replace
 runc nwneighbor     : nwneighbor g, ego(a)
 runc nwneighbor2    : nwneighbor g, ego(a) generate(nb) replace
 runc nwlattice      : nwlattice 3 3, name(lat)

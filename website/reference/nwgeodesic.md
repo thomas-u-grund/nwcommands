@@ -29,6 +29,7 @@ force
 bin:ary
 plot
 average
+res:istance
 gname(string)
 saving(filename)
 export(filename[, options])
@@ -49,6 +50,7 @@ save(filename[, replace])]
 | `force` | the least-cost distances of a valued network are computed natively at any size and `force` is not needed; on a platform without the plugin a valued network of more than 100 nodes stops with r(198) unless `force` (slow Mata routine) or `binary` (count steps) is given; also runs the command although its two n x n matrices would not fit in 12 GB (above about 27,000 nodes) |
 | `bin:ary` | Ignore the tie values of a valued network (by default they are used) |
 | `plot` | Draw a histogram of the finite geodesic distances (number of pairs at each whole distance); unconnected pairs are counted in a note, not drawn |
+| `res:istance` | Effective (resistance) distances instead of shortest paths; see **Resistance distance** |
 | `average` | With `plot`: a dashed line at the mean distance of the connected pairs |
 | `gname(string)` | Name for the graph created by `plot`; default = **geodesic** (`name()` names the distance network) |
 | `sav:ing(filename)` | Save the graph to a `.gph` file; an existing file is replaced |
@@ -76,6 +78,10 @@ where *w\_ih* is the weight (value) of the tie between node *i* and node *h*. Wh
 *d\_w\_alpha(i,j) = min (1 / w\_ih + ... + 1 / w\_hj)*
 
 which is essentially what Newman (2001) and Brandes (2001) suggested. This simply equates the distance between two nodes with the inverse of the weight of the tie that connects them. Such a solution for dealing with valued networks, however, does not explicitly account for the number of steps that need to be taken to connect to nodes. In contrast, Opsahl et al. (2010) allows giving different weight to longer and shorter paths. When **\*alpha\* = 0** the formula above ignores tie weights.
+
+## Resistance distance
+
+`resistance` computes the effective resistance between all pairs of nodes (Klein and Randic 1993) instead of shortest paths: the network is read as an electrical circuit in which a tie of value w is a conductor with conductance w^alpha (`alpha(1)` by default; `binary` or `alpha(0)`: conductance 1), and the distance of two nodes is the resistance between them. Unlike the shortest path it becomes smaller the more paths connect the two nodes. The result is an undirected network, by default *\_resistance*. The network must be undirected, or symmetrized with `sym` (the larger of the two directions of a tie); tie values must be above 0. Pairs in different components have no resistance distance: they are missing, unless `unconnected()` gives a value. **r(kirchhoff)** is the Kirchhoff index (effective graph resistance), the sum over all pairs of nodes; it and **r(diameter)**, the largest distance, are -1 when some pairs are unconnected and `unconnected()` is not given. Self-loops are ignored. `resistance` takes one network and the options `name()`, `replace`, `sym`, `alpha()`, `binary`, `unconnected()`, `xvars` and `force`. A network of 2,000 nodes takes TIMERES.
 
 ## A list of networks
 
@@ -155,6 +161,8 @@ In this first example, the average shortest path length is not defined because t
 - **r(numpaths)** --- number of shortest paths
 - **r(diameter)** --- network diameter
 - **r(radius)** --- network radius (minimum node eccentricity)
+- **r(wiener)** --- Wiener index: the sum of the distances over all pairs (ordered pairs in a directed network); -1 if some pairs are unconnected and `unconnected()` is not given
+- **r(kirchhoff)** --- Kirchhoff index (only with `resistance`)
 - **r(avgpath)** --- average shortest path length (-1 if some pairs are unconnected)
 - **r(unconnected)** --- number of unconnected pairs
 - **r(alpha)** --- value of *alpha* used (1 on an unvalued network)
@@ -175,13 +183,11 @@ Opsahl, T., Agneessens, F. and Skvoretz, J. (2010). Node centrality in weighted 
 
 Newman, M. E.J. (2001). Scientific collaboration networks. II. Shortest paths, weighted networks, and centrality. *Physical Review E* 64, 016132.
 
-<!-- try-it-first: begin -->
 ## Try it first
 
-A short exercise in the browser introduces the idea before the command (about five minutes, no Stata needed). The last step of the exercise runs the same network in Stata.
+A short exercise in the browser introduces the idea before the command (about five minutes, no Stata needed). The last step of the exercise runs the same network in Stata: [How many handshakes?](https://nwcommands.org/play/how-far/): How many steps from one person to another, and can you get back? Then read [Tutorial 10: Paths & Ego Networks](https://nwcommands.org/tutorials/10-paths-ego-networks/).
 
-- [How many handshakes?](/play/how-far/): How many steps from one person to another, and can you get back? Then read [Tutorial 10: Paths & Ego Networks](/tutorials/10-paths-ego-networks/).
-<!-- try-it-first: end -->
+- * try-it-first: end
 
 ## Also see
 
@@ -189,4 +195,4 @@ A short exercise in the browser introduces the idea before the command (about fi
 
 ---
 
-*nwcommands version 3.61.3, 21 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.65.0, 29 December 2026* ([check your installed version](nwversion))

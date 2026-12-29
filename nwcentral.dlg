@@ -6,18 +6,18 @@ OK ok1, label("OK")
 CANCEL can1, label("Cancel")
 SUBMIT sub1, label("Submit")
 RESET res1
-POSITION 10 10 550 260
+POSITION 10 10 550 288
 
 SCRIPT PREINIT
 BEGIN
 	program initialize
 END
 
-DIALOG main, title("nwcentral - Information and subgraph centrality")
+DIALOG main, title("nwcentral - Information, subgraph, current-flow centrality, VoteRank, trophic levels")
 BEGIN
   TEXT tx_net 20 20 260 ., label("Network(s):")
   COMBOBOX cb_net 290 20 190 ., dropdown contents(netlist) nomem
-  GROUPBOX gb_opt 10 44 520 232, label("Options")
+  GROUPBOX gb_opt 10 44 520 260, label("Options")
   TEXT tx_cb_measure 20 54 260 ., label("Required. Centrality measure")
   COMBOBOX cb_measure 290 54 190 ., dropdownlist contents(list_measure) nomem option(measure)
   TEXT tx_ed_generate 20 82 260 ., label("Required. Name of the new variable")
@@ -30,6 +30,8 @@ BEGIN
   CHECKBOX cx_force 290 166 190 ., label("force") option(force)
   TEXT tx_cx_silent 20 194 260 ., label("Suppress the output")
   CHECKBOX cx_silent 290 194 190 ., label("silent") option(silent)
+  TEXT tx_ed_top 20 222 260 ., label("voterank: number of nodes to elect")
+  EDIT ed_top 290 222 190 ., numonly nomem option(top)
 END
 
 LIST netlist
@@ -41,6 +43,9 @@ LIST list_measure
 BEGIN
 	information
 	subgraph
+	currentflow
+	voterank
+	trophic
 END
 
 PROGRAM initialize
@@ -57,6 +62,7 @@ BEGIN
 	beginoptions
 		optionarg main.cb_measure
 		optionarg main.ed_generate
+		optionarg main.ed_top
 		option main.cx_binary
 		option main.cx_replace
 		option main.cx_force

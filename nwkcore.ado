@@ -2,7 +2,7 @@
 capture program drop nwkcore
 program nwkcore, rclass
 	version 12
-	syntax [anything(name=netname)][, GENerate(string) replace silent MODE(string)]
+	syntax [anything(name=netname)][, GENerate(string) replace silent MODE(string) ONion(string) TRuss(string)]
 	set more off
 
 	_nwsyntax `netname', max(9999)
@@ -16,6 +16,26 @@ program nwkcore, rclass
 
 	if `networks' > 1 {
 		local k = 1
+	}
+	if "`onion'" != "" {
+		capture confirm name `onion'
+		if _rc {
+			di "{err}onion() must be a valid variable name."
+			exit 198
+		}
+		_nwreservedvar `onion'
+		if "`onion'" == "`generate'" {
+			di "{err}{bf:generate()} and {bf:onion()} need different names."
+			exit 198
+		}
+	}
+	if "`truss'" != "" _nwreservedname `"`truss'"'
+	if "`onion'`truss'" != "" {
+		mata: st_local("__ver", strofreal(nwg_comb_version()))
+		if `__ver' < 20 {
+			di "{err}{p 0 0 2}{bf:onion()} and {bf:truss()} need the compiled plugin of this version of nwcommands; the plugin found for this platform is older or missing. Update it with {bf:nwinstall, all}.{p_end}"
+			exit 198
+		}
 	}
 
 	local __vnquiet = cond(c(noisily) == 0 | "`silent'" != "", "quiet", "")
@@ -32,9 +52,31 @@ program nwkcore, rclass
 			}
 		}
 
-		if "`generate'" == "" {
+		if "`generate'`onion'`truss'" == "" {
 			noi di "{err}option {bf:generate()} required."
 			exit 198
+		}
+		// all names are checked before anything is made
+		if "`onion'" != "" {
+			capture confirm variable `onion'`k', exact
+			if _rc == 0 & "`replace'" == "" {
+				noi di "{err}Variable {bf:`onion'`k'} already exists; specify {bf:replace}"
+				exit 110
+			}
+		}
+		if "`truss'" != "" {
+			_nwexists `truss'`k'
+			if `__nwexists' & ("`replace'" == "" | "`truss'`k'" == "`netname_temp'") {
+				noi di "{err}Network {bf:`truss'`k'} already exists; choose another name in {bf:truss()} or specify {bf:replace}"
+				exit 483
+			}
+		}
+		if "`generate'" == "" {
+			// only onion() and/or truss()
+			noi _nwkcore_more `netname_temp', onion(`onion') truss(`truss') suffix(`k') `silent' nmiss(`__nmiss')
+			return add
+			local k = `=`k' + 1'
+			continue
 		}
 		local netgenerate "`generate'"
 
@@ -130,10 +172,101 @@ program nwkcore, rclass
 			noi tab `netgenerate'`k'
 			noi di " "
 		}
+		if "`onion'`truss'" != "" {
+			noi _nwkcore_more `netname_temp', onion(`onion') truss(`truss') suffix(`k') `silent' nmiss(`__nmiss')
+			return add
+		}
 		local k = `=`k' + 1'
 	}
 	capture mata: mata drop __nwkcore_*
 	capture confirm number 0
+end
+
+// onion layers (node variable) and truss numbers (network) of one network, on the symmetrized network
+capture program drop _nwkcore_more
+program _nwkcore_more, rclass
+	version 12
+	syntax anything(name=netname) [, ONion(string) TRuss(string) SUFfix(string) silent NMIss(integer 0)]
+	_nwsyntax `netname', max(1)
+	local __isdir = ("`directed'" == "true")
+	if "`onion'" != "" {
+		local var `onion'`suffix'
+		capture confirm new variable `var'
+		if _rc capture drop `var'
+		qui if _N < `nodes' set obs `nodes'
+		_nwsyncrows `netname'
+		_nwsyntax `netname', max(1)
+		qui gen `var' = .
+		tempname __nw_on
+		mata: `__nw_on' = nwkc_onion(`netobj')
+		mata: st_store((1::`nodes'), "`var'", `__nw_on')
+		mata: st_numscalar("r(maxonion)", max(`__nw_on'))
+		return scalar maxonion = r(maxonion)
+		local maxonion = r(maxonion)
+		mata: mata drop `__nw_on'
+		label variable `var' "Onion layer (`netname')"
+	}
+	if "`truss'" != "" {
+		local tnet `truss'`suffix'
+		_nwsyntax `netname', max(1)
+		tempname __nw_tr __nw_names
+		mata: `__nw_tr' = nwkc_truss(`netobj')
+		mata: `__nw_names' = `netobj'->get_nodenames()
+		mata: st_numscalar("r(maxtruss)", rows(`__nw_tr') > 0 ? max(`__nw_tr'[., 3]) : 0)
+		return scalar maxtruss = r(maxtruss)
+		local maxtruss = r(maxtruss)
+		local nn `nodes'
+		_nwexists `tnet'
+		if `__nwexists' _nwdropexact `tnet'
+		qui _nwsetsparse, triplets(`__nw_tr') nodes(`nn') name(`tnet') nodenames(`__nw_names') undirected
+		mata: mata drop `__nw_tr' `__nw_names'
+		_nwsyntax `tnet', max(1)
+		mata: `netobj'->set_valued(1)
+		return local truss "`tnet'"
+	}
+	if "`silent'" == "" {
+		di "{hline 40}"
+		di "{txt}  Network name: {res}`netname'"
+		if `__isdir' di "{txt}{p 4 4 2}(directed network symmetrized: a tie in either direction){p_end}"
+		if `nmiss' > 0 di "{txt}{p 4 4 2}(`nmiss' missing ties treated as 0){p_end}"
+		if "`onion'" != "" di "{txt}  Onion layers: {res}`maxonion'{txt} (variable {res}`var'{txt})"
+		if "`truss'" != "" di "{txt}  Largest truss number: {res}`maxtruss'{txt} (network {res}`tnet'{txt}: tie value = truss number)"
+	}
+end
+
+capture mata: mata drop nwkc_pairs()
+capture mata: mata drop nwkc_onion()
+capture mata: mata drop nwkc_truss()
+mata:
+// the tied pairs (i < j) of the symmetrized network without self-loops
+real matrix nwkc_pairs(pointer(class nw_def scalar) scalar p)
+{
+	real matrix E
+	E = p->edgelist()
+	if (rows(E) > 0) E = select(E, (E[., 1] :!= E[., 2]) :& (E[., 3] :< .) :& (E[., 3] :!= 0))
+	if (rows(E) == 0) return(J(0, 2, .))
+	return(uniqrows((rowmin(E[., (1, 2)]), rowmax(E[., (1, 2)]))))
+}
+
+real colvector nwkc_onion(pointer(class nw_def scalar) scalar p)
+{
+	real matrix E, res
+	E = nwkc_pairs(p)
+	res = nwg_comb(76, p->get_nodes(), (rows(E) > 0 ? E \ E[., (2, 1)] : E), J(0, 1, .), J(1, 0, .), aux = ., status = .)
+	if (status != 0) _error("nwkcore: the onion decomposition failed")
+	return(res[., 1])
+}
+
+// ties of the truss network in both directions: (i, j, truss number)
+real matrix nwkc_truss(pointer(class nw_def scalar) scalar p)
+{
+	real matrix E, res
+	E = nwkc_pairs(p)
+	if (rows(E) == 0) return(J(0, 3, .))
+	res = nwg_comb(77, p->get_nodes(), E, J(0, 1, .), J(1, 0, .), aux = ., status = .)
+	if (status != 0) _error("nwkcore: the truss decomposition failed")
+	return((E, res) \ (E[., (2, 1)], res))
+}
 end
 
 capture mata: mata drop nwkc_mode()

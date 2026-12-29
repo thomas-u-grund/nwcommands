@@ -7,7 +7,7 @@ set obs 8
 nwclear
 nwset, mat((0,1,1,0,0,0,0,0\1,0,1,0,0,0,0,0\1,1,0,1,0,0,0,0\0,0,1,0,1,0,0,0\0,0,0,1,0,1,1,0\0,0,0,0,1,0,1,1\0,0,0,0,1,1,0,1\0,0,0,0,0,1,1,0)) name(g) undirected
 local bad ""
-foreach cmd in "nwfactions g, groups(2)" "nwkcore g" "nwcomponents g" "nwcommunity g" "nwcoreperiphery g" "nwclustering g" "nwbetween g" {
+foreach cmd in "nwfactions g, groups(2)" "nwkcore g" "nwcomponents g" "nwcommunity g" "nwcoreperiphery g" "nwclustering g" "nwbetween g" "nwcentral g, measure(voterank)" "nwkcore g, onion(oo) replace" {
     capture drop faction
     quietly generate faction = 42
     capture quietly `cmd' generate(fac)
