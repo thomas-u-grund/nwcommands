@@ -4,7 +4,27 @@ All notable changes to the nwcommands core package. The format follows [Keep a C
 versions follow [Semantic Versioning](https://semver.org/). The model families have their own packages and changelogs
 (`nwsaom`, `nwergm`, `nwdynam`, `nwrem`, `nwalaam`, `nwsbm`, `nwlsm`).
 
-## [Unreleased]
+## [3.65.0] - 2026-12-29
+
+**Summary.** `nwbackbone` has eleven new methods for valued networks, several errors of `nwbackbone` are fixed, and the menu in Stata's User menu is now called "Network analysis". The Mata library is unchanged, so the model packages need no rebuild; the compiled plugin changed, so install the package again (`nwinstall, all`).
+
+### Results that change (read before you re-run old analyses)
+- `nwbackbone`: self-loops of the network are now ignored. They entered the node totals of `disparity`, `lans` and `mlf` and so changed their results.
+- `nwbackbone, missingaszero`: `r(ties_in)` counts all pairs of nodes. With `global`, `disparity`, `lans` and `mlf` it counted only the existing ties, so that the percentage of ties removed could be negative.
+- `nwbackbone`: `r(network)` and the printed "Network name" are the name of the input network. They held the name of the backbone.
+- The menu that `nwinstall` sets up in Stata's User menu is now called "Network analysis" (before: "Network Analysis"). A `profile.do` line written with the old name is still recognised.
+
+### Added
+- `nwbackbone`: new methods for valued networks, `noisecorrected` (Coscia and Neffke 2017), `mst` (maximum spanning tree), `strongest` with `top()`, `metric` and `ultrametric` (distance backbones), `salience` (high salience skeleton) and `doublystochastic`, with the option `scores` for the last two. New stored results `r(weight_kept)` and `r(nodes_kept)`. `metric`, `ultrametric` and `salience` use the compiled plugin.
+- `nwbackbone`: the methods `polya` (Polya urn filter, option `a()`), `gloss`, `ecm` (enhanced configuration model) and `hbackbone` (h-backbone), with the stored results `r(a)`, `r(h_strength)` and `r(h_bridge)`.
+
+### Fixed
+- `nwwebuse airlines` loads the data set that comes with nwcommands.
+- `nwinstall, buildplugin(nwcommands)` includes all source files of the plugin.
+- `nwbackbone, method(sdsm)` stopped with a Mata error on some small two-mode networks.
+- `nwbackbone`: kept ties with the value 0 (`missingaszero` with `keepvalues`) are no longer counted in `r(ties)`, since a network cannot hold them; a note says how many there are.
+- `nwbackbone, method(mlf)` stops with an error for a total tie value above 1e15, where the p-values cannot be computed.
+- `nwglobe` pages can be zoomed with two fingers on phones and tablets.
 
 ## [3.64.2] - 2026-12-26
 

@@ -34,7 +34,7 @@ program nwinstall, rclass
 		exit
 	}
 
-	// nogui: leave the "Network Analysis" menu and the profile.do line out (for all and everything)
+	// nogui: leave the "Network analysis" menu and the profile.do line out (for all and everything)
 	if "`nogui'" != "" {
 		if "`everything'`all'" == "" {
 			di as err "nogui can only be used together with all or everything"
@@ -62,7 +62,7 @@ program nwinstall, rclass
 		}
 	}
 
-	// gui is the documented name of the option that installs the "Network Analysis" menu and dialogs permanently; permanently remains accepted as the older name
+	// gui is the documented name of the option that installs the "Network analysis" menu and dialogs permanently; permanently remains accepted as the older name
 	if "`gui'" != "" local permanently "permanently"
 
 	// the model packages nwsaom, nwergm, nwdynam, nwrem, nwalaam, nwsbm, nwlsm are separate GPL-3 packages (nwinstall_models.ado)
@@ -316,8 +316,8 @@ program nwinstall, rclass
 			}
 		}
 		if "`remove'" == "" {
-			if "`__nw_status'" == "added" local __nw_guimsg `"Network Analysis menu: installed. The line 'nwinstall, usermenu' was added to `targetfile'; the menu is built once each time Stata starts."'
-			if "`__nw_status'" == "present" local __nw_guimsg `"Network Analysis menu: already set up in `targetfile'; the line was not added a second time."'
+			if "`__nw_status'" == "added" local __nw_guimsg `"Network analysis menu: installed. The line 'nwinstall, usermenu' was added to `targetfile'; the menu is built once each time Stata starts."'
+			if "`__nw_status'" == "present" local __nw_guimsg `"Network analysis menu: already set up in `targetfile'; the line was not added a second time."'
 		}
 	}	
 
@@ -327,7 +327,7 @@ program nwinstall, rclass
 	}
 
 	if "`__nw_guimsg'" != "" di as text _n `"`__nw_guimsg'"'
-	else if "`nogui'" != "" & "`remove'" == "" di as text _n "{p 0 0 2}Network Analysis menu: not installed (nogui). To add it later type: nwinstall, gui{p_end}"
+	else if "`nogui'" != "" & "`remove'" == "" di as text _n "{p 0 0 2}Network analysis menu: not installed (nogui). To add it later type: nwinstall, gui{p_end}"
 
 	if "`everything'" != "" & "`remove'" == "" {
 		// the versions of the whole set, as nwversion shows them (the model packages are indexed by the Mata call above)
@@ -432,7 +432,7 @@ program nwinstall_classify, rclass
 	// Classifies one line of a profile.do (r(kind)):
 	//   ours     "nwinstall, usermenu" or the older "nwinstall, downloadoff" (any spacing, case, quietly/capture prefix, trailing // comment)
 	//   legacy   "run nwinstall_dlg.do", the line nwcommands 1.1.x wrote (that do-file no longer exists)
-	//   foreign  a menu line of another origin: "window menu ... Network Analysis", nwcommands menu, nw_menu, nwmenu
+	//   foreign  a menu line of another origin: "window menu ... Network analysis", nwcommands menu, nw_menu, nwmenu
 	//   other    anything else (including comments)
 	syntax , [line(string)]
 	local t = strtrim(`"`line'"')
@@ -522,7 +522,7 @@ end
 
 capture program drop nwinstall_scanmany
 program nwinstall_scanmany, rclass
-	// Reads the given profile.do files (read-only) and reports lines that already start a "Network Analysis" menu
+	// Reads the given profile.do files (read-only) and reports lines that already start a "Network analysis" menu
 	syntax [, files(string)]
 	local nmenu = 0
 	local first ""
@@ -759,12 +759,12 @@ program nwinstall_menu
 	}
 	// start from an empty user menu, so that building the menu a second time in the same session shows every entry once
 	window menu clear
-	window menu append submenu "`menu'" "Network Analysis"
+	window menu append submenu "`menu'" "Network analysis"
 
-	window menu append item "Network Analysis" "Example Networks" "help netexample"
-	window menu append item "Network Analysis" "Getting Started" "help nwstart"
-	window menu append separator "Network Analysis"
-	window menu append submenu "Network Analysis" "Paths and Ego Networks"
+	window menu append item "Network analysis" "Example Networks" "help netexample"
+	window menu append item "Network analysis" "Getting Started" "help nwstart"
+	window menu append separator "Network analysis"
+	window menu append submenu "Network analysis" "Paths and Ego Networks"
 	window menu append item "Paths and Ego Networks" "Generate a variable from alter/neighbor attributes" "db nwaltergen"
 	window menu append item "Paths and Ego Networks" "Ego-network size and density" "db nwego"
 	window menu append item "Paths and Ego Networks" "Ego-network composition by a node attribute" "db nwegocomp"
@@ -779,7 +779,7 @@ program nwinstall_menu
 	window menu append item "Paths and Ego Networks" "Calculate paths between nodes" "db nwpath"
 	window menu append item "Paths and Ego Networks" "Calculate reachability network" "db nwreach"
 
-	window menu append submenu "Network Analysis" "Centrality"
+	window menu append submenu "Network analysis" "Centrality"
 	window menu append item "Centrality" "Two-mode (bipartite) degree centrality" "db nw2degree"
 	window menu append item "Centrality" "Calculate betweenness centrality" "db nwbetween"
 	window menu append item "Centrality" "Calculate closeness centrality" "db nwcloseness"
@@ -792,7 +792,7 @@ program nwinstall_menu
 	window menu append item "Centrality" "Information and subgraph centrality" "db nwcentral"
 	window menu append item "Centrality" "Prestige (influence domain, proximity)" "db nwprestige"
 
-	window menu append submenu "Network Analysis" "Cohesion and Subgroups"
+	window menu append submenu "Network analysis" "Cohesion and Subgroups"
 	window menu append item "Cohesion and Subgroups" "Bipartite motifs of a two-mode network" "db nw2motifs"
 	window menu append item "Cohesion and Subgroups" "Nestedness (NODF, C-score) of a two-mode network" "db nw2nested"
 	window menu append item "Cohesion and Subgroups" "Network-level and level-specific indices of a two-mode network" "db nw2level"
@@ -806,12 +806,12 @@ program nwinstall_menu
 	window menu append item "Cohesion and Subgroups" "Maximal n-clique enumeration" "db nwnclique"
 	window menu append item "Cohesion and Subgroups" "Calculate Simmelian ties" "db nwsimmelian"
 
-	window menu append submenu "Network Analysis" "Community and Spectral"
+	window menu append submenu "Network analysis" "Community and Spectral"
 	window menu append item "Community and Spectral" "Detect communities (Louvain, Leiden, Infomap...)" "db nwcommunity"
 	window menu append item "Community and Spectral" "Score an existing node partition using Newman's modularity" "db nwmodularity"
 	window menu append item "Community and Spectral" "Graph Laplacian spectral analysis" "db nwspectral"
 
-	window menu append submenu "Network Analysis" "Positions and Equivalence"
+	window menu append submenu "Network analysis" "Positions and Equivalence"
 	window menu append item "Positions and Equivalence" "Clustering coefficient (transitivity) of a two-mode network" "db nw2clustering"
 	window menu append item "Positions and Equivalence" "Newman's assortativity coefficient" "db nwassortativity"
 	window menu append item "Positions and Equivalence" "Structural balance of a signed network" "db nwbalance"
@@ -832,7 +832,7 @@ program nwinstall_menu
 	window menu append item "Positions and Equivalence" "Generate node similarities" "db nwsimilar"
 	window menu append item "Positions and Equivalence" "Common-neighbor similarity indices between all node pairs" "db nwsimindex"
 
-	window menu append submenu "Network Analysis" "Statistical Models"
+	window menu append submenu "Network analysis" "Statistical Models"
 	window menu append item "Statistical Models" "Compare fit statistics of stored network models" "db nwcompare"
 	window menu append item "Statistical Models" "Coefficient plot of network model results" "db nwcoefplot"
 	window menu append item "Statistical Models" "Correlate networks and variables" "db nwcorrelate"
@@ -865,7 +865,7 @@ program nwinstall_menu
 		}
 	}
 
-	window menu append submenu "Network Analysis" "Other Analysis"
+	window menu append submenu "Network analysis" "Other Analysis"
 	window menu append item "Other Analysis" "Create a context variable" "db nwcontext"
 	window menu append item "Other Analysis" "Diffusion and contagion: exposure, thresholds, curve, simulation" "db nwdiffuse"
 	window menu append item "Other Analysis" "Network extensions to generate" "db nwgenerate"
@@ -873,7 +873,7 @@ program nwinstall_menu
 	window menu append item "Other Analysis" "Tie turnover/stability between two waves of the same network" "db nwturnover"
 	window menu append item "Other Analysis" "Returns a tie value" "db nwvalue"
 
-	window menu append submenu "Network Analysis" "Import and Export"
+	window menu append submenu "Network analysis" "Import and Export"
 	window menu append item "Import and Export" "Import two-mode network data from edgelist" "db nw2fromedge"
 	window menu append item "Import and Export" "Declare data to be two-mode network data" "db nw2set"
 	window menu append item "Import and Export" "Convert two-mode network to edgelist" "db nw2toedge"
@@ -888,7 +888,7 @@ program nwinstall_menu
 	window menu append item "Import and Export" "Load Stata network dataset" "db nwuse"
 	window menu append item "Import and Export" "Load network data over the web" "db nwwebuse"
 
-	window menu append submenu "Network Analysis" "Manipulate Networks"
+	window menu append submenu "Network analysis" "Manipulate Networks"
 	window menu append item "Manipulate Networks" "One-mode projection of a two-mode network" "db nw2project"
 	window menu append item "Manipulate Networks" "Add nodes to network" "db nwaddnodes"
 	window menu append item "Manipulate Networks" "Static graph view of a temporal network at a given time" "db nwattime"
@@ -910,7 +910,7 @@ program nwinstall_menu
 	window menu append item "Manipulate Networks" "Symmetrize network" "db nwsym"
 	window menu append item "Manipulate Networks" "Transpose a network" "db nwtranspose"
 
-	window menu append submenu "Network Analysis" "Generate Networks"
+	window menu append submenu "Network analysis" "Generate Networks"
 	window menu append item "Generate Networks" "Duplicate a network" "db nwduplicate"
 	window menu append item "Generate Networks" "Generate a network based on tie probabilities" "db nwdyadprob"
 	window menu append item "Generate Networks" "Expand variable to network" "db nwexpand"
@@ -922,7 +922,7 @@ program nwinstall_menu
 	window menu append item "Generate Networks" "Generate a ring-lattice network" "db nwring"
 	window menu append item "Generate Networks" "Generate a small-world network" "db nwsmall"
 
-	window menu append submenu "Network Analysis" "Network Information"
+	window menu append submenu "Network analysis" "Network Information"
 	window menu append item "Network Information" "Report and set current network" "db nwcurrent"
 	window menu append item "Network Information" "Dyad census" "db nwdyads"
 	window menu append item "Network Information" "Check if network is symmetric" "db nwissymmetric"
@@ -930,7 +930,7 @@ program nwinstall_menu
 	window menu append item "Network Information" "One-way table of dyads" "db nwtabulate"
 	window menu append item "Network Information" "Triad census of the network" "db nwtriads"
 
-	window menu append submenu "Network Analysis" "Utilities"
+	window menu append submenu "Network analysis" "Utilities"
 	window menu append item "Utilities" "Clear all networks and variables from memory" "db nwclear"
 	window menu append item "Utilities" "List loaded networks, in the style of Stata's own" "db nwds"
 	window menu append item "Utilities" "Install Stata menu/dialogs" "db nwinstall"
@@ -945,7 +945,7 @@ program nwinstall_menu
 	window menu append item "Utilities" "Validate network name" "db nwvalidate"
 	window menu append item "Utilities" "Validate Stata variables for network" "db nwvalidvars"
 
-	window menu append submenu "Network Analysis" "Visualize Networks"
+	window menu append submenu "Network analysis" "Visualize Networks"
 	window menu append item "Visualize Networks" "Plot a wheel dendrogram" "db nwdendrogram"
 	window menu append item "Visualize Networks" "Animate a sequence of networks" "db nwmovie"
 	// no dialog: the drawing window opens at once (an empty canvas, or the interview map)
@@ -956,8 +956,8 @@ program nwinstall_menu
 	window menu append item "Visualize Networks" "Plot a network as sociomatrix" "db nwplotmatrix"
 	window menu append item "Visualize Networks" "Plot the sequence of relational events" "db nwplotevents"
 
-	window menu append separator "Network Analysis"
-	window menu append item "Network Analysis" "Help NWCOMMANDS" "help nwcommands"
+	window menu append separator "Network analysis"
+	window menu append item "Network analysis" "Help NWCOMMANDS" "help nwcommands"
 	window menu refresh
 end
 

@@ -215,7 +215,7 @@ If a command is slow, update to the latest release (`nwinstall`) so that the plu
 | `nwcommunity` | + | O | N | P | ● | ○ | two-mode: Barber modularity; onemode for Newman; algorithm(dirtlpa) (Beckett 2016, two-mode, plug-in only) |
 | `nwmodularity` | + | O | N | P |  | ● | two-mode: Barber modularity; onemode for Newman |
 | `nwspectral` | + | O | O | P |  | ● | Fiedler vector, algebraic connectivity; a directed network with unreciprocated ties is refused (error 198) unless sym |
-| `nwbackbone` | + | V | N | D |  | ● | backbone of a valued one-mode network (global, disparity, lans, mlf) or of the projection of a two-mode network (sdsm, fdsm, fixedrow, fixedcol, fixedfill); a directed network is filtered as directed |
+| `nwbackbone` | + | V | N | D |  | ● | backbone of a valued one-mode network (global, disparity, lans, mlf, noisecorrected, polya, gloss, ecm, mst, strongest, metric, ultrametric, salience, doublystochastic, hbackbone; mst, gloss and ecm for undirected networks only) or of the projection of a two-mode network (sdsm, fdsm, fixedrow, fixedcol, fixedfill); a directed network is filtered as directed |
 {: .compact-table .note-table }
 
 ## Positions, similarity and equivalence

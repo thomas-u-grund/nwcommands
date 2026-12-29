@@ -14,7 +14,7 @@ description: "Start here if you are new. Install the software, learn what a netw
 Start here if you are new. Install the software, learn what a network is in nwcommands, bring in your own data, and draw, generate and change networks. These tutorials use the core package, [nwcommands](/nwcommands/).
 
 - [Tutorial 1: Installation & Setup](../01-installation-setup/) — installing nwcommands, the "Network
-   Analysis" menu, updating vs. pinning a version
+   analysis" menu, updating vs. pinning a version
 - [Tutorial 2: Core Concepts](../02-core-concepts/) — what a "network" is in nwcommands, the current-network
    model, working alongside ordinary Stata variables
 - [Tutorial 3: Importing & Exporting](../03-importing-exporting/) — edgelists, UCINET, Pajek, GML, GraphML, GEXF, DOT and VNA formats, and

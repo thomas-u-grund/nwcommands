@@ -13,7 +13,7 @@ areas, and preserve compatibility for everything already shipped.
 core): `nwergm` (ERGM), `nwsaom` (stochastic actor-oriented models), `nwrem` (relational event
 models), `nwdynam` (Dynamic Network Actor Models), `nwalaam` (autologistic actor attribute
 models, ALAAMs), `nwlsm` (latent space models) and `nwsbm` (stochastic block models). Their roadmaps are kept in their own
-repositories. The core keeps the temporal/two-mode groundwork they build on. `nwalaam` models actor outcomes given a network; `nwlsm` and `nwsbm` describe a network by latent positions and by blocks. The core has also gained `nwspmatrix`, `nwdiffuse`, `nwbackbone` and `nwcompare` and the Leiden and Infomap algorithms of `nwcommunity` (3.28.0).
+repositories. The core keeps the temporal/two-mode groundwork they build on. `nwalaam` models actor outcomes given a network; `nwlsm` and `nwsbm` describe a network by latent positions and by blocks. The core has also gained `nwspmatrix`, `nwdiffuse`, `nwbackbone` and `nwcompare` and the Leiden and Infomap algorithms of `nwcommunity` (3.28.0). `nwbackbone` gained eleven further methods for valued networks (3.65.0).
 
 **Cohesive subgroups and graph structure**: k-cores, cliques, k-plexes, n-cliques/n-clans,
 k-components, and a full multi-level Moody-White cohesive-blocking hierarchy (`nwcohesion`);

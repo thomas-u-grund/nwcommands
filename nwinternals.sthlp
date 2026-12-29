@@ -75,7 +75,7 @@ this group a programmer may call directly, when writing a command that needs to 
 {pstd}
 {cmd:_nwdialog}, {cmd:_nwdialog_append}, {cmd:_nwdialog_clusters}, and
 {cmd:_nwdialog_lablist} hold the shared logic behind the roughly 120 {cmd:.dlg} dialog
-boxes reachable from Stata's "Network Analysis" menu (see {help nwinstall}) - populating a
+boxes reachable from Stata's "Network analysis" menu (see {help nwinstall}) - populating a
 dialog's network/cluster/label dropdowns with whatever is currently loaded, rather than
 each dialog file duplicating that logic.
 
@@ -121,4 +121,4 @@ commonly-needed locals, rather than each command redefining the same table itsel
 See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
 
 {hline}
-{pstd}{it:nwcommands version 3.64.2, 26 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.65.0, 29 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

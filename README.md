@@ -1,6 +1,6 @@
 # nwcommands
 
-**Version 3.64.2** (26 December 2026)
+**Version 3.65.0** (29 December 2026)
 
 Network analysis for Stata — 162 commands for importing, generating, describing,
 analyzing, and visualizing networks, alongside Stata's own regular
@@ -76,7 +76,7 @@ The core and the model packages ship compiled plugins for macOS, Linux and Windo
   scheduled passenger routes in 2025) are built from tables of the US Bureau of Transportation Statistics; sources and licences are on the website page "Data sets".
 - **Visualization**: static plots and network movies (`nwplot`, `nwmovie`).
 - **Dialog boxes**: 148 dialogs covering nearly every command, reachable via Stata's own
-  "Network Analysis" menu (set up by `nwinstall, all` and `nwinstall, everything`, or later by `nwinstall, gui`; or `db <command>` directly) — for
+  "Network analysis" menu (set up by `nwinstall, all` and `nwinstall, everything`, or later by `nwinstall, gui`; or `db <command>` directly) — for
   users who prefer point-and-click to typing syntax.
 
 Every command works alongside ordinary Stata variables — a network can be loaded as Stata
@@ -97,7 +97,7 @@ variable budget unless you ask it to.
 
 The first line installs just `nwinstall` itself and the landing help topics; `nwinstall,
 all` then downloads everything else — every command, all help files, and all 148 dialog
-boxes — and sets up a "Network Analysis" menu in Stata's own User menu (one line in your
+boxes — and sets up a "Network analysis" menu in Stata's own User menu (one line in your
 `profile.do`, written only once), so every command is reachable through a dialog box, not just
 the command line. Add `nogui` to leave the menu out. `nwinstall, everything` does the same for
 the core and the seven model packages (the commands `nwinstall, models` and `nwinstall, modelpkg(<name>)` add them to an installed core). See `help nwinstall` for the full option reference.
