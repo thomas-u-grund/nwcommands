@@ -10,6 +10,7 @@ versions follow [Semantic Versioning](https://semver.org/). The model families h
 
 ### Added
 - `nwbackbone`: new methods for valued networks, `noisecorrected` (Coscia and Neffke 2017), `mst` (maximum spanning tree), `strongest` with `top()`, `metric` and `ultrametric` (distance backbones), `salience` (high salience skeleton) and `doublystochastic`, with the option `scores` for the last two. New stored results `r(weight_kept)` and `r(nodes_kept)`. `metric`, `ultrametric` and `salience` use the compiled plugin.
+- `nwbackbone`: the methods `polya` (Polya urn filter, option `a()`), `gloss`, `ecm` (enhanced configuration model) and `hbackbone` (h-backbone), with the stored results `r(a)`, `r(h_strength)` and `r(h_bridge)`.
 
 ### Fixed
 - `nwbackbone, missingaszero`: `r(ties_in)` counts all pairs of nodes. With `global`, `disparity`, `lans` and `mlf` it counted only the existing ties, so that the percentage of ties removed could be negative.

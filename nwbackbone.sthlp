@@ -23,6 +23,7 @@
 {synopt:{opt al:pha(#)}}significance level of the methods that test ties; default {cmd:0.05}{p_end}
 {synopt:{opt mtc(adjustment)}}multiple-testing correction: {cmd:none} (default), {cmd:bonferroni}, {cmd:holm}, {cmd:hochberg}, {cmd:hommel}, {cmd:BH} (= {cmd:fdr}), {cmd:BY}{p_end}
 {synopt:{opt thr:eshold(# [#])}}{cmd:global}: keep ties with a value above #; {cmd:salience} and {cmd:doublystochastic}: keep ties with a score above #{p_end}
+{synopt:{opt a(#)}}{cmd:method(polya)}: reinforcement of the urn; default {cmd:1}{p_end}
 {synopt:{opt top(#)}}{cmd:method(strongest)}: number of strongest ties kept per node; default {cmd:1}{p_end}
 {synopt:{opt sc:ores}}{cmd:salience} and {cmd:doublystochastic}: give the kept ties their score instead of 1{p_end}
 {synopt:{opt sign:ed}}keep significantly weak ties as well, with the value -1{p_end}
@@ -51,9 +52,9 @@ binary (1 for a kept tie) or, with {opt keepvalues}, keeps the values of the kep
 Two kinds of input are handled.
 
 {phang2}{bf:A valued one-mode network} (tie values other than 0 and 1; directed or undirected). The methods
-{cmd:disparity}, {cmd:lans}, {cmd:mlf} and {cmd:noisecorrected} test every tie against a null model;
-{cmd:global}, {cmd:mst}, {cmd:strongest}, {cmd:metric}, {cmd:ultrametric}, {cmd:salience} and
-{cmd:doublystochastic} keep ties by a rule, without a test.{p_end}
+{cmd:disparity}, {cmd:lans}, {cmd:mlf}, {cmd:noisecorrected}, {cmd:polya}, {cmd:gloss} and {cmd:ecm} test every tie
+against a null model; {cmd:global}, {cmd:mst}, {cmd:strongest}, {cmd:metric}, {cmd:ultrametric}, {cmd:salience},
+{cmd:doublystochastic} and {cmd:hbackbone} keep ties by a rule, without a test.{p_end}
 {phang2}{bf:A binary two-mode network}, say persons by events. The weighted projection onto one mode counts the
 shared affiliations of every pair of nodes; the methods {cmd:sdsm}, {cmd:fdsm}, {cmd:fixedrow},
 {cmd:fixedcol} and {cmd:fixedfill} test each count against a null model of random two-mode networks.
@@ -82,6 +83,19 @@ step. The p-value is the upper tail of the standard normal distribution at this 
 corresponds to a threshold of 1.645 standard deviations (delta in the paper). For an undirected network the smaller
 p-value of the two directions counts. Needs integer tie values. A tie whose sender holds all the tie value of the network,
 or whose receiver gets all of it (a directed star, for example), has no score; a note says so and the tie is not kept.{p_end}
+{synopt:{cmd:polya}}Polya urn filter (Marcaccioli and Livan 2019): the tie values of a node are compared with an urn that reinforces
+the colour drawn by {opt a()}. The number of units on a tie is beta-binomial with n the strength of the node,
+alpha = 1/a and beta = (k-1)/a, k being its number of ties. A larger {opt a()} expects more unequal tie values and keeps
+fewer ties; {cmd:a(0)} is the binomial with probability 1/k. A tie is tested at both of its nodes (in a directed network
+among the outgoing ties of the sender and the incoming ties of the receiver) and the smaller p-value counts. A node with
+one tie gives a p-value of 1. Needs integer tie values.{p_end}
+{synopt:{cmd:gloss}}GloSS filter (Radicchi, Ramasco and Fortunato 2011): in the null model the network keeps its ties, and their
+values are drawn from the distribution of all tie values, given the strengths of the two nodes of the tie. A tie whose
+node has only one tie has a p-value of 1. Undirected networks with integer values only.{p_end}
+{synopt:{cmd:ecm}}Enhanced configuration model (Gemmetto, Cardillo and Garlaschelli 2017): the maximum-entropy random network with
+the observed degree and strength of every node in expectation; the p-value is the probability of a tie with at least the
+observed value. The model is fitted by maximum likelihood, so that expected degrees and strengths equal the observed ones
+(to a relative difference of 1e-6 or better). Undirected networks with integer values only.{p_end}
 {synopt:{cmd:mst}}Maximum spanning tree (one tree in every connected part of the network), so that all connected nodes stay
 connected with the largest possible total tie value. Undirected networks only. Among ties of equal value the choice
 follows the order of the nodes.{p_end}
@@ -100,6 +114,10 @@ all of them sum to 1 (for an undirected network the score is the geometric mean 
 {opt threshold()}, ties with a rescaled value above it are kept. Without, ties are added from the largest rescaled value
 down until every connected part of the network is connected again. Some patterns of ties (a star, or a directed
 network with a node that only sends or only receives) allow no such rescaling; the command then stops with an error.{p_end}
+{synopt:{cmd:hbackbone}}h-backbone (Zhang, Stanley and Ye 2018): the h-strength is the largest h such that at least h ties have a value of h
+or more. The bridge value of a tie is its betweenness (shortest paths counted in ties, over all ordered pairs of nodes)
+divided by the number of nodes, and the h-bridge is the same index of these values. The backbone holds the ties that
+reach the h-strength and those that reach the h-bridge; an index of 0 selects no tie.{p_end}
 
 {pstd}Projections of two-mode networks.{p_end}
 
@@ -132,6 +150,9 @@ over-states the evidence when thousands of ties are tested.
 ties with a score above it are kept.
 
 {phang}
+{opt a(#)} (with {cmd:method(polya)}), a number of 0 or more.
+
+{phang}
 {opt top(#)} (with {cmd:method(strongest)}) sets how many of its strongest ties each node keeps.
 
 {phang}
@@ -141,7 +162,8 @@ ties with a score above it are kept.
 
 {phang}
 {opt signed} also records the ties that are significantly weaker than the null model expects: the backbone then has the values +1
-and -1. It applies to the methods that test ties. For {cmd:method(global)} give two thresholds instead.
+and -1. It applies to the methods that test ties, except {cmd:polya} and {cmd:gloss}.
+With {cmd:ecm} the lower tail is the probability of a value as small as the observed one or smaller. For {cmd:method(global)} give two thresholds instead.
 
 {phang}
 {opt keepvalues} gives each kept tie its original value (for a projection: the number of shared affiliations); the
@@ -187,10 +209,10 @@ reference within the Monte Carlo error. Not implemented: the SDSM variant with e
 (sparsification: {cmd:backbone_from_unweighted} in R), and bipartite networks with tie values.
 
 {pstd}
-The methods {cmd:noisecorrected}, {cmd:mst}, {cmd:strongest}, {cmd:metric}, {cmd:ultrametric}, {cmd:salience} and
-{cmd:doublystochastic} follow the conventions of the Python package {it:nx-backbone} 1.0.0. Their results agree with
-independent computations in R on the networks of the test suite (for {cmd:mst}: the number of ties and their total
-value).
+The methods {cmd:noisecorrected}, {cmd:polya}, {cmd:gloss}, {cmd:ecm}, {cmd:mst}, {cmd:strongest}, {cmd:metric},
+{cmd:ultrametric}, {cmd:salience}, {cmd:doublystochastic} and {cmd:hbackbone} follow the conventions of the Python
+package {it:nx-backbone} 1.0.0. Their results agree with independent computations in R on the networks of the test suite
+(for {cmd:mst}: the number of ties and their total value).
 
 {pstd}
 {bf:Limits.} The p-values are computed for all pairs of nodes at once and held in memory as {it:n} x {it:n} matrices. Beyond a few thousand nodes of the projected mode
@@ -198,6 +220,14 @@ memory runs out first. {cmd:fdsm} needs one projection per random network and
 becomes slow beyond a few hundred nodes at the default number of networks. {cmd:metric}, {cmd:ultrametric} and
 {cmd:salience} search the shortest paths from every node, so their running time grows with the number of nodes times
 the number of ties. {cmd:doublystochastic} stops with an error if the sums have not reached 1 after 1,000 rescaling steps.
+
+{pstd}
+{cmd:polya} is limited to nodes with a total tie value of 10 million. {cmd:gloss} adds up the null distribution once for
+every possible degree; it stops with a message when the largest degree, the largest strength and the number of different
+tie values are too large (values that share a common divisor are divided by it first). {cmd:ecm} solves a system of twice
+as many equations as there are nodes with a tie; it is practical for a few thousand nodes and limited to 5,000. For some
+networks no parameters reproduce all degrees and strengths (typically small networks in which the degrees alone fix which
+ties exist); the command then stops with an error.
 
 {pstd}
 {bf:Direction.} A directed network is filtered as directed; an undirected network as undirected (a pair is tested once). The disparity filter of a directed network uses the out-strength of the sender
@@ -233,6 +263,15 @@ binary one-mode network see {help nwdichotomize} for the opposite direction (val
 {phang2}{cmd:. nwbackbone w, method(salience) threshold(0) scores name(wsal)}{p_end}
 {phang2}{cmd:. nwbackbone w, method(doublystochastic) name(wd)}{p_end}
 
+{pstd}Polya urn, GloSS and h-backbone{p_end}
+{phang2}{cmd:. nwbackbone w, method(polya) a(.5) alpha(0.3) name(wp)}{p_end}
+{phang2}{cmd:. nwbackbone w, method(gloss) alpha(0.3) name(wgl)}{p_end}
+{phang2}{cmd:. nwbackbone w, method(hbackbone) name(wh)}{p_end}
+
+{pstd}Enhanced configuration model{p_end}
+{phang2}{cmd:. nwset, mat((0,5,3,2,0\5,0,4,0,1\3,4,0,6,2\2,0,6,0,3\0,1,2,3,0)) name(v) undirected}{p_end}
+{phang2}{cmd:. nwbackbone v, method(ecm) alpha(0.3) name(ve)}{p_end}
+
 {pstd}Load a two-mode network (women by social events){p_end}
 {phang2}{cmd:. nwwebuse davis, nwclear}{p_end}
 
@@ -258,6 +297,8 @@ binary one-mode network see {help nwdichotomize} for the opposite direction (val
 {synopt:{cmd:r(weight_kept)}}percentage of the total tie value that the kept ties carry; missing when there are negative values{p_end}
 {synopt:{cmd:r(nodes_kept)}}percentage of the nodes with a tie that still have one{p_end}
 {synopt:{cmd:r(trials)}}number of random networks ({cmd:fdsm}){p_end}
+{synopt:{cmd:r(a)}}the value of {opt a()} ({cmd:polya}){p_end}
+{synopt:{cmd:r(h_strength)}, {cmd:r(h_bridge)}}the two h indices ({cmd:hbackbone}){p_end}
 {p2col 5 18 22 2: Macros}{p_end}
 {synopt:{cmd:r(network)}}name of the input network{p_end}
 {synopt:{cmd:r(backbone)}}name of the backbone network{p_end}
@@ -265,6 +306,18 @@ binary one-mode network see {help nwdichotomize} for the opposite direction (val
 
 
 {title:References}
+
+{phang}
+Gemmetto, V., A. Cardillo and D. Garlaschelli. 2017. Irreducible network backbones: unbiased graph filtering via maximum entropy. arXiv:1706.00230.
+
+{phang}
+Marcaccioli, R. and G. Livan. 2019. A Polya urn approach to information filtering in complex networks. {it:Nature Communications} 10: 745.
+
+{phang}
+Radicchi, F., J. J. Ramasco and S. Fortunato. 2011. Information filtering in complex weighted networks. {it:Physical Review E} 83: 046101.
+
+{phang}
+Zhang, R. J., H. E. Stanley and F. Y. Ye. 2018. Extracting h-backbone as a core structure in weighted networks. {it:Scientific Reports} 8: 14356.
 
 {phang}
 Coscia, M. and F. Neffke. 2017. Network backboning with noisy data. {it:Proceedings of the IEEE International Conference on Data Engineering}, 425-436.

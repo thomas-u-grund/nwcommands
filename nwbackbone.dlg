@@ -28,19 +28,21 @@ BEGIN
   EDIT ed_threshold 290 138 190 ., nomem option(threshold)
   TEXT tx_top 20 166 260 ., label("strongest: ties kept per node (default 1)")
   EDIT ed_top 290 166 90 ., nomem numonly option(top)
-  TEXT tx_project 20 194 260 ., label("Two-mode: mode whose projection is filtered")
-  COMBOBOX cb_project 290 194 90 ., dropdownlist contents(list_project) nomem option(project)
-  TEXT tx_trials 20 222 260 ., label("fdsm: no. of random networks (default as R)")
-  EDIT ed_trials 290 222 90 ., nomem numonly option(trials)
-  TEXT tx_seed 20 250 260 ., label("fdsm: random-number seed")
-  EDIT ed_seed 290 250 90 ., nomem numonly option(seed)
-  TEXT tx_generate 20 278 260 ., label("Name of backbone network (default backbone)")
-  EDIT ed_generate 290 278 190 ., nomem option(name)
-  CHECKBOX cx_signed 20 310 240 ., label("signed (significantly weak ties as -1)") option(signed)
-  CHECKBOX cx_keepvalues 20 336 240 ., label("keepvalues (keep tie values)") option(keepvalues)
-  CHECKBOX cx_missing 20 362 240 ., label("missingaszero (test dyads with no tie)") option(missingaszero)
-  CHECKBOX cx_replace 290 310 150 ., label("replace") option(replace)
-  CHECKBOX cx_silent 290 336 150 ., label("silent") option(silent)
+  TEXT tx_a 20 194 260 ., label("polya: reinforcement a (default 1)")
+  EDIT ed_a 290 194 90 ., nomem numonly option(a)
+  TEXT tx_project 20 222 260 ., label("Two-mode: mode whose projection is filtered")
+  COMBOBOX cb_project 290 222 90 ., dropdownlist contents(list_project) nomem option(project)
+  TEXT tx_trials 20 250 260 ., label("fdsm: no. of random networks (default as R)")
+  EDIT ed_trials 290 250 90 ., nomem numonly option(trials)
+  TEXT tx_seed 20 278 260 ., label("fdsm: random-number seed")
+  EDIT ed_seed 290 278 90 ., nomem numonly option(seed)
+  TEXT tx_generate 20 306 260 ., label("Name of backbone network (default backbone)")
+  EDIT ed_generate 290 306 190 ., nomem option(name)
+  CHECKBOX cx_signed 20 338 240 ., label("signed (significantly weak ties as -1)") option(signed)
+  CHECKBOX cx_keepvalues 20 364 240 ., label("keepvalues (keep tie values)") option(keepvalues)
+  CHECKBOX cx_missing 20 390 240 ., label("missingaszero (test dyads with no tie)") option(missingaszero)
+  CHECKBOX cx_replace 290 338 150 ., label("replace") option(replace)
+  CHECKBOX cx_silent 290 364 150 ., label("silent") option(silent)
   CHECKBOX cx_scores 290 390 220 ., label("scores (salience, doublystochastic)") option(scores)
 END
 
@@ -56,12 +58,16 @@ BEGIN
 	lans
 	mlf
 	noisecorrected
+	polya
+	gloss
+	ecm
 	mst
 	strongest
 	metric
 	ultrametric
 	salience
 	doublystochastic
+	hbackbone
 	sdsm
 	fdsm
 	fixedrow
@@ -106,6 +112,7 @@ BEGIN
 		optionarg main.cb_mtc
 		optionarg main.ed_threshold
 		optionarg main.ed_top
+		optionarg main.ed_a
 		optionarg main.cb_project
 		optionarg main.ed_trials
 		optionarg main.ed_seed
