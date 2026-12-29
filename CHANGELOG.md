@@ -6,6 +6,8 @@ versions follow [Semantic Versioning](https://semver.org/). The model families h
 
 ## [Unreleased]
 
+- Fixed: `nwbackbone` returned and printed the name of the backbone instead of the input network in `r(network)`.
+
 ### Added
 - `nwbackbone`: new methods for valued networks, `noisecorrected` (Coscia and Neffke 2017), `mst` (maximum spanning tree), `strongest` with `top()`, `metric` and `ultrametric` (distance backbones), `salience` (high salience skeleton) and `doublystochastic`, with the option `scores` for the last two. New stored results `r(weight_kept)` and `r(nodes_kept)`. `metric`, `ultrametric` and `salience` use the compiled plugin.
 

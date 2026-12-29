@@ -120,6 +120,7 @@ assert `d' == 0
 nwclear
 nwset, mat((0,9,1,0\9,0,1,0\1,1,0,8\0,0,8,0)) name(w) undirected
 nwbackbone w, method(mst) name(bb)
+assert "`r(network)'" == "w" & "`r(backbone)'" == "bb"
 assert r(ties) == 3 & r(ties_in) == 4
 assert reldif(r(weight_kept), 100 * 18 / 19) < 1e-10 & r(nodes_kept) == 100
 nwbackbone w, method(global) threshold(5) name(g) silent

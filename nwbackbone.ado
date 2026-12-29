@@ -213,8 +213,10 @@ program nwbackbone, rclass
 	}
 	local und = cond(`dirflag', "", "undirected")
 	_nwsetsparse, triplets(`tri') nodes(`nn') name(`name') nodenames(`nm') `und'
+	// _nwsyntax of the new network overwrites netname
+	local innet "`netname'"
 	_nwsyntax `name'
-	local prov "backbone (`method') of network `netname'"
+	local prov "backbone (`method') of network `innet'"
 	if `weighted' == 0 local prov "`prov', mode `project'"
 	if "`method'" == "global" local prov "`prov', threshold `threshold'"
 	else if `structural' {
@@ -227,7 +229,7 @@ program nwbackbone, rclass
 
 	local pct = .
 	if `nin' > 0 local pct = 100 * (`nin' - `nout') / `nin'
-	return local network "`netname'"
+	return local network "`innet'"
 	return local backbone "`name'"
 	return local method "`method'"
 	return local mtc "`mtc'"
@@ -241,7 +243,7 @@ program nwbackbone, rclass
 	if "`method'" == "fdsm" return scalar trials = `ntrials'
 	if "`silent'" == "" {
 		di "{hline 40}"
-		di "{txt}  Network name: {res}`netname'"
+		di "{txt}  Network name: {res}`innet'"
 		di "{txt}  Backbone network: {res}`name'{txt} (`nn' nodes)"
 		if `weighted' == 0 di "{txt}  Projection of mode: {res}`project'"
 		di "{txt}  Method: {res}`method'" _c
