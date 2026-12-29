@@ -32,7 +32,7 @@ Type these two lines in Stata:
 ```
 
 The second line installs the core (every command, help file and dialog box) and the seven packages for statistical
-models. It also adds a "Network Analysis" menu to Stata's User menu, with one line in your `profile.do`. If you do not
+models. It also adds a "Network analysis" menu to Stata's User menu, with one line in your `profile.do`. If you do not
 want the menu, type `nwinstall, everything nogui`.
 
 ## 3. Check that it worked

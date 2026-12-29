@@ -97,8 +97,8 @@ Before a tutorial, try its idea in the browser: [Try it first](https://nwcommand
 - **[nwprogramming](nwprogramming)** --- writing your own network commands
 - **[Getting help](https://nwcommands.org/help/)** --- questions, bug reports and the mailing list
 
-Most commands also have a dialog box: after `nwinstall, all`, the **Network Analysis** menu appears under **User**.
+Most commands also have a dialog box: after `nwinstall, all`, the **Network analysis** menu appears under **User**.
 
 ---
 
-*nwcommands version 3.61.3, 21 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.65.0, 29 December 2026* ([check your installed version](nwversion))

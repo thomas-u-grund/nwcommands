@@ -33,7 +33,7 @@ This page exists so that a curious user finds an explanation somewhere, rather t
 
 ## Dialog-box generation
 
-`_nwdialog`, `_nwdialog_append`, `_nwdialog_clusters`, and `_nwdialog_lablist` hold the shared logic behind the roughly 120 `.dlg` dialog boxes reachable from Stata's "Network Analysis" menu (see [nwinstall](nwinstall)) - populating a dialog's network/cluster/label dropdowns with whatever is currently loaded, rather than each dialog file duplicating that logic.
+`_nwdialog`, `_nwdialog_append`, `_nwdialog_clusters`, and `_nwdialog_lablist` hold the shared logic behind the roughly 120 `.dlg` dialog boxes reachable from Stata's "Network analysis" menu (see [nwinstall](nwinstall)) - populating a dialog's network/cluster/label dropdowns with whatever is currently loaded, rather than each dialog file duplicating that logic.
 
 ## egen extension functions
 
@@ -49,4 +49,4 @@ This page exists so that a curious user finds an explanation somewhere, rather t
 
 ---
 
-*nwcommands version 3.61.3, 21 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.65.0, 29 December 2026* ([check your installed version](nwversion))

@@ -14,7 +14,7 @@ The current version of each package and every release, newest first. Each entry 
 
 | Package | Current version | Released | Release notes | Package page |
 |---|---|---|---|---|
-| **nwcommands** | 3.64.2 | 26 December 2026 | [all releases of nwcommands](https://github.com/thomas-u-grund/nwcommands/releases) | [nwcommands](../nwcommands/) |
+| **nwcommands** | 3.65.0 | 29 December 2026 | [all releases of nwcommands](https://github.com/thomas-u-grund/nwcommands/releases) | [nwcommands](../nwcommands/) |
 | **nwsaom** | 1.16.1 | 20 December 2026 | [all releases of nwsaom](https://github.com/thomas-u-grund/nwsaom/releases) | [nwsaom](../nwsaom/) |
 | **nwergm** | 1.22.3 | 20 December 2026 | [all releases of nwergm](https://github.com/thomas-u-grund/nwergm/releases) | [nwergm](../nwergm/) |
 | **nwdynam** | 1.14.2 | 20 December 2026 | [all releases of nwdynam](https://github.com/thomas-u-grund/nwdynam/releases) | [nwdynam](../nwdynam/) |
@@ -24,6 +24,12 @@ The current version of each package and every release, newest first. Each entry 
 | **nwsbm** | 1.4.1 | 10 December 2026 | [all releases of nwsbm](https://github.com/thomas-u-grund/nwsbm/releases) | [nwsbm](../nwsbm/) |
 
 ## All releases
+
+<a id="nwcommands-3-65-0"></a>
+
+### 29 December 2026: nwcommands 3.65.0
+
+**nwcommands 3.65.0** ([release notes](https://github.com/thomas-u-grund/nwcommands/releases/tag/v3.65.0)). Results that change: `nwbackbone` ignores self-loops, counts all pairs in `r(ties_in)` with `missingaszero` and returns the input network in `r(network)`; the menu is now called "Network analysis". New: eleven methods of `nwbackbone` for valued networks (noise-corrected, Polya urn, GloSS and enhanced configuration model filters, maximum spanning tree, strongest ties, metric and ultrametric backbones, high salience skeleton, doubly stochastic filter, h-backbone). Fixed: errors of `nwbackbone`, and `nwglobe` pages can be zoomed with two fingers. Only the core needs to be installed again (`nwinstall, all`): the model packages are unchanged.
 
 <a id="nwcommands-3-64-2"></a>
 

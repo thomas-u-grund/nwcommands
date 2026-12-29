@@ -203,16 +203,15 @@ which lie on its shortest paths) and make no statement about chance.
 {bf:Checked against R.} The methods {cmd:global}, {cmd:disparity}, {cmd:lans}, {cmd:mlf} and those for
 projections, and their names, follow the R package {it:backbone} (Neal; version 3.0.4). For one-mode networks and for {cmd:sdsm}, {cmd:fixedrow}, {cmd:fixedcol} and {cmd:fixedfill} the p-values equal those of
 the R package {it:backbone} 3.0.4 (to better than 1e-8 absolute, 1e-6 relative) and the kept ties are identical, with and without the
-corrections and with {opt signed}, on the networks of the test suite. A p-value that is exactly equal to {opt alpha()} in exact arithmetic
-can fall on either side of it through rounding, in R as well as here. {cmd:fdsm} cannot reproduce R's random numbers; its p-values agree with a 40,000-draw
-reference within the Monte Carlo error. Not implemented: the SDSM variant with edge constraints, the extraction from unweighted networks
+corrections and with {opt signed}. A p-value that is exactly equal to {opt alpha()} in exact arithmetic
+can fall on either side of it through rounding, in R as well as here. {cmd:fdsm} cannot reproduce R's random numbers; its p-values agree with those of
+R within the Monte Carlo error. Not implemented: the SDSM variant with edge constraints, the extraction from unweighted networks
 (sparsification: {cmd:backbone_from_unweighted} in R), and bipartite networks with tie values.
 
 {pstd}
-The methods {cmd:noisecorrected}, {cmd:polya}, {cmd:gloss}, {cmd:ecm}, {cmd:mst}, {cmd:strongest}, {cmd:metric},
-{cmd:ultrametric}, {cmd:salience}, {cmd:doublystochastic} and {cmd:hbackbone} follow the conventions of the Python
-package {it:nx-backbone} 1.0.0. Their results agree with independent computations in R on the networks of the test suite
-(for {cmd:mst}: the number of ties and their total value).
+The results of the methods {cmd:noisecorrected}, {cmd:polya}, {cmd:gloss}, {cmd:ecm}, {cmd:metric},
+{cmd:ultrametric}, {cmd:salience}, {cmd:doublystochastic}, {cmd:strongest} and {cmd:hbackbone} agree with independent
+computations in R (for {cmd:mst}: the number of ties and their total value).
 
 {pstd}
 {bf:Limits.} The p-values are computed for all pairs of nodes at once and held in memory as {it:n} x {it:n} matrices. Beyond a few thousand nodes of the projected mode
@@ -370,4 +369,4 @@ See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands
 {p_end}
 
 {hline}
-{pstd}{it:nwcommands version 3.64.2, 26 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.65.0, 29 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
