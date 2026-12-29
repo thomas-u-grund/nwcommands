@@ -167,7 +167,8 @@ With {cmd:ecm} the lower tail is the probability of a value as small as the obse
 
 {phang}
 {opt keepvalues} gives each kept tie its original value (for a projection: the number of shared affiliations); the
-{opt signed} sign is then lost. Without the option kept ties have the value 1 (-1). A kept tie with the value 0 (a dyad without a tie, with {opt missingaszero}) cannot be stored in a network: it is left out, is not counted in {cmd:r(ties)}, and a note says how many there are. The same holds for a score of 0 with {opt scores}.
+{opt signed} sign is then lost. Without the option kept ties have the value 1 (-1). A kept tie with the value 0 (a dyad without a tie, with {opt missingaszero}) cannot be stored in a network: it is left out, is not counted in
+{cmd:r(ties)}, and a note says how many there are. The same holds for a score of 0 with {opt scores}.
 
 {phang}
 {opt missingaszero} also tests dyads that have no tie (value 0 or, for a projection, no shared affiliation). Dyads without a tie are
