@@ -1046,3 +1046,10 @@ A list subscript (`x[(a::b),c]`, `v[idx]`) costs time on every call that depends
 microseconds for a few hundred thousand to a million elements, against 0.1 for a range subscript). In a loop over nodes or
 ties, read and write a contiguous block as `x[|a,c \ b,c|]`. A range with `b` = `a` - 1 is not empty but an error
 (r(3301)): guard it (no ties, one row). `a::a-1` is not empty either: it is the two numbers a, a-1.
+
+## Mata: a 1x1 matrix subscripted by a vector, and selectindex() of one element
+
+When a vector has one element only, `x[ir]` with a vector `ir` and `selectindex()` with a false condition can give a row
+where a column is expected (`rows()` is then 1, not 0). Small networks reach this (nwbackbone, the bipartite
+configuration model). Subscript with both indices (`x[ir, 1]`) and select positions with a helper that returns a
+0 x 1 column when nothing is true (`nw_bb_which()`).
