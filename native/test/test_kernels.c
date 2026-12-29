@@ -791,6 +791,48 @@ static void legacy_call_bfs(const char *name, graph_t g, int64_t source, int nbl
 
 static void test_analytic(void) {
 	int64_t i, n;
+	{ /* bbpaths (67): result per arc = salience credit summed over the roots, 1 if no shorter path */
+		kres_t r;
+		if (selected("bbpaths_triangle")) {   /* lengths 1-2: 1, 2-3: 1, 1-3: 3 */
+			int64_t ei[6] = {1, 2, 2, 3, 1, 3}, ej[6] = {2, 1, 3, 2, 3, 1};
+			double ew[6] = {1, 1, 1, 1, 3, 3}, e[12] = {1, 1, 2, 1, 2, 1, 1, 1, 0, 0, 0, 0};
+			r = run_comb(67, 3, 6, ei, ej, ew, NULL, "0");
+			if (r.status != 0 || r.rows != 6 || r.cols != 2) result("bbpaths_triangle", 0, "status %d", r.status); else check_vec("bbpaths_triangle", r.res, e, 12, 1e-12, NULL);
+			kres_free(&r);
+		}
+		if (selected("bbpaths_square")) {   /* ring of 4: tied shortest paths share the credit */
+			graph_t g = g_ring(4); double e[16];
+			for (i = 0; i < 8; i++) { e[2 * i] = 1.5; e[2 * i + 1] = 1; }
+			r = run_comb(67, g.n, g.m, g.ei, g.ej, g.ew, NULL, "0");
+			if (r.status != 0 || r.rows != 8) result("bbpaths_square", 0, "status %d", r.status); else check_vec("bbpaths_square", r.res, e, 16, 1e-12, NULL);
+			kres_free(&r); g_free(&g);
+		}
+		if (selected("bbpaths_vanishing")) {   /* path with lengths 1e10 and 1e-10: 1e10 + 1e-10 == 1e10 */
+			int64_t ei[4] = {1, 2, 2, 3}, ej[4] = {2, 1, 3, 2};
+			double ew[4] = {1e10, 1e10, 1e-10, 1e-10}, e[8] = {1, 1, 2, 1, 2, 1, 1, 1};
+			r = run_comb(67, 3, 4, ei, ej, ew, NULL, "0");
+			if (r.status != 0 || r.rows != 4) result("bbpaths_vanishing", 0, "status %d", r.status); else check_vec("bbpaths_vanishing", r.res, e, 8, 1e-12, NULL);
+			kres_free(&r);
+		}
+		if (selected("bbpaths_minimax")) {   /* lengths 2, 2, 3: the tie of length 3 is metric, not ultrametric */
+			int64_t ei[6] = {1, 2, 2, 3, 1, 3}, ej[6] = {2, 1, 3, 2, 3, 1};
+			double ew[6] = {2, 2, 2, 2, 3, 3}, k0[6], k1[6], e0[6] = {1, 1, 1, 1, 1, 1}, e1[6] = {1, 1, 1, 1, 0, 0};
+			r = run_comb(67, 3, 6, ei, ej, ew, NULL, "0");
+			if (r.status != 0 || r.rows != 6) result("bbpaths_minimax", 0, "status %d", r.status);
+			else {
+				for (i = 0; i < 6; i++) k0[i] = r.res[2 * i + 1];
+				kres_free(&r);
+				r = run_comb(67, 3, 6, ei, ej, ew, NULL, "1");
+				if (r.status != 0 || r.rows != 6) result("bbpaths_minimax", 0, "status %d", r.status);
+				else {
+					for (i = 0; i < 6; i++) k1[i] = r.res[2 * i + 1];
+					check_vec("bbpaths_metric_keeps", k0, e0, 6, 0, NULL);
+					check_vec("bbpaths_minimax", k1, e1, 6, 0, NULL);
+				}
+			}
+			kres_free(&r);
+		}
+	}
 	{ /* star of 10 */
 		double e[10]; for (i = 0; i < 10; i++) e[i] = 0; e[0] = 36;
 		legacy_call_betw("betweenness_star10", g_star(10), 0, e, 0);

@@ -6,11 +6,22 @@ versions follow [Semantic Versioning](https://semver.org/). The model families h
 
 ## [Unreleased]
 
+### Added
+- `nwbackbone`: new methods for valued networks, `noisecorrected` (Coscia and Neffke 2017), `mst` (maximum spanning tree), `strongest` with `top()`, `metric` and `ultrametric` (distance backbones), `salience` (high salience skeleton) and `doublystochastic`, with the option `scores` for the last two. New stored results `r(weight_kept)` and `r(nodes_kept)`. `metric`, `ultrametric` and `salience` use the compiled plugin.
+- `nwbackbone`: the methods `polya` (Polya urn filter, option `a()`), `gloss`, `ecm` (enhanced configuration model) and `hbackbone` (h-backbone), with the stored results `r(a)`, `r(h_strength)` and `r(h_bridge)`.
+
 ### Changed
 - The menu that `nwinstall` sets up in Stata's User menu is now called "Network analysis" (before: "Network Analysis"). A `profile.do` line written with the old name is still recognised.
 
 ### Fixed
 - `nwglobe` pages can be zoomed with two fingers on phones and tablets.
+- `nwbackbone` returned and printed the name of the backbone instead of the input network in `r(network)`.
+- `nwbackbone`: self-loops of the network no longer enter the node totals (they changed the result of `disparity`, `lans`, `mlf` and `noisecorrected`).
+- `nwbackbone, method(sdsm)` stopped with a Mata error on some small two-mode networks.
+- `nwbackbone, method(polya)` with a very large `a()` kept ties that are not significant.
+- `nwbackbone`: kept ties with the value 0 (`missingaszero` with `keepvalues`) are no longer counted in `r(ties)`, since a network cannot hold them; a note says how many there are.
+- `nwbackbone`: `mlf` and `noisecorrected` stop with an error for a total tie value above 1e15, where the p-values cannot be computed.
+- `nwbackbone, missingaszero`: `r(ties_in)` counts all pairs of nodes. With `global`, `disparity`, `lans` and `mlf` it counted only the existing ties, so that the percentage of ties removed could be negative.
 
 ## [3.64.2] - 2026-12-26
 

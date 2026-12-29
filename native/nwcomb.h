@@ -19,6 +19,7 @@
 	Code 50 (nwnative380.h, NWCOMB_VERSION 11): node position counts of the bipartite motifs of nw2motifs.
 	Codes 51..60 (nwnative390.h, NWCOMB_VERSION 12): node-by-node similarities, DIRT_LPA+ communities, two-mode null-model draws.
 	Codes 64 to 66 (nwbatch1.h, NWCOMB_VERSION 17): BFS distance statistics (closeness, harmonic, prestige), betweenness / stress / load / edge betweenness.
+	Code 67 (nwbackbone.h, NWCOMB_VERSION 18): shortest-path salience credit and distance backbone of nwbackbone.
 	Code 56 (nwtemporal.h, NWCOMB_VERSION 14): time-respecting paths of a temporal network (nwtpath).
 	Code 61 (nwfdeb.h, NWCOMB_VERSION 15): force-directed edge bundling of nwplot (layout(, bundle)).
 	Code 62 (nwlayout.h, NWCOMB_VERSION 16): Fruchterman-Reingold layout of nwplot (layout(frucht)), unvalued and valued; code 63: stress majorization of layout(stress).
@@ -57,7 +58,7 @@ Code 55 (NWCOMB_VERSION 13): degree-preserving tie swaps of a one-mode network a
 #endif
 #include "nwtypes.h"
 
-#define NWCOMB_VERSION 17
+#define NWCOMB_VERSION 18
 
 #define ALG_COHESION   3
 #define ALG_FACTIONS   4
@@ -1264,6 +1265,7 @@ static int comb_cluster2(nwint n, nwint nties, const nwint *ei, const nwint *ej,
 #include "nwfdeb.h"
 #include "nwlayout.h"
 #include "nwbatch1.h"
+#include "nwbackbone.h"
 
 /* ------------------------------------------------------------------ */
 /* dispatcher                                                           */
@@ -1272,7 +1274,7 @@ static int comb_cluster2(nwint n, nwint nties, const nwint *ei, const nwint *ej,
 static int comb_handles(const char *s) {
 	nwint a = (nwint)atof(s);
 	/* codes 20 and 21 belong to the k-connectivity search and the Kamada-Kawai kernel in nwgraph.c */
-	return ((a >= 3 && a <= 9) || a == 22 || a == 23 || a == 24 || a == 25 || a == 26 || a == 27 || a == 28 || (a >= 29 && a <= 31) || (a >= 34 && a <= 39) || (a >= 40 && a <= 42) || (a >= 43 && a <= 49) || a == 50 || (a >= 51 && a <= 60) || a == 61 || a == 62 || a == 63 || a == 64 || a == 65 || a == 66 || a == 99 || a == 100);
+	return ((a >= 3 && a <= 9) || a == 22 || a == 23 || a == 24 || a == 25 || a == 26 || a == 27 || a == 28 || (a >= 29 && a <= 31) || (a >= 34 && a <= 39) || (a >= 40 && a <= 42) || (a >= 43 && a <= 49) || a == 50 || (a >= 51 && a <= 60) || a == 61 || a == 62 || a == 63 || a == 64 || a == 65 || a == 66 || a == 67 || a == 99 || a == 100);
 }
 
 static int comb_call(int argc, char *argv[]) {
@@ -1362,6 +1364,12 @@ static int comb_call(int argc, char *argv[]) {
 	}
 	if (alg == ALG_BFSSTATS) {
 		rc = comb_bfsstats(n, nties, ei, ej, p);
+		free(ei); free(ej); free(ew); free(nv);
+		if (rc == 2) { res_clear(); pub_result(2, 0, 0); }
+		return 0;
+	}
+	if (alg == ALG_BBPATHS) {
+		rc = comb_bbpaths(n, nties, ei, ej, ew, p);
 		free(ei); free(ej); free(ew); free(nv);
 		if (rc == 2) { res_clear(); pub_result(2, 0, 0); }
 		return 0;
