@@ -19,11 +19,12 @@
 {synoptset 28 tabbed}{...}
 {synopthdr}
 {synoptline}
-{p2coldent:* {opt m:ethod(method)}}{cmd:global}, {cmd:disparity}, {cmd:lans}, {cmd:mlf} (valued one-mode network) or {cmd:sdsm}, {cmd:fdsm}, {cmd:fixedrow}, {cmd:fixedcol}, {cmd:fixedfill} (two-mode
-network){p_end}
-{synopt:{opt al:pha(#)}}significance level; default {cmd:0.05}{p_end}
+{p2coldent:* {opt m:ethod(method)}}one of the {help nwbackbone##methods:methods} below{p_end}
+{synopt:{opt al:pha(#)}}significance level of the methods that test ties; default {cmd:0.05}{p_end}
 {synopt:{opt mtc(adjustment)}}multiple-testing correction: {cmd:none} (default), {cmd:bonferroni}, {cmd:holm}, {cmd:hochberg}, {cmd:hommel}, {cmd:BH} (= {cmd:fdr}), {cmd:BY}{p_end}
-{synopt:{opt thr:eshold(# [#])}}for {cmd:method(global)}: keep ties with a value above #{p_end}
+{synopt:{opt thr:eshold(# [#])}}{cmd:global}: keep ties with a value above #; {cmd:salience} and {cmd:doublystochastic}: keep ties with a score above #{p_end}
+{synopt:{opt top(#)}}{cmd:method(strongest)}: number of strongest ties kept per node; default {cmd:1}{p_end}
+{synopt:{opt sc:ores}}{cmd:salience} and {cmd:doublystochastic}: give the kept ties their score instead of 1{p_end}
 {synopt:{opt sign:ed}}keep significantly weak ties as well, with the value -1{p_end}
 {synopt:{opt keep:values}}give the kept ties their tie values (the counts of the projection) instead of 1{p_end}
 {synopt:{opt miss:ingaszero}}also test the dyads without a tie{p_end}
@@ -42,26 +43,30 @@ network){p_end}
 
 {pstd}
 {cmd:nwbackbone} reduces a dense, valued network to its backbone: the ties that are significantly strong
-(or, with {opt signed}, significantly weak) against a stated null model. The result is a new network that is
-binary (1 for a kept tie) or, with {opt keepvalues}, keeps the values of the kept ties. The methods and
-their names follow the R package {it:backbone} (Neal; version 3.0.4), against which {cmd:nwbackbone} was
-checked.
+(or, with {opt signed}, significantly weak) against a stated null model, or those that a stated rule about
+the structure of the network selects. The result is a new network that is
+binary (1 for a kept tie) or, with {opt keepvalues}, keeps the values of the kept ties.
 
 {pstd}
 Two kinds of input are handled.
 
 {phang2}{bf:A valued one-mode network} (tie values other than 0 and 1; directed or undirected). The methods
-{cmd:disparity}, {cmd:lans} and {cmd:mlf} test every tie against a null model of the ties of the same nodes;
-{cmd:global} keeps ties above a value.{p_end}
+{cmd:disparity}, {cmd:lans}, {cmd:mlf} and {cmd:noisecorrected} test every tie against a null model;
+{cmd:global}, {cmd:mst}, {cmd:strongest}, {cmd:metric}, {cmd:ultrametric}, {cmd:salience} and
+{cmd:doublystochastic} keep ties by a rule, without a test.{p_end}
 {phang2}{bf:A binary two-mode network}, say persons by events. The weighted projection onto one mode counts the
 shared affiliations of every pair of nodes; the methods {cmd:sdsm}, {cmd:fdsm}, {cmd:fixedrow},
 {cmd:fixedcol} and {cmd:fixedfill} test each count against a null model of random two-mode networks.
 The backbone is a one-mode network of the nodes of the mode chosen with {opt project()}.{p_end}
 
 
+{marker methods}{...}
 {title:Methods}
 
-{synoptset 12}{...}
+{pstd}Valued one-mode networks. The tie value is read as the strength of the tie: a larger value is a
+stronger, closer tie. Methods that need path lengths take the length of a tie to be 1/value.{p_end}
+
+{synoptset 18}{...}
 {synopt:{cmd:global}}Keeps every tie whose value is greater than {opt threshold()}. With two numbers, ties above the larger one are
 kept as +1 and ties below the smaller one as -1. No test is made, so {opt alpha()}, {opt mtc()} and {opt signed} do not apply.{p_end}
 {synopt:{cmd:disparity}}Disparity filter (Serrano, Boguna and Vespignani 2009). The null model spreads the strength of a node
@@ -71,6 +76,32 @@ sender and the receiver) and the smaller p-value counts.{p_end}
 ties of its node (nonparametric; ranks of the shares of the node's strength).{p_end}
 {synopt:{cmd:mlf}}Marginal likelihood filter (Dianati 2016): tie values are counts whose total is distributed over the dyads in proportion to the
 strengths of the nodes; each tie is tested with a binomial distribution. Needs integer tie values.{p_end}
+{synopt:{cmd:noisecorrected}}Noise-corrected filter (Coscia and Neffke 2017): the ratio of a tie value to the value expected from the strengths
+of its two nodes is transformed to the range -1 to 1 and divided by its standard deviation, estimated with a Bayesian
+step. The p-value is the upper tail of the standard normal distribution at this score, so that {cmd:alpha(.05)}
+corresponds to a threshold of 1.645 standard deviations (delta in the paper). For an undirected network the smaller
+p-value of the two directions counts.{p_end}
+{synopt:{cmd:mst}}Maximum spanning tree (one tree in every connected part of the network), so that all connected nodes stay
+connected with the largest possible total tie value. Undirected networks only. Among ties of equal value the choice
+follows the order of the nodes.{p_end}
+{synopt:{cmd:strongest}}Every node keeps its {opt top()} strongest outgoing ties, and all ties equal to the weakest of these. In an
+undirected network a tie is kept if either of its two nodes keeps it.{p_end}
+{synopt:{cmd:metric}}Metric backbone (Simas, Correia and Rocha 2021): a tie is kept if no path between its two nodes is shorter
+than the tie itself, the length of a path being the sum of 1/value over its ties.{p_end}
+{synopt:{cmd:ultrametric}}Ultrametric backbone (Simas, Correia and Rocha 2021): the same rule, the length of a path being that of its
+longest tie (its weakest link).{p_end}
+{synopt:{cmd:salience}}High salience skeleton (Grady, Thiemann and Brockmann 2012): the score of a tie is the share of nodes whose tree of
+shortest paths to all other nodes uses the tie. When several shortest paths lead to a node, the ties that enter it
+share the credit equally. Ties with a score above {cmd:.5} (or {opt threshold()}) are kept. In an undirected network the
+score adds both directions of the tie.{p_end}
+{synopt:{cmd:doublystochastic}}Doubly stochastic filter (Slater 2009): rows and columns of the matrix of tie values are rescaled in turn until
+all of them sum to 1 (for an undirected network the score is the geometric mean of the two directions). With
+{opt threshold()}, ties with a rescaled value above it are kept. Without, ties are added from the largest rescaled value
+down until every connected part of the network is connected again.{p_end}
+
+{pstd}Projections of two-mode networks.{p_end}
+
+{synoptset 18}{...}
 {synopt:{cmd:sdsm}}Stochastic degree sequence model (Neal 2014; compared with the other models by Neal, Domagalski and Sagan 2021): the probability of a tie of the two-mode network is modelled from
 the degrees of
 both nodes (the bipartite configuration model, maximum likelihood); the number of shared affiliations of two nodes is then a
@@ -86,7 +117,8 @@ same degrees (Monte Carlo with curveball trades, Strona et al. 2014; the number 
 
 {phang}
 {opt alpha(#)}: a tie is kept if its p-value is smaller than {it:#} (after the correction of {opt mtc()}). With {opt signed} a tie is kept as strong, or as weak (-1),
-if the p-value of that tail is smaller than {it:#}/2.
+if the p-value of that tail is smaller than {it:#}/2. {opt alpha()} has no effect on the methods
+that test nothing.
 
 {phang}
 {opt mtc(adjustment)} corrects the p-values for the number of tests made, with the formulas of R's {cmd:p.adjust}. For an
@@ -94,11 +126,20 @@ undirected network (and always for a projection) each pair is counted once. With
 over-states the evidence when thousands of ties are tested.
 
 {phang}
-{opt threshold(# [#])} is required for {cmd:method(global)}.
+{opt threshold(# [#])} is required for {cmd:method(global)}. {cmd:salience} and {cmd:doublystochastic} take one number:
+ties with a score above it are kept.
+
+{phang}
+{opt top(#)} (with {cmd:method(strongest)}) sets how many of its strongest ties each node keeps.
+
+{phang}
+{opt scores} (with {cmd:salience} and {cmd:doublystochastic}) stores the score of each kept tie as its value. With
+{cmd:threshold(0)} this gives the scores of all ties that have a positive score. It cannot be combined with
+{opt keepvalues}.
 
 {phang}
 {opt signed} also records the ties that are significantly weaker than the null model expects: the backbone then has the values +1
-and -1. For {cmd:method(global)} give two thresholds instead.
+and -1. It applies to the methods that test ties. For {cmd:method(global)} give two thresholds instead.
 
 {phang}
 {opt keepvalues} gives each kept tie its original value (for a projection: the number of shared affiliations); the
@@ -107,7 +148,8 @@ and -1. For {cmd:method(global)} give two thresholds instead.
 {phang}
 {opt missingaszero} also tests dyads that have no tie (value 0 or, for a projection, no shared affiliation). Dyads without a tie are
 otherwise never in the backbone. The number of tests for {opt mtc()} grows accordingly. With {cmd:signed} this
-is how significantly weak, absent ties are found.
+is how significantly weak, absent ties are found. Like {opt signed} and {opt mtc()}, it is not allowed with the methods
+that test nothing.
 
 {phang}
 {opt project(1|2)} (two-mode networks) chooses the mode whose nodes become the nodes of the backbone; mode 1 is the first level shown by {help nwsummarize}.
@@ -130,10 +172,12 @@ multiple-testing correction the default is much larger. For exploratory work set
 both nodes are active. Each method asks, for every tie, whether its weight is larger than a particular random model of the same
 network would produce, and keeps the ties for which the answer is yes. The methods differ in the null model (and so in what
 counts as a surprise), not in the final step. A tie that is kept is a statement about that null model, not a statement that
-other ties do not matter.
+other ties do not matter. The rule-based methods answer a different question (which ties hold the network together,
+which lie on its shortest paths) and make no statement about chance.
 
 {pstd}
-{bf:Checked against R.} For one-mode networks and for {cmd:sdsm}, {cmd:fixedrow}, {cmd:fixedcol} and {cmd:fixedfill} the p-values equal those of
+{bf:Checked against R.} The methods {cmd:global}, {cmd:disparity}, {cmd:lans}, {cmd:mlf} and those for
+projections, and their names, follow the R package {it:backbone} (Neal; version 3.0.4). For one-mode networks and for {cmd:sdsm}, {cmd:fixedrow}, {cmd:fixedcol} and {cmd:fixedfill} the p-values equal those of
 the R package {it:backbone} 3.0.4 (to better than 1e-8 absolute, 1e-6 relative) and the kept ties are identical, with and without the
 corrections and with {opt signed}, on the networks of the test suite. A p-value that is exactly equal to {opt alpha()} in exact arithmetic
 can fall on either side of it through rounding, in R as well as here. {cmd:fdsm} cannot reproduce R's random numbers; its p-values agree with a 40,000-draw
@@ -141,9 +185,18 @@ reference within the Monte Carlo error. Not implemented: the SDSM variant with e
 (sparsification: {cmd:backbone_from_unweighted} in R), and bipartite networks with tie values.
 
 {pstd}
+The methods {cmd:noisecorrected}, {cmd:mst}, {cmd:strongest}, {cmd:metric}, {cmd:ultrametric}, {cmd:salience} and
+{cmd:doublystochastic} follow the conventions of the Python package {it:nx-backbone} 1.0.0. Their results agree with
+independent computations in R on the networks of the test suite (for {cmd:mst}: the number of ties and their total
+value).
+
+{pstd}
 {bf:Limits.} The p-values are computed for all pairs of nodes at once and held in memory as {it:n} x {it:n} matrices. Beyond a few thousand nodes of the projected mode
 memory runs out first. {cmd:fdsm} needs one projection per random network and
-becomes slow beyond a few hundred nodes at the default number of networks.
+becomes slow beyond a few hundred nodes at the default number of networks. {cmd:metric}, {cmd:ultrametric} and
+{cmd:salience} search the shortest paths from every node, so their running time grows with the number of nodes times
+the number of ties. {cmd:doublystochastic} stops after 1,000 rescaling steps and says so if the sums have not reached 1
+by then (some patterns of zeros allow no exact solution).
 
 {pstd}
 {bf:Direction.} A directed network is filtered as directed; an undirected network as undirected (a pair is tested once). The disparity filter of a directed network uses the out-strength of the sender
@@ -151,7 +204,7 @@ and the in-strength of the receiver and
 keeps the smaller p-value, as in R.
 
 {pstd}
-{bf:Input.} {cmd:disparity}, {cmd:lans} and {cmd:mlf} need a valued network with non-negative values; a network with only the values 0 and 1 is refused, as in R. For a
+{bf:Input.} All methods for one-mode networks need a valued network with non-negative values; a network with only the values 0 and 1 is refused, as in R. For a
 binary one-mode network see {help nwdichotomize} for the opposite direction (valued to binary at a fixed cutoff).
 
 
@@ -163,6 +216,21 @@ binary one-mode network see {help nwdichotomize} for the opposite direction (val
 
 {pstd}Keep the ties of a valued network with a value above 3, with their values{p_end}
 {phang2}{cmd:. nwbackbone w, method(global) threshold(3) keepvalues name(wg)}{p_end}
+
+{pstd}Noise-corrected filter{p_end}
+{phang2}{cmd:. nwbackbone w, method(noisecorrected) alpha(0.3) name(wn)}{p_end}
+
+{pstd}Maximum spanning tree, and the two strongest ties of every node{p_end}
+{phang2}{cmd:. nwbackbone w, method(mst) keepvalues name(wt)}{p_end}
+{phang2}{cmd:. nwbackbone w, method(strongest) top(2) name(ws)}{p_end}
+
+{pstd}Metric and ultrametric backbones{p_end}
+{phang2}{cmd:. nwbackbone w, method(metric) name(wm)}{p_end}
+{phang2}{cmd:. nwbackbone w, method(ultrametric) name(wu)}{p_end}
+
+{pstd}Salience scores of all ties, and the doubly stochastic backbone{p_end}
+{phang2}{cmd:. nwbackbone w, method(salience) threshold(0) scores name(wsal)}{p_end}
+{phang2}{cmd:. nwbackbone w, method(doublystochastic) name(wd)}{p_end}
 
 {pstd}Load a two-mode network (women by social events){p_end}
 {phang2}{cmd:. nwwebuse davis, nwclear}{p_end}
@@ -186,6 +254,8 @@ binary one-mode network see {help nwdichotomize} for the opposite direction (val
 {synopt:{cmd:r(ties)}}number of ties in the backbone{p_end}
 {synopt:{cmd:r(removed)}}percentage of the ties removed{p_end}
 {synopt:{cmd:r(alpha)}}the level{p_end}
+{synopt:{cmd:r(weight_kept)}}percentage of the total tie value that the kept ties carry{p_end}
+{synopt:{cmd:r(nodes_kept)}}percentage of the nodes with a tie that still have one{p_end}
 {synopt:{cmd:r(trials)}}number of random networks ({cmd:fdsm}){p_end}
 {p2col 5 18 22 2: Macros}{p_end}
 {synopt:{cmd:r(network)}}name of the input network{p_end}
@@ -196,10 +266,16 @@ binary one-mode network see {help nwdichotomize} for the opposite direction (val
 {title:References}
 
 {phang}
+Coscia, M. and F. Neffke. 2017. Network backboning with noisy data. {it:Proceedings of the IEEE International Conference on Data Engineering}, 425-436.
+
+{phang}
 Dianati, N. 2016. Unwinding the hairball graph: pruning algorithms for weighted complex networks. {it:Physical Review E} 93: 012304.
 
 {phang}
 Foti, N. J., J. M. Hughes and D. N. Rockmore. 2011. Nonparametric sparsification of complex multiscale networks. {it:PLOS ONE} 6: e16431.
+
+{phang}
+Grady, D., C. Thiemann and D. Brockmann. 2012. Robust classification of salient links in complex networks. {it:Nature Communications} 3: 864.
 
 {phang}
 Neal, Z. P. 2014. The backbone of bipartite projections: inferring relationships from co-authorship, co-sponsorship, co-attendance and other co-behaviors. {it:Social Networks} 39: 84-97.
@@ -212,6 +288,12 @@ Neal, Z. P. 2026. backbone: an R package to extract network backbones. {it:PLOS 
 
 {phang}
 Serrano, M. A., M. Boguna and A. Vespignani. 2009. Extracting the multiscale backbone of complex weighted networks. {it:Proceedings of the National Academy of Sciences} 106: 6483-6488.
+
+{phang}
+Simas, T., R. B. Correia and L. M. Rocha. 2021. The distance backbone of complex networks. {it:Journal of Complex Networks} 9: cnab021.
+
+{phang}
+Slater, P. B. 2009. A two-stage algorithm for extracting the multiscale backbone of complex weighted networks. {it:Proceedings of the National Academy of Sciences} 106: E66.
 
 {phang}
 Strona, G., D. Nappo, F. Boccacci, S. Fattorini and J. San-Miguel-Ayanz. 2014. A fast and unbiased procedure to randomize ecological binary matrices with fixed row and column

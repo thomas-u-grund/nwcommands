@@ -19,6 +19,7 @@
 	Code 50 (nwnative380.h, NWCOMB_VERSION 11): node position counts of the bipartite motifs of nw2motifs.
 	Codes 51..60 (nwnative390.h, NWCOMB_VERSION 12): node-by-node similarities, DIRT_LPA+ communities, two-mode null-model draws.
 	Codes 64 to 66 (nwbatch1.h, NWCOMB_VERSION 17): BFS distance statistics (closeness, harmonic, prestige), betweenness / stress / load / edge betweenness.
+	Code 67 (nwbackbone.h, NWCOMB_VERSION 18): shortest-path salience credit and distance backbone of nwbackbone.
 	Code 56 (nwtemporal.h, NWCOMB_VERSION 14): time-respecting paths of a temporal network (nwtpath).
 	Code 61 (nwfdeb.h, NWCOMB_VERSION 15): force-directed edge bundling of nwplot (layout(, bundle)).
 	Code 62 (nwlayout.h, NWCOMB_VERSION 16): Fruchterman-Reingold layout of nwplot (layout(frucht)), unvalued and valued; code 63: stress majorization of layout(stress).

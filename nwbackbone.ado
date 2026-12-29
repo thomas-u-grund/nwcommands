@@ -255,6 +255,7 @@ end
 
 capture mata: mata drop nw_bb_nc()
 capture mata: mata drop nw_bb_find()
+capture mata: mata drop nw_bb_ties()
 capture mata: mata drop nw_bb_mst()
 capture mata: mata drop nw_bb_strongest()
 capture mata: mata drop nw_bb_paths()
@@ -320,6 +321,21 @@ void nw_bb_nc(real matrix A, real matrix upper, real matrix lower)
 	}
 }
 
+// (row, column, value) of the positive cells off the diagonal; undirected: the upper triangle only
+real matrix nw_bb_ties(real matrix A, real scalar directed)
+{
+	real colvector k, i, j, keep
+	real scalar n
+	n = rows(A)
+	k = selectindex(vec(A :> 0))
+	if (rows(k) == 0) return(J(0, 3, .))
+	i = mod(k :- 1, n) :+ 1
+	j = floor((k :- 1) :/ n) :+ 1
+	keep = selectindex(directed ? (i :!= j) : (i :< j))
+	if (rows(keep) == 0) return(J(0, 3, .))
+	return((i[keep], j[keep], vec(A)[k[keep]]))
+}
+
 real scalar nw_bb_find(real colvector par, real scalar node)
 {
 	real scalar i
@@ -338,10 +354,7 @@ real matrix nw_bb_mst(real matrix A)
 	real colvector par
 	real scalar n, i, k, a, b
 	n = rows(A)
-	E = J(0, 3, .)
-	for (i = 1; i < n; i++) {
-		for (k = i + 1; k <= n; k++) if (A[i, k] > 0) E = E \ (i, k, A[i, k])
-	}
+	E = nw_bb_ties(A, 0)
 	B = J(n, n, 0)
 	if (rows(E) == 0) return(B)
 	E = E[order((-E[., 3], E[., 1], E[., 2]), (1, 2, 3)), .]
@@ -427,10 +440,7 @@ real matrix nw_bb_ds(real matrix A, real scalar thr, real scalar directed, real 
 	B = J(n, n, 0)
 	if (thr < .) return((S :> thr) :& (A :> 0))
 	// the links, strongest first (undirected: each pair once)
-	E = J(0, 3, .)
-	for (i = 1; i <= n; i++) {
-		for (k = (directed ? 1 : i + 1); k <= n; k++) if (k != i & S[i, k] > 0) E = E \ (i, k, S[i, k])
-	}
+	E = nw_bb_ties(S, directed)
 	if (rows(E) == 0) return(B)
 	E = E[order((-E[., 3], E[., 1], E[., 2]), (1, 2, 3)), .]
 	par = (1::n)

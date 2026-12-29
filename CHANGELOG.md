@@ -6,6 +6,9 @@ versions follow [Semantic Versioning](https://semver.org/). The model families h
 
 ## [Unreleased]
 
+### Added
+- `nwbackbone`: new methods for valued networks, `noisecorrected` (Coscia and Neffke 2017), `mst` (maximum spanning tree), `strongest` with `top()`, `metric` and `ultrametric` (distance backbones), `salience` (high salience skeleton) and `doublystochastic`, with the option `scores` for the last two. New stored results `r(weight_kept)` and `r(nodes_kept)`. `metric`, `ultrametric` and `salience` use the compiled plugin.
+
 ## [3.64.2] - 2026-12-26
 
 **Summary.** Large networks are handled much faster by many commands, large network files can be imported, and several errors are fixed. No results change. The Mata library changed; the published model packages work with it unchanged, so only the core needs to be installed again (`nwinstall, all`).
