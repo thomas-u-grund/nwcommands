@@ -80,7 +80,8 @@ strengths of the nodes; each tie is tested with a binomial distribution. Needs i
 of its two nodes is transformed to the range -1 to 1 and divided by its standard deviation, estimated with a Bayesian
 step. The p-value is the upper tail of the standard normal distribution at this score, so that {cmd:alpha(.05)}
 corresponds to a threshold of 1.645 standard deviations (delta in the paper). For an undirected network the smaller
-p-value of the two directions counts.{p_end}
+p-value of the two directions counts. Needs integer tie values. A tie whose sender holds all the tie value of the network,
+or whose receiver gets all of it (a directed star, for example), has no score; a note says so and the tie is not kept.{p_end}
 {synopt:{cmd:mst}}Maximum spanning tree (one tree in every connected part of the network), so that all connected nodes stay
 connected with the largest possible total tie value. Undirected networks only. Among ties of equal value the choice
 follows the order of the nodes.{p_end}
@@ -97,7 +98,8 @@ score adds both directions of the tie.{p_end}
 {synopt:{cmd:doublystochastic}}Doubly stochastic filter (Slater 2009): rows and columns of the matrix of tie values are rescaled in turn until
 all of them sum to 1 (for an undirected network the score is the geometric mean of the two directions). With
 {opt threshold()}, ties with a rescaled value above it are kept. Without, ties are added from the largest rescaled value
-down until every connected part of the network is connected again.{p_end}
+down until every connected part of the network is connected again. Some patterns of ties (a star, or a directed
+network with a node that only sends or only receives) allow no such rescaling; the command then stops with an error.{p_end}
 
 {pstd}Projections of two-mode networks.{p_end}
 
@@ -195,8 +197,7 @@ value).
 memory runs out first. {cmd:fdsm} needs one projection per random network and
 becomes slow beyond a few hundred nodes at the default number of networks. {cmd:metric}, {cmd:ultrametric} and
 {cmd:salience} search the shortest paths from every node, so their running time grows with the number of nodes times
-the number of ties. {cmd:doublystochastic} stops after 1,000 rescaling steps and says so if the sums have not reached 1
-by then (some patterns of zeros allow no exact solution).
+the number of ties. {cmd:doublystochastic} stops with an error if the sums have not reached 1 after 1,000 rescaling steps.
 
 {pstd}
 {bf:Direction.} A directed network is filtered as directed; an undirected network as undirected (a pair is tested once). The disparity filter of a directed network uses the out-strength of the sender
@@ -254,7 +255,7 @@ binary one-mode network see {help nwdichotomize} for the opposite direction (val
 {synopt:{cmd:r(ties)}}number of ties in the backbone{p_end}
 {synopt:{cmd:r(removed)}}percentage of the ties removed{p_end}
 {synopt:{cmd:r(alpha)}}the level{p_end}
-{synopt:{cmd:r(weight_kept)}}percentage of the total tie value that the kept ties carry{p_end}
+{synopt:{cmd:r(weight_kept)}}percentage of the total tie value that the kept ties carry; missing when there are negative values{p_end}
 {synopt:{cmd:r(nodes_kept)}}percentage of the nodes with a tie that still have one{p_end}
 {synopt:{cmd:r(trials)}}number of random networks ({cmd:fdsm}){p_end}
 {p2col 5 18 22 2: Macros}{p_end}

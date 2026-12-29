@@ -807,6 +807,13 @@ static void test_analytic(void) {
 			if (r.status != 0 || r.rows != 8) result("bbpaths_square", 0, "status %d", r.status); else check_vec("bbpaths_square", r.res, e, 16, 1e-12, NULL);
 			kres_free(&r); g_free(&g);
 		}
+		if (selected("bbpaths_vanishing")) {   /* path with lengths 1e10 and 1e-10: 1e10 + 1e-10 == 1e10 */
+			int64_t ei[4] = {1, 2, 2, 3}, ej[4] = {2, 1, 3, 2};
+			double ew[4] = {1e10, 1e10, 1e-10, 1e-10}, e[8] = {1, 1, 2, 1, 2, 1, 1, 1};
+			r = run_comb(67, 3, 4, ei, ej, ew, NULL, "0");
+			if (r.status != 0 || r.rows != 4) result("bbpaths_vanishing", 0, "status %d", r.status); else check_vec("bbpaths_vanishing", r.res, e, 8, 1e-12, NULL);
+			kres_free(&r);
+		}
 		if (selected("bbpaths_minimax")) {   /* lengths 2, 2, 3: the tie of length 3 is metric, not ultrametric */
 			int64_t ei[6] = {1, 2, 2, 3, 1, 3}, ej[6] = {2, 1, 3, 2, 3, 1};
 			double ew[6] = {2, 2, 2, 2, 3, 3}, k0[6], k1[6], e0[6] = {1, 1, 1, 1, 1, 1}, e1[6] = {1, 1, 1, 1, 0, 0};

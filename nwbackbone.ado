@@ -4,7 +4,7 @@ program nwbackbone, rclass
 	version 15
 	syntax [anything(name=netname)] , Method(string) [ALpha(real 0.05) THReshold(numlist min=1 max=2) MTC(string) ///
 		SIGned KEEPvalues MISSingaszero Project(integer 1) TRIals(integer 0) seed(integer -1) GENerate(string) name(string) replace silent ///
-		TOP(integer -1) SCores]
+		TOP(numlist max=1 integer) SCores]
 	if "`name'" != "" {
 		if "`generate'" != "" & "`generate'" != "`name'" {
 			di "{err}{p 0 0 2}Specify {bf:name()} or {bf:generate()}, not both ({bf:generate()} is the older spelling of {bf:name()}).{p_end}"
@@ -25,16 +25,17 @@ program nwbackbone, rclass
 		}
 	}
 	if "`method'" == "strongest" {
-		if `top' == -1 local top = 1
+		if "`top'" == "" local top = 1
 		if `top' < 1 {
 			di "{err}top() must be a positive integer."
 			exit 198
 		}
 	}
-	else if `top' != -1 {
+	else if "`top'" != "" {
 		di "{err}{bf:top()} is only for {bf:method(strongest)}."
 		exit 198
 	}
+	if "`top'" == "" local top 0
 	if "`scores'" != "" {
 		if !inlist("`method'", "salience", "doublystochastic") {
 			di "{err}{bf:scores} is only for {bf:method(salience)} and {bf:method(doublystochastic)}."
@@ -160,9 +161,9 @@ program nwbackbone, rclass
 			di "{err}{bf:method(`method')} needs non-negative tie values."
 			exit 198
 		}
-		if `nonint' & "`method'" == "mlf" {
+		if `nonint' & inlist("`method'", "mlf", "noisecorrected") {
 			mata: mata drop `M'
-			di "{err}{bf:method(mlf)} models tie values as counts and needs integer tie values."
+			di "{err}{bf:method(`method')} models tie values as counts and needs integer tie values."
 			exit 198
 		}
 		mata: `nm' = `netobj'->get_nodenames()
@@ -193,6 +194,11 @@ program nwbackbone, rclass
 	local trg = `trials'
 	mata: `tri' = nw_backbone(`M', "`method'", `alpha', "`mtc'", `sg', `mz', `trg', `tr1', `tr2', `trh', `dirflag', "`keepvalues'" != "", `top', "`scores'" != "")
 	mata: st_local("nstat", strofreal(rows(`tri')))
+	if "`method'" == "noisecorrected" {
+		// ties without a p-value: the prior variance of their expected value is zero
+		mata: st_local("nnop", strofreal(nw_bb_ncundefined(`M', `dirflag')))
+		if `nnop' > 0 & "`silent'" == "" di "{txt}{p 0 0 2}Note: `nnop' tie(s) have no score, because the sender holds all the tie value of the network or the receiver gets all of it; they are not in the backbone.{p_end}"
+	}
 	mata: mata drop `M'
 
 	// the new network
@@ -250,11 +256,13 @@ program nwbackbone, rclass
 		else di "{txt}, alpha {res}`alpha'{txt}, multiple-testing correction {res}`mtc'"
 		di "{txt}  Ties tested: {res}`nin'{txt}; kept: {res}`nout'{txt} (" %4.1f `pct' "{txt}% removed)"
 		if `shweight' < . di "{txt}  Kept: {res}" %4.1f `shweight' "{txt}% of the tie weight, {res}" %4.1f `shnodes' "{txt}% of the nodes with a tie"
+		else if `shnodes' < . di "{txt}  Kept: {res}" %4.1f `shnodes' "{txt}% of the nodes with a tie"
 	}
 end
 
 capture mata: mata drop nw_bb_nc()
 capture mata: mata drop nw_bb_find()
+capture mata: mata drop nw_bb_ncundefined()
 capture mata: mata drop nw_bb_ties()
 capture mata: mata drop nw_bb_mst()
 capture mata: mata drop nw_bb_strongest()
@@ -334,6 +342,19 @@ real matrix nw_bb_ties(real matrix A, real scalar directed)
 	keep = selectindex(directed ? (i :!= j) : (i :< j))
 	if (rows(keep) == 0) return(J(0, 3, .))
 	return((i[keep], j[keep], vec(A)[k[keep]]))
+}
+
+// number of ties whose noise-corrected variance is zero (the sender or the receiver holds the whole total)
+real scalar nw_bb_ncundefined(real matrix A, real scalar directed)
+{
+	real scalar n, m
+	real matrix U
+	n = sum(A)
+	U = (A :> 0) :& ((rowsum(A) :== n) * J(1, cols(A), 1) :| J(rows(A), 1, 1) * (colsum(A) :== n))
+	_diag(U, 0)
+	m = sum(U)
+	if (!directed) m = m / 2
+	return(m)
 }
 
 real scalar nw_bb_find(real colvector par, real scalar node)
@@ -435,7 +456,10 @@ real matrix nw_bb_ds(real matrix A, real scalar thr, real scalar directed, real 
 			break
 		}
 	}
-	if (!conv) printf("{txt}note: the scaling to row and column sums of 1 did not converge in 1,000 steps; the last values are used.\n")
+	if (!conv) {
+		errprintf("{p 0 0 2}nwbackbone: method(doublystochastic): the rows and columns of this network could not be scaled to sums of 1 in 1,000 steps; the pattern of its ties may allow no solution (a star, for example). Use another method.{p_end}\n")
+		exit(430)
+	}
 	S = directed ? D : sqrt(D :* D')
 	B = J(n, n, 0)
 	if (thr < .) return((S :> thr) :& (A :> 0))
@@ -459,7 +483,7 @@ real matrix nw_bb_ds(real matrix A, real scalar thr, real scalar directed, real 
 		joined = 1
 		i = 1
 		while (i <= rows(sub) & joined < size) {
-			floorv = E[sub[i], 3] - 1e-8
+			floorv = E[sub[i], 3] * (1 - 1e-8)
 			while (i <= rows(sub)) {
 				k = sub[i]
 				if (E[k, 3] < floorv) break
@@ -1012,7 +1036,7 @@ real matrix nw_backbone(real matrix A, string scalar method, real scalar alpha, 
 	real scalar trials, real scalar thr1, real scalar thr2, real scalar nthr, real scalar directed, real scalar keepvalues,
 	real scalar top, real scalar scores)
 {
-	real matrix upper, lower, B, V, S, Z
+	real matrix upper, lower, B, V, S, Z, Bk
 	real colvector k, vv
 	real scalar n, ntr, i
 	real rowvector info
@@ -1049,8 +1073,9 @@ real matrix nw_backbone(real matrix A, string scalar method, real scalar alpha, 
 		nw_bb_pvals(method, A, sgn, mz, trials, alpha, mtc, upper, lower, ntr)
 		B = nw_bb_retain(upper, lower, sgn, alpha, mtc)
 		info = (sum(V :!= 0) - sum(diagonal(V) :!= 0), 0, ntr)
-		if (method != "disparity" & method != "lans" & method != "mlf" & method != "noisecorrected" & mz) info[1] = n * (n - 1)
 	}
+	// with missingaszero every pair of nodes is tested
+	if (mz) info[1] = n * (n - 1)
 	if (!directed) info[1] = info[1] / 2
 	info[2] = sum(B :!= 0) - sum(diagonal(B) :!= 0)
 	if (!directed) info[2] = info[2] / 2
@@ -1061,8 +1086,10 @@ real matrix nw_backbone(real matrix A, string scalar method, real scalar alpha, 
 	// shares kept: of the tie weight and of the nodes that have a tie
 	Z = V
 	_diag(Z, 0)
-	st_local("shweight", strofreal(100 * sum(Z :* (B :!= 0)) / sum(Z), "%21.0g"))
-	st_local("shnodes", strofreal(100 * sum((rowsum(B :!= 0) :+ colsum(B :!= 0)') :> 0) / sum((rowsum(Z :!= 0) :+ colsum(Z :!= 0)') :> 0), "%21.0g"))
+	// no share of the weight when there are negative values; nodes are counted by their nonzero ties
+	Bk = (B :!= 0) :& (Z :!= 0)
+	st_local("shweight", min(Z) < 0 ? "." : strofreal(100 * sum(Z :* Bk) / sum(Z), "%21.0g"))
+	st_local("shnodes", strofreal(100 * sum((rowsum(Bk) :+ colsum(Bk)') :> 0) / sum((rowsum(Z :!= 0) :+ colsum(Z :!= 0)') :> 0), "%21.0g"))
 	k = selectindex(vec(B :!= 0))
 	if (rows(k) == 0) return(J(0, 3, .))
 	if (scores) vv = vec(S)[k]

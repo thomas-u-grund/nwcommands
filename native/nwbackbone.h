@@ -11,7 +11,8 @@
 	                skeleton, Grady et al. 2012; the caller divides by the number of nodes);
 	      column 2  1 if no path from the tail to the head is strictly shorter than the arc itself (metric or
 	                ultrametric backbone), else 0.
-	    Path lengths are compared with a relative tolerance. Status 2 = out of memory.
+	    Predecessors are the nodes settled earlier (an arc may be too short to change a sum of lengths).
+	Path lengths are compared with a relative tolerance. Status 2 = out of memory.
 */
 
 #define ALG_BBPATHS 67
@@ -47,18 +48,19 @@ static bb_item_t bb_pop(bb_item_t *h, nwint *len) {
 static int comb_bbpaths(nwint n, nwint nties, const nwint *ei, const nwint *ej, const double *ew, const double *p) {
 	b1_g_t g;
 	int minimax = (int)p[3];
-	nwint s, v, u, k, t, cnt, len, *order = NULL;
+	nwint s, v, u, k, t, cnt, len, *order = NULL, *rank = NULL;
 	double *dist = NULL, *res = NULL;
 	char *done = NULL;
 	bb_item_t *heap = NULL;
 
 	order = (nwint *)malloc((size_t)(n + 1) * sizeof(nwint));
 	dist = (double *)malloc((size_t)(n + 1) * sizeof(double));
+	rank = (nwint *)malloc((size_t)(n + 1) * sizeof(nwint));
 	done = (char *)malloc((size_t)(n + 1));
 	heap = (bb_item_t *)malloc((size_t)(nties + 2) * sizeof(bb_item_t));
 	res = (double *)calloc((size_t)(nties > 0 ? nties : 1) * 2, sizeof(double));
-	if (!order || !dist || !done || !heap || !res || b1_build(&g, n, nties, ei, ej, 1)) {
-		free(order); free(dist); free(done); free(heap); free(res); return 2;
+	if (!order || !rank || !dist || !done || !heap || !res || b1_build(&g, n, nties, ei, ej, 1)) {
+		free(order); free(rank); free(dist); free(done); free(heap); free(res); return 2;
 	}
 	for (s = 1; s <= n; s++) {
 		for (v = 0; v <= n; v++) { dist[v] = -1; done[v] = 0; }
@@ -69,6 +71,7 @@ static int comb_bbpaths(nwint n, nwint nties, const nwint *ei, const nwint *ej, 
 			u = it.v;
 			if (done[u]) continue;
 			done[u] = 1;
+			rank[u] = cnt;
 			order[cnt++] = u;
 			for (k = g.fp[u]; k < g.fp[u + 1]; k++) {
 				double w = ew[g.fa[k]], d;
@@ -89,18 +92,18 @@ static int comb_bbpaths(nwint n, nwint nties, const nwint *ei, const nwint *ej, 
 				v = order[t];
 				for (k = g.rp[v]; k < g.rp[v + 1]; k++) {
 					u = g.rc[k];
-					if (done[u] && dist[u] < dist[v] && dist[u] + ew[g.ra[k]] <= dist[v] * (1 + BB_TOL_TIE)) np++;
+					if (done[u] && rank[u] < rank[v] && dist[u] + ew[g.ra[k]] <= dist[v] * (1 + BB_TOL_TIE)) np++;
 				}
 				if (!np) continue;
 				for (k = g.rp[v]; k < g.rp[v + 1]; k++) {
 					u = g.rc[k];
-					if (done[u] && dist[u] < dist[v] && dist[u] + ew[g.ra[k]] <= dist[v] * (1 + BB_TOL_TIE))
+					if (done[u] && rank[u] < rank[v] && dist[u] + ew[g.ra[k]] <= dist[v] * (1 + BB_TOL_TIE))
 						res[g.ra[k] * 2] += 1.0 / (double)np;
 				}
 			}
 		}
 	}
-	free(order); free(dist); free(done); free(heap); b1_free(&g);
+	free(order); free(rank); free(dist); free(done); free(heap); b1_free(&g);
 	if (res_alloc(nties, 2)) { free(res); return 2; }
 	for (k = 0; k < nties * 2; k++) g_res[k] = res[k];
 	free(res);
