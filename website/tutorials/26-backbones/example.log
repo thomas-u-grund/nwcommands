@@ -1,0 +1,138 @@
+. * nwcommands tutorial 26: backbones
+. * Requires the core nwcommands. nwwebuse downloads the data (internet connection needed).
+. nwwebuse usair_full_bts, nwclear
+
+. 
+. * 1. Passengers in both directions, as one undirected network
+. nwsymmetrize usair_full_passengers, mode(sum) generate(flights)
+
+. nwsummarize flights
+--------------------------------------------------
+   Network name:  flights
+   Network id:  4
+   Directed: false
+   Valued: true
+   Two-mode: false
+   Nodes: 648
+   Selfloop: false
+   Edges: 3879
+   Minimum value:  0
+   Maximum value:  2912378
+   Density:  .0185
+   Mean degree:  11.97
+   Temporal: false
+   (valued network: edges and density count every tie with a non-zero value; minimum and maximum
+   are tie values)
+
+. 
+. * 2. One cutoff for all
+. nwbackbone flights, method(global) threshold(100000) name(cut)
+----------------------------------------
+  Network name: flights
+  Backbone network: cut (648 nodes)
+  Method: global, threshold 100000
+  Ties tested: 3879; kept: 1833 (52.7% removed)
+  Kept: 91.2% of the tie weight, 36.6% of the nodes with a tie
+
+. 
+. * 3. Rules about structure
+. nwbackbone flights, method(mst) name(tree)
+----------------------------------------
+  Network name: flights
+  Backbone network: tree (648 nodes)
+  Method: mst
+  Ties tested: 3879; kept: 642 (83.4% removed)
+  Kept: 18.6% of the tie weight, 100.0% of the nodes with a tie
+
+. nwbackbone flights, method(strongest) top(1) name(best)
+----------------------------------------
+  Network name: flights
+  Backbone network: best (648 nodes)
+  Method: strongest, top 1
+  Ties tested: 3879; kept: 630 (83.8% removed)
+  Kept: 17.7% of the tie weight, 100.0% of the nodes with a tie
+
+. nwbackbone flights, method(metric) name(metric)
+----------------------------------------
+  Network name: flights
+  Backbone network: metric (648 nodes)
+  Method: metric
+  Ties tested: 3879; kept: 1016 (73.8% removed)
+  Kept: 50.0% of the tie weight, 100.0% of the nodes with a tie
+
+. nwbackbone flights, method(salience) name(salient)
+----------------------------------------
+  Network name: flights
+  Backbone network: salient (648 nodes)
+  Method: salience, threshold .5
+  Ties tested: 3879; kept: 600 (84.5% removed)
+  Kept: 13.3% of the tie weight, 95.5% of the nodes with a tie
+
+. 
+. * 4. Statistical tests
+. nwbackbone flights, method(disparity) name(disparity)
+----------------------------------------
+  Network name: flights
+  Backbone network: disparity (648 nodes)
+  Method: disparity, alpha .05, multiple-testing correction none
+  Ties tested: 3879; kept: 392 (89.9% removed)
+  Kept: 41.2% of the tie weight, 28.1% of the nodes with a tie
+
+. nwbackbone flights, method(disparity) alpha(.01) name(strict)
+----------------------------------------
+  Network name: flights
+  Backbone network: strict (648 nodes)
+  Method: disparity, alpha .01, multiple-testing correction none
+  Ties tested: 3879; kept: 120 (96.9% removed)
+  Kept: 16.8% of the tie weight, 13.7% of the nodes with a tie
+
+. nwbackbone flights, method(noisecorrected) name(noise)
+----------------------------------------
+  Network name: flights
+  Backbone network: noise (648 nodes)
+  Method: noisecorrected, alpha .05, multiple-testing correction none
+  Ties tested: 3879; kept: 3035 (21.8% removed)
+  Kept: 78.5% of the tie weight, 100.0% of the nodes with a tie
+
+. 
+. * 5. Maps (continental United States)
+. local map nodexy(lon lat) basemap(usmap if !inlist(state, "AK", "HI"), lcolor(gs12)) arcstyle(stra
+> ight)
+
+. local look nodefactor(.2) edgefactor(.4) edgeopacity(40) scheme(s1color)
+
+. foreach net in flights metric tree disparity {
+  2.         nwplot `net' if lat<50 & lat>24 & lon>-126 & lon<-66, `map' `look' export("map_`net'.pn
+> g") replace
+  3. }
+(222 observations deleted)
+Plotting network...
+Exporting graph to map_flights.png...
+file /private/tmp/claude-501/s/036186093282/scratchpad/t26/map_flights.png saved as PNG format
+(222 observations deleted)
+Plotting network...
+Exporting graph to map_metric.png...
+file /private/tmp/claude-501/s/036186093282/scratchpad/t26/map_metric.png saved as PNG format
+(222 observations deleted)
+Plotting network...
+Exporting graph to map_tree.png...
+file /private/tmp/claude-501/s/036186093282/scratchpad/t26/map_tree.png saved as PNG format
+(222 observations deleted)
+Plotting network...
+Exporting graph to map_disparity.png...
+file /private/tmp/claude-501/s/036186093282/scratchpad/t26/map_disparity.png saved as PNG format
+
+. 
+. * 6. A two-mode network: which ties of the projection are more than chance?
+. nwwebuse davis, nwclear
+
+. nwbackbone davis, method(sdsm) project(1) alpha(0.2) name(sigwomen)
+----------------------------------------
+  Network name: davis
+  Backbone network: sigwomen (18 nodes)
+  Projection of mode: 1
+  Method: sdsm, alpha .2, multiple-testing correction none
+  Ties tested: 139; kept: 6 (95.7% removed)
+  Kept:  8.4% of the tie weight, 61.1% of the nodes with a tie
+
+.

@@ -211,6 +211,9 @@ above it become 1, all others 0. With `generate()` the original remains:
 Of the 60 ties, 37 have a value of at least 2; the new network is no longer valued. Keep the
 threshold in the write-up, because results can depend on it, and compare a few cutoffs.
 
+Instead of one cutoff for everybody, you can keep the ties that matter by a rule about the whole network or by a
+statistical test: see [Tutorial 26: Backbones](../26-backbones/).
+
 ## Which approach when?
 
 | You want | Do |

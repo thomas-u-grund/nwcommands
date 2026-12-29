@@ -186,6 +186,9 @@ It finds two communities, of 8 and 10 women. Community detection on a projection
 events, not a test of a theory about the women; how the groups compare with other analyses of these data depends on
 the method, and nothing here claims that they reproduce any particular published partition.
 
+Because popular events link nearly everybody, you may want to keep only the pairs who share more events than
+expected. [Tutorial 26](../26-backbones/) does this for these data with `nwbackbone`.
+
 ## Plotting the two modes
 
 `layout(bipartite)` places the two modes in two rows, ordered to reduce crossings; `vertical` makes them two columns,
