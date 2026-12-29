@@ -19,6 +19,8 @@ versions follow [Semantic Versioning](https://semver.org/). The model families h
 - `nwbackbone`: the methods `polya` (Polya urn filter, option `a()`), `gloss`, `ecm` (enhanced configuration model) and `hbackbone` (h-backbone), with the stored results `r(a)`, `r(h_strength)` and `r(h_bridge)`.
 
 ### Fixed
+- `nwwebuse airlines` loads the data set that comes with nwcommands.
+- `nwinstall, buildplugin(nwcommands)` includes all source files of the plugin.
 - `nwbackbone, method(sdsm)` stopped with a Mata error on some small two-mode networks.
 - `nwbackbone`: kept ties with the value 0 (`missingaszero` with `keepvalues`) are no longer counted in `r(ties)`, since a network cannot hold them; a note says how many there are.
 - `nwbackbone, method(mlf)` stops with an error for a total tie value above 1e15, where the p-values cannot be computed.
