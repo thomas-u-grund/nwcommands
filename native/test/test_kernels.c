@@ -17,6 +17,8 @@
 	            that must hold for any input (Barber's Q of the Louvain result, degree-preserving swaps)
 	  large     sparse graphs of 20,000 to 100,000 nodes with known answers, where products and sums
 	            exceed 2^31 (a 32-bit `long' wraps there; see nwtypes.h).  Switch off with --small.
+	  sna       group centrality, efficiency, small world, rich club, Girvan-Newman and k-clique communities
+	            (kernels 68 to 71) on small graphs with hand-computed answers
 
 	It does NOT test Stata's plugin interface (SF_vdata and friends on Windows or Linux), the ado and
 	Mata layers, the dialogs or the GUI.
@@ -1860,6 +1862,127 @@ static void test_stress(int64_t n, double p) {
 /* main                                                                   */
 /* ================================================================== */
 
+/* ================================================================== */
+/* group centrality, network statistics, communities (68 to 71)          */
+/* ================================================================== */
+
+/* ties given once, as pairs of node numbers; directed = 0: the kernels symmetrize */
+static kres_t run_pairs(int alg, int64_t n, int64_t m, const int64_t *pairs, const double *nv, const char *par) {
+	int64_t ei[64], ej[64], k;
+	for (k = 0; k < m; k++) { ei[k] = pairs[2 * k]; ej[k] = pairs[2 * k + 1]; }
+	return run_comb(alg, n, m, ei, ej, NULL, nv, par);
+}
+
+static void check_res(const char *name, kres_t r, int64_t rows, int64_t cols, const double *exp, double tol) {
+	if (selected(name)) {
+		if (r.status != 0 || r.rows != rows || r.cols != cols) result(name, 0, "status %d, %lld x %lld", r.status, (long long)r.rows, (long long)r.cols);
+		else check_vec(name, r.res, exp, rows * cols, tol, NULL);
+	}
+	kres_free(&r);
+}
+
+/* k-clique result (node, community): compared as an n x ncom membership table, the order of the rows being free */
+static void check_kclique(const char *name, kres_t r, int n, int ncom, int ncliques, const double *member) {
+	double got[64];
+	int64_t k;
+	int ok = 1;
+	if (selected(name)) {
+		memset(got, 0, sizeof got);
+		if (r.status != 0 || r.a[1] != ncom || r.a[2] != ncliques) ok = 0;
+		for (k = 0; ok && k < r.rows; k++) {
+			int v = (int)r.res[2 * k], c = (int)r.res[2 * k + 1];
+			if (v < 1 || v > n || c < 1 || c > ncom) ok = 0;
+			else got[(v - 1) * ncom + c - 1] += 1;
+		}
+		for (k = 0; ok && k < (int64_t)n * ncom; k++) if (got[k] != member[k]) ok = 0;
+		result(name, ok, "(status %d, %g communities, %g cliques)", r.status, r.a[1], r.a[2]);
+	}
+	kres_free(&r);
+}
+
+static void test_sna1(void) {
+	{ /* 68 group: columns size, out, in, distance sum, reached, betweenness (ordered pairs) */
+		const int64_t path[] = {1, 2, 2, 3, 3, 4, 4, 5, 3, 3, 1, 2};   /* with a self-loop and a repeated tie */
+		const double g3[5] = {0, 0, 1, 0, 0}, e[6] = {1, 2, 2, 6, 4, 8};
+		check_res("group_path5", run_pairs(68, 5, 6, path, g3, "0 1 0 1"), 1, 6, e, 1e-12);
+		{
+			const double e0[6] = {1, 2, 2, 6, 4, 0};   /* betweenness not asked for */
+			check_res("group_path5_nopaths", run_pairs(68, 5, 6, path, g3, "0 1 0 0"), 1, 6, e0, 1e-12);
+		}
+		{
+			const int64_t ring[] = {1, 2, 2, 3, 3, 4, 4, 1};   /* two paths 1-3, one through the group */
+			const double g2[4] = {0, 1, 0, 0}, er[6] = {1, 2, 2, 4, 3, 1};
+			check_res("group_ring4", run_pairs(68, 4, 4, ring, g2, "0 1 0 1"), 1, 6, er, 1e-12);
+		}
+		{
+			const int64_t dp[] = {1, 2, 2, 3};
+			const double gg[3] = {1, 2, 0};
+			const double ed[12] = {1, 1, 0, 3, 2, 0, 1, 1, 1, 1, 1, 1}, er[12] = {1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1};
+			check_res("group_directed", run_pairs(68, 3, 2, dp, gg, "1 2 0 1"), 2, 6, ed, 1e-12);
+			check_res("group_directed_reverse", run_pairs(68, 3, 2, dp, gg, "1 2 1 1"), 2, 6, er, 1e-12);
+		}
+	}
+	{ /* 69, task 0: global and local efficiency */
+		const int64_t star[] = {1, 2, 1, 3, 1, 4}, k4[] = {1, 2, 1, 3, 1, 4, 2, 3, 2, 4, 3, 4}, cyc[] = {1, 2, 2, 3, 3, 1};
+		const double es[2] = {0.75, 0}, ek[2] = {1, 1}, ec[2] = {0.75, 0.5};
+		check_res("efficiency_star4", run_pairs(69, 4, 3, star, NULL, "0 0"), 1, 2, es, 1e-12);
+		check_res("efficiency_k4", run_pairs(69, 4, 6, k4, NULL, "0 0"), 1, 2, ek, 1e-12);
+		check_res("efficiency_dcycle3", run_pairs(69, 3, 3, cyc, NULL, "0 1"), 1, 2, ec, 1e-12);
+	}
+	{ /* 69, task 1: small world: C, average clustering, L, random C and L, lattice C, nodes, ties of the largest component */
+		const int64_t k5[] = {1, 2, 1, 3, 1, 4, 1, 5, 2, 3, 2, 4, 2, 5, 3, 4, 3, 5, 4, 5};
+		const int64_t two[] = {5, 6, 1, 2, 1, 3, 1, 4, 2, 3, 2, 4, 3, 4};
+		const double e5[8] = {1, 1, 1, 1, 1, 1, 5, 10}, et[8] = {1, 1, 1, 1, 1, 1, 4, 6};
+		int64_t ring[24], k;
+		double er[8] = {0, 0, 36.0 / 11, 0, 36.0 / 11, 0, 12, 12};
+		check_res("smallworld_k5", run_pairs(69, 5, 10, k5, NULL, "1 10 3 1"), 1, 8, e5, 1e-12);
+		check_res("smallworld_largest_component", run_pairs(69, 6, 7, two, NULL, "1 10 3 1"), 1, 8, et, 1e-12);
+		/* a connected 2-regular graph stays a 12-cycle: the swaps must keep the degrees and the connectedness */
+		for (k = 0; k < 12; k++) { ring[2 * k] = k + 1; ring[2 * k + 1] = (k + 1) % 12 + 1; }
+		check_res("smallworld_ring12", run_pairs(69, 12, 12, ring, NULL, "1 20 5 7"), 1, 8, er, 1e-12);
+		if (selected("smallworld_seed")) {   /* the same seed gives the same result */
+			kres_t a, b;
+			{
+				int64_t ei[45], ej[45], m = 0;
+				for (k = 1; k <= 30; k++) { ei[m] = k; ej[m] = k % 30 + 1; m++; }
+				for (k = 1; k <= 15; k++) { ei[m] = k; ej[m] = k + 15; m++; }
+				a = run_comb(69, 30, m, ei, ej, NULL, NULL, "1 5 3 42");
+				b = run_comb(69, 30, m, ei, ej, NULL, NULL, "1 5 3 42");
+			}
+			if (a.status != 0 || b.status != 0 || a.cols != 8 || b.cols != 8) result("smallworld_seed", 0, "status %d %d", a.status, b.status);
+			else check_vec("smallworld_seed", a.res, b.res, 8, 0, NULL);
+			kres_free(&a); kres_free(&b);
+		}
+	}
+	{ /* 69, task 2: rich club: k, nodes of degree > k, ties among them, phi, mean phi of the random graphs (-1: none) */
+		const int64_t kp[] = {1, 2, 1, 3, 1, 4, 2, 3, 2, 4, 3, 4, 1, 5}, k4[] = {1, 2, 1, 3, 1, 4, 2, 3, 2, 4, 3, 4};
+		const double e[15] = {0, 5, 7, 0.7, -1, 1, 4, 6, 1, -1, 2, 4, 6, 1, -1}, en[15] = {0, 4, 6, 1, 1, 1, 4, 6, 1, 1, 2, 4, 6, 1, 1};
+		check_res("richclub_k4_pendant", run_pairs(69, 5, 7, kp, NULL, "2 0 1 1 1"), 3, 5, e, 1e-12);
+		check_res("richclub_k4_normalized", run_pairs(69, 4, 6, k4, NULL, "2 1 3 10 1"), 3, 5, en, 1e-12);
+	}
+	{ /* 70 Girvan-Newman: two triangles joined by one tie */
+		const int64_t br[] = {1, 2, 1, 3, 2, 3, 4, 5, 4, 6, 5, 6, 3, 4};
+		const double e2[6] = {1, 1, 1, 2, 2, 2}, e6[6] = {1, 2, 3, 4, 5, 6};
+		kres_t r = run_pairs(70, 6, 7, br, NULL, "0 1");
+		if (selected("girvan_scalars")) result("girvan_scalars", r.status == 0 && close_enough(r.a[1], 5.0 / 14, 1e-12) && r.a[2] == 2 && r.a[3] == 7, "(Q %g, %g communities, %g ties removed)", r.a[1], r.a[2], r.a[3]);
+		check_res("girvan_two_triangles", r, 6, 1, e2, 0);
+		check_res("girvan_six_communities", run_pairs(70, 6, 7, br, NULL, "6 1"), 6, 1, e6, 0);
+		check_res("girvan_no_ties", run_pairs(70, 6, 0, br, NULL, "0 1"), 6, 1, e6, 0);
+	}
+	{ /* 71 k-clique percolation */
+		const int64_t node[] = {1, 2, 1, 3, 2, 3, 3, 4, 3, 5, 4, 5}, edge[] = {1, 2, 1, 3, 2, 3, 2, 4, 3, 4};
+		const double mn[10] = {1, 0, 1, 0, 1, 1, 0, 1, 0, 1}, me[4] = {1, 1, 1, 1}, m2[5] = {1, 1, 1, 1, 1};
+		kres_t r;
+		check_kclique("kclique_shared_node", run_pairs(71, 5, 6, node, NULL, "3 1000"), 5, 2, 2, mn);
+		check_kclique("kclique_shared_edge", run_pairs(71, 4, 5, edge, NULL, "3 1000"), 4, 1, 2, me);
+		check_kclique("kclique_k2", run_pairs(71, 5, 6, node, NULL, "2 1000"), 5, 1, 2, m2);
+		check_kclique("kclique_none", run_pairs(71, 5, 6, node, NULL, "4 1000"), 5, 0, 0, mn);
+		r = run_pairs(71, 5, 6, node, NULL, "3 1");
+		if (selected("kclique_limit")) result("kclique_limit", r.status == 1, "(status %d)", r.status);
+		kres_free(&r);
+	}
+}
+
 int main(int argc, char **argv) {
 	int a;
 	char path[512];
@@ -1884,6 +2007,7 @@ int main(int argc, char **argv) {
 	test_analytic();
 	test_properties();
 	test_native390();
+	test_sna1();
 	test_threads();
 	test_large();
 	if (g_stress > 0) test_stress(g_stress, 0.2);

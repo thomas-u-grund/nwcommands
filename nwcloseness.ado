@@ -31,8 +31,17 @@ program nwcloseness
 	// `nosym' itself, always empty, before catching the error and
 	// fixing it to check `sym' instead, matching nwbetween's own
 	// working pattern exactly).
-	syntax [anything(name=netname)] [, GENerate(string) SYMmetrize nosym replace force silent BINary TWOmode ONEmode legacy HARMonic REVerse STANdardize CUToff(integer 0) *]
+	syntax [anything(name=netname)] [, GENerate(string) SYMmetrize nosym replace force silent BINary TWOmode ONEmode legacy HARMonic REVerse STANdardize CUToff(integer 0) GROUP(varname) *]
 	_nwreservedvar `generate'
+	// group(): the closeness of sets of nodes (Everett and Borgatti 1999), one row of r(table) per value of the variable
+	if "`group'" != "" {
+		if "`generate'`binary'`twomode'`onemode'`legacy'`harmonic'`standardize'`replace'" != "" | `cutoff' != 0 | `"`options'"' != "" {
+			di "{err}{p 0 0 2}nwcloseness: {bf:group()} can only be combined with {bf:symmetrize}, {bf:reverse}, {bf:silent} and {bf:force}.{p_end}"
+			exit 198
+		}
+		_nwgroupcent `netname', cmd(nwcloseness) measure(closeness) group(`group') `symmetrize' `reverse' `silent' `force'
+		exit
+	}
 	// `nosym' (accepted so that old scripts run; it is the default) stores "nosym" in the local `sym'
 	if "`sym'" != "" & "`symmetrize'" != "" {
 		di "{err}Options {bf:sym} and {bf:nosym} cannot be combined."

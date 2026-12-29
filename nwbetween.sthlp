@@ -31,12 +31,13 @@
 {opt onemode}
 {opt type(type)}
 {opt cut:off(#)}
-{opt edge(name)}]
+{opt edge(name)}
+{opt group(varname)}]
 
 {synoptset 25 tabbed}{...}
 {synopthdr}
 {synoptline}
-{synopt:{opt generate}({it:{help newvarlist}})}{bf:Required.} Variable name for betweenness centrality{p_end}
+{synopt:{opt generate}({it:{help newvarlist}})}{bf:Required} (except with {opt group()}). Variable name for betweenness centrality{p_end}
 {synopt:{opt replace}}allow overwriting an existing variable of the same name{p_end}
 {synopt:{opt sym}}on a directed network, symmetrize first: a tie counts in both directions with the larger of its two values{p_end}
 {synopt:{opt nosym}}the default and accepted for backward compatibility: shortest paths follow the direction of the ties{p_end}
@@ -51,6 +52,7 @@
 {synopt:{opt onemode}}Two-mode network: the betweenness of the bipartite graph read as a one-mode graph, not divided by the largest possible value ({opt standardize} then divides as for any
 graph){p_end}
 {synopt:{opt type(type)}}{bf:betweenness} (the default), {bf:stress} or {bf:load}: the path-counting centrality to calculate{p_end}
+{synopt:{opth group(varname)}}Betweenness of sets of nodes (see {help nwbetween##group:below}); with {opt symmetrize}, {opt silent} and {opt force} only{p_end}
 {synopt:{opt edge(name)}}store the betweenness of the {it:ties} (Brandes 2001; igraph {cmd:edge_betweenness()}) as the values of a new network {it:name}; no {opt generate()}, {opt type()},
 {opt standardize}, {opt weighted}, {opt twomode} or {opt onemode}; unvalued (or {opt binary}) one-mode network; {opt symmetrize} and {opt cutoff()} may be used; needs the native plugin{p_end}
 {synopt:{opt cut:off(#)}}betweenness only: count the shortest paths of at most # steps (igraph {cmd:betweenness(cutoff=)});
@@ -138,6 +140,25 @@ otherwise (about 3 million tie visits per second for stress and 2 million for lo
 given.
 
 
+{marker group}{...}
+{title:Group betweenness}
+
+{pstd}
+With {opth group(varname)} the command treats sets of nodes as units (Everett and Borgatti 1999) instead of single nodes and creates no variable. The sets are the values of
+{it:varname} (numeric or string; a node with a missing value is in no set); each value is one row of the table and of {bf:r(table)}, with rows named {bf:g_}{it:value}. {bf:betweenness} sums, over all
+pairs of nodes outside the set, the share of the shortest paths between them that pass through at least one member (each pair once in an undirected network, ordered pairs in a directed
+one); {bf:n_betweenness} divides it by the number of these pairs. The time grows with the number of sets times the number of nodes times the number of ties; a run estimated above 2 minutes stops with
+error 484 unless {opt force} is given.
+The nodes of the other sets count as outsiders. Self-loops and tie values are not used; two-mode networks are refused. {opt group()} takes one network and cannot be combined with
+{opt generate()} and the options for single nodes. {bf:r(groups)} is the number of sets, {bf:r(nodes)} the number of nodes, {bf:r(measure)} and {bf:r(directed)} say what was computed.
+
+{pstd}
+{cmd:. nwwebuse florentine, nwclear}{break}
+{cmd:. generate side = cond(_n <= 4, 1, cond(_n <= 8, 2, .))}{break}
+{cmd:. nwbetween flomarriage, group(side)}{break}
+{cmd:. matrix list r(table)}
+
+
 {title:Performance}
 
 {pstd}
@@ -201,6 +222,9 @@ Shimbel, A. (1953). Structural parameters of communication networks. {it:Bulleti
 Opsahl, T., Agneessens, F. and Skvoretz, J. (2010). Node centrality in weighted networks:
 Generalizing degree and shortest paths. {it:Social Networks} 32 (3), 245-251.
 
+
+{pstd}
+Everett, M.G. and Borgatti, S.P. (1999). The centrality of groups and classes. {it:Journal of Mathematical Sociology} 23(3), 181-201.
 
 {title:Compiled plugin, manual and version}
 

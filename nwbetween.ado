@@ -1,8 +1,17 @@
 
 capture program drop nwbetween
 program nwbetween
-	syntax [anything(name=netname)], [replace GENerate(string) SYMmetrize nosym standardize silent weighted BINary alpha(real 1) force TWOmode ONEmode Type(string) CUToff(integer 0) EDGE(string)]
+	syntax [anything(name=netname)], [replace GENerate(string) SYMmetrize nosym standardize silent weighted BINary alpha(real 1) force TWOmode ONEmode Type(string) CUToff(integer 0) EDGE(string) GROUP(varname)]
 	_nwreservedvar `generate'
+	// group(): the betweenness of sets of nodes (Everett and Borgatti 1999), one row of r(table) per value of the variable
+	if "`group'" != "" {
+		if "`generate'`binary'`weighted'`twomode'`onemode'`type'`edge'`standardize'`replace'" != "" | `cutoff' != 0 | `alpha' != 1 {
+			di "{err}{p 0 0 2}nwbetween: {bf:group()} can only be combined with {bf:symmetrize}, {bf:silent} and {bf:force}.{p_end}"
+			exit 198
+		}
+		_nwgroupcent `netname', cmd(nwbetween) measure(betweenness) group(`group') `symmetrize' `silent' `force'
+		exit
+	}
 
 	// This command's own doc has always described netlist (multi-network)
 	// behavior ("In case, betweenness centrality is calculated for z

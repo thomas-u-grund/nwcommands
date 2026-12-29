@@ -23,6 +23,19 @@
 {opt binary}
 {opt sym}]
 
+{p 8 17 2}
+{cmdab: nwassortativity}
+[{it:{help netname}}]
+{cmd:,}
+{opt rich:club}
+[{opt norm:alized}
+{opt reps(#)}
+{opt niter(#)}
+{opt seed(#)}
+{opt sym}
+{opt force}
+{opt silent}]
+
 
 {synoptset 25 tabbed}{...}
 {synopthdr}
@@ -32,6 +45,12 @@
 {synopt:{opt weighted}}Weight the correlation by each tie's own strength (Leung and Chau 2007), instead of every tie counting equally{p_end}
 {synopt:{opt silent}}Suppress display of results{p_end}
 {synopt:{opt binary}}Ignore the tie values of a valued network (by default they are used){p_end}
+{synopt:{opt rich:club}}Rich-club coefficient instead of the assortativity coefficient (see {help nwassortativity##richclub:below}){p_end}
+{synopt:{opt norm:alized}}{opt richclub}: divide by the mean coefficient of random networks with the same degrees{p_end}
+{synopt:{opt reps(#)}}{opt normalized}: number of random networks; default 10{p_end}
+{synopt:{opt niter(#)}}{opt normalized}: tie swaps attempted per tie for each random network; default 10{p_end}
+{synopt:{opt seed(#)}}{opt normalized}: random-number seed{p_end}
+{synopt:{opt force}}{opt normalized}: run although the estimated time is above 2 minutes{p_end}
 {synopt:{opt sym}}On a directed network, symmetrize first (the larger of the two directions of a tie) and compute the undirected coefficient{p_end}
 
 {p2colreset}{...}
@@ -104,6 +123,23 @@ categories the correlation then depends on their numbering; {help decode} a labe
 for categories.
 
 
+{marker richclub}{...}
+{title:Rich-club coefficient}
+
+{pstd}
+With {opt richclub}, {cmd:nwassortativity} asks whether nodes of high degree are tied to each other (Zhou and Mondragon 2004). For every degree {it:k} at which at least two nodes have a degree
+above {it:k}, {bf:phi} is the share of the pairs of these nodes that are tied. {bf:r(table)} has the columns {bf:k}, {bf:nodes} (with degree above {it:k}), {bf:ties} (among them) and {bf:phi};
+{bf:r(levels)} is its number of rows. The values are those of NetworkX {cmd:rich_club_coefficient()}.
+
+{pstd}
+Because nodes of high degree are tied to each other more often by chance, {opt normalized} adds {bf:phi_random}, the mean of {bf:phi} over {opt reps()} random networks with the same degree of
+every node (made by {opt niter()} swaps per tie), and {bf:phi_norm} = {bf:phi} / {bf:phi_random} (missing where {bf:phi_random} is 0). A ratio above 1 indicates a rich club. NetworkX normalises
+by one random network with 100 swaps per tie; here the mean of several networks is used. The random part is repeated exactly with {opt seed()}.
+
+{pstd}
+The network must be one-mode; a directed network needs {opt sym}. Tie values and self-loops are not used.
+
+
 {title:Missing values}
 
 {pstd}
@@ -131,6 +167,9 @@ construction). {bf:Signed:} negative values would distort the weighted correlati
 
 	{cmd:. nwassortativity glasgow1, weighted}
 
+	{cmd:. nwwebuse florentine, nwclear}
+	{cmd:. nwassortativity flomarriage, richclub normalized seed(1)}
+
 
 {title:Stored results}
 
@@ -147,11 +186,17 @@ construction). {bf:Signed:} negative values would distort the weighted correlati
 {synopt:{bf:r(measure)}}with {opt attribute()}, {bf:"categorical"} for a text attribute; otherwise {bf:"numeric"}{p_end}
 {synopt:{bf:r(weighted)}}{bf:"true"} if {opt weighted} was specified, {bf:"false"} otherwise{p_end}
 
+{pstd}
+With {opt richclub}: {bf:r(table)}, {bf:r(levels)}, {bf:r(reps)} (with {opt normalized}), {bf:r(name)} and {bf:r(directed)}.
+
 
 {title:References}
 
 {pstd}
 Newman, M. E. J. (2002). Assortative mixing in networks. {it:Physical Review Letters}, 89(20), 208701.
+
+{pstd}
+Zhou, S. and Mondragon, R.J. (2004). The rich-club phenomenon in the Internet topology. {it:IEEE Communications Letters} 8(3), 180-182.
 
 {pstd}
 Leung, C.C., Chau, H.F. (2007). Weighted assortative and disassortative networks model. {it:Physica}

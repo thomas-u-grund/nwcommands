@@ -38,6 +38,10 @@ f _nwdatasync.ado
 f _nwdetemporal.ado
 f _nwdenseguard.ado
 f _nwtimeguard.ado
+f _nwgroupcent.ado
+f _nwkclique.ado
+f _nwnetstats.ado
+f _nwrichclub.ado
 f _nwstrcat.ado
 f _nwcensusplot.ado
 f _nwvaluednote.ado
