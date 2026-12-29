@@ -242,6 +242,7 @@ table are the same as without {opt plot}.
 {helpb twoway} and come last; without {opt plot} they give an error.
 {opt plot} stops with error 198 for a two-mode network and for a valued network whose distances are sums of 1/value^alpha, not step counts ({opt binary} or {opt alpha(0)} count steps).
 
+{phang2}{cmd:. nwwebuse florentine, nwclear}{p_end}
 {phang2}{cmd:. nwgeodesic flomarriage, plot average export(distances.png, width(1000))}{p_end}
 
 

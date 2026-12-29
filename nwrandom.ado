@@ -2,7 +2,12 @@
 capture program drop nwrandom
 program nwrandom
 	// block models and LFR benchmark networks have options of their own
-	if regexm(`"`0'"', ",(.*[ ,])?lfr( |,|$)") {
+	// what stands in parentheses (labels, for example) is not looked at
+	local __top `"`0'"'
+	while regexm(`"`__top'"', "[(][^()]*[)]") {
+		local __top = regexr(`"`__top'"', "[(][^()]*[)]", " ")
+	}
+	if regexm(`"`__top'"', ",(.*[ ,])?lfr( |,|$)") {
 		_nwrandom_lfr `0'
 		exit
 	}

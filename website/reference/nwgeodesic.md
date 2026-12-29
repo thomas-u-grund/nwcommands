@@ -151,6 +151,7 @@ In this first example, the average shortest path length is not defined because t
 `plot` draws, for the pairs of distinct nodes, how many are at distance 1, 2, 3, ... steps (the whole numbers are on the x axis). In an undirected network each pair counts once, in a directed network each ordered pair. Pairs without a path are not distances: their number is in a note under the graph, and `unconnected()` does not enter the histogram. `average` adds the mean distance of the connected pairs, the same number as **r(avgpath)** (or **r(avgpath\_connected)** when pairs are unconnected). The network of distances and the displayed table are the same as without `plot`. `gname()` names the graph in memory (`name()` is the distance network), `saving()` writes a `.gph` file and `export()` writes it with `graph export`. Other options go to `twoway` and come last; without `plot` they give an error. `plot` stops with error 198 for a two-mode network and for a valued network whose distances are sums of 1/value^alpha, not step counts (`binary` or `alpha(0)` count steps).
 
 ```stata
+. nwwebuse florentine, nwclear
 . nwgeodesic flomarriage, plot average export(distances.png, width(1000))
 ```
 
