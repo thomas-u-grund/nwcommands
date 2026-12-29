@@ -5,7 +5,16 @@ program nwgeodesic
 	version 9
 	// one network and no save(): the single-network command, untouched
 	local __0 `"`0'"'
-	syntax [anything(name=netname)] [, SAVE(string asis) *]
+	syntax [anything(name=netname)] [, SAVE(string asis) RESistance *]
+	// resistance: effective (resistance) distances, a separate calculation
+	if "`resistance'" != "" {
+		if `"`save'"' != "" {
+			di "{err}{p 0 0 2}nwgeodesic: option {bf:save()} cannot be combined with {bf:resistance}.{p_end}"
+			exit 198
+		}
+		_nwgeodesic_resistance `netname', `options'
+		exit
+	}
 	if `"`save'"' == "" {
 		_nwsyntax `netname', max(100000)
 		if `networks' <= 1 {
@@ -368,6 +377,8 @@ program _nwgeodesic_single
 	tempname s
 	mata: __nwgeodesic_sum = sum(*`netobj'->get_matrix())
 
+	// Wiener index: the sum of the distances over all pairs (ordered pairs in a directed network)
+	mata: st_numscalar("r(wiener)", __nwgeodesic_sum / (`=cond("`directed'" == "false", 2, 1)'))
 	mata: st_numscalar("r(avgpath)", (__nwgeodesic_sum / (`r(numpaths)')))
 	if ("`directed'" == "false"){
 		mata: st_numscalar("r(avgpath)", (__nwgeodesic_sum / (`r(numpaths)' * 2)))
@@ -413,6 +424,7 @@ program _nwgeodesic_single
 		mata: mata drop `__nw_D'
 
 		mata: st_numscalar("r(avgpath)", -1)
+		mata: st_numscalar("r(wiener)", -1)
 		mata: st_numscalar("r(diameter)",-1)
 		mata: st_numscalar("r(radius)",-1)
 	}
@@ -494,6 +506,179 @@ program _nwgeodesic_single
 	_return restore _geo
 	capture mata: mata drop __nwgeodesic_*
 	capture confirm number 0
+end
+
+// effective (resistance) distance between all pairs: ties are conductances value^alpha; r(kirchhoff) is the sum over all pairs
+capture program drop _nwgeodesic_resistance
+program _nwgeodesic_resistance, rclass
+	version 12
+	syntax [anything(name=netname)] [, name(string) replace nwreplace force alpha(string) BINary xvars unconnected(string) sym symopt(string)]
+	unw_defs
+	_nwsyntax `netname', max(1)
+	local origname "`netname'"
+	_nwmissnote `netname'
+	_nw2guard `netname', cmd(nwgeodesic, resistance)
+	_nwsyntax `origname', max(1)
+	if "`directed'" == "true" & "`sym'" == "" {
+		di "{err}{p 0 0 2}Resistance distances are defined for an undirected network; use option {bf:sym} to symmetrize the directed network {bf:`origname'}.{p_end}"
+		exit 198
+	}
+	if "`alpha'" != "" {
+		capture confirm number `alpha'
+		if _rc {
+			di "{err}{bf:alpha()} takes a number."
+			exit 198
+		}
+		if "`binary'" != "" & real("`alpha'") != 0 {
+			di "{err}Options {bf:binary} and {bf:alpha()} cannot be combined."
+			exit 198
+		}
+	}
+	else local alpha = 1
+	if "`binary'" != "" | "`valued'" == "false" local alpha = 0
+	if "`unconnected'" != "" & "`unconnected'" != "max" {
+		capture confirm number `unconnected'
+		if _rc {
+			di "{err}{bf:unconnected()} takes a number or {bf:max}."
+			exit 198
+		}
+	}
+	local __given = ("`name'" != "")
+	if "`name'" == "" local name "_resistance"
+	_nwtargetcheck `name', source(`origname') given(0)
+	_nwexists `name'
+	local __exists `__nwexists'
+	if `__exists' & "`replace'`nwreplace'" == "" & `__given' {
+		di "{err}{p 0 0 2}Network {bf:`name'} already exists; specify option {bf:replace} or another name in {bf:name()}.{p_end}"
+		exit 483
+	}
+	_nwdenseguard, command(nwgeodesic) nodes(`nodes') copies(5) `force' alternative(The distances between all pairs of nodes form an n x n matrix. Use a part of the network (nwsubset).)
+	_nwtimeguard, command(nwgeodesic) nodes(`nodes') model(power) base(3500) exponent(3) `force' alternative(Use a part of the network (nwsubset).)
+
+	tempname __nw_R __nw_names __nw_st
+	mata: `__nw_R' = nwgd_resistance(`netobj', `alpha', `__nw_st' = .)
+	mata: st_local("__st", strofreal(`__nw_st'))
+	mata: mata drop `__nw_st'
+	if `__st' != 0 {
+		mata: mata drop `__nw_R'
+		di "{err}{p 0 0 2}Resistance distances need tie values above 0 (ties are conductances); use {bf:binary}.{p_end}"
+		exit 498
+	}
+	// (n x n matrix with the diagonal 0; missing: no path)
+	mata: st_local("__nun", strofreal(missing(`__nw_R') / 2, "%18.0g"))
+	if "`unconnected'" == "max" mata: st_local("unconnected", strofreal(max(`__nw_R') + 1, "%21.17g"))
+	if "`unconnected'" != "" mata: _editvalue(`__nw_R', ., `unconnected')
+	mata: st_numscalar("r(nodes)", rows(`__nw_R'))
+	mata: st_numscalar("r(unconnected)", `__nun')
+	if `__nun' > 0 & "`unconnected'" == "" {
+		mata: st_numscalar("r(kirchhoff)", -1)
+		mata: st_numscalar("r(diameter)", -1)
+	}
+	else {
+		mata: st_numscalar("r(kirchhoff)", sum(`__nw_R') / 2)
+		mata: st_numscalar("r(diameter)", max(`__nw_R'))
+	}
+	foreach s in nodes unconnected kirchhoff diameter {
+		tempname __`s'
+		scalar `__`s'' = r(`s')
+	}
+	mata: `__nw_names' = `netobj'->get_nodenames()
+	if `__exists' _nwdropexact `name'
+	qui nwset, mat(`__nw_R') name(`name') nodenames(`__nw_names') undirected
+	mata: mata drop `__nw_R' `__nw_names'
+	_nwsyntax `name', max(1)
+	mata: `netobj'->set_valued(`netobj'->check_valued())
+
+	return scalar nodes = `__nodes'
+	return scalar unconnected = `__unconnected'
+	return scalar kirchhoff = `__kirchhoff'
+	return scalar diameter = `__diameter'
+	return scalar alpha = `alpha'
+	return local netname "`origname'"
+	return local geodesic "`name'"
+
+	di "{hline 40}"
+	di "{txt}  Network name: {res}`origname'"
+	di "{txt}  Network of resistance distances: {res}`name'"
+	di "{hline 40}"
+	di "{txt}    Nodes: {res}" `__nodes'
+	di "{txt}    Unconnected pairs: {res}" `__unconnected'
+	if "`directed'" == "true" | "`sym'" != "" di "{txt}{p 4 4 2}(directed network symmetrized: the larger of the two directions of a tie){p_end}"
+	if `__unconnected' == 0 | "`unconnected'" != "" {
+		di "{txt}    Kirchhoff index (sum over pairs): {res}" %10.0g `__kirchhoff'
+		di "{txt}    Largest resistance distance: {res}" %10.0g `__diameter'
+	}
+	else di "{txt}    Kirchhoff index and largest distance: {res}(not defined: not connected)"
+	if "`xvars'" != "" nwload `name', keepuser
+end
+
+capture mata: mata drop nwgd_resistance()
+mata:
+real matrix nwgd_resistance(pointer(class nw_def scalar) scalar p, real scalar alpha, real scalar status)
+{
+	real matrix E, A, R, G, L
+	real colvector comp, ix, d, queue, nb
+	real scalar n, i, k, c, head, tail, m
+
+	n = p->get_nodes()
+	status = 0
+	E = p->edgelist()
+	if (rows(E) > 0) E = select(E, (E[., 1] :!= E[., 2]) :& (E[., 3] :< .) :& (E[., 3] :!= 0))
+	A = J(n, n, 0)
+	if (rows(E) > 0) {
+		if (alpha != 0 & min(E[., 3]) < 0) {
+			status = 1
+			return(J(0, 0, .))
+		}
+		// the larger of the two directions of a tie (a symmetrized directed network)
+		for (k = 1; k <= rows(E); k++) {
+			c = (alpha == 0 ? 1 : E[k, 3] ^ alpha)
+			i = E[k, 1]
+			m = E[k, 2]
+			if (c > A[i, m]) {
+				A[i, m] = c
+				A[m, i] = c
+			}
+		}
+	}
+	comp = J(n, 1, 0)
+	queue = J(n, 1, 0)
+	c = 0
+	for (i = 1; i <= n; i++) {
+		if (comp[i]) continue
+		comp[i] = ++c
+		queue[1] = i
+		head = 1
+		tail = 1
+		while (head <= tail) {
+			nb = selectindex((A[., queue[head++]] :!= 0) :& (comp :== 0))
+			if (rows(nb) > 0 & cols(nb) > 0) {
+				for (k = 1; k <= rows(nb); k++) {
+					comp[nb[k]] = c
+					queue[++tail] = nb[k]
+				}
+			}
+		}
+	}
+	R = J(n, n, .)
+	for (k = 1; k <= c; k++) {
+		ix = selectindex(comp :== k)
+		m = rows(ix)
+		G = J(m, m, 0)
+		if (m > 1) {
+			L = -A[ix, ix]
+			_diag(L, rowsum(A[ix, ix]))
+			// the Laplacian with the first node grounded
+			G[|2, 2 \ m, m|] = cholinv(L[|2, 2 \ m, m|])
+		}
+		d = diagonal(G)
+		G = (d * J(1, m, 1)) + (J(m, 1, 1) * d') - 2 * G
+		_makesymmetric(G)
+		_diag(G, J(m, 1, 0))
+		R[ix, ix] = G
+	}
+	return(R)
+}
 end
 
 // the histogram of the finite geodesic distances: bars of the number of pairs at each whole distance

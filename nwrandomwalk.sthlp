@@ -7,7 +7,7 @@
 {title:Title}
 
 {p2colset 9 20 22 2}{...}
-{p2col :nwrandomwalk {hline 2}}Mean random-walk hitting time to a target node{p_end}
+{p2col :nwrandomwalk {hline 2}}Random-walk hitting times and the Kemeny constant{p_end}
 {p2colreset}{...}
 
 
@@ -25,9 +25,21 @@
 {opt one:mode}
 {opt sym:metrize}]
 
+{p 8 17 2}
+{cmdab: nwrandomwalk}
+[{it:{help netname}}]
+{cmd:,}
+{opt kem:eny}
+[{opt silent}
+{opt bin:ary}
+{opt one:mode}
+{opt sym:metrize}
+{opt force}]
+
 {synoptset 25 tabbed}{...}
 {synopthdr}
 {synoptline}
+{synopt:{opt kem:eny}}The Kemeny constant of the network instead of hitting times to one node{p_end}
 {synopt:{opt target(nodename)}}The node every hitting time is measured TO{p_end}
 {synopt:{opth gen:erate(newvarname)}}{bf:Required.} Name of the Stata variable that stores each node's own mean hitting time to {opt target()}{p_end}
 {synopt:{opt replace}}Replace existing variable{p_end}
@@ -70,11 +82,22 @@ Katz centrality already established for an analogous exact random-walk quantity.
 {pstd}
 {bf:Directed:} the walk follows the direction of the ties, as {cmd:igraph::random_walk(mode = "out")} does; the hitting time is missing for a node from which the target is not reached with certainty
 (it can run into a node without outgoing
-ties or into a part of the network from which the target cannot be reached), and up to 2,000 nodes the dense system is used (the memory guard refuses what would not fit, error 484), above that the system is solved on the stored ties; {opt sym}
+ties or into a part of the network from which the target cannot be reached), and up to 2,000 nodes the dense system is used (the memory guard refuses what would not fit, error 484), above that the
+system is solved on the stored ties; {opt sym}
 symmetrizes first; the output says which
 was done. {bf:Valued:} the walk steps with probability w_ij / s_i by default;
 {opt binary} ignores the values. {bf:Two-mode:} not supported (error 6088); {opt onemode} uses the bipartite graph
 read as a one-mode network. {bf:Signed:} not checked. See {help nwnetworktypes}.{p_end}
+
+
+{title:Kemeny constant}
+
+{pstd}
+The Kemeny constant (Kemeny and Snell 1960) is the expected number of steps of the random walk to a target drawn from its long-run (stationary) distribution. It is the same for every
+starting node and summarizes how quickly a walk gets around the whole network: the smaller, the better connected. {opt kemeny} computes it from the fundamental matrix of the walk (the sum of
+1/(1 - eigenvalue) over the eigenvalues of the transition matrix other than 1) and stores it in {bf:r(kemeny)}; it agrees with NetworkX {cmd:kemeny_constant}. The network must be connected,
+or, when directed and not symmetrized, strongly connected (error 498). Tie values give the step probabilities unless {opt binary}; self-loops are ignored. It takes a dense matrix; 2,000 nodes
+take about 3 seconds.
 
 
 {title:Limits}
@@ -95,11 +118,15 @@ with 40 ties per node take about 5 seconds; the result agrees with the dense sol
 	{cmd:. nwrandomwalk flomarriage, target(medici) generate(_hitting)}
 	{cmd:. gsort _hitting}
 	{cmd:. list _nwnode _hitting in 1/5}
+	{cmd:. nwrandomwalk flomarriage, kemeny}
 
 
 {title:Stored results}
 
 {synoptset 20 tabbed}{...}
+{p2col 5 20 24 2: Scalars}{p_end}
+{synopt:{bf:r(kemeny)}}Kemeny constant (with {opt kemeny}){p_end}
+
 {p2col 5 20 24 2: Macros}{p_end}
 {synopt:{bf:r(target)}}the target node requested{p_end}
 {synopt:{bf:r(generate)}}name of the generated hitting-time variable{p_end}
@@ -107,6 +134,9 @@ with 40 ties per node take about 5 seconds; the result agrees with the dense sol
 
 
 {title:References}
+
+{pstd}
+Kemeny, J.G. and Snell, J.L. (1960). {it:Finite Markov Chains}. Van Nostrand.
 
 {pstd}
 Lovasz, L. (1993). Random walks on graphs: A survey. {it:Combinatorics, Paul Erdos is Eighty} 2(1), 1-46.

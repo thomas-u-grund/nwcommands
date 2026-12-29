@@ -30,7 +30,7 @@ search_exclude: false
 - [`nwbrokerage`](nwbrokerage) --- Gould-Fernandez brokerage roles
 - [`nwburt`](nwburt) --- Burt's structural-hole measures
 - [`nwca`](nwca) --- Correspondence analysis of the matrix of a network
-- [`nwcentral`](nwcentral) --- Information and subgraph centrality
+- [`nwcentral`](nwcentral) --- Information, subgraph and current-flow centrality, VoteRank and trophic levels
 - [`nwclear`](nwclear) --- Clear all networks and variables from memory
 - [`nwclique`](nwclique) --- Maximal clique enumeration
 - [`nwcloseness`](nwcloseness) --- Closeness and harmonic centrality
@@ -88,7 +88,7 @@ search_exclude: false
 - [`nwkatz`](nwkatz) --- Katz and Bonacich power centrality
 - [`nwkcensus`](nwkcensus) --- Census of the paths and cycles up to a length
 - [`nwkcomponents`](nwkcomponents) --- Maximal k-component enumeration
-- [`nwkcore`](nwkcore) --- k-core decomposition
+- [`nwkcore`](nwkcore) --- k-core, onion and k-truss decomposition
 - [`nwkeep`](nwkeep) --- Keep networks or nodes
 - [`nwkeepnodes`](nwkeepnodes) --- Keep nodes of a network
 - [`nwkplex`](nwkplex) --- Maximal k-plex enumeration
@@ -126,7 +126,7 @@ search_exclude: false
 - [`nwproject`](nwproject) --- One-mode projection of a two-mode network (alias for nw2project)
 - [`nwqap`](nwqap) --- Multivariate QAP regression
 - [`nwrandom`](nwrandom) --- Generate a random network
-- [`nwrandomwalk`](nwrandomwalk) --- Mean random-walk hitting time to a target node
+- [`nwrandomwalk`](nwrandomwalk) --- Random-walk hitting times and the Kemeny constant
 - [`nwreach`](nwreach) --- Reachability network
 - [`nwrecode`](nwrecode) --- Recode a network
 - [`nwregular`](nwregular) --- Classes of regularly equivalent nodes
@@ -142,7 +142,7 @@ search_exclude: false
 - [`nwset`](nwset) --- Declare data to be network data
 - [`nwshared`](nwshared) --- Number of shared neighbors of all pairs of nodes, as a network
 - [`nwsimilar`](nwsimilar) --- Generate node similarities
-- [`nwsimindex`](nwsimindex) --- Common-neighbor similarity indices between all node pairs
+- [`nwsimindex`](nwsimindex) --- Similarity indices between all node pairs and link prediction
 - [`nwsimmelian`](nwsimmelian) --- Simmelian ties
 - [`nwsmall`](nwsmall) --- Generate a small-world network
 - [`nwspectral`](nwspectral) --- Graph Laplacian spectral analysis

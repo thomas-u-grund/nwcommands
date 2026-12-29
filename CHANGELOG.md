@@ -13,6 +13,12 @@ The compiled plugin changed (install the package again, `nwinstall, all`); the M
 - `nwsummarize`: options `efficiency` (global and local efficiency) and `smallworld` (small-world coefficients sigma and omega, with `reps()`, `niter()`, `seed()`).
 - `nwassortativity`: option `richclub` (rich-club coefficient), with `normalized` for the ratio to random networks with the same degrees.
 - `nwcommunity`: `algorithm(girvannewman)` (option `groups()`) and `algorithm(kclique)` (clique percolation with overlapping communities; options `k()`, `overlap`), and the option `force`.
+- `nwsimindex`: the measures `resourcealloc` and `prefattach`, and link-prediction evaluation with `test()` (a later or held-out network) or `holdout()`, with AUC and precision and recall at k (`atk()`).
+- `nwcentral`: `measure(currentflow)` (current-flow betweenness), `measure(voterank)` with `top()`, and `measure(trophic)` (trophic levels and `r(incoherence)`).
+- `nwkcore`: `onion()` (onion layers) and `truss()` (network of truss numbers); `generate()` is not required with these.
+- `nwgeodesic`: `resistance` (effective resistance distances and the Kirchhoff index) and the stored result `r(wiener)` (Wiener index).
+- `nwrandomwalk, kemeny`: the Kemeny constant.
+- `nwrandom`: planted partition and stochastic block models (`blocks()` with `pin()`, `pout()` or `blockprob()`) and LFR benchmark networks (`lfr`).
 
 ## [3.65.0] - 2026-12-29
 
