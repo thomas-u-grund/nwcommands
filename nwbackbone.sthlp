@@ -167,7 +167,7 @@ With {cmd:ecm} the lower tail is the probability of a value as small as the obse
 
 {phang}
 {opt keepvalues} gives each kept tie its original value (for a projection: the number of shared affiliations); the
-{opt signed} sign is then lost. Without the option kept ties have the value 1 (-1).
+{opt signed} sign is then lost. Without the option kept ties have the value 1 (-1). A kept tie with the value 0 (a dyad without a tie, with {opt missingaszero}) cannot be stored in a network: it is left out, is not counted in {cmd:r(ties)}, and a note says how many there are. The same holds for a score of 0 with {opt scores}.
 
 {phang}
 {opt missingaszero} also tests dyads that have no tie (value 0 or, for a projection, no shared affiliation). Dyads without a tie are
@@ -216,16 +216,16 @@ package {it:nx-backbone} 1.0.0. Their results agree with independent computation
 
 {pstd}
 {bf:Limits.} The p-values are computed for all pairs of nodes at once and held in memory as {it:n} x {it:n} matrices. Beyond a few thousand nodes of the projected mode
-memory runs out first. {cmd:fdsm} needs one projection per random network and
+memory runs out first. At 3,000 nodes and 15,000 ties the methods for one-mode networks other than {cmd:ecm} take a few seconds each. {cmd:fdsm} needs one projection per random network and
 becomes slow beyond a few hundred nodes at the default number of networks. {cmd:metric}, {cmd:ultrametric} and
 {cmd:salience} search the shortest paths from every node, so their running time grows with the number of nodes times
 the number of ties. {cmd:doublystochastic} stops with an error if the sums have not reached 1 after 1,000 rescaling steps.
 
 {pstd}
-{cmd:polya} is limited to nodes with a total tie value of 10 million. {cmd:gloss} adds up the null distribution once for
+{cmd:polya} is limited to nodes with a total tie value of 10 million. {cmd:mlf} and {cmd:noisecorrected} are limited to networks with a total tie value of at most 1e15. {cmd:gloss} adds up the null distribution once for
 every possible degree; it stops with a message when the largest degree, the largest strength and the number of different
 tie values are too large (values that share a common divisor are divided by it first). {cmd:ecm} solves a system of twice
-as many equations as there are nodes with a tie; it is practical for a few thousand nodes and limited to 5,000. For some
+as many equations as there are nodes with a tie; on a current computer it takes about 10 seconds with 1,000 such nodes, 1 minute with 2,000 and 4 minutes with 3,000 (about 1 GB of memory), and it is limited to 5,000. For some
 networks no parameters reproduce all degrees and strengths (typically small networks in which the degrees alone fix which
 ties exist); the command then stops with an error.
 
@@ -235,7 +235,7 @@ and the in-strength of the receiver and
 keeps the smaller p-value, as in R.
 
 {pstd}
-{bf:Input.} All methods for one-mode networks need a valued network with non-negative values; a network with only the values 0 and 1 is refused, as in R. For a
+{bf:Input.} All methods for one-mode networks need a valued network with non-negative values; a network with only the values 0 and 1 is refused, as in R. Self-loops are ignored. For a
 binary one-mode network see {help nwdichotomize} for the opposite direction (valued to binary at a fixed cutoff).
 
 

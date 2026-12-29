@@ -13,6 +13,11 @@ versions follow [Semantic Versioning](https://semver.org/). The model families h
 - `nwbackbone`: the methods `polya` (Polya urn filter, option `a()`), `gloss`, `ecm` (enhanced configuration model) and `hbackbone` (h-backbone), with the stored results `r(a)`, `r(h_strength)` and `r(h_bridge)`.
 
 ### Fixed
+- `nwbackbone`: self-loops of the network no longer enter the node totals (they changed the result of `disparity`, `lans`, `mlf` and `noisecorrected`).
+- `nwbackbone, method(sdsm)` stopped with a Mata error on some small two-mode networks.
+- `nwbackbone, method(polya)` with a very large `a()` kept ties that are not significant.
+- `nwbackbone`: kept ties with the value 0 (`missingaszero` with `keepvalues`) are no longer counted in `r(ties)`, since a network cannot hold them; a note says how many there are.
+- `nwbackbone`: `mlf` and `noisecorrected` stop with an error for a total tie value above 1e15, where the p-values cannot be computed.
 - `nwbackbone, missingaszero`: `r(ties_in)` counts all pairs of nodes. With `global`, `disparity`, `lans` and `mlf` it counted only the existing ties, so that the percentage of ties removed could be negative.
 
 ## [3.64.2] - 2026-12-26

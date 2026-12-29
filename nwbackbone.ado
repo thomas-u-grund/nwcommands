@@ -157,6 +157,8 @@ program nwbackbone, rclass
 	tempname M tri nm
 	mata: `M' = editmissing(`srcmata', 0)
 	if `weighted' {
+		// self-loops are not ties of the backbone and do not enter the node totals
+		mata: _diag(`M', 0)
 		mata: st_local("isbin", strofreal(all((`M' :== 0) :| (`M' :== 1))))
 		mata: st_local("hasneg", strofreal(min(`M') < 0))
 		mata: st_local("nonint", strofreal(any(`M' :!= floor(`M'))))
@@ -173,6 +175,12 @@ program nwbackbone, rclass
 		if `nonint' & inlist("`method'", "mlf", "noisecorrected", "polya", "gloss", "ecm") {
 			mata: mata drop `M'
 			di "{err}{bf:method(`method')} models tie values as counts and needs integer tie values."
+			exit 198
+		}
+		mata: st_local("toobig", strofreal(sum(`M') > 1e15))
+		if `toobig' & inlist("`method'", "mlf", "noisecorrected") {
+			mata: mata drop `M'
+			di "{err}{p 0 0 2}{bf:method(`method')} is limited to networks with a total tie value of at most 1e15; divide the tie values by a common factor first.{p_end}"
 			exit 198
 		}
 		mata: `nm' = `netobj'->get_nodenames()
@@ -209,6 +217,7 @@ program nwbackbone, rclass
 		if `nnop' > 0 & "`silent'" == "" di "{txt}{p 0 0 2}Note: `nnop' tie(s) have no score, because the sender holds all the tie value of the network or the receiver gets all of it; they are not in the backbone.{p_end}"
 	}
 	mata: mata drop `M'
+	if `nzero' > 0 & "`silent'" == "" di "{txt}{p 0 0 2}Note: `nzero' kept tie(s) have the value 0; a network cannot hold such a tie, so they are not in the backbone.{p_end}"
 
 	// the new network
 	nwvalidate `name'
@@ -304,6 +313,7 @@ capture mata: mata drop nw_bb_adjustmat()
 capture mata: mata drop nw_bb_padjust()
 capture mata: mata drop nw_bb_pmin()
 capture mata: mata drop nw_bb_setmiss()
+capture mata: mata drop nw_bb_which()
 capture mata: mata drop nw_bb_bicm()
 capture mata: mata drop nw_bb_bicm_core()
 capture mata: mata drop nw_bb_rna()
@@ -410,11 +420,11 @@ real scalar nw_bb_bbtail(real scalar w, real scalar s, real scalar k, real scala
 	// the shorter side first: 1 minus the sum below w is precise enough unless the tail is small
 	if (w <= s - w) {
 		x = (0::(w - 1))
-		r = 1 - sum(exp(c :- lngamma(x :+ 1) :- lngamma((s + 1) :- x) :+ lngamma(x :+ al) :+ lngamma((s + be) :- x)))
+		r = 1 - sum(exp(c :- lngamma(x :+ 1) :- lngamma((s + 1) :- x) :+ lngamma(x :+ al) :+ lngamma((s :- x) :+ be)))
 		if (r > 0.01) return(min((1, r)))
 	}
 	x = (w::s)
-	r = sum(exp(c :- lngamma(x :+ 1) :- lngamma((s + 1) :- x) :+ lngamma(x :+ al) :+ lngamma((s + be) :- x)))
+	r = sum(exp(c :- lngamma(x :+ 1) :- lngamma((s + 1) :- x) :+ lngamma(x :+ al) :+ lngamma((s :- x) :+ be)))
 	return(min((1, r)))
 }
 
@@ -1025,10 +1035,17 @@ real matrix nw_bb_bicm_core(real matrix M)
 			if (err < 1e-12) break
 		}
 	}
-	x = x[ir]
-	y = y[ic]
+	x = x[ir, 1]
+	y = y[ic, 1]
 	W = x * y'
 	return(W :/ (1 :+ W))
+}
+
+// the positions of the true elements as a column vector (also of none or one)
+real colvector nw_bb_which(real colvector v)
+{
+	if (!any(v)) return(J(0, 1, .))
+	return(select((1::rows(v)), v))
 }
 
 // BICM probabilities with the structural zeros and ones removed first (as backbone::bicm)
@@ -1045,26 +1062,26 @@ real matrix nw_bb_bicm(real matrix M)
 	rb = M
 	while (rows(rb) > 0 & cols(rb) > 0) {
 		removed = 0
-		keepr = selectindex(rowsum(rb) :> 0)
-		keepc = selectindex(colsum(rb)' :> 0)
+		keepr = nw_bb_which(rowsum(rb) :> 0)
+		keepc = nw_bb_which(colsum(rb)' :> 0)
 		if (rows(keepr) < rows(rb) | rows(keepc) < cols(rb)) {
 			removed = 1
 			rb = rb[keepr, keepc]
-			gr = gr[keepr]
-			gc = gc[keepc]
+			gr = gr[keepr, 1]
+			gc = gc[keepc, 1]
 			if (rows(rb) == 0 | cols(rb) == 0) break
 		}
-		fr = selectindex(rowsum(rb) :== cols(rb))
-		fc = selectindex(colsum(rb)' :== rows(rb))
-		if (rows(fr) > 0) probs[gr[fr], gc] = J(rows(fr), rows(gc), 1)
-		if (rows(fc) > 0) probs[gr, gc[fc]] = J(rows(gr), rows(fc), 1)
+		fr = nw_bb_which(rowsum(rb) :== cols(rb))
+		fc = nw_bb_which(colsum(rb)' :== rows(rb))
+		if (rows(fr) > 0) probs[gr[fr, 1], gc] = J(rows(fr), rows(gc), 1)
+		if (rows(fc) > 0) probs[gr, gc[fc, 1]] = J(rows(gr), rows(fc), 1)
 		if (rows(fr) + rows(fc) > 0) {
 			removed = 1
-			keepr = selectindex(rowsum(rb) :< cols(rb))
-			keepc = selectindex(colsum(rb)' :< rows(rb))
+			keepr = nw_bb_which(rowsum(rb) :< cols(rb))
+			keepc = nw_bb_which(colsum(rb)' :< rows(rb))
 			rb = rb[keepr, keepc]
-			gr = gr[keepr]
-			gc = gc[keepc]
+			gr = gr[keepr, 1]
+			gc = gc[keepc, 1]
 		}
 		if (!removed) break
 	}
@@ -1373,7 +1390,7 @@ real matrix nw_backbone(real matrix A, string scalar method, real scalar alpha, 
 {
 	real matrix upper, lower, B, V, S, Z, Bk
 	real colvector k, vv
-	real scalar n, ntr, i, onemode
+	real scalar n, ntr, i, onemode, nzero
 	real rowvector info
 	n = rows(A)
 	if (method == "global") {
@@ -1411,10 +1428,20 @@ real matrix nw_backbone(real matrix A, string scalar method, real scalar alpha, 
 		B = nw_bb_retain(upper, lower, sgn, alpha, mtc)
 		info = (sum(V :!= 0) - sum(diagonal(V) :!= 0), 0, ntr)
 	}
+	_diag(B, 0)
+	// a kept tie whose value or score is 0 cannot be stored as a tie
+	nzero = 0
+	if (scores | keepvalues) {
+		Bk = (B :!= 0) :& ((scores ? S : V) :== 0)
+		nzero = sum(Bk)
+		if (!directed) nzero = nzero / 2
+		B = B :* (!Bk)
+	}
+	st_local("nzero", strofreal(nzero))
 	// with missingaszero every pair of nodes is tested
 	if (mz) info[1] = n * (n - 1)
 	if (!directed) info[1] = info[1] / 2
-	info[2] = sum(B :!= 0) - sum(diagonal(B) :!= 0)
+	info[2] = sum(B :!= 0)
 	if (!directed) info[2] = info[2] / 2
 	// the counts go to the calling ado program
 	st_local("nin", strofreal(info[1]))
