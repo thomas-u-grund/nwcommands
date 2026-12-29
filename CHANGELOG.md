@@ -6,6 +6,12 @@ versions follow [Semantic Versioning](https://semver.org/). The model families h
 
 ## [Unreleased]
 
+### Changed
+- The menu that `nwinstall` sets up in Stata's User menu is now called "Network analysis" (before: "Network Analysis"). A `profile.do` line written with the old name is still recognised.
+
+### Fixed
+- `nwglobe` pages can be zoomed with two fingers on phones and tablets.
+
 ## [3.64.2] - 2026-12-26
 
 **Summary.** Large networks are handled much faster by many commands, large network files can be imported, and several errors are fixed. No results change. The Mata library changed; the published model packages work with it unchanged, so only the core needs to be installed again (`nwinstall, all`).

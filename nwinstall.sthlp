@@ -49,9 +49,9 @@
 {synoptset 30 tabbed}{...}
 {synopthdr}
 {synoptline}
-{synopt:{opt gui}}install the "Network Analysis" menu permanently on your Stata ({opt permanently} is a synonym); it is set up once, however often you type it - see
+{synopt:{opt gui}}install the "Network analysis" menu permanently on your Stata ({opt permanently} is a synonym); it is set up once, however often you type it - see
 {help nwinstall##menu:The menu is installed once}{p_end}
-{synopt:{opt remove}}remove the "Network Analysis" menu from your Stata, the line {cmd:nwinstall, usermenu} from {bf:profile.do}, and the nwcommands files{p_end}
+{synopt:{opt remove}}remove the "Network analysis" menu from your Stata, the line {cmd:nwinstall, usermenu} from {bf:profile.do}, and the nwcommands files{p_end}
 {synopt:{opt help}}download the help files{p_end}
 {synopt:{opt ado}}download the core command (.ado) files{p_end}
 {synopt:{opt ext}}accepted, does nothing ({help nwdissimilar}, {help nwhierarchy} and {help nwdendrogram} are ordinary commands installed with every other {opt ado}/{opt help} install){p_end}
@@ -96,7 +96,7 @@ files for the Mata libraries); default: the GitHub repositories{p_end}
 {title:Description}
 
 {pstd}
-This command loads Stata dialog boxes for the nwcommands and installs a menu "Network Analysis" inside the "User" menu. Almost
+This command loads Stata dialog boxes for the nwcommands and installs a menu "Network analysis" inside the "User" menu. Almost
 all nwcommands (and their functions) can be executed via dialog boxes. Notice, however, that some more 
 advanced functions are only available through Stata syntax (see {help nwcommands}).
 
@@ -115,7 +115,7 @@ release.
 {cmd:nwinstall, all} installs the core (and sets up the menu, unless {opt nogui}) and the companion package {bf:nwknotly}, and ends with a hint about the model packages. If nwknotly cannot be
 downloaded, the core is installed all the same and a message says so.
 {cmd:nwinstall, models} and {cmd:nwinstall, modelpkg()} install packages only; they do not touch the menu or {bf:profile.do}.
-{cmd:nwinstall, everything} installs the core and the seven model packages in one step, sets up the {it:Network Analysis} menu with the dialog boxes (the same as adding {opt gui}; add {opt nogui} to
+{cmd:nwinstall, everything} installs the core and the seven model packages in one step, sets up the {it:Network analysis} menu with the dialog boxes (the same as adding {opt gui}; add {opt nogui} to
 skip that), and prints the version of each package at the end (as {help nwversion} does).
 {cmd:nwinstall, everything remove} removes {bf:nwknotly} with the model packages. Before anything is installed, {opt everything} checks that every model repository and the knotly repository can be
 reached and that no model needs a newer core than the one being installed; if not, it stops with a message that
@@ -140,12 +140,12 @@ Updating {cmd:nwcommands} never replaces an installed model package.
 
 {pstd}
 {opt gui} (and therefore {opt all} and {opt everything}, unless you add {opt nogui}) puts the single line {cmd:nwinstall, usermenu} into your {bf:profile.do}, so that Stata builds the
-{it:Network Analysis} menu in the {it:User} menu each time it starts.
+{it:Network analysis} menu in the {it:User} menu each time it starts.
 The line is never written twice, however often you run {cmd:nwinstall}:
 
 {phang2}o  Other spellings of the line ({cmd:nwinstall, downloadoff}, extra spaces, a {cmd:quietly} in front) count as the same line; extra copies are dropped, and the rest of your {bf:profile.do} is
 kept as it was.{p_end}
-{phang2}o  If {bf:profile.do} (or another {bf:profile.do} Stata reads, in your PERSONAL, SITE or home folder or the current folder) already starts a {it:Network Analysis} menu in some other way, for
+{phang2}o  If {bf:profile.do} (or another {bf:profile.do} Stata reads, in your PERSONAL, SITE or home folder or the current folder) already starts a {it:Network analysis} menu in some other way, for
 example with a {cmd:window menu} line of your own, no second menu is added; {cmd:nwinstall} names the line and the file in a message. Lines it cannot identify with certainty are never deleted.{p_end}
 {phang2}o  Within one session the menu is rebuilt from an empty {it:User} menu, so typing the command twice shows every entry once. Note that this clears all other menu entries you added to the
 {it:User} menu in that session.{p_end}
@@ -258,7 +258,7 @@ New to nwcommands? The full install is two commands:
 {pstd}
 The first command installs just {cmd:nwinstall} itself and the landing help topics (see {help nwcommands}); if {cmd:nwcommands.org} cannot be reached,
 {cmd:from("https://raw.githubusercontent.com/thomas-u-grund/nwcommands/main/")} works as well. The second downloads
-everything else - the core commands, all help files, and the dialog boxes with the {it:Network Analysis} menu (set up once, in {bf:profile.do}) - and the seven model packages
+everything else - the core commands, all help files, and the dialog boxes with the {it:Network analysis} menu (set up once, in {bf:profile.do}) - and the seven model packages
 {cmd:nwsaom}, {cmd:nwergm}, {cmd:nwdynam}, {cmd:nwrem}, {cmd:nwalaam}, {cmd:nwsbm} and {cmd:nwlsm}, and the companion package {cmd:nwknotly}. To install the core and nwknotly without the model
 packages, type {cmd:nwinstall, all}; to leave the menu out, add {opt nogui}.
 nwcommands needs Stata 17 or later (tested on macOS with Stata 17, 18 and 19 and on Windows with Stata 19; StataBE is enough).
@@ -318,7 +318,7 @@ this default case: {cmd:nwset}, {cmd:nwdegree}, and the rest are immediately ava
 so are the dialog boxes (e.g. {cmd:db nwplot}).{p_end}
 
 {phang}
-3. To also get the "Network Analysis" menu:{p_end}
+3. To also get the "Network analysis" menu:{p_end}
 
 {phang2}{cmd:. nwinstall, gui}{p_end}
 

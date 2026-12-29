@@ -1,4 +1,4 @@
-* nwinstall: the "Network Analysis" menu and the profile.do line are never created twice.
+* nwinstall: the "Network analysis" menu and the profile.do line are never created twice.
 * Everything runs in scratch folders (PLUS, PERSONAL, path(), cwd); the real profile.do, PLUS and PERSONAL are not touched.
 * No download: gui, usermenu and remove work on local files only.
 cscript

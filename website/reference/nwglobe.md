@@ -61,7 +61,7 @@ nwglobe
 
 ## Description
 
-`nwglobe` draws a network on a globe. The nodes sit at their latitude and longitude, the ties are arcs that lift off the surface, and the coastlines show where things are. The result is one web page that works without an internet connection: drag to turn the globe, scroll to zoom, hover over a node to see its ties. Use it for flights, trade, migration or collaboration between places, and for illustrations.
+`nwglobe` draws a network on a globe. The nodes sit at their latitude and longitude, the ties are arcs that lift off the surface, and the coastlines show where things are. The result is one web page that works without an internet connection: drag to turn the globe, scroll or pinch to zoom, hover over a node to see its ties. Use it for flights, trade, migration or collaboration between places, and for illustrations.
 
 Like [nwplot](nwplot) with `nodexy()`, `nwglobe` reads one row of the data for each node, in the order of the nodes of the network. Put the coordinates in variables in that order. If the data name the nodes (variable **\_nwnode**), the rows may be sorted differently. A tie with a missing value is not drawn; a node with a missing `size()` value gets the smallest size. The page needs no software other than a browser.
 

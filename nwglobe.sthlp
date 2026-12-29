@@ -57,7 +57,7 @@
 {pstd}
 {cmd:nwglobe} draws a network on a globe. The nodes sit at their latitude and longitude, the ties are arcs that lift off the
 surface, and the coastlines show where things are. The result is one web page that works without an internet connection:
-drag to turn the globe, scroll to zoom, hover over a node to see its ties. Use it for flights, trade, migration or
+drag to turn the globe, scroll or pinch to zoom, hover over a node to see its ties. Use it for flights, trade, migration or
 collaboration between places, and for illustrations.
 
 {pstd}

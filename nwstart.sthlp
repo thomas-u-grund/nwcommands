@@ -137,7 +137,7 @@ exercises (about five minutes each, no Stata needed) that end with the same netw
 {p2colreset}{...}
 
 {pstd}
-Most commands also have a dialog box: after {cmd:nwinstall, all}, the {bf:Network Analysis} menu appears under
+Most commands also have a dialog box: after {cmd:nwinstall, all}, the {bf:Network analysis} menu appears under
 {bf:User}.
 
 

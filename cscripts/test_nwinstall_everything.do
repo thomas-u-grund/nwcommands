@@ -121,7 +121,7 @@ local said 0
 file open `fh' using "`scratch'/every.log", read text
 file read `fh' line
 while r(eof) == 0 {
-	if strpos(`"`line'"', "Network Analysis menu: installed.") local ++said
+	if strpos(`"`line'"', "Network analysis menu: installed.") local ++said
 	file read `fh' line
 }
 file close `fh'
