@@ -275,8 +275,9 @@ binary one-mode network see {help nwdichotomize} for the opposite direction (val
 {pstd}Load a two-mode network (women by social events){p_end}
 {phang2}{cmd:. nwwebuse davis, nwclear}{p_end}
 
-{pstd}Backbone of the projection of a two-mode network (persons by events) onto the persons{p_end}
-{phang2}{cmd:. nwbackbone davis, method(sdsm) alpha(0.05) mtc(BH) project(1) name(persons)}{p_end}
+{pstd}Backbone of the projection of a two-mode network (persons by events) onto the persons (the network is small,
+so a lenient level is used){p_end}
+{phang2}{cmd:. nwbackbone davis, method(sdsm) alpha(0.2) project(1) name(persons)}{p_end}
 
 {pstd}Fixed degree sequence model with 2,000 random networks{p_end}
 {phang2}{cmd:. nwbackbone davis, method(fdsm) trials(2000) seed(1) name(persons_fdsm)}{p_end}

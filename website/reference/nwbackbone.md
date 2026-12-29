@@ -167,10 +167,10 @@ Load a two-mode network (women by social events)
 ```stata
 . nwwebuse davis, nwclear
 ```
-Backbone of the projection of a two-mode network (persons by events) onto the persons
+Backbone of the projection of a two-mode network (persons by events) onto the persons (the network is small, so a lenient level is used)
 
 ```stata
-. nwbackbone davis, method(sdsm) alpha(0.05) mtc(BH) project(1) name(persons)
+. nwbackbone davis, method(sdsm) alpha(0.2) project(1) name(persons)
 ```
 Fixed degree sequence model with 2,000 random networks
 
