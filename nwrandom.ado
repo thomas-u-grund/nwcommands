@@ -485,7 +485,7 @@ program _nwrandom_lfr
 		di "{err}{p 0 0 2}{bf:lfr} needs {bf:mu()}, the share of each node's ties that leave its community (0 to 1).{p_end}"
 		exit 198
 	}
-	if !(`tau1' > 1 & `tau2' >= 1) {
+	if !(`tau1' > 1 & `tau1' < . & `tau2' >= 1 & `tau2' < .) {
 		di "{err}{p 0 0 2}{bf:lfr} needs {bf:tau1()} (exponent of the degree distribution, above 1) and {bf:tau2()} (exponent of the community sizes, 1 or more).{p_end}"
 		exit 198
 	}

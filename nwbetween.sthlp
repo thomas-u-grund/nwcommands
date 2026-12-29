@@ -145,7 +145,8 @@ given.
 
 {pstd}
 With {opth group(varname)} the command treats sets of nodes as units (Everett and Borgatti 1999) instead of single nodes and creates no variable. The sets are the values of
-{it:varname} (numeric or string; a node with a missing value is in no set); each value is one row of the table and of {bf:r(table)}, with rows named {bf:g_}{it:value}. {bf:betweenness} sums, over all
+{it:varname} (numeric or string; a node with a missing value is in no set); each value is one row of the table and of {bf:r(table)}, with rows named {bf:g_}{it:value} (characters not allowed in a name
+become {bf:_}; a number is added if two values would give the same name). {bf:betweenness} sums, over all
 pairs of nodes outside the set, the share of the shortest paths between them that pass through at least one member (each pair once in an undirected network, ordered pairs in a directed
 one); {bf:n_betweenness} divides it by the number of these pairs. The time grows with the number of sets times the number of nodes times the number of ties; a run estimated above 2 minutes stops with
 error 484 unless {opt force} is given.

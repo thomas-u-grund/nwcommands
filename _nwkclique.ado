@@ -15,6 +15,12 @@ program _nwkclique, rclass
 		exit 601
 	}
 
+	// the number of communities is added to the name: it must stay a variable name
+	capture confirm name `generate'_n
+	if _rc {
+		di "{err}{p 0 0 2}{bf:generate(`generate')}: the name is too long (the variable {it:name}{bf:_n} is made too; at most 30 characters).{p_end}"
+		exit 198
+	}
 	foreach v in `generate' `generate'_n {
 		capture confirm variable `v', exact
 		if _rc == 0 & "`replace'" == "" {
@@ -41,6 +47,14 @@ program _nwkclique, rclass
 			di "{err}{p 0 0 2}Option {bf:overlap} would add `C' variables. Option {bf:force} runs it anyway.{p_end}"
 			mata: mata drop `R'
 			exit 484
+		}
+		if `C' > 0 {
+			capture confirm name `generate'_`C'
+			if _rc {
+				di "{err}{p 0 0 2}{bf:generate(`generate')}: the name is too long for the `C' variables of {bf:overlap}.{p_end}"
+				mata: mata drop `R'
+				exit 198
+			}
 		}
 		forvalues c = 1/`C' {
 			capture confirm variable `generate'_`c', exact

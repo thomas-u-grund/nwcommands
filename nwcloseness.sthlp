@@ -122,7 +122,8 @@ and is refused above 5,000 nodes unless {opt force} or {opt binary} is given.
 
 {pstd}
 With {opth group(varname)} the command treats sets of nodes as units (Everett and Borgatti 1999) instead of single nodes and creates no variable. The sets are the values of
-{it:varname} (numeric or string; a node with a missing value is in no set); each value is one row of the table and of {bf:r(table)}, with rows named {bf:g_}{it:value}. The distance from a set to a
+{it:varname} (numeric or string; a node with a missing value is in no set); each value is one row of the table and of {bf:r(table)}, with rows named {bf:g_}{it:value} (characters not allowed in a name
+become {bf:_}; a number is added if two values would give the same name). The distance from a set to a
 node is the length of the shortest path from the nearest member. {bf:farness} is the sum of these distances over the outsiders that are reached, {bf:reached} their number and {bf:closeness} = reached
 / farness (missing if none is reached), as for single nodes. In a directed network the paths lead from the set to the outsiders; with {opt reverse} from the outsiders to the set (NetworkX
 {cmd:group_closeness_centrality()}).

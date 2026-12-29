@@ -7,6 +7,10 @@ program nwassortativity, rclass
 			di "{err}{p 0 0 2}Option {bf:richclub} cannot be combined with {bf:attribute()}, {bf:weighted} or {bf:binary}.{p_end}"
 			exit 198
 		}
+		if "`normalized'" == "" & (`reps' != 10 | `niter' != 10 | `seed' != -1) {
+			di "{err}Options {bf:reps()}, {bf:niter()} and {bf:seed()} need {bf:normalized}."
+			exit 198
+		}
 		_nwrichclub `netname', `normalized' reps(`reps') niter(`niter') seed(`seed') `symmetrize' `force' `silent'
 		return add
 		exit

@@ -20,6 +20,9 @@ The compiled plugin changed (install the package again, `nwinstall, all`); the M
 - `nwrandomwalk, kemeny`: the Kemeny constant.
 - `nwrandom`: planted partition and stochastic block models (`blocks()` with `pin()`, `pout()` or `blockprob()`) and LFR benchmark networks (`lfr`).
 
+### Fixed
+- `nwcommunity`: `generate(_nwnode)` or `generate(_nwinclude)` with `replace` is refused; it overwrote the node names of the data.
+
 ## [3.65.0] - 2026-12-29
 
 **Summary.** `nwbackbone` has eleven new methods for valued networks, several errors of `nwbackbone` are fixed, and the menu in Stata's User menu is now called "Network analysis". The Mata library is unchanged, so the model packages need no rebuild; the compiled plugin changed, so install the package again (`nwinstall, all`).

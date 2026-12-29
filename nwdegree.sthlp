@@ -120,7 +120,8 @@ matching this package's convention for other {help netlist} commands.
 
 {pstd}
 With {opth group(varname)} the command treats sets of nodes as units (Everett and Borgatti 1999) instead of single nodes and creates no variable. The sets are the values of
-{it:varname} (numeric or string; a node with a missing value is in no set); each value is one row of the table and of {bf:r(table)}, with rows named {bf:g_}{it:value}. {bf:degree} is the number of
+{it:varname} (numeric or string; a node with a missing value is in no set); each value is one row of the table and of {bf:r(table)}, with rows named {bf:g_}{it:value} (characters not allowed in a name
+become {bf:_}; a number is added if two values would give the same name). {bf:degree} is the number of
 nodes outside the set that have a tie with at least one member; {bf:n_degree} divides it by the number of nodes outside the set. In a directed network {bf:outdegree} counts the outsiders that a member
 sends a tie to and {bf:indegree} those that send a tie to a member.
 The nodes of the other sets count as outsiders. Self-loops and tie values are not used; two-mode networks are refused. {opt group()} takes one network and cannot be combined with

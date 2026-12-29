@@ -72,6 +72,8 @@ program nwcommunity, rclass
 		exit 198
 	}
 
+	if "`generate'" != "" _nwreservedvar `generate'
+
 	_nwsyntax `netname', max(9999)
 
 	if `networks' > 1 {
@@ -152,6 +154,23 @@ program nwcommunity, rclass
 			noi di "{err}{p 0 0 2}{bf:algorithm(girvannewman)} is for one-mode networks; a two-mode network is read as a one-mode graph with the option {bf:onemode}.{p_end}"
 			exit 198
 		}
+		// refused before the variable is made (replace would have emptied the old one)
+		if "`algorithm'" == "girvannewman" {
+			// Girvan and Newman (2002): kernel 70 of the plugin (generation 19 or later)
+			mata: st_local("__gen", strofreal(nwg_comb_version()))
+			if `__gen' < 19 {
+				noi di "{err}{p 0 0 2}{bf:algorithm(girvannewman)} needs the compiled plugin of this version of nwcommands for your platform. See {help nwinstall}.{p_end}"
+				exit 601
+			}
+			if "`force'" == "" {
+				unw_defs
+				mata: st_local("__m", strofreal(`netobj'->get_edges_count(), "%18.0g"))
+				if `__m' * `nodes' * (`nodes' + 2 * `__m') / 3e8 > `nw_max_seconds' {
+					noi di "{err}{p 0 0 2}{bf:algorithm(girvannewman)} on this network would take more than `=round(`nw_max_seconds'/60, .1)' minutes (the betweenness is computed again after every removed tie). Use {bf:louvain} or {bf:leiden}, or option {bf:force}.{p_end}"
+					exit 484
+				}
+			}
+		}
 
 		if inlist("`algorithm'", "leiden", "infomap") {
 			if `__bip' {
@@ -189,21 +208,6 @@ program nwcommunity, rclass
 			mata: `__nw_comm' = nw_cm_run(`netobj', `val', "`algorithm'", `resolution', `beta', `iterations', `trials')
 		}
 		else if "`algorithm'" == "girvannewman" {
-			// Girvan and Newman (2002): kernel 70 of the plugin (generation 19 or later)
-			mata: st_local("__gen", strofreal(nwg_comb_version()))
-			if `__gen' < 19 {
-				noi di "{err}{p 0 0 2}{bf:algorithm(girvannewman)} needs the compiled plugin of this version of nwcommands for your platform. See {help nwinstall}.{p_end}"
-				exit 601
-			}
-			if "`force'" == "" {
-				unw_defs
-				mata: st_local("__m", strofreal(`netobj'->get_edges_count(), "%18.0g"))
-				if `__m' * `nodes' * (`nodes' + 2 * `__m') / 3e8 > `nw_max_seconds' {
-					noi di "{err}{p 0 0 2}{bf:algorithm(girvannewman)} on this network would take more than `=round(`nw_max_seconds'/60, .1)' minutes (the betweenness is computed again after every removed tie). Use {bf:louvain} or {bf:leiden}, or option {bf:force}.{p_end}"
-					capture drop `netgenerate'`k'
-					exit 484
-				}
-			}
 			mata: `__nw_comm' = nwcm_girvan(`netobj', `val', `groups', `resolution')
 		}
 		else if "`algorithm'" == "dirtlpa" {

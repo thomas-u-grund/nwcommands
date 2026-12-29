@@ -44,10 +44,20 @@ program _nwgroupcent, rclass
 		local i = r(min)
 		drop `first'
 		capture confirm string variable `group'
-		if _rc local v = string(`group'[`i'])
+		if _rc {
+			local v = string(`group'[`i'])
+			// whole numbers in full: 123456789 and 123456790 are different sets
+			if `group'[`i'] == int(`group'[`i']) & abs(`group'[`i']) < 1e15 local v = string(`group'[`i'], "%17.0f")
+		}
 		else local v = `group'[`i']
 		local nm = strtoname("g_" + `"`v'"')
-		local v`g' `"`v'"'
+		// values that give the same name ("a b" and "a_b", long values) are told apart by a number
+		local base "`nm'"
+		local j 1
+		while `: list posof "`nm'" in names' {
+			local ++j
+			local nm = usubstr("`base'", 1, 31 - strlen("`j'")) + "_`j'"
+		}
 		local names "`names' `nm'"
 	}
 	tempname E R

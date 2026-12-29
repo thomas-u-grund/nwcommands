@@ -68,7 +68,7 @@ For all commands at network sizes of 1,000 to 100,000 nodes see the web page [Ho
 . correlate _info _subg
 . nwcentral gang, measure(voterank) top(5) generate(_vote)
 . nwwebuse florentine, nwclear
-. nwkeepnodes flomarriage if _nwnode != "pucci"
+. nwdropnodes flomarriage, nodes(pucci)
 . nwcentral flomarriage, measure(currentflow) generate(_cf)
 ```
 

@@ -129,7 +129,7 @@ For all commands at network sizes of 1,000 to 100,000 nodes see the web page {br
 	{cmd:. correlate _info _subg}
 	{cmd:. nwcentral gang, measure(voterank) top(5) generate(_vote)}
 	{cmd:. nwwebuse florentine, nwclear}
-	{cmd:. nwkeepnodes flomarriage if _nwnode != "pucci"}
+	{cmd:. nwdropnodes flomarriage, nodes(pucci)}
 	{cmd:. nwcentral flomarriage, measure(currentflow) generate(_cf)}
 
 
