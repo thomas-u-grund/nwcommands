@@ -10,9 +10,20 @@ end
 capture program drop _nwdegree_main
 program _nwdegree_main
 	version 9
-	syntax [anything(name=netname)],[ replace standardize silent isolates alpha(string) BINary TIES(string) GENerate(string) in(string) outputoff out(string) ONEmode RAW CENTralization(string) ///
+	syntax [anything(name=netname)],[ replace standardize silent isolates alpha(string) BINary TIES(string) GENerate(string) in(string) outputoff out(string) ONEmode RAW CENTralization(string) GROUP(varname) ///
 		PLOT CCDF NAME(string asis) SAVing(string asis) EXPort(string asis) *]
 	set more off
+
+	// group(): the degree of sets of nodes (Everett and Borgatti 1999), one row of r(table) per value of the variable
+	if "`group'" != "" {
+		if "`generate'`in'`out'`alpha'`isolates'`standardize'`ties'`centralization'`plot'`raw'`onemode'" != "" {
+			di as err "{p 0 0 2}nwdegree: {bf:group()} can only be combined with {bf:silent}.{p_end}"
+			exit 198
+		}
+		_nwgroupcent `netname', cmd(nwdegree) measure(degree) group(`group') `silent'
+		exit
+	}
+
 
 	// plot: the degree distribution as a graph (histogram of the degree variable, in and out for a directed network; ccdf: the
 	// complementary cumulative distribution on log-log axes).  Without plot the remaining options are the options of the

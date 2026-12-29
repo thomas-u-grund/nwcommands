@@ -6,7 +6,7 @@ OK ok1, label("OK")
 CANCEL can1, label("Cancel")
 SUBMIT sub1, label("Submit")
 RESET res1
-POSITION 10 10 550 282
+POSITION 10 10 550 450
 
 SCRIPT PREINIT
 BEGIN
@@ -17,7 +17,7 @@ DIALOG main, title("nwsummarize - Summarize a network")
 BEGIN
   TEXT tx_net 20 20 260 ., label("Network(s):")
   COMBOBOX cb_net 290 20 190 ., dropdown contents(netlist) nomem
-  GROUPBOX gb_opt 10 44 520 188, label("Options")
+  GROUPBOX gb_opt 10 44 520 356, label("Options")
   TEXT tx_cx_mat 20 54 260 ., label("Display adjacency matrix of the network")
   CHECKBOX cx_mat 290 54 190 ., label("mat") option(mat)
   TEXT tx_cx_matonly 20 82 260 ., label("Only display adjacency matrix of the network")
@@ -30,6 +30,18 @@ BEGIN
   CHECKBOX cx_silent 290 166 190 ., label("silent") option(silent)
   TEXT tx_cx_krackhardt 20 194 260 ., label("Krackhardt measures of hierarchy (directed network)")
   CHECKBOX cx_krackhardt 290 194 190 ., label("krackhardt") option(krackhardt)
+  TEXT tx_cx_efficiency 20 222 260 ., label("Global and local efficiency")
+  CHECKBOX cx_efficiency 290 222 190 ., label("efficiency") option(efficiency)
+  TEXT tx_cx_smallworld 20 250 260 ., label("Small-world coefficients sigma and omega")
+  CHECKBOX cx_smallworld 290 250 190 ., label("smallworld") option(smallworld)
+  TEXT tx_ed_reps 20 278 260 ., label("smallworld: random graphs (default 10)")
+  EDIT ed_reps 290 278 100 ., numonly nomem option(reps)
+  TEXT tx_ed_niter 20 306 260 ., label("smallworld: swaps per tie (default 10)")
+  EDIT ed_niter 290 306 100 ., numonly nomem option(niter)
+  TEXT tx_ed_seed 20 334 260 ., label("smallworld: random-number seed")
+  EDIT ed_seed 290 334 100 ., numonly nomem option(seed)
+  TEXT tx_cx_force 20 362 260 ., label("Run despite the time or memory guard")
+  CHECKBOX cx_force 290 362 190 ., label("force") option(force)
 END
 
 LIST netlist
@@ -53,6 +65,12 @@ BEGIN
 		option main.cx_krackhardt
 		optionarg main.ed_save
 		option main.cx_silent
+		option main.cx_efficiency
+		option main.cx_smallworld
+		optionarg main.ed_reps
+		optionarg main.ed_niter
+		optionarg main.ed_seed
+		option main.cx_force
 	endoptions
 	stata
 END

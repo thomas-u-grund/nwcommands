@@ -30,7 +30,8 @@ twomode
 onemode
 type(type)
 cut:off(#)
-edge(name)]
+edge(name)
+group(varname)]
 ```
 
 | | |
@@ -50,6 +51,7 @@ edge(name)]
 | `type(type)` | **betweenness** (the default), **stress** or **load**: the path-counting centrality to calculate |
 | `edge(name)` | store the betweenness of the *ties* (Brandes 2001; igraph `edge_betweenness()`) as the values of a new network *name*; no `generate()`, `type()`, `standardize`, `weighted`, `twomode` or `onemode`; unvalued (or `binary`) one-mode network; `symmetrize` and `cutoff()` may be used; needs the native plugin |
 | `cut:off(#)` | betweenness only: count the shortest paths of at most # steps (igraph `betweenness(cutoff=)`); 0, the default, counts all; on a valued network with `binary`; needs the native plugin |
+| `group(varname)` | Centrality of sets of nodes (see Group betweenness below) |
 
 ## Description
 
@@ -95,6 +97,17 @@ Both use the shortest paths of the network without tie values (as `sna` does; a 
 . nwbetween gang, type(load) generate(_load)
 ```
 
+## Group betweenness
+
+With `group(varname)` the command treats sets of nodes as units (Everett and Borgatti 1999) instead of single nodes and creates no variable. The sets are the values of *varname* (numeric or string; a node with a missing value is in no set); each value is one row of the table and of **r(table)**, with rows named **g_***value*. **betweenness** sums, over all pairs of nodes outside the set, the share of the shortest paths between them that pass through at least one member (each pair once in an undirected network, ordered pairs in a directed one); **n_betweenness** divides it by the number of these pairs. The time grows with the number of sets times the number of nodes times the number of ties; a run estimated above 2 minutes stops with error 484 unless `force` is given. The nodes of the other sets count as outsiders. Self-loops and tie values are not used; two-mode networks are refused. `group()` takes one network and cannot be combined with `generate()` and the options for single nodes. **r(groups)** is the number of sets, **r(nodes)** the number of nodes, **r(measure)** and **r(directed)** say what was computed.
+
+```stata
+. nwwebuse florentine, nwclear
+. generate side = cond(_n <= 4, 1, cond(_n <= 8, 2, .))
+. nwbetween flomarriage, group(side)
+. matrix list r(table)
+```
+
 ## Performance
 
 The default (unweighted) mode of `nwbetween` transparently uses a compiled native (C) implementation of the same algorithm when one is available for the current platform (currently: macOS), falling back to an identical, fully-supported Mata implementation everywhere else - there is nothing to configure and no difference in the result, only in how fast it is computed. The weighted mode (valued networks) has its own native kernel (Dijkstra's search inside Brandes' algorithm) with the same result as the Mata routine; the Mata routine needs a dense work space of n x n cells for every node and is not usable above a few hundred nodes.
@@ -113,6 +126,8 @@ Betweenness needs one shortest-path search from every node, so the time grows wi
 - **r(bw\_central)** --- Freeman's betweenness centralization (of the last network in a [netlist](netlist))
 
 ## References
+
+Everett, M.G. and Borgatti, S.P. (1999). The centrality of groups and classes. *Journal of Mathematical Sociology* 23(3), 181-201.
 
 Brandes, U. (2001). A faster algorithm for betweenness centrality. *Journal of Mathematical Sociology* 25, 163-177.
 

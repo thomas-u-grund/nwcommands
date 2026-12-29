@@ -30,7 +30,8 @@ legacy
 harm:onic
 rev:erse
 stand:ardize
-cut:off(#)]
+cut:off(#)
+group(varname)]
 ```
 
 | | |
@@ -50,6 +51,7 @@ cut:off(#)]
 | `rev:erse` | directed network: the distances to the node (from the nodes that reach it) instead of the distances from it (igraph *mode = "in"*); on a valued network with `binary` |
 | `stand:ardize` | `harmonic`: divide by the number of nodes minus 1 |
 | `cut:off(#)` | count only the paths of at most # steps (igraph *cutoff*); 0, the default, counts all; on a valued network with `binary`; needs the native plugin |
+| `group(varname)` | Centrality of sets of nodes (see Group closeness below) |
 
 ## Description
 
@@ -76,6 +78,17 @@ Option `harmonic` replaces closeness, farness and nearness by one score, the har
 - *harmonic\_i = sum(1 / dist\_ik), over all k other than i*
 
 with 1 / infinity = 0 for a node that *i* cannot reach, so that the score is defined on a network that is not connected, where closeness needs a rule for the missing paths. The numbers equal `igraph::harmonic_centrality`. `standardize` divides by the number of nodes minus 1 (*normalized = TRUE*); a directed network follows the direction of the ties, `reverse` turns them around (igraph *mode = "in"*) and `sym` symmetrizes first. On a valued network the distance of a step is 1 / value^alpha, with `alpha(#)` as for closeness (the only *geodesic\_option* that `harmonic` takes; `binary` counts steps); this equals igraph with the weights 1 / value^alpha. A node without ties scores 0. `generate()` takes one name; for *z* networks the number of the network is appended as for closeness. The options `twomode`, `onemode`, `legacy` and `unconnected()` do not apply, and a two-mode network is refused with error 6088 (project it with [nw2project](nw2project) first). The search runs from every node in the native plugin when the platform has it (10,000 nodes with 10 ties per node take about 3 seconds); otherwise in Mata (about 5 million tie visits per second). A valued network uses a plain distance scan in Mata and is refused above 5,000 nodes unless `force` or `binary` is given.
+
+## Group closeness
+
+With `group(varname)` the command treats sets of nodes as units (Everett and Borgatti 1999) instead of single nodes and creates no variable. The sets are the values of *varname* (numeric or string; a node with a missing value is in no set); each value is one row of the table and of **r(table)**, with rows named **g_***value*. The distance from a set to a node is the length of the shortest path from the nearest member. **farness** is the sum of these distances over the outsiders that are reached, **reached** their number and **closeness** = reached / farness (missing if none is reached), as for single nodes. In a directed network the paths lead from the set to the outsiders; with `reverse` from the outsiders to the set (NetworkX `group_closeness_centrality()`). The nodes of the other sets count as outsiders. Self-loops and tie values are not used; two-mode networks are refused. `group()` takes one network and cannot be combined with `generate()` and the options for single nodes. **r(groups)** is the number of sets, **r(nodes)** the number of nodes, **r(measure)** and **r(directed)** say what was computed.
+
+```stata
+. nwwebuse florentine, nwclear
+. generate side = cond(_n <= 4, 1, cond(_n <= 8, 2, .))
+. nwcloseness flomarriage, group(side)
+. matrix list r(table)
+```
 
 ## Valued networks of any size
 
@@ -117,6 +130,8 @@ A short exercise in the browser introduces the idea before the command (about fi
 <!-- try-it-first: end -->
 
 ## References
+
+Everett, M.G. and Borgatti, S.P. (1999). The centrality of groups and classes. *Journal of Mathematical Sociology* 23(3), 181-201.
 
 Boldi, P. and Vigna, S. (2014). Axioms for centrality. *Internet Mathematics* 10(3-4), 222-262.
 

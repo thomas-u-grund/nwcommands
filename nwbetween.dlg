@@ -6,7 +6,7 @@ OK ok1, label("OK")
 CANCEL can1, label("Cancel")
 SUBMIT sub1, label("Submit")
 RESET res1
-POSITION 10 10 550 510
+POSITION 10 10 550 538
 
 SCRIPT PREINIT
 BEGIN
@@ -17,7 +17,7 @@ DIALOG main, title("nwbetween - Calculate betweenness centrality")
 BEGIN
   TEXT tx_net 20 20 260 ., label("Network(s):")
   COMBOBOX cb_net 290 20 190 ., dropdown contents(netlist) nomem
-  GROUPBOX gb_opt 10 44 520 414, label("Options")
+  GROUPBOX gb_opt 10 44 520 442, label("Options")
   TEXT tx_cx_replace 20 54 260 ., label("Allow overwriting an existing variable")
   CHECKBOX cx_replace 290 54 190 ., label("replace") option(replace)
   TEXT tx_ed_generate 20 82 260 ., label("Required. Variable for betweenness centrality")
@@ -46,6 +46,8 @@ BEGIN
   EDIT ed_cutoff 290 390 100 ., numonly nomem option(cutoff)
   TEXT tx_ed_edge 20 420 260 ., label("Store tie betweenness as network (instead of nodes)")
   EDIT ed_edge 290 420 150 ., nomem option(edge)
+  TEXT tx_vr_group 20 448 260 ., label("Sets of nodes (variable): group centrality")
+  VARNAME vr_group 290 448 190 ., nomem option(group)
 END
 
 LIST netlist
@@ -72,7 +74,9 @@ BEGIN
 	if main.ed_alpha.isneq("") & !main.ed_alpha.isnumlist() {
 		stopbox stop "Weight-to-distance exponent used with weighted: enter a number (or numbers)."
 	}
-	require main.ed_generate
+	if main.vr_group.iseq("") {
+		require main.ed_generate
+	}
 	put "nwbetween " main.cb_net
 	beginoptions
 		option main.cx_replace
@@ -89,6 +93,7 @@ BEGIN
 		optionarg main.cb_type
 		optionarg main.ed_cutoff
 		optionarg main.ed_edge
+		optionarg main.vr_group
 	endoptions
 	stata
 END

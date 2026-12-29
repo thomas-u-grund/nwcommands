@@ -21,6 +21,8 @@ weighted
 silent
 binary
 sym]
+
+nwassortativity [netname], richclub [normalized reps(#) niter(#) seed(#) sym force silent]
 ```
 
 | | |
@@ -30,6 +32,11 @@ sym]
 | `silent` | Suppress display of results |
 | `binary` | Ignore the tie values of a valued network (by default they are used) |
 | `sym` | On a directed network, symmetrize first (the larger of the two directions of a tie) and compute the undirected coefficient |
+| `richclub` | Rich-club coefficient instead of the assortativity coefficient |
+| `normalized` | `richclub`: divide by the mean coefficient of random networks with the same degrees |
+| `reps(#)` | `normalized`: number of random networks; default 10 |
+| `niter(#)` | `normalized`: swaps per tie; default 10 |
+| `seed(#)` | `normalized`: random-number seed |
 
 ## Description
 
@@ -50,6 +57,14 @@ A network with fewer than 2 ties, or one where the attribute (degree, by default
 A numeric attribute is treated as a quantity and gets the correlation described above. A text (string) attribute, such as the name of an office, names categories. It can be used as it is: the command codes it internally and adds no variable to the data. It then computes Newman's (2003) coefficient for categories, (*sum\_i e\_ii - sum\_i a\_i b\_i*) / (1 - *sum\_i a\_i b\_i*), where *e\_ij* is the share of the ties from category *i* to category *j*, and *a* and *b* are the row and column sums of *e* (as `igraph::assortativity_nominal`). It is 1 when every tie stays within a category, about 0 when ties ignore the categories, and does not depend on the names or the order of the categories. With `weighted`, *e\_ij* is the share of the tie values.
 
 Categories stored as numbers (1, 2, 3), with or without value labels, count as quantities. With three or more categories the correlation then depends on their numbering; `decode` a labeled variable to get the coefficient for categories.
+
+## Rich-club coefficient
+
+With `richclub`, `nwassortativity` asks whether nodes of high degree are tied to each other (Zhou and Mondragon 2004). For every degree *k* at which at least two nodes have a degree above *k*, **phi** is the share of the pairs of these nodes that are tied. **r(table)** has the columns **k**, **nodes** (with degree above *k*), **ties** (among them) and **phi**; **r(levels)** is its number of rows. The values are those of NetworkX `rich_club_coefficient()`.
+
+Because nodes of high degree are tied to each other more often by chance, `normalized` adds **phi_random**, the mean of **phi** over `reps()` random networks with the same degree of every node (made by `niter()` swaps per tie), and **phi_norm** = **phi** / **phi_random** (missing where **phi_random** is 0). A ratio above 1 indicates a rich club. NetworkX normalises by one random network with 100 swaps per tie; here the mean of several networks is used. The random part is repeated exactly with `seed()`.
+
+The network must be one-mode; a directed network needs `sym`. Tie values and self-loops are not used.
 
 ## Missing values
 

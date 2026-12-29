@@ -3,12 +3,12 @@ title: "nwcommunity"
 parent: "Core command reference"
 nav_exclude: true
 search_exclude: false
-description: "Detect communities: Louvain, Leiden, Infomap, label propagation"
+description: "Detect communities: Louvain, Leiden, Infomap, Girvan-Newman, k-cliques"
 ---
 
 # `nwcommunity`
 
-Detect communities: Louvain, Leiden, Infomap, label propagation
+Detect communities: Louvain, Leiden, Infomap, Girvan-Newman, k-cliques
 
 ## Syntax
 
@@ -21,7 +21,11 @@ generate(newvarname)
 measure(string)
 SYMmetrize
 resolution(real)
-algorithm(louvain|leiden|infomap|labelprop|dirtlpa)
+algorithm(louvain|leiden|infomap|labelprop|dirtlpa|girvannewman|kclique)
+gro:ups(#)
+k(#)
+over:lap
+force
 seed(int)
 silent
 listall
@@ -51,6 +55,11 @@ comp:are(var1 var2)]
 | `beta(#)` | **algorithm(leiden)**: randomness of the refinement step (the **beta** of `igraph::cluster_leiden`); must be > 0; default = *0.01* |
 | `iterations(#)` | **algorithm(leiden)**: number of passes of the algorithm, each starting from the partition of the last; a negative number repeats until the partition no longer changes (at most 100 passes); default = *2* (as **n\_iterations** of `igraph::cluster_leiden`) |
 | `trials(#)` | **algorithm(leiden)** and **algorithm(infomap)**: number of independent runs; the partition with the highest modularity (Leiden) or the shortest codelength (Infomap) is kept; default = *10* |
+| `algorithm(girvannewman)`, `algorithm(kclique)` | See below |
+| `groups(#)` | `girvannewman`: the first partition with at least # communities |
+| `k(#)` | `kclique`: size of the cliques; default 3 |
+| `overlap` | `kclique`: one 0/1 variable per community |
+| `force` | `girvannewman`, `kclique`: run although above the limit |
 
 ## Description
 
@@ -65,6 +74,12 @@ On dense networks **algorithm(labelprop)** can collapse to a single community; c
 **algorithm(leiden)** is the Leiden algorithm (Traag, Waltman and van Eck 2019): fast local moving with a queue, a refinement step that splits each community into well-connected parts (randomised with the parameter `beta()`), and aggregation of the refined parts. It maximises the same modularity as Louvain, with `resolution()`, and guarantees connected communities. It takes the tie values of a valued network as weights. The best of `trials()` independent runs is kept.
 
 **algorithm(infomap)** is the two-level map equation (Rosvall and Bergstrom 2008) for an undirected network: the partition that gives the shortest description of a random walk, found by a greedy core loop with node moves and aggregation, followed by fine tuning; the best of `trials()` runs is kept. The number of communities is found by the method, and a network without clear structure gives one community. `resolution()` does not apply. The code length (bits) is returned in **r(codelength)**. It differs from the code length of `igraph::cluster_infomap`, which lets the walker teleport also on an undirected network; the partitions agree where the structure is clear.
+
+## Girvan-Newman and k-clique communities
+
+**algorithm(girvannewman)** (Girvan and Newman 2002) removes the tie with the highest edge betweenness, computes the betweenness again, and repeats. Every state of the network is a partition (its components); the one with the highest modularity (with `measure()` and `resolution()`) is returned, or with `groups(#)` the first one with at least # communities. Betweenness counts steps: tie values enter only the modularity. Among ties with equal betweenness the one of the first nodes is removed. The computation is exact but slow: it takes of the order of the number of ties squared times the number of nodes (500 nodes with 10 ties per node about 20 seconds); above an estimated 2 minutes it stops with error 484 unless `force` is given. The partitions agree with NetworkX `girvan_newman()` and `igraph::cluster_edge_betweenness()` in the modularity of the best partition.
+
+**algorithm(kclique)** is clique percolation (Palla et al. 2005): a *k*-clique community is the union of the cliques of *k* nodes that can be reached from one another through cliques that share *k*-1 nodes. Communities can overlap and nodes can belong to none; tie values are not used. `generate()` stores the community of each node, numbered by size (the largest is 1; for a node in several communities the largest of them; missing for a node in none), and *newvarname***_n** the number of communities of the node. With `overlap` the full membership is in the variables *newvarname***_1**, *newvarname***_2**, ... . Modularity is not defined for overlapping communities and is not returned. Stored results: **r(communities)**, **r(cliques)** (maximal cliques with at least *k* nodes), **r(overlapping)** and **r(unassigned)** (nodes in several and in no community), **r(k)** and **r(comm_sizeid)** (size, community, share of all nodes). The communities are those of NetworkX `k_clique_communities()`. `k(2)` gives the components that have at least one tie. It stops at more than 2 million maximal cliques, and `overlap` above 100 communities, unless `force` is given. Both algorithms need a one-mode network (`onemode` for **girvannewman** on a two-mode network) and `symmetrize` for a directed one.
 
 ## Algorithm
 

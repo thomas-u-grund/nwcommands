@@ -4,6 +4,16 @@ All notable changes to the nwcommands core package. The format follows [Keep a C
 versions follow [Semantic Versioning](https://semver.org/). The model families have their own packages and changelogs
 (`nwsaom`, `nwergm`, `nwdynam`, `nwrem`, `nwalaam`, `nwsbm`, `nwlsm`).
 
+## [Unreleased]
+
+The compiled plugin changed (install the package again, `nwinstall, all`); the Mata library is unchanged.
+
+### Added
+- `nwdegree`, `nwcloseness`, `nwbetween`: option `group(varname)`, group degree, closeness and betweenness centrality of sets of nodes (Everett and Borgatti 1999), one row of `r(table)` per value of the variable.
+- `nwsummarize`: options `efficiency` (global and local efficiency) and `smallworld` (small-world coefficients sigma and omega, with `reps()`, `niter()`, `seed()`).
+- `nwassortativity`: option `richclub` (rich-club coefficient), with `normalized` for the ratio to random networks with the same degrees.
+- `nwcommunity`: `algorithm(girvannewman)` (option `groups()`) and `algorithm(kclique)` (clique percolation with overlapping communities; options `k()`, `overlap`), and the option `force`.
+
 ## [3.65.0] - 2026-12-29
 
 **Summary.** `nwbackbone` has eleven new methods for valued networks, several errors of `nwbackbone` are fixed, and the menu in Stata's User menu is now called "Network analysis". The Mata library is unchanged, so the model packages need no rebuild; the compiled plugin changed, so install the package again (`nwinstall, all`).

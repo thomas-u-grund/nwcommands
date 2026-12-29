@@ -21,6 +21,11 @@
 {opt matonly}
 {opt detail}
 {opt krack:hardt}
+{opt eff:iciency}
+{opt small:world}
+{opt reps(#)}
+{opt niter(#)}
+{opt seed(#)}
 {cmd:save(}{it:filename}[{cmd:, replace}]{cmd:)}
 {opt force}
 {opt silent}
@@ -34,8 +39,13 @@
 {synopt:{opt detail}}Calculate additional network measures: reciprocity, transitivity and the centralization measures (their {cmd:r()} results are only filled with {opt detail}); reciprocity is
 displayed as n/a for an undirected network (the stored {cmd:r(reciprocity)} is unchanged){p_end}
 {synopt:{opt krack:hardt}}Calculate Krackhardt's measures of hierarchy: connectedness, hierarchy, efficiency and LUBness (directed network; see below){p_end}
+{synopt:{opt eff:iciency}}Global and local efficiency (see {help nwsummarize##efficiency:below}){p_end}
+{synopt:{opt small:world}}Small-world coefficients sigma and omega (see {help nwsummarize##smallworld:below}){p_end}
+{synopt:{opt reps(#)}}{opt smallworld}: number of random graphs and lattice references; default 10{p_end}
+{synopt:{opt niter(#)}}{opt smallworld}: tie swaps attempted per tie for each random graph; default 10{p_end}
+{synopt:{opt seed(#)}}{opt smallworld}: random-number seed{p_end}
 {synopt:{cmd:save(}{it:filename}[{cmd:, replace}]{cmd:)}}Save the network measures in a Stata data set, one observation per network; an existing file is replaced (with or without {cmd:replace}){p_end}
-{synopt:{opt force}}With {opt krackhardt}: run although the estimated time is above the limit{p_end}
+{synopt:{opt force}}With {opt krackhardt}, {opt efficiency} or {opt smallworld}: run although the estimated time is above the limit{p_end}
 {synopt:{opt silent}}Compute and return results without displaying anything{p_end}
 {synoptline}
 {p2colreset}{...}
@@ -89,6 +99,44 @@ A tie counts as present when its value is not 0, so the values of a valued netwo
 as 0 and their number is shown. The measures need the reachability of every pair of nodes, which is why they are only calculated when asked for. They are defined for directed networks. On an
 undirected network every tie is read
 as a tie in both directions, which is also what {cmd:sna} does with a symmetric matrix: hierarchy is then 0.
+
+
+{marker efficiency}{...}
+{title:Efficiency}
+
+{pstd}
+With {opt efficiency} (Latora and Marchiori 2001), {bf:r(global_efficiency)} is the mean of 1/{it:d} over all ordered pairs of different nodes, {it:d} the number of steps of the shortest
+path (0 for a pair without a path), so that disconnected networks are handled. {bf:r(local_efficiency)} is the mean over all nodes of the global efficiency of the network among the
+neighbours of the node, without the node itself (0 for a node with fewer than two neighbours). In a directed network paths follow the ties and the neighbours of a node are those tied to it in either
+direction. Tie values and self-loops are not used; two-mode networks are refused. The values agree with NetworkX {cmd:global_efficiency()} and {cmd:local_efficiency()};
+{cmd:igraph::local_efficiency()} lets the paths between neighbours run through the whole network and therefore gives other numbers.
+
+
+{marker smallworld}{...}
+{title:Small-world coefficients}
+
+{pstd}
+With {opt smallworld}, {cmd:nwsummarize} compares a network with random graphs and lattices that have the same degrees. A directed network is symmetrized, tie values are not used, and
+the computation uses the largest component ({bf:r(sw_nodes)} nodes; the coefficients are missing below 4 nodes).
+
+{phang2}
+{bf:sigma} = ({it:C}/{it:C_r}) / ({it:L}/{it:L_r}) (Humphries and Gurney 2008), with {it:C} the transitivity, {it:L} the average path length and {it:C_r}, {it:L_r} their means over {opt reps()} random
+graphs.
+A network is often called a small world when sigma is above 1.
+
+{phang2}
+{bf:omega} = {it:L_r}/{it:L} - {it:C}/{it:C_l} (Telesford et al. 2011), with {it:C} the average local clustering coefficient and {it:C_l} the larger of {it:C} and the average clustering of
+the lattices. Values near 0 indicate a small world, negative values a lattice-like and positive values a random-like network.
+
+{pstd}
+The random graphs are made by degree-preserving tie swaps ({opt niter()} attempts per tie) that keep the network connected. The lattices are made by swaps that do not lengthen the ties when
+the nodes are placed on a ring in the order of the network, with ten times as many attempts. Both coefficients are random: set {opt seed()} to repeat a result, and raise {opt reps()} to
+reduce the noise. The definitions are those of NetworkX {cmd:sigma()} and {cmd:omega()}; sigma agrees with it up to sampling noise, while omega is usually somewhat larger because the lattice
+reference here is built by the ring rule just described and reaches other clustering values than that of NetworkX.
+
+{pstd}
+The time grows with ({opt reps()} + 1) times the number of nodes times the number of ties (5,000 nodes with 10 ties per node: about 5 seconds); a run estimated above 2 minutes stops with error 484
+unless {opt force} is given. {opt efficiency} has the same kind of guard.
 
 
 {title:Network types}
@@ -168,6 +216,9 @@ anyway. A network whose dense matrices would need more memory than the limit of 
 	. nwsummarize samplike, krackhardt silent
 	. display r(efficiency)
 
+	{com}. nwwebuse florentine, nwclear
+	. nwsummarize flomarriage, efficiency smallworld seed(1)
+
 
 {title:Stored results}
 
@@ -193,6 +244,17 @@ networks{p_end}
 {synopt:{bf:r(hierarchy_recip)}}1 minus the dyadic reciprocity (with {opt krackhardt}){p_end}
 {synopt:{bf:r(efficiency)}}Krackhardt efficiency; missing if not defined (with {opt krackhardt}){p_end}
 {synopt:{bf:r(lubness)}}LUBness; missing if no component has three nodes (with {opt krackhardt}){p_end}
+{synopt:{bf:r(global_efficiency)}}global efficiency (with {opt efficiency}){p_end}
+{synopt:{bf:r(local_efficiency)}}local efficiency (with {opt efficiency}){p_end}
+{synopt:{bf:r(sigma)}}small-world coefficient sigma (with {opt smallworld}){p_end}
+{synopt:{bf:r(omega)}}small-world coefficient omega (with {opt smallworld}){p_end}
+{synopt:{bf:r(sw_transitivity)}}transitivity of the largest component (with {opt smallworld}){p_end}
+{synopt:{bf:r(sw_clustering)}}average local clustering of the largest component (with {opt smallworld}){p_end}
+{synopt:{bf:r(sw_pathlength)}}average path length of the largest component (with {opt smallworld}){p_end}
+{synopt:{bf:r(sw_transitivity_random)}}mean transitivity of the random graphs (with {opt smallworld}){p_end}
+{synopt:{bf:r(sw_pathlength_random)}}mean path length of the random graphs (with {opt smallworld}){p_end}
+{synopt:{bf:r(sw_clustering_lattice)}}clustering of the lattice reference (with {opt smallworld}){p_end}
+{synopt:{bf:r(sw_nodes)}}nodes of the largest component (with {opt smallworld}){p_end}
 {synopt:{bf:r(dg_central)}}degree centralization (undirected network, with {opt detail}){p_end}
 {synopt:{bf:r(indg_central)}}indegree centralization (directed network, with {opt detail}){p_end}
 {synopt:{bf:r(outdg_central)}}outdegree centralization (directed network, with {opt detail}){p_end}
@@ -224,6 +286,15 @@ With a {it:netlist}, the results are those of the last network. The other result
 
 
 {title:References}
+
+{pstd}
+Humphries, M.D. and Gurney, K. (2008). Network small-world-ness. {it:PLoS ONE} 3(4), e0002051.
+
+{pstd}
+Latora, V. and Marchiori, M. (2001). Efficient behavior of small-world networks. {it:Physical Review Letters} 87(19), 198701.
+
+{pstd}
+Telesford, Q.K., Joyce, K.E., Hayasaka, S., Burdette, J.H. and Laurienti, P.J. (2011). The ubiquity of small-world networks. {it:Brain Connectivity} 1(5), 367-375.
 
 {pstd}
 Krackhardt, D. (1994). Graph theoretical dimensions of informal organizations. In K.M. Carley and M.J. Prietula (eds.),
