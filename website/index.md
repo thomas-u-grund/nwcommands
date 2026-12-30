@@ -132,26 +132,9 @@ permalink: /
 
 ## What's new
 
-**Version 3.66 (30 December 2026).** More network analysis: centrality of groups, small-world and rich-club coefficients, more ways to find communities, link prediction with evaluation, and random networks with known communities (see [What's new](whats-new/)).
-
-**Version 3.65 (29 December 2026).** `nwbackbone` has eleven new methods to reduce a valued network to its most important ties, from significance tests to the maximum spanning tree (see [What's new](whats-new/)).
-
-**Version 3.64 (26 December 2026).** Time-window statistics (`nwtseries`), plots with bundled ties and the two-mode indices (`nw2level`) are faster, with the same results (see [What's new](whats-new/)).
-
-**Version 3.62 (23 December 2026).** `nwglobe` draws a network whose nodes are places on Earth as a globe you can turn with the mouse, and can write a video of it (see [What's new](whats-new/)). The example network `airlines` has 700 airports and their routes.
-
-**Version 3.61 (21 December 2026).** `nwcollapse` merges nodes into groups on large networks and `nwhomophily` is seven times faster (see [What's new](whats-new/)).
-
-**Version 3.60 (20 December 2026).** Betweenness, closeness and distances use several processors (Stata/MP), and random walks and random networks work on much larger networks (see [What's new](whats-new/)).
-
-**Version 3.58 (16 December 2026).** `nwedit` changes a network in a window, `nwegomerge` merges ego networks, and with the companion package [`nwknotly`](tutorials/25-collecting-networks/) a group builds a network together on their phones (see the [knotly website](https://thomas-u-grund.github.io/knotly/): Stata, R and a web version).
-
-<p style="display:flex;gap:1rem;align-items:center;margin:1.2rem 0">
-<a href="https://thomas-u-grund.github.io/knotly/"><img src="{{ '/assets/images/knotly-icon.png' | relative_url }}" alt="knotly logo" width="60" height="60"></a>
-<span><b><a href="https://thomas-u-grund.github.io/knotly/">knotly</a>: collect networks in the room or in your survey.</b> People scan a QR code and answer on their phones, and the network grows on your screen. It comes with Stata (<code>nwknotly</code>), an R package and a web version that needs no software. <a href="https://thomas-u-grund.github.io/knotly/">Go to the knotly website &rarr;</a></span>
-</p>
-
-**Version 3.57 (15 December 2026).** Draw a network instead of typing it in. `nwdraw` opens a drawing window: click to add people, drag from one to another to add a tie, give the ties kinds and colours, and press *Send to Stata*. You get a network and node variables for the positions, ready for `nwplot`. Tick the map box to draw an interview network map with rings and sectors around "you". You can also save the drawing as a JPEG or EPS picture. See [`nwdraw`](reference/nwdraw).
+- **Version 3.66 (30 December 2026):** more network analysis, from group centrality and small-world coefficients to community detection, link prediction and benchmark networks.
+- **Draw a network** instead of typing it in: [`nwdraw`](reference/nwdraw) opens a drawing window and sends the network to Stata.
+- **Workshops:** two are planned for Sunbelt 2027 in Montreal. To organize one elsewhere, get in touch: see [Teaching and workshops](teaching/).
 
 <div class="home-figs">
   <figure>
@@ -164,31 +147,12 @@ permalink: /
   </figure>
 </div>
 
-**Version 3.56 (13 December 2026).** Earlier additions to the core:
+<p style="display:flex;gap:1rem;align-items:center;margin:1.2rem 0">
+<a href="https://thomas-u-grund.github.io/knotly/"><img src="{{ '/assets/images/knotly-icon.png' | relative_url }}" alt="knotly logo" width="60" height="60"></a>
+<span><b><a href="https://thomas-u-grund.github.io/knotly/">knotly</a>: collect networks in the room or in your survey.</b> People scan a QR code and answer on their phones, and the network grows on your screen. It comes with Stata (<code>nwknotly</code>), an R package and a web version that needs no software. <a href="https://thomas-u-grund.github.io/knotly/">Go to the knotly website &rarr;</a></span>
+</p>
 
-- **Degree centralization of valued networks:** from the tie values or from the numbers of ties (`nwdegree, centralization()`).
-- **Node borders:** a ring around every node whose colour and width show two more variables (`nwplot, bordercolor() borderwidth()`).
-- **Semi-transparent ties:** dense networks become readable (`nwplot, edgeopacity()`, [tutorial 6](tutorials/06-visualization/)).
-
-<div class="home-figs">
-  <figure>
-    <a href="{{ '/tutorials/06-visualization/' | relative_url }}"><img src="{{ '/assets/images/whats-new/wn_ribbons.png' | relative_url }}" alt="Ribbon diagram of flows between groups"></a>
-    <figcaption>A ribbon diagram of flows (<code>layout(chord, ribbons)</code>)</figcaption>
-  </figure>
-  <figure>
-    <a href="{{ '/tutorials/06-visualization/' | relative_url }}"><img src="{{ '/assets/images/whats-new/wn_blocks.png' | relative_url }}" alt="Network coloured by group next to its sociomatrix in block colours"></a>
-    <figcaption>A network and its block-coloured sociomatrix (<code>nwplotmatrix, blockcolor()</code>)</figcaption>
-  </figure>
-</div>
-
-More in the other packages and elsewhere:
-
-- **Models:** valued and temporal ERGMs, Bayesian relational event models, SAOMs with relational history effects, DyNAMs for interaction groups, multipartite block models, additive and multiplicative effects models, and more: see [What's new](whats-new/).
-- **Videos:** [short video tutorials](videos/), from installation to testing hypotheses, and on the statistical models.
-- **Workshops:** two workshops are planned for Sunbelt 2027 in Montreal. To organize one elsewhere, get in touch: see [Teaching and workshops](teaching/).
-- **For readers of the book:** [do-files and an exercise bank](book/).
-
-[All new features](whats-new/) · [News](news/) · [Release notes](releases/)
+[All new features](whats-new/) · [News](news/) · [Release notes](releases/) · [Videos](videos/) · [For readers of the book](book/)
 
 <div class="globe-note" id="globe-code">
   <p>The globe at the top of this page is drawn with <a href="{{ '/reference/nwglobe' | relative_url }}"><code>nwglobe</code></a>, which takes a network whose nodes have a latitude and a longitude and writes one web page that turns with the mouse. The network <code>airlines</code> comes with nwcommands: the 700 busiest airports of 2014 and the routes between them, from <a href="https://openflights.org/data">OpenFlights</a> (Open Database License).</p>
