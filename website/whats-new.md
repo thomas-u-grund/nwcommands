@@ -9,7 +9,7 @@ parent: "Help and about"
 # What's new
 {: .no_toc }
 
-The features added in the last releases, grouped by what you can do with them. Each entry names the command and the R package whose results it matches. Every release, with the fixes and the results that change, is on the [Release notes](../releases/) page. To see which version you have and whether there is a newer one, type `nwupdate` in Stata ([help page](../reference/nwupdate)).
+The features added in the last releases, grouped by what you can do with them. Each entry names the command and what it follows: an R package or a Python library whose results it matches, or the publication that defines the method. Every release, with the fixes and the results that change, is on the [Release notes](../releases/) page. To see which version you have and whether there is a newer one, type `nwupdate` in Stata ([help page](../reference/nwupdate)).
 
 Last updated 30 December 2026 (nwcommands 3.66, 3.65, 3.64, 3.63, 3.62, 3.61 and 3.60; nwcommands 3.58; nwcommands 3.57, 3.56 and 3.55; nwsaom 1.16 and 1.15; nwergm 1.22, nwdynam 1.14 and nwalaam 1.6; nwcommands 3.54.0; nwsaom 1.13.0 on 10 December and 1.13.1 and 1.14.0 on 11 December; new teaching slides with In class activities, nwcommands 3.53.2; redone teaching slides on 15 December; nwcommands 3.53 and nwergm 1.21, nwlsm 1.3, nwsaom 1.12, nwdynam 1.13 and nwsbm 1.4 on 9 December; nwcommands 3.52.5 and nwrem 1.9.0 on 8 December; the other model packages as released on 6 and 7 December).
 
@@ -18,21 +18,21 @@ Last updated 30 December 2026 (nwcommands 3.66, 3.65, 3.64, 3.63, 3.62, 3.61 and
 | Command | What it does | Follows |
 |---|---|---|
 | [`nwdegree`](../reference/nwdegree), [`nwcloseness`](../reference/nwcloseness), [`nwbetween`](../reference/nwbetween) with `group()` | **Centrality of groups**: how central a set of nodes is as a whole | Everett and Borgatti (1999) |
-| [`nwsummarize`](../reference/nwsummarize) with `efficiency`, `smallworld` | **Efficiency and small-world coefficients** sigma and omega | NetworkX |
+| [`nwsummarize`](../reference/nwsummarize) with `efficiency`, `smallworld` | **Efficiency and small-world coefficients** sigma and omega | Latora and Marchiori (2001); Humphries and Gurney (2008); Telesford et al. (2011) |
 | [`nwassortativity`](../reference/nwassortativity) with `richclub` | **Rich-club coefficient**: are the hubs tied among themselves | NetworkX |
 | [`nwcommunity`](../reference/nwcommunity) with `algorithm(girvannewman)`, `algorithm(kclique)` | **Two more ways to find communities**, one of them with overlapping communities | NetworkX |
 | [`nwsimindex`](../reference/nwsimindex) with `test()` or `holdout()` | **How well a score predicts ties**: AUC, precision and recall; also resource allocation and preferential attachment scores | NetworkX |
 | [`nwcentral`](../reference/nwcentral) with `measure(currentflow)`, `voterank`, `trophic` | **Current-flow betweenness, VoteRank and trophic levels** | NetworkX |
 | [`nwkcore`](../reference/nwkcore) with `truss()`, `onion()` | **k-truss and onion layers** of the core of a network | NetworkX |
 | [`nwgeodesic`](../reference/nwgeodesic) with `resistance`, [`nwrandomwalk`](../reference/nwrandomwalk) with `kemeny` | **Resistance distances, Wiener index and Kemeny constant** | NetworkX |
-| [`nwrandom`](../reference/nwrandom) with `blocks()`, `lfr` | **Random networks with communities** of known membership: planted partition, block model and LFR benchmark networks | published methods |
+| [`nwrandom`](../reference/nwrandom) with `blocks()`, `lfr` | **Random networks with communities** of known membership: planted partition, block model and LFR benchmark networks | Holland, Laskey and Leinhardt (1983); Lancichinetti, Fortunato and Radicchi (2008) |
 
 ## New in the core, version 3.65 (29 December 2026)
 
 | Command | What it does | Follows |
 |---|---|---|
-| [`nwbackbone`](../reference/nwbackbone) with `method(noisecorrected)`, `polya`, `gloss`, `ecm` | **More significance tests for the ties of a valued network**: noise-corrected, Polya urn, GloSS and enhanced configuration model filters | published methods |
-| [`nwbackbone`](../reference/nwbackbone) with `method(mst)`, `strongest`, `metric`, `ultrametric`, `salience`, `doublystochastic`, `hbackbone` | **Backbones by a rule**: maximum spanning tree, strongest ties of each node, distance backbones, high salience skeleton, doubly stochastic filter, h-backbone | published methods |
+| [`nwbackbone`](../reference/nwbackbone) with `method(noisecorrected)`, `polya`, `gloss`, `ecm` | **More significance tests for the ties of a valued network**: noise-corrected, Polya urn, GloSS and enhanced configuration model filters | Coscia and Neffke (2017); Marcaccioli and Livan (2019); Radicchi, Ramasco and Fortunato (2011); Gemmetto, Cardillo and Garlaschelli (2017) |
+| [`nwbackbone`](../reference/nwbackbone) with `method(mst)`, `strongest`, `metric`, `ultrametric`, `salience`, `doublystochastic`, `hbackbone` | **Backbones by a rule**: maximum spanning tree, strongest ties of each node, distance backbones, high salience skeleton, doubly stochastic filter, h-backbone | Simas, Correia and Rocha (2021); Grady, Thiemann and Brockmann (2012); Slater (2009); Zhang, Stanley and Ye (2018) |
 
 ## New in the core, version 3.64 (26 December 2026)
 
