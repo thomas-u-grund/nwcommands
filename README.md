@@ -1,3 +1,5 @@
+<p align="center"><img src="website/assets/images/nwcommands-logo.png" alt="nwcommands" width="450"></p>
+
 # nwcommands
 
 **Version 3.66.0** (30 December 2026)
