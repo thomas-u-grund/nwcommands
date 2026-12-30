@@ -1062,7 +1062,7 @@ result of the ternary to a variable first.
 
 ## NetworkX 3.7 is not a reference for group betweenness or for omega
 
-`group_betweenness_centrality` can give different values for the same group listed in another order, and differs from a direct count of
-the shortest paths on some graphs; compare with enumeration (`cscripts/sna1_fixture`). `lattice_reference` (used by `omega`) accepts a
+In NetworkX 3.7, `group_betweenness_centrality` can give different values for the same group listed in another order, and differs from a direct
+count of the shortest paths on some graphs (fixed on NetworkX `main` for 3.8); compare with enumeration (`cscripts/sna1_fixture`). `lattice_reference` (used by `omega`) accepts a
 swap a-b, c-d -> a-d, c-b by comparing with the lengths of a-c and b-d, not of the new ties, so its omega does not match the ring rule of
 `nwsummarize, smallworld`. Sigma and the random reference graphs do agree.
