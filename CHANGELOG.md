@@ -6,7 +6,9 @@ versions follow [Semantic Versioning](https://semver.org/). The model families h
 
 ## [Unreleased]
 
-The compiled plugin changed (install the package again, `nwinstall, all`); the Mata library is unchanged.
+## [3.66.0] - 2026-12-30
+
+**Summary.** More network analysis: group centrality, small-world and rich-club coefficients, two more community detection methods, link prediction with evaluation, more centrality and cohesion measures, resistance distances, and generators of block model and LFR benchmark networks. No results change. The Mata library is unchanged, so the model packages need no rebuild; the compiled plugin changed, so install the package again (`nwinstall, all`).
 
 ### Added
 - `nwdegree`, `nwcloseness`, `nwbetween`: option `group(varname)`, group degree, closeness and betweenness centrality of sets of nodes (Everett and Borgatti 1999), one row of `r(table)` per value of the variable.
