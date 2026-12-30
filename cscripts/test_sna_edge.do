@@ -62,4 +62,63 @@ nwdropnodes flomarriage, nodes(pucci)
 nwcentral flomarriage, measure(currentflow) generate(_cf)
 assert _cf[1] < .
 
+* group betweenness where networkx 3.7 gives 10.5 (exact count of the shortest paths: 10)
+nwclear
+clear
+input from to
+0 5
+0 9
+0 11
+1 2
+2 5
+2 6
+3 6
+3 9
+3 11
+4 8
+4 9
+4 12
+5 9
+6 7
+6 10
+6 11
+7 10
+8 9
+9 10
+10 13
+end
+replace from = from + 1
+replace to = to + 1
+nwfromedge from to, name(gb) undirected
+clear
+set obs 14
+generate grp = (_n == 6 | _n == 14)
+nwbetween gb, group(grp)
+matrix T = r(table)
+assert T[2, 2] == 10
+
+* lfr: an odd sum of the degrees stays within maxdegree()
+nwrandom 101, lfr mu(.2) tau1(2) tau2(1.5) mindegree(5) maxdegree(5) mincommunity(10) maxcommunity(30) name(odd)
+assert r(dropped) == 1
+nwdegree odd, generate(_dodd)
+quietly summarize _dodd
+assert r(max) == 5 & r(min) == 4 & r(sum) == 504
+
+* lfr: community sizes are drawn so that they hold the degrees, when such sizes exist
+forvalues s = 1/10 {
+	set seed `s'
+	nwrandom 200, lfr mu(.1) tau1(2.5) tau2(1.5) avgdegree(10) mincommunity(20) maxcommunity(50) name(fit) replace
+	assert r(capped) == 0
+}
+
+* small world: omega does not depend on how the nodes are numbered
+nwclear
+nwwebuse florentine, nwclear
+set seed 1
+nwsummarize flomarriage, smallworld reps(200)
+scalar om1 = r(omega)
+nwpermute flomarriage, generate(perm)
+nwsummarize perm, smallworld reps(200)
+assert abs(r(omega) - om1) < .05
+
 di "PASS test_sna_edge"

@@ -130,9 +130,9 @@ the lattices. Values near 0 indicate a small world, negative values a lattice-li
 
 {pstd}
 The random graphs are made by degree-preserving tie swaps ({opt niter()} attempts per tie) that keep the network connected. The lattices are made by swaps that do not lengthen the ties when
-the nodes are placed on a ring in the order of the network, with ten times as many attempts. Both coefficients are random: set {opt seed()} to repeat a result, and raise {opt reps()} to
-reduce the noise. The definitions are those of NetworkX {cmd:sigma()} and {cmd:omega()}; sigma agrees with it up to sampling noise, while omega is usually somewhat larger because the lattice
-reference here is built by the ring rule just described and reaches other clustering values than that of NetworkX.
+the nodes are placed on a ring in random order (a new order for every lattice), with ten times as many attempts. Both coefficients are random: set {opt seed()} to repeat a result, and raise
+{opt reps()} to reduce the noise. The formulas are those of NetworkX {cmd:sigma()} and {cmd:omega()}. Sigma agrees with it up to sampling noise. Omega can differ clearly from it: NetworkX
+decides which swaps make a lattice by another rule, and the clustering that the lattices reach, and with it omega, depends on that rule.
 
 {pstd}
 The time grows with ({opt reps()} + 1) times the number of nodes times the number of ties (5,000 nodes with 10 ties per node: about 5 seconds); a run estimated above 2 minutes stops with error 484

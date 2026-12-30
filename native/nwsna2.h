@@ -590,13 +590,52 @@ static int s2_lfr(nwint n, const double *p) {
 		deg[v] = s2_powdraw(cdf, low, kmax);
 		total += deg[v];
 	}
+	/* an odd sum: one degree goes up, or down, without leaving [kmin, kmax]; if neither can, one tie end stays open */
 	if (total % 2) {
-		v = 1 + s2_below(n);
-		deg[v] += deg[v] < n - 1 ? 1 : -1;
+		nwint up = 0, dn = 0, x, step;
+		for (v = 1; v <= n; v++) { up += deg[v] < kmax; dn += deg[v] > kmin; }
+		step = up ? 1 : -1;
+		if (!up && !dn) lost++;
+		x = s2_below(up ? up : dn ? dn : n);
+		for (v = 1; v <= n; v++) if ((up ? deg[v] < kmax : dn ? deg[v] > kmin : 1) && x-- == 0) break;
+		deg[v] += step;
 	}
-	/* community sizes */
+	/* within-community degrees */
+	for (v = 1; v <= n; v++) {
+		double want = (1 - mu) * (double)deg[v];
+		kin[v] = (nwint)floor(want);
+		if (s2_unif() < want - (double)kin[v]) kin[v]++;
+		cnt[kin[v]]++;
+	}
+	/* community sizes: drawn until they add up to n and have room for the within-community degrees (a node with k
+	   such ties needs a community of more than k nodes); among the sums of n, the one that leaves fewest nodes out */
 	s2_powcdf(cdf, cmax, tau2);
-	while (sum < n) { size[nc] = s2_powdraw(cdf, cmin, cmax); sum += size[nc]; nc++; }
+	{
+		nwint *ge = (nwint *)calloc((size_t)(n + 2), sizeof(nwint));      /* nodes with k or more such ties */
+		nwint *tot = (nwint *)calloc((size_t)(cmax + 2), sizeof(nwint));  /* nodes in communities of that size */
+		nwint *best = (nwint *)malloc((size_t)(n + 1) * sizeof(nwint));
+		nwint bestnc = 0, bestex = n + 1, floor_ex, tries, last = 0;
+		double draws = 0;
+		if (!ge || !tot || !best) { free(ge); free(tot); free(best); oom = 1; goto done; }
+		for (k = n - 1; k >= 0; k--) ge[k] = ge[k + 1] + cnt[k];
+		floor_ex = ge[cmax];
+		for (tries = 0; tries < 100000 && draws < 2e7; tries++) {
+			nwint ex = floor_ex, room = 0;
+			sum = 0; nc = 0;
+			while (sum < n) { size[nc] = s2_powdraw(cdf, cmin, cmax); sum += size[nc]; nc++; }
+			draws += (double)nc;
+			if (bestnc && tries - last > 5000) break;
+			if (sum != n) continue;
+			for (c = 0; c < nc; c++) tot[size[c]] += size[c];
+			for (k = cmax - 1; k >= 0; k--) { room += tot[k + 1]; if (ge[k] - room > ex) ex = ge[k] - room; }
+			for (c = 0; c < nc; c++) tot[size[c]] = 0;
+			if (ex < bestex) { bestex = ex; bestnc = nc; last = tries; memcpy(best, size, (size_t)nc * sizeof(nwint)); }
+			if (ex <= floor_ex) break;
+		}
+		if (bestnc) { nc = bestnc; sum = n; memcpy(size, best, (size_t)nc * sizeof(nwint)); }
+		free(ge); free(tot); free(best);
+	}
+	/* no draw added up to n: the last one is cut down */
 	{
 		nwint over = sum - n, guard = 0;
 		while (over > 0 && guard < 100 * n + 1000) {
@@ -616,13 +655,7 @@ static int s2_lfr(nwint n, const double *p) {
 			if (deficit != 0 || nc == 0) { status = 1; goto done; }
 		}
 	}
-	/* within-community degrees, then nodes to communities, the largest first */
-	for (v = 1; v <= n; v++) {
-		double want = (1 - mu) * (double)deg[v];
-		kin[v] = (nwint)floor(want);
-		if (s2_unif() < want - (double)kin[v]) kin[v]++;
-		cnt[kin[v]]++;
-	}
+	/* nodes to communities, the largest within-community degree first */
 	for (k = n - 1, i = 0; k >= 0; k--) { nwint q = cnt[k]; cnt[k] = i; i += q; }
 	for (v = 1; v <= n; v++) bydeg[cnt[kin[v]]++] = v;
 	for (c = 0; c < nc; c++) freec[c] = size[c];

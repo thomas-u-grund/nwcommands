@@ -581,7 +581,7 @@ program _nwrandom_lfr
 	}
 	mata: mata drop `__nw_trip' `__nw_com' `__nw_a'
 	di "{txt}{p 0 0 2}LFR network {res}`name'{txt}: {res}" scalar(`__ties') "{txt} ties, {res}" scalar(`__ncom') "{txt} communities, share of ties between communities {res}" %5.3f scalar(`__mixing') "{p_end}"
-	if scalar(`__lost') > 0 di "{txt}{p 2 2 2}(" scalar(`__lost') " ties could not be placed without a repeated tie; some degrees are smaller than drawn){p_end}"
+	if scalar(`__lost') > 0 di "{txt}{p 2 2 2}(" scalar(`__lost') " ties could not be placed; some degrees are smaller than drawn){p_end}"
 	if abs(scalar(`__mixing') - `mu') > .03 & `mu' < .5 di "{txt}{p 2 2 2}(the share of ties between communities differs from {bf:mu()}; communities of which one holds a large part of the nodes cannot give their members enough ties outside; use a smaller {bf:maxcommunity()}){p_end}"
 	if scalar(`__capped') > 0 di "{txt}{p 2 2 2}(" scalar(`__capped') " nodes have more ties within their community than any community allows; the excess ties lead outside it. Use a larger {bf:maxcommunity()} or a smaller {bf:maxdegree()}){p_end}"
 	mata: st_rclear()

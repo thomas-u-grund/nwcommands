@@ -170,7 +170,8 @@ whose share inside a community still fits, ({opt maxcommunity()} - 1)/(1 - {opt 
 {opt mincommunity()} = half the average degree plus 1 (with {opt mindegree()}: that number plus 1), at least 3. {opt generate()} saves the planted community of each node; the default name is {it:lfr}.
 
 {pstd}
-The degrees are drawn first; each node gets a community large enough for its ties inside it; ties are then matched at random within every community and between communities, and a pair that
+The degrees are drawn first. Community sizes are then drawn until they add up to {it:nodes} and have room for the ties of every node inside its community (when no such draw is found, the closest one
+is used); each node gets a community large enough for its ties inside it; ties are then matched at random within every community and between communities, and a pair that
 would be repeated is repaired by exchanging ends with another tie. A few ties can still remain unplaced, and a node whose within-community ties exceed what any community allows sends the
 excess outside; the output says how many, and it stores {bf:r(dropped)} and {bf:r(capped)}. {bf:r(mixing)} is the realized share of ties between communities: compare it with {opt mu()}. The network
 follows the construction of the paper but is not the same random-number stream or the same algorithm as NetworkX {cmd:LFR_benchmark_graph}. The draws use the compiled plugin;

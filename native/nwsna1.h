@@ -296,10 +296,10 @@ static nwint s1_ring(nwint a, nwint b, nwint n) {
 	return d < n - d ? d : n - d;
 }
 
-/* attempts degree preserving double edge swaps (a-b, c-d -> a-d, c-b). lattice: only swaps that do not lengthen the
-   ties on a ring of the node numbers. connected: the swaps are made in blocks, and a block that disconnects the graph
+/* attempts degree preserving double edge swaps (a-b, c-d -> a-d, c-b). pos (the place of every node on a ring; NULL:
+   any swap): only swaps that do not lengthen the ties on that ring (lattice reference). connected: the swaps are made in blocks, and a block that disconnects the graph
    is undone (the block is then shortened) */
-static int s1_rewire(s1_rw_t *w, nwint attempts, int lattice, int connected, uint64_t *rng, nwint *q, char *mark) {
+static int s1_rewire(s1_rw_t *w, nwint attempts, const nwint *pos, int connected, uint64_t *rng, nwint *q, char *mark) {
 	nwint it = 0, block = 1, maxblock = w->m / 10 + 1, nu = 0, inblock = 0;
 	nwint *undo;                      /* e1, e2, a, b, c, d of every swap of the block */
 	if (w->m < 2) return 0;
@@ -313,7 +313,8 @@ static int s1_rewire(s1_rw_t *w, nwint attempts, int lattice, int connected, uin
 			a = w->ea[e1]; b = w->eb[e1]; c = w->ea[e2]; d = w->eb[e2];
 			if (o & 1) { nwint t = c; c = d; d = t; }
 			if (e1 != e2 && a != c && a != d && b != c && b != d && !s1_has(w, a, d) && !s1_has(w, c, b) &&
-				(!lattice || s1_ring(a, d, w->n) + s1_ring(c, b, w->n) <= s1_ring(a, b, w->n) + s1_ring(c, d, w->n))) {
+				(!pos || s1_ring(pos[a], pos[d], w->n) + s1_ring(pos[c], pos[b], w->n) <=
+					s1_ring(pos[a], pos[b], w->n) + s1_ring(pos[c], pos[d], w->n))) {
 				s1_replace(w, a, b, d); s1_replace(w, d, c, a);
 				s1_replace(w, c, d, b); s1_replace(w, b, a, c);
 				if (connected) {
@@ -410,14 +411,17 @@ static int comb_netstat(nwint n, nwint nties, const nwint *ei, const nwint *ej, 
 			double t2, a2, s2;
 			/* random reference */
 			if (s1_rw_make(&x, &g, label, nn)) { s1_rw_free(&w); goto done; }
-			if (s1_rewire(&x, niter * x.m, 0, 1, &rng, q, mark)) { s1_rw_free(&x); s1_rw_free(&w); goto done; }
+			if (s1_rewire(&x, niter * x.m, NULL, 1, &rng, q, mark)) { s1_rw_free(&x); s1_rw_free(&w); goto done; }
 			s1_clustering(nn, x.nb, x.deg, mark, &t2, &a2);
 			pairs = s1_pathsum(nn, x.nb, x.deg, q, dist, &s2);
 			ctr += t2; lr += pairs > 0 ? s2 / pairs : 0;
 			s1_rw_free(&x);
 			/* lattice reference: ten times as many attempts, since most are refused */
 			if (s1_rw_make(&x, &g, label, nn)) { s1_rw_free(&w); goto done; }
-			if (s1_rewire(&x, 10 * niter * x.m, 1, 1, &rng, q, mark)) { s1_rw_free(&x); s1_rw_free(&w); goto done; }
+			/* the nodes go on the ring in random order, so that the result does not depend on how they are numbered */
+			for (v = 0; v < nn; v++) set[v] = v;
+			for (v = nn - 1; v > 0; v--) { nwint j = s1_below(&rng, v + 1), t = set[v]; set[v] = set[j]; set[j] = t; }
+			if (s1_rewire(&x, 10 * niter * x.m, set, 1, &rng, q, mark)) { s1_rw_free(&x); s1_rw_free(&w); goto done; }
 			s1_clustering(nn, x.nb, x.deg, mark, &t2, &a2);
 			if (a2 > cl) cl = a2;
 			s1_rw_free(&x);
@@ -462,7 +466,7 @@ static int comb_netstat(nwint n, nwint nties, const nwint *ei, const nwint *ej, 
 				double *et = (double *)calloc((size_t)(kmax + 2), sizeof(double));
 				nwint e;
 				if (!et || s1_rw_make(&x, &g, label, n)) { free(et); free(nk); free(ek); free(er); goto done; }
-				s1_rewire(&x, niter * x.m, 0, 0, &rng, q, mark);
+				s1_rewire(&x, niter * x.m, NULL, 0, &rng, q, mark);
 				for (e = 0; e < x.m; e++) {
 					nwint da = x.deg[x.ea[e]], db = x.deg[x.eb[e]];
 					et[(da < db ? da : db) - 1] += 1;
