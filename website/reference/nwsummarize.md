@@ -20,6 +20,11 @@ mat
 matonly
 detail
 krack:hardt
+eff:iciency
+small:world
+reps(#)
+niter(#)
+seed(#)
 save(filename[, replace])
 force
 silent
@@ -35,6 +40,11 @@ silent
 | `save(`*filename*[`, replace`]`)` | Save the network measures in a Stata data set, one observation per network; an existing file is replaced (with or without `replace`) |
 | `force` | With `krackhardt`: run although the estimated time is above the limit |
 | `silent` | Compute and return results without displaying anything |
+| `efficiency` | Global and local efficiency |
+| `smallworld` | Small-world coefficients sigma and omega |
+| `reps(#)` | `smallworld`: number of random graphs and lattice references; default 10 |
+| `niter(#)` | `smallworld`: tie swaps attempted per tie; default 10 |
+| `seed(#)` | `smallworld`: random-number seed |
 
 ## Description
 
@@ -57,6 +67,22 @@ With `krackhardt`, `nwsummarize` also calculates the four measures with which Kr
 It also stores a second measure of hierarchy that `sna::hierarchy` gives by default, `r(hierarchy_recip)`: 1 minus the share of the pairs of nodes in which the two nodes are tied in both directions or not at all, that is, the share of the pairs with exactly one tie.
 
 A tie counts as present when its value is not 0, so the values of a valued network are ignored; missing ties are treated as 0 and their number is shown. The measures need the reachability of every pair of nodes, which is why they are only calculated when asked for. They are defined for directed networks. On an undirected network every tie is read as a tie in both directions, which is also what `sna` does with a symmetric matrix: hierarchy is then 0.
+
+## Efficiency
+
+With `efficiency` (Latora and Marchiori 2001), **r(global_efficiency)** is the mean of 1/*d* over all ordered pairs of different nodes, *d* the number of steps of the shortest path (0 for a pair without a path), so that disconnected networks are handled. **r(local_efficiency)** is the mean over all nodes of the global efficiency of the network among the neighbours of the node, without the node itself (0 for a node with fewer than two neighbours). In a directed network paths follow the ties and the neighbours of a node are those tied to it in either direction. Tie values and self-loops are not used; two-mode networks are refused. The values agree with NetworkX `global_efficiency()` and `local_efficiency()`; `igraph::local_efficiency()` lets the paths between neighbours run through the whole network and therefore gives other numbers.
+
+## Small-world coefficients
+
+With `smallworld`, `nwsummarize` compares a network with random graphs and lattices that have the same degrees. A directed network is symmetrized, tie values are not used, and the computation uses the largest component (**r(sw_nodes)** nodes; the coefficients are missing below 4 nodes).
+
+**sigma** = (*C*/*C_r*) / (*L*/*L_r*) (Humphries and Gurney 2008), with *C* the transitivity, *L* the average path length and *C_r*, *L_r* their means over `reps()` random graphs. A network is often called a small world when sigma is above 1.
+
+**omega** = *L_r*/*L* - *C*/*C_l* (Telesford et al. 2011), with *C* the average local clustering coefficient and *C_l* the larger of *C* and the average clustering of the lattices. Values near 0 indicate a small world, negative values a lattice-like and positive values a random-like network.
+
+The random graphs are made by degree-preserving tie swaps (`niter()` attempts per tie) that keep the network connected. The lattices are made by swaps that do not lengthen the ties when the nodes are placed on a ring in random order (a new order for every lattice), with ten times as many attempts. Both coefficients are random: set `seed()` to repeat a result, and raise `reps()` to reduce the noise. The formulas are those of NetworkX `sigma()` and `omega()`. Sigma agrees with it up to sampling noise. Omega can differ clearly from it: NetworkX decides which swaps make a lattice by another rule, and the clustering that the lattices reach, and with it omega, depends on that rule.
+
+The time grows with (`reps()` + 1) times the number of nodes times the number of ties (5,000 nodes with 10 ties per node: about 5 seconds); a run estimated above 2 minutes stops with error 484 unless `force` is given. `efficiency` has the same kind of guard.
 
 ## Network types
 

@@ -30,6 +30,7 @@
 {opt outputoff}
 {opt onemode}
 {opt raw}
+{opt group(varname)}
 {opt binary}
 {opt cent:ralization(values|ties)}
 {opt plot}
@@ -43,7 +44,8 @@
 {synoptline}
 {synopt:{opt alpha}}Tuning parameter for valued networks; default = 1 (strength) on a valued network, 0 (number of ties) otherwise{p_end}
 {synopt:{opt ties}({it:varlist})}Valued networks: variables for the number of ties (one name, or outdegree and indegree), next to the strength in {opt generate()}{p_end}
-{synopt:{opt generate}({it:{help varlist}})}{bf:Required.} Variable name(s) for degree (undirected) or outdegree/indegree (directed) - and, if {opt isolates} is also given, an extra name for the
+{synopt:{opt generate}({it:{help varlist}})}{bf:Required} (except with {opt group()}). Variable name(s) for degree (undirected) or outdegree/indegree (directed) - and, if {opt isolates} is also given,
+an extra name for the
 isolate indicator{p_end}
 {synopt:{opt replace}}Overwrite existing variables {it:varlist}{p_end}
 {synopt:{opt silent}}Surpress output{p_end}
@@ -54,6 +56,7 @@ along with any other one-mode-only option, in the note explaining which options 
 {synopt:{opt in}({it:{help tabulate_oneway##tabulate1_options:tabulate_opt}})}Options for tabulating {it:indegree}{p_end}
 {synopt:{opt out}({it:{help tabulate_oneway##tabulate1_options:tabulate_opt}})}Options for tabulating {it:outdegree}{p_end}
 {synopt:{it:{help tabulate_oneway##tabulate1_options:tabulate_opt}}}Options for tabulating {it:degree}{p_end}
+{synopt:{opth group(varname)}}Degree centrality of sets of nodes (see {help nwdegree##group:below}){p_end}
 {synopt:{opt binary}}Ignore the tie values of a valued network (by default they are used){p_end}
 {synopt:{opt cent:ralization(string)}}Valued networks: compute the degree centralization from the tie values ({bf:values}, the default) or from the numbers of ties ({bf:ties}){p_end}
 {synopt:{opt onemode}}Two-mode network: compute the one-mode degree of the bipartite graph instead of the two-mode degree (the default){p_end}
@@ -110,6 +113,25 @@ centrality independently for each network in the list. When more than one networ
 {it:deg_glasgow2}); a single-network call is unaffected and keeps the plain name(s) exactly as
 given. {bf:r()} results (e.g. {bf:r(dg_central)}) reflect whichever network was processed last,
 matching this package's convention for other {help netlist} commands.
+
+
+{marker group}{...}
+{title:Group degree}
+
+{pstd}
+With {opth group(varname)} the command treats sets of nodes as units (Everett and Borgatti 1999) instead of single nodes and creates no variable. The sets are the values of
+{it:varname} (numeric or string; a node with a missing value is in no set); each value is one row of the table and of {bf:r(table)}, with rows named {bf:g_}{it:value} (characters not allowed in a name
+become {bf:_}; a number is added if two values would give the same name). {bf:degree} is the number of
+nodes outside the set that have a tie with at least one member; {bf:n_degree} divides it by the number of nodes outside the set. In a directed network {bf:outdegree} counts the outsiders that a member
+sends a tie to and {bf:indegree} those that send a tie to a member.
+The nodes of the other sets count as outsiders. Self-loops and tie values are not used; two-mode networks are refused. {opt group()} takes one network and cannot be combined with
+{opt generate()} and the options for single nodes. {bf:r(groups)} is the number of sets, {bf:r(nodes)} the number of nodes, {bf:r(measure)} and {bf:r(directed)} say what was computed.
+
+{pstd}
+{cmd:. nwwebuse florentine, nwclear}{break}
+{cmd:. generate side = cond(_n <= 4, 1, cond(_n <= 8, 2, .))}{break}
+{cmd:. nwdegree flomarriage, group(side)}{break}
+{cmd:. matrix list r(table)}
 
 
 {title:Network types}
@@ -186,6 +208,9 @@ These results are those of a one-mode network; for a two-mode network see {help 
 Tore Opsahl, Filip Agneessens, John Skvoretz (2010). Node centrality in weighted networks: Generalizing degree and shortest paths. {it:Social Networks} 32 (3), 245-251.
 
 
+{pstd}
+Everett, M.G. and Borgatti, S.P. (1999). The centrality of groups and classes. {it:Journal of Mathematical Sociology} 23(3), 181-201.
+
 {title:Compiled plugin, manual and version}
 
 {pstd}
@@ -212,4 +237,4 @@ Then read {browse "https://nwcommands.org/tutorials/09-centrality/":Tutorial 9: 
    {help nwbetween}, {help nwcloseness}, {help nwclustering}, {help nwevcent}, {help nwkatz}, {help nwprestige}
 
 {hline}
-{pstd}{it:nwcommands version 3.65.0, 29 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.66.0, 30 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

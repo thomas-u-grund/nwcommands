@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 3.65.0  29dec2026}{...}
+{* *! version 3.66.0  30dec2026}{...}
 {phang}
 {help nwcommands:NW-3 alphabetical} {hline 2} Alphabetical list of network commands
 
@@ -28,7 +28,7 @@
 {p2col:{bf:{help nwbrokerage }}}Gould-Fernandez brokerage roles{p_end}
 {p2col:{bf:{help nwburt }}}Burt's structural-hole measures{p_end}
 {p2col:{bf:{help nwca }}}Correspondence analysis of the matrix of a network{p_end}
-{p2col:{bf:{help nwcentral }}}Information and subgraph centrality{p_end}
+{p2col:{bf:{help nwcentral }}}Information, subgraph and current-flow centrality, VoteRank and trophic levels{p_end}
 {p2col:{bf:{help nwclear }}}Clear all networks and variables from memory{p_end}
 {p2col:{bf:{help nwclique }}}Maximal clique enumeration{p_end}
 {p2col:{bf:{help nwcloseness }}}Closeness and harmonic centrality{p_end}
@@ -90,7 +90,7 @@
 {p2col:{bf:{help nwkatz }}}Katz and Bonacich power centrality{p_end}
 {p2col:{bf:{help nwkcensus }}}Census of the paths and cycles up to a length{p_end}
 {p2col:{bf:{help nwkcomponents }}}Maximal k-component enumeration{p_end}
-{p2col:{bf:{help nwkcore }}}k-core decomposition{p_end}
+{p2col:{bf:{help nwkcore }}}k-core, onion and k-truss decomposition{p_end}
 {p2col:{bf:{help nwkeep }}}Keep networks or nodes{p_end}
 {p2col:{bf:{help nwkeepnodes }}}Keep nodes of a network{p_end}
 {p2col:{bf:{help nwkplex }}}Maximal k-plex enumeration{p_end}
@@ -128,7 +128,7 @@
 {p2col:{bf:{help nwproject }}}One-mode projection of a two-mode network (alias for nw2project){p_end}
 {p2col:{bf:{help nwqap }}}Multivariate QAP regression{p_end}
 {p2col:{bf:{help nwrandom }}}Generate a random network{p_end}
-{p2col:{bf:{help nwrandomwalk }}}Mean random-walk hitting time to a target node{p_end}
+{p2col:{bf:{help nwrandomwalk }}}Random-walk hitting times and the Kemeny constant{p_end}
 {p2col:{bf:{help nwreach }}}Reachability network{p_end}
 {p2col:{bf:{help nwrecode }}}Recode a network{p_end}
 {p2col:{bf:{help nwregular }}}Classes of regularly equivalent nodes{p_end}
@@ -144,7 +144,7 @@
 {p2col:{bf:{help nwset }}}Declare data to be network data{p_end}
 {p2col:{bf:{help nwshared }}}Number of shared neighbors of all pairs of nodes, as a network{p_end}
 {p2col:{bf:{help nwsimilar }}}Generate node similarities{p_end}
-{p2col:{bf:{help nwsimindex }}}Common-neighbor similarity indices between all node pairs{p_end}
+{p2col:{bf:{help nwsimindex }}}Similarity indices between all node pairs and link prediction{p_end}
 {p2col:{bf:{help nwsimmelian }}}Simmelian ties{p_end}
 {p2col:{bf:{help nwsmall }}}Generate a small-world network{p_end}
 {p2col:{bf:{help nwspectral }}}Graph Laplacian spectral analysis{p_end}
@@ -183,4 +183,4 @@ Which package do you need? See {browse "https://nwcommands.org/which-package/"}.
 {p_end}
 
 {hline}
-{pstd}{it:nwcommands version 3.65.0, 29 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.66.0, 30 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

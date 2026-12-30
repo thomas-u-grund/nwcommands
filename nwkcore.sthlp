@@ -7,7 +7,7 @@
 {title:Title}
 
 {p2colset 9 21 22 2}{...}
-{p2col :nwkcore {hline 2}}k-core decomposition{p_end}
+{p2col :nwkcore {hline 2}}k-core, onion and k-truss decomposition{p_end}
 {p2colreset}{...}
 
 
@@ -20,12 +20,16 @@
 {opth gen:erate(newvarname)}
 [{opt replace}
 {opt silent}
-{opt mode(all|in|out)}]
+{opt mode(all|in|out)}
+{opth on:ion(newvarname)}
+{opth tr:uss(newnetname)}]
 
 {synoptset 25 tabbed}{...}
 {synopthdr}
 {synoptline}
-{synopt:{opth gen:erate(newvarname)}}{bf:Required.} Name of the Stata variable that stores each node's coreness{p_end}
+{synopt:{opth gen:erate(newvarname)}}Name of the Stata variable that stores each node's coreness (required unless {opt onion()} or {opt truss()} is given){p_end}
+{synopt:{opth on:ion(newvarname)}}Variable for the onion layer of each node{p_end}
+{synopt:{opth tr:uss(newnetname)}}New network with the same ties whose values are the truss numbers{p_end}
 {synopt:{opt replace}}Replace existing variable{p_end}
 {synopt:{opt silent}}Suppress display of results{p_end}
 {synopt:{opt mode(all|in|out)}}directed network: {bf:all}, the default, uses the in- and out-neighbours together; {bf:in} the in-cores (every node has in-degree at least {it:k} within the core),
@@ -51,9 +55,26 @@ node's neighbor set is the union of its out- and in-neighbors, matching how {hel
 treats directed networks for the same kind of undirected-sense structural question.
 
 {pstd}
-{opt generate()} is required and names the new variable which stores each node's coreness. With a list of
+{opt generate()} names the new variable which stores each node's coreness. With a list of
 several networks the variables are numbered by network ({it:newvarname}{bf:1}, {it:newvarname}{bf:2}, ...), and the
 stored results are those of the last network.
+
+
+{title:Onion layers and k-truss}
+
+{pstd}
+{opt onion()} gives the onion decomposition (Hebert-Dufresne, Grochow and Allard 2016), a finer version of the k-core decomposition: in the peeling that gives the cores, all nodes that are
+removed in the same round form one layer. Layer 1 is removed first; isolates are a layer of their own.
+
+{pstd}
+The {it:k}-truss of a network (Cohen 2008) is the largest subnetwork in which every tie is part of at least {it:k} - 2 triangles within it. {opt truss()} saves an undirected network with the
+ties of the network and, as the value of each tie, its {it:truss number}, the largest {it:k} for which the tie is in the {it:k}-truss (2 for a tie in no triangle). The {it:k}-truss is made of
+the ties with a value of {it:k} or more. {bf:r(maxtruss)} is the largest truss number.
+
+{pstd}
+Both work on the undirected network (a tie in either direction) and ignore self-loops and tie values; {opt mode()} applies to the coreness only. {bf:onion()} follows NetworkX
+{cmd:onion_layers}, {bf:truss()} the truss numbers of NetworkX {cmd:k_truss}. Both need the compiled plugin. A network of 100,000 nodes with 1 million ties takes about 1 second for the onion layers
+and 4 seconds for the truss numbers.
 
 
 {title:Network types}
@@ -70,6 +91,7 @@ command prints a note on a valued network). {bf:Two-mode:} same as for the bipar
 	{cmd:. nwwebuse florentine, nwclear}
 	{cmd:. nwkcore flomarriage, generate(_kcore)}
 	{cmd:. tab _kcore}
+	{cmd:. nwkcore flomarriage, onion(_layer) truss(flotruss)}
 
 
 {title:Stored results}
@@ -77,12 +99,24 @@ command prints a note on a valued network). {bf:Two-mode:} same as for the bipar
 {synoptset 20 tabbed}{...}
 {p2col 5 20 24 2: Scalars}{p_end}
 {synopt:{bf:r(maxcore)}}maximum coreness found (the network's degeneracy){p_end}
+{synopt:{bf:r(maxonion)}}number of onion layers (with {opt onion()}){p_end}
+{synopt:{bf:r(maxtruss)}}largest truss number (with {opt truss()}){p_end}
+
+{p2col 5 20 24 2: Macros}{p_end}
+{synopt:{bf:r(truss)}}name of the truss network (with {opt truss()}){p_end}
 
 {p2col 5 20 24 2: Matrices}{p_end}
 {synopt:{bf:r(core_sizeid)}}distribution over coreness levels: one row per level, columns {bf:size} (number of nodes), {bf:coreid} (coreness) and {bf:share} (share of nodes), sorted by size{p_end}
 
 
 {title:References}
+
+{pstd}
+Cohen, J. (2008). {it:Trusses: cohesive subgraphs for social network analysis}. National Security Agency technical report.
+
+{pstd}
+Hebert-Dufresne, L., Grochow, J.A. and Allard, A. (2016). Multi-scale structure and topological anomaly detection via a new network statistic: the onion decomposition. {it:Scientific Reports} 6,
+31708.
 
 {pstd}
 Seidman, S.B. (1983). Network structure and minimum degree. {it:Social Networks} 5(3), 269-287.
@@ -115,4 +149,4 @@ Then read {browse "https://nwcommands.org/tutorials/11-cohesion-subgroups/":Tuto
 	{help nwcomponents}, {help nwcommunity}, {help nwdegree}
 
 {hline}
-{pstd}{it:nwcommands version 3.65.0, 29 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.66.0, 30 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

@@ -132,6 +132,8 @@ permalink: /
 
 ## What's new
 
+**Version 3.66 (30 December 2026).** More network analysis: centrality of groups, small-world and rich-club coefficients, more ways to find communities, link prediction with evaluation, and random networks with known communities (see [What's new](whats-new/)).
+
 **Version 3.65 (29 December 2026).** `nwbackbone` has eleven new methods to reduce a valued network to its most important ties, from significance tests to the maximum spanning tree (see [What's new](whats-new/)).
 
 **Version 3.64 (26 December 2026).** Time-window statistics (`nwtseries`), plots with bundled ties and the two-mode indices (`nw2level`) are faster, with the same results (see [What's new](whats-new/)).

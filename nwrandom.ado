@@ -1,6 +1,20 @@
 
 capture program drop nwrandom
 program nwrandom
+	// block models and LFR benchmark networks have options of their own
+	// what stands in parentheses (labels, for example) is not looked at
+	local __top `"`0'"'
+	while regexm(`"`__top'"', "[(][^()]*[)]") {
+		local __top = regexr(`"`__top'"', "[(][^()]*[)]", " ")
+	}
+	if regexm(`"`__top'"', ",(.*[ ,])?lfr( |,|$)") {
+		_nwrandom_lfr `0'
+		exit
+	}
+	if regexm(`"`0'"', ",(.*[ ,])?(blocks|blockprob|pin|pout)[(]") {
+		_nwrandom_blocks `0'
+		exit
+	}
 	// Trailing `*' wildcard removed - it was never referenced (`options''
 	// does not appear anywhere in this file), so it only served to
 	// silently accept and discard any misspelled/unrecognized option
@@ -357,6 +371,348 @@ program nwrandom
 	mata: st_global("r(netlist)", "`name'")
 end
 
+
+// planted partition and stochastic block models: nodes in blocks() of the given sizes, a tie with the probability of the
+// pair of blocks (pin()/pout() or the matrix blockprob())
+capture program drop _nwrandom_blocks
+program _nwrandom_blocks
+	syntax anything(name=nodes), BLOCKs(numlist integer >0) [PIN(real -1) POUT(real -1) BLOCKPRob(name) UNDIRected DIRected ///
+		name(string) GENerate(name) replace xvars labs(string) force]
+	unw_defs
+	capture confirm integer number `nodes'
+	if _rc {
+		di "{err}The number of nodes must be a whole number of 1 or more."
+		exit 198
+	}
+	if "`directed'" != "" & "`undirected'" != "" {
+		di "{err}Options {bf:directed} and {bf:undirected} cannot be combined."
+		exit 198
+	}
+	local K : word count `blocks'
+	local sum 0
+	foreach b of local blocks {
+		local sum = `sum' + `b'
+	}
+	if `sum' != `nodes' {
+		di "{err}{p 0 0 2}The block sizes in {bf:blocks()} add up to `sum', not to the `nodes' nodes.{p_end}"
+		exit 198
+	}
+	tempname P __nw_P __nw_sizes __nw_trip
+	if "`blockprob'" != "" {
+		if `pin' != -1 | `pout' != -1 {
+			di "{err}Give either {bf:blockprob()} or {bf:pin()} and {bf:pout()}."
+			exit 198
+		}
+		confirm matrix `blockprob'
+		if rowsof(`blockprob') != `K' | colsof(`blockprob') != `K' {
+			di "{err}{bf:blockprob()} must be a `K' x `K' matrix (one row and column per block)."
+			exit 198
+		}
+		mata: `__nw_P' = st_matrix("`blockprob'")
+	}
+	else {
+		if `pin' == -1 | `pout' == -1 {
+			di "{err}{p 0 0 2}{bf:blocks()} needs the tie probabilities: {bf:pin()} and {bf:pout()}, or a matrix in {bf:blockprob()}.{p_end}"
+			exit 198
+		}
+		mata: `__nw_P' = J(`K', `K', `pout'); _diag(`__nw_P', J(`K', 1, `pin'))
+	}
+	mata: st_local("__ok", strofreal(!hasmissing(`__nw_P') & min(`__nw_P') >= 0 & max(`__nw_P') <= 1))
+	if !`__ok' {
+		mata: mata drop `__nw_P'
+		di "{err}Tie probabilities must lie between 0 and 1."
+		exit 198
+	}
+	if "`undirected'" != "" {
+		mata: st_local("__ok", strofreal(issymmetric(`__nw_P')))
+		if !`__ok' {
+			mata: mata drop `__nw_P'
+			di "{err}An undirected network needs a symmetric {bf:blockprob()} matrix."
+			exit 198
+		}
+	}
+	if "`generate'" != "" {
+		_nwreservedvar `generate'
+		capture confirm variable `generate', exact
+		if _rc == 0 & "`replace'" == "" {
+			di "{err}Variable {bf:`generate'} already exists; specify {bf:replace}"
+			exit 110
+		}
+	}
+	mata: `__nw_sizes' = strtoreal(tokens("`blocks'"))'
+	mata: st_local("__exp", strofreal(sum(`__nw_P' :* (`__nw_sizes' * `__nw_sizes'')) / (`=cond("`undirected'" != "", 2, 1)'), "%21.0g"))
+	if `__exp' > 2e7 & "`force'" == "" {
+		mata: mata drop `__nw_P' `__nw_sizes'
+		di "{err}{p 0 0 2}About " %15.0fc `__exp' " ties are expected; this needs much memory and time. Specify {bf:force} to go on.{p_end}"
+		exit 484
+	}
+	_nwrandom_newname, name(`name') `replace' default(sbm)
+	local name "`r(name)'"
+	mata: `__nw_trip' = nwr_blocks(`__nw_sizes', `__nw_P', "`undirected'" != "")
+	if "`replace'" != "" {
+		_nwexists `name'
+		if `__nwexists' _nwdropexact `name'
+	}
+	_nwsetsparse, triplets(`__nw_trip') nodes(`nodes') name(`name') labs(`labs') `undirected'
+	mata: mata drop `__nw_trip' `__nw_P'
+	if "`xvars'" == "" nwload, xvars
+	else nwload, keepuser
+	if "`generate'" != "" {
+		_nwsyncrows `name'
+		capture confirm new variable `generate'
+		if _rc capture drop `generate'
+		qui gen long `generate' = .
+		mata: st_store((1::`nodes'), "`generate'", nwr_blockid(`__nw_sizes'))
+		label variable `generate' "Block (`name')"
+	}
+	mata: mata drop `__nw_sizes'
+	mata: st_rclear()
+	mata: st_global("r(netlist)", "`name'")
+	mata: st_numscalar("r(blocks)", `K')
+end
+
+// LFR benchmark networks with planted communities (compiled plugin)
+capture program drop _nwrandom_lfr
+program _nwrandom_lfr
+	syntax anything(name=nodes), lfr [MU(real -1) TAU1(real -1) TAU2(real -1) AVGDEGree(real -1) MINDEGree(integer -1) MAXDEGree(integer -1) ///
+		MINCOMmunity(integer -1) MAXCOMmunity(integer -1) UNDIRected name(string) GENerate(name) replace xvars labs(string)]
+	unw_defs
+	capture confirm integer number `nodes'
+	if _rc {
+		di "{err}The number of nodes must be a whole number."
+		exit 198
+	}
+	if `nodes' < 4 {
+		di "{err}An LFR network needs at least 4 nodes."
+		exit 198
+	}
+	if !(`mu' >= 0 & `mu' <= 1) {
+		di "{err}{p 0 0 2}{bf:lfr} needs {bf:mu()}, the share of each node's ties that leave its community (0 to 1).{p_end}"
+		exit 198
+	}
+	if !(`tau1' > 1 & `tau1' < . & `tau2' >= 1 & `tau2' < .) {
+		di "{err}{p 0 0 2}{bf:lfr} needs {bf:tau1()} (exponent of the degree distribution, above 1) and {bf:tau2()} (exponent of the community sizes, 1 or more).{p_end}"
+		exit 198
+	}
+	if (`avgdegree' == -1) + (`mindegree' == -1) != 1 {
+		di "{err}Give one of {bf:avgdegree()} and {bf:mindegree()}."
+		exit 198
+	}
+	// default: no node has more ties inside its community than the largest community allows
+	local __mc = cond(`maxcommunity' == -1, ceil(`nodes' / 4), `maxcommunity')
+	if `maxdegree' == -1 local maxdegree = min(`nodes' - 1, floor((`__mc' - 1) / max(1 - `mu', .001)))
+	if `maxdegree' == 0 local maxdegree = 1
+	if `maxdegree' < 1 | `maxdegree' > `nodes' - 1 {
+		di "{err}{bf:maxdegree()} must lie between 1 and `=`nodes' - 1'."
+		exit 198
+	}
+	if `avgdegree' != -1 {
+		if !(`avgdegree' >= 1 & `avgdegree' <= `maxdegree') {
+			di "{err}{bf:avgdegree()} must lie between 1 and {bf:maxdegree()} (`maxdegree')."
+			exit 198
+		}
+		local avg `avgdegree'
+		local kmin = floor(`avgdegree')
+		local low 1
+	}
+	else {
+		if `mindegree' < 1 | `mindegree' > `maxdegree' {
+			di "{err}{bf:mindegree()} must lie between 1 and {bf:maxdegree()} (`maxdegree')."
+			exit 198
+		}
+		local avg 0
+		local kmin `mindegree'
+		local low `mindegree'
+	}
+	if `mincommunity' == -1 {
+		local mincommunity = cond(`avg' > 0, max(3, floor(`avg' / 2) + 1), max(3, `kmin' + 1))
+		local mincommunity = min(`mincommunity', `nodes')
+	}
+	// a community that holds most of the nodes leaves too few nodes outside it for the ties that must leave it
+	if `maxcommunity' == -1 local maxcommunity = max(`mincommunity', ceil(`nodes' / 4))
+	if `mincommunity' < 2 | `maxcommunity' < `mincommunity' | `maxcommunity' > `nodes' {
+		di "{err}{p 0 0 2}Community sizes need 2 <= {bf:mincommunity()} (`mincommunity') <= {bf:maxcommunity()} (`maxcommunity') <= number of nodes.{p_end}"
+		exit 198
+	}
+	if "`generate'" != "" {
+		_nwreservedvar `generate'
+		capture confirm variable `generate', exact
+		if _rc == 0 & "`replace'" == "" {
+			di "{err}Variable {bf:`generate'} already exists; specify {bf:replace}"
+			exit 110
+		}
+	}
+	mata: st_local("__ver", strofreal(nwg_comb_version()))
+	if `__ver' < 20 {
+		di "{err}{p 0 0 2}{bf:nwrandom, lfr} needs the compiled plugin of this version of nwcommands; the plugin found for this platform is older or missing. Update it with {bf:nwinstall, all}.{p_end}"
+		exit 198
+	}
+	_nwrandom_newname, name(`name') `replace' default(lfr)
+	local name "`r(name)'"
+	tempname __nw_trip __nw_com __nw_a
+	mata: `__nw_com' = J(0, 1, .)
+	mata: `__nw_a' = J(1, 4, .)
+	mata: `__nw_trip' = nwr_lfr(`nodes', (`mu', `tau1', `tau2', `avg', `=cond(`avg' > 0, 0, `kmin')', `maxdegree', `mincommunity', `maxcommunity', floor(runiform(1, 1) * 2147483646)), `__nw_com', `__nw_a')
+	mata: st_local("__st", strofreal(rows(`__nw_com') == `nodes'))
+	if !`__st' {
+		mata: mata drop `__nw_trip' `__nw_com' `__nw_a'
+		di "{err}{p 0 0 2}No communities with sizes between {bf:mincommunity()} (`mincommunity') and {bf:maxcommunity()} (`maxcommunity') add up to `nodes' nodes.{p_end}"
+		exit 498
+	}
+	if "`replace'" != "" {
+		_nwexists `name'
+		if `__nwexists' _nwdropexact `name'
+	}
+	_nwsetsparse, triplets(`__nw_trip') nodes(`nodes') name(`name') labs(`labs') undirected
+	foreach s in ties ncom lost capped mixing {
+		tempname __`s'
+	}
+	mata: st_numscalar("`__ties'", `__nw_a'[1]); st_numscalar("`__ncom'", `__nw_a'[2]); st_numscalar("`__lost'", `__nw_a'[3]); st_numscalar("`__capped'", `__nw_a'[4])
+	mata: st_numscalar("`__mixing'", rows(`__nw_trip') > 0 ? mean(`__nw_com'[`__nw_trip'[., 1]] :!= `__nw_com'[`__nw_trip'[., 2]]) : .)
+	if "`xvars'" == "" nwload, xvars
+	else nwload, keepuser
+	if "`generate'" != "" {
+		_nwsyncrows `name'
+		capture confirm new variable `generate'
+		if _rc capture drop `generate'
+		qui gen long `generate' = .
+		mata: st_store((1::`nodes'), "`generate'", `__nw_com')
+		label variable `generate' "Planted community (`name')"
+	}
+	mata: mata drop `__nw_trip' `__nw_com' `__nw_a'
+	di "{txt}{p 0 0 2}LFR network {res}`name'{txt}: {res}" scalar(`__ties') "{txt} ties, {res}" scalar(`__ncom') "{txt} communities, share of ties between communities {res}" %5.3f scalar(`__mixing') "{p_end}"
+	if scalar(`__lost') > 0 di "{txt}{p 2 2 2}(" scalar(`__lost') " ties could not be placed; some degrees are smaller than drawn){p_end}"
+	if abs(scalar(`__mixing') - `mu') > .03 & `mu' < .5 di "{txt}{p 2 2 2}(the share of ties between communities differs from {bf:mu()}; communities of which one holds a large part of the nodes cannot give their members enough ties outside; use a smaller {bf:maxcommunity()}){p_end}"
+	if scalar(`__capped') > 0 di "{txt}{p 2 2 2}(" scalar(`__capped') " nodes have more ties within their community than any community allows; the excess ties lead outside it. Use a larger {bf:maxcommunity()} or a smaller {bf:maxdegree()}){p_end}"
+	mata: st_rclear()
+	mata: st_global("r(netlist)", "`name'")
+	mata: st_numscalar("r(ties)", st_numscalar("`__ties'"))
+	mata: st_numscalar("r(communities)", st_numscalar("`__ncom'"))
+	mata: st_numscalar("r(mixing)", st_numscalar("`__mixing'"))
+	mata: st_numscalar("r(dropped)", st_numscalar("`__lost'"))
+	mata: st_numscalar("r(capped)", st_numscalar("`__capped'"))
+end
+
+// the network name of the block and LFR generators: a name in use is an error if the user gave it (without replace),
+// otherwise the default gives way to a free one, as the other networks of nwrandom do
+capture program drop _nwrandom_newname
+program _nwrandom_newname, rclass
+	syntax , default(string) [name(string) replace]
+	if "`name'" == "" {
+		if "`replace'" == "" {
+			capture nwset
+			nwvalidate `default'
+			return local name "`r(validname)'"
+		}
+		else return local name "`default'"
+		exit
+	}
+	_nwreservedname `"`name'"'
+	_nwexists `name'
+	if `__nwexists' & "`replace'" == "" {
+		di "{err}{p 0 0 2}Network {bf:`name'} already exists. Specify option {bf:replace} to overwrite it, or choose another name.{p_end}"
+		exit 483
+	}
+	return local name "`name'"
+end
+
+capture mata: mata drop nwr_blocks()
+capture mata: mata drop nwr_cells()
+capture mata: mata drop nwr_blockid()
+capture mata: mata drop nwr_lfr()
+mata:
+real colvector nwr_blockid(real colvector sizes)
+{
+	real colvector id
+	real scalar b, at
+
+	id = J(sum(sizes), 1, 0)
+	at = 0
+	for (b = 1; b <= rows(sizes); b++) {
+		id[|at + 1 \ at + sizes[b]|] = J(sizes[b], 1, b)
+		at = at + sizes[b]
+	}
+	return(id)
+}
+
+// the cells 0 .. N-1 that are drawn with probability p each, by geometric steps from one drawn cell to the next
+real colvector nwr_cells(real scalar N, real scalar p)
+{
+	real colvector out, x
+	real scalar last, m
+
+	if (N <= 0 | p <= 0) return(J(0, 1, .))
+	if (p >= 1) return((0::N - 1))
+	out = J(0, 1, .)
+	last = -1
+	while (last < N - 1) {
+		m = min((ceil((N - 1 - last) * p * 1.05) + 16, 2000000))
+		x = last :+ runningsum(floor(ln(runiform(m, 1)) / ln(1 - p)) :+ 1)
+		last = x[m]
+		out = out \ select(x, x :< N)
+	}
+	return(out)
+}
+
+// ties (ego, alter, 1); an undirected network in both directions
+real matrix nwr_blocks(real colvector sizes, real matrix P, real scalar undirected)
+{
+	real matrix T, B
+	real colvector x, i, j, first
+	real scalar a, b, K, sa, sb
+
+	K = rows(sizes)
+	first = runningsum(sizes) - sizes
+	T = J(0, 2, .)
+	for (a = 1; a <= K; a++) {
+		for (b = (undirected ? a : 1); b <= K; b++) {
+			sa = sizes[a]
+			sb = sizes[b]
+			if (a != b) {
+				x = nwr_cells(sa * sb, P[a, b])
+				if (rows(x) == 0) continue
+				i = floor(x / sb)
+				j = x - sb * i
+			}
+			else if (undirected) {
+				x = nwr_cells(sa * (sa - 1) / 2, P[a, b])
+				if (rows(x) == 0) continue
+				i = floor((1 :+ sqrt(1 :+ 8 * x)) / 2)
+				j = x - i :* (i :- 1) / 2
+			}
+			else {
+				x = nwr_cells(sa * (sa - 1), P[a, b])
+				if (rows(x) == 0) continue
+				i = floor(x / (sa - 1))
+				j = x - (sa - 1) * i
+				j = j + (j :>= i)
+			}
+			B = (i :+ (first[a] + 1), j :+ (first[b] + 1))
+			T = T \ B
+		}
+	}
+	if (undirected & rows(T) > 0) T = T \ T[., (2, 1)]
+	return((T, J(rows(T), 1, 1)))
+}
+
+real matrix nwr_lfr(real scalar n, real rowvector par, real colvector com, real rowvector info)
+{
+	real matrix res, E
+	real scalar status
+
+	res = nwg_comb(78, n, J(0, 3, .), J(0, 1, .), par, info = ., status = .)
+	if (status == 2) _error("nwrandom: not enough memory for the LFR network")
+	if (status != 0) {
+		com = J(0, 1, .)
+		return(J(0, 3, .))
+	}
+	com = res[|1, 3 \ n, 3|]
+	E = J(0, 2, .)
+	if (info[1] > 0) E = res[|1, 1 \ info[1], 2|]
+	E = E \ E[., (2, 1)]
+	return((E, J(rows(E), 1, 1)))
+}
+end
 
 capture program drop _nwrandom_degvec
 program _nwrandom_degvec

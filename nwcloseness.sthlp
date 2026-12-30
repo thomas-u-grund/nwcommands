@@ -31,7 +31,8 @@
 {opt harm:onic}
 {opt rev:erse}
 {opt stand:ardize}
-{opt cut:off(#)}]
+{opt cut:off(#)}
+{opt group(varname)}]
 
 
 {synoptset 30 tabbed}{...}
@@ -39,7 +40,8 @@
 {synoptline}
 {synopt:{opt unconnected(#|max)}}defines the length of the (non-existent) path between two unconnected nodes{p_end}
 {synopt:{opt legacy}}on an unconnected network, use (nodes - 1) / farness instead of the number of reachable nodes / farness{p_end}
-{synopt:{opt generate}({it:{help varname:var1 var2 var3}})}{bf:Required.} Exactly 3 variable names to save closeness, farness and nearness scores, in that order; with {opt harmonic} exactly 1
+{synopt:{opt generate}({it:{help varname:var1 var2 var3}})}{bf:Required} (except with {opt group()}). Exactly 3 variable names to save closeness, farness and nearness scores, in that order; with
+{opt harmonic} exactly 1
 name{p_end}
 {synopt:{opt sym}}on a directed network, symmetrize first: a tie counts in both directions with the larger of its two values{p_end}
 {synopt:{opt nosym}}the default and accepted for backward compatibility: distances follow the direction of the ties{p_end}
@@ -51,6 +53,7 @@ name{p_end}
 1997){p_end}
 {synopt:{opt onemode}}Two-mode network: the closeness of the bipartite graph read as a one-mode graph, without the normalisation of Borgatti and Everett{p_end}
 {synopt:{opt harm:onic}}calculate harmonic centrality, the sum of 1 / distance to the other nodes, instead of closeness; {opt generate()} takes one name{p_end}
+{synopt:{opth group(varname)}}Closeness of sets of nodes (see {help nwcloseness##group:below}); with {opt symmetrize}, {opt reverse}, {opt silent} and {opt force} only{p_end}
 {synopt:{opt rev:erse}}directed network: the distances to the node (from the nodes that reach it) instead of the distances from it (igraph {it:mode = "in"}); on a valued network with
 {opt binary}{p_end}
 {synopt:{opt stand:ardize}}{opt harmonic}: divide by the number of nodes minus 1{p_end}
@@ -114,6 +117,26 @@ distance scan in Mata
 and is refused above 5,000 nodes unless {opt force} or {opt binary} is given.
 
 
+{marker group}{...}
+{title:Group closeness}
+
+{pstd}
+With {opth group(varname)} the command treats sets of nodes as units (Everett and Borgatti 1999) instead of single nodes and creates no variable. The sets are the values of
+{it:varname} (numeric or string; a node with a missing value is in no set); each value is one row of the table and of {bf:r(table)}, with rows named {bf:g_}{it:value} (characters not allowed in a name
+become {bf:_}; a number is added if two values would give the same name). The distance from a set to a
+node is the length of the shortest path from the nearest member. {bf:farness} is the sum of these distances over the outsiders that are reached, {bf:reached} their number and {bf:closeness} = reached
+/ farness (missing if none is reached), as for single nodes. In a directed network the paths lead from the set to the outsiders; with {opt reverse} from the outsiders to the set (NetworkX
+{cmd:group_closeness_centrality()}).
+The nodes of the other sets count as outsiders. Self-loops and tie values are not used; two-mode networks are refused. {opt group()} takes one network and cannot be combined with
+{opt generate()} and the options for single nodes. {bf:r(groups)} is the number of sets, {bf:r(nodes)} the number of nodes, {bf:r(measure)} and {bf:r(directed)} say what was computed.
+
+{pstd}
+{cmd:. nwwebuse florentine, nwclear}{break}
+{cmd:. generate side = cond(_n <= 4, 1, cond(_n <= 8, 2, .))}{break}
+{cmd:. nwcloseness flomarriage, group(side)}{break}
+{cmd:. matrix list r(table)}
+
+
 {title:Valued networks of any size}
 
 {pstd}
@@ -175,6 +198,9 @@ value; stored for the closeness (not {opt harmonic}, {opt legacy}, {opt cutoff()
 {p2colreset}{...}
 
 
+{pstd}
+Everett, M.G. and Borgatti, S.P. (1999). The centrality of groups and classes. {it:Journal of Mathematical Sociology} 23(3), 181-201.
+
 {title:Compiled plugin, manual and version}
 
 {pstd}
@@ -198,4 +224,4 @@ Then read {browse "https://nwcommands.org/tutorials/09-centrality/":Tutorial 9: 
 	{help nwgeodesic}, {help nwpath}, {help nwbetween}, {help nwdegree}, {help nwevcent}, {help nwkatz}, {help nwcentral}, {help nwprestige}
 
 {hline}
-{pstd}{it:nwcommands version 3.65.0, 29 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.66.0, 30 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

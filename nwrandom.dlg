@@ -13,7 +13,7 @@ BEGIN
 	program initialize
 END
 
-DIALOG main, title("nwrandom - Generate a random network")
+DIALOG main, title("nwrandom - Generate a random network") tabtitle("Random network")
 BEGIN
   TEXT tx_net 20 20 260 ., label("Number of nodes:")
   EDIT cb_net 290 20 190 ., nomem
@@ -52,6 +52,38 @@ BEGIN
   CHECKBOX cx_directed 800 194 190 ., label("directed") option(directed)
 END
 
+DIALOG planted, tabtitle("Blocks / LFR")
+BEGIN
+  TEXT tx_note 20 20 560 ., label("Planted communities (leave the options of the first tab empty, except name and labels)")
+  TEXT tx_blocks 20 54 260 ., label("Block model: sizes of the blocks")
+  EDIT ed_blocks 290 54 190 ., nomem
+  TEXT tx_pin 20 82 260 ., label("Tie probability within a block")
+  EDIT ed_pin 290 82 190 ., numonly nomem
+  TEXT tx_pout 20 110 260 ., label("Tie probability between blocks")
+  EDIT ed_pout 290 110 190 ., numonly nomem
+  TEXT tx_bp 20 138 260 ., label("Or: matrix of probabilities between blocks")
+  EDIT ed_blockprob 290 138 190 ., nomem
+  CHECKBOX cx_lfr 20 172 400 ., label("LFR benchmark network")
+  TEXT tx_mu 20 200 260 ., label("mu: share of ties leaving the community")
+  EDIT ed_mu 290 200 190 ., numonly nomem
+  TEXT tx_tau1 20 228 260 ., label("tau1: exponent of the degrees")
+  EDIT ed_tau1 290 228 190 ., numonly nomem
+  TEXT tx_tau2 20 256 260 ., label("tau2: exponent of the community sizes")
+  EDIT ed_tau2 290 256 190 ., numonly nomem
+  TEXT tx_avg 530 200 260 ., label("Average degree (or minimum degree)")
+  EDIT ed_avgdegree 800 200 190 ., numonly nomem
+  TEXT tx_min 530 228 260 ., label("Minimum degree")
+  EDIT ed_mindegree 800 228 190 ., numonly nomem
+  TEXT tx_max 530 256 260 ., label("Maximum degree")
+  EDIT ed_maxdegree 800 256 190 ., numonly nomem
+  TEXT tx_minc 20 284 260 ., label("Smallest community")
+  EDIT ed_mincommunity 290 284 190 ., numonly nomem
+  TEXT tx_maxc 530 284 260 ., label("Largest community")
+  EDIT ed_maxcommunity 800 284 190 ., numonly nomem
+  TEXT tx_gen 530 54 260 ., label("Variable for the block or community")
+  EDIT ed_generate 800 54 190 ., nomem
+END
+
 LIST netlist
 BEGIN
 	// populated at runtime by _nwdialog.ado
@@ -84,16 +116,62 @@ BEGIN
 	require main.cb_net
 	put "nwrandom " main.cb_net
 	beginoptions
+		if planted.ed_blocks.isneq("") {
+			put "blocks(" planted.ed_blocks ") "
+		}
+		if planted.ed_pin.isneq("") {
+			put "pin(" planted.ed_pin ") "
+		}
+		if planted.ed_pout.isneq("") {
+			put "pout(" planted.ed_pout ") "
+		}
+		if planted.ed_blockprob.isneq("") {
+			put "blockprob(" planted.ed_blockprob ") "
+		}
+		if planted.cx_lfr {
+			put "lfr "
+		}
+		if planted.ed_mu.isneq("") {
+			put "mu(" planted.ed_mu ") "
+		}
+		if planted.ed_tau1.isneq("") {
+			put "tau1(" planted.ed_tau1 ") "
+		}
+		if planted.ed_tau2.isneq("") {
+			put "tau2(" planted.ed_tau2 ") "
+		}
+		if planted.ed_avgdegree.isneq("") {
+			put "avgdegree(" planted.ed_avgdegree ") "
+		}
+		if planted.ed_mindegree.isneq("") {
+			put "mindegree(" planted.ed_mindegree ") "
+		}
+		if planted.ed_maxdegree.isneq("") {
+			put "maxdegree(" planted.ed_maxdegree ") "
+		}
+		if planted.ed_mincommunity.isneq("") {
+			put "mincommunity(" planted.ed_mincommunity ") "
+		}
+		if planted.ed_maxcommunity.isneq("") {
+			put "maxcommunity(" planted.ed_maxcommunity ") "
+		}
+		if planted.ed_generate.isneq("") {
+			put "generate(" planted.ed_generate ") "
+		}
 		optionarg main.ed_weights
 		option main.cx_selfloop
-		optionarg main.sp_ntimes
+		if planted.ed_blocks.iseq("") & !planted.cx_lfr {
+			optionarg main.sp_ntimes
+		}
 		optionarg main.ed_census
 		optionarg main.ed_density
 		optionarg main.ed_prob
 		optionarg main.ed_degree
 		optionarg main.ed_outdegree
 		optionarg main.ed_indegree
-		optionarg main.sp_swaps
+		if planted.ed_blocks.iseq("") & !planted.cx_lfr {
+			optionarg main.sp_swaps
+		}
 		optionarg main.ed_labs
 		optionarg main.cb_name
 		option main.cx_undirected

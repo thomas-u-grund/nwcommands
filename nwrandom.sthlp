@@ -33,6 +33,42 @@
 {opt selfloop}
 {opt xvars}]
 
+{pstd}Planted partition and stochastic block models
+
+{p 8 17 2}
+{cmdab: nwrandom}
+{it:{help int:nodes}}
+{cmd:,}
+{opt blocks(numlist)}
+{c -(}{opt pin(#)} {opt pout(#)} | {opt blockprob(matname)}{c )-}
+[{opt undirected}
+{opt name}({it:{help newnetname}})
+{opt gen:erate(newvarname)}
+{opt replace}
+{opt labs}({it:lab1, lab2, ...})
+{opt xvars}
+{opt force}]
+
+{pstd}LFR benchmark networks
+
+{p 8 17 2}
+{cmdab: nwrandom}
+{it:{help int:nodes}}
+{cmd:,}
+{opt lfr}
+{opt mu(#)}
+{opt tau1(#)}
+{opt tau2(#)}
+{c -(}{opt avgdegree(#)} | {opt mindegree(#)}{c )-}
+[{opt maxdegree(#)}
+{opt mincommunity(#)}
+{opt maxcommunity(#)}
+{opt name}({it:{help newnetname}})
+{opt gen:erate(newvarname)}
+{opt replace}
+{opt labs}({it:lab1, lab2, ...})
+{opt xvars}]
+
 {synoptset 30 tabbed}{...}
 {synopthdr}
 {synoptline}
@@ -105,6 +141,45 @@ By default, directed networks are generated, option {bf:undirected} generates un
 The command can also be used to generate both complete ({bf:prob(1)}) and empty networks ({bf:prob(0)}). 
 
 
+{marker blocks}{...}
+{title:Planted partition and stochastic block models}
+
+{pstd}
+{opt blocks()} puts the nodes into blocks of the given sizes, which must add up to {it:nodes}: the first nodes form block 1, the next block 2, and so on. Every pair of nodes is tied
+independently, with a probability that depends on the blocks of the two nodes (Holland, Laskey and Leinhardt 1983). With {opt pin()} and {opt pout()} it is {opt pin()} within a block and
+{opt pout()} between blocks (the planted partition model); {opt blockprob()} is a Stata matrix with one row and column per block, the probabilities from the row's block to the column's block
+(symmetric for an undirected network). The network is directed unless {opt undirected}, and has no self-loops. {opt generate()} saves each node's block. The default name is {it:sbm}. Ties
+are drawn by jumping from one tie to the next, so large sparse networks are quick; more than about 20 million expected ties need {opt force}. To fit a block model to an observed network see the
+{cmd:nwsbm} package.
+
+	{cmd:. nwrandom 100, blocks(50 50) pin(.2) pout(.02) undirected generate(block)}
+	{cmd:. matrix P = (.3, .05 \ .01, .2)}
+	{cmd:. nwrandom 60, blocks(20 40) blockprob(P) name(two)}
+
+
+{marker lfr}{...}
+{title:LFR benchmark networks}
+
+{pstd}
+{opt lfr} draws an undirected network with planted communities for testing community detection (Lancichinetti, Fortunato and Radicchi 2008), in which both the degrees and the community sizes
+follow power laws: the degrees with exponent {opt tau1()} (above 1) between a minimum and {opt maxdegree()}, the community sizes with exponent {opt tau2()} (1 or more) between
+{opt mincommunity()} and {opt maxcommunity()}. {opt mu()} is the mixing parameter, the share of each node's ties that go to nodes outside its community: the smaller, the clearer the
+communities. Give {opt avgdegree()}, the wanted average degree (the minimum degree is then chosen to give it), or {opt mindegree()}. The defaults are {opt maxcommunity()} = {it:nodes}/4 (a community
+that holds most of the nodes leaves too few outside it for the ties that must leave it), {opt maxdegree()} = the largest degree
+whose share inside a community still fits, ({opt maxcommunity()} - 1)/(1 - {opt mu()}) but at most {it:nodes} - 1,
+{opt mincommunity()} = half the average degree plus 1 (with {opt mindegree()}: that number plus 1), at least 3. {opt generate()} saves the planted community of each node; the default name is {it:lfr}.
+
+{pstd}
+The degrees are drawn first. Community sizes are then drawn until they add up to {it:nodes} and have room for the ties of every node inside its community (when no such draw is found, the closest one
+is used); each node gets a community large enough for its ties inside it; ties are then matched at random within every community and between communities, and a pair that
+would be repeated is repaired by exchanging ends with another tie. A few ties can still remain unplaced, and a node whose within-community ties exceed what any community allows sends the
+excess outside; the output says how many, and it stores {bf:r(dropped)} and {bf:r(capped)}. {bf:r(mixing)} is the realized share of ties between communities: compare it with {opt mu()}. The network
+follows the construction of the paper but is not the same random-number stream or the same algorithm as NetworkX {cmd:LFR_benchmark_graph}. The draws use the compiled plugin;
+{helpb set seed} makes them reproducible.
+
+	{cmd:. nwrandom 1000, lfr mu(.1) tau1(2.5) tau2(1.5) avgdegree(10) mincommunity(20) maxcommunity(100) generate(community)}
+
+
 {marker degrees}{...}
 {title:Networks with given degrees}
 
@@ -148,7 +223,8 @@ tie values. {bf:Two-mode:} not applicable. {bf:Signed:} not checked. See {help n
 {pstd}
 {opt prob()} above 2,000 nodes draws the ties as a list from the same random numbers as the matrix version (the same seed gives
 the same network). {opt density()} above 2,000 nodes draws the positions of the ties directly instead of shuffling all {it:n}^2
-cells: a different random-number stream (and the same distribution); with 2,000 nodes or fewer the shuffle is used (before version 3.60.0 the limit was 5,000 nodes: the same {opt seed} gives a different network between 2,001 and 5,000 nodes).
+cells: a different random-number stream (and the same distribution); with 2,000 nodes or fewer the shuffle is used (before version 3.60.0 the limit was 5,000 nodes: the same {opt seed} gives a
+different network between 2,001 and 5,000 nodes).
 {opt weights()} and {opt census()} work on the matrix.
 
 
@@ -171,6 +247,12 @@ cells: a different random-number stream (and the same distribution); with 2,000 
 {synoptset 20 tabbed}{...}
 {p2col 5 20 24 2: Macros}{p_end}
 {synopt:{bf:r(netlist)}}list of new networks{p_end}
+
+{p2col 5 20 24 2: Scalars}{p_end}
+{synopt:{bf:r(blocks)}}number of blocks ({opt blocks()}){p_end}
+{synopt:{bf:r(communities)}}number of communities ({opt lfr}){p_end}
+{synopt:{bf:r(ties)} {bf:r(mixing)}}number of ties and share of them between communities ({opt lfr}){p_end}
+{synopt:{bf:r(dropped)} {bf:r(capped)}}ties that could not be placed and nodes with more ties inside their community than any community allows ({opt lfr}){p_end}
 
 
 {title:Compiled plugin, manual and version}
@@ -196,4 +278,4 @@ Then read {browse "https://nwcommands.org/tutorials/07-generating-networks/":Tut
 	{help nwsmall}, {help nwpref}, {help nwlattice}, {help nwring}, {help nwcug}, {help nwpermute}
 
 {hline}
-{pstd}{it:nwcommands version 3.65.0, 29 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.66.0, 30 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

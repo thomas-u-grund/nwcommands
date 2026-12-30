@@ -2,7 +2,17 @@
 capture program drop nwrandomwalk
 program nwrandomwalk, rclass
 	version 12
-	syntax [anything(name=netname)], TARGET(string) [GENerate(string) replace silent BINary ONEmode SYMmetrize]
+	syntax [anything(name=netname)] [, TARGET(string) GENerate(string) replace silent BINary ONEmode SYMmetrize KEMeny force]
+	if "`kemeny'" != "" {
+		if "`target'`generate'`replace'" != "" {
+			di "{err}{p 0 0 2}{bf:kemeny} is one number for the whole network; it cannot be combined with {bf:target()}, {bf:generate()} or {bf:replace}.{p_end}"
+			exit 198
+		}
+	}
+	else if `"`target'"' == "" {
+		di "{err}option {bf:target()} required."
+		exit 198
+	}
 
 	_nwsyntax `netname'
 	_nwmissnote `netname'
@@ -17,6 +27,36 @@ program nwrandomwalk, rclass
 	// sym walks on the symmetrized network (the larger of the two directions of a tie)
 	local __symdo = ("`symmetrize'" != "" & "`directed'" == "true")
 	local __dirdo = ("`directed'" == "true" & !`__symdo')
+
+	if "`kemeny'" != "" {
+		if `nodes' < 2 {
+			di "{err}The Kemeny constant needs a network with at least two nodes."
+			exit 198
+		}
+		_nwdenseguard, command(nwrandomwalk) nodes(`nodes') copies(5) `force' alternative(Use a part of the network (nwsubset).)
+		_nwtimeguard, command(nwrandomwalk) nodes(`nodes') model(power) base(2500) exponent(3) `force' alternative(Use a part of the network (nwsubset).)
+		tempname __K
+		mata: st_numscalar("`__K'", nw_kemeny(`netobj', `__wtd', `__symdo'))
+		if scalar(`__K') >= . {
+			if `__dirdo' di "{err}{p 0 0 2}The Kemeny constant needs a network in which every node can reach every other node; this directed network does not (option {bf:symmetrize} ignores the direction).{p_end}"
+			else di "{err}{p 0 0 2}The Kemeny constant needs a connected network.{p_end}"
+			if `__nw1m' _nwdropexact __nw1m
+			exit 498
+		}
+		return scalar kemeny = scalar(`__K')
+		return local directed = cond(`__dirdo', "true", cond(`__symdo', "symmetrized", "false"))
+		if `__nw1m' local netname "`__origname'"
+		if "`silent'" == "" {
+			di "{hline 40}"
+			di "{txt}  Network: {res}`netname'"
+			if `__wtd' di "{txt}{p 2 2 2}(valued network: steps in proportion to the tie values; {bf:binary} ignores the values){p_end}"
+			if `__symdo' di "{txt}{p 2 2 2}(directed network symmetrized: the larger of the two directions of a tie){p_end}"
+			di "{txt}  Kemeny constant: {res}" %10.0g scalar(`__K')
+			di "{hline 40}"
+		}
+		if `__nw1m' _nwdropexact __nw1m
+		exit
+	}
 
 	qui nwnode `netname', ego(`target')
 	local tid `r(nodeid)'
@@ -92,6 +132,7 @@ program nwrandomwalk, rclass
 	if `__nw1m' _nwdropexact __nw1m
 end
 
+capture mata: mata drop nw_kemeny()
 capture mata: mata drop nw_hitting_directed()
 capture mata: mata drop nw_hitting_directed_sparse()
 capture mata: mata drop nw_sparse_backreach()
@@ -127,6 +168,33 @@ real colvector nw_backreach(real matrix A, real colvector S)
 	return(seen)
 }
 
+// Kemeny constant: the expected number of steps to a target drawn from the stationary distribution, the sum of
+// 1/(1 - lambda) over the eigenvalues lambda != 1 of the transition matrix; trace of the fundamental matrix minus 1.
+// Missing if the network is not (strongly) connected.
+real scalar nw_kemeny(pointer(class nw_def scalar) scalar p, real scalar wtd, real scalar symdo)
+{
+	real matrix A, P, M
+	real colvector s, pi, b
+	real scalar n
+
+	n = p->get_nodes()
+	A = *p->get_matrix()
+	_editmissing(A, 0)
+	_diag(A, 0)
+	if (symdo) A = A + (A' :> A) :* (A' - A)
+	if (wtd) A = A :* (A :> 0)
+	else A = (A :!= 0)
+	if (min(nw_backreach(A, 1)) == 0 | min(nw_backreach(A', 1)) == 0) return(.)
+	s = rowsum(A)
+	P = A :/ s
+	// stationary distribution: pi' (I - P) = 0 with sum 1
+	M = I(n) - P'
+	M[n, .] = J(1, n, 1)
+	b = J(n, 1, 0)
+	b[n] = 1
+	pi = lusolve(M, b)
+	return(trace(luinv(I(n) - P + J(n, 1, 1) * pi')) - 1)
+}
 // mean hitting time to node t of a random walk that follows the direction of the ties (step probability w_ij / s_i,
 // s_i the out-strength); missing for a node from which the target is not reached with certainty (a node that can
 // reach a dead end or a part of the network without a way to the target)

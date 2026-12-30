@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 3.65.0  29dec2026}{...}
+{* *! version 3.66.0  30dec2026}{...}
 {phang}
 {help nwcommands:NW-2 topical} {hline 2} Topical list of network commands
 
@@ -144,7 +144,7 @@
 {p2colset 12 35 36 2}
 {p2col:    {bf:{help nw2degree }}}Two-mode (bipartite) degree centrality{p_end}
 {p2col:    {bf:{help nwbetween }}}Betweenness, stress and load centrality{p_end}
-{p2col:    {bf:{help nwcentral }}}Information and subgraph centrality{p_end}
+{p2col:    {bf:{help nwcentral }}}Information, subgraph and current-flow centrality, VoteRank and trophic levels{p_end}
 {p2col:    {bf:{help nwcentrality }}}Node centrality measures{p_end}
 {p2col:    {bf:{help nwcloseness }}}Closeness and harmonic centrality{p_end}
 {p2col:    {bf:{help nwdegree }}}Degree centrality and distribution{p_end}
@@ -164,7 +164,7 @@
 {p2col:    {bf:{help nwcohesion }}}Moody-White structural cohesion hierarchy{p_end}
 {p2col:    {bf:{help nwcomponents }}}Network components and the largest component{p_end}
 {p2col:    {bf:{help nwkcomponents }}}Maximal k-component enumeration{p_end}
-{p2col:    {bf:{help nwkcore }}}k-core decomposition{p_end}
+{p2col:    {bf:{help nwkcore }}}k-core, onion and k-truss decomposition{p_end}
 {p2col:    {bf:{help nwkplex }}}Maximal k-plex enumeration{p_end}
 {p2col:    {bf:{help nwnclan }}}Maximal n-clan enumeration{p_end}
 {p2col:    {bf:{help nwnclique }}}Maximal n-clique enumeration{p_end}
@@ -198,7 +198,7 @@
 {p2col:    {bf:{help nwregular }}}Classes of regularly equivalent nodes{p_end}
 {p2col:    {bf:{help nwshared }}}Number of shared neighbors of all pairs of nodes, as a network{p_end}
 {p2col:    {bf:{help nwsimilar }}}Generate node similarities{p_end}
-{p2col:    {bf:{help nwsimindex }}}Common-neighbor similarity indices between all node pairs{p_end}
+{p2col:    {bf:{help nwsimindex }}}Similarity indices between all node pairs and link prediction{p_end}
 
 {marker analysis_clustering}{...}
 {p 11 11 2}{bf:{it:Clustering, mixing and balance}}{p_end}
@@ -227,7 +227,7 @@
 {p2col:    {bf:{help nwmaxflow }}}Maximum flow and minimum cut between two nodes{p_end}
 {p2col:    {bf:{help nwneighbor }}}Extract the network neighbors of a node{p_end}
 {p2col:    {bf:{help nwpath }}}Paths between nodes{p_end}
-{p2col:    {bf:{help nwrandomwalk }}}Mean random-walk hitting time to a target node{p_end}
+{p2col:    {bf:{help nwrandomwalk }}}Random-walk hitting times and the Kemeny constant{p_end}
 {p2col:    {bf:{help nwreach }}}Reachability network{p_end}
 {p2col:    {bf:{help nwtpath }}}Time-respecting paths, reachable sets, temporal closeness and betweenness, and tie durations of a temporal network{p_end}
 {p2col:    {bf:{help nwtseries }}}Statistics of a temporal network in a series of time windows{p_end}
@@ -324,4 +324,4 @@ Live data collection: {browse "https://thomas-u-grund.github.io/knotly/":nwknotl
 {p2colreset}{...}
 
 {hline}
-{pstd}{it:nwcommands version 3.65.0, 29 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.66.0, 30 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

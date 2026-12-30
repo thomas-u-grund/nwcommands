@@ -6,7 +6,7 @@ OK ok1, label("OK")
 CANCEL can1, label("Cancel")
 SUBMIT sub1, label("Submit")
 RESET res1
-POSITION 10 10 550 424
+POSITION 10 10 550 452
 
 SCRIPT PREINIT
 BEGIN
@@ -17,7 +17,7 @@ DIALOG main, title("nwcloseness - Calculate closeness centrality")
 BEGIN
   TEXT tx_net 20 20 260 ., label("Network(s):")
   COMBOBOX cb_net 290 20 190 ., dropdown contents(netlist) nomem
-  GROUPBOX gb_opt 10 44 520 358, label("Options")
+  GROUPBOX gb_opt 10 44 520 386, label("Options")
   TEXT tx_ed_generate 20 54 260 ., label("Required. 3 vars: closeness farness nearness (harmonic: 1 var)")
   EDIT ed_generate 290 54 190 ., nomem option(generate)
   TEXT tx_cx_sym 20 82 260 ., label("Symmetrize first (larger of the two tie values)")
@@ -44,6 +44,8 @@ BEGIN
   CHECKBOX cx_standardize 290 362 190 ., label("standardize") option(standardize)
   TEXT tx_ed_cutoff 20 390 260 ., label("Longest path that counts (steps; 0 = none)")
   EDIT ed_cutoff 290 390 100 ., numonly nomem option(cutoff)
+  TEXT tx_vr_group 20 418 260 ., label("Sets of nodes (variable): group centrality")
+  VARNAME vr_group 290 418 190 ., nomem option(group)
 END
 
 LIST netlist
@@ -59,7 +61,9 @@ END
 
 PROGRAM command
 BEGIN
-	require main.ed_generate
+	if main.vr_group.iseq("") {
+		require main.ed_generate
+	}
 	put "nwcloseness " main.cb_net
 	beginoptions
 		optionarg main.ed_generate
@@ -75,6 +79,7 @@ BEGIN
 		option main.cx_reverse
 		option main.cx_standardize
 		optionarg main.ed_cutoff
+		optionarg main.vr_group
 	endoptions
 	stata
 END

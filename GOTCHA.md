@@ -1053,3 +1053,16 @@ When a vector has one element only, `x[ir]` with a vector `ir` and `selectindex(
 where a column is expected (`rows()` is then 1, not 0). Small networks reach this (nwbackbone, the bipartite
 configuration model). Subscript with both indices (`x[ir, 1]`) and select positions with a helper that returns a
 0 x 1 column when nothing is true (`nw_bb_which()`).
+
+## Mata: `J(..)`/argument lists with a ternary: `(a < 0 ? b : c, d)` is not `((a < 0 ? b : c), d)`
+
+In a vector such as a plugin parameter list, a ternary followed by a comma takes the comma into its last branch, so the parameters after it
+silently vanish when the condition is true (VoteRank was run with average degree 0 and returned a plausible, wrong ranking). Assign the
+result of the ternary to a variable first.
+
+## NetworkX 3.7 is not a reference for group betweenness or for omega
+
+In NetworkX 3.7, `group_betweenness_centrality` can give different values for the same group listed in another order, and differs from a direct
+count of the shortest paths on some graphs (fixed on NetworkX `main` for 3.8); compare with enumeration (`cscripts/sna1_fixture`). `lattice_reference` (used by `omega`) accepts a
+swap a-b, c-d -> a-d, c-b by comparing with the lengths of a-c and b-d, not of the new ties, so its omega does not match the ring rule of
+`nwsummarize, smallworld`. Sigma and the random reference graphs do agree.

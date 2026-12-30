@@ -30,6 +30,7 @@
 {opt bin:ary}
 {opt plot}
 {opt average}
+{opt res:istance}
 {opt gname(string)}
 {opt saving(filename)}
 {opt export(filename[, options])}
@@ -54,6 +55,7 @@ nodes stops with r(198) unless {opt force} (slow Mata routine) or {opt binary} (
 nodes){p_end}
 {synopt:{opt bin:ary}}Ignore the tie values of a valued network (by default they are used){p_end}
 {synopt:{opt plot}}Draw a histogram of the finite geodesic distances (number of pairs at each whole distance); unconnected pairs are counted in a note, not drawn{p_end}
+{synopt:{opt res:istance}}Effective (resistance) distances instead of shortest paths; see {bf:Resistance distance}{p_end}
 {synopt:{opt average}}With {opt plot}: a dashed line at the mean distance of the connected pairs{p_end}
 {synopt:{opt gname(string)}}Name for the graph created by {opt plot}; default = {bf:geodesic} ({opt name()} names the distance network){p_end}
 {synopt:{opt sav:ing(filename)}}Save the graph to a {cmd:.gph} file; an existing file is replaced{p_end}
@@ -116,6 +118,18 @@ nodes with the inverse of the weight of the tie that connects them. Such a solut
 valued networks, however, does not explicitly account for the number of steps that need to be taken to connect to nodes.
 In contrast, Opsahl et al. (2010) allows giving different weight to longer and shorter paths. When {bf:{it:alpha} = 0}
 the formula above ignores tie weights.
+
+
+{title:Resistance distance}
+
+{pstd}
+{opt resistance} computes the effective resistance between all pairs of nodes (Klein and Randic 1993) instead of shortest paths: the network is read as an electrical circuit in which a tie
+of value w is a conductor with conductance w^alpha ({opt alpha(1)} by default; {opt binary} or {opt alpha(0)}: conductance 1), and the distance of two nodes is the resistance between them.
+Unlike the shortest path it becomes smaller the more paths connect the two nodes. The result is an undirected network, by default {it:_resistance}. The network must be undirected, or
+symmetrized with {opt sym} (the larger of the two directions of a tie); tie values must be above 0. Pairs in different components have no resistance distance: they are missing, unless
+{opt unconnected()} gives a value. {bf:r(kirchhoff)} is the Kirchhoff index (effective graph resistance), the sum over all pairs of nodes; it and {bf:r(diameter)}, the largest distance,
+are -1 when some pairs are unconnected and {opt unconnected()} is not given. Self-loops are ignored. {opt resistance} takes one network and the options {opt name()}, {opt replace}, {opt sym},
+{opt alpha()}, {opt binary}, {opt unconnected()}, {opt xvars} and {opt force}. A network of 2,000 nodes takes about 4 seconds.
 
 
 {title:A list of networks}
@@ -228,6 +242,7 @@ table are the same as without {opt plot}.
 {helpb twoway} and come last; without {opt plot} they give an error.
 {opt plot} stops with error 198 for a two-mode network and for a valued network whose distances are sums of 1/value^alpha, not step counts ({opt binary} or {opt alpha(0)} count steps).
 
+{phang2}{cmd:. nwwebuse florentine, nwclear}{p_end}
 {phang2}{cmd:. nwgeodesic flomarriage, plot average export(distances.png, width(1000))}{p_end}
 
 
@@ -239,6 +254,8 @@ table are the same as without {opt plot}.
 {synopt:{bf:r(numpaths)}}number of shortest paths{p_end}
 {synopt:{bf:r(diameter)}}network diameter{p_end}
 {synopt:{bf:r(radius)}}network radius (minimum node eccentricity){p_end}
+{synopt:{bf:r(wiener)}}Wiener index: the sum of the distances over all pairs (ordered pairs in a directed network); -1 if some pairs are unconnected and {opt unconnected()} is not given{p_end}
+{synopt:{bf:r(kirchhoff)}}Kirchhoff index (only with {opt resistance}){p_end}
 {synopt:{bf:r(avgpath)}}average shortest path length (-1 if some pairs are unconnected){p_end}
 {synopt:{bf:r(unconnected)}}number of unconnected pairs{p_end}
 {synopt:{bf:r(alpha)}}value of {it:alpha} used (1 on an unvalued network){p_end}
@@ -288,4 +305,4 @@ Then read {browse "https://nwcommands.org/tutorials/10-paths-ego-networks/":Tuto
 	{help nwcloseness}, {help nwreach}, {help nwpath}, {help nwcomponents}
 
 {hline}
-{pstd}{it:nwcommands version 3.65.0, 29 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.66.0, 30 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}

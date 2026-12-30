@@ -31,6 +31,36 @@ replace
 labs(lab1, lab2, ...)
 selfloop
 xvars]
+Planted partition and stochastic block models
+nwrandom
+nodes
+,
+blocks(numlist)
+pin(#) pout(#) | blockprob(matname)
+[undirected
+name(newnetname)
+gen:erate(newvarname)
+replace
+labs(lab1, lab2, ...)
+xvars
+force]
+LFR benchmark networks
+nwrandom
+nodes
+,
+lfr
+mu(#)
+tau1(#)
+tau2(#)
+avgdegree(#) | mindegree(#)
+[maxdegree(#)
+mincommunity(#)
+maxcommunity(#)
+name(newnetname)
+gen:erate(newvarname)
+replace
+labs(lab1, lab2, ...)
+xvars]
 ```
 
 | | |
@@ -78,6 +108,26 @@ By default, directed networks are generated, option **undirected** generates und
 
 The command can also be used to generate both complete (**prob(1)**) and empty networks (**prob(0)**).
 
+## Planted partition and stochastic block models
+
+`blocks()` puts the nodes into blocks of the given sizes, which must add up to *nodes*: the first nodes form block 1, the next block 2, and so on. Every pair of nodes is tied independently, with a probability that depends on the blocks of the two nodes (Holland, Laskey and Leinhardt 1983). With `pin()` and `pout()` it is `pin()` within a block and `pout()` between blocks (the planted partition model); `blockprob()` is a Stata matrix with one row and column per block, the probabilities from the row's block to the column's block (symmetric for an undirected network). The network is directed unless `undirected`, and has no self-loops. `generate()` saves each node's block. The default name is *sbm*. Ties are drawn by jumping from one tie to the next, so large sparse networks are quick; more than about 20 million expected ties need `force`. To fit a block model to an observed network see the `nwsbm` package.
+
+```stata
+. nwrandom 100, blocks(50 50) pin(.2) pout(.02) undirected generate(block)
+. matrix P = (.3, .05 \ .01, .2)
+. nwrandom 60, blocks(20 40) blockprob(P) name(two)
+```
+
+## LFR benchmark networks
+
+`lfr` draws an undirected network with planted communities for testing community detection (Lancichinetti, Fortunato and Radicchi 2008), in which both the degrees and the community sizes follow power laws: the degrees with exponent `tau1()` (above 1) between a minimum and `maxdegree()`, the community sizes with exponent `tau2()` (1 or more) between `mincommunity()` and `maxcommunity()`. `mu()` is the mixing parameter, the share of each node's ties that go to nodes outside its community: the smaller, the clearer the communities. Give `avgdegree()`, the wanted average degree (the minimum degree is then chosen to give it), or `mindegree()`. The defaults are `maxcommunity()` = *nodes*/4 (a community that holds most of the nodes leaves too few outside it for the ties that must leave it), `maxdegree()` = the largest degree whose share inside a community still fits, (`maxcommunity()` - 1)/(1 - `mu()`) but at most *nodes* - 1, `mincommunity()` = half the average degree plus 1 (with `mindegree()`: that number plus 1), at least 3. `generate()` saves the planted community of each node; the default name is *lfr*.
+
+The degrees are drawn first. Community sizes are then drawn until they add up to *nodes* and have room for the ties of every node inside its community (when no such draw is found, the closest one is used); each node gets a community large enough for its ties inside it; ties are then matched at random within every community and between communities, and a pair that would be repeated is repaired by exchanging ends with another tie. A few ties can still remain unplaced, and a node whose within-community ties exceed what any community allows sends the excess outside; the output says how many, and it stores **r(dropped)** and **r(capped)**. **r(mixing)** is the realized share of ties between communities: compare it with `mu()`. The network follows the construction of the paper but is not the same random-number stream or the same algorithm as NetworkX `LFR_benchmark_graph`. The draws use the compiled plugin; `set seed` makes them reproducible.
+
+```stata
+. nwrandom 1000, lfr mu(.1) tau1(2.5) tau2(1.5) avgdegree(10) mincommunity(20) maxcommunity(100) generate(community)
+```
+
 ## Networks with given degrees
 
 `degree()` draws an undirected network in which every node has exactly the degree given, with no self-loop and no pair of nodes tied twice; `outdegree()` and `indegree()` do the same for the out-degrees and in-degrees of a directed network. The degrees are a list of whole numbers, one for each node, or a numeric variable whose first *nodes* observations hold them, for example the degrees of an observed network from [nwdegree](nwdegree). Use a variable for long lists. All networks with these degrees are about equally likely: a network with the degrees is first built (Havel-Hakimi; directed: Kleitman-Wang) and then randomized by `swaps()` random tie swaps, which exchange the partners of two ties (a-b and c-d become a-d and c-b) whenever that makes no self-loop and no repeated tie, so the degrees never change. This is the method `edge.switching.simple` of R's `igraph::sample_degseq()`. The network is unweighted. A random network with the degrees of an observed one is the usual baseline for asking whether a pattern (clustering, reciprocity, segregation) goes beyond what the degrees alone produce; [nwcug](nwcug) with `condition(degrees)` runs such a test and [nwpermute](nwpermute) with `swap` rewires a copy of the observed network itself.
@@ -119,13 +169,17 @@ Generates a one-mode network. **Directed:** directed by default, `undirected` fo
 - **Macros**
 - **r(netlist)** --- list of new networks
 
-<!-- try-it-first: begin -->
+- **Scalars**
+- **r(blocks)** --- number of blocks (`blocks()`)
+- **r(communities)** --- number of communities (`lfr`)
+- **r(ties)** **r(mixing)** --- number of ties and share of them between communities (`lfr`)
+- **r(dropped)** **r(capped)** --- ties that could not be placed and nodes with more ties inside their community than any community allows (`lfr`)
+
 ## Try it first
 
-A short exercise in the browser introduces the idea before the command (about five minutes, no Stata needed). The last step of the exercise runs the same network in Stata.
+A short exercise in the browser introduces the idea before the command (about five minutes, no Stata needed). The last step of the exercise runs the same network in Stata: [How did it grow?](https://nwcommands.org/play/growing/): Three networks, three growth rules. Which rule made which? Then read [Tutorial 7: Generating Networks](https://nwcommands.org/tutorials/07-generating-networks/).
 
-- [How did it grow?](/play/growing/): Three networks, three growth rules. Which rule made which? Then read [Tutorial 7: Generating Networks](/tutorials/07-generating-networks/).
-<!-- try-it-first: end -->
+- * try-it-first: end
 
 ## Also see
 
@@ -133,4 +187,4 @@ A short exercise in the browser introduces the idea before the command (about fi
 
 ---
 
-*nwcommands version 3.64.1, 26 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.65.0, 29 December 2026* ([check your installed version](nwversion))

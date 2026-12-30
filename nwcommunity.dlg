@@ -6,18 +6,18 @@ OK ok1, label("OK")
 CANCEL can1, label("Cancel")
 SUBMIT sub1, label("Submit")
 RESET res1
-POSITION 10 10 550 566
+POSITION 10 10 550 678
 
 SCRIPT PREINIT
 BEGIN
 	program initialize
 END
 
-DIALOG main, title("nwcommunity - Detect communities: Louvain, Leiden, Infomap, label propagation")
+DIALOG main, title("nwcommunity - Detect communities: Louvain, Leiden, Girvan-Newman, k-cliques")
 BEGIN
   TEXT tx_net 20 20 260 ., label("Network(s):")
   COMBOBOX cb_net 290 20 190 ., dropdown contents(netlist) nomem
-  GROUPBOX gb_opt 10 44 520 472, label("Options")
+  GROUPBOX gb_opt 10 44 520 584, label("Options")
   TEXT tx_ed_generate 20 54 260 ., label("Required. Variable for community membership")
   EDIT ed_generate 290 54 190 ., nomem option(generate)
   TEXT tx_cx_replace 20 82 260 ., label("Replace existing variable")
@@ -50,6 +50,14 @@ BEGIN
   EDIT ed_iterations 290 446 100 ., nomem option(iterations)
   TEXT tx_ed_trials 20 474 260 ., label("leiden, infomap: runs, best kept (default 10)")
   EDIT ed_trials 290 474 100 ., numonly nomem option(trials)
+  TEXT tx_ed_groups 20 502 260 ., label("girvannewman: communities wanted (optional)")
+  EDIT ed_groups 290 502 100 ., numonly nomem option(groups)
+  TEXT tx_ed_k 20 530 260 ., label("kclique: clique size (default 3)")
+  EDIT ed_k 290 530 100 ., numonly nomem option(k)
+  TEXT tx_cx_overlap 20 558 260 ., label("kclique: one variable per community")
+  CHECKBOX cx_overlap 290 558 190 ., label("overlap") option(overlap)
+  TEXT tx_cx_force 20 586 260 ., label("Run despite the time or size guard")
+  CHECKBOX cx_force 290 586 190 ., label("force") option(force)
 END
 
 LIST netlist
@@ -64,6 +72,8 @@ BEGIN
 	infomap
 	labelprop
 	dirtlpa
+	girvannewman
+	kclique
 END
 
 PROGRAM initialize
@@ -96,6 +106,12 @@ BEGIN
 	if main.ed_trials.isneq("") & !main.ed_trials.isnumlist() {
 		stopbox stop "leiden or infomap, number of runs: enter a number."
 	}
+	if main.ed_groups.isneq("") & !main.ed_groups.isnumlist() {
+		stopbox stop "girvannewman, number of communities: enter a number."
+	}
+	if main.ed_k.isneq("") & !main.ed_k.isnumlist() {
+		stopbox stop "kclique, clique size: enter a number."
+	}
 	require main.ed_generate
 	put "nwcommunity " main.cb_net
 	beginoptions
@@ -115,6 +131,10 @@ BEGIN
 		optionarg main.ed_beta
 		optionarg main.ed_iterations
 		optionarg main.ed_trials
+		optionarg main.ed_groups
+		optionarg main.ed_k
+		option main.cx_overlap
+		option main.cx_force
 	endoptions
 	stata
 END

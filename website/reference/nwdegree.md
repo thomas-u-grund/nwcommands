@@ -35,14 +35,15 @@ plot
 ccdf
 name(string)
 saving(filename)
-export(filename[, options])]
+export(filename[, options])
+group(varname)]
 ```
 
 | | |
 |---|---|
 | `alpha` | Tuning parameter for valued networks; default = 1 (strength) on a valued network, 0 (number of ties) otherwise |
 | `ties`(*varlist*) | Valued networks: variables for the number of ties (one name, or outdegree and indegree), next to the strength in `generate()` |
-| `generate`(*`varlist`*) | **Required.** Variable name(s) for degree (undirected) or outdegree/indegree (directed) - and, if `isolates` is also given, an extra name for the isolate indicator |
+| `generate`(*`varlist`*) | **Required** (except with `group()`). Variable name(s) for degree (undirected) or outdegree/indegree (directed) - and, if `isolates` is also given, an extra name for the isolate indicator |
 | `replace` | Overwrite existing variables *varlist* |
 | `silent` | Surpress output |
 | `outputoff` | Reserved/internal - has no effect on a one-mode network's own output; use `silent` instead. Only meaningful when [netname](netname) turns out to be two-mode (where it is named, along with any other one-mode-only option, in the note explaining which options have no two-mode form and were ignored) |
@@ -60,6 +61,7 @@ export(filename[, options])]
 | `name(string)` | Name for the graph created by `plot`; default = **degree** |
 | `sav:ing(filename)` | Save the graph to a `.gph` file; an existing file is replaced |
 | `exp:ort(filename[, options])` | Write the graph with `graph export`; the file extension sets the format |
+| `group(varname)` | Centrality of sets of nodes (see Group degree below) |
 
 ## Description
 
@@ -78,6 +80,17 @@ Option **standardize** divides the degree (undirected network) or the outdegree 
 The stored results **r(dg\_central)** (undirected), **r(indg\_central)** and **r(outdg\_central)** (directed) are Freeman's degree centralization, computed from the raw scores whether or not **standardize** is given: sum(max - c_i) / ((N-1)*(N-2)) for an undirected network and sum(max - c_i) / ((N-1)*(N-1)) for the in- and outdegree of a directed network. On a valued network `centralization()` chooses c_i. With **values**, the default, c_i is the score that is reported (the strength, unless `alpha()` is given) and the denominator stays that of binary ties, as in `sna::centralization`, so the index can exceed 1. With **ties**, c_i is the number of ties, as in `igraph::centr_degree`, so the index lies between 0 and 1, while the node scores stay as they are. `binary` gives the numbers of ties for both the scores and the index.
 
 `nwdegree` accepts a [netlist](netlist) (e.g. **nwdegree glasgow1 glasgow2, generate(deg)**), calculating degree centrality independently for each network in the list. When more than one network is given, `generate()`'s own name(s) get the network's own name appended (e.g. *deg\_glasgow1*, *deg\_glasgow2*); a single-network call is unaffected and keeps the plain name(s) exactly as given. **r()** results (e.g. **r(dg\_central)**) reflect whichever network was processed last, matching this package's convention for other [netlist](netlist) commands.
+
+## Group degree
+
+With `group(varname)` the command treats sets of nodes as units (Everett and Borgatti 1999) instead of single nodes and creates no variable. The sets are the values of *varname* (numeric or string; a node with a missing value is in no set); each value is one row of the table and of **r(table)**, with rows named **g_***value* (characters not allowed in a name become **_**; a number is added if two values would give the same name). **degree** is the number of nodes outside the set that have a tie with at least one member; **n_degree** divides it by the number of nodes outside the set. In a directed network **outdegree** counts the outsiders that a member sends a tie to and **indegree** those that send a tie to a member. The nodes of the other sets count as outsiders. Self-loops and tie values are not used; two-mode networks are refused. `group()` takes one network and cannot be combined with `generate()` and the options for single nodes. **r(groups)** is the number of sets, **r(nodes)** the number of nodes, **r(measure)** and **r(directed)** say what was computed.
+
+```stata
+. nwwebuse florentine, nwclear
+. generate side = cond(_n <= 4, 1, cond(_n <= 8, 2, .))
+. nwdegree flomarriage, group(side)
+. matrix list r(table)
+```
 
 ## Network types
 
@@ -133,6 +146,8 @@ The next example saves the out- and indegree centrality in the variables *myout*
 These results are those of a one-mode network; for a two-mode network see [nw2degree](nw2degree).
 
 ## References
+
+Everett, M.G. and Borgatti, S.P. (1999). The centrality of groups and classes. *Journal of Mathematical Sociology* 23(3), 181-201.
 
 Tore Opsahl, Filip Agneessens, John Skvoretz (2010). Node centrality in weighted networks: Generalizing degree and shortest paths. *Social Networks* 32 (3), 245-251.
 

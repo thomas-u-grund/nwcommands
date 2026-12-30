@@ -2,8 +2,14 @@
 capture program drop nwsummarize
 program nwsummarize
 	version 9
-	syntax [anything(name=netname)][, mat matonly detail KRACKhardt save(string) silent force ]
+	syntax [anything(name=netname)][, mat matonly detail KRACKhardt save(string) silent force EFFiciency SMALLworld reps(integer 10) niter(integer 10) seed(integer -1)]
 	set more off
+	if "`smallworld'" == "" & (`reps' != 10 | `niter' != 10 | `seed' != -1) {
+		di "{err}Options {bf:reps()}, {bf:niter()} and {bf:seed()} need {bf:smallworld}."
+		exit 198
+	}
+	// one seed for a list of networks (the random graphs of each network follow from it)
+	if "`smallworld'" != "" & `seed' != -1 set seed `seed'
 	_nwsyntax `netname', max(100000)
 
 	
@@ -13,6 +19,8 @@ program nwsummarize
 	// krackhardt: Krackhardt's measures of hierarchy, opt-in because they need the reachability of every pair
 	local kv ""
 	if "`krackhardt'" != "" local kv "connectedness hierarchy hierarchy_recip efficiency lubness"
+	if "`efficiency'" != "" local kv "`kv' global_efficiency local_efficiency"
+	if "`smallworld'" != "" local kv "`kv' sw_transitivity sw_clustering sw_pathlength sigma omega"
 	tempname memhold
 	// save(filename [, replace]): the file name alone goes to postfile. The whole string used to, so that
 	// save(x, replace) wrote a file named "x, replace.dta" and no x.dta, without a message. The file is
@@ -32,9 +40,11 @@ program nwsummarize
 		postfile `memhold' str20 name str10 directed id nodes minval maxval edges arcs density `add' `kv' using `"`save'"', replace
 	}
 	foreach onenet in `netname' {
-		nwinf `onenet', `mat' `matonly' `detail' `krackhardt' `silent' `force'
+		nwinf `onenet', `mat' `matonly' `detail' `krackhardt' `silent' `force' `efficiency' `smallworld' reps(`reps') niter(`niter')
 		local kp ""
 		if "`krackhardt'" != "" local kp "(`r(connectedness)') (`r(hierarchy)') (`r(hierarchy_recip)') (`r(efficiency)') (`r(lubness)')"
+		if "`efficiency'" != "" local kp "`kp' (r(global_efficiency)) (r(local_efficiency))"
+		if "`smallworld'" != "" local kp "`kp' (r(sw_transitivity)) (r(sw_clustering)) (r(sw_pathlength)) (r(sigma)) (r(omega))"
 		if `"`save'"' != "" {
 			if "`r(directed)'" == "false" {
 				if "`detail'" == "" {
@@ -64,7 +74,7 @@ end
 capture program drop nwinf
 program nwinf
 	version 9
-	syntax [anything(name=netname)], [id(string) mat matonly detail KRACKhardt silent force]
+	syntax [anything(name=netname)], [id(string) mat matonly detail KRACKhardt silent force EFFiciency SMALLworld reps(integer 10) niter(integer 10)]
 	_nwsyntax `netname', max(1)
 	local localdirected `directed'
 	_nwmissnote `netname', quiet
@@ -127,6 +137,11 @@ program nwinf
 		}
 	}
 	
+	if "`efficiency'`smallworld'" != "" {
+		tempname __ns
+		_nwnetstats `netname', result(`__ns') `efficiency' `smallworld' reps(`reps') niter(`niter') `force'
+		_nwsyntax `netname', max(1)
+	}
 	mata: st_rclear()
 	
 	_nwname `netname'
@@ -158,6 +173,17 @@ program nwinf
 		mata: st_numscalar("r(hierarchy_recip)", st_matrix("`__kr'")[1, 3])
 		mata: st_numscalar("r(efficiency)", st_matrix("`__kr'")[1, 4])
 		mata: st_numscalar("r(lubness)", st_matrix("`__kr'")[1, 5])
+	}
+	if "`efficiency'" != "" {
+		mata: st_numscalar("r(global_efficiency)", st_matrix("`__ns'")[1, 1])
+		mata: st_numscalar("r(local_efficiency)", st_matrix("`__ns'")[1, 2])
+	}
+	if "`smallworld'" != "" {
+		local __j 2
+		foreach __s in sw_transitivity sw_clustering sw_pathlength sw_transitivity_random sw_pathlength_random sw_clustering_lattice sigma omega sw_nodes {
+			local ++__j
+			mata: st_numscalar("r(`__s')", st_matrix("`__ns'")[1, `__j'])
+		}
 	}
 	// the measures of detail are stored only with detail
 	if "`detail'" != "" {
@@ -255,6 +281,19 @@ program nwinf
 			di "{txt}   Krackhardt LUBness: {res}`=strtrim(string(r(lubness),"%9.4f"))'"
 			di "{txt}{p 3 3 2}(Krackhardt measures: ties are read as present or absent, missing ties as 0; a measure shown as . is not defined for this network){p_end}"
 		}
+		if "`efficiency'" != "" {
+			di "{txt}   Global efficiency: {res}`=strtrim(string(r(global_efficiency),"%9.4f"))'"
+			di "{txt}   Local efficiency: {res}`=strtrim(string(r(local_efficiency),"%9.4f"))'"
+		}
+		if "`smallworld'" != "" {
+			di "{txt}   Small world (largest component, {res}`r(sw_nodes)'{txt} nodes; `reps' random graphs):"
+			di "{txt}      Transitivity: {res}`=strtrim(string(r(sw_transitivity),"%9.4f"))'{txt} (random {res}`=strtrim(string(r(sw_transitivity_random),"%9.4f"))'{txt})"
+			di "{txt}      Average path length: {res}`=strtrim(string(r(sw_pathlength),"%9.4f"))'{txt} (random {res}`=strtrim(string(r(sw_pathlength_random),"%9.4f"))'{txt})"
+			di "{txt}      Average clustering: {res}`=strtrim(string(r(sw_clustering),"%9.4f"))'{txt} (lattice {res}`=strtrim(string(r(sw_clustering_lattice),"%9.4f"))'{txt})"
+			di "{txt}      sigma: {res}`=strtrim(string(r(sigma),"%9.4f"))'{txt}   omega: {res}`=strtrim(string(r(omega),"%9.4f"))'"
+			if "`r(directed)'" == "true" di "{txt}{p 3 3 2}(small world: the directed network is symmetrized){p_end}"
+		}
+		if "`efficiency'`smallworld'" != "" & "`r(valued)'" == "true" di "{txt}{p 3 3 2}(efficiency and small world do not use the tie values){p_end}"
 		if "`r(valued)'" == "true" {
 			di "{txt}{p 3 3 2}(valued network: edges and density count every tie with a non-zero value; minimum and maximum are tie values){p_end}"
 		}

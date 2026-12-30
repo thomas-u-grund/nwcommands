@@ -40,6 +40,8 @@ BEGIN
   EDIT ed_generate 800 166 190 ., nomem option(generate)
   TEXT tx_cx_binary 530 194 260 ., label("Ignore tie values of a valued network")
   CHECKBOX cx_binary 290 194 190 ., label("binary") option(binary)
+  TEXT tx_res 530 222 260 ., label("Effective (resistance) distances")
+  CHECKBOX cx_resistance 800 222 190 ., label("resistance") option(resistance)
   TEXT tx_plot 20 222 260 ., label("Draw a histogram of the geodesic distances")
   CHECKBOX cx_plot 290 222 190 ., label("plot") option(plot)
   TEXT tx_average 20 250 260 ., label("plot: dashed line at the mean distance")
@@ -84,6 +86,7 @@ BEGIN
 		optionarg main.ed_symopt
 		optionarg main.ed_generate
 		option main.cx_binary
+		option main.cx_resistance
 		option main.cx_plot
 		option main.cx_average
 		optionarg main.ed_gname

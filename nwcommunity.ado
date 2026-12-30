@@ -2,7 +2,7 @@
 capture program drop nwcommunity
 program nwcommunity, rclass
 	version 12
-	syntax [anything(name=netname)][, GENerate(string) replace measure(string) SYMmetrize resolution(real 1) algorithm(string) seed(int -1) silent listall ONEmode STARTs(int 30) REPs(int 10) MINModules(int 4) BETA(real 0.01) ITERations(int 2) TRIals(int 10) COMPare(varlist min=2 max=2)]
+	syntax [anything(name=netname)][, GENerate(string) replace measure(string) SYMmetrize resolution(real 1) algorithm(string) seed(int -1) silent listall ONEmode STARTs(int 30) REPs(int 10) MINModules(int 4) BETA(real 0.01) ITERations(int 2) TRIals(int 10) COMPare(varlist min=2 max=2) GROups(int 0) K(string) OVERlap force]
 	set more off
 
 	// compare(): two partitions held in variables are compared (no network needed)
@@ -29,7 +29,31 @@ program nwcommunity, rclass
 	if "`algorithm'" == "" {
 		local algorithm "louvain"
 	}
-	_opts_oneof "louvain labelprop dirtlpa leiden infomap" "algorithm" "`algorithm'" 6556
+	_opts_oneof "louvain labelprop dirtlpa leiden infomap girvannewman kclique" "algorithm" "`algorithm'" 6556
+
+	if `groups' != 0 & "`algorithm'" != "girvannewman" {
+		di "{err}Option {bf:groups()} needs {bf:algorithm(girvannewman)}."
+		exit 198
+	}
+	if ("`k'" != "" | "`overlap'" != "") & "`algorithm'" != "kclique" {
+		di "{err}Options {bf:k()} and {bf:overlap} need {bf:algorithm(kclique)}."
+		exit 198
+	}
+	local k_ 3
+	if "`k'" != "" {
+		capture confirm integer number `k'
+		if _rc {
+			di "{err}Option {bf:k()} takes a whole number."
+			exit 198
+		}
+		local k_ `k'
+	}
+	// (the local k below numbers the variables of a list of networks)
+	local k
+	if `k_' < 2 | `groups' < 0 {
+		di "{err}Options {bf:k()} (at least 2) and {bf:groups()} (not negative) are not valid."
+		exit 198
+	}
 
 	if `seed' != -1 {
 		set seed `seed'
@@ -47,6 +71,8 @@ program nwcommunity, rclass
 		di "{err}Options {bf:beta()} (> 0), {bf:trials()} (at least 1) and {bf:iterations()} (non-zero) are not valid."
 		exit 198
 	}
+
+	if "`generate'" != "" _nwreservedvar `generate'
 
 	_nwsyntax `netname', max(9999)
 
@@ -113,6 +139,39 @@ program nwcommunity, rclass
 			}
 		}
 
+		if "`algorithm'" == "kclique" & "`is2mode'" == "true" {
+			noi di "{err}{p 0 0 2}{bf:algorithm(kclique)} needs a one-mode network (a two-mode network has no cliques of three nodes); project it first (nw2project).{p_end}"
+			exit 198
+		}
+		if "`algorithm'" == "kclique" {
+			noi _nwkclique `netname_temp', generate(`netgenerate'`k') k(`k_') `overlap' `replace' `force' `silent'
+			return add
+			local k = `=`k' + 1'
+			continue
+		}
+
+		if "`algorithm'" == "girvannewman" & `__bip' {
+			noi di "{err}{p 0 0 2}{bf:algorithm(girvannewman)} is for one-mode networks; a two-mode network is read as a one-mode graph with the option {bf:onemode}.{p_end}"
+			exit 198
+		}
+		// refused before the variable is made (replace would have emptied the old one)
+		if "`algorithm'" == "girvannewman" {
+			// Girvan and Newman (2002): kernel 70 of the plugin (generation 19 or later)
+			mata: st_local("__gen", strofreal(nwg_comb_version()))
+			if `__gen' < 19 {
+				noi di "{err}{p 0 0 2}{bf:algorithm(girvannewman)} needs the compiled plugin of this version of nwcommands for your platform. See {help nwinstall}.{p_end}"
+				exit 601
+			}
+			if "`force'" == "" {
+				unw_defs
+				mata: st_local("__m", strofreal(`netobj'->get_edges_count(), "%18.0g"))
+				if `__m' * `nodes' * (`nodes' + 2 * `__m') / 3e8 > `nw_max_seconds' {
+					noi di "{err}{p 0 0 2}{bf:algorithm(girvannewman)} on this network would take more than `=round(`nw_max_seconds'/60, .1)' minutes (the betweenness is computed again after every removed tie). Use {bf:louvain} or {bf:leiden}, or option {bf:force}.{p_end}"
+					exit 484
+				}
+			}
+		}
+
 		if inlist("`algorithm'", "leiden", "infomap") {
 			if `__bip' {
 				noi di "{err}{p 0 0 2}{bf:algorithm(`algorithm')} is for one-mode networks; a two-mode network is read as a one-mode graph with the option {bf:onemode} (see also {bf:algorithm(dirtlpa)} and the default bipartite Louvain).{p_end}"
@@ -147,6 +206,9 @@ program nwcommunity, rclass
 			// Leiden (modularity) and Infomap (map equation) in Mata on the symmetric weighted pairs of the network; set seed makes them reproducible
 			capture scalar drop __nwcm_codelength
 			mata: `__nw_comm' = nw_cm_run(`netobj', `val', "`algorithm'", `resolution', `beta', `iterations', `trials')
+		}
+		else if "`algorithm'" == "girvannewman" {
+			mata: `__nw_comm' = nwcm_girvan(`netobj', `val', `groups', `resolution')
 		}
 		else if "`algorithm'" == "dirtlpa" {
 			// Beckett's (2016) DIRT_LPA+ (native only: the kernel 52 of the plugin, generation 12 or later); set seed controls it
@@ -302,6 +364,24 @@ program nwcommunity_compare, rclass
 		di "{txt}  Split-join distance:               {res}" __nwcmp[1, 5]
 	}
 	capture matrix drop __nwcmp
+end
+
+capture mata: mata drop nwcm_girvan()
+mata:
+// Girvan-Newman partition of the network behind p (kernel 70): the partition of highest modularity, or with target > 0 the first
+// one with at least target communities
+real colvector nwcm_girvan(pointer(class nw_def scalar) scalar p, real scalar val, real scalar target, real scalar res)
+{
+	real matrix r, pairs
+	real rowvector aux
+	real scalar st, n
+
+	n = p->get_nodes()
+	pairs = nwg_symweights(n, p->edgelist(), val)
+	r = nwg_comb(70, n, pairs, J(0, 1, .), (target, res), aux, st)
+	if (st != 0 | rows(r) != n) nwg_fail(st, "nwcommunity")
+	return(r[., 1])
+}
 end
 
 capture mata: mata drop nw_cm_compare()

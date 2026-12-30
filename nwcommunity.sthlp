@@ -7,7 +7,7 @@
 {title:Title}
 
 {p2colset 9 21 22 2}{...}
-{p2col :nwcommunity {hline 2}}Detect communities: Louvain, Leiden, Infomap, label propagation{p_end}
+{p2col :nwcommunity {hline 2}}Detect communities: Louvain, Leiden, Infomap, Girvan-Newman, k-cliques{p_end}
 {p2colreset}{...}
 
 
@@ -22,7 +22,11 @@
 {opt measure(string)}
 {opt SYMmetrize}
 {opth resolution(real)}
-{opt algorithm(louvain|leiden|infomap|labelprop|dirtlpa)}
+{opt algorithm(louvain|leiden|infomap|labelprop|dirtlpa|girvannewman|kclique)}
+{opt gro:ups(#)}
+{opt k(#)}
+{opt over:lap}
+{opt force}
 {opt seed(int)}
 {opt silent}
 {opt listall}
@@ -42,9 +46,14 @@
 {synopt:{opt symmetrize}}Symmetrize a directed network before detecting communities (required for directed networks){p_end}
 {synopt:{opth resolution(real)}}Resolution parameter (Reichardt-Bornholdt); must be > 0; only affects {bf:algorithm(louvain)}'s own search, though it always affects the reported {bf:r(modularity)}
 regardless of algorithm; default = 1{p_end}
-{synopt:{opt algorithm(louvain|leiden|infomap|labelprop|dirtlpa)}}Community-detection algorithm; default = {it:louvain}; {it:leiden} and {it:infomap} are described below; {it:dirtlpa} (two-mode
+{synopt:{opt algorithm(name)}}Community-detection algorithm: {it:louvain} (default), {it:leiden}, {it:infomap}, {it:labelprop}, {it:dirtlpa}, {it:girvannewman} or {it:kclique}; the last two are
+described {help nwcommunity##girvan:below}; {it:dirtlpa} (two-mode
 networks only) is the label propagation of Beckett (2016) for the
 bipartite modularity of Barber{p_end}
+{synopt:{opt gro:ups(#)}}{bf:algorithm(girvannewman)}: stop at the first partition with at least # communities instead of the one with the highest modularity{p_end}
+{synopt:{opt k(#)}}{bf:algorithm(kclique)}: size of the cliques; default 3{p_end}
+{synopt:{opt over:lap}}{bf:algorithm(kclique)}: one 0/1 variable {it:newvarname}_{it:c} for every community {it:c}{p_end}
+{synopt:{opt force}}{bf:girvannewman} and {bf:kclique}: run although the time, the number of cliques or of {opt overlap} variables is above the limit{p_end}
 {synopt:{opt seed(int)}}Set the random-number seed before detecting communities (for reproducibility with {bf:algorithm(labelprop)}, which uses randomized sweep order and tie-breaking){p_end}
 {synopt:{opt silent}}Suppress display of results{p_end}
 {synopt:{opt listall}}Print the full table of communities; by default at most the first 30 rows are printed, with a note. Results in {cmd:r()} are unchanged{p_end}
@@ -119,6 +128,25 @@ network without clear structure gives one community. {opt resolution()} does not
 undirected network; the partitions agree where the structure is clear.
 
 
+{marker girvan}{...}
+{pstd}
+{bf:algorithm(girvannewman)} (Girvan and Newman 2002) removes the tie with the highest edge betweenness, computes the betweenness again, and repeats. Every state of the network is a partition
+(its components); the one with the highest modularity (with {opt measure()} and {opt resolution()}) is returned, or with {opt groups(#)} the first one with at least # communities. Betweenness
+counts steps: tie values enter only the modularity. Among ties with equal betweenness the one of the first nodes is removed. The computation is exact but slow: it takes of the order of the number of
+ties squared times the number of nodes (500 nodes with 10 ties per node about 20 seconds); above an estimated 2 minutes it stops with error 484 unless {opt force} is given. The partitions agree
+with NetworkX {cmd:girvan_newman()} and {cmd:igraph::cluster_edge_betweenness()} in the modularity of the best partition.
+
+{pstd}
+{bf:algorithm(kclique)} is clique percolation (Palla et al. 2005): a {it:k}-clique community is the union of the cliques of {it:k} nodes that can be reached from one another through cliques that
+share {it:k}-1 nodes. Communities can overlap and nodes can belong to none; tie values are not used. {opt generate()} stores the community of each node, numbered by size (the largest is 1;
+for a node in several communities the largest of them; missing for a node in none), and {it:newvarname}{bf:_n} the number of communities of the node. With {opt overlap} the full membership is in the
+variables {it:newvarname}{bf:_1}, {it:newvarname}{bf:_2}, ... . Modularity is not defined for overlapping communities and is not returned. Stored results: {bf:r(communities)}, {bf:r(cliques)}
+(maximal cliques with at least {it:k} nodes), {bf:r(overlapping)} and {bf:r(unassigned)} (nodes in several and in no community), {bf:r(k)} and {bf:r(comm_sizeid)} (size, community, share of all
+nodes). The communities are those of NetworkX {cmd:k_clique_communities()}. {opt k(2)} gives the components that have at least one tie. It stops at more than 2 million maximal cliques, and
+{opt overlap} above 100 communities, unless {opt force} is given. Both algorithms need a one-mode network ({opt onemode} for {bf:girvannewman} on a two-mode network) and {opt symmetrize} for a
+directed one.
+
+
 {title:Algorithm}
 
 {pstd}
@@ -173,6 +201,8 @@ With 10 ties drawn per node, 20,000 nodes need about 0.3 GB.
 	{cmd:. nwcommunity flomarriage, algorithm(labelprop) seed(12345) generate(_community) replace}
 	{cmd:. nwcommunity flomarriage, algorithm(leiden) seed(1) generate(_community) replace}
 	{cmd:. nwcommunity flomarriage, algorithm(infomap) trials(20) seed(1) generate(_community) replace}
+	{cmd:. nwcommunity flomarriage, algorithm(girvannewman) generate(_community) replace}
+	{cmd:. nwcommunity flomarriage, algorithm(kclique) k(3) generate(_kc) overlap}
 
 {pstd}
 Leiden and Infomap run in Mata on the stored ties and are meant for networks of up to a few thousand nodes. They are much slower than Louvain. Both need a one-mode network: a two-mode network requires
@@ -220,6 +250,12 @@ Rosvall, M., Bergstrom, C.T. (2008). Maps of random walks on complex networks re
 {it:PNAS} 105(4), 1118-1123.
 
 {pstd}
+Girvan, M. and Newman, M.E.J. (2002). Community structure in social and biological networks. {it:PNAS} 99(12), 7821-7826.
+
+{pstd}
+Palla, G., Derenyi, I., Farkas, I. and Vicsek, T. (2005). Uncovering the overlapping community structure of complex networks in nature and society. {it:Nature} 435, 814-818.
+
+{pstd}
 Raghavan, U.N., Albert, R., Kumar, S. (2007). Near linear time algorithm to detect community
 structures in large-scale networks. {it:Physical Review E} 76(3), 036106.
 
@@ -247,4 +283,4 @@ Then read {browse "https://nwcommands.org/tutorials/11-cohesion-subgroups/":Tuto
 	{help nwmodularity}, {help nwcomponents}, {help nwclustering}
 
 {hline}
-{pstd}{it:nwcommands version 3.65.0, 29 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.66.0, 30 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
