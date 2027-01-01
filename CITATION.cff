@@ -7,6 +7,7 @@ authors:
     orcid: "https://orcid.org/0000-0001-6751-5429"
     affiliation: RWTH Aachen University
 version: "3.66.0"
+doi: 10.5281/zenodo.25881574
 date-released: "2026-12-30"
 repository-code: "https://github.com/thomas-u-grund/nwcommands"
 license: GPL-3.0-only
