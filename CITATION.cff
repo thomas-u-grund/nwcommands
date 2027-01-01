@@ -4,6 +4,7 @@ title: "nwcommands: Network Analysis in Stata"
 authors:
   - family-names: Grund
     given-names: Thomas U.
+    orcid: "https://orcid.org/0000-0001-6751-5429"
     affiliation: RWTH Aachen University
 version: "3.66.0"
 date-released: "2026-12-30"
