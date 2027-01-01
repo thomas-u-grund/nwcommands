@@ -10,7 +10,7 @@ permalink: /
   <script>(function(){var f=document.currentScript.previousElementSibling,vw=document.documentElement.clientWidth,r=parseFloat(getComputedStyle(document.documentElement).fontSize),bw=Math.min(78*r,vw-3*r),m=(vw-bw)/2,wide=vw>=62*r;
   f.src=f.getAttribute('data-src')+'&cx='+(wide?(0.77*bw/(bw+m)).toFixed(3):'.77');})();</script>
   <div class="aur-hero-text">
-    <h1 class="aur-title">Network analysis<br><em>for Stata.</em></h1>
+    <h1 class="aur-title">Network analysis<br><em>in Stata.</em></h1>
     <p class="aur-lead">nwcommands adds network analysis to Stata. It imports and describes networks, draws them, and fits models such as ERGM and SAOM. Every command works from the command line, and most also have a dialog box. It is free software under the GPL-3.</p>
     <p class="aur-btns">
       <a class="btn btn-primary" href="{{ '/start/' | relative_url }}">Start here</a>
