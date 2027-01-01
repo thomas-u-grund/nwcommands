@@ -15,7 +15,7 @@ permalink: /
     <p class="aur-btns">
       <a class="btn btn-primary" href="{{ '/start/' | relative_url }}">Start here</a>
       <a class="btn" href="{{ '/start/what-is-a-network/' | relative_url }}">What is a network?</a>
-      <a class="btn" href="{{ '/reference/' | relative_url }}">Command reference</a>
+      <a class="btn" href="{{ '/reference/' | relative_url }}">Reference</a>
     </p>
     <pre class="hero2-install"><span>. net install nwcommands, from(https://nwcommands.org/net/) replace</span>
 <span>. nwinstall, everything</span></pre>
