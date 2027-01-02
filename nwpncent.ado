@@ -1,5 +1,19 @@
 capture program drop nwpncent
-program nwpncent, rclass
+program nwpncent
+	// r(varnames) and r(nodestats) describe the variables this call created
+	_nwnodemark __nwtop
+	capture noisily _nwpncent_run `0'
+	_nwnodestats `=_rc' "`__nwtop'"
+end
+
+capture program drop _nwpncent_run
+program _nwpncent_run
+	_nwovernets nwpncent "" `0'
+	if "`__nwov'" == "" _nwpncent_main `0'
+end
+
+capture program drop _nwpncent_main
+program _nwpncent_main, rclass
 	version 12
 	syntax [anything(name=netname)] , GENerate(string) [replace silent]
 	_nwreservedvar `generate'

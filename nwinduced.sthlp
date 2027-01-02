@@ -130,6 +130,10 @@ plain betweenness score).{p_end}
 {synopt:{bf:r(exogenous)}}name of the exogenous-centrality variable{p_end}
 
 
+{pstd}
+{bf:r(varnames)} (macro) lists the variables the call created, and the matrix {bf:r(nodestats)} has one row for each of them with the
+columns N, mean, sd, min and max.{p_end}
+
 {title:References}
 
 {pstd}
@@ -148,4 +152,4 @@ See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands
 	{help nwdegree}, {help nwbetween}, {help nwcloseness}, {help nwevcent}, {help nwneighbor}
 
 {hline}
-{pstd}{it:nwcommands version 3.66.0, 30 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.67.0, 2 January 2027} ({help nwversion:check your installed version}){p_end}{* nwversion}

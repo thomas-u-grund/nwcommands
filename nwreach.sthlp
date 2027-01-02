@@ -19,6 +19,7 @@
 [{cmd:,}
 {opt sym}
 {opth name(newnetname)}
+{opt gen:erate(name)}
 {opt xvars}
 {opt replace}
 {opt force}]
@@ -29,6 +30,7 @@
 {synoptline}
 {synopt:{opt sym}}Symmetrize network before calculation of reachability{p_end}
 {synopt:{opth name(newnetname)}}Name of the new network; default = {it:_reach}, or the next free name, such as {it:_reach_1}, when that is taken{p_end}
+{synopt:{opt gen:erate(name)}}add the variables {it:name}_ancestors and {it:name}_descendants{p_end}
 {synopt:{opt xvars}}Generate Stata variables for the network{p_end}
 {synopt:{opt replace}}overwrite the network named in {opt name()}, or the default {it:_reach} ({opt nwreplace} is an older spelling); see {help nwoptions##replace:nwoptions}{p_end}
 {synopt:{opt force}}Run the command although its matrices would not fit in memory (it stops with r(484) above 12 GB otherwise){p_end}
@@ -41,6 +43,11 @@
 value 1 when there is at least one path between {it:nodes i} and {it:j} in the original network {help netname}, and
 0 if there is no such path. 
 
+{pstd}
+{opt generate(name)} adds two node variables: {it:name}_ancestors, the number of other nodes from which the node can be reached, and
+{it:name}_descendants, the number of other nodes it can reach. In an undirected network (or with {opt sym}) the two are equal. With {opt replace}
+existing variables of these names are overwritten. {bf:r(varnames)} lists the two variables and the matrix {bf:r(nodestats)} has their
+N, mean, sd, min and max.{p_end}
 
 {title:Network types}
 
@@ -108,4 +115,4 @@ Then read {browse "https://nwcommands.org/tutorials/10-paths-ego-networks/":Tuto
 	{help nwgeodesic}, {help nwpath}
 
 {hline}
-{pstd}{it:nwcommands version 3.66.0, 30 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.67.0, 2 January 2027} ({help nwversion:check your installed version}){p_end}{* nwversion}

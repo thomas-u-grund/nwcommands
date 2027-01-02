@@ -110,4 +110,4 @@ See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands
 {help nwcoefplot}, {help nwergm}, {help nwsaom}, {help nwlsm}, {help nwsbm}, {help nwalaam}, {help estimates}
 
 {hline}
-{pstd}{it:nwcommands version 3.66.0, 30 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.67.0, 2 January 2027} ({help nwversion:check your installed version}){p_end}{* nwversion}

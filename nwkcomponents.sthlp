@@ -143,6 +143,9 @@ For all commands at network sizes of 1,000 to 100,000 nodes see the web page {br
 {synopt:{bf:r(kcomp_matrix)}}k-components-by-nodes 0/1 membership matrix, one row per maximal k-component (not with {opt nomatrix}){p_end}
 
 
+{pstd}
+{bf:r(varnames)} (macro) lists the variables the call created.{p_end}
+
 {title:References}
 
 {pstd}
@@ -173,4 +176,4 @@ See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands
 	{help nwcomponents}, {help nwclique}, {help nwkplex}, {help nwnclique}, {help nwnclan}, {help nwkcore}
 
 {hline}
-{pstd}{it:nwcommands version 3.66.0, 30 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.67.0, 2 January 2027} ({help nwversion:check your installed version}){p_end}{* nwversion}

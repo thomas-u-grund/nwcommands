@@ -77,6 +77,8 @@ The adjacency matrix with the nodes ordered by block ([nwplotmatrix](nwplotmatri
 - **Matrices**
 - **r(block\_sizeid)** --- distribution over blocks: one row per block with the columns size, blockid and share
 
+**r(varnames)** (macro) lists the variables the call created.
+
 ## References
 
 Breiger, R.L., Boorman, S.A., Arabie, P. (1975). An algorithm for clustering relational data with applications to social network analysis and comparison with multidimensional scaling. *Journal of Mathematical Psychology* 12(3), 328-383.
@@ -95,4 +97,4 @@ A short exercise in the browser introduces the idea before the command (about fi
 
 ---
 
-*nwcommands version 3.61.3, 21 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.67.0, 2 January 2027* ([check your installed version](nwversion))

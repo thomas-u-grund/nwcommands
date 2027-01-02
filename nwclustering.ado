@@ -2,6 +2,14 @@
 *! (one result row per network; save(file) writes them to a data set, as nwsummarize does)
 capture program drop nwclustering
 program nwclustering
+	// r(varnames) and r(nodestats) describe the variables this call created
+	_nwnodemark __nwtop
+	capture noisily _nwclustering_main `0'
+	_nwnodestats `=_rc' "`__nwtop'"
+end
+
+capture program drop _nwclustering_main
+program _nwclustering_main
 	version 9
 	local __0 `"`0'"'
 	syntax [anything(name=netname)] [, SAVE(string asis) *]

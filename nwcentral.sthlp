@@ -121,6 +121,10 @@ For all commands at network sizes of 1,000 to 100,000 nodes see the web page {br
 {p2colreset}{...}
 
 
+{pstd}
+{bf:r(varnames)} (macro) lists the variables the call created, and the matrix {bf:r(nodestats)} has one row for each of them with the
+columns N, mean, sd, min and max.{p_end}
+
 {title:Examples}
 
 	{cmd:. nwwebuse gang, nwclear}
@@ -168,4 +172,4 @@ See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands
 	{help nwdegree}, {help nwcloseness}, {help nwbetween}, {help nwevcent}, {help nwkatz}, {help nwpagerank}, {help nwpncent}, {help nwhits}, {help nwprestige}
 
 {hline}
-{pstd}{it:nwcommands version 3.66.0, 30 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.67.0, 2 January 2027} ({help nwversion:check your installed version}){p_end}{* nwversion}

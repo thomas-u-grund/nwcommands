@@ -201,6 +201,10 @@ value; stored for the closeness (not {opt harmonic}, {opt legacy}, {opt cutoff()
 {pstd}
 Everett, M.G. and Borgatti, S.P. (1999). The centrality of groups and classes. {it:Journal of Mathematical Sociology} 23(3), 181-201.
 
+{pstd}
+{bf:r(varnames)} (macro) lists the variables the call created, and the matrix {bf:r(nodestats)} has one row for each of them with the
+columns N, mean, sd, min and max.{p_end}
+
 {title:Compiled plugin, manual and version}
 
 {pstd}
@@ -224,4 +228,4 @@ Then read {browse "https://nwcommands.org/tutorials/09-centrality/":Tutorial 9: 
 	{help nwgeodesic}, {help nwpath}, {help nwbetween}, {help nwdegree}, {help nwevcent}, {help nwkatz}, {help nwcentral}, {help nwprestige}
 
 {hline}
-{pstd}{it:nwcommands version 3.66.0, 30 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.67.0, 2 January 2027} ({help nwversion:check your installed version}){p_end}{* nwversion}

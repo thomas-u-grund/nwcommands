@@ -202,6 +202,10 @@ list of networks stop with error 198.
 These results are those of a one-mode network; for a two-mode network see {help nw2degree}.{p_end}
 
 
+{pstd}
+{bf:r(varnames)} (macro) lists the variables the call created, and the matrix {bf:r(nodestats)} has one row for each of them with the
+columns N, mean, sd, min and max.{p_end}
+
 {title:References}
 
 {pstd}
@@ -237,4 +241,4 @@ Then read {browse "https://nwcommands.org/tutorials/09-centrality/":Tutorial 9: 
    {help nwbetween}, {help nwcloseness}, {help nwclustering}, {help nwevcent}, {help nwkatz}, {help nwprestige}
 
 {hline}
-{pstd}{it:nwcommands version 3.66.0, 30 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.67.0, 2 January 2027} ({help nwversion:check your installed version}){p_end}{* nwversion}

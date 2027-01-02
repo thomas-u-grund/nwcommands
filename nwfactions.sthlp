@@ -108,6 +108,9 @@ The memory needed is proportional to the number of ties; no N-by-N matrix is bui
 {synopt:{bf:r(netgenerate)}}name of the generated faction-membership variable{p_end}
 
 
+{pstd}
+{bf:r(varnames)} (macro) lists the variables the call created.{p_end}
+
 {title:References}
 
 {pstd}
@@ -125,4 +128,4 @@ See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands
 	{help nwcoreperiphery}, {help nwcommunity}, {help nwconcor}, {help nwlambda}
 
 {hline}
-{pstd}{it:nwcommands version 3.66.0, 30 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.67.0, 2 January 2027} ({help nwversion:check your installed version}){p_end}{* nwversion}

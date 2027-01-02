@@ -118,6 +118,9 @@ With 10 ties drawn per node, 20,000 nodes need about 2.9 GB. When the estimated 
 {synopt:{bf:r(cohesion_levels)}}blocks-by-1 column vector of each row's own connectivity level{p_end}
 
 
+{pstd}
+{bf:r(varnames)} (macro) lists the variables the call created.{p_end}
+
 {title:References}
 
 {pstd}
@@ -144,4 +147,4 @@ See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands
 	{help nwkcomponents}, {help nwcomponents}, {help nwclique}, {help nwkplex}
 
 {hline}
-{pstd}{it:nwcommands version 3.66.0, 30 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.67.0, 2 January 2027} ({help nwversion:check your installed version}){p_end}{* nwversion}

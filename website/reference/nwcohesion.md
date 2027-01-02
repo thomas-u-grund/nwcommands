@@ -67,6 +67,8 @@ With 10 ties drawn per node, 20,000 nodes need about 2.9 GB. When the estimated 
 - **r(cohesion\_matrix)** --- blocks-by-nodes 0/1 membership matrix, one row per block at any level
 - **r(cohesion\_levels)** --- blocks-by-1 column vector of each row's own connectivity level
 
+**r(varnames)** (macro) lists the variables the call created.
+
 ## References
 
 Moody, J., White, D.R. (2003). Structural cohesion and embeddedness: a hierarchical concept of social groups. *American Sociological Review* 68(1), 103-127.
@@ -81,4 +83,4 @@ Even, S. (1979). *Graph Algorithms*. Computer Science Press. (the vertex-splitti
 
 ---
 
-*nwcommands version 3.61.3, 21 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.67.0, 2 January 2027* ([check your installed version](nwversion))

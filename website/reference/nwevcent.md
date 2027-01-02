@@ -43,6 +43,8 @@ By default, a valued network is calculated on the tie values themselves, so that
 
 Eigenvector centrality is only defined for connected networks; for a directed network the (strongly) connected case is the well-defined one: if some nodes cannot be reached from the others along the ties, the scores of the nodes outside the dominant strongly connected part are 0 or tiny, as in igraph (which also needs a strongly connected network for a unique result).
 
+With a [netlist](netlist) the command runs once for each network and creates *name*_*netname*, where *name* is the name given in `generate()`. No variable is written when one of the names is already taken (without `replace`).
+
 ## Network types
 
 **Directed:** the direction of the ties is used: the score of a node is built from the nodes that send ties to it (the in-ties, as `igraph::eigen_centrality(directed = TRUE)`; checked on the strongly connected Lazega advice network, 1e-8), and `out` builds it from the nodes it sends ties to; `sym` symmetrizes first (the larger of the two directions of a tie); `nosym` is the default and is accepted for backward compatibility. The output says whether the network was analysed as directed, undirected or symmetrized. **Valued:** the tie values are used by default (`weighted` is redundant); `binary` ignores them. **Two-mode:** same as for the bipartite graph read as a one-mode network. **Signed:** not checked. **Missing ties:** treated as 0; the output gives their number. See [nwnetworktypes](nwnetworktypes).
@@ -67,6 +69,8 @@ For all commands at network sizes of 1,000 to 100,000 nodes see the web page [Ho
 - **Scalars**
 - **r(ev\_central)** --- Freeman's eigenvector centralization (igraph *centr\_eigen*): the sum of the differences between the largest score and every score, scores scaled to a maximum of 1, divided by n - 2 (undirected) or n - 1 (directed)
 
+**r(varnames)** (macro) lists the variables the call created, and the matrix **r(nodestats)** has one row for each of them with the columns N, mean, sd, min and max.
+
 <!-- try-it-first: begin -->
 ## Try it first
 
@@ -87,4 +91,4 @@ Bonacich, P. (1972). Factoring and weighting approaches to status scores and cli
 
 ---
 
-*nwcommands version 3.61.3, 21 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.67.0, 2 January 2027* ([check your installed version](nwversion))

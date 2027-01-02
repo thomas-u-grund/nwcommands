@@ -92,6 +92,8 @@ Using a specific dissimilarity type/context, and a custom variable name:
 - **Macros**
 - **r(rolevar)** --- name of the generated role/position variable
 
+**r(varnames)** (macro) lists the variables the call created.
+
 <!-- try-it-first: begin -->
 ## Try it first
 
@@ -107,4 +109,4 @@ A short exercise in the browser introduces the idea before the command (about fi
 
 ---
 
-*nwcommands version 3.61.3, 21 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.67.0, 2 January 2027* ([check your installed version](nwversion))

@@ -1,6 +1,14 @@
 
 capture program drop nwnclique
-program nwnclique, rclass
+program nwnclique
+	// r(varnames) describe the variables this call created
+	_nwnodemark __nwtop
+	capture noisily _nwnclique_main `0'
+	_nwnodestats `=_rc' "`__nwtop'" nostats
+end
+
+capture program drop _nwnclique_main
+program _nwnclique_main, rclass
 	// temporary names: no scalar or matrix is left behind
 	tempname __nw_maxnwnclique __nw_ncliquematrix __nw_nncliq __nw_nnwnclique __nw_tabnwnclique
 	version 12

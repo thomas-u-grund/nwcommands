@@ -96,6 +96,9 @@ A node with a missing value is still drawn, and a note says how many there are: 
 {p2line}
 {p2col:{opt edgesize}({it:{help netname}} [,{it:{help nwplot##edge_sub:edge_sub}}])}use edge values of other network to change width of edges; network needs to have the right dimensions; the values
 are mapped linearly onto line widths of 1 to 8 units (largest absolute value = 8; all ties of equal value keep the default width), see {opt edgesizeraw}{p_end}
+{p2col:{opt tievalue}}write the value of every tie on its line; the ties are then straight, and on a directed network the label stands nearer the receiver.
+Not with curved or bundled ties, the layouts arc, chord and hive, {opt layers()} or {opt interactive}{p_end}
+{p2col:{opt tievalueopt(options)}}{opth format(%fmt)} of the values (default %9.3g) and {help marker label options} such as {opt mlabsize()} and {opt mlabcolor()}{p_end}
 {p2col:{opt edgesizeraw}}with {opt edgesize()}: use the tie values themselves for the line widths instead of the 1 to 8 mapping (very large values are cut at 20){p_end}
 {p2col:{opt edgecolor}({it:{help netname}} [,{it:{help nwplot##edge_sub:edge_sub}}])}use edge values of other network to change color of edges; network needs to have the right dimensions. Integer
 values are categories, one color each; a continuous network (non-integer or negative values) is cut into five equal-width classes drawn with a light-to-dark blue palette (override with
@@ -210,7 +213,8 @@ file with the outline coordinates in {bf:_X} and {bf:_Y} (the {bf:*_shp.dta} fil
 {p2col:{opth nodeclash(real)}}only relevant for layout = mdsclassical; separate overlapping nodes{p_end}
 {p2col:{opt vertical}}only relevant for layout = bipartite; arrange the two modes as two columns instead of the default two rows{p_end}
 {p2col:{opth axes(varname)}}only relevant for (and required by) layout = hive; takes one variable; the node variable that assigns each node to an axis, one axis per value{p_end}
-{p2col:{opth sort(varname)}}only relevant for layout = arc, chord and hive; takes one variable; order the nodes along the line, the circle or the axis by this node variable (ties by node
+{p2col:{opt center(node)}}only for layout = star; the node in the middle, by name or number{p_end}
+{p2col:{opth sort(varname)}}only relevant for layout = arc, chord, hive and spiral; takes one variable; order the nodes along the line, the circle or the axis by this node variable (ties by node
 number); default: the order of the nodes{p_end}
 {p2col:{opt tol(#)}}only relevant for layout = stress; the iterations stop when the relative change of the stress is below {it:#}; default 0.0001{p_end}
 {p2col:{opt packing(default|square)}}only for layout = stress; how the components of a network that is not connected are placed: {cmd:default} in rows of width 30 as {cmd:graphlayouts} (wide and low),
@@ -269,6 +273,14 @@ see {help nwplot##layoutsR:Stress, arc, chord and hive layouts}{p_end}
 see {help nwplot##layoutsR:Stress, arc, chord and hive layouts}{p_end}
 {p2col:{cmd: hive}}hive plot: the nodes on axes that radiate from the centre, one axis per value of {opt axes()}, ties curved between the axes ({cmd:ggraph} layout {cmd:hive});
 needs {opt axes()}; see {help nwplot##layoutsR:Stress, arc, chord and hive layouts}{p_end}
+{p2col:{cmd: star}}one node in the middle, all others on a circle around it; the middle node is the one with most neighbours, or the one named in
+{opt center()}, by name or number{p_end}
+{p2col:{cmd: shell}}two circles: the third of the nodes with most neighbours on the inner one, the rest on the outer one{p_end}
+{p2col:{cmd: spiral}}the nodes along a spiral, in their order in the network or, with {opt sort()}, by a node variable{p_end}
+{p2col:{cmd: random}}random positions; {help set seed} makes them reproducible{p_end}
+{p2col:{cmd: spectral}}the positions are the eigenvectors of the graph Laplacian for its second and third smallest eigenvalue, computed for each component,
+which gets a field of its own. Nodes with the same neighbours can fall on one point. Up to 2,000 nodes. Direction and tie values are ignored, as for
+{cmd:star} and {cmd:shell}{p_end}
 {p2col:{cmd: circle}}circle layout
 		{p_end}
 {p2col:{cmd: grid}}grid layout
@@ -914,4 +926,4 @@ Then read {browse "https://nwcommands.org/tutorials/06-visualization/":Tutorial 
 		{help nwplotmatrix}, {help nwplotevents}, {help nwegoplot}, {help nwmovie}, {help netexample}
 
 {hline}
-{pstd}{it:nwcommands version 3.66.0, 30 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.67.0, 2 January 2027} ({help nwversion:check your installed version}){p_end}{* nwversion}

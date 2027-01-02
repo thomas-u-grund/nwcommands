@@ -1,6 +1,14 @@
 
 capture program drop nwbetween
 program nwbetween
+	// r(varnames) and r(nodestats) describe the variables this call created
+	_nwnodemark __nwtop
+	capture noisily _nwbetween_main `0'
+	_nwnodestats `=_rc' "`__nwtop'"
+end
+
+capture program drop _nwbetween_main
+program _nwbetween_main
 	syntax [anything(name=netname)], [replace GENerate(string) SYMmetrize nosym standardize silent weighted BINary alpha(real 1) force TWOmode ONEmode Type(string) CUToff(integer 0) EDGE(string) GROUP(varname)]
 	_nwreservedvar `generate'
 	// group(): the betweenness of sets of nodes (Everett and Borgatti 1999), one row of r(table) per value of the variable

@@ -124,6 +124,9 @@ present; the command prints a note). {bf:Two-mode:} same as for the bipartite gr
 {synopt:{bf:r(comp_sizeid)}}distribution over components: one row per component with the columns size, compid (component id) and share{p_end}
 
 
+{pstd}
+{bf:r(varnames)} (macro) lists the variables the call created.{p_end}
+
 {title:Compiled plugin, manual and version}
 
 {pstd}
@@ -145,4 +148,4 @@ Then read {browse "https://nwcommands.org/tutorials/11-cohesion-subgroups/":Tuto
 {* try-it-first: end}{...}
 
 {hline}
-{pstd}{it:nwcommands version 3.66.0, 30 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.67.0, 2 January 2027} ({help nwversion:check your installed version}){p_end}{* nwversion}

@@ -116,6 +116,9 @@ large network can take a long time; {cmd:nwclique} has no {opt maxcliques()} or 
 {synopt:{bf:r(clique_matrix)}}cliques-by-nodes 0/1 membership matrix, one row per maximal clique (not with {opt nomatrix}){p_end}
 
 
+{pstd}
+{bf:r(varnames)} (macro) lists the variables the call created.{p_end}
+
 {title:References}
 
 {pstd}
@@ -138,4 +141,4 @@ See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands
 {p 4 4 2}{help nwkplex}, {help nwnclique}, {help nwnclan}, {help nwkcomponents}, {help nwkcore}, {help nwcomponents}, {help nwcommunity}, {help nwconcor}{p_end}
 
 {hline}
-{pstd}{it:nwcommands version 3.66.0, 30 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.67.0, 2 January 2027} ({help nwversion:check your installed version}){p_end}{* nwversion}

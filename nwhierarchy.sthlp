@@ -156,6 +156,9 @@ Using a specific dissimilarity type/context, and a custom variable name:
 {synopt:{bf:r(rolevar)}}name of the generated role/position variable{p_end}
 
 
+{pstd}
+{bf:r(varnames)} (macro) lists the variables the call created.{p_end}
+
 {title:Compiled plugin, manual and version}
 
 {pstd}
@@ -180,4 +183,4 @@ Then read {browse "https://nwcommands.org/tutorials/14-positions-equivalence/":T
 	{help nwdendrogram}
 
 {hline}
-{pstd}{it:nwcommands version 3.66.0, 30 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.67.0, 2 January 2027} ({help nwversion:check your installed version}){p_end}{* nwversion}

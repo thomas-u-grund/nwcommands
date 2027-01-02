@@ -61,6 +61,10 @@ largest eigenvalue of {it:A}, so that bipartite and two-mode networks have uniqu
 network consists of separate parts that are equally strong, the scores are not determined by the network and
 {cmd:nwhits} says so ({cmd:r(degenerate)}).
 
+{pstd}
+With a {help netlist} the command runs once for each network and creates {it:name}_{it:netname}_hub and {it:name}_{it:netname}_aut,
+where {it:name} is the name given in {opt generate()}. No variable is written when one of the names is already taken (without {opt replace}).{p_end}
+
 
 {title:Network types}
 
@@ -93,6 +97,10 @@ commands at network sizes of 1,000 to
 {synopt:{cmd:r(hub)}, {cmd:r(authority)}}names of the two variables{p_end}
 
 
+{pstd}
+{bf:r(varnames)} (macro) lists the variables the call created, and the matrix {bf:r(nodestats)} has one row for each of them with the
+columns N, mean, sd, min and max.{p_end}
+
 {title:Examples}
 
 	{cmd:. nwwebuse sampson, nwclear}
@@ -122,4 +130,4 @@ See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands
 	{help nwevcent}, {help nwpagerank}, {help nwkatz}, {help nwdegree}, {help nwpncent}
 
 {hline}
-{pstd}{it:nwcommands version 3.66.0, 30 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.67.0, 2 January 2027} ({help nwversion:check your installed version}){p_end}{* nwversion}

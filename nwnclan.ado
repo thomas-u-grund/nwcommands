@@ -1,6 +1,14 @@
 
 capture program drop nwnclan
-program nwnclan, rclass
+program nwnclan
+	// r(varnames) describe the variables this call created
+	_nwnodemark __nwtop
+	capture noisily _nwnclan_main `0'
+	_nwnodestats `=_rc' "`__nwtop'" nostats
+end
+
+capture program drop _nwnclan_main
+program _nwnclan_main, rclass
 	// temporary names: no scalar or matrix is left behind
 	tempname __nw_maxnwnclan __nw_nclanmatrix __nw_nnclan __nw_nnwnclan __nw_tabnwnclan
 	version 12

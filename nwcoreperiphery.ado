@@ -1,6 +1,14 @@
 
 capture program drop nwcoreperiphery
-program nwcoreperiphery, rclass
+program nwcoreperiphery
+	// r(varnames) describe the variables this call created
+	_nwnodemark __nwtop
+	capture noisily _nwcoreperiphery_main `0'
+	_nwnodestats `=_rc' "`__nwtop'" nostats
+end
+
+capture program drop _nwcoreperiphery_main
+program _nwcoreperiphery_main, rclass
 	version 12
 	syntax [anything(name=netname)][, GENerate(string) replace measure(string) maxiter(int 100) RESTarts(integer 1) SEED(string) silent SYMmetrize]
 	set more off

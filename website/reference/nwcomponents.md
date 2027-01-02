@@ -95,6 +95,8 @@ The components are found from the stored ties. A network with more than 1,000 co
 - **Matrices**
 - **r(comp\_sizeid)** --- distribution over components: one row per component with the columns size, compid (component id) and share
 
+**r(varnames)** (macro) lists the variables the call created.
+
 <!-- try-it-first: begin -->
 ## Try it first
 
@@ -106,4 +108,4 @@ Short exercises in the browser introduce the idea before the command (about five
 
 ---
 
-*nwcommands version 3.64.1, 26 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.67.0, 2 January 2027* ([check your installed version](nwversion))

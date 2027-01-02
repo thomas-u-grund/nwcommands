@@ -59,6 +59,8 @@ where *dist(i,j)* is the [geodesic (shortest-path) distance](nwgeodesic) between
 
 **Bonacich power centrality.** Option `bonpow` gives the power centrality of Bonacich (1987), `sna::bonpow` (without rescaling) and `igraph::power_centrality` with *rescale = FALSE*: *c = (I - alpha\*A)^-1 \* A \* 1*, scaled so that the squares of the scores add up to the number of nodes. `alpha()` can be negative: with a negative `alpha()` a node gains from the ties to nodes that have few ties of their own (a position of power in exchange networks), with a positive one from ties to well-connected nodes. *varname***\_out** is built from the ties a node sends (the `sna::bonpow` default), *varname***\_in** from the ties it receives (the transposed network); an undirected network has one variable. The walk sum converges for |`alpha()`| smaller than 1 over the largest absolute eigenvalue; as in `sna` and `igraph` other values are not refused, they give what the matrix expression gives, and the command stops with error 498 only when *I - alpha\*A* is singular. The default `alpha()` is the `walks` default. The unscaled `walks` score *(I - alpha\*A)^-1 \* 1* is 1 + *alpha* times the unscaled power score: the same ranking for a positive `alpha()`, the reverse ranking for a negative one, but not the numbers of `sna` or `igraph`. A network without any tie gives 0 for every node (`sna::bonpow` gives NaN). Tie values are used as weights unless `binary` is given.
 
+With a [netlist](netlist) the command runs once for each network and creates *name*_*netname*, where *name* is the name given in `generate()`. No variable is written when one of the names is already taken (without `replace`).
+
 ## Network types
 
 **Directed:** *\_in* and *\_out* variables; a directed network is analysed as it is in both forms (*\_out*: distances from a node to the nodes it reaches, or walks that start at it; *\_in*: those that arrive at it; `walks` *\_in* equals `igraph::alpha_centrality`); `sym` symmetrizes first, and the output says which was done. Missing ties count as no tie and the output says how many there are. **Valued:** `walks` and `bonpow` weight the walks by the tie values (`binary` counts a tie once); the distance-decay form counts steps (the output says so). **Two-mode:** same as for the bipartite graph read as a one-mode network. **Signed:** not checked. See [nwnetworktypes](nwnetworktypes).
@@ -79,6 +81,10 @@ Without `walks` the time grows with the number of nodes times the number of ties
 . nwkatz flomarriage, generate(_bonpow) bonpow alpha(-0.1)
 ```
 
+## Stored results
+
+**r(varnames)** (macro) lists the variables the call created, and the matrix **r(nodestats)** has one row for each of them with the columns N, mean, sd, min and max.
+
 ## References
 
 Katz, L. (1953). A New Status Index Derived from Sociometric Index. *Psychometrika*, 39-43.
@@ -93,4 +99,4 @@ Bonacich, P. and Lloyd, P. (2001). Eigenvector-like measures of centrality for a
 
 ---
 
-*nwcommands version 3.61.3, 21 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.67.0, 2 January 2027* ([check your installed version](nwversion))

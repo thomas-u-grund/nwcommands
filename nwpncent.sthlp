@@ -61,6 +61,10 @@ agree whenever no pair has a missing tie in only one direction.)
 The {it:degree} of the negative ties of a node is not a separate command: build the network of the negative ties and
 use {help nwdegree} on it, see the example.
 
+{pstd}
+With a {help netlist} the command runs once for each network and creates {it:name}_{it:netname},
+where {it:name} is the name given in {opt generate()}. No variable is written when one of the names is already taken (without {opt replace}).{p_end}
+
 
 {title:Network types}
 
@@ -91,6 +95,10 @@ of 1,000 to 100,000 nodes see the web page {browse "https://nwcommands.org/nwcom
 {synopt:{cmd:r(npos)}, {cmd:r(nneg)}}number of positive and of negative tie pairs after symmetrization{p_end}
 {synopt:{cmd:r(network)}, {cmd:r(generate)}}name of the network and of the new variable{p_end}
 
+
+{pstd}
+{bf:r(varnames)} (macro) lists the variables the call created, and the matrix {bf:r(nodestats)} has one row for each of them with the
+columns N, mean, sd, min and max.{p_end}
 
 {title:Examples}
 
@@ -127,4 +135,4 @@ See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands
 	{help nwdegree}, {help nwevcent}, {help nwkatz}, {help nwbalance}, {help nwhits}
 
 {hline}
-{pstd}{it:nwcommands version 3.66.0, 30 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.67.0, 2 January 2027} ({help nwversion:check your installed version}){p_end}{* nwversion}

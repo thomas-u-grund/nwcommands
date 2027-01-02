@@ -70,6 +70,8 @@ The number of maximal cliques can grow exponentially with the size of a network 
 - **Matrices**
 - **r(clique\_matrix)** --- cliques-by-nodes 0/1 membership matrix, one row per maximal clique (not with `nomatrix`)
 
+**r(varnames)** (macro) lists the variables the call created.
+
 ## References
 
 Bron, C., Kerbosch, J. (1973). Algorithm 457: finding all cliques of an undirected graph. *Communications of the ACM* 16(9), 575-577.
@@ -82,4 +84,4 @@ Wasserman, S., Faust, K. (1994). *Social Network Analysis: Methods and Applicati
 
 ---
 
-*nwcommands version 3.61.3, 21 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.67.0, 2 January 2027* ([check your installed version](nwversion))

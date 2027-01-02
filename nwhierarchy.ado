@@ -1,6 +1,14 @@
 
 capture program drop nwhierarchy
-program nwhierarchy, rclass
+program nwhierarchy
+	// r(varnames) describes the variables this call created
+	_nwnodemark __nwtop
+	capture noisily _nwhierarchy_run `0'
+	_nwnodestats `=_rc' "`__nwtop'" nostats
+end
+
+capture program drop _nwhierarchy_run
+program _nwhierarchy_run, rclass
 	// when the command stops with an error, the data set is left as it was (preserve restores it)
 	// after an error the current network is the one it was before
 	unw_defs

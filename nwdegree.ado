@@ -1,6 +1,14 @@
 
 capture program drop nwdegree
 program nwdegree
+	// r(varnames) and r(nodestats) describe the variables this call created
+	_nwnodemark __nwtop
+	capture noisily _nwdegree_body `0'
+	_nwnodestats `=_rc' "`__nwtop'"
+end
+
+capture program drop _nwdegree_body
+program _nwdegree_body
 	// when the command stops with an error, the data set is left as it was (preserve restores it)
 	preserve
 	_nwdegree_main `0'

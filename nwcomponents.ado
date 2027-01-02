@@ -1,6 +1,14 @@
 
 capture program drop nwcomponents
-program nwcomponents, rclass
+program nwcomponents
+	// r(varnames) describe the variables this call created
+	_nwnodemark __nwtop
+	capture noisily _nwcomponents_main `0'
+	_nwnodestats `=_rc' "`__nwtop'" nostats
+end
+
+capture program drop _nwcomponents_main
+program _nwcomponents_main, rclass
 	version 9
 	// countonly (used by nwtseries): r(components) and r(largest) only; the matrix r(comp_sizeid) has one row per component, and
 	// Stata matrices with thousands of rows are slow to build and to return

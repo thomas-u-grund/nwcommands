@@ -1,6 +1,14 @@
 
 capture program drop nwburt
-program nwburt, rclass
+program nwburt
+	// r(varnames) and r(nodestats) describe the variables this call created
+	_nwnodemark __nwtop
+	capture noisily _nwburt_main `0'
+	_nwnodestats `=_rc' "`__nwtop'"
+end
+
+capture program drop _nwburt_main
+program _nwburt_main, rclass
 	version 12
 	syntax [anything(name=netname)] [, dyadredundancy dyadconstraint BINary replace silent DIRection(string)]
 

@@ -59,6 +59,10 @@ Eigenvector centrality is only defined for connected networks; for a directed ne
 ties, the scores of the nodes outside
 the dominant strongly connected part are 0 or tiny, as in igraph (which also needs a strongly connected network for a unique result).
 
+{pstd}
+With a {help netlist} the command runs once for each network and creates {it:name}_{it:netname},
+where {it:name} is the name given in {opt generate()}. No variable is written when one of the names is already taken (without {opt replace}).{p_end}
+
 
 {title:Network types}
 
@@ -109,6 +113,10 @@ divided by n - 2 (undirected) or n - 1 (directed){p_end}
 {p2colreset}{...}
 
 
+{pstd}
+{bf:r(varnames)} (macro) lists the variables the call created, and the matrix {bf:r(nodestats)} has one row for each of them with the
+columns N, mean, sd, min and max.{p_end}
+
 {title:Compiled plugin, manual and version}
 
 {pstd}
@@ -132,4 +140,4 @@ Then read {browse "https://nwcommands.org/tutorials/09-centrality/":Tutorial 9: 
 	{help nwcloseness}, {help nwbetween}, {help nwdegree}, {help nwpagerank}, {help nwkatz}, {help nwcentral}, {help nwprestige}
 
 {hline}
-{pstd}{it:nwcommands version 3.66.0, 30 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.67.0, 2 January 2027} ({help nwversion:check your installed version}){p_end}{* nwversion}

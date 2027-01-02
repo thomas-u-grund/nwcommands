@@ -132,7 +132,7 @@ permalink: /
 
 ## What's new
 
-- **Version 3.66 (30 December 2026):** more network analysis, from group centrality and small-world coefficients to community detection, link prediction and benchmark networks.
+- **Version 3.67 (2 January 2027):** five more plot layouts, tie values on the lines, and a smoother fit with ordinary Stata.
 - **Draw a network** instead of typing it in: [`nwdraw`](reference/nwdraw) opens a drawing window and sends the network to Stata.
 - **Workshops:** two are planned for Sunbelt 2027 in Montreal. To organize one elsewhere, get in touch: see [Teaching and workshops](teaching/).
 

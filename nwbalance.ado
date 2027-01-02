@@ -1,6 +1,14 @@
 
 capture program drop nwbalance
 program nwbalance
+	// r(varnames) and r(nodestats) describe the variables this call created
+	_nwnodemark __nwtop
+	capture noisily _nwbalance_main `0'
+	_nwnodestats `=_rc' "`__nwtop'"
+end
+
+capture program drop _nwbalance_main
+program _nwbalance_main
 	version 9
 	syntax [anything(name=netname)] [, generate(string) replace reps(integer 0) seed(string)]
 	set more off

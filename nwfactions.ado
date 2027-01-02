@@ -1,6 +1,14 @@
 
 capture program drop nwfactions
-program nwfactions, rclass
+program nwfactions
+	// r(varnames) describe the variables this call created
+	_nwnodemark __nwtop
+	capture noisily _nwfactions_main `0'
+	_nwnodestats `=_rc' "`__nwtop'" nostats
+end
+
+capture program drop _nwfactions_main
+program _nwfactions_main, rclass
 	// temporary names: no scalar or matrix is left behind
 	tempname __faction_fitness
 	version 12

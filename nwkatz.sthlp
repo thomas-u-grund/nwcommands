@@ -106,6 +106,10 @@ with error 498 only when {it:I - alpha*A} is singular. The default
 reverse ranking for a negative one, but not the numbers of {cmd:sna}
 or {cmd:igraph}. A network without any tie gives 0 for every node ({cmd:sna::bonpow} gives NaN). Tie values are used as weights unless {opt binary} is given.
 
+{pstd}
+With a {help netlist} the command runs once for each network and creates {it:name}_{it:netname},
+where {it:name} is the name given in {opt generate()}. No variable is written when one of the names is already taken (without {opt replace}).{p_end}
+
 
 {title:Network types}
 
@@ -133,6 +137,12 @@ per node) the command stops at once with r(484) and
 a message; option {opt force} runs it anyway. With {opt walks} the matrix is dense and a network of more than 20,000
 nodes is refused.
 
+
+{title:Stored results}
+
+{pstd}
+{bf:r(varnames)} (macro) lists the variables the call created, and the matrix {bf:r(nodestats)} has one row for each of them with the
+columns N, mean, sd, min and max.{p_end}
 
 {title:Examples}
 
@@ -167,4 +177,4 @@ See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands
 	{help nwcloseness}, {help nwbetween}, {help nwdegree}, {help nwevcent}, {help nwcentral}, {help nwprestige}
 
 {hline}
-{pstd}{it:nwcommands version 3.66.0, 30 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.67.0, 2 January 2027} ({help nwversion:check your installed version}){p_end}{* nwversion}

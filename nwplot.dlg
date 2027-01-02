@@ -133,7 +133,8 @@ END
 
 DIALOG edges, tabtitle("Edges/Arrows")
 BEGIN
-  GROUPBOX gb_edge 10 5 420 120, label("Edges")
+  GROUPBOX gb_edge 10 5 420 133, label("Edges")
+  CHECKBOX cx_tievalue 30 117 390 ., label("Write the tie values on the lines (tievalue)")
   CHECKBOX cx_color 30 20 10 ., label("") onclickoff(edges.cb_color.disable) onclickon(edges.cb_color.enable)
   TEXT    tx_color	45	20	68	., label("Edge color:") 		
   COMBOBOX cb_color	115	20	165	., dropdownlist contents(netlist) default("")
@@ -378,6 +379,11 @@ BEGIN
 	mds
 	mdsclassical
 	circle
+	star
+	shell
+	spiral
+	random
+	spectral
 	grid
 	nodexy
 	frucht
@@ -586,6 +592,9 @@ BEGIN
 			put " edgeopacity(" edges.ed_opacity ")"
 		}
 		put " " /program edges_outputArrow
+		if edges.cx_tievalue.iseq(1) {
+			put " tievalue"
+		}
 		put " " /program interactive_output
 		put " " /program more_output
 		put " " /program export_output

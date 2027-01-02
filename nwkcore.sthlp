@@ -109,6 +109,10 @@ command prints a note on a valued network). {bf:Two-mode:} same as for the bipar
 {synopt:{bf:r(core_sizeid)}}distribution over coreness levels: one row per level, columns {bf:size} (number of nodes), {bf:coreid} (coreness) and {bf:share} (share of nodes), sorted by size{p_end}
 
 
+{pstd}
+{bf:r(varnames)} (macro) lists the variables the call created, and the matrix {bf:r(nodestats)} has one row for each of them with the
+columns N, mean, sd, min and max.{p_end}
+
 {title:References}
 
 {pstd}
@@ -149,4 +153,4 @@ Then read {browse "https://nwcommands.org/tutorials/11-cohesion-subgroups/":Tuto
 	{help nwcomponents}, {help nwcommunity}, {help nwdegree}
 
 {hline}
-{pstd}{it:nwcommands version 3.66.0, 30 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.67.0, 2 January 2027} ({help nwversion:check your installed version}){p_end}{* nwversion}

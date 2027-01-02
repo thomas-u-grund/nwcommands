@@ -8,6 +8,14 @@
 
 capture program drop nwcloseness
 program nwcloseness
+	// r(varnames) and r(nodestats) describe the variables this call created
+	_nwnodemark __nwtop
+	capture noisily _nwcloseness_main `0'
+	_nwnodestats `=_rc' "`__nwtop'"
+end
+
+capture program drop _nwcloseness_main
+program _nwcloseness_main
 	version 9
 	// BUGFIX: `nosym' used to fall through the trailing `*' catch-all
 	// straight into the internal nwgeodesic call - but nwgeodesic's own

@@ -6,6 +6,18 @@ versions follow [Semantic Versioning](https://semver.org/). The model families h
 
 ## [Unreleased]
 
+## [3.67.0] - 2027-01-02
+
+**Summary.** nwcommands fits better with ordinary Stata: a note when node rows are added to your own data, lists of networks in six more centrality commands, and the same stored results for node measures. Five more plot layouts, tie values on the lines, and ancestor and descendant counts. No results change. The Mata library and the compiled plugin are unchanged.
+
+### Added
+- `nwplot`: layouts `star` (option `center()`), `shell`, `spiral`, `random` and `spectral`, and `tievalue` (with `tievalueopt()`), which writes the tie values on the lines.
+- `nwreach`: `generate(name)` adds the number of ancestors and descendants of every node.
+- Node commands (`nwdegree`, `nwbetween`, `nwcloseness`, `nwevcent`, `nwkatz`, `nwpagerank`, `nwhits`, `nwprestige`, `nwpncent`, `nwcentral`, `nwclustering`, `nwburt`, `nwinduced`, `nwutility`, `nwbalance`): `r(varnames)` lists the variables a call created, and `r(nodestats)` has their N, mean, sd, min and max. All earlier `r()` results are unchanged.
+- `nwkcore` has the same two results; the community and cohesive-subgroup commands and `nwhierarchy` have `r(varnames)`.
+- `nwevcent`, `nwkatz`, `nwpagerank`, `nwhits`, `nwprestige`, `nwpncent`: a list of networks is accepted, as in `nwdegree`; the variables are named `name_network`.
+- A note when rows for the nodes are added to data that had no node names (for example a network command while your own dataset is in memory). The data themselves are treated as before.
+
 ## [3.66.0] - 2026-12-30
 
 **Summary.** More network analysis: group centrality, small-world and rich-club coefficients, two more community detection methods, link prediction with evaluation, more centrality and cohesion measures, resistance distances, and generators of block model and LFR benchmark networks. No results change. The Mata library is unchanged, so the model packages need no rebuild; the compiled plugin changed, so install the package again (`nwinstall, all`).

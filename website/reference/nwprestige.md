@@ -47,6 +47,8 @@ Prestige is the family of measures of the nodes that are reached, where centrali
 
 `rescale` divides the scores by their sum. `indrow` and `eigrow` use the tie values; the other measures read the network as 0/1. Missing ties are treated as 0 and their number is shown. On an undirected network every tie is read as a tie in both directions. The type `rowcolnorm` of `sna` is not offered: it is the result of a random annealing procedure and differs from run to run.
 
+With a [netlist](netlist) the command runs once for each network and creates *name*_*netname*, where *name* is the name given in `generate()`. No variable is written when one of the names is already taken (without `replace`).
+
 ## Network types
 
 **Directed:** the direction of the ties is used. **Undirected:** every tie counts in both directions. **Valued:** `indrow` and `eigrow` use the values, the other types read a tie as present or absent. **Signed:** negative values are used as they are, which is not the meaning the measures were built for. **Two-mode:** refused with error 6088. **Missing ties:** treated as 0; the output gives their number. See [nwnetworktypes](nwnetworktypes).
@@ -75,6 +77,8 @@ With **domain**, **proximity** or **lin** the distances come from one breadth-fi
 - **`r(type)`** --- the type of prestige
 - **`r(generate)`** --- name of the new variable
 
+**r(varnames)** (macro) lists the variables the call created, and the matrix **r(nodestats)** has one row for each of them with the columns N, mean, sd, min and max.
+
 ## References
 
 Lin, N. (1976). *Foundations of Social Research*. New York: McGraw-Hill.
@@ -89,4 +93,4 @@ The numbers follow `sna::prestige` in R (Butts, 2008, *Journal of Statistical So
 
 ---
 
-*nwcommands version 3.61.3, 21 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.67.0, 2 January 2027* ([check your installed version](nwversion))

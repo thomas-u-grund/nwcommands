@@ -1,6 +1,14 @@
 
 capture program drop nwkplex
-program nwkplex, rclass
+program nwkplex
+	// r(varnames) describe the variables this call created
+	_nwnodemark __nwtop
+	capture noisily _nwkplex_main `0'
+	_nwnodestats `=_rc' "`__nwtop'" nostats
+end
+
+capture program drop _nwkplex_main
+program _nwkplex_main, rclass
 	// temporary names: no scalar or matrix is left behind
 	tempname __nw_kplexmatrix __nw_maxnwkplex __nw_nkplex __nw_nnwkplex __nw_tabnwkplex
 	version 12

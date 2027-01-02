@@ -11,7 +11,19 @@ parent: "Help and about"
 
 The features added in the last releases, grouped by what you can do with them. Each entry names the command and what it follows: an R package or a Python library whose results it matches, or the publication that defines the method. Every release, with the fixes and the results that change, is on the [Release notes](../releases/) page. To see which version you have and whether there is a newer one, type `nwupdate` in Stata ([help page](../reference/nwupdate)).
 
-Last updated 30 December 2026 (nwcommands 3.66, 3.65, 3.64, 3.63, 3.62, 3.61 and 3.60; nwcommands 3.58; nwcommands 3.57, 3.56 and 3.55; nwsaom 1.16 and 1.15; nwergm 1.22, nwdynam 1.14 and nwalaam 1.6; nwcommands 3.54.0; nwsaom 1.13.0 on 10 December and 1.13.1 and 1.14.0 on 11 December; new teaching slides with In class activities, nwcommands 3.53.2; redone teaching slides on 15 December; nwcommands 3.53 and nwergm 1.21, nwlsm 1.3, nwsaom 1.12, nwdynam 1.13 and nwsbm 1.4 on 9 December; nwcommands 3.52.5 and nwrem 1.9.0 on 8 December; the other model packages as released on 6 and 7 December).
+Last updated 2 January 2027 (nwcommands 3.67, 3.66, 3.65, 3.64, 3.63, 3.62, 3.61 and 3.60; nwcommands 3.58; nwcommands 3.57, 3.56 and 3.55; nwsaom 1.16 and 1.15; nwergm 1.22, nwdynam 1.14 and nwalaam 1.6; nwcommands 3.54.0; nwsaom 1.13.0 on 10 December and 1.13.1 and 1.14.0 on 11 December; new teaching slides with In class activities, nwcommands 3.53.2; redone teaching slides on 15 December; nwcommands 3.53 and nwergm 1.21, nwlsm 1.3, nwsaom 1.12, nwdynam 1.13 and nwsbm 1.4 on 9 December; nwcommands 3.52.5 and nwrem 1.9.0 on 8 December; the other model packages as released on 6 and 7 December).
+
+## New in the core, version 3.67 (2 January 2027)
+
+| Command | What it does | Follows |
+|---|---|---|
+| [`nwplot`](../reference/nwplot) with `layout(star)`, `shell`, `spiral`, `random`, `spectral` | **Five more layouts** | NetworkX |
+| [`nwplot`](../reference/nwplot) with `tievalue` | **Tie values written on the lines** | NetworkX |
+| [`nwreach`](../reference/nwreach) with `generate()` | **Ancestors and descendants**: how many nodes can reach a node, and how many it can reach | NetworkX |
+| [`nwevcent`](../reference/nwevcent), [`nwkatz`](../reference/nwkatz), [`nwpagerank`](../reference/nwpagerank), [`nwhits`](../reference/nwhits), [`nwprestige`](../reference/nwprestige), [`nwpncent`](../reference/nwpncent) with a list of networks | **Several networks in one call**, one variable for each | as `nwdegree` does |
+| `r(varnames)`, `r(nodestats)` of node commands | **Stored results you can reuse**: the variables a call created and their N, mean, sd, min and max | Stata's stored results |
+
+A network command also tells you now when it adds rows for the nodes to your own data.
 
 ## New in the core, version 3.66 (30 December 2026)
 

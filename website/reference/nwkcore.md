@@ -75,6 +75,8 @@ Both work on the undirected network (a tie in either direction) and ignore self-
 - **Matrices**
 - **r(core\_sizeid)** --- distribution over coreness levels: one row per level, columns **size** (number of nodes), **coreid** (coreness) and **share** (share of nodes), sorted by size
 
+**r(varnames)** (macro) lists the variables the call created, and the matrix **r(nodestats)** has one row for each of them with the columns N, mean, sd, min and max.
+
 ## References
 
 Cohen, J. (2008). *Trusses: cohesive subgraphs for social network analysis*. National Security Agency technical report.
@@ -97,4 +99,4 @@ A short exercise in the browser introduces the idea before the command (about fi
 
 ---
 
-*nwcommands version 3.65.0, 29 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.67.0, 2 January 2027* ([check your installed version](nwversion))

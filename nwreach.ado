@@ -1,9 +1,32 @@
 capture program drop nwreach
 program nwreach
+	// r(varnames) and r(nodestats) describe the variables this call created
+	_nwnodemark __nwtop
+	capture noisily _nwreach_main `0'
+	_nwnodestats `=_rc' "`__nwtop'"
+end
+
+capture program drop _nwreach_main
+program _nwreach_main
 	// `vars(string)' removed - it was accepted by syntax but never
 	// referenced anywhere in this file's body (a fully dead, undocumented
 	// no-op).
-	syntax [anything(name=reachnet)], [ name(string) xvars sym nwreplace REPlace force]
+	syntax [anything(name=reachnet)], [ name(string) GENerate(name) xvars sym nwreplace REPlace force]
+	// generate(stub): stub_ancestors and stub_descendants; checked before anything is made
+	if "`generate'" != "" {
+		foreach __v in `generate'_ancestors `generate'_descendants {
+			capture confirm name `__v'
+			if _rc | strlen("`__v'") > 32 {
+				di "{err}{p 0 0 2}{bf:`__v'} is not a valid variable name; choose a shorter {bf:generate()}.{p_end}"
+				exit 198
+			}
+			capture confirm variable `__v', exact
+			if !_rc & "`replace'" == "" {
+				di "{err}{p 0 0 2}Variable {bf:`__v'} already exists. Specify option {bf:replace} to overwrite it, or choose another name.{p_end}"
+				exit 110
+			}
+		}
+	}
 	if "`replace'" != "" {
 		local nwreplace nwreplace
 	}
@@ -49,5 +72,31 @@ program nwreach
 	if "`xvars'" != "" {
 		nwload `name', keepuser
 	}
+	if "`generate'" != "" {
+		_nwsyntax `name'
+		_nwsyncrows `name'
+		if _N < `nodes' qui set obs `nodes'
+		foreach __v in ancestors descendants {
+			capture drop `generate'_`__v'
+			qui gen long `generate'_`__v' = .
+		}
+		tempname __R
+		nwtomata `name', mat(`__R')
+		mata: nw_reach_counts(`__R', ("`generate'_ancestors", "`generate'_descendants"))
+		mata: mata drop `__R'
+	}
 	mata: st_rclear()
+end
+
+capture mata: mata drop nw_reach_counts()
+mata:
+// number of other nodes that reach a node (column of the reachability matrix) and that it reaches (row)
+void nw_reach_counts(real matrix R, string rowvector vars)
+{
+	real matrix A
+
+	A = (R :== 1)
+	_diag(A, 0)
+	st_store((1::rows(A)), vars, (colsum(A)', rowsum(A)))
+}
 end

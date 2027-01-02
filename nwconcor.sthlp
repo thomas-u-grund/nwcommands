@@ -116,6 +116,9 @@ is no sparse form of the method.
 {synopt:{bf:r(block_sizeid)}}distribution over blocks: one row per block with the columns size, blockid and share{p_end}
 
 
+{pstd}
+{bf:r(varnames)} (macro) lists the variables the call created.{p_end}
+
 {title:References}
 
 {pstd}
@@ -146,4 +149,4 @@ Then read {browse "https://nwcommands.org/tutorials/14-positions-equivalence/":T
 	{help nwsimilar}, {help nwdissimilar}, {help nwhierarchy}, {help nwcommunity}, {help nwregular}
 
 {hline}
-{pstd}{it:nwcommands version 3.66.0, 30 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.67.0, 2 January 2027} ({help nwversion:check your installed version}){p_end}{* nwversion}

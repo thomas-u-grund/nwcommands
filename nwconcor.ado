@@ -1,6 +1,14 @@
 
 capture program drop nwconcor
-program nwconcor, rclass
+program nwconcor
+	// r(varnames) describe the variables this call created
+	_nwnodemark __nwtop
+	capture noisily _nwconcor_main `0'
+	_nwnodestats `=_rc' "`__nwtop'" nostats
+end
+
+capture program drop _nwconcor_main
+program _nwconcor_main, rclass
 	version 12
 	syntax [anything(name=netname)][, GENerate(string) replace SPLITs(int 1) measure(string) maxiter(int 25) silent force]
 	set more off

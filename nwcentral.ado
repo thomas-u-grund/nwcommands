@@ -1,5 +1,13 @@
 capture program drop nwcentral
-program nwcentral, rclass
+program nwcentral
+	// r(varnames) and r(nodestats) describe the variables this call created
+	_nwnodemark __nwtop
+	capture noisily _nwcentral_main `0'
+	_nwnodestats `=_rc' "`__nwtop'"
+end
+
+capture program drop _nwcentral_main
+program _nwcentral_main, rclass
 	version 12
 	syntax [anything(name=netname)] , MEAsure(string) GENerate(string) [replace BINary force silent TOP(integer -1)]
 	_nwreservedvar `generate'
