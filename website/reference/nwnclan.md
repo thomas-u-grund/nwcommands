@@ -78,6 +78,8 @@ For all commands at network sizes of 1,000 to 100,000 nodes see the web page [Ho
 - **r(size\_table)** --- (with `countonly` or `nomatrix`) sizes and the number of sets of each size
 - **r(nclan\_matrix)** --- n-clans-by-nodes 0/1 membership matrix, one row per maximal n-clan (not with `countonly` or `nomatrix`)
 
+**r(varnames)** (macro) lists the variables the call created.
+
 ## References
 
 Mokken, R.J. (1979). Cliques, clubs and clans. *Quality and Quantity* 13(2), 161-173.
@@ -92,4 +94,4 @@ Wasserman, S., Faust, K. (1994). *Social Network Analysis: Methods and Applicati
 
 ---
 
-*nwcommands version 3.61.3, 21 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.67.0, 2 January 2027* ([check your installed version](nwversion))

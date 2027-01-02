@@ -121,6 +121,8 @@ Leiden and Infomap run in Mata on the stored ties and are meant for networks of 
 - **Matrices**
 - **r(comm\_sizeid)** --- distribution over communities: one row per community with the columns size, compid (community id) and share
 
+**r(varnames)** (macro) lists the variables the call created.
+
 ## References
 
 Blondel, V.D., Guillaume, J.-L., Lambiotte, R., Lefebvre, E. (2008). Fast unfolding of communities in large networks. *Journal of Statistical Mechanics: Theory and Experiment*, 2008(10), P10008.
@@ -149,4 +151,4 @@ A short exercise in the browser introduces the idea before the command (about fi
 
 ---
 
-*nwcommands version 3.61.3, 21 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.67.0, 2 January 2027* ([check your installed version](nwversion))

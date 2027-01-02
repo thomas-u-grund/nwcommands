@@ -125,6 +125,8 @@ Betweenness needs one shortest-path search from every node, so the time grows wi
 - **Scalars**
 - **r(bw\_central)** --- Freeman's betweenness centralization (of the last network in a [netlist](netlist))
 
+**r(varnames)** (macro) lists the variables the call created, and the matrix **r(nodestats)** has one row for each of them with the columns N, mean, sd, min and max.
+
 ## References
 
 Everett, M.G. and Borgatti, S.P. (1999). The centrality of groups and classes. *Journal of Mathematical Sociology* 23(3), 181-201.
@@ -152,4 +154,4 @@ Short exercises in the browser introduce the idea before the command (about five
 
 ---
 
-*nwcommands version 3.64.1, 26 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.67.0, 2 January 2027* ([check your installed version](nwversion))

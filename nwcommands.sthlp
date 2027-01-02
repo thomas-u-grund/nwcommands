@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 3.66.0  30dec2026}{...}
+{* *! version 3.67.0  2jan2027}{...}
 
 
 {title:nwcommands {hline 2} Network analysis in Stata}
@@ -178,4 +178,4 @@ nwcommands is free software under the GNU General Public License, version 3, as 
 {help nwintro}, {help nwtopical}, {help nwinstall}, {help nwversion}
 
 {hline}
-{pstd}{it:nwcommands version 3.66.0, 30 December 2026} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.67.0, 2 January 2027} ({help nwversion:check your installed version}){p_end}{* nwversion}

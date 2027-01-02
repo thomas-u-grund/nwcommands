@@ -121,6 +121,8 @@ A network of 100,000 nodes with 10 ties per node needs about 0.6 GB. When the es
 - The largest possible value is that of a connected network. On a network that is not connected the index is not bounded by 1
 - (as in igraph); nodes without a closeness are left out of the sum.
 
+**r(varnames)** (macro) lists the variables the call created, and the matrix **r(nodestats)** has one row for each of them with the columns N, mean, sd, min and max.
+
 <!-- try-it-first: begin -->
 ## Try it first
 
@@ -143,4 +145,4 @@ Marchiori, M. and Latora, V. (2000). Harmony in the small-world. *Physica A* 285
 
 ---
 
-*nwcommands version 3.64.1, 26 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.67.0, 2 January 2027* ([check your installed version](nwversion))

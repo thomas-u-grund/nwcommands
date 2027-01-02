@@ -82,6 +82,8 @@ Of the 4 triads in this network, *A-B-C* (all positive) and *A-B-D* (two negativ
 - **r(null\_ge)** --- number of draws with a share at least the observed **r(balance)**
 - **r(null\_expected)** --- (1 + (2*p* - 1)^3) / 2 with *p* = **r(p\_positive)**
 
+**r(varnames)** (macro) lists the variables the call created, and the matrix **r(nodestats)** has one row for each of them with the columns N, mean, sd, min and max.
+
 ## References
 
 Cartwright, D., Harary, F. (1956). Structural balance: a generalization of Heider's theory. *Psychological Review* 63(5), 277-293.
@@ -100,4 +102,4 @@ A short exercise in the browser introduces the idea before the command (about fi
 
 ---
 
-*nwcommands version 3.61.3, 21 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.67.0, 2 January 2027* ([check your installed version](nwversion))

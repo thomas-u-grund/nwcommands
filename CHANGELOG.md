@@ -6,6 +6,10 @@ versions follow [Semantic Versioning](https://semver.org/). The model families h
 
 ## [Unreleased]
 
+## [3.67.0] - 2027-01-02
+
+**Summary.** nwcommands fits better with ordinary Stata: a note when node rows are added to your own data, lists of networks in six more centrality commands, and the same stored results for node measures. Five more plot layouts, tie values on the lines, and ancestor and descendant counts. No results change. The Mata library and the compiled plugin are unchanged.
+
 ### Added
 - `nwplot`: layouts `star` (option `center()`), `shell`, `spiral`, `random` and `spectral`, and `tievalue` (with `tievalueopt()`), which writes the tie values on the lines.
 - `nwreach`: `generate(name)` adds the number of ancestors and descendants of every node.

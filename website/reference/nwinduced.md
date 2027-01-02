@@ -78,6 +78,8 @@ Which Florentine family props up OTHERS' betweenness the most, independent of it
 - **r(induced)** --- name of the induced-centrality variable
 - **r(exogenous)** --- name of the exogenous-centrality variable
 
+**r(varnames)** (macro) lists the variables the call created, and the matrix **r(nodestats)** has one row for each of them with the columns N, mean, sd, min and max.
+
 ## References
 
 Everett, M.G., Borgatti, S.P. (2010). Induced, endogenous and exogenous centrality. *Social* *Networks* 32(4), 339-344.
@@ -88,4 +90,4 @@ Everett, M.G., Borgatti, S.P. (2010). Induced, endogenous and exogenous centrali
 
 ---
 
-*nwcommands version 3.61.3, 21 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.67.0, 2 January 2027* ([check your installed version](nwversion))

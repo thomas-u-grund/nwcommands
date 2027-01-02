@@ -316,6 +316,27 @@ Raster formats (PNG, TIF, ...) are also supported the same way; `exportopt()` pa
 ```
 The graph itself is unaffected by `export()` - it remains the normal, currently active Stata graph afterward, so the Graph Editor, `graph save`, and a second `graph export` in a different format all continue to work exactly as they would without `export()`.
 
+## Star, shell, spiral, random and spectral layouts
+
+| Layout | Positions of the nodes |
+|---|---|
+| `layout(star)` | one node in the middle, all others on a circle around it; the middle node is the one with most neighbours, or the one named in `center()`, by name or number |
+| `layout(shell)` | two circles: the third of the nodes with most neighbours on the inner one, the rest on the outer one |
+| `layout(spiral)` | along a spiral, in their order in the network or, with `sort()`, by a node variable |
+| `layout(random)` | random positions; `set seed` makes them reproducible |
+| `layout(spectral)` | the eigenvectors of the graph Laplacian for its second and third smallest eigenvalue, computed for each component, which gets a field of its own. Nodes with the same neighbours can fall on one point. Up to 2,000 nodes |
+
+Direction and tie values are ignored by `star`, `shell` and `spectral`.
+
+```stata
+. nwplot, layout(star)
+. nwplot, layout(spectral) lab
+```
+
+## Tie values on the lines
+
+`tievalue` writes the value of every tie on its line. The ties are then straight, and on a directed network the label stands nearer the receiver. `tievalueopt()` takes `format()` (default %9.3g) and marker label options such as `mlabsize()` and `mlabcolor()`. Not with curved or bundled ties, the layouts `arc`, `chord` and `hive`, `layers()` or `interactive`.
+
 ## Stress, arc, chord and hive layouts
 
 These layouts follow the R packages `graphlayouts` and `ggraph`; where they differ, the differences are listed below.
@@ -416,4 +437,4 @@ A short exercise in the browser introduces the idea before the command (about fi
 
 ---
 
-*nwcommands version 3.64.2, 26 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.67.0, 2 January 2027* ([check your installed version](nwversion))

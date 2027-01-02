@@ -86,6 +86,8 @@ For all commands at network sizes of 1,000 to 100,000 nodes see the web page [Ho
 - **`r(measure)`** --- the measure
 - **`r(generate)`** --- name of the new variable
 
+**r(varnames)** (macro) lists the variables the call created, and the matrix **r(nodestats)** has one row for each of them with the columns N, mean, sd, min and max.
+
 ## References
 
 Brandes, U. and Fleischer, D. (2005). Centrality measures based on current flow. *STACS 2005*, Lecture Notes in Computer Science 3404, 533-544.
@@ -108,4 +110,4 @@ Stephenson, K. and Zelen, M. (1989). Rethinking centrality: methods and examples
 
 ---
 
-*nwcommands version 3.65.0, 29 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.67.0, 2 January 2027* ([check your installed version](nwversion))

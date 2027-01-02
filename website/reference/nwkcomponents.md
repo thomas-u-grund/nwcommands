@@ -77,6 +77,8 @@ For all commands at network sizes of 1,000 to 100,000 nodes see the web page [Ho
 - **Matrices**
 - **r(kcomp\_matrix)** --- k-components-by-nodes 0/1 membership matrix, one row per maximal k-component (not with `nomatrix`)
 
+**r(varnames)** (macro) lists the variables the call created.
+
 ## References
 
 Kanevsky, A. (1993). Finding all minimum-size separating vertex sets in a graph. *Networks* 23(6), 533-541.
@@ -93,4 +95,4 @@ Wasserman, S., Faust, K. (1994). *Social Network Analysis: Methods and Applicati
 
 ---
 
-*nwcommands version 3.61.3, 21 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.67.0, 2 January 2027* ([check your installed version](nwversion))

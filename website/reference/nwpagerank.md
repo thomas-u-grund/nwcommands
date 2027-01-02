@@ -45,6 +45,8 @@ Genuinely different from [nwevcent](nwevcent) (this package's own existing eigen
 
 Computed via sparse power iteration - no dense n x n matrix is ever materialized, matching the same scalability discipline this package's own sparse-backend commands ([nwkcore](nwkcore), [nwevcent](nwevcent)) already follow.
 
+With a [netlist](netlist) the command runs once for each network and creates *name*_*netname*, where *name* is the name given in `generate()`. No variable is written when one of the names is already taken (without `replace`).
+
 ## Network types
 
 **Directed:** ties are followed in their direction. **Valued:** the surfer follows a tie with probability w_ij / s_i by default; `binary` ignores the values. **Two-mode:** same as for the bipartite graph read as a one-mode network. **Signed:** not checked. **Missing ties:** treated as 0; the output gives their number. See [nwnetworktypes](nwnetworktypes).
@@ -69,6 +71,8 @@ For all commands at network sizes of 1,000 to 100,000 nodes see the web page [Ho
 - **Macros**
 - **r(generate)** --- name of the generated PageRank variable
 
+**r(varnames)** (macro) lists the variables the call created, and the matrix **r(nodestats)** has one row for each of them with the columns N, mean, sd, min and max.
+
 ## References
 
 Page, L., Brin, S., Motwani, R., Winograd, T. (1998). The PageRank Citation Ranking: Bringing Order to the Web. Stanford InfoLab Technical Report.
@@ -79,4 +83,4 @@ Page, L., Brin, S., Motwani, R., Winograd, T. (1998). The PageRank Citation Rank
 
 ---
 
-*nwcommands version 3.61.3, 21 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.67.0, 2 January 2027* ([check your installed version](nwversion))

@@ -216,7 +216,7 @@ def main():
         checks = [("website/which-package.md", r"\|\s*" + re.escape(ver) + r"\s*\|", "packages table row of the core"),
                   ("website/nwcommands/index.md", r"version " + re.escape(ver), "core page"),
                   ("website/releases.md", r"\*\*nwcommands " + re.escape(ver) + r"[.*]", "release-notes entry"),
-                  ("website/citing.md", r"\(version " + re.escape(ver) + r"\)", "citation")]
+                  ("website/citing.md", r"10\.5281/zenodo\.25881574", "citation")]
         bad = [f"{p} ({w})" for p, pat, w in checks if not re.search(pat, read(p, ""))]
         placeholder = [p for p in ("website/nwcommands/index.md", "website/index.md") if re.search(r"\bDD [A-Z][a-z]+ 20\d\d", read(p, ""))]
         if bad:

@@ -81,6 +81,8 @@ The adjacency matrix with the core nodes first and the periphery last ([nwplotma
 - **r(beststart)** --- the first start that reached the best fitness (1 = the degree-based start)
 - **r(nbest)** --- number of starts that reached the best fitness
 
+**r(varnames)** (macro) lists the variables the call created.
+
 ## References
 
 Borgatti, S.P., Everett, M.G. (1999). Models of core/periphery structures. *Social Networks* 21(4), 375-395.
@@ -91,4 +93,4 @@ Borgatti, S.P., Everett, M.G. (1999). Models of core/periphery structures. *Soci
 
 ---
 
-*nwcommands version 3.61.3, 21 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.67.0, 2 January 2027* ([check your installed version](nwversion))

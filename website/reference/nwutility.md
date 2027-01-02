@@ -75,6 +75,10 @@ The utility is computed from the matrix of shortest paths and holds about 4 matr
 
 Jackson, M. and Wolinsky, A. (1996) A Strategic Model of Social and Economic Networks. *Journal of Economic Theory*, 71, pp. 44-74.
 
+## Stored results
+
+**r(varnames)** (macro) lists the variables the call created, and the matrix **r(nodestats)** has one row for each of them with the columns N, mean, sd, min and max.
+
 ---
 
-*nwcommands version 3.61.3, 21 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.67.0, 2 January 2027* ([check your installed version](nwversion))

@@ -106,6 +106,8 @@ A valued network (weighted measures), and the same network with the values ignor
 - **Macros**
 - **r(direction)** --- *both*, *out* or *in* (the value of `direction()`)
 
+**r(varnames)** (macro) lists the variables the call created, and the matrix **r(nodestats)** has one row for each of them with the columns N, mean, sd, min and max.
+
 ## References
 
 The weighted measures agree to 1e-10 with `igraph::constraint(graph, weights=)` of the R package igraph (constraint) and with `networkx.effective_size`/`networkx.constraint` of NetworkX (effective size, constraint), and for unvalued undirected networks with `influenceR::ens` of the R package influenceR. `influenceR::constraint` also sums over nodes that are reached only through a contact and are not themselves contacts of ego, and differs from Burt's definition and from `nwburt` for that reason; the R packages igraph and influenceR give a missing value (NaN) for a node without ties where `nwburt` gives 0.
@@ -120,4 +122,4 @@ Burt, R. S. (1992). *Structural Holes: The Social Structure of Competition*. Cam
 
 ---
 
-*nwcommands version 3.61.3, 21 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.67.0, 2 January 2027* ([check your installed version](nwversion))

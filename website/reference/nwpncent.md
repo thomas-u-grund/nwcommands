@@ -39,6 +39,8 @@ Missing ties are treated as 0 before the network is symmetrized, and their numbe
 
 The *degree* of the negative ties of a node is not a separate command: build the network of the negative ties and use [nwdegree](nwdegree) on it, see the example.
 
+With a [netlist](netlist) the command runs once for each network and creates *name*_*netname*, where *name* is the name given in `generate()`. No variable is written when one of the names is already taken (without `replace`).
+
 ## Network types
 
 **Signed:** this is the command for them. **Directed:** symmetrized by the larger value. **Undirected:** used as it is. **Valued:** the tie values are the weights; negative values are doubled. **Two-mode:** the network is read as the bipartite graph. **Missing ties:** treated as 0. See [nwnetworktypes](nwnetworktypes).
@@ -72,6 +74,8 @@ The degree of the negative ties, with `nwgenerate` building the network of the n
 - **`r(npos)`, `r(nneg)`** --- number of positive and of negative tie pairs after symmetrization
 - **`r(network)`, `r(generate)`** --- name of the network and of the new variable
 
+**r(varnames)** (macro) lists the variables the call created, and the matrix **r(nodestats)** has one row for each of them with the columns N, mean, sd, min and max.
+
 ## References
 
 Everett, M.G. and Borgatti, S.P. (2014). Networks containing negative ties. *Social Networks* 38, 111-120.
@@ -84,4 +88,4 @@ The numbers agree with `xucinet::xpncentrality` (Borgatti, Agneessens and Everet
 
 ---
 
-*nwcommands version 3.61.3, 21 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.67.0, 2 January 2027* ([check your installed version](nwversion))

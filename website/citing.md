@@ -19,11 +19,11 @@ example `nwsaom version`.
 
 The DOIs of the manuals below are the ones of all versions of the manual: each always leads to the latest manual, which describes the current release series of the package. Report the exact version that produced your results as printed by `nwversion` or `<package> version` (for example "nwsaom 1.9.1").
 
-**nwcommands (core).** Cite the software. Each archived version has its own DOI:
+**nwcommands (core).** Cite the software. This DOI stands for all versions and always leads to the latest one:
 
-> Grund, T. U. (2027). *nwcommands: Network Analysis in Stata* (version 3.66.0) [Computer software]. Zenodo. [https://doi.org/10.5281/zenodo.25881575](https://doi.org/10.5281/zenodo.25881575)
+> Grund, T. U. (2027). *nwcommands: Network Analysis in Stata* [Computer software]. Zenodo. [https://doi.org/10.5281/zenodo.25881574](https://doi.org/10.5281/zenodo.25881574)
 
-This is the DOI of version 3.66.0. To refer to nwcommands in general, whatever the version, use [10.5281/zenodo.25881574](https://doi.org/10.5281/zenodo.25881574).
+Each archived version also has its own DOI, listed on the Zenodo page.
 
 **nwsaom.** Cite the manual. It has a DOI:
 

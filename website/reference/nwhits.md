@@ -41,6 +41,8 @@ On an undirected network the hub and the authority scores are equal, and equal t
 
 A valued network is analysed with its tie values (a tie of 3 counts three times a tie of 1); option `binary` ignores them. Missing ties are treated as 0 and their number is shown. The result is unique only when the leading eigenvalue of *A A'* is a single eigenvalue (on an undirected network without negative values: the largest eigenvalue of *A*, so that bipartite and two-mode networks have unique scores). When, for example, the network consists of separate parts that are equally strong, the scores are not determined by the network and `nwhits` says so (`r(degenerate)`).
 
+With a [netlist](netlist) the command runs once for each network and creates *name*_*netname*_hub and *name*_*netname*_aut, where *name* is the name given in `generate()`. No variable is written when one of the names is already taken (without `replace`).
+
 ## Network types
 
 **Directed:** the direction of the ties is used. **Undirected:** hubs equal authorities. **Valued:** the tie values are used, `binary` ignores them. **Signed:** negative values are used as they are, which is not the meaning the measure was built for. **Two-mode:** the network is read as the bipartite graph. **Missing ties:** treated as 0; the output gives their number. See [nwnetworktypes](nwnetworktypes).
@@ -68,6 +70,8 @@ The scores are found by power iteration on the stored ties, so the memory needed
 - **`r(network)`** --- name of the network
 - **`r(hub)`, `r(authority)`** --- names of the two variables
 
+**r(varnames)** (macro) lists the variables the call created, and the matrix **r(nodestats)** has one row for each of them with the columns N, mean, sd, min and max.
+
 ## References
 
 Kleinberg, J.M. (1999). Authoritative sources in a hyperlinked environment. *Journal of the ACM* 46(5), 604-632.
@@ -80,4 +84,4 @@ The numbers follow `xucinet::xhubsauthorities` (Borgatti, Agneessens and Everett
 
 ---
 
-*nwcommands version 3.64.1, 26 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.67.0, 2 January 2027* ([check your installed version](nwversion))

@@ -73,6 +73,8 @@ The adjacency matrix with the nodes ordered by faction, the factions as blocks (
 - **Macros**
 - **r(netgenerate)** --- name of the generated faction-membership variable
 
+**r(varnames)** (macro) lists the variables the call created.
+
 ## References
 
 Borgatti, S.P., Everett, M.G., Freeman, L.C. (2002). *UCINET for Windows: Software for Social Network Analysis*. Analytic Technologies. (Factions routine)
@@ -83,4 +85,4 @@ Borgatti, S.P., Everett, M.G., Freeman, L.C. (2002). *UCINET for Windows: Softwa
 
 ---
 
-*nwcommands version 3.61.3, 21 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.67.0, 2 January 2027* ([check your installed version](nwversion))

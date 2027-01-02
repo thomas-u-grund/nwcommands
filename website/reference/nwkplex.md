@@ -79,6 +79,8 @@ For all commands at network sizes of 1,000 to 100,000 nodes see the web page [Ho
 - **r(size\_table)** --- (with `countonly` or `nomatrix`) sizes and the number of sets of each size
 - **r(kplex\_matrix)** --- k-plexes-by-nodes 0/1 membership matrix, one row per maximal k-plex (not with `countonly` or `nomatrix`)
 
+**r(varnames)** (macro) lists the variables the call created.
+
 ## References
 
 Seidman, S.B., Foster, B.L. (1978). A graph-theoretic generalization of the clique concept. *Journal of Mathematical Sociology* 6(1), 139-154.
@@ -93,4 +95,4 @@ Wasserman, S., Faust, K. (1994). *Social Network Analysis: Methods and Applicati
 
 ---
 
-*nwcommands version 3.61.3, 21 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.67.0, 2 January 2027* ([check your installed version](nwversion))
