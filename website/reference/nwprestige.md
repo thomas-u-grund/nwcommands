@@ -47,7 +47,7 @@ Prestige is the family of measures of the nodes that are reached, where centrali
 
 `rescale` divides the scores by their sum. `indrow` and `eigrow` use the tie values; the other measures read the network as 0/1. Missing ties are treated as 0 and their number is shown. On an undirected network every tie is read as a tie in both directions. The type `rowcolnorm` of `sna` is not offered: it is the result of a random annealing procedure and differs from run to run.
 
-With a [netlist](netlist) the command runs once for each network and creates *name*_*netname*, where *name* is the name given in `generate()`. No variable is written when one of the names is already taken (without `replace`).
+With a [netlist](netlist) the command runs once for each network and creates *name*_*netname*, where *name* is the name given in `generate()`. A network named twice is run once. No variable is written when one of the names is already taken (without `replace`) or when the command fails for one of the networks.
 
 ## Network types
 

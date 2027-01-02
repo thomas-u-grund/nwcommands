@@ -41,7 +41,7 @@ On an undirected network the hub and the authority scores are equal, and equal t
 
 A valued network is analysed with its tie values (a tie of 3 counts three times a tie of 1); option `binary` ignores them. Missing ties are treated as 0 and their number is shown. The result is unique only when the leading eigenvalue of *A A'* is a single eigenvalue (on an undirected network without negative values: the largest eigenvalue of *A*, so that bipartite and two-mode networks have unique scores). When, for example, the network consists of separate parts that are equally strong, the scores are not determined by the network and `nwhits` says so (`r(degenerate)`).
 
-With a [netlist](netlist) the command runs once for each network and creates *name*_*netname*_hub and *name*_*netname*_aut, where *name* is the name given in `generate()`. No variable is written when one of the names is already taken (without `replace`).
+With a [netlist](netlist) the command runs once for each network and creates *name*_*netname*_hub and *name*_*netname*_aut, where *name* is the name given in `generate()`. A network named twice is run once. No variable is written when one of the names is already taken (without `replace`) or when the command fails for one of the networks.
 
 ## Network types
 

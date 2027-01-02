@@ -6,6 +6,11 @@ versions follow [Semantic Versioning](https://semver.org/). The model families h
 
 ## [Unreleased]
 
+## [Unreleased]
+
+### Fixed
+- `nwevcent`, `nwkatz`, `nwpagerank`, `nwhits`, `nwprestige`, `nwpncent` with a list of networks: a network named twice no longer stops the command with "already exists", and when one network fails no variables of the others are left behind.
+
 ## [3.67.0] - 2027-01-02
 
 **Summary.** nwcommands fits better with ordinary Stata: a note when node rows are added to your own data, lists of networks in six more centrality commands, and the same stored results for node measures. Five more plot layouts, tie values on the lines, and ancestor and descendant counts. No results change. The Mata library and the compiled plugin are unchanged.

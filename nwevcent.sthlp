@@ -61,7 +61,8 @@ the dominant strongly connected part are 0 or tiny, as in igraph (which also nee
 
 {pstd}
 With a {help netlist} the command runs once for each network and creates {it:name}_{it:netname},
-where {it:name} is the name given in {opt generate()}. No variable is written when one of the names is already taken (without {opt replace}).{p_end}
+where {it:name} is the name given in {opt generate()}.
+A network named twice is run once. No variable is written when one of the names is already taken (without {opt replace}) or when the command fails for one of the networks.{p_end}
 
 
 {title:Network types}

@@ -45,7 +45,7 @@ Genuinely different from [nwevcent](nwevcent) (this package's own existing eigen
 
 Computed via sparse power iteration - no dense n x n matrix is ever materialized, matching the same scalability discipline this package's own sparse-backend commands ([nwkcore](nwkcore), [nwevcent](nwevcent)) already follow.
 
-With a [netlist](netlist) the command runs once for each network and creates *name*_*netname*, where *name* is the name given in `generate()`. No variable is written when one of the names is already taken (without `replace`).
+With a [netlist](netlist) the command runs once for each network and creates *name*_*netname*, where *name* is the name given in `generate()`. A network named twice is run once. No variable is written when one of the names is already taken (without `replace`) or when the command fails for one of the networks.
 
 ## Network types
 
