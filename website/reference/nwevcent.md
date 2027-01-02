@@ -43,7 +43,7 @@ By default, a valued network is calculated on the tie values themselves, so that
 
 Eigenvector centrality is only defined for connected networks; for a directed network the (strongly) connected case is the well-defined one: if some nodes cannot be reached from the others along the ties, the scores of the nodes outside the dominant strongly connected part are 0 or tiny, as in igraph (which also needs a strongly connected network for a unique result).
 
-With a [netlist](netlist) the command runs once for each network and creates *name*_*netname*, where *name* is the name given in `generate()`. No variable is written when one of the names is already taken (without `replace`).
+With a [netlist](netlist) the command runs once for each network and creates *name*_*netname*, where *name* is the name given in `generate()`. A network named twice is run once. No variable is written when one of the names is already taken (without `replace`) or when the command fails for one of the networks.
 
 ## Network types
 
@@ -91,4 +91,4 @@ Bonacich, P. (1972). Factoring and weighting approaches to status scores and cli
 
 ---
 
-*nwcommands version 3.67.0, 2 January 2027* ([check your installed version](nwversion))
+*nwcommands version 3.67.1, 2 January 2027* ([check your installed version](nwversion))

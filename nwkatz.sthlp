@@ -108,7 +108,8 @@ or {cmd:igraph}. A network without any tie gives 0 for every node ({cmd:sna::bon
 
 {pstd}
 With a {help netlist} the command runs once for each network and creates {it:name}_{it:netname},
-where {it:name} is the name given in {opt generate()}. No variable is written when one of the names is already taken (without {opt replace}).{p_end}
+where {it:name} is the name given in {opt generate()}.
+A network named twice is run once. No variable is written when one of the names is already taken (without {opt replace}) or when the command fails for one of the networks.{p_end}
 
 
 {title:Network types}
@@ -177,4 +178,4 @@ See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands
 	{help nwcloseness}, {help nwbetween}, {help nwdegree}, {help nwevcent}, {help nwcentral}, {help nwprestige}
 
 {hline}
-{pstd}{it:nwcommands version 3.67.0, 2 January 2027} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.67.1, 2 January 2027} ({help nwversion:check your installed version}){p_end}{* nwversion}

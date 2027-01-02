@@ -56,4 +56,4 @@ See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands
   {help nwdrop}, {help clear}
 
 {hline}
-{pstd}{it:nwcommands version 3.67.0, 2 January 2027} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.67.1, 2 January 2027} ({help nwversion:check your installed version}){p_end}{* nwversion}

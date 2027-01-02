@@ -59,7 +59,7 @@ where *dist(i,j)* is the [geodesic (shortest-path) distance](nwgeodesic) between
 
 **Bonacich power centrality.** Option `bonpow` gives the power centrality of Bonacich (1987), `sna::bonpow` (without rescaling) and `igraph::power_centrality` with *rescale = FALSE*: *c = (I - alpha\*A)^-1 \* A \* 1*, scaled so that the squares of the scores add up to the number of nodes. `alpha()` can be negative: with a negative `alpha()` a node gains from the ties to nodes that have few ties of their own (a position of power in exchange networks), with a positive one from ties to well-connected nodes. *varname***\_out** is built from the ties a node sends (the `sna::bonpow` default), *varname***\_in** from the ties it receives (the transposed network); an undirected network has one variable. The walk sum converges for |`alpha()`| smaller than 1 over the largest absolute eigenvalue; as in `sna` and `igraph` other values are not refused, they give what the matrix expression gives, and the command stops with error 498 only when *I - alpha\*A* is singular. The default `alpha()` is the `walks` default. The unscaled `walks` score *(I - alpha\*A)^-1 \* 1* is 1 + *alpha* times the unscaled power score: the same ranking for a positive `alpha()`, the reverse ranking for a negative one, but not the numbers of `sna` or `igraph`. A network without any tie gives 0 for every node (`sna::bonpow` gives NaN). Tie values are used as weights unless `binary` is given.
 
-With a [netlist](netlist) the command runs once for each network and creates *name*_*netname*, where *name* is the name given in `generate()`. No variable is written when one of the names is already taken (without `replace`).
+With a [netlist](netlist) the command runs once for each network and creates *name*_*netname*, where *name* is the name given in `generate()`. A network named twice is run once. No variable is written when one of the names is already taken (without `replace`) or when the command fails for one of the networks.
 
 ## Network types
 
@@ -99,4 +99,4 @@ Bonacich, P. and Lloyd, P. (2001). Eigenvector-like measures of centrality for a
 
 ---
 
-*nwcommands version 3.67.0, 2 January 2027* ([check your installed version](nwversion))
+*nwcommands version 3.67.1, 2 January 2027* ([check your installed version](nwversion))

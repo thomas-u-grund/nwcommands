@@ -6,7 +6,7 @@ authors:
     given-names: Thomas U.
     orcid: "https://orcid.org/0000-0001-6751-5429"
     affiliation: RWTH Aachen University
-version: "3.67.0"
+version: "3.67.1"
 doi: 10.5281/zenodo.25881574
 date-released: "2027-01-02"
 repository-code: "https://github.com/thomas-u-grund/nwcommands"

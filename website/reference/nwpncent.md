@@ -39,7 +39,7 @@ Missing ties are treated as 0 before the network is symmetrized, and their numbe
 
 The *degree* of the negative ties of a node is not a separate command: build the network of the negative ties and use [nwdegree](nwdegree) on it, see the example.
 
-With a [netlist](netlist) the command runs once for each network and creates *name*_*netname*, where *name* is the name given in `generate()`. No variable is written when one of the names is already taken (without `replace`).
+With a [netlist](netlist) the command runs once for each network and creates *name*_*netname*, where *name* is the name given in `generate()`. A network named twice is run once. No variable is written when one of the names is already taken (without `replace`) or when the command fails for one of the networks.
 
 ## Network types
 
@@ -88,4 +88,4 @@ The numbers agree with `xucinet::xpncentrality` (Borgatti, Agneessens and Everet
 
 ---
 
-*nwcommands version 3.67.0, 2 January 2027* ([check your installed version](nwversion))
+*nwcommands version 3.67.1, 2 January 2027* ([check your installed version](nwversion))

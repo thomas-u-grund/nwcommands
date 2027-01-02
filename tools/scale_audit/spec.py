@@ -348,5 +348,5 @@ for _r in SPEC:
 
 # event networks are not the benchmark network: no structural check
 for _r in SPEC:
-    if _r["command"] in ("nwtpath", "nwtseries", "nwplotevents", "nwfromego"):
+    if _r["command"] in ("nwtpath", "nwtseries", "nwplotevents", "nwfromego", "nwtseries"):
         _r["chk"] = []
