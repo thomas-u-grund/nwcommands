@@ -91,4 +91,4 @@ Bonacich, P. (1972). Factoring and weighting approaches to status scores and cli
 
 ---
 
-*nwcommands version 3.67.0, 2 January 2027* ([check your installed version](nwversion))
+*nwcommands version 3.67.1, 2 January 2027* ([check your installed version](nwversion))

@@ -62,4 +62,4 @@ Generate a variable indicating which dataset observations correspond to nodes in
 	{cmd:. list innet}
 
 {hline}
-{pstd}{it:nwcommands version 3.67.0, 2 January 2027} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.67.1, 2 January 2027} ({help nwversion:check your installed version}){p_end}{* nwversion}

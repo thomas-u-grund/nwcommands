@@ -93,4 +93,4 @@ The numbers follow `sna::prestige` in R (Butts, 2008, *Journal of Statistical So
 
 ---
 
-*nwcommands version 3.67.0, 2 January 2027* ([check your installed version](nwversion))
+*nwcommands version 3.67.1, 2 January 2027* ([check your installed version](nwversion))

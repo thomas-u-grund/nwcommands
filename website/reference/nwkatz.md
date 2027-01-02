@@ -99,4 +99,4 @@ Bonacich, P. and Lloyd, P. (2001). Eigenvector-like measures of centrality for a
 
 ---
 
-*nwcommands version 3.67.0, 2 January 2027* ([check your installed version](nwversion))
+*nwcommands version 3.67.1, 2 January 2027* ([check your installed version](nwversion))

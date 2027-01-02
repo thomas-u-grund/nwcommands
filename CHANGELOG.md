@@ -6,7 +6,7 @@ versions follow [Semantic Versioning](https://semver.org/). The model families h
 
 ## [Unreleased]
 
-## [Unreleased]
+## [3.67.1] - 2027-01-02
 
 ### Fixed
 - `nwevcent`, `nwkatz`, `nwpagerank`, `nwhits`, `nwprestige`, `nwpncent` with a list of networks: a network named twice no longer stops the command with "already exists", and when one network fails no variables of the others are left behind.
