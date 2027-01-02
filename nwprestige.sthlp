@@ -75,6 +75,10 @@ read the network as 0/1. Missing ties are treated as 0 and their number is shown
 read as a tie in both directions. The type {cmd:rowcolnorm} of {cmd:sna} is not offered: it is the result of a random
 annealing procedure and differs from run to run.
 
+{pstd}
+With a {help netlist} the command runs once for each network and creates {it:name}_{it:netname},
+where {it:name} is the name given in {opt generate()}. No variable is written when one of the names is already taken (without {opt replace}).{p_end}
+
 
 {title:Network types}
 
@@ -109,6 +113,10 @@ with error 484. For all commands at network sizes of 1,000 to 100,000 nodes see 
 {synopt:{cmd:r(type)}}the type of prestige{p_end}
 {synopt:{cmd:r(generate)}}name of the new variable{p_end}
 
+
+{pstd}
+{bf:r(varnames)} (macro) lists the variables the call created, and the matrix {bf:r(nodestats)} has one row for each of them with the
+columns N, mean, sd, min and max.{p_end}
 
 {title:Examples}
 

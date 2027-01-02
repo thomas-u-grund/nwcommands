@@ -116,6 +116,9 @@ large network can take a long time; {cmd:nwclique} has no {opt maxcliques()} or 
 {synopt:{bf:r(clique_matrix)}}cliques-by-nodes 0/1 membership matrix, one row per maximal clique (not with {opt nomatrix}){p_end}
 
 
+{pstd}
+{bf:r(varnames)} (macro) lists the variables the call created.{p_end}
+
 {title:References}
 
 {pstd}

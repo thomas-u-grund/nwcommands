@@ -20,7 +20,7 @@ program nwplot, rclass
 	}
 	local 0_original = `"`0'"'
 	local layout = ""
-	syntax [anything(name=netname)][if/] [in/], [ ignorelgc lab  labelopt(string) _layoutfunction(string) arrows edgesize(string) EDGESIZERAW ASPECTratio(string) components(string) arcstyle(string) arcbend(string) arcsplines(integer 10) BUNDLEopt(string) nodexy(varlist numeric min=2 max=2) edgeforeground(string) GENerate(string) colorpalette(string) edgecolorpalette(string) edgepatternpalette(string) symbolpalette(string) lineopt(string) scatteropt(string) legendopt(string) size(string) color(string) symbol(string) edgecolor(string) label(varname) nodefactor(string) sizebin(string) edgefactor(string) arrowfactor(string) arrowgap(string) arrowbarbfactor(string) layout(string) iterations(integer 1000) scheme(string) EXPORT(string) replace EXPORTOPT(string) interactive PICTOgrams(string) IMPORTCOORDS(string) EDGEIMPORT(string) movieexport(string) fname(string) NOOpen force binary nosign NOFast BASEmap(string asis) selfloops LAYers(string) BORDERColor(string) BORDERWidth(string) EDGEOPacity(string) * ]
+	syntax [anything(name=netname)][if/] [in/], [ ignorelgc lab  labelopt(string) _layoutfunction(string) arrows edgesize(string) EDGESIZERAW ASPECTratio(string) components(string) arcstyle(string) arcbend(string) arcsplines(integer 10) BUNDLEopt(string) nodexy(varlist numeric min=2 max=2) edgeforeground(string) GENerate(string) colorpalette(string) edgecolorpalette(string) edgepatternpalette(string) symbolpalette(string) lineopt(string) scatteropt(string) legendopt(string) size(string) color(string) symbol(string) edgecolor(string) label(varname) nodefactor(string) sizebin(string) edgefactor(string) arrowfactor(string) arrowgap(string) arrowbarbfactor(string) layout(string) iterations(integer 1000) scheme(string) EXPORT(string) replace EXPORTOPT(string) interactive PICTOgrams(string) IMPORTCOORDS(string) EDGEIMPORT(string) movieexport(string) fname(string) NOOpen force binary nosign NOFast BASEmap(string asis) selfloops LAYers(string) BORDERColor(string) BORDERWidth(string) EDGEOPacity(string) TIEVALue TIEVALUEOPT(string) * ]
 	// interactive/importcoords()/edgeimport() must ALSO be declared here
 	// (not just in the real parse at line ~449) even though this parse is
 	// otherwise a throwaway used only to extract layout() for re-parsing
@@ -84,7 +84,7 @@ program nwplot, rclass
 	}
 	
 	local 0 = `"`0_original'"'
-	syntax [anything(name=netname)][if/] [in/], [ lab  labelopt(string) _layoutfunction(string) arrows edgesize(string) EDGESIZERAW ASPECTratio(string) components(string) arcstyle(string) arcbend(string) arcsplines(integer 10) BUNDLEopt(string) nodexy(varlist numeric min=2 max=2) edgeforeground(string) GENerate(string) colorpalette(string) edgecolorpalette(string) edgepatternpalette(string) symbolpalette(string) lineopt(string) scatteropt(string) legendopt(string) size(string) color(string) symbol(string) edgecolor(string) label(varname) nodefactor(string) sizebin(string) edgefactor(string) arrowfactor(string) arrowgap(string) arrowbarbfactor(string) layout(string) iterations(integer -1) scheme(string) EXPORT(string) replace EXPORTOPT(string) interactive PICTOgrams(string) IMPORTCOORDS(string) EDGEIMPORT(string) movieexport(string) fname(string) NOOpen force binary nosign NOFast BASEmap(string asis) selfloops LAYers(string) BORDERColor(string) BORDERWidth(string) EDGEOPacity(string) * ]
+	syntax [anything(name=netname)][if/] [in/], [ lab  labelopt(string) _layoutfunction(string) arrows edgesize(string) EDGESIZERAW ASPECTratio(string) components(string) arcstyle(string) arcbend(string) arcsplines(integer 10) BUNDLEopt(string) nodexy(varlist numeric min=2 max=2) edgeforeground(string) GENerate(string) colorpalette(string) edgecolorpalette(string) edgepatternpalette(string) symbolpalette(string) lineopt(string) scatteropt(string) legendopt(string) size(string) color(string) symbol(string) edgecolor(string) label(varname) nodefactor(string) sizebin(string) edgefactor(string) arrowfactor(string) arrowgap(string) arrowbarbfactor(string) layout(string) iterations(integer -1) scheme(string) EXPORT(string) replace EXPORTOPT(string) interactive PICTOgrams(string) IMPORTCOORDS(string) EDGEIMPORT(string) movieexport(string) fname(string) NOOpen force binary nosign NOFast BASEmap(string asis) selfloops LAYers(string) BORDERColor(string) BORDERWidth(string) EDGEOPacity(string) TIEVALue TIEVALUEOPT(string) * ]
 	// iterations() given to nwplot itself; layout(..., iterations()) takes precedence, the default is 1000
 	local __nwp_top_iter = `iterations'
 	// selfloops: _nwsyntax overwrites the macro of that name, so keep the choice under another name
@@ -427,7 +427,7 @@ program nwplot, rclass
 	
 	local gridcols = ceil(sqrt(`nodes'))
 	local 0 = "`layout'"
-	syntax [anything][, nodeclash(string) lgc norescale iterations(integer -1) columns(integer `gridcols') vertical AXes(string) SORT(string) TOL(real 0.0001) SAMEaxis PACKing(string) ALLLabels RIBbons GRoup(string) GAP(real 6) SGAP(real 1) MINFlow(real 0) RIBBONColor(string) RIBBONAlpha(real 0.6) DIRection(string) RINGwidth(real 0.07) START(real 0) NOGROUPLabels OUTERtrack SORTFlow NOSHades PALette(string) ]
+	syntax [anything][, nodeclash(string) lgc norescale iterations(integer -1) columns(integer `gridcols') vertical AXes(string) SORT(string) TOL(real 0.0001) SAMEaxis PACKing(string) ALLLabels RIBbons CENTer(string) GRoup(string) GAP(real 6) SGAP(real 1) MINFlow(real 0) RIBBONColor(string) RIBBONAlpha(real 0.6) DIRection(string) RINGwidth(real 0.07) START(real 0) NOGROUPLabels OUTERtrack SORTFlow NOSHades PALette(string) ]
 	if `iterations' == -1 local iterations = `__nwp_top_iter'
 	if `iterations' == -1 local iterations = 1000
 	if `iterations' < 1 {
@@ -451,7 +451,7 @@ program nwplot, rclass
 	local layout_components = "`components'"
 	local layout_bipartite_vertical "`vertical'"
 	local layout = "`anything'"
-	_opts_oneof "mds mdsclassical frucht kk stress hierarchy bipartite grid circle arc chord hive nodexy _layoutfunction" "layout" "`layout'" 6556
+	_opts_oneof "mds mdsclassical frucht kk stress hierarchy bipartite grid circle star shell spiral random spectral arc chord hive nodexy _layoutfunction" "layout" "`layout'" 6556
 	foreach __nwp_o in axes sort {
 		if `"``__nwp_o''"' != "" {
 			local __nwp_ov `"``__nwp_o''"'
@@ -526,7 +526,7 @@ program nwplot, rclass
 		di "{err}{p 0 0 2}layout(hive) needs layout(hive, axes({it:varname})): the node variable that assigns the nodes to the axes.{p_end}"
 		exit 198
 	}
-	if "`sort'" != "" & !inlist("`layout'", "arc", "chord", "hive") {
+	if "`sort'" != "" & !inlist("`layout'", "arc", "chord", "hive", "spiral") {
 		di "{err}{p 0 0 2}layout(, sort()) is only for layout(arc), layout(chord) and layout(hive).{p_end}"
 		exit 198
 	}
@@ -615,6 +615,14 @@ program nwplot, rclass
 	
 	local dolabel  = ("`label'" !="")
 
+	// tievalue: the labels sit on straight lines, so that is how the ties are drawn
+	if "`tievalue'`tievalueopt'" != "" {
+		if !inlist("`arcstyle'", "automatic", "straight") | "`__nwp_geom'" != "" | `__nwp_nlayers' > 0 | "`interactive'" != "" {
+			di "{err}{p 0 0 2}{bf:tievalue} needs straight ties: it cannot be combined with {bf:arcstyle(curved)} or {bf:arcstyle(bundle)}, {bf:layout(arc)}, {bf:layout(chord)}, {bf:layout(hive)}, {bf:layers()} or {bf:interactive}.{p_end}"
+			exit 198
+		}
+		local arcstyle = "straight"
+	}
 	if "`directed'" == "false" & "`arcstyle'" == "automatic" & "`__nwp_geom'" == "" & `__nwp_nlayers' == 0 {
 		local arcstyle = "straight"
 	}
@@ -1810,6 +1818,31 @@ program nwplot, rclass
 	
 	if ("`layout'"=="circle" & `nodes' > 1){
 		mata: __nwplot_Coord = circlelayout(rows(__nwplot_M))
+	}
+	// center(): the node in the middle of layout(star), by name or by number; default the node with most neighbours
+	if "`center'" != "" & "`layout'" != "star" {
+		di "{err}{p 0 0 2}layout(, center()) is only for layout(star).{p_end}"
+		exit 198
+	}
+	if (inlist("`layout'", "star", "shell", "spiral", "random", "spectral") & `nodes' > 1){
+		local __nwp_center = 0
+		if "`center'" != "" {
+			capture confirm integer number `center'
+			if !_rc local __nwp_center = `center'
+			else mata: st_local("__nwp_center", strofreal(nwp_findnode(st_sdata((1, `nodes'), "_nwnode"), st_local("center"))))
+			if `__nwp_center' < 1 | `__nwp_center' > `nodes' {
+				di "{err}{p 0 0 2}layout(star, center()): there is no node {bf:`center'}.{p_end}"
+				exit 198
+			}
+		}
+		mata: __nwplot_order = (1::`nodes')
+		if "`layout_sort'" != "" mata: __nwplot_order = order((st_data((1, `nodes'), "`layout_sort'"), (1::`nodes')), (1, 2))
+		if "`layout'" == "spectral" & `nodes' > 2000 {
+			di "{err}{p 0 0 2}layout(spectral) is limited to 2,000 nodes.{p_end}"
+			exit 198
+		}
+		mata: __nwplot_Coord = nwp_morelayouts("`layout'", __nwplot_M, `__nwp_center', __nwplot_order)
+		capture mata: mata drop __nwplot_order
 	}
 	if ("`layout'"=="grid" & `nodes' > 1){
 		if "`layout_gridcols'" == "" {
@@ -3097,7 +3130,27 @@ program nwplot, rclass
 		mata: mata drop __nwplot_BM
 		local _nwp_bmcmd `"(line __nwp_bmy __nwp_bmx, cmissing(n) lcolor(gs11) lwidth(vthin) `_nwp_bmopt') ||"'
 	}
-	local graphcmd `"twoway `ghostcmd' `_nwp_bmcmd' `_nwp_axescmd' `pccmd' `scattercmd' `pccmdforeground' `scattercmdforeground' , ylabel(, nogrid) `_nwp_xyscale' graphregion(color("scheme plotregion")) plotregion(color("scheme plotregion") margin(`pmargin' `pmargin' `pmargin' `pmargin')) aspectratio(`aspectratio') `legendcmd' `schemetwoway' `twowayopt'"'
+	// tievalue: the value of every tie as a label on the line; for a directed network the label sits nearer the
+	// receiver, so that the two ties of a reciprocated pair keep apart
+	local __nwp_tvcmd ""
+	if "`tievalue'`tievalueopt'" != "" {
+		local 0 `", `tievalueopt'"'
+		syntax [, FORmat(string) *]
+		if "`format'" == "" local format "%9.3g"
+		capture confirm numeric format `format'
+		if _rc {
+			di "{err}{p 0 0 2}{bf:tievalueopt(format())}: {bf:`format'} is not a numeric format.{p_end}"
+			exit 120
+		}
+		local __nwp_tvopt `"`options'"'
+		local __nwp_at = cond("`directed'" == "true", 0.65, 0.5)
+		qui gen double __nwp_tvx = sx + `__nwp_at' * (ex - sx) if value != 0 & value < . & __nwp_drawonce == 1 & sx < . & ex < . & (sx != ex | sy != ey)
+		qui gen double __nwp_tvy = sy + `__nwp_at' * (ey - sy) if __nwp_tvx < .
+		qui gen str32 __nwp_tvl = strtrim(string(value, "`format'")) if __nwp_tvx < .
+		local __nwp_tvcmd `"(scatter __nwp_tvy __nwp_tvx, msymbol(i) mlabel(__nwp_tvl) mlabposition(0) mlabsize(vsmall) mlabcolor("scheme label") `__nwp_tvopt') ||"'
+	}
+
+	local graphcmd `"twoway `ghostcmd' `_nwp_bmcmd' `_nwp_axescmd' `pccmd' `__nwp_tvcmd' `scattercmd' `pccmdforeground' `scattercmdforeground' , ylabel(, nogrid) `_nwp_xyscale' graphregion(color("scheme plotregion")) plotregion(color("scheme plotregion") margin(`pmargin' `pmargin' `pmargin' `pmargin')) aspectratio(`aspectratio') `legendcmd' `schemetwoway' `twowayopt'"'
 
 	di "{text:Plotting network...}"
 	//di `"`graphcmd'"'
@@ -4725,6 +4778,126 @@ end
 // transitioning layout can reach kklayout() (which depends on both)
 // reliably from a different .ado file. Calls below resolve against
 // those shared definitions.
+
+capture mata: mata drop nwp_findnode()
+capture mata: mata drop nwp_spectral()
+capture mata: mata drop nwp_morelayouts()
+mata:
+// number of the node called name; 0 when there is none
+real scalar nwp_findnode(string colvector names, string scalar name)
+{
+	real scalar i
+
+	for (i = 1; i <= rows(names); i++) if (names[i] == name) return(i)
+	return(0)
+}
+
+// spectral layout: for every component the eigenvectors of its Laplacian for the second and third smallest
+// eigenvalue, each component in a cell of its own (largest first). Nodes with the same neighbours can coincide.
+real matrix nwp_spectral(real matrix A)
+{
+	real colvector comp, set, v, size, o, todo
+	real matrix    C, B, V, X
+	real rowvector L
+	real scalar    n, i, j, k, m, nc, side, row, col, h
+
+	n = rows(A)
+	comp = J(n, 1, 0)
+	nc = 0
+	for (i = 1; i <= n; i++) {
+		if (comp[i]) continue
+		comp[i] = ++nc
+		todo = i
+		for (h = 1; h <= rows(todo); h++) {
+			set = select((1::n), (A[todo[h], .]' :!= 0) :& (comp :== 0))
+			if (rows(set)) {
+				comp[set] = J(rows(set), 1, nc)
+				todo = todo \ set
+			}
+		}
+	}
+	size = J(nc, 1, 0)
+	for (i = 1; i <= n; i++) size[comp[i]] = size[comp[i]] + 1
+	o = order((-size, (1::nc)), (1, 2))
+	side = ceil(sqrt(nc))
+	C = J(n, 2, 50)
+	for (k = 1; k <= nc; k++) {
+		set = select((1::n), comp :== o[k])
+		m = rows(set)
+		X = J(m, 2, 0.5)
+		if (m == 2) X = (0, 0.5 \ 1, 0.5)
+		if (m > 2) {
+			B = A[set, set]
+			symeigensystem(diag(rowsum(B)) - B, V = ., L = .)
+			for (j = 1; j <= 2; j++) {
+				v = V[., m - j]
+				if (max(v) < -min(v)) v = -v
+				if (max(v) - min(v) > 1e-9) X[., j] = (v :- min(v)) :/ (max(v) - min(v))
+			}
+		}
+		col = mod(k - 1, side)
+		row = floor((k - 1) / side)
+		C[set, .] = (100 / side) :* (0.1 :+ 0.8 :* X) :+ (col * 100 / side, row * 100 / side)
+	}
+	return(C)
+}
+
+// layouts star, shell, spiral, random and spectral, as coordinates in [0, 100]. M is the adjacency matrix (the
+// direction and the value of a tie do not matter here), center the middle node of a star (0: most neighbours),
+// ord the order of the nodes along the spiral
+real matrix nwp_morelayouts(string scalar kind, real matrix M, real scalar center, real colvector ord)
+{
+	real scalar    n, i, k, inner, r, a
+	real matrix    A, C, V
+	real colvector d, o, v, set
+	real rowvector L
+
+	n = rows(M)
+	A = (editmissing(M, 0) :!= 0)
+	A = (A :| A')
+	_diag(A, 0)
+	d = rowsum(A)
+	C = J(n, 2, 50)
+
+	if (kind == "star") {
+		if (!center) center = order((-d, (1::n)), (1, 2))[1]
+		set = select((1::n), (1::n) :!= center)
+		for (k = 1; k <= rows(set); k++) {
+			a = 2 * pi() * k / rows(set)
+			C[set[k], .] = (50 + 50 * cos(a), 50 + 50 * sin(a))
+		}
+	}
+	else if (kind == "shell") {
+		// the third of the nodes with most neighbours on an inner circle, the rest on an outer one
+		o = order((-d, (1::n)), (1, 2))
+		inner = max((1, ceil(n / 3)))
+		for (k = 1; k <= n; k++) {
+			if (k <= inner) {
+				r = (inner == 1 ? 0 : 22)
+				a = 2 * pi() * k / inner
+			}
+			else {
+				r = 50
+				a = 2 * pi() * (k - inner) / (n - inner)
+			}
+			C[o[k], .] = (50 + r * cos(a), 50 + r * sin(a))
+		}
+	}
+	else if (kind == "spiral") {
+		// Archimedean spiral with about equal steps along the curve
+		for (k = 1; k <= n; k++) {
+			a = sqrt(4 * pi() * k)
+			r = 50 * sqrt(k / n)
+			C[ord[k], .] = (50 + r * cos(a), 50 + r * sin(a))
+		}
+	}
+	else if (kind == "random") {
+		C = 100 :* runiform(n, 2)
+	}
+	else if (kind == "spectral") C = nwp_spectral(A)
+	return(C)
+}
+end
 
 capture mata: mata drop gridlayout()
 mata:

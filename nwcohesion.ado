@@ -1,6 +1,14 @@
 
 capture program drop nwcohesion
-program nwcohesion, rclass
+program nwcohesion
+	// r(varnames) describe the variables this call created
+	_nwnodemark __nwtop
+	capture noisily _nwcohesion_main `0'
+	_nwnodestats `=_rc' "`__nwtop'" nostats
+end
+
+capture program drop _nwcohesion_main
+program _nwcohesion_main, rclass
 	version 12
 	syntax [anything(name=netname)][, SYMmetrize GENerate(string) replace silent force]
 	set more off

@@ -1,6 +1,14 @@
 
 capture program drop nwcommunity
-program nwcommunity, rclass
+program nwcommunity
+	// r(varnames) describe the variables this call created
+	_nwnodemark __nwtop
+	capture noisily _nwcommunity_main `0'
+	_nwnodestats `=_rc' "`__nwtop'" nostats
+end
+
+capture program drop _nwcommunity_main
+program _nwcommunity_main, rclass
 	version 12
 	syntax [anything(name=netname)][, GENerate(string) replace measure(string) SYMmetrize resolution(real 1) algorithm(string) seed(int -1) silent listall ONEmode STARTs(int 30) REPs(int 10) MINModules(int 4) BETA(real 0.01) ITERations(int 2) TRIals(int 10) COMPare(varlist min=2 max=2) GROups(int 0) K(string) OVERlap force]
 	set more off

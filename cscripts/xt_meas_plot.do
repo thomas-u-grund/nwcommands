@@ -136,7 +136,7 @@ xa kx < . & ky < . if inlist(_nwnode, "c", "d")
 xa kx == . & ky == . if inlist(_nwnode, "a", "b")
 xa _N == 4
 * errors
-capture nwplot p4, layout(spiral) generate(ex ey) noopen
+capture nwplot p4, layout(nosuchlayout) generate(ex ey) noopen
 xa _rc == 6556
 capture nwplot nosuchnet, generate(ex ey) noopen
 xa _rc != 0

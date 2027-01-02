@@ -1,5 +1,13 @@
 capture program drop nwsimilar
 program nwsimilar
+	// r(varnames) describe the variables this call created
+	_nwnodemark __nwtop
+	capture noisily _nwsimilar_main `0'
+	_nwnodestats `=_rc' "`__nwtop'" nostats
+end
+
+capture program drop _nwsimilar_main
+program _nwsimilar_main
 	syntax [anything(name=netname)] [, type(string) name(string) mode(string) context(string) xvars force REPlace]
 	local __replace `replace'
 	// _nwsyntax is a deprecated pure wrapper around _nwsyntax (re-exports

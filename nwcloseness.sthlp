@@ -201,6 +201,10 @@ value; stored for the closeness (not {opt harmonic}, {opt legacy}, {opt cutoff()
 {pstd}
 Everett, M.G. and Borgatti, S.P. (1999). The centrality of groups and classes. {it:Journal of Mathematical Sociology} 23(3), 181-201.
 
+{pstd}
+{bf:r(varnames)} (macro) lists the variables the call created, and the matrix {bf:r(nodestats)} has one row for each of them with the
+columns N, mean, sd, min and max.{p_end}
+
 {title:Compiled plugin, manual and version}
 
 {pstd}

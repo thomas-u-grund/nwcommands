@@ -196,6 +196,10 @@ A valued network (weighted measures), and the same network with the values ignor
 {synopt:{bf:r(direction)}}{it:both}, {it:out} or {it:in} (the value of {opt direction()}){p_end}
 
 
+{pstd}
+{bf:r(varnames)} (macro) lists the variables the call created, and the matrix {bf:r(nodestats)} has one row for each of them with the
+columns N, mean, sd, min and max.{p_end}
+
 {title:References}
 
 {pstd}

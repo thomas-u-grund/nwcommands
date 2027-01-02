@@ -126,6 +126,10 @@ balanced; {it:A-C-D} and {it:B-C-D} (one negative tie each) are not.
 {synopt:{bf:r(null_expected)}}(1 + (2{it:p} - 1)^3) / 2 with {it:p} = {bf:r(p_positive)}{p_end}
 
 
+{pstd}
+{bf:r(varnames)} (macro) lists the variables the call created, and the matrix {bf:r(nodestats)} has one row for each of them with the
+columns N, mean, sd, min and max.{p_end}
+
 {title:References}
 
 {pstd}

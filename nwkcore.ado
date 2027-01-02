@@ -1,6 +1,14 @@
 
 capture program drop nwkcore
-program nwkcore, rclass
+program nwkcore
+	// r(varnames) and r(nodestats) describe the variables this call created
+	_nwnodemark __nwtop
+	capture noisily _nwkcore_main `0'
+	_nwnodestats `=_rc' "`__nwtop'"
+end
+
+capture program drop _nwkcore_main
+program _nwkcore_main, rclass
 	version 12
 	syntax [anything(name=netname)][, GENerate(string) replace silent MODE(string) ONion(string) TRuss(string)]
 	set more off

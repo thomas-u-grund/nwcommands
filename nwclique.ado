@@ -1,6 +1,14 @@
 
 capture program drop nwclique
-program nwclique, rclass
+program nwclique
+	// r(varnames) describe the variables this call created
+	_nwnodemark __nwtop
+	capture noisily _nwclique_main `0'
+	_nwnodestats `=_rc' "`__nwtop'" nostats
+end
+
+capture program drop _nwclique_main
+program _nwclique_main, rclass
 	version 12
 	syntax [anything(name=netname)][, SYMmetrize GENerate(string) replace minsize(int 3) NOMatrix silent]
 	set more off

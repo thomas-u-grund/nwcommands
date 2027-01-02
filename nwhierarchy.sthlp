@@ -156,6 +156,9 @@ Using a specific dissimilarity type/context, and a custom variable name:
 {synopt:{bf:r(rolevar)}}name of the generated role/position variable{p_end}
 
 
+{pstd}
+{bf:r(varnames)} (macro) lists the variables the call created.{p_end}
+
 {title:Compiled plugin, manual and version}
 
 {pstd}

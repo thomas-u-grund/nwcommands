@@ -229,6 +229,9 @@ single run can end in a different partition: raise {opt trials()}.
 {synopt:{bf:r(comm_sizeid)}}distribution over communities: one row per community with the columns size, compid (community id) and share{p_end}
 
 
+{pstd}
+{bf:r(varnames)} (macro) lists the variables the call created.{p_end}
+
 {title:References}
 
 {pstd}

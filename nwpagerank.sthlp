@@ -68,6 +68,10 @@ Computed via sparse power iteration - no dense n x n matrix is ever materialized
 scalability discipline this package's own sparse-backend commands ({help nwkcore},
 {help nwevcent}) already follow.
 
+{pstd}
+With a {help netlist} the command runs once for each network and creates {it:name}_{it:netname},
+where {it:name} is the name given in {opt generate()}. No variable is written when one of the names is already taken (without {opt replace}).{p_end}
+
 
 {title:Network types}
 
@@ -101,6 +105,10 @@ For all commands at network sizes of 1,000 to 100,000 nodes see the web page {br
 {p2col 5 20 24 2: Macros}{p_end}
 {synopt:{bf:r(generate)}}name of the generated PageRank variable{p_end}
 
+
+{pstd}
+{bf:r(varnames)} (macro) lists the variables the call created, and the matrix {bf:r(nodestats)} has one row for each of them with the
+columns N, mean, sd, min and max.{p_end}
 
 {title:References}
 

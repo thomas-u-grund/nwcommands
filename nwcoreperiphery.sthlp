@@ -120,6 +120,9 @@ to the periphery.
 {synopt:{bf:r(nbest)}}number of starts that reached the best fitness{p_end}
 
 
+{pstd}
+{bf:r(varnames)} (macro) lists the variables the call created.{p_end}
+
 {title:References}
 
 {pstd}

@@ -1,5 +1,19 @@
 capture program drop nwprestige
-program nwprestige, rclass
+program nwprestige
+	// r(varnames) and r(nodestats) describe the variables this call created
+	_nwnodemark __nwtop
+	capture noisily _nwprestige_run `0'
+	_nwnodestats `=_rc' "`__nwtop'"
+end
+
+capture program drop _nwprestige_run
+program _nwprestige_run
+	_nwovernets nwprestige "" `0'
+	if "`__nwov'" == "" _nwprestige_main `0'
+end
+
+capture program drop _nwprestige_main
+program _nwprestige_main, rclass
 	version 12
 	syntax [anything(name=netname)] , GENerate(string) [Type(string) RESCale replace silent force]
 	_nwreservedvar `generate'

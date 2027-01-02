@@ -124,6 +124,9 @@ present; the command prints a note). {bf:Two-mode:} same as for the bipartite gr
 {synopt:{bf:r(comp_sizeid)}}distribution over components: one row per component with the columns size, compid (component id) and share{p_end}
 
 
+{pstd}
+{bf:r(varnames)} (macro) lists the variables the call created.{p_end}
+
 {title:Compiled plugin, manual and version}
 
 {pstd}

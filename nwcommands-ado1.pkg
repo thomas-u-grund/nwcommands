@@ -21,6 +21,10 @@ f _nwdialog_lablist.ado
 f _nwevalnetexp.ado
 f _nwnodeid.ado
 f _nwnodelab.ado
+f _nwnodemark.ado
+f _nwnodestats.ado
+f _nwovernets.ado
+f _nwrownote.ado
 f _nwsetobs.ado
 f _nwsyncrows.ado
 f _opts_oneof.ado

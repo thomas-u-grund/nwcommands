@@ -131,6 +131,9 @@ For all commands at network sizes of 1,000 to 100,000 nodes see the web page {br
 {synopt:{bf:r(nclique_matrix)}}n-cliques-by-nodes 0/1 membership matrix, one row per maximal n-clique (not with {opt countonly} or {opt nomatrix}){p_end}
 
 
+{pstd}
+{bf:r(varnames)} (macro) lists the variables the call created.{p_end}
+
 {title:References}
 
 {pstd}

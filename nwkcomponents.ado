@@ -1,6 +1,14 @@
 
 capture program drop nwkcomponents
-program nwkcomponents, rclass
+program nwkcomponents
+	// r(varnames) describe the variables this call created
+	_nwnodemark __nwtop
+	capture noisily _nwkcomponents_main `0'
+	_nwnodestats `=_rc' "`__nwtop'" nostats
+end
+
+capture program drop _nwkcomponents_main
+program _nwkcomponents_main, rclass
 	// temporary names: no scalar or matrix is left behind
 	tempname __nw_kcompmatrix __nw_nkcomp
 	version 12

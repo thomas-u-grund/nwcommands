@@ -1,5 +1,19 @@
 capture program drop nwevcent
 program nwevcent
+	// r(varnames) and r(nodestats) describe the variables this call created
+	_nwnodemark __nwtop
+	capture noisily _nwevcent_run `0'
+	_nwnodestats `=_rc' "`__nwtop'"
+end
+
+capture program drop _nwevcent_run
+program _nwevcent_run
+	_nwovernets nwevcent "" `0'
+	if "`__nwov'" == "" _nwevcent_main `0'
+end
+
+capture program drop _nwevcent_main
+program _nwevcent_main
 	version 9
 	syntax [anything(name=netname)] , [SYMmetrize nosym OUT weighted BINary GENerate(string) replace]
 	_nwsyntax `netname'

@@ -1,5 +1,13 @@
 capture program drop nwinduced
-program nwinduced, rclass
+program nwinduced
+	// r(varnames) and r(nodestats) describe the variables this call created
+	_nwnodemark __nwtop
+	capture noisily _nwinduced_main `0'
+	_nwnodestats `=_rc' "`__nwtop'"
+end
+
+capture program drop _nwinduced_main
+program _nwinduced_main, rclass
 	version 12
 	syntax [anything(name=netname)], MEASURE(string) [GENerate(string) replace silent BINary SYMmetrize]
 

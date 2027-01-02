@@ -108,6 +108,9 @@ The memory needed is proportional to the number of ties; no N-by-N matrix is bui
 {synopt:{bf:r(netgenerate)}}name of the generated faction-membership variable{p_end}
 
 
+{pstd}
+{bf:r(varnames)} (macro) lists the variables the call created.{p_end}
+
 {title:References}
 
 {pstd}

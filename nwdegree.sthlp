@@ -202,6 +202,10 @@ list of networks stop with error 198.
 These results are those of a one-mode network; for a two-mode network see {help nw2degree}.{p_end}
 
 
+{pstd}
+{bf:r(varnames)} (macro) lists the variables the call created, and the matrix {bf:r(nodestats)} has one row for each of them with the
+columns N, mean, sd, min and max.{p_end}
+
 {title:References}
 
 {pstd}

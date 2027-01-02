@@ -1,5 +1,19 @@
 capture program drop nwhits
-program nwhits, rclass
+program nwhits
+	// r(varnames) and r(nodestats) describe the variables this call created
+	_nwnodemark __nwtop
+	capture noisily _nwhits_run `0'
+	_nwnodestats `=_rc' "`__nwtop'"
+end
+
+capture program drop _nwhits_run
+program _nwhits_run
+	_nwovernets nwhits "hub aut" `0'
+	if "`__nwov'" == "" _nwhits_main `0'
+end
+
+capture program drop _nwhits_main
+program _nwhits_main, rclass
 	version 12
 	syntax [anything(name=netname)] , GENerate(string) [replace BINary MAXone silent]
 

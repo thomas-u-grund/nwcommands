@@ -118,6 +118,9 @@ With 10 ties drawn per node, 20,000 nodes need about 2.9 GB. When the estimated 
 {synopt:{bf:r(cohesion_levels)}}blocks-by-1 column vector of each row's own connectivity level{p_end}
 
 
+{pstd}
+{bf:r(varnames)} (macro) lists the variables the call created.{p_end}
+
 {title:References}
 
 {pstd}

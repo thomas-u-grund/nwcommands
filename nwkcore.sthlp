@@ -109,6 +109,10 @@ command prints a note on a valued network). {bf:Two-mode:} same as for the bipar
 {synopt:{bf:r(core_sizeid)}}distribution over coreness levels: one row per level, columns {bf:size} (number of nodes), {bf:coreid} (coreness) and {bf:share} (share of nodes), sorted by size{p_end}
 
 
+{pstd}
+{bf:r(varnames)} (macro) lists the variables the call created, and the matrix {bf:r(nodestats)} has one row for each of them with the
+columns N, mean, sd, min and max.{p_end}
+
 {title:References}
 
 {pstd}

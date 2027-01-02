@@ -307,10 +307,20 @@ program _nwdatasync_work
 	// silent (nwset, when the node names were made up or come from the data themselves, so that rows can only be
 	// matched by position). The note about added rows only when at least half of the nodes found their row: otherwise
 	// the data are about other nodes, as when one works with several networks.
+	// data of the user that held no node names and now get rows for the nodes: always said, as nothing else shows it
+	local __nwds_newrows = 0
+	if `__nwds_uservars' & `__nwds_all_blank' & `__nwds_rows' > 0 local __nwds_newrows = `__nwds_added'
 	if "`silent'" != "" | substr("`netname'", 1, 2) == "__" local __nwds_uservars 0
 	if `__nwds_added' * 2 > `__nwds_nodes' local __nwds_added 0
 
-	if `__nwds_uservars' {
+	if `__nwds_newrows' > 0 & !`__nwds_bypos' {
+		// many commands call this inside a quietly block, which noisily cannot undo, and some call it several
+		// times: inside a node command (and when output is suppressed) the note is kept, and _nwnodestats shows
+		// it once when the command has finished (not when the user typed quietly)
+		if c(noisily) & "$NW_NODERUN" == "" & substr("`netname'", 1, 2) != "__" _nwrownote `__nwds_newrows' `netname' `__nwds_rows'
+		else global NW_ROWNOTE "`__nwds_newrows' `netname' `__nwds_rows'"
+	}
+	else if `__nwds_uservars' {
 		if `__nwds_bypos' {
 			noisily di as txt "{p 0 0 2}(note: the data had no node names, so the names of network {bf:`netname'} are given to the `__nwds_rows' rows in the order the rows have now: row i is taken to be node i. If that is not so, load your data again and add them by node name; see {help nwattributes}.){p_end}"
 		}

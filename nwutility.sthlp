@@ -103,6 +103,12 @@ option {opt force} runs it anyway.
 Jackson, M. and Wolinsky, A. (1996) A Strategic Model of Social and Economic Networks. {it:Journal of Economic Theory}, 71, pp. 44-74.
 
 
+{title:Stored results}
+
+{pstd}
+{bf:r(varnames)} (macro) lists the variables the call created, and the matrix {bf:r(nodestats)} has one row for each of them with the
+columns N, mean, sd, min and max.{p_end}
+
 {title:Compiled plugin, manual and version}
 
 {pstd}

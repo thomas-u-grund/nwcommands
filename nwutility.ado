@@ -1,5 +1,13 @@
 capture program drop nwutility
 program nwutility
+	// r(varnames) and r(nodestats) describe the variables this call created
+	_nwnodemark __nwtop
+	capture noisily _nwutility_main `0'
+	_nwnodestats `=_rc' "`__nwtop'"
+end
+
+capture program drop _nwutility_main
+program _nwutility_main
 	syntax [anything(name=netname)], [Benefit(real 1) Cost(real 1) INTRValue(string) INTRCost(string) force replace *]
 	unw_defs
 	// Consistency (moderate-severity pass, stat_models group): a

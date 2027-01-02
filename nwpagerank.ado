@@ -1,6 +1,20 @@
 
 capture program drop nwpagerank
-program nwpagerank, rclass
+program nwpagerank
+	// r(varnames) and r(nodestats) describe the variables this call created
+	_nwnodemark __nwtop
+	capture noisily _nwpagerank_run `0'
+	_nwnodestats `=_rc' "`__nwtop'"
+end
+
+capture program drop _nwpagerank_run
+program _nwpagerank_run
+	_nwovernets nwpagerank "" `0'
+	if "`__nwov'" == "" _nwpagerank_main `0'
+end
+
+capture program drop _nwpagerank_main
+program _nwpagerank_main, rclass
 	version 12
 	syntax [anything(name=netname)][, GENerate(string) replace DAMPing(real 0.85) maxiter(int 1000) tol(real 1e-10) silent BINary PERSonalized(varname numeric)]
 

@@ -116,6 +116,9 @@ is no sparse form of the method.
 {synopt:{bf:r(block_sizeid)}}distribution over blocks: one row per block with the columns size, blockid and share{p_end}
 
 
+{pstd}
+{bf:r(varnames)} (macro) lists the variables the call created.{p_end}
+
 {title:References}
 
 {pstd}
