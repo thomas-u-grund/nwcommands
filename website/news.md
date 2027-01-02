@@ -13,6 +13,10 @@ parent: "Help and about"
 
 Announcements about workshops, talks, the book and teaching material, newest first. They also go to the [nwcommands mailing list](https://groups.google.com/g/nwcommands). New versions of the software are listed on the [Release notes](../releases/) page, with the current version of every package.
 
+## 28 December 2026: A tutorial in The Stata Gallery
+
+[Seeing networks in Stata: from Renaissance marriages to a spinning globe](https://medium.com/the-stata-gallery/seeing-networks-in-stata-from-renaissance-marriages-to-a-spinning-globe-6af6482b0006) is a tutorial on network visualization with nwcommands, published in [The Stata Gallery](https://medium.com/the-stata-gallery) on Medium. It starts with how network data are built, using a very small example, and then works through a series of pictures: marriages between Florentine families, and finally a globe that you can turn.
+
 ## 15 December 2026: Draw your network, with nwdraw
 
 A new way to get data into Stata: draw it. `nwdraw` opens a drawing window. Click to add people, drag from one person to another to add a tie, give the ties kinds (support, conflict, ...) and colours, and press *Send to Stata*. You get a network (and one network for each kind of tie) and the positions, groups and shapes you drew as node variables, ready for `nwplot` and every other command. Tick the map box to draw an interview *network map*, with rings and sectors around "you", the way ego networks are often collected. The drawing can be saved as a JPEG or EPS picture, and a saved drawing is a plain text file that `nwdraw using` reads again.
