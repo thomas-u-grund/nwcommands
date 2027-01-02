@@ -75,4 +75,4 @@ This command is mostly used for programming with networks.
    {help _nwnodeid}, {help nodeid:nodelab}, {help nodeid}
 
 {hline}
-{pstd}{it:nwcommands version 3.67.1, 2 January 2027} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.68.0, 2 January 2027} ({help nwversion:check your installed version}){p_end}{* nwversion}

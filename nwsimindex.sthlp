@@ -164,4 +164,4 @@ See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands
 	{help nwsimilar}, {help nw2project}, {help nwkcore}, {help nwburt}
 
 {hline}
-{pstd}{it:nwcommands version 3.67.1, 2 January 2027} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.68.0, 2 January 2027} ({help nwversion:check your installed version}){p_end}{* nwversion}

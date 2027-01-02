@@ -75,4 +75,4 @@ Thomas U. Grund, RWTH Aachen University, thomas.u.grund@gmail.com
 {p_end}
 
 {hline}
-{pstd}{it:nwcommands version 3.67.1, 2 January 2027} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.68.0, 2 January 2027} ({help nwversion:check your installed version}){p_end}{* nwversion}

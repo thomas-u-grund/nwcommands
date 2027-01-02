@@ -132,7 +132,7 @@ permalink: /
 
 ## What's new
 
-- **Version 3.67 (2 January 2027):** five more plot layouts, tie values on the lines, and a smoother fit with ordinary Stata.
+- **Version 3.68 (2 January 2027):** networks over time, with the change from one time window to the next; also five more plot layouts and tie values on the lines.
 - **Draw a network** instead of typing it in: [`nwdraw`](reference/nwdraw) opens a drawing window and sends the network to Stata.
 - **Workshops:** two are planned for Sunbelt 2027 in Montreal. To organize one elsewhere, get in touch: see [Teaching and workshops](teaching/).
 

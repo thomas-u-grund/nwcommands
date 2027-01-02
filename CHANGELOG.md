@@ -6,6 +6,16 @@ versions follow [Semantic Versioning](https://semver.org/). The model families h
 
 ## [Unreleased]
 
+## [3.68.0] - 2027-01-02
+
+**Summary.** `nwtseries` now measures how a network changes from one window to the next, has more network and node statistics, and can use growing windows. No results change. The Mata library and the compiled plugin are unchanged.
+
+### Added
+- `nwtseries`: change between successive windows (`stable`, `formed`, `dissolved`, `jaccard`, `persistence`), `reciprocity`, `transitivity` and `avgpath` in `stats()`; `evcent`, `pagerank`, `clustering`, `constraint` and `jaccard` in `nstats()`; option `cumulative` for growing windows.
+
+### Fixed
+- `nwtseries` with node statistics stopped with "subscript invalid" when a larger network was also in memory.
+
 ## [3.67.1] - 2027-01-02
 
 ### Fixed

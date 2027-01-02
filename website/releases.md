@@ -14,7 +14,7 @@ The current version of each package and every release, newest first. Each entry 
 
 | Package | Current version | Released | Release notes | Package page |
 |---|---|---|---|---|
-| **nwcommands** | 3.67.1 | 2 January 2027 | [all releases of nwcommands](https://github.com/thomas-u-grund/nwcommands/releases) | [nwcommands](../nwcommands/) |
+| **nwcommands** | 3.68.0 | 2 January 2027 | [all releases of nwcommands](https://github.com/thomas-u-grund/nwcommands/releases) | [nwcommands](../nwcommands/) |
 | **nwsaom** | 1.16.1 | 20 December 2026 | [all releases of nwsaom](https://github.com/thomas-u-grund/nwsaom/releases) | [nwsaom](../nwsaom/) |
 | **nwergm** | 1.22.3 | 20 December 2026 | [all releases of nwergm](https://github.com/thomas-u-grund/nwergm/releases) | [nwergm](../nwergm/) |
 | **nwdynam** | 1.14.2 | 20 December 2026 | [all releases of nwdynam](https://github.com/thomas-u-grund/nwdynam/releases) | [nwdynam](../nwdynam/) |
@@ -24,6 +24,12 @@ The current version of each package and every release, newest first. Each entry 
 | **nwsbm** | 1.4.1 | 10 December 2026 | [all releases of nwsbm](https://github.com/thomas-u-grund/nwsbm/releases) | [nwsbm](../nwsbm/) |
 
 ## All releases
+
+<a id="nwcommands-3-68-0"></a>
+
+### 2 January 2027: nwcommands 3.68.0
+
+**nwcommands 3.68.0** ([release notes](https://github.com/thomas-u-grund/nwcommands/releases/tag/v3.68.0)). Results that change: none. New in `nwtseries`: change from one window to the next (`stable`, `formed`, `dissolved`, `jaccard`, `persistence`), `reciprocity`, `transitivity` and `avgpath`, five more node statistics and growing windows (`cumulative`). Fixed: node statistics of `nwtseries` with a larger network in memory. Only the core needs to be installed again (`nwinstall, all`): the model packages are unchanged.
 
 <a id="nwcommands-3-67-1"></a>
 

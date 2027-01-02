@@ -364,3 +364,58 @@ end of do-file
 
 . 
 end of do-file
+. 
+. * 6. From one window to the next
+. nwtseries mail, width(1) from(3) to(8) stats(ties stable formed jaccard persistence) cle
+> ar
+Series of 5 windows of width 1, step 1, for mail (event); the data in memory is now the
+series.
+
+. list tfrom ties stable formed jaccard persistence, noobs
+
+  +--------------------------------------------------------+
+  | tfrom   ties   stable   formed     jaccard   persist~e |
+  |--------------------------------------------------------|
+  |     3    246        .        .           .           . |
+  |     4    188       60      128   .16042781   .24390244 |
+  |     5    275       65      210   .16331658   .34574468 |
+  |     6    181       59      122   .14861461   .21454545 |
+  |     7    204       53      151   .15963855   .29281768 |
+  +--------------------------------------------------------+
+
+. 
+. * 7. More statistics, and growing windows
+. nwtseries mail, width(1) from(3) to(8) stats(reciprocity transitivity avgpath) clear
+Series of 5 windows of width 1, step 1, for mail (event); the data in memory is now the
+series.
+
+. list tfrom reciprocity transitivity avgpath, noobs
+
+  +-------------------------------------------+
+  | tfrom   recipro~y   transit~y     avgpath |
+  |-------------------------------------------|
+  |     3   .24242424   .11721068   4.4519007 |
+  |     4   .34285714   .11340206   4.7302895 |
+  |     5   .26728111   .18579686   3.5515505 |
+  |     6   .32116788   .10638298   4.6244275 |
+  |     7   .26708075   .15414258   5.1038375 |
+  +-------------------------------------------+
+
+. 
+. nwtseries mail, width(1) from(3) to(8) cumulative stats(ties density lcc) clear
+Series of 5 windows of width 1, step 1, for mail (event); the data in memory is now the
+series.
+
+. list tto ties density lcc, noobs
+
+  +------------------------------+
+  | tto   ties     density   lcc |
+  |------------------------------|
+  |   4    246   .01489826    56 |
+  |   5    374   .02265019    77 |
+  |   6    553   .03349079    88 |
+  |   7    646   .03912306    89 |
+  |   8    744   .04505814    95 |
+  +------------------------------+
+
+.

@@ -1,5 +1,5 @@
 v 3
-d nwcommands: Network Analysis for Stata (version 3.67.1, 2jan2027)
+d nwcommands: Network Analysis for Stata (version 3.68.0, 2jan2027)
 
 p nwcommands
 d nwcommands. Start here - net install this first, then run nwinstall, everything

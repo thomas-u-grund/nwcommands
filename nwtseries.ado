@@ -1,7 +1,7 @@
 capture program drop nwtseries
 program nwtseries, rclass
 	version 12
-	syntax [anything(name=netname)] , WIDth(real) [STEP(real 0) FROM(string) TO(string) STATs(string) NODes NSTats(string) AGGregate(string) RULE(string) clear]
+	syntax [anything(name=netname)] , WIDth(real) [STEP(real 0) FROM(string) TO(string) STATs(string) NODes NSTats(string) AGGregate(string) RULE(string) CUMulative clear]
 	// _nwsyntax below overwrites the local `nodes' (number of nodes): keep the option first
 	local __nodemode = ("`nodes'" != "" | "`nstats'" != "")
 	local __statsgiven = ("`stats'" != "")
@@ -29,11 +29,11 @@ program nwtseries, rclass
 	if "`stats'" == "" local stats "ties density meandegree components"
 	if `__nodemode' {
 		if "`nstats'" == "" local nstats "degree"
-		local __nall degree indegree outdegree closeness harmonic betweenness component compsize
+		local __nall degree indegree outdegree closeness harmonic betweenness component compsize evcent pagerank clustering constraint jaccard
 		local nstats : list uniq nstats
 		foreach s of local nstats {
 			if !`: list s in __nall' {
-				di "{err}{p 0 0 2}Option {bf:nstats()} takes {bf:degree}, {bf:indegree}, {bf:outdegree}, {bf:closeness}, {bf:harmonic}, {bf:betweenness}, {bf:component} and {bf:compsize}; not {bf:`s'}.{p_end}"
+				di "{err}{p 0 0 2}Option {bf:nstats()} takes {bf:degree}, {bf:indegree}, {bf:outdegree}, {bf:closeness}, {bf:harmonic}, {bf:betweenness}, {bf:component}, {bf:compsize}, {bf:evcent}, {bf:pagerank}, {bf:clustering}, {bf:constraint} and {bf:jaccard}; not {bf:`s'}.{p_end}"
 				exit 198
 			}
 		}
@@ -45,14 +45,20 @@ program nwtseries, rclass
 		}
 		local stats ""
 	}
-	local __all ties density meandegree maxdegree centralization components lcc communities modularity
+	local __change stable formed dissolved jaccard persistence
+	local __all ties density meandegree maxdegree centralization components lcc communities modularity reciprocity transitivity avgpath `__change'
 	local stats : list uniq stats
 	foreach s of local stats {
 		if !`: list s in __all' {
-			di "{err}{p 0 0 2}Option {bf:stats()} takes {bf:ties}, {bf:density}, {bf:meandegree}, {bf:maxdegree}, {bf:centralization}, {bf:components}, {bf:lcc}, {bf:communities} and {bf:modularity}; not {bf:`s'}.{p_end}"
+			di "{err}{p 0 0 2}Option {bf:stats()} takes {bf:ties}, {bf:density}, {bf:meandegree}, {bf:maxdegree}, {bf:centralization}, {bf:components}, {bf:lcc}, {bf:communities}, {bf:modularity}, {bf:reciprocity}, {bf:transitivity}, {bf:avgpath}, {bf:stable}, {bf:formed}, {bf:dissolved}, {bf:jaccard} and {bf:persistence}; not {bf:`s'}.{p_end}"
 			exit 198
 		}
 	}
+	if `: list posof "reciprocity" in stats' & "`directed'" != "true" {
+		di "{err}{p 0 0 2}{bf:reciprocity} needs a directed network; {bf:`netname'} is undirected.{p_end}"
+		exit 198
+	}
+	local __needchange : list stats & __change
 	if _N > 0 & "`clear'" == "" {
 		di "{err}no; data in memory would be lost. Specify option {bf:clear}; the series replaces the data in memory."
 		exit 4
@@ -96,6 +102,8 @@ program nwtseries, rclass
 		local wa`nwin' = `a'
 		local wb`nwin' = `a' + `width'
 		if "`to'" != "" local wb`nwin' = min(`a' + `width', `t1')
+		// cumulative: every window starts where the first one does
+		if "`cumulative'" != "" local wa`nwin' = `t0'
 		local a = `t0' + `nwin' * `step'
 		if `nwin' > 100000 {
 			di "{err}More than 100,000 windows; choose a larger {bf:step()}."
@@ -128,9 +136,16 @@ program nwtseries, rclass
 			// nwdegree fails on a directed window without arcs (subscript invalid): degrees there are 0
 			quietly nwsummarize `__v', silent
 			local __empty = (cond(`isdir', r(arcs), r(edges)) == 0)
+			// jaccard compares the window with the one before it
+			if `w' > 1 & `: list posof "jaccard" in nstats' {
+				local p = `w' - 1
+				quietly nwattime `srcnet', from(`wa`p'') to(`wb`p'') name(__nwts_prev) replace `aggopt' `ruleopt'
+			}
 			quietly {
 				clear
-				_nwsetobs `__v'
+				// exactly the nodes of this window, named: _nwsetobs would size the data to the largest network in memory
+				set obs `__nn'
+				_nwsyncrows `__v'
 				local __col 3
 				foreach s of local nstats {
 					local ++__col
@@ -169,6 +184,28 @@ program nwtseries, rclass
 							nwbetween `__v', generate(__nwts_b) replace silent
 							replace `s' = __nwts_b
 						}
+						else if "`s'" == "evcent" {
+							nwevcent `__v', generate(__nwts_e) replace
+							replace `s' = __nwts_e
+						}
+						else if "`s'" == "pagerank" {
+							nwpagerank `__v', generate(__nwts_p) replace
+							replace `s' = __nwts_p
+						}
+						else if "`s'" == "clustering" {
+							nwclustering `__v', generate(__nwts_cl) replace
+							replace `s' = __nwts_cl
+						}
+						else if "`s'" == "constraint" {
+							nwburt `__v'
+							replace `s' = _constraint
+						}
+						else if "`s'" == "jaccard" {
+							if `w' > 1 {
+								nwturnover __nwts_prev `__v', generate(__nwts_j) replace silent
+								replace `s' = __nwts_j
+							}
+						}
 						else {
 							// component: number of the component (1 = largest); compsize: its size
 							nwcomponents `__v', generate(__nwts_k) replace silent countonly
@@ -186,7 +223,8 @@ program nwtseries, rclass
 			// the network keeps its node order; the commands write row i for node i
 			local __a = (`w' - 1) * `__nn' + 1
 			local __b = `w' * `__nn'
-			mata: st_view(__nwts_V = ., ., "`nstats'")
+			// commands may append rows for other, larger networks: the nodes are the first rows
+			mata: st_view(__nwts_V = ., (1, `__nn'), "`nstats'")
 			mata: __nwts_R[(`__a'::`__b'), 1] = J(`__nn', 1, `wa`w'')
 			mata: __nwts_R[(`__a'::`__b'), 2] = J(`__nn', 1, `wb`w'')
 			mata: __nwts_R[(`__a'::`__b'), 3] = (1::`__nn')
@@ -194,6 +232,7 @@ program nwtseries, rclass
 			mata: mata drop __nwts_V
 		}
 		capture quietly _nwdropexact `__v'
+		capture quietly _nwdropexact __nwts_prev
 		quietly {
 			clear
 			set obs `=`nwin' * `__nn''
@@ -225,6 +264,7 @@ program nwtseries, rclass
 		return scalar width = `width'
 		return scalar step = `step'
 		return local nstats "`nstats'"
+		return local cumulative "`cumulative'"
 		di "{txt}{p 0 0 2}Node-level series of {res}`nwin'{txt} windows of width {res}`width'{txt}, step {res}`step'{txt}, for {res}`srcnet'{txt} ({res}`ttype'{txt}): {res}`__nn'{txt} nodes in each, {res}`=`nwin' * `__nn''{txt} rows; the data in memory is now the series.{p_end}"
 		exit
 	}
@@ -244,6 +284,22 @@ program nwtseries, rclass
 		local ties = cond(`isdir', r(arcs), r(edges))
 		local dens = r(density)
 		local mdeg = r(meandegree)
+		// change statistics compare the window with the one before it (as nwturnover)
+		foreach s of local __change {
+			local c_`s' .
+		}
+		if "`__needchange'" != "" & `w' > 1 {
+			local p = `w' - 1
+			quietly nwattime `srcnet', from(`wa`p'') to(`wb`p'') name(__nwts_prev) replace `aggopt' `ruleopt'
+			preserve
+			capture quietly nwturnover __nwts_prev `__v', generate(__nwts_j) replace silent
+			if _rc == 0 {
+				foreach s of local __change {
+					local c_`s' = r(`s')
+				}
+			}
+			restore
+		}
 		local col 2
 		foreach s of local stats {
 			local ++col
@@ -251,6 +307,24 @@ program nwtseries, rclass
 			if "`s'" == "ties" local val = `ties'
 			else if "`s'" == "density" local val = `dens'
 			else if "`s'" == "meandegree" local val = `mdeg'
+			else if `: list s in __change' local val = `c_`s''
+			else if inlist("`s'", "reciprocity", "transitivity") {
+				preserve
+				capture quietly nwsummarize `__v', detail
+				if _rc == 0 local val = r(`s')
+				restore
+			}
+			else if "`s'" == "avgpath" {
+				// windows are rarely connected: the mean distance of the connected pairs
+				preserve
+				capture quietly nwgeodesic `__v', name(__nwts_geo)
+				if _rc == 0 {
+					local val = r(avgpath)
+					if r(avgpath) < 0 local val = r(avgpath_connected)
+				}
+				restore
+				capture quietly _nwdropexact __nwts_geo
+			}
 			else if inlist("`s'", "maxdegree", "centralization") {
 				preserve
 				local __mx .
@@ -290,6 +364,7 @@ program nwtseries, rclass
 		}
 	}
 	capture quietly _nwdropexact `__v'
+	capture quietly _nwdropexact __nwts_prev
 
 	clear
 	quietly set obs `nwin'
@@ -315,6 +390,7 @@ program nwtseries, rclass
 	return scalar width = `width'
 	return scalar step = `step'
 	return local stats "`stats'"
+	return local cumulative "`cumulative'"
 	return matrix series = `M'
 	di "{txt}{p 0 0 2}Series of {res}`nwin'{txt} windows of width {res}`width'{txt}, step {res}`step'{txt}, for {res}`srcnet'{txt} ({res}`ttype'{txt}); the data in memory is now the series.{p_end}"
 end
