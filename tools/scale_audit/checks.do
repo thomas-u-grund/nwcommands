@@ -399,6 +399,7 @@ real scalar nwa_modq(string scalar v)
     return(q)
 }
 
+// hitting-time identity h(i) = 1 + mean of h over the neighbours of i (undirected simple graph), h(target) = 0, on the sample nodes
 // degrees of a valued network are the sums of the tie values (strength); compared to a relative 1e-12
 real scalar nwa_degcmp_tol(string scalar vout, string scalar vin)
 {
@@ -434,7 +435,6 @@ real scalar nwa_hitcheck_dir(string scalar v, real scalar target)
     return(bad)
 }
 
-// hitting-time identity h(i) = 1 + mean of h over the neighbours of i (undirected simple graph), h(target) = 0, on the sample nodes
 real scalar nwa_hitcheck(string scalar v, real scalar target)
 {
     external real colvector NWA_ukey, NWA_urp, NWA_ucl

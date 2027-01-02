@@ -6,17 +6,62 @@
 
 Writes tools/scale_audit/results.csv (resumable: rows already present are skipped).
 Runs at most two Stata processes at a time, each under `perl -e 'alarm SECS; exec @ARGV'`
-inside /usr/bin/time -l (for the peak resident set size). Nothing is ever pkill'ed.
+inside /usr/bin/time (-l on macOS, -v on Linux; for the peak resident set size). Nothing is ever pkill'ed.
+
+Runs on macOS and Linux (not Windows: it needs perl, /usr/bin/time, ps and pgrep).
+  NWA_ROOT   the nwcommands source tree (default: two levels above this file, the repo root)
+  NWA_STATA  the Stata executable (default: the first one found, MP before SE before BE)
+  NWA_WORK   scratch directory for the runs (default: <system temp>/nwscale_work)
 """
-import argparse, csv, os, re, subprocess, sys, threading, time, shutil
+import argparse, csv, glob, os, platform, re, subprocess, sys, tempfile, threading, time, shutil
 from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
+ROOT = os.path.abspath(os.environ.get("NWA_ROOT") or os.path.join(HERE, "..", ".."))
 sys.path.insert(0, HERE)
 import spec as specmod
 
-STATA = "/Applications/Stata/StataBE.app/Contents/MacOS/StataBE"
+MACOS = platform.system() == "Darwin"
+if platform.system() not in ("Darwin", "Linux"):
+    sys.exit("run_audit.py runs on macOS and Linux only")
+PLUGDIR = "macos" if MACOS else "unix"
+
+def find_stata():
+    """NWA_STATA, else the first Stata found: MP before SE before BE (the flavour changes the timings)."""
+    if os.environ.get("NWA_STATA"):
+        return os.environ["NWA_STATA"]
+    if MACOS:
+        for fl in ("MP", "SE", "BE"):
+            hits = sorted(glob.glob(f"/Applications/Stata*/Stata{fl}.app/Contents/MacOS/Stata{fl}")) + \
+                   sorted(glob.glob(f"/Applications/Stata*/Stata{fl}.app/Contents/MacOS/stata-{fl.lower()}"))
+            if hits:
+                return hits[0]
+    else:
+        for name in ("stata-mp", "stata-se", "stata"):
+            hit = shutil.which(name)
+            if hit:
+                return hit
+        for d in sorted(glob.glob("/usr/local/stata*")):
+            for name in ("stata-mp", "stata-se", "stata"):
+                if os.access(os.path.join(d, name), os.X_OK):
+                    return os.path.join(d, name)
+    sys.exit("no Stata executable found; set NWA_STATA")
+
+STATA = find_stata()
+# batch flag: on macOS the app binary takes -e (batch, no GUI); on Linux the console binary takes -b
+BATCH = "-e" if MACOS else "-b"
+TIMEFLAG = "-l" if MACOS else "-v"
+
+def peak_rss_mb(tt):
+    """Peak RSS in MB from /usr/bin/time output (macOS -l: bytes; GNU time -v: kbytes)."""
+    m = re.search(r"(\d+)\s+maximum resident set size", tt)
+    if m:
+        return round(int(m.group(1)) / 1048576, 1)
+    m = re.search(r"Maximum resident set size \(kbytes\): (\d+)", tt)
+    if m:
+        return round(int(m.group(1)) / 1024, 1)
+    return ""
+
 ALL_SIZES = [100, 300, 1000, 5000, 10000, 20000, 100000]
 FIELDS = ["command", "N", "ties", "outcome", "seconds", "gen_seconds", "peak_mem_mb",
           "load_avg_1m", "rc", "message", "timestamp", "correct"]
@@ -28,11 +73,13 @@ set more off
 set linesize 200
 sysdir set PLUS "{plus}"
 local nwa_dir "`c(pwd)'"
+adopath ++ "{ROOT}"
+adopath ++ "{ROOT}/lib"
+adopath ++ "{ROOT}/lib/plugins/{PLUGDIR}"
+mata: mata mlib index
 cd "{ROOT}"
 quietly do unw_core.do
 cd "`nwa_dir'"
-adopath ++ "{ROOT}"
-adopath ++ "{ROOT}/lib/plugins/macos"
 '''
 
 def build_do(rec, N, plus):
@@ -134,7 +181,7 @@ def ensure_seed_plus(workdir):
         for pkg in SSC_DEPS:
             f.write(f"capture ssc install {pkg}\n")
     with open(os.path.join(d, "o.txt"), "w") as so:
-        subprocess.run(["perl", "-e", "alarm shift; exec @ARGV", "300", STATA, "-e", "do", "seed.do"],
+        subprocess.run(["perl", "-e", "alarm shift; exec @ARGV", "300", STATA, BATCH, "do", "seed.do"],
                        cwd=d, stdout=so, stderr=so, env=dict(os.environ, PWD=d))
     return seed
 
@@ -149,8 +196,8 @@ def run_one(rec, N, timeout, workdir, maxmem_gb=20):
         f.write(build_do(rec, N, os.path.join(d, "plus")))
     load = os.getloadavg()[0]
     t0 = time.time()
-    shell = ["/usr/bin/time", "-l", "perl", "-e", "alarm shift; exec @ARGV", str(timeout),
-             STATA, "-e", "do", "audit.do"]
+    shell = ["/usr/bin/time", TIMEFLAG, "perl", "-e", "alarm shift; exec @ARGV", str(timeout),
+             STATA, BATCH, "do", "audit.do"]
     with open(os.path.join(d, "time.txt"), "w") as te, open(os.path.join(d, "stdout.txt"), "w") as so:
         p = subprocess.Popen(shell, cwd=d, stdout=so, stderr=te,
                              env=dict(os.environ, PWD=d))
@@ -161,8 +208,7 @@ def run_one(rec, N, timeout, workdir, maxmem_gb=20):
     if os.path.exists(lp):
         log = open(lp, errors="replace").read()
     tt = open(os.path.join(d, "time.txt"), errors="replace").read()
-    m = re.search(r"(\d+)\s+maximum resident set size", tt)
-    mem = round(int(m.group(1)) / 1048576, 1) if m else ""
+    mem = peak_rss_mb(tt)
     def g(key):
         mm = re.search(r"^" + key + r"=(-?[0-9.e+]+)\s*$", log, re.M)
         return mm.group(1) if mm else ""
@@ -261,7 +307,7 @@ def main():
     ap.add_argument("--out", default=os.path.join(HERE, "results.csv"))
     ap.add_argument("--commands", default="", help="comma list, default all")
     ap.add_argument("--timeout", type=int, default=0, help="override seconds per run")
-    ap.add_argument("--workdir", default="/private/tmp/nwscale_work")
+    ap.add_argument("--workdir", default=os.environ.get("NWA_WORK", os.path.join(tempfile.gettempdir(), "nwscale_work")))
     ap.add_argument("--jobs", type=int, default=2, help="parallel Stata processes (max 2)")
     ap.add_argument("--maxmem-gb", type=float, default=20, help="kill our own Stata child above this RSS")
     ap.add_argument("--noskip", action="store_true", help="run every recipe, even if it failed or was slow at the previous size")
