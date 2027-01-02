@@ -6,7 +6,7 @@ OK ok1, label("OK")
 CANCEL can1, label("Cancel")
 SUBMIT sub1, label("Submit")
 RESET res1
-POSITION 10 10 550 360
+POSITION 10 10 550 388
 
 SCRIPT PREINIT
 BEGIN
@@ -17,7 +17,7 @@ DIALOG main, title("nwtseries - Statistics of a temporal network in a series of 
 BEGIN
   TEXT tx_net 20 20 260 ., label("Network(s):")
   COMBOBOX cb_net 290 20 190 ., dropdown contents(netlist) nomem
-  GROUPBOX gb_opt 10 44 520 264, label("Options")
+  GROUPBOX gb_opt 10 44 520 292, label("Options")
   TEXT tx_ed_width 20 54 260 ., label("Width of each window")
   EDIT ed_width 290 54 100 ., numonly nomem option(width)
   TEXT tx_ed_step 20 82 260 ., label("Step between window starts (default = width)")
@@ -36,6 +36,8 @@ BEGIN
   EDIT ed_nstats 290 250 220 ., nomem option(nstats)
   TEXT tx_cx_clear 20 278 260 ., label("Replace the data in memory by the series")
   CHECKBOX cx_clear 290 278 190 ., label("clear") option(clear)
+  TEXT tx_cx_cum 20 306 260 ., label("Growing windows (all start at the first)")
+  CHECKBOX cx_cum 290 306 190 ., label("cumulative") option(cumulative)
 END
 
 LIST agglist
@@ -81,6 +83,7 @@ BEGIN
 		optionarg main.ed_nstats
 		optionarg main.cb_agg
 		optionarg main.cb_rule
+		option main.cx_cum
 		option main.cx_clear
 	endoptions
 	stata

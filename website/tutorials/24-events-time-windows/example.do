@@ -75,3 +75,14 @@ twoway (line degree tfrom if label == "`a1'", lpattern(solid)) ///
 graph export "plot_tseries_nodes.svg", replace
 list tfrom degree betweenness if label == "`a1'" & tfrom >= 3 & tfrom < 8, noobs
 list tfrom degree if label == "`a2'", noobs
+
+* 6. From one window to the next
+nwtseries mail, width(1) from(3) to(8) stats(ties stable formed jaccard persistence) clear
+list tfrom ties stable formed jaccard persistence, noobs
+
+* 7. More statistics, and growing windows
+nwtseries mail, width(1) from(3) to(8) stats(reciprocity transitivity avgpath) clear
+list tfrom reciprocity transitivity avgpath, noobs
+
+nwtseries mail, width(1) from(3) to(8) cumulative stats(ties density lcc) clear
+list tto ties density lcc, noobs

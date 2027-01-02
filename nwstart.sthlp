@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 3.67.1  2jan2027}{...}
+{* *! version 3.68.0  2jan2027}{...}
 
 {phang}
 {help nwcommands:NW-4 start} {hline 2} Getting started
@@ -147,4 +147,4 @@ Most commands also have a dialog box: after {cmd:nwinstall, all}, the {bf:Networ
 See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands##manual:manual} and {help nwcommands##version:version} in {help nwcommands}.
 
 {hline}
-{pstd}{it:nwcommands version 3.67.1, 2 January 2027} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.68.0, 2 January 2027} ({help nwversion:check your installed version}){p_end}{* nwversion}

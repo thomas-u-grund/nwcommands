@@ -161,7 +161,8 @@ Since the series is data, a Stata graph does the rest:
 ![Pairs writing and the largest component, day by day](plot_tseries_ties.svg)
 
 The weekly rhythm is the whole picture. The statistics available are `ties`, `density`, `meandegree`, `maxdegree`,
-`centralization`, `components`, `lcc`, `communities` and `modularity`.
+`centralization`, `components`, `lcc`, `communities`, `modularity`, `reciprocity`, `transitivity`, `avgpath` and the change
+statistics of the next sections.
 
 Days are a natural unit here, but any width works. A **moving window**, a width larger than the step, smooths the
 series. Two days wide, moved by one day:
@@ -186,7 +187,8 @@ counts once.
 
 The same idea works for single actors. With `nstats()` the series has one row for every actor in every window
 (the long format): `tfrom`, `tto`, the number `node`, its `label` and one variable per statistic. The statistics are
-`degree`, `indegree`, `outdegree`, `closeness`, `harmonic`, `betweenness`, `component` and `compsize`. An actor
+`degree`, `indegree`, `outdegree`, `closeness`, `harmonic`, `betweenness`, `component`, `compsize`, `evcent`,
+`pagerank`, `clustering`, `constraint` and `jaccard` (how stable the actor's own ties are from the window before). An actor
 without a tie in a window is still there, with degree 0.
 
 ```stata
@@ -235,6 +237,70 @@ Each node statistic is that of the corresponding command (`nwdegree`, `nwclosene
 `nwcomponents`) applied to the window. To use a command or an option that `nwtseries` does not offer, cut the
 window with `nwattime` and run the command on it, as in the section on slicing time.
 
+## How much changes from one window to the next
+
+Two days can have the same number of ties and still connect quite different people. Five statistics compare each
+window with the one before it, with the definitions of `nwturnover`:
+
+```stata
+. nwtseries mail, width(1) from(3) to(8) stats(ties stable formed jaccard persistence) clear
+. list tfrom ties stable formed jaccard persistence, noobs
+
+  +--------------------------------------------------------+
+  | tfrom   ties   stable   formed     jaccard   persist~e |
+  |--------------------------------------------------------|
+  |     3    246        .        .           .           . |
+  |     4    188       60      128   .16042781   .24390244 |
+  |     5    275       65      210   .16331658   .34574468 |
+  |     6    181       59      122   .14861461   .21454545 |
+  |     7    204       53      151   .15963855   .29281768 |
+  +--------------------------------------------------------+
+```
+
+The number of pairs looks steady over the working week, but the pairs themselves are not. Of the 246 pairs of Monday, 60
+write again on Tuesday, a `persistence` of .24, and most of Tuesday's ties are new (`formed`). `jaccard`, the share of
+the ties of both days that are in both, stays around .15. The first window has nothing to compare with.
+
+## More statistics, and growing windows
+
+`reciprocity` (the share of connected pairs that write in both directions), `transitivity` and `avgpath` (the mean
+length of the shortest paths over the pairs that are connected) are available as well:
+
+```stata
+. nwtseries mail, width(1) from(3) to(8) stats(reciprocity transitivity avgpath) clear
+. list tfrom reciprocity transitivity avgpath, noobs
+
+  +-------------------------------------------+
+  | tfrom   recipro~y   transit~y     avgpath |
+  |-------------------------------------------|
+  |     3   .24242424   .11721068   4.4519007 |
+  |     4   .34285714   .11340206   4.7302895 |
+  |     5   .26728111   .18579686   3.5515505 |
+  |     6   .32116788   .10638298   4.6244275 |
+  |     7   .26708075   .15414258   5.1038375 |
+  +-------------------------------------------+
+```
+
+With `cumulative` every window starts at the first one and grows, so each row describes everything sent up to that
+time:
+
+```stata
+. nwtseries mail, width(1) from(3) to(8) cumulative stats(ties density lcc) clear
+. list tto ties density lcc, noobs
+
+  +------------------------------+
+  | tto   ties     density   lcc |
+  |------------------------------|
+  |   4    246   .01489826    56 |
+  |   5    374   .02265019    77 |
+  |   6    553   .03349079    88 |
+  |   7    646   .03912306    89 |
+  |   8    744   .04505814    95 |
+  +------------------------------+
+```
+
+The network of the week is three times that of Monday: new pairs keep appearing every day.
+
 ## From describing to modelling
 
 Windows describe how the network changes, but they cut the events into artificial pieces and cannot say *why*
@@ -250,6 +316,7 @@ gives the overview and the install steps.
 | What does the event log look like? | `nwplotevents` (timeline, `arc`) |
 | What was the network in one window? | `nwattime, from() to()` (`aggregate()`, `rule()`) |
 | How does a network statistic change from window to window? | `nwtseries, width() step() stats()` |
+| How many ties are kept from one window to the next? | `nwtseries, stats(jaccard persistence)` |
 | How does the position of each actor change? | `nwtseries, width() nstats()` |
 | Who can reach whom in the order of time? | `nwtpath` ([Tutorial 18](../18-networks-over-time/)) |
 | Which events follow which? | [nwrem](../../nwrem/), [nwdynam](../../nwdynam/) |

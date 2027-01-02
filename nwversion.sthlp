@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 3.67.1  2jan2027}{...}
+{* *! version 3.68.0  2jan2027}{...}
 {marker topic}
 {helpb nwtopical##utilities:[NW-2.7] Utilities}
 
@@ -48,4 +48,4 @@ See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands
 {pstd}Thomas U. Grund, RWTH Aachen University{p_end}
 
 {hline}
-{pstd}{it:nwcommands version 3.67.1, 2 January 2027} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.68.0, 2 January 2027} ({help nwversion:check your installed version}){p_end}{* nwversion}

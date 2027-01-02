@@ -26,6 +26,7 @@
 {opt nst:ats(nodestatlist)}
 {opt agg:regate(binary|count|first|last)}
 {opt rule(any|all)}
+{opt cum:ulative}
 {opt clear}]
 
 
@@ -41,6 +42,7 @@
 {synopt:{opt nst:ats(nodestatlist)}}Node statistics per window; implies {opt nodes}; cannot be combined with {opt stats()}{p_end}
 {synopt:{opt agg:regate(string)}}As in {help nwattime}: how the observations of a tie in the window become its value{p_end}
 {synopt:{opt rule(string)}}As in {help nwattime}: interval networks, {opt any} (default) or {opt all}{p_end}
+{synopt:{opt cum:ulative}}Growing windows: every window starts at {opt from()} and ends where the moving window would end{p_end}
 {synopt:{opt clear}}Replace the data in memory by the series (required when data are in memory){p_end}
 {synoptline}
 {p2colreset}{...}
@@ -49,14 +51,25 @@
 {it:statlist} is any of {bf:ties} (number of ties; arcs if directed), {bf:density}, {bf:meandegree} (mean degree; mean outdegree if directed), {bf:maxdegree}
 (largest degree; outdegree if directed), {bf:centralization} (Freeman degree centralization, as {help nwdegree}), {bf:components} (number of components, as
 {help nwcomponents}; strong components if directed), {bf:lcc} (size of the largest component), {bf:communities} and {bf:modularity}
-(number of communities and modularity, as {help nwcommunity} with its defaults).
+(number of communities and modularity, as {help nwcommunity} with its defaults), {bf:reciprocity} (directed networks only: the share of
+the connected pairs of nodes that are tied in both directions) and {bf:transitivity}
+(both as {help nwsummarize} with {opt detail}; missing in a window without ties), and {bf:avgpath} (mean length of the shortest paths, over the pairs that are
+connected, as {help nwgeodesic}; missing in a window without ties).
+
+{pstd}
+Five statistics compare each window with the one before it, with the definitions of {help nwturnover}: {bf:stable} (ties in both windows), {bf:formed}
+(ties only in this window), {bf:dissolved} (ties only in the window before), {bf:jaccard} = stable / (stable + formed + dissolved) and
+{bf:persistence} = stable / (stable + dissolved), the share of the earlier ties that are still there. They count the presence of ties, not their values,
+and are missing in the first window.
 
 
 {pstd}
 {it:nodestatlist} is any of {bf:degree} (degree; in plus out if directed), {bf:indegree} and {bf:outdegree} (directed networks only), {bf:closeness}
 (as {help nwcloseness}, reach divided by farness; missing for a node without ties), {bf:harmonic} (harmonic centrality, as {help nwcloseness} with {opt harmonic}; 0 for a node
 without ties), {bf:betweenness} (as {help nwbetween}), {bf:component} (number of the component of the node, as {help nwcomponents}; strong components if directed) and
-{bf:compsize} (number of nodes of that component).
+{bf:compsize} (number of nodes of that component), {bf:evcent} (as {help nwevcent}), {bf:pagerank} (as {help nwpagerank}), {bf:clustering} (local
+clustering coefficient, as {help nwclustering}), {bf:constraint} (Burt's constraint, as {help nwburt}) and {bf:jaccard} (stability of the node's own
+ties compared with the window before, as {help nwturnover}; missing in the first window).
 
 
 {title:Description}
@@ -99,6 +112,11 @@ The degree and the betweenness of every node of the same network in the same win
 	{cmd:. twoway line betweenness tfrom if label == "ann", ytitle("Betweenness of ann")}
 
 
+{pstd}
+With {opt cumulative} the windows grow: window {it:k} runs from {opt from()} to {opt from()} + ({it:k} - 1) x {opt step()} + {opt width()}, so that it holds
+everything observed up to its end. {opt aggregate(count)} then gives the number of observations of a tie so far.
+
+
 {title:Network types}
 
 {pstd}
@@ -117,6 +135,7 @@ commands called, so check the notes there. Only temporal networks are accepted. 
 {p2col 5 20 24 2: Macros}{p_end}
 {synopt:{bf:r(stats)}}the statistics computed{p_end}
 {synopt:{bf:r(nstats)}}the node statistics computed (node level only){p_end}
+{synopt:{bf:r(cumulative)}}{bf:cumulative} if the option was given{p_end}
 {p2col 5 20 24 2: Matrices}{p_end}
 {synopt:{bf:r(series)}}(network level only) one row per window: start, end, then the statistics in the order of {bf:r(stats)}{p_end}
 
@@ -129,7 +148,8 @@ See {help nwcommands##plugin:compiled plugin and Mata library}, {help nwcommands
 
 {title:Also see}
 
-	{help nwattime}, {help nwtpath}, {help nwturnover}, {help nwsummarize}, {help nwdegree}, {help nwcloseness}, {help nwbetween}, {help nwcomponents}, {help nwcommunity}
+	{help nwattime}, {help nwtpath}, {help nwturnover}, {help nwsummarize}, {help nwgeodesic}, {help nwevcent}, {help nwpagerank}, {help nwclustering}, {help nwburt},
+	{help nwdegree}, {help nwcloseness}, {help nwbetween}, {help nwcomponents}, {help nwcommunity}
 
 {hline}
-{pstd}{it:nwcommands version 3.67.1, 2 January 2027} ({help nwversion:check your installed version}){p_end}{* nwversion}
+{pstd}{it:nwcommands version 3.68.0, 2 January 2027} ({help nwversion:check your installed version}){p_end}{* nwversion}

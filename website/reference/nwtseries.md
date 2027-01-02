@@ -25,6 +25,7 @@ nod:es
 nst:ats(nodestatlist)
 agg:regate(binary|count|first|last)
 rule(any|all)
+cum:ulative
 clear]
 ```
 
@@ -39,6 +40,7 @@ clear]
 | `nst:ats(nodestatlist)` | Node statistics per window; implies `nodes`; cannot be combined with `stats()` |
 | `agg:regate(string)` | As in [nwattime](nwattime): how the observations of a tie in the window become its value |
 | `rule(string)` | As in [nwattime](nwattime): interval networks, `any` (default) or `all` |
+| `cum:ulative` | Growing windows: every window starts at `from()` and ends where the moving window would end |
 | `clear` | Replace the data in memory by the series (required when data are in memory) |
 
 ## Description
@@ -63,6 +65,7 @@ The degree and the betweenness of every node of the same network in the same win
 . nwtseries contacts, width(10) step(5) nstats(degree betweenness) clear
 . twoway line betweenness tfrom if label == "ann", ytitle("Betweenness of ann")
 ```
+With `cumulative` the windows grow: window *k* runs from `from()` to `from()` + (*k* - 1) x `step()` + `width()`, so that it holds everything observed up to its end. `aggregate(count)` then gives the number of observations of a tie so far.
 
 ## Network types
 
@@ -77,13 +80,15 @@ The degree and the betweenness of every node of the same network in the same win
 - **Macros**
 - **r(stats)** --- the statistics computed
 - **r(nstats)** --- the node statistics computed (node level only)
+- **r(cumulative)** --- **cumulative** if the option was given
 - **Matrices**
 - **r(series)** --- (network level only) one row per window: start, end, then the statistics in the order of **r(stats)**
 
 ## Also see
 
-- [nwattime](nwattime), [nwtpath](nwtpath), [nwturnover](nwturnover), [nwsummarize](nwsummarize), [nwdegree](nwdegree), [nwcloseness](nwcloseness), [nwbetween](nwbetween), [nwcomponents](nwcomponents), [nwcommunity](nwcommunity)
+- [nwattime](nwattime), [nwtpath](nwtpath), [nwturnover](nwturnover), [nwsummarize](nwsummarize), [nwgeodesic](nwgeodesic), [nwevcent](nwevcent), [nwpagerank](nwpagerank), [nwclustering](nwclustering), [nwburt](nwburt),
+- [nwdegree](nwdegree), [nwcloseness](nwcloseness), [nwbetween](nwbetween), [nwcomponents](nwcomponents), [nwcommunity](nwcommunity)
 
 ---
 
-*nwcommands version 3.61.3, 21 December 2026* ([check your installed version](nwversion))
+*nwcommands version 3.68.0, 2 January 2027* ([check your installed version](nwversion))
